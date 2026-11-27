@@ -78,14 +78,26 @@ class LocalCredentialVault {
     return _cache = Map<String, String>.from(decoded);
   }
 
-  /// 通过同目录临时文件与改名持久保存，桌面端同时设置文件权限。
+  /// 通过同目录临时文件与改名持久保存；桌面端在写入凭据前先限定权限，失败时清理临时文件。
   Future<void> _persist(Map<String, String> entries) async {
     final file = await _file();
     await file.parent.create(recursive: true);
     final temp = File('${file.path}.tmp');
-    await temp.writeAsString(jsonEncode(entries), flush: true);
-    await _restrictPermissions(temp);
-    await temp.rename(file.path);
+    try {
+      if (!await temp.exists()) {
+        await temp.create();
+      }
+      await _restrictPermissions(temp);
+      await temp.writeAsString(jsonEncode(entries), flush: true);
+      await temp.rename(file.path);
+    } catch (_) {
+      if (await temp.exists()) {
+        try {
+          await temp.delete();
+        } catch (_) {}
+      }
+      rethrow;
+    }
   }
 
   Future<void> _restrictPermissions(File file) async {
