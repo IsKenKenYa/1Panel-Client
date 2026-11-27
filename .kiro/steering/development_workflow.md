@@ -48,7 +48,7 @@ ls -lh lib/path/to/file.dart
 wc -l lib/path/to/file.dart
 
 # 禁止创建 *_fixed.dart、*_v2.dart、*_new.dart 等副本
-# 只有文件达到 1000 LOC 时才按职责分成多个文件
+# 只有文件达到 1500 LOC 时才按职责分成多个文件
 ```
 
 ### 3. 查阅接口定义
@@ -80,10 +80,10 @@ void main() {
 
 ### 5. 修复代码（在原文件上修改）
 - 遵守分层：`UI -> Provider -> Service/Repository -> API`
-- 文件大小：逻辑 ≤500 LOC，UI ≤800 LOC，硬上限 1000 LOC
+- 文件大小：逻辑 ≤500 LOC，UI ≤800 LOC，硬上限 1500 LOC
 - 使用 `appLogger`，禁止 `print()`
 - **在原文件上修改，不创建 *_fixed.dart、*_v2.dart 等副本**
-- 只有达到 1000 LOC 时才按职责分成多个文件
+- 只有达到 1500 LOC 时才按职责分成多个文件
 
 ### 6. 验证修复
 ```bash
@@ -191,8 +191,8 @@ debugPrint('调试信息');  // 禁止
 find lib -name "*.dart" ! -name "*.g.dart" ! -name "*.freezed.dart" -exec wc -l {} + | sort -rn | head -20
 
 # 超过阈值必须分成多个文件：
-# - 逻辑文件：500 LOC（推荐），1000 LOC（硬上限）
-# - UI 文件：800 LOC（推荐），1000 LOC（硬上限）
+# - 逻辑文件：500 LOC（推荐），1500 LOC（硬上限）
+# - UI 文件：800 LOC（推荐），1500 LOC（硬上限）
 ```
 
 ## 提交前检查清单
@@ -301,6 +301,6 @@ flutter run
 - ❌ UI 层直接调用 `lib/api/v2/`
 - ❌ 使用 `print()` 或 `debugPrint()`
 - ❌ 在 Widget `build()` 内写业务逻辑
-- ❌ 文件超过 1000 LOC
+- ❌ 文件超过 1500 LOC
 - ❌ 单个文件承担 3 个以上功能域
 - ❌ 跳过测试门禁直接提交

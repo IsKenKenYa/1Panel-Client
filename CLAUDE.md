@@ -187,7 +187,7 @@ CodeGraph 通过 MCP Server 提供代码符号索引。当 `.codegraph/` 存在�
 
 ## 代码审查清单
 - 分层依赖正确，UI 未直接调用 API
-- 文件满足 500/800 推荐阈值与 1000 硬上限，职责不超过 2 个功能域
+- 文件满足 500/800 推荐阈值与 1500 硬上限，职责不超过 2 个功能域
 - 错误处理与日志完整，使用 `appLogger`
 - 测试门禁通过（unit/integration/ui）
 - 遵守 `docs/OpenSource/1Panel/**` 只读策略
