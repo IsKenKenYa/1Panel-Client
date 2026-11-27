@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/file_v2.dart';
+import 'package:onepanel_client/features/files/services/file_transfer_service.dart';
 
 /// File history & version restore page.
 /// Mirrors frontend's file history tab: view/restore/delete file versions.
@@ -32,11 +31,12 @@ class _FileHistoryPageState extends State<FileHistoryPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = FileV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.searchHistory({'path': widget.path});
+      final history = await FileTransferService().searchHistoryByRequest({
+        'path': widget.path,
+      });
       if (mounted) {
         setState(() {
-          _history = (response.data ?? const <dynamic>[])
+          _history = history
               .whereType<Map>()
               .map((e) => Map<String, dynamic>.from(e))
               .toList();
@@ -50,8 +50,7 @@ class _FileHistoryPageState extends State<FileHistoryPage> {
 
   Future<void> _restore(Map<String, dynamic> entry) async {
     try {
-      final api = FileV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.restoreHistory(entry);
+      await FileTransferService().restoreHistoryByRequest(entry);
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.fileHistoryRestored);
     } catch (e) {
       if (mounted) SnackBarUtils.showError(context, context.l10n.fileHistoryRestoreFailed);
@@ -60,8 +59,7 @@ class _FileHistoryPageState extends State<FileHistoryPage> {
 
   Future<void> _delete(Map<String, dynamic> entry) async {
     try {
-      final api = FileV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.deleteHistory(entry);
+      await FileTransferService().deleteHistoryByRequest(entry);
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
       _load();
     } catch (e) {

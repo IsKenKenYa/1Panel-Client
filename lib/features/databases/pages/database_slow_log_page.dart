@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/database_v2.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
 
 /// MySQL slow query log page.
 /// Mirrors frontend's database/mysql slow-log tab.
@@ -31,14 +30,12 @@ class _DatabaseSlowLogPageState extends State<DatabaseSlowLogPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
       // MySQL variables endpoint also returns slow-log related settings
-      final response = await api.loadMysqlVariables(
+      final data = await DatabaseRepository().loadMysqlVariables(
         type: 'mysql',
         name: widget.databaseName,
       );
       if (mounted) {
-        final data = response.data ?? {};
         final slowLogEntries = data['slowLogs'] as List? ?? [];
         setState(() {
           _logs = slowLogEntries;

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/website_v2.dart';
+import 'package:onepanel_client/data/repositories/website_config_repository.dart';
 
 /// Website load balancer detail page.
 /// Mirrors frontend's website load-balance tab: upstream management.
@@ -35,8 +34,8 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = WebsiteV2Api(await ApiClientManager.instance.getCurrentClient());
-      final result = await api.getWebsiteLoadBalancers(widget.websiteId);
+      final result =
+          await WebsiteConfigRepository().getWebsiteLoadBalancers(widget.websiteId);
       if (mounted) setState(() { _balancers = result; _isLoading = false; });
     } catch (e) {
       if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
@@ -45,8 +44,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
 
   Future<void> _deleteBalancer(int id) async {
     try {
-      final api = WebsiteV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.deleteWebsiteLoadBalancer({'id': id});
+      await WebsiteConfigRepository().deleteWebsiteLoadBalancer({'id': id});
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
       _load();
     } catch (e) {

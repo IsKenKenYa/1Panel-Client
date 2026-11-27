@@ -16,6 +16,28 @@ class WebsiteConfigRepository {
     return _api!;
   }
 
+  Future<Map<String, dynamic>> getWebsiteAuthConfig(
+    Map<String, dynamic> request,
+  ) async {
+    final api = await _ensureApi();
+    return api.getWebsiteAuthConfig(request);
+  }
+
+  Future<void> updateWebsiteAuthConfig(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteAuthConfig(request);
+  }
+
+  Future<List<Map<String, dynamic>>> getWebsiteLoadBalancers(int websiteId) async {
+    final api = await _ensureApi();
+    return api.getWebsiteLoadBalancers(websiteId);
+  }
+
+  Future<void> deleteWebsiteLoadBalancer(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.deleteWebsiteLoadBalancer(request);
+  }
+
   Future<FileInfo> getConfigFile({
     required int websiteId,
     String type = 'nginx',

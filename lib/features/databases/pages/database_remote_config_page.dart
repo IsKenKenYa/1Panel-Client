@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/api/v2/database_v2.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 
 /// Database remote connection config page (edit existing remote DB entry).
@@ -65,10 +64,8 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
       _connOk = false;
     });
     try {
-      final api =
-          DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.getRemoteDatabase(widget.databaseName);
-      final data = response.data ?? <String, dynamic>{};
+      final data =
+          await DatabaseRepository().getRemoteDatabase(widget.databaseName);
       if (!mounted) return;
       setState(() {
         _config = data;
@@ -109,10 +106,7 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
   Future<void> _testConnection() async {
     setState(() => _isTesting = true);
     try {
-      final api =
-          DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.checkRemoteDatabase(_buildRequest());
-      final ok = response.data ?? false;
+      final ok = await DatabaseRepository().checkRemoteDatabase(_buildRequest());
       if (!mounted) return;
       setState(() => _connOk = ok);
       if (ok) {
@@ -134,9 +128,7 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
     }
     setState(() => _isSaving = true);
     try {
-      final api =
-          DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.updateRemoteDatabase(_buildRequest());
+      await DatabaseRepository().updateRemoteDatabase(_buildRequest());
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
     } catch (e) {
       if (mounted) SnackBarUtils.showError(context, context.l10n.commonSaveFailed);

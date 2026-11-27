@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/api/v2/ai_v2.dart';
+import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -38,33 +37,14 @@ class _AiAgentPluginsPageState extends State<AiAgentPluginsPage> {
     super.dispose();
   }
 
-  Future<Map<String, dynamic>?> _withApi(
-    Future<Map<String, dynamic>?> Function(AIV2Api api) action,
-  ) async {
-    final api = AIV2Api(await ApiClientManager.instance.getCurrentClient());
-    return action(api);
-  }
-
-  List<Map<String, dynamic>> _asList(dynamic data) {
-    if (data is List) {
-      return data
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
-    }
-    return const <Map<String, dynamic>>[];
-  }
-
   Future<void> _load() async {
     setState(() {
       _isLoading = true;
       _error = null;
     });
     try {
-      await _withApi((api) async {
-        final res = await api.listAgentPlugins({'agentId': widget.agentId});
-        _plugins = _asList(res.data);
-        return null;
+      _plugins = await AgentsRepository().listAgentPlugins({
+        'agentId': widget.agentId,
       });
       if (mounted) {
         setState(() => _isLoading = false);
@@ -81,14 +61,10 @@ class _AiAgentPluginsPageState extends State<AiAgentPluginsPage> {
 
   Future<void> _searchMarket() async {
     try {
-      await _withApi((api) async {
-        final res = await api.searchAgentPlugins(<String, dynamic>{
-          'agentId': widget.agentId,
-          'keyword': _keywordController.text.trim(),
-          'limit': 20,
-        });
-        _market = _asList(res.data);
-        return null;
+      _market = await AgentsRepository().searchAgentPlugins(<String, dynamic>{
+        'agentId': widget.agentId,
+        'keyword': _keywordController.text.trim(),
+        'limit': 20,
       });
       if (mounted) {
         setState(() {});
@@ -106,14 +82,11 @@ class _AiAgentPluginsPageState extends State<AiAgentPluginsPage> {
   Future<void> _operate(Map<String, dynamic> plugin, String operate) async {
     setState(() => _isMutating = true);
     try {
-      await _withApi((api) async {
-        await api.operateAgentPlugin(<String, dynamic>{
-          'agentId': widget.agentId,
-          'pluginId': plugin['id'] ?? plugin['pluginId'] ?? '',
-          'operate': operate,
-          'taskID': '',
-        });
-        return null;
+      await AgentsRepository().operateAgentPlugin(<String, dynamic>{
+        'agentId': widget.agentId,
+        'pluginId': plugin['id'] ?? plugin['pluginId'] ?? '',
+        'operate': operate,
+        'taskID': '',
       });
       if (mounted) {
         SnackBarUtils.showSuccess(context, context.l10n.aiOperationSuccess);
@@ -136,14 +109,11 @@ class _AiAgentPluginsPageState extends State<AiAgentPluginsPage> {
   Future<void> _installMarket(Map<String, dynamic> item) async {
     setState(() => _isMutating = true);
     try {
-      await _withApi((api) async {
-        await api.installAgentMarketPlugin(<String, dynamic>{
-          'agentId': widget.agentId,
-          'package': item['package'] ?? item['name'] ?? '',
-          'version': item['version']?.toString() ?? '',
-          'taskID': '',
-        });
-        return null;
+      await AgentsRepository().installAgentMarketPlugin(<String, dynamic>{
+        'agentId': widget.agentId,
+        'package': item['package'] ?? item['name'] ?? '',
+        'version': item['version']?.toString() ?? '',
+        'taskID': '',
       });
       if (mounted) {
         SnackBarUtils.showSuccess(context, context.l10n.aiOperationSuccess);

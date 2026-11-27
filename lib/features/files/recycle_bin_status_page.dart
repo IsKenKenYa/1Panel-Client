@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/file_v2.dart';
+import 'package:onepanel_client/features/files/files_service.dart';
 
 /// Recycle bin status management page.
 /// Mirrors frontend's file recycle status tab.
@@ -27,11 +26,10 @@ class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = FileV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.getRecycleBinStatus();
+      final status = await FilesService().getRecycleBinStatus();
       if (mounted) {
         setState(() {
-          _status = response.data?.toJson();
+          _status = status.toJson();
           _isLoading = false;
         });
       }

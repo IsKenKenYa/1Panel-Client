@@ -24,33 +24,14 @@ const Set<String> _legacyOversizedFiles = <String>{
   'lib/core/channel/native_channel_write_handlers.dart',
 };
 
-const Set<String> _legacyDirectApiImportFiles = <String>{
-  'lib/features/ai/pages/ai_agent_plugins_page.dart',
-  'lib/features/containers/pages/container_files_page.dart',
-  'lib/features/containers/pages/container_inspect_page.dart',
-  'lib/features/containers/pages/container_maintenance_page.dart',
-  'lib/features/containers/pages/docker_config_page.dart',
-  'lib/features/containers/pages/image_operations_page.dart',
-  'lib/features/databases/pages/database_mongodb_page.dart',
-  'lib/features/databases/pages/database_mysql_variables_page.dart',
-  'lib/features/databases/pages/database_pg_privileges_page.dart',
-  'lib/features/databases/pages/database_redis_persistence_page.dart',
-  'lib/features/databases/pages/database_remote_config_page.dart',
-  'lib/features/databases/pages/database_slow_log_page.dart',
-  'lib/features/files/file_history_page.dart',
-  'lib/features/files/file_permission_page.dart',
-  'lib/features/files/recycle_bin_status_page.dart',
-  'lib/features/host_assets/pages/host_diagnostics_page.dart',
-  'lib/features/toolbox/pages/toolbox_supervisor_page.dart',
-  'lib/features/websites/pages/website_auth_basic_page.dart',
-  'lib/features/websites/pages/website_load_balancer_page.dart',
-};
+const Set<String> _legacyDirectApiImportFiles = <String>{};
 
 final RegExp _rawDialogPattern = RegExp(
   r'\b(?:showDialog|showModalBottomSheet|showGeneralDialog)\s*[<(\s]|\b(?:AlertDialog|SimpleDialog|Dialog)\s*[.(]',
 );
 final RegExp _rawScaffoldMessengerPattern = RegExp(r'\bScaffoldMessenger\.of\(');
 final RegExp _rawDioPattern = RegExp(r'\bDio\s*\(');
+final RegExp _dioEscapePattern = RegExp(r'\.dio\b');
 final RegExp _directApiImportPattern = RegExp(r'''import\s+['"].*api/v2/''');
 final RegExp _uiPresentationFilePattern = RegExp(
   r'(_page|_widget|_dialog|_sheet|_form|_part)\.dart$',
@@ -102,6 +83,11 @@ void main() {
       if (_rawDioPattern.hasMatch(lines[i])) {
         failures.add(
           '$path:${i + 1} 禁止直接实例化 Dio()，请复用 ApiClientManager / DioClient / PanelHttpClient',
+        );
+      }
+      if (_dioEscapePattern.hasMatch(lines[i])) {
+        failures.add(
+          '$path:${i + 1} 禁止逃逸访问 .dio 实例，请直接调用 DioClient 封装方法',
         );
       }
     }

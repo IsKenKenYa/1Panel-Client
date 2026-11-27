@@ -31,6 +31,56 @@ class DatabaseRepository {
     return response.data!;
   }
 
+  Future<List<Map<String, dynamic>>> searchMongodbDatabases(
+    DatabaseSearch request,
+  ) async {
+    final api = await _getApi();
+    return (await api.searchMongodbDatabases(request)).data?.items ?? [];
+  }
+
+  Future<List<Map<String, dynamic>>> searchPostgresqlDatabases(
+    DatabaseSearch request,
+  ) async {
+    final api = await _getApi();
+    return (await api.searchPostgresqlDatabases(request)).data?.items ?? [];
+  }
+
+  Future<Map<String, dynamic>> loadMysqlVariables({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadMysqlVariables(type: type, name: name)).data ?? {};
+  }
+
+  Future<Map<String, dynamic>> loadRedisPersistenceConf({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadRedisPersistenceConf(type: type, name: name)).data ?? {};
+  }
+
+  Future<void> updateRedisPersistenceConf(Map<String, dynamic> request) async {
+    final api = await _getApi();
+    await api.updateRedisPersistenceConf(request);
+  }
+
+  Future<Map<String, dynamic>> getRemoteDatabase(String name) async {
+    final api = await _getApi();
+    return (await api.getRemoteDatabase(name)).data ?? {};
+  }
+
+  Future<bool> checkRemoteDatabase(Map<String, dynamic> request) async {
+    final api = await _getApi();
+    return (await api.checkRemoteDatabase(request)).data ?? false;
+  }
+
+  Future<void> updateRemoteDatabase(Map<String, dynamic> request) async {
+    final api = await _getApi();
+    await api.updateRemoteDatabase(request);
+  }
+
   Future<void> unbindRemoteDatabase(int id) async {
     final api = await _getApi();
     await api.deleteRemoteDatabase({

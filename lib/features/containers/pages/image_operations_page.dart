@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/container_v2.dart';
+import 'package:onepanel_client/data/repositories/orchestration_repository.dart';
 import 'package:onepanel_client/data/models/container_image_models.dart';
 
 /// Image build/push/save/tag operations page.
@@ -33,16 +32,13 @@ class _ImageOperationsPageState extends State<ImageOperationsPage> {
     super.dispose();
   }
 
-  Future<ContainerV2Api> _getApi() async {
-    return ContainerV2Api(await ApiClientManager.instance.getCurrentClient());
-  }
-
   Future<void> _pushImage() async {
     if (_pushNameController.text.isEmpty) return;
     setState(() => _isPushing = true);
     try {
-      final api = await _getApi();
-      await api.pushImage(ImagePush(image: _pushNameController.text));
+      await OrchestrationRepository().pushImage(
+        ImagePush(image: _pushNameController.text),
+      );
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.imageOpsPushStarted);
     } catch (e) {
       if (mounted) SnackBarUtils.showError(context, context.l10n.imageOpsPushFailed);
@@ -55,8 +51,10 @@ class _ImageOperationsPageState extends State<ImageOperationsPage> {
     if (_tagNameController.text.isEmpty) return;
     setState(() => _isSaving = true);
     try {
-      final api = await _getApi();
-      await api.saveImage(ImageSave(images: [_tagNameController.text], filePath: '/tmp/${_tagNameController.text}.tar'));
+      await OrchestrationRepository().saveImage(ImageSave(
+        images: [_tagNameController.text],
+        filePath: '/tmp/${_tagNameController.text}.tar',
+      ));
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.imageOpsImageSaved);
     } catch (e) {
       if (mounted) SnackBarUtils.showError(context, context.l10n.commonSaveFailed);
@@ -69,8 +67,7 @@ class _ImageOperationsPageState extends State<ImageOperationsPage> {
     if (_sourceController.text.isEmpty || _targetController.text.isEmpty) return;
     setState(() => _isTagging = true);
     try {
-      final api = await _getApi();
-      await api.tagImage(ImageTag(
+      await OrchestrationRepository().tagImage(ImageTag(
         sourceImage: _sourceController.text,
         targetImage: _targetController.text,
       ));

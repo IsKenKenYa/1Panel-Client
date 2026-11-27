@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/container_v2.dart';
+import 'package:onepanel_client/features/containers/container_service.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 
 /// Container commit & prune operations page.
@@ -35,9 +34,7 @@ class _ContainerMaintenancePageState extends State<ContainerMaintenancePage> {
     if (containerId.isEmpty || _imageController.text.isEmpty) return;
     setState(() => _isCommitting = true);
     try {
-      final api =
-          ContainerV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.commitContainer(ContainerCommit(
+      await ContainerService().commitContainer(ContainerCommit(
         containerID: containerId,
         containerName: containerId,
         newImageName: _imageController.text,
@@ -54,13 +51,13 @@ class _ContainerMaintenancePageState extends State<ContainerMaintenancePage> {
   Future<void> _pruneContainers() async {
     setState(() => _isPruning = true);
     try {
-      final api =
-          ContainerV2Api(await ApiClientManager.instance.getCurrentClient());
-      final report = await api.pruneContainers(const ContainerPrune(pruneType: 'container'));
+      final report = await ContainerService().pruneContainers(
+        const ContainerPrune(pruneType: 'container'),
+      );
       if (mounted) {
         SnackBarUtils.showSuccess(
           context,
-          'Pruned: ${report.data?.spaceReclaimed ?? 0} bytes reclaimed',
+          'Pruned: ${report.spaceReclaimed ?? 0} bytes reclaimed',
         );
       }
     } catch (e) {

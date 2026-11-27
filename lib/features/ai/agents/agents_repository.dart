@@ -11,6 +11,30 @@ class AgentsRepository {
 
   Future<AIV2Api> _getApi() => _clientManager.getAiApi();
 
+  Future<List<Map<String, dynamic>>> listAgentPlugins(
+    Map<String, dynamic> request,
+  ) async {
+    final api = await _getApi();
+    return (await api.listAgentPlugins(request)).data ?? [];
+  }
+
+  Future<List<Map<String, dynamic>>> searchAgentPlugins(
+    Map<String, dynamic> request,
+  ) async {
+    final api = await _getApi();
+    return (await api.searchAgentPlugins(request)).data ?? [];
+  }
+
+  Future<void> operateAgentPlugin(Map<String, dynamic> request) async {
+    final api = await _getApi();
+    await api.operateAgentPlugin(request);
+  }
+
+  Future<void> installAgentMarketPlugin(Map<String, dynamic> request) async {
+    final api = await _getApi();
+    await api.installAgentMarketPlugin(request);
+  }
+
   Future<PageResult<AgentItem>> pageAgents({
     int page = 1,
     int pageSize = 20,

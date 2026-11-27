@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/container_v2.dart';
-import 'package:onepanel_client/data/models/container_docker_models.dart';
+import 'package:onepanel_client/features/containers/container_service.dart';
 
 /// Container file browser page.
 /// Mirrors frontend's container files tab: browse files inside a container.
@@ -11,15 +9,14 @@ class ContainerFilesPage extends StatefulWidget {
     super.key,
     required this.containerId,
     required this.containerName,
-    this.apiOverride,
+    this.serviceOverride,
   });
 
   final String containerId;
   final String containerName;
 
-  /// Test seam: overrides API construction (widget tests inject a mock).
   @visibleForTesting
-  final Future<ContainerV2Api> Function()? apiOverride;
+  final ContainerService? serviceOverride;
 
   @override
   State<ContainerFilesPage> createState() => _ContainerFilesPageState();
@@ -30,14 +27,6 @@ class _ContainerFilesPageState extends State<ContainerFilesPage> {
   String _currentPath = '/';
   bool _isLoading = true;
   String? _error;
-
-  Future<ContainerV2Api> _getApi() async {
-    final override = widget.apiOverride;
-    if (override != null) {
-      return override();
-    }
-    return ContainerV2Api(await ApiClientManager.instance.getCurrentClient());
-  }
 
   void _navigateUp() {
     if (_currentPath == '/' || _currentPath.isEmpty) return;
@@ -59,13 +48,12 @@ class _ContainerFilesPageState extends State<ContainerFilesPage> {
   Future<void> _loadFiles() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = await _getApi();
-      final response = await api.searchContainerFiles(ContainerFileRequest(
+      final service = widget.serviceOverride ?? ContainerService();
+      final data = await service.searchContainerFiles(
         containerId: widget.containerId,
         path: _currentPath,
-      ));
+      );
       if (mounted) {
-        final data = response.data ?? const [];
         setState(() {
           _files = data.map((e) => {'name': e.name, 'isDir': e.isDir, 'size': e.size}).toList();
           _isLoading = false;

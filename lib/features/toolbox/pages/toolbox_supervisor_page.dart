@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/host_tool_v2.dart';
+import 'package:onepanel_client/data/repositories/host_tool_repository.dart';
 import 'package:onepanel_client/data/models/host_tool_models.dart';
 
 /// Supervisor process management page.
@@ -30,13 +29,13 @@ class _ToolboxSupervisorPageState extends State<ToolboxSupervisorPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = HostToolV2Api(await ApiClientManager.instance.getCurrentClient());
-      final statusResponse = await api.getToolStatus(HostToolRequest(type: 'supervisord'));
-      final processResponse = await api.getSupervisorProcesses();
+      final repository = HostToolRepository();
+      final status = await repository.getToolStatus(HostToolRequest(type: 'supervisord'));
+      final processes = await repository.getSupervisorProcesses();
       if (mounted) {
         setState(() {
-          _status = statusResponse.data;
-          _processes = (processResponse.data ?? const []).map((e) => {'name': e.name, 'status': e.status.isNotEmpty ? e.status.first.status : 'unknown', 'pid': e.status.isNotEmpty ? e.status.first.pid : 'N/A'}).toList();
+          _status = status;
+          _processes = processes.map((e) => {'name': e.name, 'status': e.status.isNotEmpty ? e.status.first.status : 'unknown', 'pid': e.status.isNotEmpty ? e.status.first.pid : 'N/A'}).toList();
           _isLoading = false;
         });
       }
@@ -47,8 +46,7 @@ class _ToolboxSupervisorPageState extends State<ToolboxSupervisorPage> {
 
   Future<void> _operateProcess(String name, String operate) async {
     try {
-      final api = HostToolV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.operateSupervisorProcess(
+      await HostToolRepository().operateSupervisorProcess(
         HostToolProcessOperateRequest(name: name, operate: operate),
       );
       if (mounted) SnackBarUtils.showSuccess(context, '${_operateLabel(operate)} $name');

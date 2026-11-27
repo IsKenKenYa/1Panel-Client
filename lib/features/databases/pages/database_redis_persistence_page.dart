@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/database_v2.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
 
 /// Redis persistence configuration page.
 /// Mirrors frontend's database/redis persistence tab.
@@ -36,14 +35,13 @@ class _DatabaseRedisPersistencePageState
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.loadRedisPersistenceConf(
+      final config = await DatabaseRepository().loadRedisPersistenceConf(
         type: 'redis',
         name: widget.databaseName,
       );
       if (mounted) {
         setState(() {
-          _config = response.data ?? const <String, dynamic>{};
+          _config = config;
           _isLoading = false;
         });
       }
@@ -55,8 +53,7 @@ class _DatabaseRedisPersistencePageState
   Future<void> _update(Map<String, dynamic> request) async {
     setState(() => _isSaving = true);
     try {
-      final api = DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.updateRedisPersistenceConf(request);
+      await DatabaseRepository().updateRedisPersistenceConf(request);
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonUpdated);
       _load();
     } catch (e) {

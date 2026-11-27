@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/database_v2.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 
 /// MongoDB management page.
@@ -29,14 +28,12 @@ class _DatabaseMongodbPageState extends State<DatabaseMongodbPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.searchMongodbDatabases(
+      final data = await DatabaseRepository().searchMongodbDatabases(
         DatabaseSearch(database: widget.databaseName),
       );
       if (mounted) {
-        final data = response.data;
         setState(() {
-          _databases = data?.items ?? [];
+          _databases = data;
           _isLoading = false;
         });
       }

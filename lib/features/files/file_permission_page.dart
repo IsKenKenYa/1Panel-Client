@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/file_v2.dart';
-import 'package:onepanel_client/data/models/file/file_permission.dart';
+import 'package:onepanel_client/features/files/files_service.dart';
 
 /// File batch permission modification page.
 /// Mirrors frontend's file batch-role/chown operation.
@@ -30,22 +28,22 @@ class _FilePermissionPageState extends State<FilePermissionPage> {
   Future<void> _apply() async {
     setState(() => _isSaving = true);
     try {
-      final api = FileV2Api(await ApiClientManager.instance.getCurrentClient());
+      final service = FilesService();
       for (final path in widget.paths) {
         if (_modeController.text.isNotEmpty) {
-          await api.changeFileMode(FileModeChange(
-            path: path,
-            mode: int.tryParse(_modeController.text, radix: 8) ?? 420,
+          await service.changeFileMode(
+            path,
+            int.tryParse(_modeController.text, radix: 8) ?? 420,
             sub: _recursive,
-          ));
+          );
         }
         if (_ownerController.text.isNotEmpty || _groupController.text.isNotEmpty) {
-          await api.changeFileOwner(FileOwnerChange(
-            path: path,
-            user: _ownerController.text,
-            group: _groupController.text,
+          await service.changeFileOwner(
+            path,
+            _ownerController.text,
+            _groupController.text,
             sub: _recursive,
-          ));
+          );
         }
       }
       if (!mounted) return;

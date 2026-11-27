@@ -1,9 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/container_v2.dart';
-import 'package:onepanel_client/data/models/container_models.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/features/containers/container_service.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 /// Container inspect detail page.
@@ -36,16 +37,22 @@ class _ContainerInspectPageState extends State<ContainerInspectPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = ContainerV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.inspectContainer(InspectReq(id: widget.containerId, type: 'container'));
+      final content =
+          await ContainerService().inspectContainerFormatted(widget.containerId);
+      final data = content.isEmpty ? null : jsonDecode(content);
       if (mounted) {
         setState(() {
-          _inspectData = response.data is Map ? Map<String, dynamic>.from(response.data as Map) : null;
+          _inspectData = data is Map ? Map<String, dynamic>.from(data) : null;
           _isLoading = false;
         });
       }
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
+      if (mounted) {
+        setState(() {
+          _error = ErrorMessageUtils.userFacingMessage(e);
+          _isLoading = false;
+        });
+      }
     }
   }
 

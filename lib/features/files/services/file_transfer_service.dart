@@ -251,13 +251,19 @@ class FileTransferService {
   }
 
   Future<List<dynamic>> searchHistory(String path, {required int page}) async {
-    final api = await _repository.getApi();
-    final response = await api.searchHistory({
+    return searchHistoryByRequest({
       'path': path,
       'scope': 'current',
       'page': page,
       'pageSize': PagedQuery.listPageSize,
     });
+  }
+
+  Future<List<dynamic>> searchHistoryByRequest(
+    Map<String, dynamic> request,
+  ) async {
+    final api = await _repository.getApi();
+    final response = await api.searchHistory(request);
     return response.data ?? const [];
   }
 
@@ -267,13 +273,21 @@ class FileTransferService {
   }
 
   Future<void> restoreHistory(int id) async {
-    final api = await _repository.getApi();
-    await api.restoreHistory({'id': id});
+    await restoreHistoryByRequest({'id': id});
   }
 
   Future<void> deleteHistory(int id) async {
+    await deleteHistoryByRequest({'ids': [id]});
+  }
+
+  Future<void> restoreHistoryByRequest(Map<String, dynamic> request) async {
     final api = await _repository.getApi();
-    await api.deleteHistory({'ids': [id]});
+    await api.restoreHistory(request);
+  }
+
+  Future<void> deleteHistoryByRequest(Map<String, dynamic> request) async {
+    final api = await _repository.getApi();
+    await api.deleteHistory(request);
   }
 
   Future<List<String>> getWgetKeys() async {

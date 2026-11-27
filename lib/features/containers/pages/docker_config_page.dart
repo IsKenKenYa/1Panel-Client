@@ -3,9 +3,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/container_v2.dart';
-import 'package:onepanel_client/data/models/container_models.dart';
+import 'package:onepanel_client/features/containers/container_service.dart';
 
 /// Docker daemon configuration page.
 /// Mirrors frontend's container/setting page: view/edit daemon.json.
@@ -37,9 +35,7 @@ class _DockerConfigPageState extends State<DockerConfigPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = ContainerV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.getDaemonJsonFile();
-      final content = response.data ?? '';
+      final content = await ContainerService().getDaemonJson();
       _controller.text = content;
       if (mounted) {
         setState(() {
@@ -54,8 +50,7 @@ class _DockerConfigPageState extends State<DockerConfigPage> {
   Future<void> _save() async {
     setState(() => _isSaving = true);
     try {
-      final api = ContainerV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.updateDaemonJsonByFile(DaemonJsonUpdateByFile(file: _controller.text));
+      await ContainerService().updateDaemonJson(_controller.text);
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
     } catch (e) {
       if (mounted) SnackBarUtils.showError(context, context.l10n.commonSaveFailed);

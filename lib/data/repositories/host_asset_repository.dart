@@ -22,6 +22,24 @@ class HostAssetRepository {
     return _api ??= await _clientManager.getHostApi();
   }
 
+  Future<Map<String, dynamic>?> getDiagnosticsSummary() async {
+    final api = await _ensureApi();
+    return (await api.getDiagnosticsSummary()).data;
+  }
+
+  Future<String?> getDiagnosticsGoroutines() async {
+    final api = await _ensureApi();
+    return (await api.getDiagnosticsGoroutines()).data;
+  }
+
+  Future<void> createRuntimeProfile({
+    required String type,
+    int? duration,
+  }) async {
+    final api = await _ensureApi();
+    await api.createRuntimeProfile(type: type, duration: duration);
+  }
+
   Future<PageResult<HostInfo>> searchHosts(HostSearchRequest request) async {
     appLogger.dWithPackage(
       'data.repositories.host_asset',

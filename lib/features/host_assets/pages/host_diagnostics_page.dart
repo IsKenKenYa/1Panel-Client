@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/api/v2/host_v2.dart';
+import 'package:onepanel_client/data/repositories/host_asset_repository.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 
@@ -42,13 +41,13 @@ class _HostDiagnosticsPageState extends State<HostDiagnosticsPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = HostV2Api(await ApiClientManager.instance.getCurrentClient());
-      final summary = await api.getDiagnosticsSummary();
-      final goroutines = await api.getDiagnosticsGoroutines();
+      final repository = HostAssetRepository();
+      final summary = await repository.getDiagnosticsSummary();
+      final goroutines = await repository.getDiagnosticsGoroutines();
       if (mounted) {
         setState(() {
-          _summary = summary.data;
-          _goroutines = goroutines.data;
+          _summary = summary;
+          _goroutines = goroutines;
           _isLoading = false;
         });
       }
@@ -65,8 +64,7 @@ class _HostDiagnosticsPageState extends State<HostDiagnosticsPage> {
   Future<void> _captureProfile() async {
     setState(() => _isCapturing = true);
     try {
-      final api = HostV2Api(await ApiClientManager.instance.getCurrentClient());
-      await api.createRuntimeProfile(
+      await HostAssetRepository().createRuntimeProfile(
         type: _profileType,
         duration: _profileDuration,
       );

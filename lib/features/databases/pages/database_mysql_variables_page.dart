@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/database_v2.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
 
 /// MySQL variables & slow-log configuration page.
 /// Mirrors frontend's database/mysql variables and slow-log tabs.
@@ -30,12 +29,11 @@ class _DatabaseMysqlVariablesPageState
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
-      final response = await api.loadMysqlVariables(
+      final variables = await DatabaseRepository().loadMysqlVariables(
         type: 'mysql',
         name: widget.databaseName,
       );
-      if (mounted) setState(() { _variables = response.data ?? {}; _isLoading = false; });
+      if (mounted) setState(() { _variables = variables; _isLoading = false; });
     } catch (e) {
       if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
     }

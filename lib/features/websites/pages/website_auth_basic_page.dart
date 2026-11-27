@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/api/v2/website_v2.dart';
+import 'package:onepanel_client/data/repositories/website_config_repository.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 
 /// Website HTTP basic authentication page.
@@ -22,7 +21,6 @@ class WebsiteAuthBasicPage extends StatefulWidget {
 }
 
 class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
-  Future<WebsiteV2Api> _getApi() async => WebsiteV2Api(await ApiClientManager.instance.getCurrentClient());
   List<Map<String, dynamic>> _users = [];
   bool _isLoading = true;
   String? _error;
@@ -36,8 +34,9 @@ class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final api = await _getApi();
-      final result = await api.getWebsiteAuthConfig({'websiteId': widget.websiteId});
+      final result = await WebsiteConfigRepository().getWebsiteAuthConfig({
+        'websiteId': widget.websiteId,
+      });
       if (mounted) {
         final list = result['data'] as List? ?? [];
         setState(() {
@@ -52,8 +51,11 @@ class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
 
   Future<void> _deleteUser(int userId) async {
     try {
-      final api = await _getApi();
-      await api.updateWebsiteAuthConfig({'websiteId': widget.websiteId, 'id': userId, 'operate': 'delete'});
+      await WebsiteConfigRepository().updateWebsiteAuthConfig({
+        'websiteId': widget.websiteId,
+        'id': userId,
+        'operate': 'delete',
+      });
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
       _load();
     } catch (e) {
