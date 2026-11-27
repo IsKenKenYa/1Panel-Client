@@ -88,6 +88,13 @@ void main() {
     expect(find.text('2.3%'), findsOneWidget);
     expect(find.text('14.9%'), findsOneWidget);
     expect(find.text('22%'), findsOneWidget);
+    final cpuCell = tester.getRect(
+      find.ancestor(of: find.text('2.3%'), matching: find.byType(Container)).first,
+    );
+    final memCell = tester.getRect(
+      find.ancestor(of: find.text('14.9%'), matching: find.byType(Container)).first,
+    );
+    expect(cpuCell.height, closeTo(memCell.height, 0.5));
     expect(tester.takeException(), isNull);
 
     await pumpCard(tester, data: hostCard, width: 280, textScale: 2);
@@ -127,7 +134,15 @@ void main() {
     expect(find.text('已停止 18'), findsOneWidget);
     expect(find.text('69'), findsOneWidget);
     expect(find.text('Docker 29.9.3'), findsOneWidget);
-    expect(find.text('0.2% · 20.5 MB'), findsOneWidget);
+    expect(find.text('20.5 MB'), findsOneWidget);
+    expect(find.text('CPU 0.2%'), findsOneWidget);
+    final imgCell = tester.getRect(
+      find.ancestor(of: find.text('69'), matching: find.byType(Container)).first,
+    );
+    final usageCell = tester.getRect(
+      find.ancestor(of: find.text('20.5 MB'), matching: find.byType(Container)).first,
+    );
+    expect(imgCell.height, closeTo(usageCell.height, 0.5));
     expect(tester.takeException(), isNull);
 
     await pumpCard(tester, data: dockerCard, width: 280, textScale: 2);

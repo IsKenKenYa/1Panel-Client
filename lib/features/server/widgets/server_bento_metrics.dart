@@ -191,24 +191,27 @@ class _HostBentoView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ArcGaugeTile(
-                        title: l10n.serverCpuLabel,
-                        subtitle: cpuSubtitle,
-                        percent: offline ? null : metrics.cpuPercent,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _ArcGaugeTile(
+                          title: l10n.serverCpuLabel,
+                          subtitle: cpuSubtitle,
+                          percent: offline ? null : metrics.cpuPercent,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppDesignTokens.spacingSm),
-                    Expanded(
-                      child: _ArcGaugeTile(
-                        title: l10n.serverMemoryLabel,
-                        subtitle: memSubtitle,
-                        percent: offline ? null : metrics.memoryPercent,
+                      const SizedBox(width: AppDesignTokens.spacingSm),
+                      Expanded(
+                        child: _ArcGaugeTile(
+                          title: l10n.serverMemoryLabel,
+                          subtitle: memSubtitle,
+                          percent: offline ? null : metrics.memoryPercent,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppDesignTokens.spacingSm),
                 _CompactLinearTile(
@@ -322,6 +325,7 @@ class _DockerBentoView extends StatelessWidget {
     final imagesTile = _BentoCell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             isZh ? '镜像' : 'Images',
@@ -348,6 +352,7 @@ class _DockerBentoView extends StatelessWidget {
     final resourceTile = _BentoCell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             isZh ? '容器占用' : 'Usage',
@@ -359,21 +364,34 @@ class _DockerBentoView extends StatelessWidget {
           ),
           const SizedBox(height: AppDesignTokens.spacingXs),
           Text(
-            offline ? '--' : '$cpuText · $memUsedText',
+            offline ? '--' : memUsedText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
+          if (!offline && containerCpu != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              'CPU $cpuText',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
         ],
       ),
     );
 
+    final compactPanelVersion = metrics.panelVersion?.split(' ').first;
     final engineBar = _CompactLinearTile(
       label: metrics.engineVersion ?? 'Docker Engine',
-      badge: metrics.panelVersion,
+      badge: compactPanelVersion,
       valueText: offline || metrics.containersTotal == null
           ? '--'
           : '${runRatio.toStringAsFixed(0)}%',
@@ -407,12 +425,15 @@ class _DockerBentoView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(child: imagesTile),
-                    const SizedBox(width: AppDesignTokens.spacingSm),
-                    Expanded(child: resourceTile),
-                  ],
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: imagesTile),
+                      const SizedBox(width: AppDesignTokens.spacingSm),
+                      Expanded(child: resourceTile),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppDesignTokens.spacingSm),
                 engineBar,
@@ -561,13 +582,11 @@ class _ArcGaugeTile extends StatelessWidget {
     return _BentoCell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 title,
@@ -577,11 +596,11 @@ class _ArcGaugeTile extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-              if (subtitle != null)
-                _MiniStatusPill(label: subtitle!, color: color),
+              const SizedBox(height: 4),
+              _MiniStatusPill(label: subtitle ?? '--', color: color),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Center(
             child: SizedBox(
               width: 66,
@@ -665,15 +684,17 @@ class _CompactLinearTile extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: LinearProgressIndicator(
-                    minHeight: 7,
-                    value: percent == null
-                        ? 0
-                        : (percent! / 100).clamp(0.0, 1.0),
-                    color: color,
-                    backgroundColor: scheme.surfaceContainerHighest,
+                child: ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      minHeight: 7,
+                      value: percent == null
+                          ? 0
+                          : (percent! / 100).clamp(0.0, 1.0),
+                      color: color,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                    ),
                   ),
                 ),
               ),
