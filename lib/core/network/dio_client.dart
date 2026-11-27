@@ -338,6 +338,9 @@ class DioClient {
     _authInterceptor.updateApiKey(apiKey);
   }
 
+  /// 关闭底层连接池。
+  void close({bool force = false}) => _dio.close(force: force);
+
   /// 获取Dio实例（用于高级用法）
   Dio get dio => _dio;
 }

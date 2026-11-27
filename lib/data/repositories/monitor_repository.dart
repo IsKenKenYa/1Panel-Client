@@ -1,5 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../../api/v2/api_response_parser.dart';
+import '../../api/v2/monitor_v2.dart' as monitor_api;
+import '../../core/config/api_constants.dart';
+import '../../core/network/dio_client.dart';
 import '../models/monitor_models.dart';
 import '../models/monitoring_runtime_models.dart';
 import '../../core/services/logger/logger_service.dart';
@@ -16,13 +20,13 @@ class MonitorRepository {
   const MonitorRepository();
 
   /// Fetches the current monitoring metrics snapshot.
-  Future<MonitorMetricsSnapshot> getCurrentMetrics(dynamic client) async {
+  Future<MonitorMetricsSnapshot> getCurrentMetrics(DioClient client) async {
     try {
       final now = DateTime.now();
       final startTime = now.subtract(const Duration(hours: 1));
 
       final response = await client.post(
-        '/api/v2/hosts/monitor/search',
+        ApiConstants.buildApiPath('/hosts/monitor/search'),
         data: {
           'param': 'all',
           'startTime': startTime.toUtc().toIso8601String(),
@@ -44,7 +48,7 @@ class MonitorRepository {
 
   /// Fetches a time series for [param]/[valueKey] over [duration].
   Future<MonitorTimeSeries> getTimeSeries(
-    dynamic client,
+    DioClient client,
     String param,
     String valueKey, {
     String? io,
@@ -56,7 +60,7 @@ class MonitorRepository {
       final startTime = now.subtract(duration);
 
       final response = await client.post(
-        '/api/v2/hosts/monitor/search',
+        ApiConstants.buildApiPath('/hosts/monitor/search'),
         data: {
           'param': 'all',
           if (io != null) 'io': io,
@@ -80,7 +84,7 @@ class MonitorRepository {
 
   /// Batch-fetches all monitoring data (current metrics + time series).
   Future<MonitorDataPackage> getMonitorData(
-    dynamic client, {
+    DioClient client, {
     CancelToken? cancelToken,
     String? io,
     String? network,
@@ -92,7 +96,7 @@ class MonitorRepository {
     final start = startTime ?? now.subtract(duration);
 
     final response = await client.post(
-      '/api/v2/hosts/monitor/search',
+      ApiConstants.buildApiPath('/hosts/monitor/search'),
       cancelToken: cancelToken,
       data: {
         'param': 'all',
@@ -129,23 +133,23 @@ class MonitorRepository {
   /// 上游 service 要求 search 必须携带设备（deviceID/productName），先经
   /// GET /ai/gpu/options 取设备列表；无 GPU 设备时直接返回空，不再发起
   /// 必然 500 的历史查询。
-  Future<List<MonitorGpuInfo>> getGPUInfo(dynamic client) async {
+  Future<List<MonitorGpuInfo>> getGPUInfo(DioClient client) async {
     String? deviceId;
     String? productName;
     bool legacy = false;
-    final optionsResponse = await client.get('/api/v2/ai/gpu/options');
-    if (optionsResponse.data is Map) {
-      final body = Map<String, dynamic>.from(optionsResponse.data as Map);
-      final payload = body['data'] is Map
-          ? Map<String, dynamic>.from(body['data'] as Map)
-          : body;
-      final chartHide = payload['chartHide'];
-      if (chartHide is List && chartHide.isNotEmpty) {
-        final first = Map<String, dynamic>.from(chartHide.first as Map);
-        deviceId = (first['deviceID'] as String?)?.trim();
-        productName = (first['productName'] as String?)?.trim();
-        legacy = first['legacy'] == true;
-      }
+    final optionsResponse = await client.get(
+      ApiConstants.buildApiPath('/ai/gpu/options'),
+    );
+    final optionsPayload = ApiResponseParser.asMap(
+      optionsResponse.data,
+      fallbackToRootMap: true,
+    );
+    final chartHide = optionsPayload['chartHide'];
+    if (chartHide is List && chartHide.isNotEmpty) {
+      final first = Map<String, dynamic>.from(chartHide.first as Map);
+      deviceId = (first['deviceID'] as String?)?.trim();
+      productName = (first['productName'] as String?)?.trim();
+      legacy = first['legacy'] == true;
     }
     if ((deviceId == null || deviceId.isEmpty) &&
         (productName == null || productName.isEmpty)) {
@@ -156,7 +160,7 @@ class MonitorRepository {
     final startTime = now.subtract(const Duration(hours: 1));
 
     final response = await client.post(
-      '/api/v2/ai/gpu/search',
+      ApiConstants.buildApiPath('/ai/gpu/search'),
       data: {
         'startTime': startTime.toUtc().toIso8601String(),
         'endTime': now.toUtc().toIso8601String(),
@@ -167,28 +171,28 @@ class MonitorRepository {
     );
 
     if (response.data is Map) {
-      final body = Map<String, dynamic>.from(response.data as Map);
-      // 兼容信封 {code, message, data} 与已解包的 MonitorGPUData 两种形态。
-      final payload = body['data'] is Map
-          ? Map<String, dynamic>.from(body['data'] as Map)
-          : body;
+      final payload = ApiResponseParser.asMap(
+        response.data,
+        fallbackToRootMap: true,
+      );
       return MonitorGpuInfo.listFromGpuSearchData(payload);
     }
     throw const FormatException('Invalid GPU history response');
   }
 
   /// Fetches monitoring settings.
-  Future<MonitorSetting?> getSetting(dynamic client,
+  Future<MonitorSetting?> getSetting(DioClient client,
       {bool requireResponse = false}) async {
     try {
-      final response = await client.get('/api/v2/hosts/monitor/setting');
-      if (response.data != null && response.data is Map) {
-        final body = response.data as Map<String, dynamic>;
-        final payload = body['data'];
-        if (payload is Map<String, dynamic>) {
-          return MonitorSetting.fromJson(payload);
-        }
-        return MonitorSetting.fromJson(body);
+      final response = await client.get(
+        ApiConstants.buildApiPath('/hosts/monitor/setting'),
+      );
+      if (response.data is Map) {
+        final payload = ApiResponseParser.asMap(
+          response.data,
+          fallbackToRootMap: true,
+        );
+        return MonitorSetting.fromJson(payload);
       }
       if (requireResponse) {
         throw const FormatException('Invalid monitor settings response');
@@ -208,7 +212,7 @@ class MonitorRepository {
 
   /// Updates monitoring settings.
   Future<bool> updateSetting(
-    dynamic client, {
+    DioClient client, {
     int? interval,
     int? retention,
     bool? enabled,
@@ -238,7 +242,7 @@ class MonitorRepository {
 
       for (final update in updates) {
         await client.post(
-          '/api/v2/hosts/monitor/setting/update',
+          ApiConstants.buildApiPath('/hosts/monitor/setting/update'),
           data: update,
         );
       }
@@ -255,9 +259,9 @@ class MonitorRepository {
   }
 
   /// Cleans monitoring data.
-  Future<bool> cleanData(dynamic client) async {
+  Future<bool> cleanData(DioClient client) async {
     try {
-      await client.post('/api/v2/hosts/monitor/clean', data: {'type': 'host'});
+      await monitor_api.MonitorV2Api(client).clean();
       return true;
     } catch (e, stack) {
       appLogger.eWithPackage(
@@ -271,28 +275,33 @@ class MonitorRepository {
   }
 
   /// Fetches the list of network interfaces.
-  Future<List<String>> getNetworkOptions(dynamic client,
-          {bool requireResponse = false}) =>
-      _getOptions(client, '/api/v2/hosts/monitor/netoptions', requireResponse);
-
-  /// Fetches the list of IO devices.
-  Future<List<String>> getIOOptions(dynamic client,
-          {bool requireResponse = false}) =>
-      _getOptions(client, '/api/v2/hosts/monitor/iooptions', requireResponse);
-
-  Future<List<String>> _getOptions(
-      dynamic client, String path, bool requireResponse) async {
+  Future<List<String>> getNetworkOptions(DioClient client,
+      {bool requireResponse = false}) async {
     try {
-      final response = await client.get(path);
-      final body = response.data;
-      if (body is Map && body['data'] is List) {
-        return List<String>.from(body['data'] as List);
-      }
-      throw const FormatException('Invalid monitor device list');
+      final response = await monitor_api.MonitorV2Api(client).getNetworkOptions();
+      return response.data ?? const ['all'];
     } catch (e, stack) {
       appLogger.eWithPackage(
         _monitorRepoPackage,
-        'Failed to load monitor options from $path',
+        'Failed to load monitor network options',
+        error: e,
+        stackTrace: stack,
+      );
+      if (requireResponse) rethrow;
+      return const ['all'];
+    }
+  }
+
+  /// Fetches the list of IO devices.
+  Future<List<String>> getIOOptions(DioClient client,
+      {bool requireResponse = false}) async {
+    try {
+      final response = await monitor_api.MonitorV2Api(client).getIoOptions();
+      return response.data ?? const ['all'];
+    } catch (e, stack) {
+      appLogger.eWithPackage(
+        _monitorRepoPackage,
+        'Failed to load monitor IO options',
         error: e,
         stackTrace: stack,
       );

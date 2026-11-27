@@ -87,17 +87,6 @@ extension _FilesViewAsyncActions on _FilesViewState {
       if (context.mounted) {
         SnackBarUtils.showSuccess(context, l10n.filesFavoritesAdded);
       }
-    } on DioException catch (e) {
-      appLogger.eWithPackage('files_page', '_toggleFavorite: 失败', error: e);
-      if (!context.mounted) return;
-      final errorMsg = e.response?.data?.toString() ?? e.message ?? '';
-      // Server returns "已收藏" / "already" for duplicate favorites — treat as
-      // success rather than showing an error to the user.
-      if (errorMsg.contains('已收藏') || errorMsg.contains('already')) {
-        SnackBarUtils.showInfo(context, l10n.filesFavoritesAdded);
-      } else {
-        SnackBarUtils.showErrorWithDebugDetails(context, l10n.filesFavoritesLoadFailed, error: e);
-      }
     } catch (e, stackTrace) {
       appLogger.eWithPackage(
         'files_page',
@@ -106,12 +95,17 @@ extension _FilesViewAsyncActions on _FilesViewState {
         stackTrace: stackTrace,
       );
       if (!context.mounted) return;
-      final errorMsg = e.toString();
-      // Same duplicate-favorite handling for non-Dio exceptions.
+      final errorMsg = ErrorMessageUtils.userFacingMessage(e);
+      // 服务端返回「已收藏 / already」时视为已收藏成功。
       if (errorMsg.contains('已收藏') || errorMsg.contains('already')) {
         SnackBarUtils.showInfo(context, l10n.filesFavoritesAdded);
       } else {
-        SnackBarUtils.showErrorWithDebugDetails(context, l10n.filesFavoritesLoadFailed, error: e, stackTrace: stackTrace);
+        SnackBarUtils.showErrorWithDebugDetails(
+          context,
+          l10n.filesFavoritesLoadFailed,
+          error: e,
+          stackTrace: stackTrace,
+        );
       }
     }
   }

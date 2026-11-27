@@ -1,4 +1,3 @@
-export '../../api/v2/ai_v2.dart';
 export '../../data/models/ai_models.dart';
 export '../../data/models/ai/agent_models.dart';
 export 'ai_service.dart';

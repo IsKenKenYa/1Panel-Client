@@ -37,7 +37,7 @@ class OnePanelAdapter implements PanelAdapter {
       apiKey: config.apiKey,
       allowInsecureTls: config.allowInsecureTls,
     );
-    return OnePanelSession._(client, () => client.dio.close(force: true));
+    return OnePanelSession._(client, () => client.close(force: true));
   }
 }
 
@@ -79,7 +79,7 @@ class OnePanelSession implements PanelSession {
   Future<ServerConnectionResult> testConnection() async {
     final stopwatch = Stopwatch()..start();
     try {
-      final response = await client.dio.get<dynamic>(
+      final response = await client.get<dynamic>(
         ApiConstants.buildApiPath(ApiPaths.dashboardBaseOs),
         options: Options(extra: {RetryInterceptor.disableRetryKey: true}),
       );
@@ -90,7 +90,8 @@ class OnePanelSession implements PanelSession {
         final data = response.data is Map<String, dynamic>
             ? response.data as Map<String, dynamic>
             : null;
-        if (data != null && (data['code'] == null || data['code'] == 200) &&
+        if (data != null &&
+            (data['code'] == null || data['code'] == 200) &&
             data['data'] is Map<String, dynamic>) {
           final os = (data['data'] as Map<String, dynamic>)['os'];
           return ServerConnectionResult(
@@ -99,8 +100,6 @@ class OnePanelSession implements PanelSession {
             responseTime: stopwatch.elapsed,
           );
         }
-        // 1Panel 业务层错误（HTTP 200 + code != 200）透出服务端原因，
-        // 例如 IP 白名单拒绝：{"code":401,"message":"调用 API 接口 IP 不在白名单"}。
         return resolveConnectionFailure(data, stopwatch.elapsed);
       }
 
@@ -109,43 +108,17 @@ class OnePanelSession implements PanelSession {
         errorMessage: 'Invalid response from server',
         responseTime: stopwatch.elapsed,
       );
-    } on DioException catch (e) {
+    } on NetworkException catch (e) {
       stopwatch.stop();
-      final body = e.response?.data;
-      if (body is Map<String, dynamic> && body['message'] is String) {
-        return resolveConnectionFailure(body, stopwatch.elapsed);
-      }
-      String errorMessage;
-
-      switch (e.type) {
-        case DioExceptionType.connectionTimeout:
-        case DioExceptionType.sendTimeout:
-        case DioExceptionType.receiveTimeout:
-          errorMessage = 'Connection timeout';
-          break;
-        case DioExceptionType.connectionError:
-          errorMessage = 'Cannot connect to server';
-          break;
-        case DioExceptionType.badResponse:
-          if (e.response?.statusCode == 401) {
-            errorMessage = 'Authentication failed: Invalid API key';
-          } else {
-            errorMessage =
-                'Server error: ${e.response?.statusCode ?? 'Unknown'}';
-          }
-          break;
-        default:
-          errorMessage = 'Connection failed: ${e.message}';
-      }
-
+      final resolved = resolveConnectionFailure(
+        {'message': e.message},
+        stopwatch.elapsed,
+      );
       return ServerConnectionResult(
         success: false,
-        errorMessage: errorMessage,
+        errorMessage: resolved.errorMessage,
         responseTime: stopwatch.elapsed,
-        isNetworkError: e.type == DioExceptionType.connectionError ||
-            e.type == DioExceptionType.connectionTimeout ||
-            e.type == DioExceptionType.sendTimeout ||
-            e.type == DioExceptionType.receiveTimeout,
+        isNetworkError: e is NetworkConnectionException,
       );
     } catch (e) {
       stopwatch.stop();
