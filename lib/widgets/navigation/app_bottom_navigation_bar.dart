@@ -83,11 +83,15 @@ class AppBottomNavigationBar extends StatelessWidget {
     if (!glass) {
       return _buildMaterialBar(context, safeIndex, scheme);
     }
-    // 主题表面色直接混合，降低滚动内容的对比度，保留预设的模糊和折射。
-    // 方向光/菲涅尔等质感参数由 chromeGlassSettings 统一给出。
+    final brightness = Theme.of(context).brightness;
     final barSettings = chromeGlassSettings(
-      Theme.brightnessOf(context),
-      scheme.surfaceContainer.withValues(alpha: 0.90),
+      brightness,
+      brightness == Brightness.dark
+          ? scheme.surfaceContainer
+          : scheme.surfaceContainerLowest,
+    );
+    final indicatorTint = scheme.onSurface.withValues(
+      alpha: brightness == Brightness.dark ? 0.14 : 0.10,
     );
     final quality = UIRenderPolicy.premiumGlassAllowed
         ? GlassQuality.premium
@@ -125,7 +129,8 @@ class AppBottomNavigationBar extends StatelessWidget {
         unselectedIconColor: scheme.onSurfaceVariant,
         selectedLabelColor: scheme.onSurface,
         unselectedLabelColor: scheme.onSurfaceVariant,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: indicatorTint,
+        indicatorSettings: chromeGlassIndicatorSettings(),
         settings: barSettings,
         quality: quality,
         backgroundQuality: quality,
@@ -157,7 +162,13 @@ class AppBottomNavigationBar extends StatelessWidget {
       height: overGlass ? _glassBarHeight : null,
       backgroundColor: overGlass ? Colors.transparent : null,
       elevation: overGlass ? 0 : null,
-      indicatorColor: overGlass ? scheme.secondaryContainer : null,
+      indicatorColor: overGlass
+          ? scheme.onSurface.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.14
+                  : 0.10,
+            )
+          : null,
       labelTextStyle: overGlass
           ? WidgetStateProperty.resolveWith((states) {
               final color = switch (states) {

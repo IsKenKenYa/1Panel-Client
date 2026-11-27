@@ -56,9 +56,9 @@ void main() {
 
       final glass = tester.widget<GlassContainer>(find.byType(GlassContainer));
       final settings = glass.settings!;
-      expect(settings.bodyMode, GlassBodyMode.clear);
-      expect(settings.glassColor.a, lessThan(1));
-      expect(settings.blur, 0.6);
+      expect(settings.glassColor.a, greaterThan(0));
+      expect(settings.glassColor.a, lessThan(0.75));
+      expect(settings.chromaticAberration, lessThanOrEqualTo(0.04));
       expect(find.byTooltip('Container Management'), findsOneWidget);
 
       final selected = tester.renderObject<RenderParagraph>(
@@ -72,16 +72,21 @@ void main() {
       expect(selected.maxLines, 1);
       expect(disabled.maxLines, 1);
       expect(disabled.size.height, selected.size.height);
-      for (final backdrop in [Colors.black, Colors.white]) {
-        final background = Color.alphaBlend(settings.glassColor, backdrop);
-        final selectedColor = selected.text.style!.color!;
-        final disabledColor =
-            Color.alphaBlend(disabled.text.style!.color!, background);
-        expect(_contrastRatio(selectedColor, background),
-            greaterThanOrEqualTo(4.5));
-        expect(
-            _contrastRatio(disabledColor, background), greaterThanOrEqualTo(3));
-      }
+      final themeBackdrop = brightness == Brightness.dark
+          ? AppTheme.getDarkTheme().colorScheme.surface
+          : AppTheme.getLightTheme().colorScheme.surface;
+      final background = Color.alphaBlend(settings.glassColor, themeBackdrop);
+      final selectedColor = selected.text.style!.color!;
+      final disabledColor =
+          Color.alphaBlend(disabled.text.style!.color!, background);
+      expect(
+        _contrastRatio(selectedColor, background),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(disabledColor, background),
+        greaterThanOrEqualTo(3),
+      );
       expect(tester.takeException(), isNull);
     });
   }

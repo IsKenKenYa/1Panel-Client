@@ -2,31 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 
-/// 液态玻璃模式下壳层铬件（顶栏/底栏）共享的玻璃参数。
+/// 液态玻璃模式下壳层铬件（顶栏/底栏）共享的光学参数。
 ///
-/// iOS 27 预设按 premium 路径标定：方向光与菲涅尔为 0，rimLight 由
-/// premium 的 rim band 承担。standard 路径（Android GLES / Web）没有
-/// rim band，包文档指明以 specular highlight 替代 rimLight，而 specular
-/// 由 lightIntensity 驱动——预设的 0 会让 standard 玻璃失去高光，观感
-/// 偏平。此处按包内 ios26Dark 的标定三元组（lightIntensity 0.18、
-/// ambientStrength 0.05、fresnelStrength 0.30）为 standard 补齐方向光
-/// 与菲涅尔；Apple 侧 premium 保持预设原值，维持 iOS 27 复刻。
-/// chromaticAberration 0.18 沿用安卓玻璃增强既有取值。
+/// - Apple Metal（`GlassQuality.premium`）：使用官方 `ios27Light` / `ios27Dark`
+///   光学预设，搭配低透明染色保持通透与边缘折射。
+/// - Android / Desktop / Web（`GlassQuality.standard`）：使用真实背景模糊
+///   （`blur: 10.0`）、原生平滑边缘高光（`rimLight` / `edgeAbsorption`）与
+///   低透明染色（暗色 22%、浅色 56%），关闭色散并收敛边缘折射厚度。
 LiquidGlassSettings chromeGlassSettings(Brightness brightness, Color tint) {
-  final base = brightness == Brightness.dark
-      ? LiquidGlassSettings.ios27Dark
-      : LiquidGlassSettings.ios27Light;
-  final tinted = base.copyWith(
-    bodyMode: GlassBodyMode.clear,
-    glassColor: tint,
-    chromaticAberration: 0.18,
-  );
+  final isDark = brightness == Brightness.dark;
   if (UIRenderPolicy.premiumGlassAllowed) {
-    return tinted;
+    final base = isDark
+        ? LiquidGlassSettings.ios27Dark
+        : LiquidGlassSettings.ios27Light;
+    return base.copyWith(
+      glassColor: tint.withValues(alpha: isDark ? 0.22 : 0.56),
+      chromaticAberration: 0.0,
+    );
   }
-  return tinted.copyWith(
-    lightIntensity: brightness == Brightness.dark ? 0.18 : 0.22,
-    ambientStrength: 0.05,
-    fresnelStrength: 0.30,
+  return LiquidGlassSettings(
+    glassColor: tint.withValues(alpha: isDark ? 0.22 : 0.56),
+    blur: 10.0,
+    thickness: 16.0,
+    refractiveIndex: 1.16,
+    saturation: isDark ? 1.40 : 1.55,
+    lightIntensity: isDark ? 0.20 : 0.12,
+    ambientStrength: isDark ? 0.04 : 0.08,
+    fresnelStrength: isDark ? 0.35 : 0.25,
+    edgeAbsorption: 0.035,
+    rimLight: isDark ? 0.65 : 0.85,
+    rimShade: isDark ? 0.0 : 0.45,
+    chromaticAberration: 0.0,
+    lightAngle: GlassDefaults.lightAngle,
   );
+}
+
+/// 液态玻璃底栏激活胶囊指示器的光学参数。
+LiquidGlassSettings chromeGlassIndicatorSettings() {
+  return UIRenderPolicy.premiumGlassAllowed
+      ? LiquidGlassSettings.ios27Indicator
+      : LiquidGlassSettings.classicIndicator;
 }
