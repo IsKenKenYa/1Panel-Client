@@ -7,7 +7,7 @@ import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_storage_usage.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_panel.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 
@@ -69,7 +69,7 @@ class VmStorageTab extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[
-                  ExpressiveSection(
+                  SectionCard.list(
                     title: l10n.vmTabStorages,
                     isBusy: provider.storages.isEmpty == false &&
                         provider.isMutating,

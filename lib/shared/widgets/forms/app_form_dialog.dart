@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 ///
 /// 全仓所有「AlertDialog 内表单」必须复用本组件（或
 /// [showAppFormDialog] helper），统一：
-/// - actions 行：取消 TextButton + 确认 FilledButton；
+/// - actions 行：取消 TextButton + 确认 FilledButton，选择弹窗使用关闭 TextButton；
 /// - 防重复提交：[isSaving] 为 true 时确认按钮禁用并内嵌 spinner；
 /// - 圆角/背景：由全局 dialogTheme 承担（radiusXl=28）。
 class AppFormDialog extends StatelessWidget {
@@ -23,7 +23,7 @@ class AppFormDialog extends StatelessWidget {
 
   final String title;
   final Widget content;
-  final Future<void> Function() onConfirm;
+  final Future<void> Function()? onConfirm;
   final bool isSaving;
   final String? confirmLabel;
   final IconData? confirmIcon;
@@ -45,32 +45,49 @@ class AppFormDialog extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: isSaving ? null : () => Navigator.of(context).pop(),
-            child: Text(l10n.commonCancel),
+            child: Text(onConfirm == null ? l10n.commonClose : l10n.commonCancel),
           ),
-          FilledButton.icon(
-            key: confirmButtonKey,
-            style: destructive
-                ? FilledButton.styleFrom(
-                    backgroundColor: colorScheme.error,
-                    foregroundColor: colorScheme.onError,
-                  )
-                : null,
-            onPressed: isSaving ? null : onConfirm,
-            icon: isSaving || confirmIcon == null ? null : Icon(confirmIcon),
-            label: isSaving
-                ? SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      semanticsLabel: l10n.commonLoading,
-                    ),
-                  )
-                : Text(confirmLabel ?? l10n.commonConfirm),
-          ),
+          if (onConfirm != null)
+            FilledButton.icon(
+              key: confirmButtonKey,
+              style: destructive
+                  ? FilledButton.styleFrom(
+                      backgroundColor: colorScheme.error,
+                      foregroundColor: colorScheme.onError,
+                    )
+                  : null,
+              onPressed: isSaving ? null : onConfirm,
+              icon: isSaving || confirmIcon == null ? null : Icon(confirmIcon),
+              label: isSaving
+                  ? SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        semanticsLabel: l10n.commonLoading,
+                      ),
+                    )
+                  : Text(confirmLabel ?? l10n.commonConfirm),
+            ),
         ],
       ),
     );
   }
+}
+
+/// 选择条目后直接返回结果，关闭时返回 null。
+Future<T?> showAppSelectionDialog<T>(
+  BuildContext context, {
+  required String title,
+  required WidgetBuilder builder,
+}) {
+  return showDialog<T>(
+    context: context,
+    builder: (dialogContext) => AppFormDialog(
+      title: title,
+      content: builder(dialogContext),
+      onConfirm: null,
+    ),
+  );
 }
 
 /// [AppFormDialog] 的便捷 helper：确认后 pop(true)，取消 pop(false)。

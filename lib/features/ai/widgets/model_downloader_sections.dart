@@ -5,7 +5,6 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/model_downloader_models.dart';
 import 'package:onepanel_client/features/ai/providers/model_downloader_provider.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
 
 /// 推荐模型分区。
 class ModelFeaturedSection extends StatelessWidget {
@@ -19,23 +18,26 @@ class ModelFeaturedSection extends StatelessWidget {
     final families = provider.featured.families;
     final items = provider.featured.items;
 
-    return ExpressiveSection(
+    return SectionCard.list(
       title: l10n.modelDownloaderFeaturedSectionTitle,
       isBusy: provider.featuredLoading,
-      actions: <Widget>[
-        IconButton(
-          icon: const Icon(Icons.sync_outlined),
-          tooltip: l10n.modelDownloaderFeaturedSyncAction,
-          onPressed: provider.isMutating ? null : () => _syncFeatured(context),
-        ),
-        IconButton(
-          icon: const Icon(Icons.refresh_outlined),
-          tooltip: l10n.commonRefresh,
-          onPressed: provider.featuredLoading
-              ? null
-              : () => provider.loadFeatured(family: provider.featuredFamily),
-        ),
-      ],
+      action: Wrap(
+        alignment: WrapAlignment.end,
+        children: <Widget>[
+          IconButton(
+            icon: const Icon(Icons.sync_outlined),
+            tooltip: l10n.modelDownloaderFeaturedSyncAction,
+            onPressed: provider.isMutating ? null : () => _syncFeatured(context),
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh_outlined),
+            tooltip: l10n.commonRefresh,
+            onPressed: provider.featuredLoading
+                ? null
+                : () => provider.loadFeatured(family: provider.featuredFamily),
+          ),
+        ],
+      ),
       children: <Widget>[
         if (families.isNotEmpty)
           Padding(
@@ -163,16 +165,14 @@ class _ModelSearchSectionState extends State<ModelSearchSection> {
     final provider = widget.provider;
     final results = provider.searchResults;
 
-    return ExpressiveSection(
+    return SectionCard.list(
       title: l10n.modelDownloaderSearchSectionTitle,
       isBusy: provider.searchLoading,
-      actions: <Widget>[
-        IconButton(
-          icon: const Icon(Icons.search),
-          tooltip: l10n.modelDownloaderSearchAction,
-          onPressed: () => _submit(),
-        ),
-      ],
+      action: IconButton(
+        icon: const Icon(Icons.search),
+        tooltip: l10n.modelDownloaderSearchAction,
+        onPressed: () => _submit(),
+      ),
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -317,16 +317,14 @@ class ModelTasksSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tasks = provider.tasks;
-    return ExpressiveSection(
+    return SectionCard.list(
       title: l10n.modelDownloaderTasksSectionTitle,
       isBusy: provider.taskLoading,
-      actions: <Widget>[
-        IconButton(
-          icon: const Icon(Icons.refresh_outlined),
-          tooltip: l10n.commonRefresh,
-          onPressed: provider.taskLoading ? null : provider.loadTasks,
-        ),
-      ],
+      action: IconButton(
+        icon: const Icon(Icons.refresh_outlined),
+        tooltip: l10n.commonRefresh,
+        onPressed: provider.taskLoading ? null : provider.loadTasks,
+      ),
       children: <Widget>[
         if (tasks.isEmpty)
           ExpressiveHint(
@@ -606,16 +604,14 @@ class ModelLocalSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final models = provider.localModels;
-    return ExpressiveSection(
+    return SectionCard.list(
       title: l10n.modelDownloaderLocalSectionTitle,
       isBusy: provider.localLoading,
-      actions: <Widget>[
-        IconButton(
-          icon: const Icon(Icons.refresh_outlined),
-          tooltip: l10n.commonRefresh,
-          onPressed: provider.localLoading ? null : provider.loadLocalModels,
-        ),
-      ],
+      action: IconButton(
+        icon: const Icon(Icons.refresh_outlined),
+        tooltip: l10n.commonRefresh,
+        onPressed: provider.localLoading ? null : provider.loadLocalModels,
+      ),
       children: <Widget>[
         if (models.isEmpty)
           ExpressiveHint(

@@ -8,8 +8,8 @@ extension _FilesViewAsyncActions on _FilesViewState {
     AppLocalizations l10n,
   ) {
     appLogger.dWithPackage('files_page', '_startDownload: 开始下载 ${file.name}');
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
+    SnackBarUtils.showCustom(
+      context,
       SnackBar(
         content: ListenableBuilder(
           listenable: provider,
@@ -34,10 +34,7 @@ extension _FilesViewAsyncActions on _FilesViewState {
         duration: const Duration(seconds: 30),
         action: SnackBarAction(
           label: l10n.commonCancel,
-          onPressed: () {
-            provider.cancelDownload();
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          },
+          onPressed: () => provider.cancelDownload(),
         ),
       ),
     );

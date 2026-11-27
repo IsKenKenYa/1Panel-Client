@@ -20,7 +20,7 @@ import 'package:onepanel_client/features/shell/controllers/current_server_contro
 import 'package:onepanel_client/features/shell/shell_navigation.dart';
 import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
 import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
-import 'package:onepanel_client/shared/widgets/section_card.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -51,44 +51,35 @@ class _SettingsPageState extends State<SettingsPage> {
     final supportsNative =
         widget.isWindowsHost == true || UIRenderPolicy.canSelectNativeMode();
     try {
-      final selected = await showDialog<UIRenderMode>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(l10n.settingsUIRenderMode),
-          scrollable: true,
-          content: RadioGroup<UIRenderMode>(
-            groupValue:
-                settings.nativeHostMissing ? null : settings.uiRenderMode,
-            onChanged: (mode) => Navigator.pop(dialogContext, mode),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (supportsNative)
-                  RadioListTile<UIRenderMode>(
-                    title: Text(l10n.settingsUIRenderModeNative),
-                    subtitle: UIRenderPolicy.isAppleHost
-                        ? Text(l10n.settingsUIRenderModeAppleGlassDesc)
-                        : null,
-                    value: UIRenderMode.native,
-                  ),
+      final selected = await showAppSelectionDialog<UIRenderMode>(
+        context,
+        title: l10n.settingsUIRenderMode,
+        builder: (dialogContext) => RadioGroup<UIRenderMode>(
+          groupValue:
+              settings.nativeHostMissing ? null : settings.uiRenderMode,
+          onChanged: (mode) => Navigator.pop(dialogContext, mode),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (supportsNative)
                 RadioListTile<UIRenderMode>(
-                  title: Text(l10n.settingsUIRenderModeLiquidGlass),
-                  subtitle: Text(l10n.settingsUIRenderModeLiquidGlassDesc),
-                  value: UIRenderMode.liquidGlass,
+                  title: Text(l10n.settingsUIRenderModeNative),
+                  subtitle: UIRenderPolicy.isAppleHost
+                      ? Text(l10n.settingsUIRenderModeAppleGlassDesc)
+                      : null,
+                  value: UIRenderMode.native,
                 ),
-                RadioListTile<UIRenderMode>(
-                  title: Text(l10n.settingsUIRenderModeMD3),
-                  value: UIRenderMode.md3,
-                ),
-              ],
-            ),
+              RadioListTile<UIRenderMode>(
+                title: Text(l10n.settingsUIRenderModeLiquidGlass),
+                subtitle: Text(l10n.settingsUIRenderModeLiquidGlassDesc),
+                value: UIRenderMode.liquidGlass,
+              ),
+              RadioListTile<UIRenderMode>(
+                title: Text(l10n.settingsUIRenderModeMD3),
+                value: UIRenderMode.md3,
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.commonClose),
-            ),
-          ],
         ),
       );
       if (!mounted || selected == null) return;
@@ -161,7 +152,8 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spec = AdaptiveLayoutSpec.of(context);
-    final canPop = Navigator.canPop(context);
+    final inShell = ShellDrawerScope.maybeOf(context) != null;
+    final canPop = !inShell && Navigator.canPop(context);
     final (renderMode, hostMissing, languageCode) = context.select(
       (AppSettingsController settings) => (
         settings.uiRenderMode,
@@ -197,12 +189,11 @@ class _SettingsPageState extends State<SettingsPage> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: spec.isPhone || canPop
           ? AppBar(
-              leading: canPop
-                  ? const BackButton()
-                  : buildShellDrawerLeading(
-                      context,
-                      key: const Key('shell-drawer-menu-button'),
-                    ),
+              automaticallyImplyLeading: false,
+              leading: buildShellOrBackLeading(
+                context,
+                drawerKey: const Key('shell-drawer-menu-button'),
+              ),
               title: Text(l10n.settingsPageTitle),
             )
           : null,

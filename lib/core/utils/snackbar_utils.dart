@@ -19,6 +19,13 @@ class SnackBarUtils {
   static DateTime _currentContentExpiresAt =
       DateTime.fromMillisecondsSinceEpoch(0);
 
+  static void showCustom(BuildContext context, SnackBar snackBar) {
+    _currentContentKey = null;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(snackBar);
+  }
+
   static void showSuccess(BuildContext context, String message,
       {SnackBarAction? action}) {
     _show(context,

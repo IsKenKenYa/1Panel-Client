@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/alert_models.dart';
 import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 
@@ -41,7 +41,7 @@ class AlertLogTab extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[
-                  ExpressiveSection(
+                  SectionCard.list(
                     title: l10n.alertTabLogs,
                     isBusy: provider.logLoading,
                     children: <Widget>[

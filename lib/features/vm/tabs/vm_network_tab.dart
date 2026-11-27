@@ -6,7 +6,6 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
 
 /// 网络分区：NAT / Bridge / Macvtap 三类与已用 IP 查看。
 class VmNetworkTab extends StatelessWidget {
@@ -67,7 +66,7 @@ class VmNetworkTab extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[
-                  ExpressiveSection(
+                  SectionCard.list(
                     title: l10n.vmTabNetworks,
                     isBusy:
                         provider.networks.isEmpty == false &&

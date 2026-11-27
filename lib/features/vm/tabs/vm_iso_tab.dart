@@ -6,7 +6,6 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_iso_form.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 
 /// ISO 分区：状态标签、导入进度与三种来源入口。
@@ -65,7 +64,7 @@ class VmIsoTab extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[
-                  ExpressiveSection(
+                  SectionCard.list(
                     title: l10n.vmTabIso,
                     isBusy:
                         provider.isos.isEmpty == false && provider.isMutating,

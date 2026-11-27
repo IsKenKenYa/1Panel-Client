@@ -11,7 +11,6 @@ import 'package:onepanel_client/features/vm/widgets/vm_instance_actions.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_instance_card.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_instance_dialogs.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_monitor_dialog.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
 
 /// 虚拟机实例分区：列表、筛选与创建入口。
 class VmInstanceTab extends StatelessWidget {
@@ -49,7 +48,7 @@ class VmInstanceTab extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[
-                  ExpressiveSection(
+                  SectionCard.list(
                     title: l10n.vmTabInstances,
                     isBusy: provider.vmState.isLoading,
                     children: <Widget>[

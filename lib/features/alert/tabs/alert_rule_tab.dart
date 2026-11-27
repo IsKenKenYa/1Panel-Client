@@ -8,7 +8,7 @@ import 'package:onepanel_client/features/alert/alert_types.dart';
 import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
 import 'package:onepanel_client/features/alert/widgets/alert_rule_form.dart';
 import 'package:onepanel_client/features/alert/widgets/alert_configuration_row.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 
@@ -49,7 +49,7 @@ class AlertRuleTab extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[
-                  ExpressiveSection(
+                  SectionCard.list(
                     title: l10n.alertTabRules,
                     isBusy: provider.ruleLoading,
                     children: <Widget>[

@@ -47,6 +47,43 @@ class SectionCard extends StatelessWidget {
     this.divider = false,
   });
 
+  /// 使用统一分隔线展示一组内容条目。
+  factory SectionCard.list({
+    Key? key,
+    required String title,
+    required List<Widget> children,
+    Widget? action,
+    bool isBusy = false,
+  }) {
+    return SectionCard(
+      key: key,
+      title: title,
+      action: action,
+      isBusy: isBusy,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final (index, child) in children.indexed) ...[
+              child,
+              if (index < children.length - 1)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: AppDesignTokens.spacingLg,
+                  endIndent: AppDesignTokens.spacingLg,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .outlineVariant
+                      .withValues(alpha: 0.5),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   /// 分组标题；为 null 时渲染纯卡片分组（无标题行）。
   final String? title;
   final String? description;

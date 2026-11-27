@@ -2,13 +2,9 @@ import 'dart:io';
 
 const List<String> _uiRoots = <String>['lib/features', 'lib/pages'];
 
-const Set<String> _legacyRawDialogFiles = <String>{
-  'lib/pages/settings/settings_page.dart',
-};
+const Set<String> _legacyRawDialogFiles = <String>{};
 
-const Set<String> _legacyRawScaffoldMessengerFiles = <String>{
-  'lib/features/files/files_page/files_page_async_actions_part.dart',
-};
+const Set<String> _legacyRawScaffoldMessengerFiles = <String>{};
 
 const Set<String> _legacyDirectApiImportFiles = <String>{
   'lib/features/ai/pages/ai_agent_plugins_page.dart',

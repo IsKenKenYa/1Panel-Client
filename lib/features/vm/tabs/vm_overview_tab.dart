@@ -8,7 +8,7 @@ import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/vm_status.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_orphan_dialog.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_storage_usage.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 
 /// 概览分区：统计、资源分配、风险提醒与存储池概况。
@@ -60,17 +60,15 @@ class VmOverviewTab extends StatelessWidget {
           storages: provider.storages,
         ),
         const SizedBox(height: AppDesignTokens.spacingXl),
-        ExpressiveSection(
+        SectionCard.list(
           title: l10n.vmOverviewStorageSectionTitle,
           isBusy: provider.storageState.isLoading,
-          actions: <Widget>[
-            IconButton(
-              icon: const Icon(Icons.refresh_outlined),
-              tooltip: l10n.commonRefresh,
-              onPressed:
-                  provider.storageState.isLoading ? null : provider.loadStorages,
-            ),
-          ],
+          action: IconButton(
+            icon: const Icon(Icons.refresh_outlined),
+            tooltip: l10n.commonRefresh,
+            onPressed:
+                provider.storageState.isLoading ? null : provider.loadStorages,
+          ),
           children: <Widget>[
             if (provider.storages.isEmpty)
               ExpressiveHint(
@@ -250,7 +248,7 @@ class _AllocationSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return ExpressiveSection(
+    return SectionCard.list(
       title: l10n.vmOverviewCpuAllocation,
       children: <Widget>[
         Padding(
@@ -365,7 +363,7 @@ class _RisksSection extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final risks = _collectRisks(l10n);
 
-    return ExpressiveSection(
+    return SectionCard.list(
       title: l10n.vmOverviewRiskSectionTitle,
       children: <Widget>[
         if (risks.isEmpty)

@@ -5,7 +5,6 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
-import 'package:onepanel_client/shared/widgets/expressive_section.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// 模板分区：列表、删除与磁盘删除选项。
@@ -60,7 +59,7 @@ class VmTemplateTab extends StatelessWidget {
                       MediaQuery.paddingOf(context).bottom,
                 ),
                 children: <Widget>[
-                  ExpressiveSection(
+                  SectionCard.list(
                     title: l10n.vmTabTemplates,
                     isBusy: provider.templateState.isLoading,
                     children: <Widget>[
