@@ -76,6 +76,15 @@ String formatBytes(
   return '${value.toStringAsFixed(decimals)} $unit';
 }
 
+/// 兼容动态返回值的字节容量格式化：非数值时直接转为文本返回。
+String formatBytesOrRaw(
+  dynamic raw, {
+  ByteSizeFormat format = ByteSizeFormat.memory,
+}) {
+  if (raw is! num) return '$raw';
+  return formatBytes(raw, format: format);
+}
+
 /// 统一运行时长紧凑格式化（如 `72天` / `72d`、`14小时` / `14h`）。
 String formatCompactUptime(int seconds, {required bool isZh}) {
   if (seconds <= 0) return '--';

@@ -309,17 +309,17 @@ class _RedisStatusGrid extends StatelessWidget {
       ),
       (
         label: 'Used Memory',
-        value: _formatBytes(data['used_memory']),
+        value: formatBytesOrRaw(data['used_memory']),
         icon: Icons.memory_outlined,
       ),
       (
         label: 'Peak Memory',
-        value: _formatBytes(data['used_memory_peak']),
+        value: formatBytesOrRaw(data['used_memory_peak']),
         icon: Icons.stacked_line_chart_outlined,
       ),
       (
         label: 'RSS',
-        value: _formatBytes(data['used_memory_rss']),
+        value: formatBytesOrRaw(data['used_memory_rss']),
         icon: Icons.storage_outlined,
       ),
       (
@@ -341,10 +341,5 @@ class _RedisStatusGrid extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  String _formatBytes(dynamic raw) {
-    if (raw is! num) return '$raw';
-    return formatBytes(raw, format: ByteSizeFormat.memory);
   }
 }

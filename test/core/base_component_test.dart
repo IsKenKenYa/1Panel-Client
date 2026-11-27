@@ -33,7 +33,11 @@ void main() {
         throw error;
       }),
       throwsA(
-        predicate((e) => e is Exception && e.toString().contains('连接超时')),
+        predicate(
+          (e) =>
+              e is Exception &&
+              e.toString().toLowerCase().contains('timed out'),
+        ),
       ),
     );
   });

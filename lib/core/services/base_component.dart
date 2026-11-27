@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../network/api_client_manager.dart';
+import '../utils/error_message_utils.dart';
 
 typedef PermissionResolver = Future<bool> Function(String permission);
 
@@ -96,39 +97,7 @@ class BaseComponent {
     try {
       return await action();
     } on DioException catch (e) {
-      throw _mapDioError(e);
-    }
-  }
-
-  Exception _mapDioError(DioException error) {
-    switch (error.type) {
-      case DioExceptionType.connectionTimeout:
-        return Exception('连接超时，请检查网络连接');
-      case DioExceptionType.sendTimeout:
-        return Exception('发送超时，请重试');
-      case DioExceptionType.receiveTimeout:
-        return Exception('接收超时，请重试');
-      case DioExceptionType.badResponse:
-        final statusCode = error.response?.statusCode;
-        if (statusCode == 401) {
-          return Exception('未授权，请重新登录');
-        }
-        if (statusCode == 403) {
-          return Exception('权限不足');
-        }
-        if (statusCode == 404) {
-          return Exception('资源不存在');
-        }
-        if (statusCode == 500) {
-          return Exception('服务器内部错误');
-        }
-        return Exception('请求失败: ${error.response?.data}');
-      case DioExceptionType.cancel:
-        return Exception('请求已取消');
-      case DioExceptionType.unknown:
-        return Exception('网络错误，请检查网络连接');
-      default:
-        return Exception('未知错误');
+      throw Exception(ErrorMessageUtils.normalize(e));
     }
   }
 }

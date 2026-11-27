@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/features/settings/services/api_diagnostics_service.dart';
 
 class ApiTestPage extends StatefulWidget {
@@ -71,17 +71,11 @@ class _ApiTestPageState extends State<ApiTestPage> {
             '请求成功!\n\n状态码: ${response.statusCode}\n\n响应数据:\n${_formatJson(response.data)}';
         _isLoading = false;
       });
-    } on DioException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _testResult =
-            '请求失败!\n\n错误类型: ${e.type}\n\n错误信息: ${e.message}\n\n响应数据:\n${e.response?.data ?? '无响应数据'}';
-        _isLoading = false;
-      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _testResult = '请求失败!\n\n错误信息: $e';
+        _testResult =
+            '请求失败!\n\n错误信息: ${ErrorMessageUtils.userFacingMessage(e, maxLength: 400)}';
         _isLoading = false;
       });
     }

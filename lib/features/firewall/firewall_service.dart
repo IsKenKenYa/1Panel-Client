@@ -66,10 +66,7 @@ class FirewallService extends BaseComponent
 
   final FirewallRepository _repository;
 
-  Future<FirewallV2Api> _loadApi() async {
-    final client = await clientManager.getCurrentClient();
-    return FirewallV2Api(client);
-  }
+  Future<FirewallV2Api> _loadApi() => clientManager.getFirewallApi();
 
   Future<ApiConfig> _requireSelectedConfig([String? expectedServerId]) async {
     final config = await ApiConfigManager.getCurrentConfig();

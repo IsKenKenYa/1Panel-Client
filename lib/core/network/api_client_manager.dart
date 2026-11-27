@@ -196,7 +196,7 @@ class ApiClientManager {
     if (expected != null && !identical(_clients[serverId]?.client, expected)) {
       return;
     }
-    _clients.remove(serverId)?.client.dio.close(force: true);
+    _clients.remove(serverId)?.client.close(force: true);
   }
 
   void invalidateIfChanged(ApiConfig config) {

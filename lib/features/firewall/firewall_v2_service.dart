@@ -9,7 +9,7 @@ class FirewallV2Service {
   final FirewallV2Api? _api;
 
   Future<FirewallV2Api> _ensureApi() async =>
-      _api ?? FirewallV2Api(await ApiClientManager.instance.getCurrentClient());
+      _api ?? await ApiClientManager.instance.getFirewallApi();
 
   Future<Map<String, dynamic>> loadSettings() async {
     final api = await _ensureApi();

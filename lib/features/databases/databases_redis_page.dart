@@ -302,17 +302,17 @@ class _RedisStatusCard extends StatelessWidget {
                 ),
                 _RedisMetricTile(
                   label: 'Used Memory',
-                  value: _formatBytes(status!['used_memory']),
+                  value: formatBytesOrRaw(status!['used_memory']),
                   icon: Icons.memory_outlined,
                 ),
                 _RedisMetricTile(
                   label: 'Peak Memory',
-                  value: _formatBytes(status!['used_memory_peak']),
+                  value: formatBytesOrRaw(status!['used_memory_peak']),
                   icon: Icons.stacked_line_chart_outlined,
                 ),
                 _RedisMetricTile(
                   label: 'RSS',
-                  value: _formatBytes(status!['used_memory_rss']),
+                  value: formatBytesOrRaw(status!['used_memory_rss']),
                   icon: Icons.storage_outlined,
                 ),
                 _RedisMetricTile(
@@ -333,11 +333,6 @@ class _RedisStatusCard extends StatelessWidget {
               ],
             ),
     );
-  }
-
-  String _formatBytes(dynamic raw) {
-    if (raw is! num) return '$raw';
-    return formatBytes(raw, format: ByteSizeFormat.memory);
   }
 }
 
