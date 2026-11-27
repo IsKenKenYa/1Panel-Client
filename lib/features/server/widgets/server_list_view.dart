@@ -70,12 +70,11 @@ class ServerListView extends StatelessWidget {
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: spec.isPhone
           ? AppBar(
-              leading: Navigator.of(context).canPop()
-                  ? const BackButton()
-                  : buildShellDrawerLeading(
-                      context,
-                      key: const Key('shell-drawer-menu-button'),
-                    ),
+              automaticallyImplyLeading: false,
+              leading: buildShellOrBackLeading(
+                context,
+                drawerKey: const Key('shell-drawer-menu-button'),
+              ),
               title: Text(l10n.serverPageTitle),
               actions: [
                 IconButton(

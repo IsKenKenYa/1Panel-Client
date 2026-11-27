@@ -3,6 +3,7 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
+import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/shell_content_host.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/shell_fade_through_route.dart';
 import 'package:onepanel_client/ui/routing/ui_target_resolver.dart';
@@ -315,6 +316,29 @@ Future<T?> openRouteRespectingShell<T extends Object?>(
         'module': target.module.storageId,
       },
     );
+  }
+
+  // 移动端访问根模块路由时，已在壳层内则原地切换标签；
+  // 指向 AppRoutes.home 的壳层模块（如文件、容器）从子页跳转时清空旧栈，避免叠出多层 AppShellPage。
+  if (target != null && !target.embedRouteInShell) {
+    final shellScope = ShellDrawerScope.maybeOf(context);
+    if (shellScope?.onSelectModule != null &&
+        (route == AppRoutes.server ||
+            route == AppRoutes.files ||
+            route == AppRoutes.containers ||
+            route == AppRoutes.settings)) {
+      shellScope!.onSelectModule!(target.module);
+      return Future<T?>.value();
+    }
+    if (route == AppRoutes.files || route == AppRoutes.containers) {
+      return Navigator.of(context).pushNamedAndRemoveUntil<T?>(
+        AppRoutes.home,
+        (_) => false,
+        arguments: <String, dynamic>{
+          'module': target.module.storageId,
+        },
+      );
+    }
   }
 
   // Mobile uses traditional push navigation; the shell is not involved.

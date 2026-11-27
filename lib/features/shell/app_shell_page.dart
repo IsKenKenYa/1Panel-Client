@@ -199,13 +199,13 @@ class _AppShellPageState extends State<AppShellPage> {
                 final content = SafeArea(
                   top: false,
                   bottom: false,
-                  child: moreModules.isEmpty
-                      ? body
-                      : ShellDrawerScope(
-                          openDrawer: () =>
-                              _mobileScaffoldKey.currentState?.openDrawer(),
-                          child: body,
-                        ),
+                  child: ShellDrawerScope(
+                    openDrawer: moreModules.isEmpty
+                        ? null
+                        : () => _mobileScaffoldKey.currentState?.openDrawer(),
+                    onSelectModule: _handleModuleSelection,
+                    child: body,
+                  ),
                 );
                 if (chrome <= 0) {
                   return content;

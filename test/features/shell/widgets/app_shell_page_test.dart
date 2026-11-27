@@ -74,7 +74,7 @@ void main() {
         findsWidgets);
     expect(
         find.descendant(
-            of: navBar, matching: find.text('Container Management')),
+            of: navBar, matching: find.text('Containers')),
         findsWidgets);
     expect(find.descendant(of: navBar, matching: find.text('Settings')),
         findsWidgets);
@@ -186,4 +186,65 @@ void main() {
       }
     });
   }
+
+  testWidgets('pushed AppShellPage keeps drawer menu instead of BackButton', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final currentServer = CurrentServerController();
+    final pinned = PinnedModulesController();
+    await currentServer.load();
+    await pinned.load();
+
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AppSettingsController()),
+          ChangeNotifierProvider(create: (_) => ThemeController()),
+          ChangeNotifierProvider(create: (_) => ServerProvider()),
+          ChangeNotifierProvider<CurrentServerController>.value(
+            value: currentServer,
+          ),
+          ChangeNotifierProvider<PinnedModulesController>.value(value: pinned),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AppShellPage(),
+                    ),
+                  ),
+                  child: const Text('Push Shell'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Push Shell'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackButton), findsNothing);
+    final menuButton = find.byKey(const Key('shell-drawer-menu-button'));
+    expect(menuButton, findsOneWidget);
+
+    await tester.tap(menuButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsOneWidget);
+  });
 }

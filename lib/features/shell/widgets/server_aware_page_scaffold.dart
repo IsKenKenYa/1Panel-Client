@@ -35,7 +35,6 @@ class ServerAwarePageScaffold extends StatelessWidget {
       selector: (_, controller) => requireServer && !controller.hasServer,
       builder: (context, showMissingServer, _) {
         final scheme = Theme.of(context).colorScheme;
-        final canPop = Navigator.of(context).canPop();
         // 订阅渲染模式：切换后标题栏底色立即在玻璃与实色之间切换。
         // 控制器尚未载入时退回策略值。
         final settings = context.watch<AppSettingsController?>();
@@ -56,13 +55,12 @@ class ServerAwarePageScaffold extends StatelessWidget {
               AppBar().preferredSize.height + (bottom?.preferredSize.height ?? 0),
             ),
             child: AppBar(
+              automaticallyImplyLeading: false,
               backgroundColor: glass ? scheme.surfaceContainer : null,
-              leading: canPop
-                  ? const BackButton()
-                  : buildShellDrawerLeading(
-                      context,
-                      key: const Key('shell-drawer-menu-button'),
-                    ),
+              leading: buildShellOrBackLeading(
+                context,
+                drawerKey: const Key('shell-drawer-menu-button'),
+              ),
               title: Text(title),
               actions: [
                 if (!showMissingServer) ...actions,
