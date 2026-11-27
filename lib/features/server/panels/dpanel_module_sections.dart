@@ -142,22 +142,32 @@ class _DPanelModuleSectionsState extends State<DPanelModuleSections> {
             properties: [
               SectionProperty(
                 label: l10n.commonVersion,
-                value: overview.panelVersion,
+                value: overview.panelVersion == null
+                    ? null
+                    : '${overview.panelVersion} (${overview.isLite ? 'Lite' : 'Standard'})',
               ),
               SectionProperty(
                 label: 'Docker',
                 value: overview.dockerVersion,
               ),
-              SectionProperty(
-                label: 'OS',
-                value: overview.operatingSystem,
-              ),
+              if (overview.operatingSystem != null)
+                SectionProperty(
+                  label: 'OS',
+                  value: overview.operatingSystem,
+                ),
               SectionProperty(
                 label: l10n.serverModuleContainers,
                 value: overview.containerCount == null
                     ? '${_containers.length}'
                     : '${overview.runningCount ?? 0} / ${overview.containerCount}',
               ),
+              if (overview.imagesCount != null)
+                SectionProperty(
+                  label: Localizations.localeOf(context).languageCode == 'zh'
+                      ? '镜像'
+                      : 'Images',
+                  value: '${overview.imagesCount}',
+                ),
             ],
           ),
           const SizedBox(height: AppDesignTokens.spacingLg),

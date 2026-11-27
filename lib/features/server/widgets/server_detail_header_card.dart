@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/server/server_models.dart';
 import 'package:onepanel_client/features/server/panels/panel_presentation.dart';
+import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 import 'package:onepanel_client/features/server/widgets/server_metric_badges.dart';
 import 'package:onepanel_client/shared/widgets/metric_card.dart';
 
@@ -44,12 +46,18 @@ class ServerDetailHeaderCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppDesignTokens.spacingLg),
-            MetricOverviewGrid(
-              cpuPercent: server.metrics.cpuPercent,
-              memoryPercent: server.metrics.memoryPercent,
-              diskPercent: server.metrics.diskPercent,
-              load: server.metrics.load,
-            ),
+            if (server.config.panelType == DPanelAdapter.panelTypeId)
+              ServerBentoMetrics(
+                panelType: server.config.panelType,
+                metrics: server.metrics,
+              )
+            else
+              MetricOverviewGrid(
+                cpuPercent: server.metrics.cpuPercent,
+                memoryPercent: server.metrics.memoryPercent,
+                diskPercent: server.metrics.diskPercent,
+                load: server.metrics.load,
+              ),
             const SizedBox(height: AppDesignTokens.spacingMd),
             SizedBox(
               width: double.infinity,
