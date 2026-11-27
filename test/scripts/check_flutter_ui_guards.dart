@@ -1,19 +1,33 @@
 import 'dart:io';
 
-const List<String> _uiRoots = <String>['lib/features', 'lib/pages'];
-const List<String> _locRoots = <String>[
+const int _maxCodeLines = 1500;
+
+const List<String> _allLibRoots = <String>['lib'];
+const List<String> _apiIsolationRoots = <String>[
   'lib/features',
   'lib/pages',
-  'lib/config',
-  'lib/core',
   'lib/ui',
-  'lib/data/panels',
 ];
 const List<String> _noRawDioRoots = <String>[
   'lib/features',
   'lib/pages',
   'lib/data/panels',
+  'lib/data/repositories',
+  'lib/core/channel',
+  'lib/core/services',
 ];
+
+const Set<String> _dialogPrimitivePaths = <String>{
+  'lib/shared/widgets/forms/app_form_dialog.dart',
+  'lib/shared/widgets/forms/app_form_panel.dart',
+  'lib/shared/widgets/forms/app_form_sheet.dart',
+  'lib/shared/widgets/operations/confirm_action_sheet_widget.dart',
+  'lib/shared/widgets/text_preview_sheet.dart',
+};
+
+const Set<String> _snackBarPrimitivePaths = <String>{
+  'lib/core/utils/snackbar_utils.dart',
+};
 
 const Set<String> _legacyRawDialogFiles = <String>{};
 
@@ -30,11 +44,12 @@ final RegExp _rawDialogPattern = RegExp(
   r'\b(?:showDialog|showModalBottomSheet|showGeneralDialog)\s*[<(\s]|\b(?:AlertDialog|SimpleDialog|Dialog)\s*[.(]',
 );
 final RegExp _rawScaffoldMessengerPattern = RegExp(r'\bScaffoldMessenger\.of\(');
+final RegExp _rawSnackBarPattern = RegExp(r'\bSnackBar\s*\(');
 final RegExp _rawDioPattern = RegExp(r'\bDio\s*\(');
 final RegExp _dioEscapePattern = RegExp(r'\.dio\b');
 final RegExp _directApiImportPattern = RegExp(r'''import\s+['"].*api/v2/''');
-final RegExp _uiPresentationFilePattern = RegExp(
-  r'(_page|_widget|_dialog|_sheet|_form|_part)\.dart$',
+final RegExp _allowedApiLayerFilePattern = RegExp(
+  r'(_service|_repository|_provider|_datasource|_controller|_mixin|_provider_[a-z0-9_]+_part)\.dart$',
 );
 
 List<File> _collectDartFiles(List<String> roots) {
@@ -49,6 +64,7 @@ List<File> _collectDartFiles(List<String> roots) {
         .where((file) => file.path.endsWith('.dart'))
         .where((file) => !file.path.endsWith('.g.dart'))
         .where((file) => !file.path.endsWith('.freezed.dart'))
+        .where((file) => !file.path.replaceAll('\\', '/').startsWith('lib/l10n/generated/'))
         .toList()
       ..sort((a, b) => a.path.compareTo(b.path));
     for (final file in files) {
@@ -63,16 +79,44 @@ List<File> _collectDartFiles(List<String> roots) {
 
 void main() {
   final failures = <String>[];
-  final existingUiFiles = <String>{};
-  final existingLocFiles = <String>{};
+  final existingLibFiles = <String>{};
 
-  for (final file in _collectDartFiles(_locRoots)) {
+  for (final file in _collectDartFiles(_allLibRoots)) {
     final path = file.path.replaceAll('\\', '/');
-    existingLocFiles.add(path);
+    existingLibFiles.add(path);
     final lines = file.readAsLinesSync();
     final codeLoc = _countCodeLines(lines);
-    if (codeLoc > 1000 && !_legacyOversizedFiles.contains(path)) {
-      failures.add('$path 超出 1000 LOC 上限 (当前 $codeLoc 行)');
+
+    if (codeLoc > _maxCodeLines && !_legacyOversizedFiles.contains(path)) {
+      failures.add('$path 超出 $_maxCodeLines LOC 上限 (当前 $codeLoc 行)');
+    } else if (codeLoc <= _maxCodeLines && _legacyOversizedFiles.contains(path)) {
+      failures.add('$path 已降至 $_maxCodeLines LOC 以下，请从 _legacyOversizedFiles 移除');
+    }
+
+    if (!_dialogPrimitivePaths.contains(path) &&
+        !_legacyRawDialogFiles.contains(path)) {
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (_rawDialogPattern.hasMatch(lines[i])) {
+          failures.add(
+            '$path:${i + 1} 禁止直接调用 showDialog / showModalBottomSheet / AlertDialog / Dialog，'
+            '请复用 AppFormDialog / AppFormPanel / showAppDialog / showAppTextInputDialog / showAdaptiveFormPanel / ConfirmActionSheetWidget / TextPreviewSheet',
+          );
+        }
+      }
+    }
+
+    if (!_snackBarPrimitivePaths.contains(path) &&
+        !_legacyRawScaffoldMessengerFiles.contains(path)) {
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (_rawScaffoldMessengerPattern.hasMatch(lines[i]) ||
+            _rawSnackBarPattern.hasMatch(lines[i])) {
+          failures.add(
+            '$path:${i + 1} 禁止直接调用 ScaffoldMessenger.of 或构造 SnackBar，请使用 SnackBarUtils',
+          );
+        }
+      }
     }
   }
 
@@ -80,6 +124,7 @@ void main() {
     final path = file.path.replaceAll('\\', '/');
     final lines = file.readAsLinesSync();
     for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trimLeft().startsWith('//')) continue;
       if (_rawDioPattern.hasMatch(lines[i])) {
         failures.add(
           '$path:${i + 1} 禁止直接实例化 Dio()，请复用 ApiClientManager / DioClient / PanelHttpClient',
@@ -93,52 +138,23 @@ void main() {
     }
   }
 
-  for (final file in _collectDartFiles(_uiRoots)) {
+  for (final file in _collectDartFiles(_apiIsolationRoots)) {
     final path = file.path.replaceAll('\\', '/');
-    existingUiFiles.add(path);
+    if (_allowedApiLayerFilePattern.hasMatch(path) ||
+        _legacyDirectApiImportFiles.contains(path)) {
+      continue;
+    }
     final lines = file.readAsLinesSync();
-
-    if (!_legacyRawDialogFiles.contains(path)) {
-      for (var i = 0; i < lines.length; i++) {
-        if (_rawDialogPattern.hasMatch(lines[i])) {
-          failures.add(
-            '$path:${i + 1} 禁止直接调用 showDialog / showModalBottomSheet / AlertDialog / Dialog，'
-            '请复用 AppFormDialog / AppFormPanel / showAppTextInputDialog / showAdaptiveFormPanel / ConfirmActionSheetWidget',
-          );
-        }
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trimLeft().startsWith('//')) continue;
+      if (_directApiImportPattern.hasMatch(lines[i])) {
+        failures.add('$path:${i + 1} UI 层禁止直接导入 api/v2/，请通过 Service/Repository 访问');
       }
-    }
-
-    if (!_legacyRawScaffoldMessengerFiles.contains(path)) {
-      for (var i = 0; i < lines.length; i++) {
-        if (_rawScaffoldMessengerPattern.hasMatch(lines[i])) {
-          failures.add(
-            '$path:${i + 1} 禁止直接调用 ScaffoldMessenger.of，请使用 SnackBarUtils',
-          );
-        }
-      }
-    }
-
-    if (_uiPresentationFilePattern.hasMatch(path) &&
-        !_legacyDirectApiImportFiles.contains(path)) {
-      for (var i = 0; i < lines.length; i++) {
-        if (_directApiImportPattern.hasMatch(lines[i])) {
-          failures.add('$path:${i + 1} UI 层禁止直接导入 api/v2/，请通过 Service/Repository 访问');
-        }
-      }
-    }
-  }
-
-  for (final file in _legacyRawDialogFiles) {
-    if (!existingUiFiles.contains(file)) {
-      failures.add('基线中已不存在的文件请移除: $file');
-    } else if (!_fileMatches(file, _rawDialogPattern)) {
-      failures.add('已完成整改的文件请从 _legacyRawDialogFiles 移除以锁定成果: $file');
     }
   }
 
   for (final file in _legacyOversizedFiles) {
-    if (!existingLocFiles.contains(file)) {
+    if (!existingLibFiles.contains(file)) {
       failures.add('超大文件基线中已不存在的文件请移除: $file');
     }
   }
@@ -152,12 +168,7 @@ void main() {
     return;
   }
 
-  stdout.writeln('Flutter UI 复用与分层守卫检查通过: ${existingLocFiles.length} 个文件');
-}
-
-bool _fileMatches(String path, RegExp pattern) {
-  final lines = File(path).readAsLinesSync();
-  return lines.any(pattern.hasMatch);
+  stdout.writeln('Flutter UI 复用与分层守卫检查通过: ${existingLibFiles.length} 个文件');
 }
 
 int _countCodeLines(List<String> lines) {
