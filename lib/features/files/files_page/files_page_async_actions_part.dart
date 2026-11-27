@@ -8,34 +8,32 @@ extension _FilesViewAsyncActions on _FilesViewState {
     AppLocalizations l10n,
   ) {
     appLogger.dWithPackage('files_page', '_startDownload: 开始下载 ${file.name}');
-    SnackBarUtils.showCustom(
+    SnackBarUtils.showWidget(
       context,
-      SnackBar(
-        content: ListenableBuilder(
-          listenable: provider,
-          builder: (context, _) {
-            if (provider.data.isDownloading) {
-              final progress = (provider.data.downloadProgress * 100).toInt();
-              return Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(l10n.filesDownloadProgress(progress))),
-                ],
-              );
-            }
-            return Text(l10n.filesDownloadSuccess);
-          },
-        ),
-        duration: const Duration(seconds: 30),
-        action: SnackBarAction(
-          label: l10n.commonCancel,
-          onPressed: () => provider.cancelDownload(),
-        ),
+      content: ListenableBuilder(
+        listenable: provider,
+        builder: (context, _) {
+          if (provider.data.isDownloading) {
+            final progress = (provider.data.downloadProgress * 100).toInt();
+            return Row(
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.filesDownloadProgress(progress))),
+              ],
+            );
+          }
+          return Text(l10n.filesDownloadSuccess);
+        },
+      ),
+      duration: const Duration(seconds: 30),
+      action: SnackBarAction(
+        label: l10n.commonCancel,
+        onPressed: () => provider.cancelDownload(),
       ),
     );
 

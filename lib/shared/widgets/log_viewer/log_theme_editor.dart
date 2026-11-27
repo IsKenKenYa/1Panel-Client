@@ -5,6 +5,7 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'log_viewer_controller.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
+import 'package:onepanel_client/shared/widgets/text_preview_sheet.dart';
 
 class LogThemeEditor extends StatefulWidget {
   final LogViewerController controller;
@@ -46,8 +47,8 @@ class _LogThemeEditorState extends State<LogThemeEditor> {
   }
 
   void _editRule(LogHighlightRule rule) {
-    showDialog(
-      context: context,
+    showAppDialog<void>(
+      context,
       builder: (context) => _RuleEditorDialog(
         rule: rule,
         onSave: (updatedRule) {
@@ -103,17 +104,11 @@ class _LogThemeEditorState extends State<LogThemeEditor> {
 
   void _exportTheme() {
     final l10n = AppLocalizations.of(context);
-    final json = jsonEncode(_theme.toJson());
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AppFormDialog(
-          title: l10n.logExportTheme,
-          content: SelectableText(json),
-          confirmLabel: l10n.commonCopy,
-          onConfirm: () async {},
-        );
-      },
+    final json = const JsonEncoder.withIndent('  ').convert(_theme.toJson());
+    TextPreviewSheet.show(
+      context,
+      title: l10n.logExportTheme,
+      content: json,
     );
   }
 

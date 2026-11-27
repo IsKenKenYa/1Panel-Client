@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/services/logger/log_export_service.dart';
 import 'package:onepanel_client/core/services/logger/log_format.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 
 /// 导出日志预览对话框。
@@ -68,8 +69,17 @@ class _LogPreviewDialogState extends State<LogPreviewDialog>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.systemSettingsAppLogsPreviewButton),
+    return AppFormDialog(
+      title: l10n.systemSettingsAppLogsPreviewButton,
+      confirmLabel: l10n.systemSettingsAppLogsPreviewSave,
+      confirmEnabled: !_loading && _error == null,
+      onConfirm: () async {
+        Navigator.of(context).pop(
+          _tabController.index == 0
+              ? LogFormat.humanReadable
+              : LogFormat.aiAgent,
+        );
+      },
       content: SizedBox(
         width: double.maxFinite,
         height: 480,
@@ -90,34 +100,21 @@ class _LogPreviewDialogState extends State<LogPreviewDialog>
                       child: Text(l10n.systemSettingsAppLogsPreviewLoading),
                     )
                   : _error != null
-                      ? ModuleErrorStateWidget(message: _error, onRetry: _loadPreviews)
+                      ? ModuleErrorStateWidget(
+                          message: _error,
+                          onRetry: _loadPreviews,
+                        )
                       : TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _PreviewContent(text: _humanPreview),
-                        _PreviewContent(text: _aiPreview),
-                      ],
-                    ),
+                          controller: _tabController,
+                          children: [
+                            _PreviewContent(text: _humanPreview),
+                            _PreviewContent(text: _aiPreview),
+                          ],
+                        ),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _loading || _error != null
-              ? null
-              : () => Navigator.of(context).pop(
-                    _tabController.index == 0
-                        ? LogFormat.humanReadable
-                        : LogFormat.aiAgent,
-                  ),
-          child: Text(l10n.systemSettingsAppLogsPreviewSave),
-        ),
-      ],
     );
   }
 }

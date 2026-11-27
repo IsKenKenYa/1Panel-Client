@@ -10,6 +10,7 @@ import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/core/services/onboarding_service.dart';
@@ -231,64 +232,53 @@ class _SplashPageState extends State<SplashPage> {
     final channelLabel = _channelLabel(l10n);
     var agreed = !requireConsent;
 
-    final result = await showDialog<bool>(
-      context: context,
+    final result = await showAppDialog<bool>(
+      context,
       barrierDismissible: false,
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (dialogContext, setState) {
             final dialogL10n = dialogContext.l10n;
             final dialogSpec = AdaptiveLayoutSpec.of(dialogContext);
-            return AlertDialog(
-              key: const Key('testing-warning-dialog'),
+            return AppFormDialog(
+              dialogKey: const Key('testing-warning-dialog'),
               constraints: dialogSpec.dialogConstraints,
               insetPadding: dialogSpec.dialogInsetPadding,
-              title: Text(dialogL10n.testingWarningDialogTitle(channelLabel)),
-              content: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(dialogL10n.testingWarningDialogBody),
+              title: dialogL10n.testingWarningDialogTitle(channelLabel),
+              cancelLabel: dialogL10n.testingWarningExit,
+              onCancel: () => Navigator.of(dialogContext).pop(false),
+              confirmLabel: requireConsent
+                  ? dialogL10n.testingWarningAgreeAndContinue
+                  : dialogL10n.testingWarningContinue,
+              confirmEnabled: agreed,
+              onConfirm: () async => Navigator.of(dialogContext).pop(true),
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(dialogL10n.testingWarningDialogBody),
+                  const SizedBox(height: 12),
+                  Text('• ${dialogL10n.testingWarningRiskUnstable}'),
+                  const SizedBox(height: 6),
+                  Text('• ${dialogL10n.testingWarningRiskDataLoss}'),
+                  const SizedBox(height: 6),
+                  Text('• ${dialogL10n.testingWarningRiskNoProd}'),
+                  if (requireConsent) ...[
                     const SizedBox(height: 12),
-                    Text('• ${dialogL10n.testingWarningRiskUnstable}'),
-                    const SizedBox(height: 6),
-                    Text('• ${dialogL10n.testingWarningRiskDataLoss}'),
-                    const SizedBox(height: 6),
-                    Text('• ${dialogL10n.testingWarningRiskNoProd}'),
-                    if (requireConsent) ...[
-                      const SizedBox(height: 12),
-                      CheckboxListTile(
-                        value: agreed,
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        title: Text(dialogL10n.testingWarningConsentText),
-                        onChanged: (value) {
-                          setState(() {
-                            agreed = value ?? false;
-                          });
-                        },
-                      ),
-                    ],
+                    CheckboxListTile(
+                      value: agreed,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(dialogL10n.testingWarningConsentText),
+                      onChanged: (value) {
+                        setState(() {
+                          agreed = value ?? false;
+                        });
+                      },
+                    ),
                   ],
-                ),
+                ],
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: Text(dialogL10n.testingWarningExit),
-                ),
-                FilledButton(
-                  onPressed: agreed
-                      ? () => Navigator.of(dialogContext).pop(true)
-                      : null,
-                  child: Text(
-                    requireConsent
-                        ? dialogL10n.testingWarningAgreeAndContinue
-                        : dialogL10n.testingWarningContinue,
-                  ),
-                ),
-              ],
             );
           },
         );

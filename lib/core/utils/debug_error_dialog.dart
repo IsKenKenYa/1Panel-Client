@@ -1,72 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:onepanel_client/shared/widgets/text_preview_sheet.dart';
 
 import 'snackbar_utils.dart';
 
 class DebugErrorDialog {
   static void show(BuildContext context, String title, dynamic error,
       {StackTrace? stackTrace}) {
-    // Safety guard: never show raw errors to end users even if called from release code paths
     if (!kDebugMode) return;
 
     final errorMessage = error.toString();
     final stackTraceStr = stackTrace?.toString() ?? '';
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.error_outline, color: Colors.red),
-            const SizedBox(width: 8),
-            Expanded(child: Text(title)),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('错误信息:',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              SelectableText(errorMessage,
-                  style: const TextStyle(color: Colors.red)),
-              if (stackTraceStr.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                const Text('堆栈跟踪:',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Container(
-                  constraints: const BoxConstraints(maxHeight: 200),
-                  child: SingleChildScrollView(
-                    child: SelectableText(
-                      stackTraceStr,
-                      style: const TextStyle(
-                          fontSize: 10, fontFamily: 'monospace'),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Clipboard.setData(
-                  ClipboardData(text: '$errorMessage\n\n$stackTraceStr'));
-              SnackBarUtils.showSuccess(context, '错误信息已复制到剪贴板');
-            },
-            child: const Text('复制'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('关闭'),
-          ),
-        ],
-      ),
+    final detail = stackTraceStr.isEmpty
+        ? errorMessage
+        : '$errorMessage\n\n$stackTraceStr';
+    TextPreviewSheet.show(
+      context,
+      title: title,
+      content: detail,
     );
   }
 

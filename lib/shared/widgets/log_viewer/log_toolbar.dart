@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/shared/widgets/forms/app_form_panel.dart';
 import 'log_viewer_controller.dart';
 import 'log_theme_editor.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -166,12 +167,9 @@ class _LogToolbarState extends State<LogToolbar> {
   }
 
   void _showSettings(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => _LogSettingsSheet(controller: widget.controller),
+    showAdaptiveFormPanel<void>(
+      context,
+      contentBuilder: (_) => _LogSettingsSheet(controller: widget.controller),
     );
   }
 }

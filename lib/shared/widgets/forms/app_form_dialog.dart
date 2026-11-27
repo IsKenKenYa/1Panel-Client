@@ -15,9 +15,15 @@ class AppFormDialog extends StatelessWidget {
     required this.content,
     required this.onConfirm,
     this.isSaving = false,
+    this.confirmEnabled = true,
     this.confirmLabel,
+    this.cancelLabel,
+    this.onCancel,
     this.confirmIcon,
     this.confirmButtonKey,
+    this.dialogKey,
+    this.constraints,
+    this.insetPadding,
     this.destructive = false,
   });
 
@@ -25,9 +31,15 @@ class AppFormDialog extends StatelessWidget {
   final Widget content;
   final Future<void> Function()? onConfirm;
   final bool isSaving;
+  final bool confirmEnabled;
   final String? confirmLabel;
+  final String? cancelLabel;
+  final VoidCallback? onCancel;
   final IconData? confirmIcon;
   final Key? confirmButtonKey;
+  final Key? dialogKey;
+  final BoxConstraints? constraints;
+  final EdgeInsets? insetPadding;
 
   /// 破坏性操作（删除等）：确认按钮使用 error 色（M3 语义）。
   final bool destructive;
@@ -39,13 +51,21 @@ class AppFormDialog extends StatelessWidget {
     return PopScope<Object?>(
       canPop: !isSaving,
       child: AlertDialog(
+        key: dialogKey,
+        constraints: constraints,
+        insetPadding: insetPadding,
         scrollable: true,
         title: Text(title),
         content: content,
         actions: [
           TextButton(
-            onPressed: isSaving ? null : () => Navigator.of(context).pop(),
-            child: Text(onConfirm == null ? l10n.commonClose : l10n.commonCancel),
+            onPressed: isSaving
+                ? null
+                : (onCancel ?? () => Navigator.of(context).pop()),
+            child: Text(
+              cancelLabel ??
+                  (onConfirm == null ? l10n.commonClose : l10n.commonCancel),
+            ),
           ),
           if (onConfirm != null)
             FilledButton.icon(
@@ -56,7 +76,7 @@ class AppFormDialog extends StatelessWidget {
                       foregroundColor: colorScheme.onError,
                     )
                   : null,
-              onPressed: isSaving ? null : onConfirm,
+              onPressed: isSaving || !confirmEnabled ? null : onConfirm,
               icon: isSaving || confirmIcon == null ? null : Icon(confirmIcon),
               label: isSaving
                   ? SizedBox.square(
@@ -72,6 +92,19 @@ class AppFormDialog extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 统一弹出自定义状态对话框（内容需自行返回 [AppFormDialog]）。
+Future<T?> showAppDialog<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    builder: builder,
+  );
 }
 
 /// 选择条目后直接返回结果，关闭时返回 null。
