@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
@@ -336,15 +337,7 @@ class _RedisStatusCard extends StatelessWidget {
 
   String _formatBytes(dynamic raw) {
     if (raw is! num) return '$raw';
-    const units = <String>['B', 'KB', 'MB', 'GB', 'TB'];
-    double size = raw.toDouble();
-    var unitIndex = 0;
-    while (size >= 1024 && unitIndex < units.length - 1) {
-      size /= 1024;
-      unitIndex++;
-    }
-    final digits = size >= 100 ? 0 : 2;
-    return '${size.toStringAsFixed(digits)} ${units[unitIndex]}';
+    return formatBytes(raw, format: ByteSizeFormat.memory);
   }
 }
 

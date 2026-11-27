@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'database_tile_content.dart';
@@ -242,25 +243,13 @@ class _MapValueList extends StatelessWidget {
     if (value is num) {
       final lowerKey = key.toLowerCase();
       if (lowerKey.contains('memory') || lowerKey.endsWith('rss')) {
-        return _formatBytes(value);
+        return formatBytes(value, format: ByteSizeFormat.memory);
       }
       if (lowerKey.contains('ratio')) {
         return value.toStringAsFixed(2);
       }
     }
     return '$value';
-  }
-
-  String _formatBytes(num value) {
-    const units = <String>['B', 'KB', 'MB', 'GB', 'TB'];
-    double size = value.toDouble();
-    var unitIndex = 0;
-    while (size >= 1024 && unitIndex < units.length - 1) {
-      size /= 1024;
-      unitIndex++;
-    }
-    final digits = size >= 100 ? 0 : 2;
-    return '${size.toStringAsFixed(digits)} ${units[unitIndex]}';
   }
 }
 
@@ -356,14 +345,6 @@ class _RedisStatusGrid extends StatelessWidget {
 
   String _formatBytes(dynamic raw) {
     if (raw is! num) return '$raw';
-    const units = <String>['B', 'KB', 'MB', 'GB', 'TB'];
-    double size = raw.toDouble();
-    var unitIndex = 0;
-    while (size >= 1024 && unitIndex < units.length - 1) {
-      size /= 1024;
-      unitIndex++;
-    }
-    final digits = size >= 100 ? 0 : 2;
-    return '${size.toStringAsFixed(digits)} ${units[unitIndex]}';
+    return formatBytes(raw, format: ByteSizeFormat.memory);
   }
 }

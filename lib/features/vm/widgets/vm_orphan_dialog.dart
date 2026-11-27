@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_panel.dart';
@@ -140,14 +141,17 @@ class _VmOrphanDialogState extends State<VmOrphanDialog> {
                             }),
                     title: Text(item.path, maxLines: 2, overflow: TextOverflow.ellipsis),
                     subtitle: Text(
-                      '${item.type} · ${_formatBytes(item.size)}',
+                      '${item.type} · ${formatBytes(item.size, format: ByteSizeFormat.binaryTwoGiBDecimals)}',
                     ),
                   ),
                 const SizedBox(height: 8),
                 Text(
                   l10n.vmOrphanSelectedSummary(
                     _selected.length,
-                    _formatBytes(totalSize),
+                    formatBytes(
+                      totalSize,
+                      format: ByteSizeFormat.binaryTwoGiBDecimals,
+                    ),
                   ),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
@@ -156,15 +160,5 @@ class _VmOrphanDialogState extends State<VmOrphanDialog> {
         ],
       ),
     );
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GiB';
-    }
-    if (bytes >= 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
-    }
-    return '$bytes B';
   }
 }

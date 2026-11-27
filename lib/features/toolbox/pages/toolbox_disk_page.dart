@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_snapshot_list.dart';
 import 'package:onepanel_client/data/models/disk_management_models.dart';
 import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
@@ -60,7 +61,10 @@ class _ToolboxDiskPageState extends State<ToolboxDiskPage> {
                 ),
                 ToolboxInfoRowWidget(
                   label: l10n.toolboxDiskTotalCapacityLabel,
-                  value: _formatBytes(provider.diskInfo.totalCapacity),
+                  value: formatBytes(
+                    provider.diskInfo.totalCapacity,
+                    format: ByteSizeFormat.diskCapacity,
+                  ),
                 ),
               ],
             ),
@@ -161,18 +165,6 @@ class _ToolboxDiskPageState extends State<ToolboxDiskPage> {
           ? l10n.toolboxDiskUnmountSuccess
           : (diskProvider.error ?? l10n.commonSaveFailed),
     );
-  }
-
-  String _formatBytes(int value) {
-    if (value <= 0) return '0 B';
-    const units = <String>['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
-    var size = value.toDouble();
-    var unitIndex = 0;
-    while (size >= 1024 && unitIndex < units.length - 1) {
-      size /= 1024;
-      unitIndex += 1;
-    }
-    return '${size.toStringAsFixed(size >= 10 ? 0 : 1)} ${units[unitIndex]}';
   }
 }
 

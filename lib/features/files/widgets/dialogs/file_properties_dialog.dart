@@ -5,6 +5,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/features/files/files_provider.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/file_remark_editor_widget.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
@@ -43,7 +44,10 @@ class FilePropertiesDialog extends StatelessWidget {
           _buildPropertyItem(
             context,
             l10n.filesSizeLabel,
-            _formatSize(props.size),
+            formatBytes(
+              props.size,
+              format: ByteSizeFormat.fixedGBTwoDecimals,
+            ),
           ),
           if (props.mimeType != null)
             _buildPropertyItem(context, 'MIME Type', props.mimeType!),
@@ -132,19 +136,6 @@ class FilePropertiesDialog extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatSize(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    }
-    if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    }
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
-    }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 }
 

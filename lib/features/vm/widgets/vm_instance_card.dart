@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/shared/widgets/status_label_widget.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/features/vm/vm_status.dart';
 
@@ -29,7 +30,7 @@ class VmInstanceCard extends StatelessWidget {
     final meta = <String>[
       '${vm.cpu} ${l10n.vmOverviewCoresUnit}',
       _formatMiB(vm.memory),
-      _formatBytes(vm.diskSize),
+      formatBytes(vm.diskSize, format: ByteSizeFormat.binary),
       if (vm.network.isNotEmpty) vm.network,
       if (vm.storagePool.isNotEmpty) vm.storagePool,
     ];
@@ -120,16 +121,6 @@ class VmInstanceCard extends StatelessWidget {
   static String _formatMiB(int mib) {
     if (mib >= 1024) return '${(mib / 1024).toStringAsFixed(1)} GiB';
     return '$mib MiB';
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GiB';
-    }
-    if (bytes >= 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
-    }
-    return '$bytes B';
   }
 }
 

@@ -11,6 +11,7 @@ import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/platform/services/ohos_platform_channel.dart';
 import 'package:onepanel_client/core/platform/services/platform_file_service.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/services/transfer/transfer_task.dart';
 import 'package:onepanel_client/core/services/transfer/transfer_manager.dart';
 import 'package:onepanel_client/core/services/file_save_service.dart';
@@ -803,7 +804,10 @@ class _UploadTaskTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _formatSize(task.totalSize),
+                        formatBytes(
+                          task.totalSize,
+                          format: ByteSizeFormat.fixedGB,
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -949,18 +953,6 @@ class _UploadTaskTile extends StatelessWidget {
         return l10n.transferStatusCancelled;
       case TransferStatus.pending:
         return l10n.transferStatusPending;
-    }
-  }
-
-  String _formatSize(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    } else if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    } else if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    } else {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
     }
   }
 }

@@ -7,6 +7,7 @@ import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_iso_form.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 
 /// ISO 分区：状态标签、导入进度与三种来源入口。
 class VmIsoTab extends StatelessWidget {
@@ -95,7 +96,11 @@ class _IsoCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final meta = <String>[
-      if (iso.isExist) _formatBytes(iso.size),
+      if (iso.isExist)
+        formatBytes(
+          iso.size,
+          format: ByteSizeFormat.binaryTwoGiBDecimals,
+        ),
       if (iso.type.isNotEmpty) iso.type,
       if (iso.createdAt.isNotEmpty) iso.createdAt,
     ];
@@ -253,16 +258,6 @@ class _IsoCard extends StatelessWidget {
       }
       SnackBarUtils.showError(context, error.toString());
     }
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GiB';
-    }
-    if (bytes >= 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
-    }
-    return '$bytes B';
   }
 }
 

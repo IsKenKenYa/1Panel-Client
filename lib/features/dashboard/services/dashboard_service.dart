@@ -1,3 +1,4 @@
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/dashboard_models.dart';
 import 'package:onepanel_client/data/models/monitor_models.dart';
@@ -56,11 +57,13 @@ class DashboardService {
       memoryUsage: memoryPercent != null
           ? '${memoryPercent.toStringAsFixed(1)}%'
           : (memoryUsed != null && memoryTotal != null
-              ? '${_formatBytes(memoryUsed)} / ${_formatBytes(memoryTotal)}'
+              ? '${formatBytes(memoryUsed, format: ByteSizeFormat.fixedGB)} / '
+                  '${formatBytes(memoryTotal, format: ByteSizeFormat.fixedGB)}'
               : '--'),
       diskUsage: disk == null
           ? '--'
-          : '${_formatBytes(disk.used)} / ${_formatBytes(disk.total)}',
+          : '${formatBytes(disk.used, format: ByteSizeFormat.fixedGB)} / '
+              '${formatBytes(disk.total, format: ByteSizeFormat.fixedGB)}',
       uptime: uptime != null ? _formatUptime(uptime) : '--',
       uptimeSeconds: uptime,
       lastUpdated: snapshot.timestamp,
@@ -129,14 +132,5 @@ class DashboardService {
     if (days > 0) return '$days天 $hours小时';
     if (hours > 0) return '$hours小时 $minutes分钟';
     return '$minutes分钟';
-  }
-
-  String _formatBytes(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
   }
 }

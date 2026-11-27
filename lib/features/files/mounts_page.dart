@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/features/files/files_provider.dart';
 
@@ -103,7 +104,8 @@ class _MountsPageState extends State<MountsPage> {
                 LinearProgressIndicator(value: usagePercent),
                 const SizedBox(height: 4),
                 Text(
-                    '${_formatSize(mount.used)} / ${_formatSize(mount.total)}'),
+                    '${formatBytes(mount.used, format: ByteSizeFormat.fixedGBTwoDecimals)} / '
+                    '${formatBytes(mount.total, format: ByteSizeFormat.fixedGBTwoDecimals)}'),
               ],
             ),
             trailing: IconButton(
@@ -118,14 +120,5 @@ class _MountsPageState extends State<MountsPage> {
         );
       },
     );
-  }
-
-  String _formatSize(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(2)} KB';
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
-    }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -91,7 +92,7 @@ class _TemplateCard extends StatelessWidget {
     final meta = <String>[
       '${template.cpu} ${l10n.vmOverviewCoresUnit}',
       '${template.memory} MiB',
-      _formatBytes(template.diskSize),
+      formatBytes(template.diskSize, format: ByteSizeFormat.binary),
       if (template.sourceVM.isNotEmpty) template.sourceVM,
       if (template.storagePool.isNotEmpty) template.storagePool,
     ];
@@ -253,15 +254,5 @@ class _TemplateCard extends StatelessWidget {
       }
       SnackBarUtils.showError(context, error.toString());
     }
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GiB';
-    }
-    if (bytes >= 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
-    }
-    return '$bytes B';
   }
 }

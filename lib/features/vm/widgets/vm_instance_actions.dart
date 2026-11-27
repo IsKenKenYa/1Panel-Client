@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
@@ -561,7 +562,7 @@ class _VmResizePanelState extends State<_VmResizePanel> {
                 DropdownMenuItem(
                   value: disk.target,
                   child: Text(
-                    '${disk.target} · ${_formatBytes(disk.capacity)}'
+                    '${disk.target} · ${formatBytes(disk.capacity, format: ByteSizeFormat.gibOnly)}'
                     '${disk.resizeBlocked.isEmpty ? '' : ' · ${disk.resizeBlocked}'}',
                   ),
                 ),
@@ -571,7 +572,7 @@ class _VmResizePanelState extends State<_VmResizePanel> {
           const SizedBox(height: 12),
           Text(
             '${l10n.vmInstanceDiskCapacityLabel}: '
-            '${currentDisk == null ? '-' : _formatBytes(currentDisk.capacity)}',
+            '${currentDisk == null ? '-' : formatBytes(currentDisk.capacity, format: ByteSizeFormat.gibOnly)}',
           ),
           const SizedBox(height: 8),
           TextField(
@@ -611,13 +612,6 @@ class _VmResizePanelState extends State<_VmResizePanel> {
         SnackBarUtils.showError(context, error.toString());
       }
     }
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GiB';
-    }
-    return '$bytes B';
   }
 }
 

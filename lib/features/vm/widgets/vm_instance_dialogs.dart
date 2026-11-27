@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
@@ -566,7 +567,7 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
               ),
               subtitle: Text(
                 '${_formatTimestamp(snapshot.createdAt)} · '
-                '${_formatBytes(snapshot.size)}',
+                '${formatBytes(snapshot.size, format: ByteSizeFormat.binary)}',
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -704,16 +705,6 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
         ? DateTime.fromMillisecondsSinceEpoch(value)
         : DateTime.fromMillisecondsSinceEpoch(value * 1000);
     return asSeconds.toLocal().toString().split('.').first;
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GiB';
-    }
-    if (bytes >= 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
-    }
-    return '$bytes B';
   }
 }
 

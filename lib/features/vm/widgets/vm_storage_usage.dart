@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 
 class VmStorageUsage extends StatelessWidget {
@@ -21,8 +22,9 @@ class VmStorageUsage extends StatelessWidget {
     final titleStyle = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600);
     final details = [
       if (detailed && storage.type.isNotEmpty) storage.type,
-      if (detailed) '${l10n.vmStorageCapacityLabel} ${_formatBytes(storage.capacity)}',
-      '${l10n.vmStorageAvailableLabel} ${_formatBytes(storage.available)}',
+      if (detailed)
+        '${l10n.vmStorageCapacityLabel} ${formatBytes(storage.capacity, format: ByteSizeFormat.binary)}',
+      '${l10n.vmStorageAvailableLabel} ${formatBytes(storage.available, format: ByteSizeFormat.binary)}',
       '${l10n.vmNetworkVmCountLabel} ${storage.vmCount}',
       if (detailed && storage.autoStart) l10n.vmStorageAutoStartLabel,
     ];
@@ -76,15 +78,5 @@ class VmStorageUsage extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GiB';
-    }
-    if (bytes >= 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
-    }
-    return '$bytes B';
   }
 }
