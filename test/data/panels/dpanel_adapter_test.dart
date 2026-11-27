@@ -11,6 +11,9 @@ void main() {
   late HttpServer server;
   var loginCount = 0;
   var failNextAuthOnce = false;
+  var includeSystemStats = true;
+  List<Map<String, dynamic>> dockerStats = const [];
+  int? hostMemTotal = 4096;
   String? lastOperatePayload;
   String? lastLoginCookie;
   String? lastAuthHeader;
@@ -19,6 +22,9 @@ void main() {
   setUp(() async {
     loginCount = 0;
     failNextAuthOnce = false;
+    includeSystemStats = true;
+    dockerStats = const [];
+    hostMemTotal = 4096;
     lastOperatePayload = null;
     lastLoginCookie = null;
     lastAuthHeader = null;
@@ -90,6 +96,7 @@ void main() {
                   'ServerVersion': '27.3.1',
                   'Containers': 5,
                   'ContainersRunning': 3,
+                  if (hostMemTotal != null) 'MemTotal': hostMemTotal,
                 },
                 'dpanel': {'version': '1.6.2'},
                 'dockerEnv': {'name': 'local', 'title': 'Local Docker'},
@@ -125,11 +132,12 @@ void main() {
               'code': 200,
               'data': {
                 'dockerEnvName': 'local',
-                'docker': [],
-                'system': {
-                  'cpu': {'cores': 4, 'usagePercent': 24.5, 'load1': 0.72},
-                  'memory': {'total': 1000, 'available': 250},
-                },
+                'docker': dockerStats,
+                if (includeSystemStats)
+                  'system': {
+                    'cpu': {'cores': 4, 'usagePercent': 24.5, 'load1': 0.72},
+                    'memory': {'total': 1000, 'available': 250},
+                  },
               },
             }),
           );
@@ -252,5 +260,34 @@ void main() {
     final result = await session.testConnection();
     expect(result.success, isFalse);
     expect(result.errorMessage, 'Invalid credentials');
+  });
+
+  test('同时存在主机与容器统计时分离 CPU 指标，缺失 system 时按主机内存总量计算占比', () async {
+    dockerStats = [
+      {
+        'cpu': 1.5,
+        'memory': {'in': 256, 'out': 512},
+      },
+      {
+        'cpu': 2.0,
+        'memory': {'in': 256, 'out': 512},
+      },
+    ];
+    final session = const DPanelAdapter().open(dpanelConfig());
+    addTearDown(session.close);
+
+    final withSystem = await session.loadMetrics();
+    expect(withSystem.cpuPercent, 24.5);
+    expect(withSystem.containerCpuPercent, closeTo(3.5, 0.001));
+    expect(withSystem.containerMemoryUsedBytes, 512);
+    expect(withSystem.memoryPercent, 75.0);
+
+    includeSystemStats = false;
+    hostMemTotal = 4096;
+    final dockerOnly = await session.loadMetrics();
+    expect(dockerOnly.cpuPercent, isNull);
+    expect(dockerOnly.containerCpuPercent, closeTo(3.5, 0.001));
+    expect(dockerOnly.containerMemoryUsedBytes, 512);
+    expect(dockerOnly.memoryPercent, closeTo(12.5, 0.001));
   });
 }

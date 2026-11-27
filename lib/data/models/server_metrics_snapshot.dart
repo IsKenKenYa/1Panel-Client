@@ -18,6 +18,7 @@ class ServerMetricsSnapshot {
     this.containersRunning,
     this.containersStopped,
     this.imagesCount,
+    this.containerCpuPercent,
     this.containerMemoryUsedBytes,
     this.containerMemoryLimitBytes,
     this.engineVersion,
@@ -46,6 +47,7 @@ class ServerMetricsSnapshot {
   final int? containersRunning;
   final int? containersStopped;
   final int? imagesCount;
+  final double? containerCpuPercent;
   final int? containerMemoryUsedBytes;
   final int? containerMemoryLimitBytes;
   final String? engineVersion;
@@ -94,6 +96,7 @@ class ServerMetricsSnapshot {
       containersRunning == other.containersRunning &&
       containersStopped == other.containersStopped &&
       imagesCount == other.imagesCount &&
+      containerCpuPercent == other.containerCpuPercent &&
       containerMemoryUsedBytes == other.containerMemoryUsedBytes &&
       containerMemoryLimitBytes == other.containerMemoryLimitBytes &&
       engineVersion == other.engineVersion &&
@@ -121,6 +124,7 @@ class ServerMetricsSnapshot {
     containersRunning,
     containersStopped,
     imagesCount,
+    containerCpuPercent,
     containerMemoryUsedBytes,
     containerMemoryLimitBytes,
     engineVersion,
@@ -148,6 +152,7 @@ class ServerMetricsSnapshot {
     int? containersRunning,
     int? containersStopped,
     int? imagesCount,
+    double? containerCpuPercent,
     int? containerMemoryUsedBytes,
     int? containerMemoryLimitBytes,
     String? engineVersion,
@@ -174,6 +179,7 @@ class ServerMetricsSnapshot {
       containersRunning: containersRunning ?? this.containersRunning,
       containersStopped: containersStopped ?? this.containersStopped,
       imagesCount: imagesCount ?? this.imagesCount,
+      containerCpuPercent: containerCpuPercent ?? this.containerCpuPercent,
       containerMemoryUsedBytes:
           containerMemoryUsedBytes ?? this.containerMemoryUsedBytes,
       containerMemoryLimitBytes:

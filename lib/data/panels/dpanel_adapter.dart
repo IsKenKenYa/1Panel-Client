@@ -216,8 +216,9 @@ class DPanelSession implements PanelSession {
       double? load1;
       int? memoryUsedBytes;
       int? memoryTotalBytes = overview.memoryTotalBytes;
+      double? containerCpuPercent;
       int? containerMemUsed;
-      int? containerMemLimit;
+      int? containerMemLimit = overview.memoryTotalBytes;
 
       try {
         final statPayload = await _postAuthorized(
@@ -234,6 +235,7 @@ class DPanelSession implements PanelSession {
           final memAvailable = _toInt(memory?['available']);
           if (memTotal != null && memTotal > 0 && memAvailable != null) {
             memoryTotalBytes = memTotal;
+            containerMemLimit ??= memTotal;
             memoryUsedBytes = (memTotal - memAvailable).clamp(0, memTotal);
             memoryPercent = (memoryUsedBytes / memTotal * 100).clamp(0.0, 100.0);
           }
@@ -242,34 +244,31 @@ class DPanelSession implements PanelSession {
         if (dockerList.isNotEmpty) {
           var sumCpu = 0.0;
           var sumMemIn = 0;
-          var maxMemOut = 0;
-          var hasDockerUsage = false;
+          var hasCpuSample = false;
+          var hasMemSample = false;
           for (final raw in dockerList) {
             final item = _asMap(raw);
             if (item == null) continue;
             final itemCpu = _toDouble(item['cpu']);
             if (itemCpu != null) {
               sumCpu += itemCpu;
-              hasDockerUsage = true;
+              hasCpuSample = true;
             }
             final mem = _asMap(item['memory']);
             final memIn = _toInt(mem?['in']);
-            final memOut = _toInt(mem?['out']);
             if (memIn != null && memIn > 0) {
               sumMemIn += memIn;
-              hasDockerUsage = true;
-            }
-            if (memOut != null && memOut > maxMemOut) {
-              maxMemOut = memOut;
+              hasMemSample = true;
             }
           }
-          if (hasDockerUsage) {
-            cpuPercent ??= sumCpu;
+          if (hasCpuSample) {
+            containerCpuPercent = sumCpu;
+          }
+          if (hasMemSample) {
             containerMemUsed = sumMemIn;
-            if (maxMemOut > 0) {
-              containerMemLimit = maxMemOut;
+            if (memoryTotalBytes != null && memoryTotalBytes > 0) {
               memoryPercent ??=
-                  (sumMemIn / maxMemOut * 100).clamp(0.0, 100.0);
+                  (sumMemIn / memoryTotalBytes * 100).clamp(0.0, 100.0);
             }
           }
         }
@@ -288,6 +287,7 @@ class DPanelSession implements PanelSession {
         containersRunning: overview.runningCount,
         containersStopped: overview.stoppedCount,
         imagesCount: overview.imagesCount,
+        containerCpuPercent: containerCpuPercent,
         containerMemoryUsedBytes: containerMemUsed,
         containerMemoryLimitBytes: containerMemLimit,
         engineVersion: overview.dockerVersion == null
