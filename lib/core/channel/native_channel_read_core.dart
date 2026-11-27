@@ -7,24 +7,32 @@ import 'package:flutter/services.dart';
 import '../config/api_config.dart';
 import '../services/app_preferences_service.dart';
 import '../services/logger/logger_service.dart';
+import '../../features/server/server_models.dart';
 import '../../features/server/server_repository.dart';
 import 'native_server_config.dart';
 
 /// 读通道连接与设置域：服务器列表、当前连接、界面渲染模式、语言与文案。
 class NativeChannelCoreHandlers {
+  static Map<String, Object?> serializeServerCard(ServerCardViewModel s) {
+    return {
+      ...describeNativeServer(s.config, isCurrent: s.isCurrent),
+      'cpu': s.metrics.cpuPercent ?? s.metrics.containerCpuPercent,
+      'containerCpu': s.metrics.containerCpuPercent,
+      'memory': s.metrics.memoryPercent,
+      'containersTotal': s.metrics.containersTotal,
+      'containersRunning': s.metrics.containersRunning,
+      'imagesCount': s.metrics.imagesCount,
+      'engineVersion': s.metrics.engineVersion,
+      'reachable': s.metrics.isReachable,
+      'latencyMs': s.metrics.latencyMs,
+    };
+  }
+
   static Future<dynamic> getServers(dynamic arguments) async {
     final repository = ServerRepository();
     // 原生轨道的服务器列表直接展示 CPU 与内存，必须带指标返回。
     final servers = await repository.loadServerCards(withMetrics: true);
-    return servers
-        .map((s) => {
-              ...describeNativeServer(s.config, isCurrent: s.isCurrent),
-              'cpu': s.metrics.cpuPercent,
-              'memory': s.metrics.memoryPercent,
-              'reachable': s.metrics.isReachable,
-              'latencyMs': s.metrics.latencyMs,
-            })
-        .toList();
+    return servers.map(serializeServerCard).toList();
   }
 
   static Future<Map<String, Object?>?> getCurrentServer() async {

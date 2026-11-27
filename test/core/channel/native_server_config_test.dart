@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/core/channel/native_channel_read_core.dart';
 import 'package:onepanel_client/core/channel/native_server_config.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/features/server/server_models.dart';
 
 void main() {
   const fields = {
@@ -181,5 +183,37 @@ void main() {
       ),
       throwsArgumentError,
     );
+  });
+
+  test('原生列表桥接在无主机监控时透传 DPanel 容器 CPU 与引擎摘要', () {
+    final card = ServerCardViewModel(
+      config: ApiConfig(
+        id: 'dp-1',
+        revision: 'rev-1',
+        panelType: 'dpanel',
+        name: 'Local Docker',
+        url: 'http://127.0.0.1:18807',
+        apiKey: '',
+      ),
+      isCurrent: true,
+      metrics: const ServerMetricsSnapshot(
+        containerCpuPercent: 3.5,
+        memoryPercent: 12.5,
+        containersTotal: 10,
+        containersRunning: 4,
+        imagesCount: 22,
+        engineVersion: 'Docker 29.9.3',
+        isReachable: true,
+        latencyMs: 14,
+      ),
+    );
+    final payload = NativeChannelCoreHandlers.serializeServerCard(card);
+    expect(payload['cpu'], 3.5);
+    expect(payload['containerCpu'], 3.5);
+    expect(payload['memory'], 12.5);
+    expect(payload['containersTotal'], 10);
+    expect(payload['containersRunning'], 4);
+    expect(payload['imagesCount'], 22);
+    expect(payload['engineVersion'], 'Docker 29.9.3');
   });
 }
