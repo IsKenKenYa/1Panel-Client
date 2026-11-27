@@ -1,9 +1,9 @@
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/features/containers/containers_provider.dart';
+import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 
 /// 容器模块顶部摘要卡片（参考图一上半布局）
 /// 左栏：容器统计  右栏：Compose 统计
@@ -23,17 +23,15 @@ class ContainerInlineSummaryCard extends StatelessWidget {
             stats.totalMemoryPercent > 0 ||
             stats.totalMemoryUsageBytes > 0;
 
-        return Container(
-          decoration: BoxDecoration(
-            color: AppTheme.cardSurface(scheme),
-            borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-          ),
+        return Card(
+          clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // ── 上半：容器 | Compose 双栏 ──
               IntrinsicHeight(
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // 容器栏
                     Expanded(
@@ -51,7 +49,7 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                           _StatItem(
                             count: stats.running,
                             label: l10n.containerStatsRunning,
-                            color: scheme.tertiary,
+                            color: AppDesignTokens.success,
                             dot: true,
                           ),
                           _StatItem(
@@ -89,7 +87,7 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                           _StatItem(
                             count: stats.composeRunning,
                             label: l10n.containerStatsRunning,
-                            color: scheme.tertiary,
+                            color: AppDesignTokens.success,
                             dot: true,
                           ),
                         ],
@@ -109,42 +107,74 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                   color: scheme.outlineVariant.withValues(alpha: 0.4),
                 ),
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Row(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spacingLg,
+                    vertical: AppDesignTokens.spacingSm + 2,
+                  ),
+                  child: Wrap(
+                    spacing: AppDesignTokens.spacingLg,
+                    runSpacing: AppDesignTokens.spacingXs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Icon(Icons.memory_outlined,
-                          size: 13, color: scheme.primary),
-                      const SizedBox(width: 4),
-                      Text(
-                        'CPU ',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.memory_outlined,
+                            size: 14,
+                            color: scheme.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'CPU ',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                          Text(
+                            '${stats.totalCpuPercent.toStringAsFixed(1)}%',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: accessibleMetricTextColor(
+                                    scheme.primary,
+                                    scheme,
+                                  ),
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${stats.totalCpuPercent.toStringAsFixed(1)}%',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                      const SizedBox(width: 16),
-                      Icon(Icons.storage_outlined,
-                          size: 13, color: scheme.tertiary),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${l10n.containerStatsMemory} ',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                      ),
-                      Text(
-                        _formatBytes(stats.totalMemoryUsageBytes),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: scheme.tertiary,
-                              fontWeight: FontWeight.w600,
-                            ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.storage_outlined,
+                            size: 14,
+                            color: scheme.secondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${l10n.containerStatsMemory} ',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                          Text(
+                            _formatBytes(stats.totalMemoryUsageBytes),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: accessibleMetricTextColor(
+                                    scheme.secondary,
+                                    scheme,
+                                  ),
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

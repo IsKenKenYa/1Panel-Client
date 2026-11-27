@@ -211,17 +211,15 @@ class AppBottomNavigationBar extends StatelessWidget {
           color: iconColor,
         ),
       ),
-      label: overGlass ? item.glassLabel ?? item.label : item.label,
-      tooltip: overGlass ? item.label : null,
+      label: item.glassLabel ?? item.label,
+      tooltip: item.label,
       enabled: item.enabled,
     );
 
-    return overGlass
-        ? DefaultTextStyle.merge(
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            child: destination,
-          )
-        : destination;
+    return DefaultTextStyle.merge(
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      child: destination,
+    );
   }
 }

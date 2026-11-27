@@ -78,12 +78,15 @@ class AppTheme {
     // 使强调色停留在近灰阶。两者都重新生成，旧版构造里 surfaceContainer*
     // 会全部回退到 surface，重生成后全套角色才可用。
     final source = dynamicScheme?.primary ?? seedColor;
+    final variant = dynamicScheme != null
+        ? DynamicSchemeVariant.tonalSpot
+        : seedColor != null
+        ? DynamicSchemeVariant.expressive
+        : DynamicSchemeVariant.neutral;
     return ColorScheme.fromSeed(
       seedColor: source ?? AppDesignTokens.seedColor,
       brightness: dynamicScheme?.brightness ?? brightness,
-      dynamicSchemeVariant: source == null
-          ? DynamicSchemeVariant.neutral
-          : DynamicSchemeVariant.tonalSpot,
+      dynamicSchemeVariant: variant,
     );
   }
 
@@ -137,6 +140,14 @@ class AppTheme {
         elevation: isDesktop ? 0 : 1,
         indicatorColor: scheme.secondaryContainer,
         backgroundColor: chromeColor,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+          );
+        }),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: chromeColor,
@@ -163,6 +174,19 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          shape: const StadiumBorder(),
+          minimumSize: buttonSize,
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          shape: const StadiumBorder(),
+          minimumSize: buttonSize,
+          elevation: isDesktop ? 0 : null,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
           shape: const StadiumBorder(),
           minimumSize: buttonSize,
         ),
