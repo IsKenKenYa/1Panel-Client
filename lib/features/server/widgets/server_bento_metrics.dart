@@ -14,6 +14,12 @@ Color metricHealthColor(double? percent, ColorScheme scheme) {
   return AppDesignTokens.success;
 }
 
+/// 按当前主题明暗将语义色向 `onSurface` 混合，确保小号文案对比度满足无障碍要求。
+Color accessibleMetricTextColor(Color indicatorColor, ColorScheme scheme) {
+  final isDark = scheme.brightness == Brightness.dark;
+  return Color.lerp(indicatorColor, scheme.onSurface, isDark ? 0.55 : 0.65)!;
+}
+
 /// 字节数格式化为紧凑可读文案（如 `14.8 GB`、`98.1 MB`）。
 String formatCompactBytes(int bytes) {
   if (bytes <= 0) return '0 B';
@@ -61,7 +67,7 @@ class ServerBentoMetrics extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 260 || textScale >= 1.6;
+        final compact = constraints.maxWidth < 280 || textScale >= 1.5;
         if (_isDockerPanel) {
           return _DockerBentoView(metrics: metrics, compact: compact);
         }
@@ -247,8 +253,9 @@ class _DockerBentoView extends StatelessWidget {
         : (metrics.memoryPercent != null
               ? '${metrics.memoryPercent!.toStringAsFixed(1)}%'
               : '--');
-    final cpuText = metrics.cpuPercent != null
-        ? '${metrics.cpuPercent!.toStringAsFixed(1)}%'
+    final containerCpu = metrics.containerCpuPercent ?? metrics.cpuPercent;
+    final cpuText = containerCpu != null
+        ? '${containerCpu.toStringAsFixed(1)}%'
         : '--';
 
     final containerCard = _BentoCell(
@@ -287,7 +294,12 @@ class _DockerBentoView extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: offline
                   ? scheme.onSurfaceVariant
-                  : (running > 0 ? AppDesignTokens.success : scheme.onSurface),
+                  : (running > 0
+                        ? accessibleMetricTextColor(
+                            AppDesignTokens.success,
+                            scheme,
+                          )
+                        : scheme.onSurface),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -459,16 +471,18 @@ class _LoadBarTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               _MiniStatusPill(label: statusLabel, color: color),
@@ -490,8 +504,17 @@ class _LoadBarTile extends StatelessWidget {
                       FractionallySizedBox(
                         widthFactor: 1,
                         heightFactor: math.max(0.08, fillRatio),
-                        child: ColoredBox(
-                          color: color.withValues(alpha: 0.85),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: color.withValues(
+                              alpha: scheme.brightness == Brightness.dark
+                                  ? 0.26
+                                  : 0.22,
+                            ),
+                            border: Border(
+                              top: BorderSide(color: color, width: 3),
+                            ),
+                          ),
                         ),
                       ),
                     Center(
@@ -536,50 +559,54 @@ class _ArcGaugeTile extends StatelessWidget {
     final valueText = percent == null ? '--' : '${percent!.toStringAsFixed(1)}%';
 
     return _BentoCell(
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  _MiniStatusPill(label: subtitle!, color: color),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          SizedBox(
-            width: 54,
-            height: 40,
-            child: CustomPaint(
-              painter: _SemiArcGaugePainter(
-                fraction: percent == null ? 0 : (percent! / 100).clamp(0.0, 1.0),
-                activeColor: color,
-                trackColor: scheme.surfaceContainerHighest,
               ),
-              child: Align(
-                alignment: const Alignment(0, 0.72),
-                child: Text(
-                  valueText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: percent == null
-                        ? scheme.onSurfaceVariant
-                        : scheme.onSurface,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+              if (subtitle != null)
+                _MiniStatusPill(label: subtitle!, color: color),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: SizedBox(
+              width: 66,
+              height: 42,
+              child: CustomPaint(
+                painter: _SemiArcGaugePainter(
+                  fraction: percent == null
+                      ? 0
+                      : (percent! / 100).clamp(0.0, 1.0),
+                  activeColor: color,
+                  trackColor: scheme.surfaceContainerHighest,
+                ),
+                child: Align(
+                  alignment: const Alignment(0, 0.72),
+                  child: Text(
+                    valueText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: percent == null
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
@@ -617,22 +644,21 @@ class _CompactLinearTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
-              if (badge != null) ...[
-                const SizedBox(width: 6),
-                _MiniStatusPill(label: badge!, color: color),
-              ],
+              if (badge != null) _MiniStatusPill(label: badge!, color: color),
             ],
           ),
           const SizedBox(height: 8),
@@ -656,7 +682,9 @@ class _CompactLinearTile extends StatelessWidget {
                 valueText,
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: percent == null ? scheme.onSurfaceVariant : color,
+                  color: percent == null
+                      ? scheme.onSurfaceVariant
+                      : accessibleMetricTextColor(color, scheme),
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -676,6 +704,9 @@ class _MiniStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final foreground = accessibleMetricTextColor(color, scheme);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
@@ -686,8 +717,8 @@ class _MiniStatusPill extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: foreground,
           fontWeight: FontWeight.w600,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),

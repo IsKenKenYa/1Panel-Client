@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 import 'package:onepanel_client/features/server/widgets/server_card.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
+
+double _contrastRatio(Color a, Color b) {
+  final l1 = a.computeLuminance();
+  final l2 = b.computeLuminance();
+  final light = l1 > l2 ? l1 : l2;
+  final dark = l1 > l2 ? l2 : l1;
+  return (light + 0.05) / (dark + 0.05);
+}
 
 void main() {
   Future<void> pumpCard(
@@ -97,7 +107,8 @@ void main() {
       ),
       isCurrent: false,
       metrics: const ServerMetricsSnapshot(
-        cpuPercent: 0.2,
+        cpuPercent: 48.0,
+        containerCpuPercent: 0.2,
         containersTotal: 19,
         containersRunning: 1,
         containersStopped: 18,
@@ -121,5 +132,53 @@ void main() {
 
     await pumpCard(tester, data: dockerCard, width: 280, textScale: 2);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('英文不可达标签在窄屏放大字号下换行且不溢出，指标文本满足 4.5:1 对比度', (
+    tester,
+  ) async {
+    final offlineCard = ServerCardViewModel(
+      config: ApiConfig(
+        id: 'host-offline',
+        name: 'Very Long Production Node Name',
+        url: 'https://offline.example.com:8443',
+        apiKey: '',
+      ),
+      isCurrent: false,
+      metrics: const ServerMetricsSnapshot(isReachable: false),
+    );
+
+    await pumpCard(
+      tester,
+      data: offlineCard,
+      width: 280,
+      textScale: 2,
+      locale: const Locale('en'),
+    );
+    expect(find.text('Panel unreachable'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      final scheme = ColorScheme.fromSeed(
+        seedColor: AppDesignTokens.seedColor,
+        brightness: brightness,
+      );
+      for (final semantic in [
+        AppDesignTokens.success,
+        AppDesignTokens.warning,
+        AppDesignTokens.danger,
+      ]) {
+        final fg = accessibleMetricTextColor(semantic, scheme);
+        final pillBg = Color.alphaBlend(
+          semantic.withValues(alpha: 0.14),
+          scheme.surfaceContainerLow,
+        );
+        expect(
+          _contrastRatio(fg, pillBg),
+          greaterThanOrEqualTo(4.5),
+          reason: '$brightness $semantic 对比度不足',
+        );
+      }
+    }
   });
 }

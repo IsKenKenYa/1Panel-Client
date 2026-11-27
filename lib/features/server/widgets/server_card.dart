@@ -101,21 +101,21 @@ class ServerCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Flexible(
-                              child: Text(
-                                data.config.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            Text(
+                              data.config.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             if (metrics.uptimeSeconds != null &&
-                                metrics.uptimeSeconds! > 0) ...[
-                              const SizedBox(width: 6),
+                                metrics.uptimeSeconds! > 0)
                               _HeaderPill(
                                 label: formatCompactUptime(
                                   metrics.uptimeSeconds!,
@@ -123,13 +123,6 @@ class ServerCard extends StatelessWidget {
                                 ),
                                 color: AppDesignTokens.success,
                               ),
-                            ] else if (metrics.isReachable == false) ...[
-                              const SizedBox(width: 6),
-                              _HeaderPill(
-                                label: l10n.serverUnreachable,
-                                color: scheme.error,
-                              ),
-                            ],
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -190,6 +183,9 @@ class _HeaderPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final foreground = accessibleMetricTextColor(color, scheme);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
@@ -200,8 +196,8 @@ class _HeaderPill extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: foreground,
           fontWeight: FontWeight.w600,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
