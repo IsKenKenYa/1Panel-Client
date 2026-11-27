@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:onepanel_client/features/server/server_repository.dart';
 
 import '../services/logger/logger_service.dart';
+import '../../data/panels/dpanel_adapter.dart';
 import 'api_config.dart';
 
 /// 持有调试语义句柄，避免被回收导致语义树关闭。
@@ -35,16 +36,75 @@ Future<void> applyDebugSeedConfig() async {
       (defineUrl.isEmpty ? null : defineUrl);
   final apiKey = Platform.environment['ONEPANEL_SEED_API_KEY'] ??
       (defineKey.isEmpty ? null : defineKey);
-  if (url == null || url.isEmpty || apiKey == null || apiKey.isEmpty) {
-    appLogger.d('seed config skipped: no environment seed values');
-    return;
+  if (url != null && url.isNotEmpty && apiKey != null && apiKey.isNotEmpty) {
+    final envName = Platform.environment['ONEPANEL_SEED_SERVER_NAME'];
+    await applySeedConfig(
+      url: url,
+      apiKey: apiKey,
+      name: envName ?? (defineName.isEmpty ? null : defineName),
+    );
+  } else {
+    appLogger.d('1Panel seed config skipped: no environment seed values');
   }
-  final envName = Platform.environment['ONEPANEL_SEED_SERVER_NAME'];
-  await applySeedConfig(
+
+  const defineDpanelUrl = String.fromEnvironment('DPANEL_SEED_SERVER_URL');
+  const defineDpanelUser = String.fromEnvironment('DPANEL_SEED_USERNAME');
+  const defineDpanelPass = String.fromEnvironment('DPANEL_SEED_PASSWORD');
+  const defineDpanelName = String.fromEnvironment('DPANEL_SEED_SERVER_NAME');
+  final dpanelUrl = Platform.environment['DPANEL_SEED_SERVER_URL'] ??
+      (defineDpanelUrl.isEmpty ? null : defineDpanelUrl);
+  final dpanelUser = Platform.environment['DPANEL_SEED_USERNAME'] ??
+      (defineDpanelUser.isEmpty ? null : defineDpanelUser);
+  final dpanelPass = Platform.environment['DPANEL_SEED_PASSWORD'] ??
+      (defineDpanelPass.isEmpty ? null : defineDpanelPass);
+  if (dpanelUrl != null &&
+      dpanelUrl.isNotEmpty &&
+      dpanelUser != null &&
+      dpanelUser.isNotEmpty &&
+      dpanelPass != null &&
+      dpanelPass.isNotEmpty) {
+    final envDpanelName = Platform.environment['DPANEL_SEED_SERVER_NAME'];
+    await applyDPanelSeedConfig(
+      url: dpanelUrl,
+      username: dpanelUser,
+      password: dpanelPass,
+      name: envDpanelName ?? (defineDpanelName.isEmpty ? null : defineDpanelName),
+    );
+  }
+}
+
+/// 将 DPanel 调试种子服务器写入正式配置存储，保留既有服务器条目。
+Future<void> applyDPanelSeedConfig({
+  required String url,
+  required String username,
+  required String password,
+  String? name,
+}) async {
+  final seedName = name == null || name.isEmpty ? 'Local DPanel' : name;
+  final configs = await ApiConfigManager.getServerMetadata();
+  final matched = configs
+      .where(
+        (config) =>
+            config.panelType == DPanelAdapter.panelTypeId && config.url == url,
+      )
+      .firstOrNull;
+  final config = ApiConfig(
+    id: matched?.id ?? 'dpanel_seed_${DateTime.now().millisecondsSinceEpoch}',
+    name: matched?.name ?? seedName,
+    panelType: DPanelAdapter.panelTypeId,
     url: url,
-    apiKey: apiKey,
-    name: envName ?? (defineName.isEmpty ? null : defineName),
+    apiKey: '',
+    additionalCredentials: {
+      DPanelAdapter.fieldUsername: username,
+      DPanelAdapter.fieldPassword: password,
+    },
+    allowInsecureTls: matched?.allowInsecureTls ?? false,
+    isDefault: matched?.isDefault ?? false,
+    lastUsed: matched?.lastUsed,
   );
+  const repository = ServerRepository();
+  await repository.saveConfig(config);
+  appLogger.i('DPanel seed config applied');
 }
 
 /// 将种子服务器写入正式配置存储并设为当前服务器。

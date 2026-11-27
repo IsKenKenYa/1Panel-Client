@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/storage/platform_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synchronized/synchronized.dart';
@@ -107,6 +108,9 @@ abstract final class ApiConfigManager {
   /// 让测试配置与用户真实配置互不可见。
   static const _serversKey = 'panel_server_directory';
   static const _credentialKeyPrefix = 'panel_credentials_';
+  static const _legacyBrandServersKey = 'kenpanel_servers';
+  static const _legacyConfigsKey = 'api_configs';
+  static const _legacySelectedIdKey = 'current_api_config_id';
   static final _lock = Lock();
   static PlatformSecureStorage? _storage;
   /// 当前存储命名空间前缀；为空表示用户真实存储。
@@ -140,17 +144,56 @@ abstract final class ApiConfigManager {
     return sha256.convert(utf8.encode(identity)).toString();
   }
 
-  /// 读取服务器目录，解析错误交由调用方处理。
+  /// 读取服务器目录；当前键缺失时兼容读取历史版本保存的目录键。
   static ServerDirectory _read(SharedPreferences prefs) {
     final raw = prefs.getString(_ns(_serversKey));
-    if (raw == null) return (servers: <ApiConfig>[], selectedId: null);
-    final data = jsonDecode(raw) as Map<String, dynamic>;
-    return (
-      servers: (data['servers'] as List)
-          .map((item) => ApiConfig.fromJson(item as Map<String, dynamic>))
-          .toList(),
-      selectedId: data['selectedId'] as String?,
-    );
+    if (raw != null) {
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      return (
+        servers: (data['servers'] as List)
+            .map((item) => ApiConfig.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        selectedId: data['selectedId'] as String?,
+      );
+    }
+    if (_namespace.isNotEmpty) {
+      return (servers: <ApiConfig>[], selectedId: null);
+    }
+    return _readLegacyDirectory(prefs);
+  }
+
+  static ServerDirectory _readLegacyDirectory(SharedPreferences prefs) {
+    final brandRaw = prefs.getString(_legacyBrandServersKey);
+    if (brandRaw != null) {
+      final decoded = jsonDecode(brandRaw);
+      if (decoded is Map<String, dynamic> && decoded['servers'] is List) {
+        return (
+          servers: (decoded['servers'] as List)
+              .whereType<Map>()
+              .map((item) => ApiConfig.fromJson(Map<String, dynamic>.from(item)))
+              .toList(),
+          selectedId: decoded['selectedId'] as String?,
+        );
+      }
+    }
+    final legacyRaw = prefs.getString(_legacyConfigsKey);
+    if (legacyRaw != null) {
+      final decoded = jsonDecode(legacyRaw);
+      if (decoded is List) {
+        final servers = decoded
+            .whereType<Map>()
+            .map((item) => ApiConfig.fromJson(Map<String, dynamic>.from(item)))
+            .toList();
+        final selected = prefs.getString(_legacySelectedIdKey);
+        return (
+          servers: servers,
+          selectedId: servers.any((s) => s.id == selected)
+              ? selected
+              : servers.firstOrNull?.id,
+        );
+      }
+    }
+    return (servers: <ApiConfig>[], selectedId: null);
   }
 
   static Future<ServerDirectory> getServerDirectory() =>
@@ -163,13 +206,30 @@ abstract final class ApiConfigManager {
 
   static Future<ApiConfig> _withCredentials(ApiConfig config) async {
     final vault = await _vault();
-    final raw = await vault.read(key: _secretKey(config));
+    final String? raw;
+    try {
+      raw = await vault.read(key: _secretKey(config));
+    } on PlatformException {
+      throw const MissingCredentialException();
+    }
     if (raw == null) throw const MissingCredentialException();
-    final secrets = jsonDecode(raw) as Map<String, dynamic>;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      throw const MissingCredentialException();
+    }
+    if (decoded is! Map) throw const MissingCredentialException();
+    final secrets = Map<String, dynamic>.from(decoded);
+    final apiKey = secrets['apiKey'];
+    if (apiKey is! String) throw const MissingCredentialException();
+    final fieldsRaw = secrets['fields'];
     return ApiConfig.fromJson(
       config.toJson(),
-      apiKey: secrets['apiKey'] as String,
-      additionalCredentials: Map<String, String>.from(secrets['fields'] as Map),
+      apiKey: apiKey,
+      additionalCredentials: fieldsRaw is Map
+          ? Map<String, String>.from(fieldsRaw)
+          : const <String, String>{},
     );
   }
 
