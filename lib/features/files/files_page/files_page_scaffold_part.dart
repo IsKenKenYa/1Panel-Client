@@ -375,13 +375,26 @@ extension _FilesViewScaffold on _FilesViewState {
             provider,
             theme,
             l10n,
-            child: EmptyState(
-              onCreateFolder: () => showFileOperationDialog(
-                context, provider, FileOperation.createDirectory,
-              ),
-              onCreateFile: () => showFileOperationDialog(
-                context, provider, FileOperation.createFile,
-              ),
+            child: ModuleEmptyStateWidget(
+              icon: Icons.folder_open_outlined,
+              title: l10n.filesEmptyTitle,
+              description: l10n.filesEmptyDesc,
+              actions: [
+                FilledButton.icon(
+                  onPressed: () => showFileOperationDialog(
+                    context, provider, FileOperation.createDirectory,
+                  ),
+                  icon: const Icon(Icons.create_new_folder_outlined),
+                  label: Text(l10n.filesActionNewFolder),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => showFileOperationDialog(
+                    context, provider, FileOperation.createFile,
+                  ),
+                  icon: const Icon(Icons.note_add_outlined),
+                  label: Text(l10n.filesActionNewFile),
+                ),
+              ],
             ),
           );
         }

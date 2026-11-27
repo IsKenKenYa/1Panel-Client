@@ -9,7 +9,6 @@ import 'package:onepanel_client/shared/security_gateway/utils/security_gateway_u
 import 'package:onepanel_client/shared/security_gateway/widgets/security_status_chip.dart';
 
 import '../providers/website_ssl_center_provider.dart';
-import '../widgets/website_async_state_view.dart';
 import '../widgets/website_ssl_upload_dialog.dart';
 import 'website_certificate_detail_page.dart';
 import 'website_site_ssl_page.dart';
@@ -68,9 +67,9 @@ class _WebsiteSslCenterBody extends StatelessWidget {
       ),
       body: Consumer<WebsiteSslCenterProvider>(
         builder: (context, provider, _) {
-          return WebsiteAsyncStateView(
+          return AsyncStatePageBodyWidget(
             isLoading: provider.isLoading,
-            error: provider.error,
+            errorMessage: provider.error,
             onRetry: () => provider.load(),
             child: ListView(
               padding: AppDesignTokens.cardPadding,

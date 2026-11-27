@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/process_models.dart';
+import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 
 class ProcessFilterSheetWidget extends StatefulWidget {
   const ProcessFilterSheetWidget({
@@ -67,23 +68,20 @@ class _ProcessFilterSheetWidgetState extends State<ProcessFilterSheetWidget> {
               Text(l10n.commonSearch,
                   style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 16),
-              TextField(
+              ModuleSearchField(
                 controller: _pidController,
                 keyboardType: TextInputType.number,
-                decoration:
-                    InputDecoration(labelText: l10n.processesSearchPidLabel),
+                labelText: l10n.processesSearchPidLabel,
               ),
               const SizedBox(height: 12),
-              TextField(
+              ModuleSearchField(
                 controller: _nameController,
-                decoration:
-                    InputDecoration(labelText: l10n.processesSearchNameLabel),
+                labelText: l10n.processesSearchNameLabel,
               ),
               const SizedBox(height: 12),
-              TextField(
+              ModuleSearchField(
                 controller: _userController,
-                decoration:
-                    InputDecoration(labelText: l10n.processesSearchUserLabel),
+                labelText: l10n.processesSearchUserLabel,
               ),
               const SizedBox(height: 12),
               Text(

@@ -8,6 +8,7 @@ class ModuleSearchField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.textInputAction,
+    this.keyboardType,
     this.hintText,
     this.labelText,
     this.suffixIcon,
@@ -22,6 +23,7 @@ class ModuleSearchField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final TextInputAction? textInputAction;
+  final TextInputType? keyboardType;
   final String? hintText;
   final String? labelText;
   final Widget? suffixIcon;
@@ -38,6 +40,7 @@ class ModuleSearchField extends StatelessWidget {
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         textInputAction: textInputAction,
+        keyboardType: keyboardType,
         decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search),
           hintText: hintText,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:onepanel_client/features/files/widgets/empty_state.dart';
+import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 void main() {
-  group('EmptyState Widget Tests', () {
+  group('ModuleEmptyStateWidget Tests', () {
     Widget createTestWidget({
       VoidCallback? onCreateFolder,
       VoidCallback? onCreateFile,
@@ -22,11 +22,29 @@ void main() {
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         ),
-        home: Scaffold(
-          body: EmptyState(
-            onCreateFolder: onCreateFolder,
-            onCreateFile: onCreateFile,
-          ),
+        home: Builder(
+          builder: (context) {
+            final l10n = AppLocalizations.of(context);
+            return Scaffold(
+              body: ModuleEmptyStateWidget(
+                icon: Icons.folder_open_outlined,
+                title: l10n.filesEmptyTitle,
+                description: l10n.filesEmptyDesc,
+                actions: [
+                  FilledButton.icon(
+                    onPressed: onCreateFolder,
+                    icon: const Icon(Icons.create_new_folder_outlined),
+                    label: Text(l10n.filesActionNewFolder),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onCreateFile,
+                    icon: const Icon(Icons.note_add_outlined),
+                    label: Text(l10n.filesActionNewFile),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       );
     }
@@ -40,8 +58,9 @@ void main() {
     testWidgets('displays localized title and description', (tester) async {
       await tester.pumpWidget(createTestWidget());
 
-      final strings =
-          AppLocalizations.of(tester.element(find.byType(EmptyState)));
+      final strings = AppLocalizations.of(
+        tester.element(find.byType(ModuleEmptyStateWidget)),
+      );
       expect(find.text(strings.filesEmptyTitle), findsOneWidget);
       expect(find.text(strings.filesEmptyDesc), findsOneWidget);
     });

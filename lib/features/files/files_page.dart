@@ -23,7 +23,6 @@ import 'package:onepanel_client/features/files/upload_history_page.dart';
 import 'package:onepanel_client/features/files/transfer_manager_page.dart';
 import 'package:onepanel_client/features/files/widgets/file_list_item.dart';
 import 'package:onepanel_client/features/files/widgets/selection_bar.dart';
-import 'package:onepanel_client/features/files/widgets/empty_state.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/compress_dialog.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/create_link_dialog.dart';

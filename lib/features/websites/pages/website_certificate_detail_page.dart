@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 
 import '../providers/website_certificate_detail_provider.dart';
-import '../widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 
 class WebsiteCertificateDetailPage extends StatelessWidget {
   const WebsiteCertificateDetailPage({
@@ -51,9 +51,9 @@ class _WebsiteCertificateDetailBody extends StatelessWidget {
               ),
             ],
           ),
-          body: WebsiteAsyncStateView(
+          body: AsyncStatePageBodyWidget(
             isLoading: provider.isLoading,
-            error: provider.error,
+            errorMessage: provider.error,
             onRetry: () => provider.load(),
             child: ListView(
               padding: AppDesignTokens.cardPadding,

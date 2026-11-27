@@ -5,7 +5,6 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/ssl_models.dart';
 import 'package:onepanel_client/features/websites/pages/website_ssl_center_page.dart';
 import 'package:onepanel_client/features/websites/providers/website_site_ssl_provider.dart';
-import 'package:onepanel_client/features/websites/widgets/website_async_state_view.dart';
 import 'package:onepanel_client/features/websites/website_ssl_page.dart';
 import 'package:onepanel_client/features/websites/widgets/website_site_ssl_localizations.dart';
 import 'package:onepanel_client/shared/security_gateway/models/security_gateway_models.dart';
@@ -81,9 +80,9 @@ class _WebsiteSiteSslBody extends StatelessWidget {
           final pendingDiff =
               provider.strategyDraft?.diffItems ?? const <ConfigDiffItem>[];
 
-          return WebsiteAsyncStateView(
+          return AsyncStatePageBodyWidget(
             isLoading: provider.isLoading,
-            error: provider.error,
+            errorMessage: provider.error,
             onRetry: () => provider.load(),
             child: ListView(
               padding: const EdgeInsets.all(AppDesignTokens.spacingLg),

@@ -7,7 +7,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 import '../providers/website_config_center_provider.dart';
-import '../widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 
 class WebsiteBasicConfigPage extends StatelessWidget {
   const WebsiteBasicConfigPage({
@@ -60,9 +60,9 @@ class _WebsiteBasicConfigBody extends StatelessWidget {
       body: Consumer<WebsiteConfigCenterProvider>(
         builder: (context, provider, _) {
           final website = provider.website;
-          return WebsiteAsyncStateView(
+          return AsyncStatePageBodyWidget(
             isLoading: provider.isLoading,
-            error: provider.error,
+            errorMessage: provider.error,
             onRetry: provider.load,
             child: ListView(
               padding: AppDesignTokens.cardPadding,

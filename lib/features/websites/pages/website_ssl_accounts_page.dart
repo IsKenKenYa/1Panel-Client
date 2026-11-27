@@ -7,7 +7,6 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 
 import '../providers/website_ssl_accounts_provider.dart';
-import '../widgets/website_async_state_view.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'website_dns_template_form.dart';
 
@@ -54,9 +53,9 @@ class _WebsiteSslAccountsBody extends StatelessWidget {
       ),
       body: Consumer<WebsiteSslAccountsProvider>(
         builder: (context, provider, _) {
-          return WebsiteAsyncStateView(
+          return AsyncStatePageBodyWidget(
             isLoading: provider.isLoading,
-            error: provider.error,
+            errorMessage: provider.error,
             onRetry: () => provider.load(),
             child: PartialErrorToastListener(
               errorMessage: provider.operationError,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
-import 'package:onepanel_client/features/websites/widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 
 /// Website redirect rules configuration page.
@@ -61,9 +61,9 @@ class _WebsiteRedirectPageState extends State<WebsiteRedirectPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: Text('${widget.displayName} - ${context.l10n.websiteRedirectTitle}')),
-      body: WebsiteAsyncStateView(
+      body: AsyncStatePageBodyWidget(
         isLoading: _isLoading,
-        error: _error,
+        errorMessage: _error,
         onRetry: _loadRules,
         child: _rules.isEmpty
             ?  Center(child: Text(context.l10n.websiteRedirectEmpty))

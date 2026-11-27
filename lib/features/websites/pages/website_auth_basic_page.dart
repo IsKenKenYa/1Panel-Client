@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/api/v2/website_v2.dart';
-import 'package:onepanel_client/features/websites/widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 
 /// Website HTTP basic authentication page.
 /// Mirrors frontend's website auth-basic tab.
@@ -66,9 +66,9 @@ class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: Text('${widget.displayName} - ${context.l10n.websiteAuthBasicTitle}')),
-      body: WebsiteAsyncStateView(
+      body: AsyncStatePageBodyWidget(
         isLoading: _isLoading,
-        error: _error,
+        errorMessage: _error,
         onRetry: _load,
         child: _users.isEmpty
             ?  Center(child: Text(context.l10n.websiteAuthBasicEmpty))

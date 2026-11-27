@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
-import 'package:onepanel_client/features/websites/widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 
 /// Website anti-leech (hotlink protection) configuration page.
 class WebsiteLeechPage extends StatefulWidget {
@@ -61,9 +61,9 @@ class _WebsiteLeechPageState extends State<WebsiteLeechPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: Text('${widget.displayName} - ${context.l10n.websiteLeechTitle}')),
-      body: WebsiteAsyncStateView(
+      body: AsyncStatePageBodyWidget(
         isLoading: _isLoading,
-        error: _error,
+        errorMessage: _error,
         onRetry: _load,
         child: _config == null
             ?  Center(child: Text(context.l10n.commonEmpty))

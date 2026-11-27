@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/website_log_models.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
-import 'package:onepanel_client/features/websites/widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 
 /// Website log viewer page (access/error logs).
 class WebsiteLogPage extends StatefulWidget {
@@ -88,9 +88,9 @@ class _WebsiteLogPageState extends State<WebsiteLogPage> {
           ),
         ],
       ),
-      body: WebsiteAsyncStateView(
+      body: AsyncStatePageBodyWidget(
         isLoading: _isLoading,
-        error: _error,
+        errorMessage: _error,
         onRetry: _load,
         child: !_logContent.enable || _logContent.lines.isEmpty
             ? Center(child: Text(context.l10n.websiteLogEmpty))

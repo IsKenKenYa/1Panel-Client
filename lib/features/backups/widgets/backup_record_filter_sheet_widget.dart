@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/shared/i18n/backup_l10n_helper.dart';
+import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 
 class BackupRecordFilterSheetWidget extends StatefulWidget {
   const BackupRecordFilterSheetWidget({
@@ -78,17 +79,14 @@ class _BackupRecordFilterSheetWidgetState
               },
             ),
             const SizedBox(height: 12),
-            TextField(
+            ModuleSearchField(
               controller: _nameController,
-              decoration:
-                  InputDecoration(labelText: l10n.backupRecordsNameLabel),
+              labelText: l10n.backupRecordsNameLabel,
             ),
             const SizedBox(height: 12),
-            TextField(
+            ModuleSearchField(
               controller: _detailNameController,
-              decoration: InputDecoration(
-                labelText: l10n.backupRecordsDetailNameLabel,
-              ),
+              labelText: l10n.backupRecordsDetailNameLabel,
             ),
             const SizedBox(height: 16),
             FilledButton(

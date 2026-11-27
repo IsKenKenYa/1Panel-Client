@@ -18,7 +18,7 @@ import '../providers/websites_provider.dart';
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
 import '../../../shared/state/selection_controller.dart';
-import '../widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import '../widgets/website_list_controls_widget.dart';
 import '../widgets/website_list_helpers.dart';
 import '../widgets/website_list_item_card_widget.dart';
@@ -160,12 +160,16 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
         builder: (context, provider, _) {
           final data = provider.data;
           if (data.isLoading && data.websites.isEmpty) {
-            return const WebsiteAsyncStateView(isLoading: true);
+            return const AsyncStatePageBodyWidget(
+              isLoading: true,
+              child: SizedBox.shrink(),
+            );
           }
           if (data.error != null && data.websites.isEmpty) {
-            return WebsiteAsyncStateView(
-              error: l10n.websitesLoadFailedMessage(data.error!),
+            return AsyncStatePageBodyWidget(
+              errorMessage: l10n.websitesLoadFailedMessage(data.error!),
               onRetry: provider.loadWebsites,
+              child: const SizedBox.shrink(),
             );
           }
 

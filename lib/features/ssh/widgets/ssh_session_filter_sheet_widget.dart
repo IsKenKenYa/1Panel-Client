@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/ssh_session_models.dart';
+import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 
 class SshSessionFilterSheetWidget extends StatefulWidget {
   const SshSessionFilterSheetWidget({
@@ -53,16 +54,14 @@ class _SshSessionFilterSheetWidgetState
             Text(l10n.commonSearch,
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
-            TextField(
+            ModuleSearchField(
               controller: _loginUserController,
-              decoration:
-                  InputDecoration(labelText: l10n.sshSessionsLoginUserLabel),
+              labelText: l10n.sshSessionsLoginUserLabel,
             ),
             const SizedBox(height: 12),
-            TextField(
+            ModuleSearchField(
               controller: _loginIpController,
-              decoration:
-                  InputDecoration(labelText: l10n.sshSessionsLoginIpLabel),
+              labelText: l10n.sshSessionsLoginIpLabel,
             ),
             const SizedBox(height: 16),
             SizedBox(

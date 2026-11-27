@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 
 import '../providers/website_lifecycle_provider.dart';
-import '../widgets/website_async_state_view.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import '../widgets/website_lifecycle_basic_form_widgets.dart';
 import '../widgets/website_lifecycle_type_specific_form_widgets.dart';
 
@@ -59,9 +59,10 @@ class _WebsiteLifecycleBody extends StatelessWidget {
         return Scaffold(
           backgroundColor: Theme.of(context).colorScheme.surface,
           appBar: AppBar(title: Text(title)),
-          body: WebsiteAsyncStateView(
+          body: AsyncStatePageBodyWidget(
             isLoading: state.isLoading,
-            error: state.isLoading ? null : _messageFor(context, state.error),
+            errorMessage:
+                state.isLoading ? null : _messageFor(context, state.error),
             onRetry: provider.load,
             child: ListView(
               padding: AppDesignTokens.cardPadding,
