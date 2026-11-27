@@ -16,6 +16,12 @@ class DPanelOverview {
     this.environmentName,
     this.containerCount,
     this.runningCount,
+    this.stoppedCount,
+    this.pausedCount,
+    this.imagesCount,
+    this.cpuCores,
+    this.memoryTotalBytes,
+    this.isLite = false,
   });
 
   final String? panelVersion;
@@ -24,6 +30,12 @@ class DPanelOverview {
   final String? environmentName;
   final int? containerCount;
   final int? runningCount;
+  final int? stoppedCount;
+  final int? pausedCount;
+  final int? imagesCount;
+  final int? cpuCores;
+  final int? memoryTotalBytes;
+  final bool isLite;
 }
 
 class DPanelContainerSummary {
@@ -174,14 +186,21 @@ class DPanelSession implements PanelSession {
   Future<Map<String, PanelAccess>> loadCapabilities() async {
     final payload = await _postAuthorized('/common/user/get-user-info');
     final features = <String>{
-      for (final item in _readList(payload['feature'])) item.toString(),
+      for (final item in _readList(payload['feature']))
+        item.toString().toLowerCase(),
     };
+    final hasStandard =
+        features.contains('canseeenableversionenvstandard') ||
+        features.contains('version-env-standard');
+    final hasSwarm =
+        features.contains('canseeenableswarmmanage') ||
+        features.contains('swarm-manage');
     return <String, PanelAccess>{
       'connection': PanelAccess.read,
       'metrics': PanelAccess.read,
       'containers': PanelAccess.write,
-      if (features.contains('version-env-standard')) 'sites': PanelAccess.read,
-      if (features.contains('swarm-manage')) 'swarm': PanelAccess.read,
+      if (hasStandard) 'sites': PanelAccess.read,
+      if (hasSwarm) 'swarm': PanelAccess.read,
     };
   }
 
@@ -189,29 +208,92 @@ class DPanelSession implements PanelSession {
   Future<ServerMetricsSnapshot> loadMetrics() async {
     final stopwatch = Stopwatch()..start();
     try {
-      final statPayload = await _postAuthorized(
-        '/common/home/get-stat-list',
-        data: const {'follow': false},
-      );
+      final overview = await loadOverview();
       stopwatch.stop();
-      final system = _asMap(statPayload['system']);
-      final cpu = _asMap(system?['cpu']);
-      final memory = _asMap(system?['memory']);
 
-      final cpuPercent = _toDouble(cpu?['usagePercent']);
-      final load1 = _toDouble(cpu?['load1']);
-      final memTotal = _toDouble(memory?['total']);
-      final memAvailable = _toDouble(memory?['available']);
+      double? cpuPercent;
       double? memoryPercent;
-      if (memTotal != null && memTotal > 0 && memAvailable != null) {
-        memoryPercent =
-            ((memTotal - memAvailable) / memTotal * 100).clamp(0.0, 100.0);
+      double? load1;
+      int? memoryUsedBytes;
+      int? memoryTotalBytes = overview.memoryTotalBytes;
+      int? containerMemUsed;
+      int? containerMemLimit;
+
+      try {
+        final statPayload = await _postAuthorized(
+          '/common/home/get-stat-list',
+          data: const {'follow': false},
+        );
+        final system = _asMap(statPayload['system']);
+        if (system != null) {
+          final cpu = _asMap(system['cpu']);
+          final memory = _asMap(system['memory']);
+          cpuPercent = _toDouble(cpu?['usagePercent']);
+          load1 = _toDouble(cpu?['load1']);
+          final memTotal = _toInt(memory?['total']);
+          final memAvailable = _toInt(memory?['available']);
+          if (memTotal != null && memTotal > 0 && memAvailable != null) {
+            memoryTotalBytes = memTotal;
+            memoryUsedBytes = (memTotal - memAvailable).clamp(0, memTotal);
+            memoryPercent = (memoryUsedBytes / memTotal * 100).clamp(0.0, 100.0);
+          }
+        }
+        final dockerList = _readList(statPayload['docker']);
+        if (dockerList.isNotEmpty) {
+          var sumCpu = 0.0;
+          var sumMemIn = 0;
+          var maxMemOut = 0;
+          var hasDockerUsage = false;
+          for (final raw in dockerList) {
+            final item = _asMap(raw);
+            if (item == null) continue;
+            final itemCpu = _toDouble(item['cpu']);
+            if (itemCpu != null) {
+              sumCpu += itemCpu;
+              hasDockerUsage = true;
+            }
+            final mem = _asMap(item['memory']);
+            final memIn = _toInt(mem?['in']);
+            final memOut = _toInt(mem?['out']);
+            if (memIn != null && memIn > 0) {
+              sumMemIn += memIn;
+              hasDockerUsage = true;
+            }
+            if (memOut != null && memOut > maxMemOut) {
+              maxMemOut = memOut;
+            }
+          }
+          if (hasDockerUsage) {
+            cpuPercent ??= sumCpu;
+            containerMemUsed = sumMemIn;
+            if (maxMemOut > 0) {
+              containerMemLimit = maxMemOut;
+              memoryPercent ??=
+                  (sumMemIn / maxMemOut * 100).clamp(0.0, 100.0);
+            }
+          }
+        }
+      } catch (_) {
+        // 容器实时统计采样失败时仍保留 Docker Engine 摘要与在线状态。
       }
 
       return ServerMetricsSnapshot(
         cpuPercent: cpuPercent,
         memoryPercent: memoryPercent,
         load: load1,
+        cpuCores: overview.cpuCores,
+        memoryUsedBytes: memoryUsedBytes,
+        memoryTotalBytes: memoryTotalBytes,
+        containersTotal: overview.containerCount,
+        containersRunning: overview.runningCount,
+        containersStopped: overview.stoppedCount,
+        imagesCount: overview.imagesCount,
+        containerMemoryUsedBytes: containerMemUsed,
+        containerMemoryLimitBytes: containerMemLimit,
+        engineVersion: overview.dockerVersion == null
+            ? null
+            : 'Docker ${overview.dockerVersion}',
+        panelVersion: overview.panelVersion,
         isReachable: true,
         latencyMs: stopwatch.elapsedMilliseconds,
       );
@@ -234,6 +316,12 @@ class DPanelSession implements PanelSession {
       environmentName: envTitle ?? envName,
       containerCount: _toInt(info?['Containers']),
       runningCount: _toInt(info?['ContainersRunning']),
+      stoppedCount: _toInt(info?['ContainersStopped']),
+      pausedCount: _toInt(info?['ContainersPaused']),
+      imagesCount: _toInt(info?['Images']),
+      cpuCores: _toInt(info?['NCPU']),
+      memoryTotalBytes: _toInt(info?['MemTotal']),
+      isLite: dpanel?['isLite'] == true,
     );
   }
 

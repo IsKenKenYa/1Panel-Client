@@ -105,11 +105,24 @@ class DashboardRepository {
   Future<ServerMetricsSnapshot> getCurrentServerMetrics() async {
     try {
       final snapshot = await getCurrentSnapshot();
+      final rootDisk =
+          snapshot.diskData.where((d) => d.path == '/').firstOrNull ??
+          snapshot.diskData.firstOrNull;
       return ServerMetricsSnapshot(
         cpuPercent: snapshot.cpuPercent,
         memoryPercent: snapshot.memoryPercent,
         diskPercent: snapshot.diskPercent,
         load: snapshot.load1,
+        loadPercent: snapshot.loadUsagePercent,
+        cpuCores: snapshot.cpuTotal,
+        memoryUsedBytes: snapshot.memoryUsed,
+        memoryTotalBytes: snapshot.memoryTotal,
+        diskUsedBytes: rootDisk?.used,
+        diskTotalBytes: rootDisk?.total,
+        diskMountPath: rootDisk?.path,
+        uptimeSeconds: snapshot.uptime,
+        netBytesSent: snapshot.netBytesSent,
+        netBytesRecv: snapshot.netBytesRecv,
       );
     } on NetworkException {
       return const ServerMetricsSnapshot();

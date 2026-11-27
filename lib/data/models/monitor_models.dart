@@ -39,8 +39,12 @@ class MonitorMetricsSnapshot {
   final double? load1;
   final double? load5;
   final double? load15;
+  final double? loadUsagePercent;
+  final int? cpuTotal;
   final int? memoryUsed;
   final int? memoryTotal;
+  final int? netBytesSent;
+  final int? netBytesRecv;
   final List<DiskData> diskData;
   final int? uptime;
   final DateTime? timestamp;
@@ -52,8 +56,12 @@ class MonitorMetricsSnapshot {
     this.load1,
     this.load5,
     this.load15,
+    this.loadUsagePercent,
+    this.cpuTotal,
     this.memoryUsed,
     this.memoryTotal,
+    this.netBytesSent,
+    this.netBytesRecv,
     this.diskData = const [],
     this.uptime,
     this.timestamp,
@@ -71,17 +79,23 @@ class MonitorMetricsSnapshot {
     final disks = (data['diskData'] as List<dynamic>? ?? const [])
         .map((item) => DiskData.fromJson(item as Map<String, dynamic>))
         .toList(growable: false);
+    final rootDisk =
+        disks.where((d) => d.path == '/').firstOrNull ?? disks.firstOrNull;
     return MonitorMetricsSnapshot(
       cpuPercent: (data['cpuUsedPercent'] as num?)?.toDouble(),
       memoryPercent: (data['memoryUsedPercent'] as num?)?.toDouble(),
-      diskPercent: disks.firstOrNull?.usedPercent,
+      diskPercent: rootDisk?.usedPercent,
       load1: (data['load1'] as num?)?.toDouble(),
       load5: (data['load5'] as num?)?.toDouble(),
       load15: (data['load15'] as num?)?.toDouble(),
-      memoryUsed: data['memoryUsed'] as int?,
-      memoryTotal: data['memoryTotal'] as int?,
+      loadUsagePercent: (data['loadUsagePercent'] as num?)?.toDouble(),
+      cpuTotal: (data['cpuTotal'] as num?)?.toInt(),
+      memoryUsed: (data['memoryUsed'] as num?)?.toInt(),
+      memoryTotal: (data['memoryTotal'] as num?)?.toInt(),
+      netBytesSent: (data['netBytesSent'] as num?)?.toInt(),
+      netBytesRecv: (data['netBytesRecv'] as num?)?.toInt(),
       diskData: disks,
-      uptime: data['uptime'] as int?,
+      uptime: (data['uptime'] as num?)?.toInt(),
       timestamp: data['shotTime'] == null
           ? DateTime.now()
           : DateTime.parse(data['shotTime'] as String).toLocal(),
