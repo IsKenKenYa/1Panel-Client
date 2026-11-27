@@ -84,6 +84,22 @@ class LegalCenterPage extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppDesignTokens.spacingMd),
+          SectionCard(
+            title: locale.languageCode == 'zh'
+                ? '第三方品牌与图标标识说明'
+                : 'Third-Party Brand & Icon Notice',
+            padding: AppDesignTokens.cardPadding,
+            child: Text(
+              locale.languageCode == 'zh'
+                  ? '1Panel、DPanel 等受支持面板的名称与品牌图标归其各自权利人所有。本客户端内展示相关图标仅用于区分兼容面板类型与连接标识，不构成官方关联、授权或背书。'
+                  : 'Names and brand icons of supported server panels (such as 1Panel and DPanel) belong to their respective owners and are displayed solely for panel compatibility identification, without implying official affiliation or endorsement.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
+            ),
+          ),
         ],
       ),
     );

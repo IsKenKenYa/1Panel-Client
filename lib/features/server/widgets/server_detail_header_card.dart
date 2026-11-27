@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/server/server_models.dart';
 import 'package:onepanel_client/features/server/panels/panel_presentation.dart';
+import 'package:onepanel_client/features/server/widgets/panel_brand_icon.dart';
 import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 import 'package:onepanel_client/features/server/widgets/server_metric_badges.dart';
 import 'package:onepanel_client/shared/widgets/metric_card.dart';
@@ -35,6 +36,11 @@ class ServerDetailHeaderCard extends StatelessWidget {
               spacing: AppDesignTokens.spacingSm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                PanelBrandIcon(
+                  panelType: server.config.panelType,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
                 Text(PanelPresentations.displayName(server.config.panelType)),
                 if (server.isCurrent) Chip(label: Text(l10n.serverCurrent)),
               ],

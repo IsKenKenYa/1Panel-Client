@@ -37,6 +37,12 @@ Before release, maintainers should verify exact license metadata from:
 - package repositories on pub.dev
 - transitive dependency license notices where required
 
+## Third-Party Trademarks & Brand Icons
+
+Names, trademarks, and brand icons of supported server panels—including **1Panel** (FIT2CLOUD / 飞致云) and **DPanel** (DPanel Project)—remain the exclusive property of their respective owners.
+
+These brand marks are included in this client **solely for compatibility identification and visual differentiation of server connection types** in the user interface. Inclusion of any third-party icon or name does not imply official affiliation, sponsorship, or endorsement.
+
 ## GPL-3.0 Project Note
 
 This repository itself is licensed under GPL-3.0.  

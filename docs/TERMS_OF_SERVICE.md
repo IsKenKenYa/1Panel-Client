@@ -1,17 +1,21 @@
 # Terms of Service
 
-Last updated: 2026-03-31
+Last updated: 2026-11-27
 
-These Terms govern your use of **1Panel Client**.
+These Terms govern your use of **KenPanel (Open1PanelApp)**.
 
 ## 1. Nature of the Software
 
-1Panel Client is an open-source management client for 1Panel servers. It is provided “as is” for technical and administrative use.
+This project is an independent open-source management client compatible with multiple server panels (such as 1Panel and DPanel). It is provided “as is” for technical and administrative use.
 
 ## 2. License and Open-Source Compliance
 
 This project is licensed under **GNU GPL-3.0**.  
 Nothing in these Terms limits or removes your rights granted by GPL-3.0, including rights to use, study, modify, and redistribute source code under GPL-3.0 conditions.
+
+## 3. Third-Party Panel Names, Trademarks, and Icons
+
+All third-party panel names, trademarks, and icons displayed in the application (including 1Panel and DPanel) belong to their respective rights holders. They are used solely to identify compatible server panel types and differentiate connections in the interface, and do not constitute official endorsement, authorization, or affiliation.
 
 ## 3. Acceptable Use
 

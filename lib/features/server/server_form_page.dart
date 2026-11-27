@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'panels/panel_credential_fields.dart';
 import 'panels/panel_presentation.dart';
 import 'server_connection_service.dart';
+import 'widgets/panel_brand_icon.dart';
 
 class ServerFormPage extends StatefulWidget {
   const ServerFormPage({super.key, this.existing});
@@ -257,7 +258,18 @@ class _ServerFormPageState extends State<ServerFormPage> {
                           for (final entry in panels.entries)
                             DropdownMenuItem(
                               value: entry.key,
-                              child: Text(entry.value.name, overflow: TextOverflow.ellipsis),
+                              child: Row(
+                                children: [
+                                  PanelBrandIcon(panelType: entry.key, size: 18),
+                                  const SizedBox(width: AppDesignTokens.spacingSm),
+                                  Flexible(
+                                    child: Text(
+                                      entry.value.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                         ],
                         onChanged: widget.existing != null || _saving ? null : (type) {

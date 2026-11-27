@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
-import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/server/panels/panel_presentation.dart';
 import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/features/server/widgets/panel_brand_icon.dart';
 import 'package:onepanel_client/features/server/widgets/server_actions_menu.dart';
 import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 import 'package:onepanel_client/features/server/widgets/server_metric_badges.dart';
@@ -30,7 +30,6 @@ class ServerCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final panelType = data.config.panelType;
-    final isDockerPanel = panelType == DPanelAdapter.panelTypeId;
     final metrics = data.metrics;
     final statusDotColor = switch (metrics.isReachable) {
       true => AppDesignTokens.success,
@@ -71,11 +70,12 @@ class ServerCard extends StatelessWidget {
                         foregroundColor: data.isCurrent
                             ? scheme.onPrimaryContainer
                             : scheme.onSurfaceVariant,
-                        child: Icon(
-                          isDockerPanel
-                              ? Icons.view_in_ar_rounded
-                              : Icons.dns_outlined,
+                        child: PanelBrandIcon(
+                          panelType: panelType,
                           size: 20,
+                          color: data.isCurrent
+                              ? scheme.onPrimaryContainer
+                              : scheme.onSurfaceVariant,
                         ),
                       ),
                       Positioned(

@@ -164,6 +164,7 @@ flutter:
     - assets/branding/app_icon_preview.png
     - assets/branding/app_icon_master.png
     - assets/branding/1Panel Client LOGO（Community）.svg
+    - assets/branding/panels/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
