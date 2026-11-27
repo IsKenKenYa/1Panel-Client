@@ -1165,23 +1165,22 @@ class FileV2Api {
     );
   }
 
-  /// Get share QR code.
-  Future<Response<Map<String, dynamic>>> getShareQrCode(
+  /// Get share QR code PNG bytes.
+  Future<Response<List<int>>> getShareQrCode(
     String shareCode, {
     String? operateNode,
   }) async {
-    final response = await _client.get<dynamic>(
+    final response = await _client.get<List<int>>(
       ApiConstants.buildApiPath('/files/share/qrcode'),
       queryParameters: {
         'code': shareCode,
         if (operateNode != null && operateNode.isNotEmpty)
           'operateNode': operateNode,
       },
+      options: Options(responseType: ResponseType.bytes),
     );
-    return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? ApiResponseParser.asMap(response.data, fallbackToRootMap: true)
-          : const <String, dynamic>{},
+    return Response<List<int>>(
+      data: response.data ?? const <int>[],
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

@@ -42,11 +42,11 @@ void main() {
   late HttpServer server;
   late DioClient client;
   final capturedRequests = <String, Map<String, dynamic>>{};
-  var failClamRead = false;
+  var clamResponseMode = 'text';
 
   setUp(() async {
     capturedRequests.clear();
-    failClamRead = false;
+    clamResponseMode = 'text';
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((HttpRequest req) async {
       final bodyText = await utf8.decoder.bind(req).join();
@@ -107,8 +107,10 @@ void main() {
           });
           break;
         case '/api/v2/toolbox/clam/file/search':
-          if (failClamRead) {
+          if (clamResponseMode == 'error') {
             writeJson({'code': 500, 'message': 'read failed'}, status: 500);
+          } else if (clamResponseMode == 'null') {
+            writeJson({'code': 200, 'data': null});
           } else {
             writeJson({
               'code': 200,
@@ -118,10 +120,15 @@ void main() {
           break;
         case '/api/v2/files/share/detail':
         case '/api/v2/files/share/info':
-        case '/api/v2/files/share/qrcode':
         case '/api/v2/files/compress/stop':
         case '/api/v2/files/decompress/stop':
           writeJson({'code': 200, 'data': {'ok': true}});
+          break;
+        case '/api/v2/files/share/qrcode':
+          req.response
+            ..statusCode = HttpStatus.ok
+            ..headers.contentType = ContentType('image', 'png')
+            ..add([0x89, 0x50, 0x4E, 0x47]);
           break;
         case '/api/v2/files/share/download':
           req.response
@@ -185,21 +192,30 @@ void main() {
     expect(await provider.saveClamFile('nope'), isFalse);
     expect(repo.saveCalled, isFalse);
 
-    failClamRead = true;
+    clamResponseMode = 'null';
+    await provider.selectClamFile('freshclam');
+    expect(provider.clamFileContent, isEmpty);
+    expect(await provider.saveClamFile(''), isFalse);
+    expect(repo.saveCalled, isFalse);
+
+    clamResponseMode = 'error';
     await provider.selectClamFile('freshclam');
     expect(provider.clamFileContent, isEmpty);
     expect(await provider.saveClamFile(''), isFalse);
     expect(repo.saveCalled, isFalse);
   });
 
-  test('文件分享与压缩中止端点发送 Swagger 约定的 code / path / taskID 参数', () async {
+  test('文件分享与压缩中止端点发送 Swagger 约定的 code / path / taskID 参数且二维码返回 PNG 字节', () async {
     final api = FileV2Api(client);
     await api.getShareDetail('/opt/demo.txt');
     await api.getShareInfo('abc123');
-    await api.downloadShare('abc123');
-    await api.getShareQrCode('abc123');
+    final downloadRes = await api.downloadShare('abc123');
+    final qrRes = await api.getShareQrCode('abc123');
     await api.stopCompress(taskId: 'task-1');
     await api.stopDecompress(taskId: 'task-2');
+
+    expect(downloadRes.data, [1, 2, 3]);
+    expect(qrRes.data, [0x89, 0x50, 0x4E, 0x47]);
 
     expect(capturedRequests['/api/v2/files/share/detail']?['body'], {
       'path': '/opt/demo.txt',

@@ -43,7 +43,7 @@ class ToolboxV2Api {
     );
   }
 
-  /// 搜索 Clam 配置或日志内容（V2 服务端返回文本字符串，同时兼容分页对象形态）。
+  /// 搜索 Clam 配置或日志内容（V2 服务端返回文本字符串，同时兼容包含 items 的分页对象）。
   Future<Response<PageResult<ClamFileInfo>>> searchClamFiles(
       ClamFileReq request) async {
     final response = await _client.post(
@@ -57,11 +57,13 @@ class ToolboxV2Api {
           ? const <ClamFileInfo>[]
           : [for (final line in raw.split('\n')) ClamFileInfo(name: line)];
       page = PageResult<ClamFileInfo>(items: items, total: items.length);
-    } else {
+    } else if (raw is Map && raw['items'] is List) {
       page = PageResult.fromJson(
-        ApiResponseParser.asMap(response.data),
+        Map<String, dynamic>.from(raw),
         (json) => ClamFileInfo.fromJson(json as Map<String, dynamic>),
       );
+    } else {
+      throw const FormatException('Invalid ClamAV file content response');
     }
     return Response(
       data: page,
