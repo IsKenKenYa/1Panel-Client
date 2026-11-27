@@ -90,13 +90,13 @@ Future<void> showModelDownloaderSettings(BuildContext context) {
   final provider = context.read<ModelDownloaderProvider>();
   return showAdaptiveFormPanel<void>(
     context,
-    builder: (panelContext) {
+    contentBuilder: (panelContext) {
       final form = ChangeNotifierProvider.value(
         value: provider,
         child: const ModelDownloaderSettingsSheet(),
       );
       if (ModalRoute.of(panelContext) is DialogRoute<void>) {
-        return Dialog(child: form);
+        return form;
       }
       return MediaQuery.removeViewInsets(
         context: panelContext,

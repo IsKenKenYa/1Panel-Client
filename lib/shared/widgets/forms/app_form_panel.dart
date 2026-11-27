@@ -120,14 +120,27 @@ class AppFormPanel extends StatelessWidget {
 
 /// 根据打开表单时可用的内容宽度选择对话框或底部弹层。
 ///
-/// [builder] 返回 [AppFormPanel]；取消/关闭 pop(null)，确认由表单
-/// 内容 pop 结果对象，两条轨道行为一致。
+/// [builder] 返回 [AppFormPanel]，[contentBuilder] 返回自带标题和操作按钮的表单。
+/// 取消/关闭 pop(null)，确认由表单内容 pop 结果对象。
 Future<T?> showAdaptiveFormPanel<T>(
   BuildContext context, {
-  required WidgetBuilder builder,
+  WidgetBuilder? builder,
+  WidgetBuilder? contentBuilder,
+  BoxConstraints? dialogConstraints,
+  EdgeInsets? dialogInsetPadding,
 }) {
+  assert((builder == null) != (contentBuilder == null));
   if (!AdaptiveLayoutSpec.of(context).isPhone) {
-    return showDialog<T>(context: context, builder: builder);
+    return showDialog<T>(
+      context: context,
+      builder: builder ??
+          (dialogContext) => Dialog(
+                constraints: dialogConstraints,
+                insetPadding: dialogInsetPadding,
+                clipBehavior: Clip.antiAlias,
+                child: contentBuilder!(dialogContext),
+              ),
+    );
   }
   return showModalBottomSheet<T>(
     context: context,
@@ -140,7 +153,10 @@ Future<T?> showAdaptiveFormPanel<T>(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
       ),
-      child: SafeArea(top: false, child: builder(sheetContext)),
+      child: SafeArea(
+        top: false,
+        child: (builder ?? contentBuilder!)(sheetContext),
+      ),
     ),
   );
 }

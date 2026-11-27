@@ -149,18 +149,13 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
     final provider = context.read<AgentsProvider>();
     await showAdaptiveFormPanel<void>(
       context,
-      builder: (panelContext) {
-        final form = Padding(
-          padding: AppDesignTokens.cardPadding,
-          child: ChangeNotifierProvider.value(
-            value: provider,
-            child: const AIAgentCreateDialog(),
-          ),
-        );
-        return ModalRoute.of(panelContext) is DialogRoute<void>
-            ? Dialog(child: form)
-            : form;
-      },
+      contentBuilder: (_) => Padding(
+        padding: AppDesignTokens.cardPadding,
+        child: ChangeNotifierProvider.value(
+          value: provider,
+          child: const AIAgentCreateDialog(),
+        ),
+      ),
     );
   }
 

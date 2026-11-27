@@ -17,7 +17,7 @@ void showCompressDialog(
 ) {
   appLogger.dWithPackage(
       'compress_dialog', 'showCompressDialog: 打开压缩对话框, files=$files');
-  final nameController = TextEditingController();
+  var inputName = '';
   var type = 'zip';
   showAppFormDialog(
     context,
@@ -28,7 +28,7 @@ void showCompressDialog(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-            controller: nameController,
+            onChanged: (value) => inputName = value,
             decoration: InputDecoration(
               labelText: l10n.filesNameLabel,
             ),
@@ -51,7 +51,7 @@ void showCompressDialog(
       ),
     ),
     onConfirm: () async {
-      final name = nameController.text.trim();
+      final name = inputName.trim();
       if (name.isEmpty) {
         throw const _SilentValidation();
       }

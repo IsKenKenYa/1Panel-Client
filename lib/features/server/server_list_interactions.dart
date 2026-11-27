@@ -16,24 +16,17 @@ Future<bool?> openServerForm(BuildContext context, {String? serverId}) {
       ? const ServerFormPage()
       : _EditServerForm(serverId: serverId);
   if (AdaptiveLayoutSpec.of(context).isDesktop) {
+    final spec = AdaptiveLayoutSpec.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.width < PlatformUtils.mobileWidthBreakpoint ||
+        size.height < 480;
     return showAdaptiveFormPanel<bool>(
       context,
-      builder: (dialogContext) => LayoutBuilder(
-        builder: (context, constraints) {
-          final spec = AdaptiveLayoutSpec.of(context);
-          final compact =
-              constraints.maxWidth < PlatformUtils.mobileWidthBreakpoint ||
-              constraints.maxHeight < 480;
-          return Dialog(
-            insetPadding: compact ? EdgeInsets.zero : spec.dialogInsetPadding,
-            constraints: compact
-                ? BoxConstraints.tight(constraints.biggest)
-                : spec.dialogConstraints.copyWith(maxHeight: 820),
-            clipBehavior: Clip.antiAlias,
-            child: form(),
-          );
-        },
-      ),
+      dialogInsetPadding: compact ? EdgeInsets.zero : spec.dialogInsetPadding,
+      dialogConstraints: compact
+          ? BoxConstraints.tight(size)
+          : spec.dialogConstraints.copyWith(maxHeight: 820),
+      contentBuilder: (_) => form(),
     );
   }
   return Navigator.push<bool>(

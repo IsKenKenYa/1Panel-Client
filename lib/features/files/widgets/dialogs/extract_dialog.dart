@@ -25,7 +25,8 @@ void showExtractDialog(
 ) {
   appLogger.dWithPackage(
       'extract_dialog', 'showExtractDialog: 打开解压对话框, file=${file.path}');
-  final controller = TextEditingController(text: provider.data.currentPath);
+  final initialPath = provider.data.currentPath;
+  var targetPath = initialPath;
 
   final type = _getCompressType(file.name);
 
@@ -33,8 +34,9 @@ void showExtractDialog(
     context,
     title: l10n.filesActionExtract,
     confirmLabel: l10n.commonConfirm,
-    content: TextField(
-      controller: controller,
+    content: TextFormField(
+      initialValue: initialPath,
+      onChanged: (value) => targetPath = value,
       decoration: InputDecoration(
         labelText: l10n.filesTargetPath,
         prefixIcon: const Icon(Icons.folder_outlined),
@@ -42,9 +44,9 @@ void showExtractDialog(
     ),
     onConfirm: () async {
       appLogger.dWithPackage('extract_dialog',
-          'showExtractDialog: 用户选择目标路径=${controller.text}, type=$type');
+          'showExtractDialog: 用户选择目标路径=$targetPath, type=$type');
       try {
-        await provider.extractFile(file.path, controller.text, type);
+        await provider.extractFile(file.path, targetPath, type);
         appLogger.iWithPackage('extract_dialog', 'showExtractDialog: 解压成功');
       } catch (e, stackTrace) {
         appLogger.eWithPackage('extract_dialog', 'showExtractDialog: 解压失败',

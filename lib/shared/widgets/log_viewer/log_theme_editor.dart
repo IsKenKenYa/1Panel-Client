@@ -4,6 +4,7 @@ import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'log_viewer_controller.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
 
 class LogThemeEditor extends StatefulWidget {
   final LogViewerController controller;
@@ -76,38 +77,26 @@ class _LogThemeEditorState extends State<LogThemeEditor> {
 
   void _importTheme() {
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (context) {
-        final controller = TextEditingController();
-        return AlertDialog(
-          title: Text(l10n.logImportTheme),
-          content: TextField(
-            controller: controller,
-            maxLines: 10,
-            decoration: const InputDecoration(hintText: 'Paste JSON here'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.commonCancel),
-            ),
-            TextButton(
-              onPressed: () {
-                try {
-                  final json = jsonDecode(controller.text);
-                  final theme = LogTheme.fromJson(json);
-                  _updateTheme(theme);
-                  Navigator.pop(context);
-                  SnackBarUtils.showSuccess(context, l10n.logImportSuccess);
-                } catch (e) {
-                  SnackBarUtils.showError(context, '${l10n.logInvalidJson}: $e');
-                }
-              },
-              child: const Text('Import'),
-            ),
-          ],
-        );
+    showAppTextInputDialog(
+      context,
+      title: l10n.logImportTheme,
+      hintText: 'Paste JSON here',
+      maxLines: 10,
+      autofocus: false,
+      trim: false,
+      allowEmpty: true,
+      confirmLabel: 'Import',
+      onSubmit: (value) async {
+        try {
+          final json = jsonDecode(value);
+          final theme = LogTheme.fromJson(json);
+          _updateTheme(theme);
+          SnackBarUtils.showSuccess(context, l10n.logImportSuccess);
+          return true;
+        } catch (e) {
+          SnackBarUtils.showError(context, '${l10n.logInvalidJson}: $e');
+          return false;
+        }
       },
     );
   }
@@ -118,21 +107,11 @@ class _LogThemeEditorState extends State<LogThemeEditor> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: Text(l10n.logExportTheme),
+        return AppFormDialog(
+          title: l10n.logExportTheme,
           content: SelectableText(json),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.commonClose),
-            ),
-            TextButton(
-              onPressed: () {
-                // Copy to clipboard
-              },
-              child: Text(l10n.commonCopy),
-            ),
-          ],
+          confirmLabel: l10n.commonCopy,
+          onConfirm: () async {},
         );
       },
     );
@@ -357,22 +336,12 @@ class _RuleEditorDialogState extends State<_RuleEditorDialog> {
             InkWell(
               onTap: currentColorName == null
                   ? () {
-                      showDialog(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text('Pick a color'),
-                          content: SingleChildScrollView(
-                            child: ColorPicker(
-                              pickerColor: currentColor,
-                              onColorChanged: onColorChanged,
-                            ),
-                          ),
-                          actions: [
-                            TextButton(
-                              child: const Text('Done'),
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ],
+                      showAppSelectionDialog<void>(
+                        context,
+                        title: 'Pick a color',
+                        builder: (_) => ColorPicker(
+                          pickerColor: currentColor,
+                          onColorChanged: onColorChanged,
                         ),
                       );
                     }
@@ -396,8 +365,10 @@ class _RuleEditorDialogState extends State<_RuleEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.logEditTheme),
+    return AppFormDialog(
+      title: l10n.logEditTheme,
+      confirmLabel: l10n.commonSave,
+      onConfirm: () async => _save(),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -466,16 +437,6 @@ class _RuleEditorDialogState extends State<_RuleEditorDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _save,
-          child: Text(l10n.commonSave),
-        ),
-      ],
     );
   }
 }

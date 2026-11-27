@@ -12,7 +12,7 @@ class ContainersPageContainerImageDialogs {
     ContainerInfo container,
   ) async {
     final l10n = context.l10n;
-    final controller = TextEditingController(text: container.image);
+    var image = container.image;
     bool forcePull = false;
 
     await showAppFormDialog(
@@ -23,8 +23,9 @@ class ContainersPageContainerImageDialogs {
         builder: (context, setSheetState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: controller,
+            TextFormField(
+              initialValue: container.image,
+              onChanged: (value) => image = value,
               decoration: InputDecoration(
                 labelText: l10n.containerImage,
                 border: const OutlineInputBorder(),
@@ -43,7 +44,7 @@ class ContainersPageContainerImageDialogs {
         final provider = context.read<ContainersProvider>();
         final request = ContainerUpgrade(
           names: <String>[container.name],
-          image: controller.text,
+          image: image,
           forcePull: forcePull,
         );
         final success = await provider.upgradeContainer(request);
@@ -64,9 +65,9 @@ class ContainersPageContainerImageDialogs {
     ContainerInfo container,
   ) async {
     final l10n = context.l10n;
-    final imageController = TextEditingController();
-    final authorController = TextEditingController();
-    final commentController = TextEditingController();
+    var image = '';
+    var author = '';
+    var comment = '';
     bool pause = false;
 
     await showAppFormDialog(
@@ -79,7 +80,7 @@ class ContainersPageContainerImageDialogs {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                controller: imageController,
+                onChanged: (value) => image = value,
                 decoration: InputDecoration(
                   labelText: l10n.containerCommitImage,
                   border: const OutlineInputBorder(),
@@ -87,7 +88,7 @@ class ContainersPageContainerImageDialogs {
               ),
               const SizedBox(height: 12),
               TextField(
-                controller: authorController,
+                onChanged: (value) => author = value,
                 decoration: InputDecoration(
                   labelText: l10n.containerCommitAuthor,
                   border: const OutlineInputBorder(),
@@ -95,7 +96,7 @@ class ContainersPageContainerImageDialogs {
               ),
               const SizedBox(height: 12),
               TextField(
-                controller: commentController,
+                onChanged: (value) => comment = value,
                 decoration: InputDecoration(
                   labelText: l10n.containerCommitComment,
                   border: const OutlineInputBorder(),
@@ -116,9 +117,9 @@ class ContainersPageContainerImageDialogs {
         final request = ContainerCommit(
           containerID: container.id,
           containerName: container.name,
-          newImageName: imageController.text,
-          author: authorController.text.isEmpty ? null : authorController.text,
-          comment: commentController.text.isEmpty ? null : commentController.text,
+          newImageName: image,
+          author: author.isEmpty ? null : author,
+          comment: comment.isEmpty ? null : comment,
           pause: pause,
         );
         final success = await provider.commitContainer(request);

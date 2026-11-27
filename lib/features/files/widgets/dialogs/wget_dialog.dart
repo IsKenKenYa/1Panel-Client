@@ -11,61 +11,21 @@ void showWgetDialog(BuildContext context, FilesProvider provider) {
   appLogger.dWithPackage('wget_dialog', 'showWgetDialog: 打开wget下载对话框');
   final l10n = context.l10n;
 
-  final urlController = TextEditingController();
-  final nameController = TextEditingController();
+  var inputUrl = '';
+  var inputName = '';
 
   showAppFormDialog(
     context,
     title: l10n.filesActionWgetDownload,
     confirmLabel: l10n.filesWgetDownload,
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: urlController,
-            decoration: InputDecoration(
-              labelText: l10n.filesWgetUrl,
-              hintText: l10n.filesWgetUrlHint,
-              prefixIcon: const Icon(Icons.link),
-            ),
-            autofocus: true,
-            keyboardType: TextInputType.url,
-            onChanged: (value) {
-              if (nameController.text.isEmpty && value.isNotEmpty) {
-                try {
-                  final uri = Uri.parse(value);
-                  final pathSegments = uri.pathSegments;
-                  if (pathSegments.isNotEmpty) {
-                    nameController.text = pathSegments.last;
-                  }
-                } catch (_) {}
-              }
-            },
-          ),
-          const SizedBox(height: 16),
-          Text(
-            '${l10n.filesTargetPath}: ${provider.data.currentPath}',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: nameController,
-            decoration: InputDecoration(
-              labelText: l10n.filesWgetFilename,
-              hintText: l10n.filesWgetFilenameHint,
-              prefixIcon: const Icon(Icons.insert_drive_file_outlined),
-            ),
-          ),
-        ],
-      ),
+    content: _WgetInput(
+      targetPath: provider.data.currentPath,
+      onUrlChanged: (value) => inputUrl = value,
+      onNameChanged: (value) => inputName = value,
     ),
     onConfirm: () async {
-      final url = urlController.text.trim();
-      final name = nameController.text.trim();
+      final url = inputUrl.trim();
+      final name = inputName.trim();
       if (url.isEmpty || name.isEmpty) {
         // helper 无独立校验通道：空输入视为未就绪，保持打开。
         throw const WgetSilentValidation();
@@ -121,6 +81,83 @@ void showWgetDialog(BuildContext context, FilesProvider provider) {
       }
     },
   );
+}
+
+class _WgetInput extends StatefulWidget {
+  const _WgetInput({
+    required this.targetPath,
+    required this.onUrlChanged,
+    required this.onNameChanged,
+  });
+
+  final String targetPath;
+  final ValueChanged<String> onUrlChanged;
+  final ValueChanged<String> onNameChanged;
+
+  @override
+  State<_WgetInput> createState() => _WgetInputState();
+}
+
+class _WgetInputState extends State<_WgetInput> {
+  final _nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            decoration: InputDecoration(
+              labelText: l10n.filesWgetUrl,
+              hintText: l10n.filesWgetUrlHint,
+              prefixIcon: const Icon(Icons.link),
+            ),
+            autofocus: true,
+            keyboardType: TextInputType.url,
+            onChanged: (value) {
+              widget.onUrlChanged(value);
+              if (_nameController.text.isEmpty && value.isNotEmpty) {
+                try {
+                  final uri = Uri.parse(value);
+                  final pathSegments = uri.pathSegments;
+                  if (pathSegments.isNotEmpty) {
+                    _nameController.text = pathSegments.last;
+                    widget.onNameChanged(_nameController.text);
+                  }
+                } catch (_) {}
+              }
+            },
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '${l10n.filesTargetPath}: ${widget.targetPath}',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _nameController,
+            onChanged: widget.onNameChanged,
+            decoration: InputDecoration(
+              labelText: l10n.filesWgetFilename,
+              hintText: l10n.filesWgetFilenameHint,
+              prefixIcon: const Icon(Icons.insert_drive_file_outlined),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class WgetSilentValidation implements Exception {
