@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:onepanel_client/core/network/onepanel_auth_headers.dart';
+import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/onepanel_websocket_connector.dart';
 import 'package:onepanel_client/core/config/api_constants.dart';
 import 'package:onepanel_client/core/services/transfer/one_panel_download_source.dart';
@@ -107,11 +107,10 @@ class FileTransferService {
     final downloadUrl = OnePanelDownloadSource.urlFor(config, filePath);
 
     _downloadCancelToken = CancelToken();
-    final dio = Dio();
-    dio.options.headers.addAll(OnePanelAuthHeaders.build(config.apiKey));
+    final client = ApiClientManager.instance.getClientForConfig(config);
 
     try {
-      await dio.download(
+      await client.download(
         downloadUrl.toString(),
         savePath,
         cancelToken: _downloadCancelToken,

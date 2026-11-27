@@ -3,8 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/server_metrics_snapshot.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
+
+export 'package:onepanel_client/core/utils/format_utils.dart'
+    show formatBytes, formatCompactUptime;
 
 /// 按使用率阈值返回语义健康色（<60% 绿 / 60–85% 琥珀 / ≥85% 红）。
 Color metricHealthColor(double? percent, ColorScheme scheme) {
@@ -20,30 +24,8 @@ Color accessibleMetricTextColor(Color indicatorColor, ColorScheme scheme) {
   return Color.lerp(indicatorColor, scheme.onSurface, isDark ? 0.55 : 0.65)!;
 }
 
-/// 字节数格式化为紧凑可读文案（如 `14.8 GB`、`98.1 MB`）。
-String formatCompactBytes(int bytes) {
-  if (bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  var value = bytes.toDouble();
-  var unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex++;
-  }
-  final decimals = value >= 100 || unitIndex == 0 ? 0 : 1;
-  return '${value.toStringAsFixed(decimals)} ${units[unitIndex]}';
-}
-
-/// 运行时长格式化为简洁标签（如 `72d` / `72天`、`14h`）。
-String formatCompactUptime(int seconds, {required bool isZh}) {
-  if (seconds <= 0) return '--';
-  final days = seconds ~/ 86400;
-  if (days >= 1) return isZh ? '$days天' : '${days}d';
-  final hours = seconds ~/ 3600;
-  if (hours >= 1) return isZh ? '$hours小时' : '${hours}h';
-  final minutes = math.max(1, seconds ~/ 60);
-  return isZh ? '$minutes分' : '${minutes}m';
-}
+/// 字节数格式化别名，转发至共享 [formatBytes]。
+String formatCompactBytes(int bytes) => formatBytes(bytes);
 
 /// 面向多面板的 Bento 运行态概览：
 /// - 容器管理面板（DPanel）展示 Docker 容器、镜像与容器资源占用；

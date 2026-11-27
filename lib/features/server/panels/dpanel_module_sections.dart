@@ -5,11 +5,11 @@ import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/data/panels/panel_adapter.dart';
 import 'package:onepanel_client/data/panels/panel_registry.dart';
-import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
@@ -344,23 +344,19 @@ class _DPanelModuleSectionsState extends State<DPanelModuleSections> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextField(
+                ModuleSearchField(
                   controller: _searchController,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search),
-                    hintText: isZh ? '搜索容器名称或镜像' : 'Search container or image',
-                    isDense: true,
-                    suffixIcon: _query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: l10n.commonClear,
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
-                          ),
-                  ),
+                  hintText: isZh ? '搜索容器名称或镜像' : 'Search container or image',
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l10n.commonClear,
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
                   onChanged: (value) => setState(() => _query = value),
                 ),
                 const SizedBox(height: AppDesignTokens.spacingSm),
@@ -439,7 +435,7 @@ class _DPanelModuleSectionsState extends State<DPanelModuleSections> {
                       image.id.replaceFirst('sha256:', '').length.clamp(0, 12),
                     ),
                     meta: [
-                      formatCompactBytes(image.sizeBytes),
+                      formatBytes(image.sizeBytes),
                       if (image.containers > 0)
                         isZh
                             ? '${image.containers} 个容器'

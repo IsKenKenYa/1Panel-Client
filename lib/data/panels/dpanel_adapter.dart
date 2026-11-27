@@ -1,10 +1,8 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/core/network/browser_connection_policy.dart';
-import 'package:onepanel_client/core/services/logger/logger_service.dart';
+import 'package:onepanel_client/core/network/panel_http_client.dart';
 import 'package:onepanel_client/data/models/server_connection_result.dart';
 import 'package:onepanel_client/data/models/server_metrics_snapshot.dart';
 
@@ -152,37 +150,11 @@ class DPanelAdapter implements PanelAdapter {
   }
 
   static Dio _createDio(ApiConfig config) {
-    final baseUrl = normalizeBaseUrl(config.url);
-    if (kIsWeb && BrowserConnectionPolicy.issue(baseUrl) != null) {
-      throw ArgumentError('需要有效的 HTTP 或 HTTPS 面板地址');
-    }
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 15),
-        sendTimeout: const Duration(seconds: 10),
-        headers: const {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        responseType: ResponseType.json,
-      ),
+    return PanelHttpClient.create(
+      baseUrl: normalizeBaseUrl(config.url),
+      allowInsecureTls: config.allowInsecureTls,
+      logPackage: 'data.panels.dpanel',
     );
-    if (config.allowInsecureTls && !kIsWeb) {
-      try {
-        (dio.httpClientAdapter as dynamic).onHttpClientCreate =
-            (dynamic httpClient) {
-              httpClient.badCertificateCallback =
-                  (dynamic cert, String host, int port) => true;
-              return httpClient;
-            };
-        appLogger.wWithPackage('data.panels.dpanel', '当前连接允许未受信任的 TLS 证书');
-      } catch (_) {
-        appLogger.wWithPackage('data.panels.dpanel', '当前 HTTP 适配器无法应用 TLS 证书设置');
-      }
-    }
-    return dio;
   }
 
   static String normalizeBaseUrl(String rawUrl) {
@@ -243,11 +215,7 @@ class DPanelSession implements PanelSession {
         success: false,
         errorMessage: _extractDioErrorMessage(e),
         responseTime: stopwatch.elapsed,
-        isNetworkError:
-            e.type == DioExceptionType.connectionError ||
-            e.type == DioExceptionType.connectionTimeout ||
-            e.type == DioExceptionType.sendTimeout ||
-            e.type == DioExceptionType.receiveTimeout,
+        isNetworkError: PanelHttpClient.isNetworkError(e),
       );
     } catch (e) {
       stopwatch.stop();
@@ -694,26 +662,14 @@ class DPanelSession implements PanelSession {
   }
 
   static String _extractDioErrorMessage(DioException e) {
-    final body = _asMap(e.response?.data);
-    final message =
-        _parseErrorText(body?['error']) ?? _parseErrorText(body?['message']);
-    if (message != null) return message;
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return 'Connection timeout';
-      case DioExceptionType.connectionError:
-        return 'Cannot connect to server';
-      case DioExceptionType.badCertificate:
-        return 'TLS certificate verification failed';
-      case DioExceptionType.badResponse:
-        final status = e.response?.statusCode;
-        if (status == 401) return 'Authentication failed';
-        return 'Server error ($status)';
-      default:
-        return e.message ?? 'Connection failed';
-    }
+    return PanelHttpClient.describeDioError(
+      e,
+      extractMessage: (data) {
+        final body = _asMap(data);
+        return _parseErrorText(body?['error']) ??
+            _parseErrorText(body?['message']);
+      },
+    );
   }
 
   static Map<String, dynamic>? _asMap(dynamic value) =>

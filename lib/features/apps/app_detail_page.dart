@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
 import '../../../core/i18n/l10n_x.dart';
+import '../../../core/utils/error_message_utils.dart';
 import '../../../data/models/app_models.dart';
 import 'app_service.dart';
 import 'providers/app_store_provider.dart';
@@ -124,18 +125,7 @@ class _AppDetailPageState extends State<AppDetailPage> {
       return '部分应用配置信息暂时无法获取，但不影响查看应用介绍。这是服务端数据问题，请联系管理员检查应用商店配置。';
     }
 
-    // 处理其他常见错误
-    if (errorStr.contains('DioException')) {
-      // 提取 message 部分
-      final messageMatch = RegExp(
-        r'message:\s*(.+?)(?:,|$)',
-      ).firstMatch(errorStr);
-      if (messageMatch != null) {
-        return messageMatch.group(1)?.trim() ?? errorStr;
-      }
-    }
-
-    return errorStr;
+    return ErrorMessageUtils.userFacingMessage(error);
   }
 
   Future<void> _showInstallDialog() async {
