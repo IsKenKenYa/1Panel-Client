@@ -67,6 +67,20 @@ class _ServerFormPageState extends State<ServerFormPage> {
   ApiConfig _readConfig() {
     final original = widget.existing;
     final source = _credentialSource;
+    final panel = PanelPresentations.entries[_panelType];
+    final requiredFieldIds = {
+      for (final field in panel?.fields ?? const <PanelCredentialField>[])
+        if (field.isRequired) field.id,
+    };
+    final mergedFields = <String, String>{...?source?.additionalCredentials};
+    for (final entry in _additionalCredentials.entries) {
+      final trimmed = entry.value.trim();
+      if (trimmed.isNotEmpty) {
+        mergedFields[entry.key] = entry.value;
+      } else if (!requiredFieldIds.contains(entry.key)) {
+        mergedFields.remove(entry.key);
+      }
+    }
     final typedKey = _apiKeyController.text.trim();
     return ApiConfig(
       id: _serverId,
@@ -74,11 +88,7 @@ class _ServerFormPageState extends State<ServerFormPage> {
       url: _urlController.text.trim(),
       panelType: _panelType,
       apiKey: typedKey.isNotEmpty ? typedKey : source?.apiKey ?? '',
-      additionalCredentials: {
-        ...?source?.additionalCredentials,
-        for (final field in _additionalCredentials.entries)
-          if (field.value.isNotEmpty) field.key: field.value,
-      },
+      additionalCredentials: mergedFields,
       tokenValidity: _panelType == ApiConfig.onePanelType
           ? int.tryParse(_tokenValidityController.text.trim()) ?? 0
           : original?.tokenValidity ?? 0,

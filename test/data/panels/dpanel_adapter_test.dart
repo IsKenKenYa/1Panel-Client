@@ -179,6 +179,123 @@ void main() {
         return;
       }
 
+      if (path == '/dpanel/api/app/container/get-detail') {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.contentType = ContentType.json
+          ..write(
+            jsonEncode({
+              'code': 200,
+              'data': {
+                'info': {'Id': body['md5'], 'Name': '/nginx-proxy'},
+              },
+            }),
+          );
+        await request.response.close();
+        return;
+      }
+
+      if (path == '/dpanel/api/app/image/get-list') {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.contentType = ContentType.json
+          ..write(
+            jsonEncode({
+              'code': 200,
+              'data': {
+                'list': [
+                  {
+                    'Id': 'sha256:abc123456789',
+                    'RepoTags': ['nginx:alpine'],
+                    'Size': 42000000,
+                    'Containers': 1,
+                  },
+                ],
+              },
+            }),
+          );
+        await request.response.close();
+        return;
+      }
+
+      if (path == '/dpanel/api/app/network/get-list') {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.contentType = ContentType.json
+          ..write(
+            jsonEncode({
+              'code': 200,
+              'data': {
+                'list': [
+                  {
+                    'Id': 'net-1',
+                    'Name': 'bridge',
+                    'Driver': 'bridge',
+                    'Scope': 'local',
+                    'IPAM': {
+                      'Config': [
+                        {'Subnet': '172.17.0.0/16'},
+                      ],
+                    },
+                  },
+                ],
+              },
+            }),
+          );
+        await request.response.close();
+        return;
+      }
+
+      if (path == '/dpanel/api/app/volume/get-list') {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.contentType = ContentType.json
+          ..write(
+            jsonEncode({
+              'code': 200,
+              'data': {
+                'inUse': ['pgdata'],
+                'list': [
+                  {
+                    'Name': 'pgdata',
+                    'Driver': 'local',
+                    'Scope': 'local',
+                    'Mountpoint': '/var/lib/docker/volumes/pgdata/_data',
+                  },
+                ],
+              },
+            }),
+          );
+        await request.response.close();
+        return;
+      }
+
+      if (path == '/dpanel/api/app/compose/get-list') {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.contentType = ContentType.json
+          ..write(
+            jsonEncode({
+              'code': 200,
+              'data': {
+                'list': [
+                  {
+                    'name': 'stack-a',
+                    'title': 'Web Stack',
+                    'setting': {
+                      'status': 'running(2)',
+                      'type': 'outPath',
+                      'uri': ['/srv/docker-compose.yml'],
+                    },
+                  },
+                ],
+              },
+            }),
+          );
+        await request.response.close();
+        return;
+      }
+
       request.response.statusCode = HttpStatus.notFound;
       await request.response.close();
     });
@@ -289,5 +406,37 @@ void main() {
     expect(dockerOnly.containerCpuPercent, closeTo(3.5, 0.001));
     expect(dockerOnly.containerMemoryUsedBytes, 512);
     expect(dockerOnly.memoryPercent, closeTo(12.5, 0.001));
+  });
+
+  test('支持地址规范化与镜像、网络、存储卷、Compose 及容器详情读取', () async {
+    expect(
+      DPanelAdapter.normalizeBaseUrl('http://127.0.0.1:8807/dpanel/#/'),
+      'http://127.0.0.1:8807',
+    );
+    expect(
+      DPanelAdapter.normalizeBaseUrl('http://127.0.0.1:8807/dpanel/api/'),
+      'http://127.0.0.1:8807',
+    );
+    final session = const DPanelAdapter().open(dpanelConfig(suffix: '/dpanel/#/'));
+    addTearDown(session.close);
+
+    final images = await session.listImages();
+    expect(images.single.displayName, 'nginx:alpine');
+    expect(images.single.sizeBytes, 42000000);
+
+    final networks = await session.listNetworks();
+    expect(networks.single.name, 'bridge');
+    expect(networks.single.subnet, '172.17.0.0/16');
+
+    final volumes = await session.listVolumes();
+    expect(volumes.single.name, 'pgdata');
+    expect(volumes.single.inUse, isTrue);
+
+    final compose = await session.listComposeProjects();
+    expect(compose.single.displayName, 'Web Stack');
+    expect(compose.single.status, 'running(2)');
+
+    final detail = await session.getContainerDetail('abc123def456');
+    expect((detail['info'] as Map)['Id'], 'abc123def456');
   });
 }

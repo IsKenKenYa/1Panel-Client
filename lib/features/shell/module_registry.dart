@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/ai/ai_page.dart';
 import 'package:onepanel_client/features/ai/ai_provider.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
@@ -11,7 +12,9 @@ import 'package:onepanel_client/features/apps/apps_page.dart';
 import 'package:onepanel_client/features/containers/containers_page.dart';
 import 'package:onepanel_client/features/files/files_page.dart';
 import 'package:onepanel_client/features/security/security_verification_page.dart';
+import 'package:onepanel_client/features/server/panels/dpanel_module_sections.dart';
 import 'package:onepanel_client/features/server/server_list_page.dart';
+import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
@@ -165,7 +168,16 @@ class ModuleRegistry {
 
   static Widget _serversBuilder(BuildContext _) => const ServerListPage();
   static Widget _filesBuilder(BuildContext _) => const FilesPage();
-  static Widget _containersBuilder(BuildContext _) => const ContainersPage();
+  static Widget _containersBuilder(BuildContext context) {
+    final server = Provider.of<CurrentServerController?>(
+      context,
+      listen: false,
+    )?.currentServer;
+    if (server?.panelType == DPanelAdapter.panelTypeId) {
+      return DPanelContainersPage(server: server!);
+    }
+    return const ContainersPage();
+  }
   static Widget _appsBuilder(BuildContext _) => const AppsPage();
   static Widget _websitesBuilder(BuildContext _) => const WebsitesPage();
   static Widget _verificationBuilder(BuildContext _) =>

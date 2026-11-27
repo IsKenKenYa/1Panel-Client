@@ -3,6 +3,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/config/app_route_entries.dart';
 import 'package:onepanel_client/config/app_router_pages.dart';
+import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/server/server_list_page.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
@@ -93,7 +94,10 @@ class AppRouter {
         if (!AppRoutes.shared.contains(settings.name)) {
           final panelType =
               context.watch<CurrentServerController?>()?.currentServer?.panelType;
-          if (!supportsOnePanelModules(panelType)) {
+          final allowedForDpanel =
+              panelType == DPanelAdapter.panelTypeId &&
+              settings.name == AppRoutes.containers;
+          if (!supportsOnePanelModules(panelType) && !allowedForDpanel) {
             return const ServerListPage(enableCoach: false);
           }
           if (panelType == null &&

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
@@ -54,6 +56,76 @@ class DPanelContainerSummary {
   final String status;
 
   bool get isRunning => state.toLowerCase() == 'running';
+  bool get isPaused => state.toLowerCase() == 'paused';
+}
+
+class DPanelImageSummary {
+  const DPanelImageSummary({
+    required this.id,
+    required this.repoTags,
+    required this.sizeBytes,
+    required this.containers,
+  });
+
+  final String id;
+  final List<String> repoTags;
+  final int sizeBytes;
+  final int containers;
+
+  String get displayName =>
+      repoTags.isNotEmpty ? repoTags.first : id.replaceFirst('sha256:', '');
+}
+
+class DPanelNetworkSummary {
+  const DPanelNetworkSummary({
+    required this.id,
+    required this.name,
+    required this.driver,
+    required this.scope,
+    this.subnet,
+    this.internal = false,
+  });
+
+  final String id;
+  final String name;
+  final String driver;
+  final String scope;
+  final String? subnet;
+  final bool internal;
+}
+
+class DPanelVolumeSummary {
+  const DPanelVolumeSummary({
+    required this.name,
+    required this.driver,
+    required this.scope,
+    required this.mountpoint,
+    this.inUse = false,
+  });
+
+  final String name;
+  final String driver;
+  final String scope;
+  final String mountpoint;
+  final bool inUse;
+}
+
+class DPanelComposeSummary {
+  const DPanelComposeSummary({
+    required this.name,
+    required this.title,
+    required this.status,
+    required this.type,
+    required this.uris,
+  });
+
+  final String name;
+  final String title;
+  final String status;
+  final String type;
+  final List<String> uris;
+
+  String get displayName => title.isNotEmpty ? title : name;
 }
 
 class DPanelAdapter implements PanelAdapter {
@@ -115,11 +187,16 @@ class DPanelAdapter implements PanelAdapter {
 
   static String normalizeBaseUrl(String rawUrl) {
     var trimmed = rawUrl.trim();
+    if (trimmed.endsWith('/#') || trimmed.endsWith('/#/')) {
+      trimmed = trimmed.substring(0, trimmed.indexOf('/#'));
+    }
     while (trimmed.endsWith('/')) {
       trimmed = trimmed.substring(0, trimmed.length - 1);
     }
     if (trimmed.endsWith('/dpanel/api')) {
       trimmed = trimmed.substring(0, trimmed.length - '/dpanel/api'.length);
+    } else if (trimmed.endsWith('/dpanel')) {
+      trimmed = trimmed.substring(0, trimmed.length - '/dpanel'.length);
     }
     return trimmed;
   }
@@ -363,6 +440,117 @@ class DPanelSession implements PanelSession {
     );
   }
 
+  Future<Map<String, dynamic>> getContainerDetail(String containerId) async {
+    return _postAuthorized('/app/container/get-detail', data: {'md5': containerId});
+  }
+
+  Future<List<DPanelImageSummary>> listImages() async {
+    final payload = await _postAuthorized('/app/image/get-list');
+    final items = _readList(payload['list']);
+    final result = <DPanelImageSummary>[];
+    for (final raw in items) {
+      final item = _asMap(raw);
+      if (item == null) continue;
+      final id = _nonEmptyString(item['Id']) ?? _nonEmptyString(item['id']);
+      if (id == null) continue;
+      final tags = [
+        for (final tag in _readList(item['RepoTags']))
+          if (tag is String && tag.trim().isNotEmpty && tag != '<none>:<none>')
+            tag.trim(),
+      ];
+      result.add(
+        DPanelImageSummary(
+          id: id,
+          repoTags: tags,
+          sizeBytes: _toInt(item['Size']) ?? 0,
+          containers: _toInt(item['Containers']) ?? 0,
+        ),
+      );
+    }
+    return result;
+  }
+
+  Future<List<DPanelNetworkSummary>> listNetworks() async {
+    final payload = await _postAuthorized('/app/network/get-list');
+    final items = _readList(payload['list']);
+    final result = <DPanelNetworkSummary>[];
+    for (final raw in items) {
+      final item = _asMap(raw);
+      if (item == null) continue;
+      final id = _nonEmptyString(item['Id']) ?? _nonEmptyString(item['id']);
+      final name = _nonEmptyString(item['Name']) ?? _nonEmptyString(item['name']);
+      if (id == null || name == null) continue;
+      String? subnet;
+      final ipam = _asMap(item['IPAM']);
+      final configs = _readList(ipam?['Config']);
+      if (configs.isNotEmpty) {
+        subnet = _nonEmptyString(_asMap(configs.first)?['Subnet']);
+      }
+      result.add(
+        DPanelNetworkSummary(
+          id: id,
+          name: name,
+          driver: _nonEmptyString(item['Driver']) ?? '',
+          scope: _nonEmptyString(item['Scope']) ?? '',
+          subnet: subnet,
+          internal: item['Internal'] == true,
+        ),
+      );
+    }
+    return result;
+  }
+
+  Future<List<DPanelVolumeSummary>> listVolumes() async {
+    final payload = await _postAuthorized('/app/volume/get-list');
+    final inUseNames = <String>{
+      for (final raw in _readList(payload['inUse'])) raw.toString(),
+    };
+    final items = _readList(payload['list']);
+    final result = <DPanelVolumeSummary>[];
+    for (final raw in items) {
+      final item = _asMap(raw);
+      if (item == null) continue;
+      final name = _nonEmptyString(item['Name']) ?? _nonEmptyString(item['name']);
+      if (name == null) continue;
+      result.add(
+        DPanelVolumeSummary(
+          name: name,
+          driver: _nonEmptyString(item['Driver']) ?? '',
+          scope: _nonEmptyString(item['Scope']) ?? '',
+          mountpoint: _nonEmptyString(item['Mountpoint']) ?? '',
+          inUse: inUseNames.contains(name),
+        ),
+      );
+    }
+    return result;
+  }
+
+  Future<List<DPanelComposeSummary>> listComposeProjects() async {
+    final payload = await _postAuthorized('/app/compose/get-list');
+    final items = _readList(payload['list']);
+    final result = <DPanelComposeSummary>[];
+    for (final raw in items) {
+      final item = _asMap(raw);
+      if (item == null) continue;
+      final name = _nonEmptyString(item['name']);
+      if (name == null) continue;
+      final setting = _asMap(item['setting']);
+      result.add(
+        DPanelComposeSummary(
+          name: name,
+          title: _nonEmptyString(item['title']) ?? '',
+          status: _nonEmptyString(setting?['status']) ?? '',
+          type: _nonEmptyString(setting?['type']) ?? '',
+          uris: [
+            for (final u in _readList(setting?['uri']))
+              if (u is String && u.trim().isNotEmpty) u.trim(),
+          ],
+        ),
+      );
+    }
+    return result;
+  }
+
   Future<Map<String, dynamic>> _postAuthorized(
     String apiPath, {
     Map<String, dynamic> data = const {},
@@ -474,8 +662,7 @@ class DPanelSession implements PanelSession {
     if (map == null) {
       throw FormatException('Unexpected DPanel response format');
     }
-    final errorText =
-        _nonEmptyString(map['error']) ?? _nonEmptyString(map['message']);
+    final errorText = _parseErrorText(map['error']) ?? _parseErrorText(map['message']);
     final code = map['code'];
     if (code is int && code != 200 && code != 0) {
       throw StateError(errorText ?? 'DPanel request rejected ($code)');
@@ -489,10 +676,27 @@ class DPanelSession implements PanelSession {
     return map;
   }
 
+  static String? _parseErrorText(dynamic value) {
+    final raw = _nonEmptyString(value);
+    if (raw == null) return null;
+    if (raw.startsWith('{') && raw.endsWith('}')) {
+      try {
+        final decoded = _asMap(jsonDecode(raw));
+        final message = _nonEmptyString(decoded?['message']);
+        final title = _nonEmptyString(decoded?['title']);
+        if (message != null && message != 'null') return message;
+        if (title != null) return title.replaceFirst(RegExp(r'^\.'), '');
+      } catch (_) {
+        // 非结构化 JSON 字符串时保留原文。
+      }
+    }
+    return raw;
+  }
+
   static String _extractDioErrorMessage(DioException e) {
     final body = _asMap(e.response?.data);
     final message =
-        _nonEmptyString(body?['error']) ?? _nonEmptyString(body?['message']);
+        _parseErrorText(body?['error']) ?? _parseErrorText(body?['message']);
     if (message != null) return message;
     switch (e.type) {
       case DioExceptionType.connectionTimeout:

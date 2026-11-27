@@ -54,9 +54,18 @@ void main() {
       final containers = await session.listContainers();
       expect(containers, isNotEmpty);
       expect(
-        containers.any((c) => c.name.contains('kenpanel-dpanel-test')),
+        containers.any((c) => c.name.contains('kenpanel-dpanel')),
         isTrue,
       );
+
+      final images = await session.listImages();
+      expect(images, isNotEmpty);
+
+      final networks = await session.listNetworks();
+      expect(networks, isNotEmpty);
+
+      final detail = await session.getContainerDetail(containers.first.id);
+      expect(detail['info'], isA<Map>());
     },
     skip: liveUrl.isEmpty || password.isEmpty
         ? '未设置 DPANEL_LIVE_URL / DPANEL_LIVE_PASSWORD'

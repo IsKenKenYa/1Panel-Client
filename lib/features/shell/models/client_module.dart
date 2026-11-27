@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 const List<ClientModule> kPinnableClientModules = [
@@ -49,8 +50,14 @@ ClientModule initialShellModule(int tabIndex, String? moduleId) {
 }
 
 extension ClientModuleX on ClientModule {
-  bool supportsPanel(String? panelType) =>
-      !requiresServer || supportsOnePanelModules(panelType);
+  bool supportsPanel(String? panelType) {
+    if (!requiresServer || supportsOnePanelModules(panelType)) return true;
+    if (this == ClientModule.containers &&
+        panelType == DPanelAdapter.panelTypeId) {
+      return true;
+    }
+    return false;
+  }
 
   ClientModule forServer(ApiConfig? server) =>
       !requiresServer || server != null && supportsPanel(server.panelType)
@@ -194,6 +201,7 @@ List<ClientModule> shellModulesForPanel(
     ClientModule.servers,
     ...{
       ...pins,
+      if (panelType == DPanelAdapter.panelTypeId) ClientModule.containers,
       if (!compact) ...kPinnableClientModules,
       if (compact && activeModule != null && activeModule.pinnable) activeModule,
     }.where((module) => module.supportsPanel(panelType)),
