@@ -107,6 +107,9 @@ class FileTree extends Equatable {
     if (typeValue is String && typeValue.isNotEmpty) {
       return typeValue;
     }
+    if (json['isDir'] == true) {
+      return 'dir';
+    }
     if (childrenJson != null && childrenJson.isNotEmpty) {
       return 'dir';
     }

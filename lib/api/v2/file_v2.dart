@@ -613,8 +613,42 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/tree'),
       data: request.toJson(),
     );
+    final unwrapped = ApiResponseParser.unwrap(response.data);
+    final FileTree tree;
+    if (unwrapped is List) {
+      final nodes = unwrapped
+          .whereType<Map>()
+          .map((item) => FileTree.fromJson(Map<String, dynamic>.from(item)))
+          .toList();
+      if (nodes.length == 1) {
+        tree = nodes.first;
+      } else {
+        tree = FileTree(
+          path: request.path,
+          name: request.path == '/'
+              ? '/'
+              : request.path.split('/').where((s) => s.isNotEmpty).lastOrNull ??
+                    request.path,
+          type: 'dir',
+          size: 0,
+          children: nodes,
+          depth: 0,
+        );
+      }
+    } else if (unwrapped is Map) {
+      tree = FileTree.fromJson(Map<String, dynamic>.from(unwrapped));
+    } else {
+      tree = FileTree(
+        path: request.path,
+        name: request.path,
+        type: 'dir',
+        size: 0,
+        children: const [],
+        depth: 0,
+      );
+    }
     return Response(
-      data: FileTree.fromJson(response.data as Map<String, dynamic>),
+      data: tree,
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -874,8 +908,9 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/user/group'),
     );
     return Response(
-      data:
-          FileUserGroupResponse.fromJson(response.data as Map<String, dynamic>),
+      data: FileUserGroupResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1073,15 +1108,13 @@ class FileV2Api {
   }
 
   /// Get share detail.
-  Future<Response<Map<String, dynamic>>> getShareDetail(String shareId) async {
+  Future<Response<Map<String, dynamic>>> getShareDetail(String path) async {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/files/share/detail'),
-      data: {'id': shareId},
+      data: {'path': path},
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1096,9 +1129,7 @@ class FileV2Api {
       queryParameters: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1106,15 +1137,13 @@ class FileV2Api {
   }
 
   /// Get share info.
-  Future<Response<Map<String, dynamic>>> getShareInfo(String shareId) async {
+  Future<Response<Map<String, dynamic>>> getShareInfo(String shareCode) async {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/files/share/info'),
-      queryParameters: {'id': shareId},
+      queryParameters: {'code': shareCode},
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1122,10 +1151,10 @@ class FileV2Api {
   }
 
   /// Download shared file.
-  Future<Response<List<int>>> downloadShare(String shareId) async {
+  Future<Response<List<int>>> downloadShare(String shareCode) async {
     final response = await _client.get<List<int>>(
       ApiConstants.buildApiPath('/files/share/download'),
-      queryParameters: {'id': shareId},
+      queryParameters: {'code': shareCode},
       options: Options(responseType: ResponseType.bytes),
     );
     return Response<List<int>>(
@@ -1138,14 +1167,20 @@ class FileV2Api {
 
   /// Get share QR code.
   Future<Response<Map<String, dynamic>>> getShareQrCode(
-      String shareId) async {
+    String shareCode, {
+    String? operateNode,
+  }) async {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/files/share/qrcode'),
-      queryParameters: {'id': shareId},
+      queryParameters: {
+        'code': shareCode,
+        if (operateNode != null && operateNode.isNotEmpty)
+          'operateNode': operateNode,
+      },
     );
     return Response<Map<String, dynamic>>(
       data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
+          ? ApiResponseParser.asMap(response.data, fallbackToRootMap: true)
           : const <String, dynamic>{},
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -1154,16 +1189,18 @@ class FileV2Api {
   }
 
   /// Stop ongoing compression.
-  Future<void> stopCompress() async {
+  Future<void> stopCompress({String taskId = ''}) async {
     await _client.post<dynamic>(
       ApiConstants.buildApiPath('/files/compress/stop'),
+      data: {'taskID': taskId},
     );
   }
 
   /// Stop ongoing decompression.
-  Future<void> stopDecompress() async {
+  Future<void> stopDecompress({String taskId = ''}) async {
     await _client.post<dynamic>(
       ApiConstants.buildApiPath('/files/decompress/stop'),
+      data: {'taskID': taskId},
     );
   }
 

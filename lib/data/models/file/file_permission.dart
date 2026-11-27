@@ -122,7 +122,7 @@ class FileUserGroup extends Equatable {
 
   factory FileUserGroup.fromJson(Map<String, dynamic> json) {
     return FileUserGroup(
-      user: json['user'] as String? ?? '',
+      user: (json['username'] ?? json['user']) as String? ?? '',
       group: json['group'] as String? ?? '',
     );
   }

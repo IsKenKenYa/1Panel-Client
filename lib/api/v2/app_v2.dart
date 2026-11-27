@@ -334,15 +334,21 @@ class AppV2Api {
     return AppInstalledCheckResponse.fromJson(innerData);
   }
 
-  /// 获取应用安装配置（旧版/默认配置）
+  /// 获取应用安装配置（兼容返回文本配置或对象映射）
   Future<Map<String, dynamic>> getAppInstallConfig(
       String name, String key) async {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/apps/installed/conf'),
       data: {'name': name, 'type': key},
     );
-    final data = response.data as Map<String, dynamic>;
-    return data['data'] as Map<String, dynamic>;
+    final inner = ApiResponseParser.unwrap(response.data);
+    if (inner is Map) {
+      return Map<String, dynamic>.from(inner);
+    }
+    if (inner is String) {
+      return <String, dynamic>{'content': inner};
+    }
+    return const <String, dynamic>{};
   }
 
   /// 更新应用安装配置

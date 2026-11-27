@@ -59,6 +59,7 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   String _clamFileContent = '';
   bool _isLoadingFile = false;
   bool _isSavingFile = false;
+  bool _clamFileLoaded = false;
 
   String get selectedClamFileName => _selectedClamFileName;
   String get clamFileContent => _clamFileContent;
@@ -74,15 +75,17 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   Future<void> loadClamFile() async {
     if (isDisposed) return;
     _isLoadingFile = true;
+    _clamFileLoaded = false;
     notifyListeners();
     try {
       final lines = await _service.loadClamFileLines(
         name: _selectedClamFileName,
-        tail: '200',
+        tail: isClamLogFile ? '200' : '0',
       );
       _clamFileContent = lines
           .map((line) => line.name ?? '')
           .join('\n');
+      _clamFileLoaded = true;
     } catch (error, stackTrace) {
       _clamFileContent = '';
       appLogger.eWithPackage(
@@ -98,7 +101,7 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   }
 
   Future<bool> saveClamFile(String content) async {
-    if (isDisposed) return false;
+    if (isDisposed || isClamLogFile || !_clamFileLoaded) return false;
     _isSavingFile = true;
     notifyListeners();
     try {

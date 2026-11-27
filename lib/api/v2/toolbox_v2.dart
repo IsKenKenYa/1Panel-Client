@@ -43,18 +43,28 @@ class ToolboxV2Api {
     );
   }
 
-  /// 搜索Clam扫描文件
+  /// 搜索 Clam 配置或日志内容（V2 服务端返回文本字符串，同时兼容分页对象形态）。
   Future<Response<PageResult<ClamFileInfo>>> searchClamFiles(
       ClamFileReq request) async {
     final response = await _client.post(
       ApiConstants.buildApiPath('/toolbox/clam/file/search'),
       data: request.toJson(),
     );
-    return Response(
-      data: PageResult.fromJson(
+    final raw = ApiResponseParser.unwrap(response.data);
+    final PageResult<ClamFileInfo> page;
+    if (raw is String) {
+      final items = raw.isEmpty
+          ? const <ClamFileInfo>[]
+          : [for (final line in raw.split('\n')) ClamFileInfo(name: line)];
+      page = PageResult<ClamFileInfo>(items: items, total: items.length);
+    } else {
+      page = PageResult.fromJson(
         ApiResponseParser.asMap(response.data),
         (json) => ClamFileInfo.fromJson(json as Map<String, dynamic>),
-      ),
+      );
+    }
+    return Response(
+      data: page,
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

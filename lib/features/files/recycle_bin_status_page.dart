@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
+import 'package:onepanel_client/data/models/file/file_recycle.dart';
 import 'package:onepanel_client/features/files/files_service.dart';
 
 /// Recycle bin status management page.
@@ -13,7 +15,7 @@ class RecycleBinStatusPage extends StatefulWidget {
 }
 
 class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
-  Map<String, dynamic>? _status;
+  FileRecycleStatus? _status;
   bool _isLoading = true;
   String? _error;
 
@@ -29,7 +31,7 @@ class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
       final status = await FilesService().getRecycleBinStatus();
       if (mounted) {
         setState(() {
-          _status = status.toJson();
+          _status = status;
           _isLoading = false;
         });
       }
@@ -40,6 +42,8 @@ class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
 
   @override
   Widget build(BuildContext context) {
+    final status = _status;
+    final enabled = status?.status == 'Enable';
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
@@ -52,7 +56,7 @@ class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
           ? const Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(child: Text(_error!))
-              : _status == null
+              : status == null
                   ?  Center(child: Text(context.l10n.commonEmpty))
                   : ListView(
                       padding: AppDesignTokens.cardPadding,
@@ -61,16 +65,16 @@ class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
                           child: ListTile(
                             title:  Text(context.l10n.recycleBinTitle),
                             subtitle: Text(
-                              'Status: ${_status?['status'] ?? 'unknown'} | '
-                              'Size: ${_status?['size'] ?? 'N/A'}',
+                              'Status: ${status.status ?? 'unknown'} | '
+                              'Size: ${formatBytes(status.totalSize)}',
                             ),
                             trailing: Icon(
-                              _status?['status'] == 'Enable'
+                              enabled
                                   ? Icons.delete_outline
                                   : Icons.delete_forever,
-                              color: _status?['status'] == 'Enable'
-                                  ? Colors.green
-                                  : Colors.grey,
+                              color: enabled
+                                  ? AppDesignTokens.success
+                                  : Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),
