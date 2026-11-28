@@ -34,11 +34,16 @@ const Set<String> _legacyRawDialogFiles = <String>{};
 const Set<String> _legacyRawScaffoldMessengerFiles = <String>{};
 
 const Set<String> _legacyOversizedFiles = <String>{
-  'lib/config/app_route_entries.dart',
   'lib/core/channel/native_channel_write_handlers.dart',
 };
 
 const Set<String> _legacyDirectApiImportFiles = <String>{};
+
+const Map<String, int> _rawUiBaselineCeilings = <String, int>{
+  'Card(': 147,
+  'ListTile(': 147,
+  'Scaffold(': 112,
+};
 
 final RegExp _rawDialogPattern = RegExp(
   r'\b(?:showDialog|showModalBottomSheet|showGeneralDialog)\s*[<(\s]|\b(?:AlertDialog|SimpleDialog|Dialog)\s*[.(]',
@@ -47,6 +52,10 @@ final RegExp _rawScaffoldMessengerPattern = RegExp(r'\bScaffoldMessenger\.of\(')
 final RegExp _rawSnackBarPattern = RegExp(r'\bSnackBar\s*\(');
 final RegExp _rawDioPattern = RegExp(r'\bDio\s*\(');
 final RegExp _dioEscapePattern = RegExp(r'\.dio\b');
+final RegExp _repoDirectHttpPattern = RegExp(r'\bclient\.(?:get|post|put|delete)\s*[(<]');
+final RegExp _rawCardPattern = RegExp(r'\bCard\s*\(');
+final RegExp _rawListTilePattern = RegExp(r'\bListTile\s*\(');
+final RegExp _rawScaffoldPattern = RegExp(r'\bScaffold\s*\(');
 final RegExp _directApiImportPattern = RegExp(r'''import\s+['"].*api/v2/''');
 final RegExp _allowedApiLayerFilePattern = RegExp(
   r'(_service|_repository|_provider|_datasource|_controller|_mixin|_provider_[a-z0-9_]+_part)\.dart$',
@@ -150,6 +159,44 @@ void main() {
       if (_directApiImportPattern.hasMatch(lines[i])) {
         failures.add('$path:${i + 1} UI 层禁止直接导入 api/v2/，请通过 Service/Repository 访问');
       }
+    }
+  }
+
+  for (final file in _collectDartFiles(const <String>['lib/data/repositories'])) {
+    final path = file.path.replaceAll('\\', '/');
+    final lines = file.readAsLinesSync();
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trimLeft().startsWith('//')) continue;
+      if (_repoDirectHttpPattern.hasMatch(lines[i])) {
+        failures.add(
+          '$path:${i + 1} Repository 禁止绕过 *V2Api 直接调用 client.get/post，请复用对应 API 客户端',
+        );
+      }
+    }
+  }
+
+  var cardCount = 0;
+  var listTileCount = 0;
+  var scaffoldCount = 0;
+  for (final file in _collectDartFiles(const <String>['lib/features', 'lib/pages'])) {
+    for (final line in file.readAsLinesSync()) {
+      if (line.trimLeft().startsWith('//')) continue;
+      if (_rawCardPattern.hasMatch(line)) cardCount++;
+      if (_rawListTilePattern.hasMatch(line)) listTileCount++;
+      if (_rawScaffoldPattern.hasMatch(line)) scaffoldCount++;
+    }
+  }
+  final actualCounts = <String, int>{
+    'Card(': cardCount,
+    'ListTile(': listTileCount,
+    'Scaffold(': scaffoldCount,
+  };
+  for (final entry in _rawUiBaselineCeilings.entries) {
+    final actual = actualCounts[entry.key]!;
+    if (actual > entry.value) {
+      failures.add(
+        'lib/features 与 lib/pages 中手写 ${entry.key} 数量超出基线上限 ($actual > ${entry.value})，请复用共享组件',
+      );
     }
   }
 

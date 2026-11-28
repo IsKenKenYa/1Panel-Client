@@ -1136,117 +1136,37 @@ import 'package:onepanel_client/features/toolbox/pages/toolbox_supervisor_page.d
           );
         },
       ),
-      AppRoutes.websiteHttps: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteHttps,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteHttpsPage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteHttps: _websiteSubPageEntry(
+        AppRoutes.websiteHttps,
+        (id, name) => WebsiteHttpsPage(websiteId: id, displayName: name),
       ),
-      AppRoutes.websiteRedirect: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteRedirect,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteRedirectPage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteRedirect: _websiteSubPageEntry(
+        AppRoutes.websiteRedirect,
+        (id, name) => WebsiteRedirectPage(websiteId: id, displayName: name),
       ),
-      AppRoutes.websiteCors: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteCors,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteCorsPage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteCors: _websiteSubPageEntry(
+        AppRoutes.websiteCors,
+        (id, name) => WebsiteCorsPage(websiteId: id, displayName: name),
       ),
-      AppRoutes.websiteLeech: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteLeech,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteLeechPage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteLeech: _websiteSubPageEntry(
+        AppRoutes.websiteLeech,
+        (id, name) => WebsiteLeechPage(websiteId: id, displayName: name),
       ),
-      AppRoutes.websiteLog: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteLog,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteLogPage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteLog: _websiteSubPageEntry(
+        AppRoutes.websiteLog,
+        (id, name) => WebsiteLogPage(websiteId: id, displayName: name),
       ),
-      AppRoutes.websiteAuthBasic: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteAuthBasic,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteAuthBasicPage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteAuthBasic: _websiteSubPageEntry(
+        AppRoutes.websiteAuthBasic,
+        (id, name) => WebsiteAuthBasicPage(websiteId: id, displayName: name),
       ),
-      AppRoutes.websiteResource: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteResource,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteResourcePage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteResource: _websiteSubPageEntry(
+        AppRoutes.websiteResource,
+        (id, name) => WebsiteResourcePage(websiteId: id, displayName: name),
       ),
-      AppRoutes.websiteLoadBalancer: shellAwareModuleEntry(
-        routeName: AppRoutes.websiteLoadBalancer,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final websiteId = arg['websiteId'] as int?;
-          if (websiteId == null) {
-            return const NotFoundPage();
-          }
-          return WebsiteLoadBalancerPage(
-            websiteId: websiteId,
-            displayName: arg['displayName']?.toString() ?? '',
-          );
-        },
+      AppRoutes.websiteLoadBalancer: _websiteSubPageEntry(
+        AppRoutes.websiteLoadBalancer,
+        (id, name) => WebsiteLoadBalancerPage(websiteId: id, displayName: name),
       ),
       AppRoutes.fileShare: shellAwareModuleEntry(
         routeName: AppRoutes.fileShare,
@@ -1310,70 +1230,25 @@ import 'package:onepanel_client/features/toolbox/pages/toolbox_supervisor_page.d
           );
         },
       ),
-      AppRoutes.databaseMongodb: shellAwareModuleEntry(
-        routeName: AppRoutes.databaseMongodb,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final databaseName = arg['databaseName'] as String?;
-          if (databaseName == null) {
-            return const NotFoundPage();
-          }
-          return DatabaseMongodbPage(
-                        databaseName: databaseName,
-          );
-        },
+      AppRoutes.databaseMongodb: _databaseNameEntry(
+        AppRoutes.databaseMongodb,
+        (name) => DatabaseMongodbPage(databaseName: name),
       ),
-      AppRoutes.databaseMysqlVariables: shellAwareModuleEntry(
-        routeName: AppRoutes.databaseMysqlVariables,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final databaseName = arg['databaseName'] as String?;
-          if (databaseName == null) {
-            return const NotFoundPage();
-          }
-          return DatabaseMysqlVariablesPage(
-                        databaseName: databaseName,
-          );
-        },
+      AppRoutes.databaseMysqlVariables: _databaseNameEntry(
+        AppRoutes.databaseMysqlVariables,
+        (name) => DatabaseMysqlVariablesPage(databaseName: name),
       ),
-      AppRoutes.databasePgPrivileges: shellAwareModuleEntry(
-        routeName: AppRoutes.databasePgPrivileges,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final databaseName = arg['databaseName'] as String?;
-          if (databaseName == null) {
-            return const NotFoundPage();
-          }
-          return DatabasePgPrivilegesPage(
-                        databaseName: databaseName,
-          );
-        },
+      AppRoutes.databasePgPrivileges: _databaseNameEntry(
+        AppRoutes.databasePgPrivileges,
+        (name) => DatabasePgPrivilegesPage(databaseName: name),
       ),
-      AppRoutes.databaseRedisPersistence: shellAwareModuleEntry(
-        routeName: AppRoutes.databaseRedisPersistence,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final databaseName = arg['databaseName'] as String?;
-          if (databaseName == null) {
-            return const NotFoundPage();
-          }
-          return DatabaseRedisPersistencePage(
-                        databaseName: databaseName,
-          );
-        },
+      AppRoutes.databaseRedisPersistence: _databaseNameEntry(
+        AppRoutes.databaseRedisPersistence,
+        (name) => DatabaseRedisPersistencePage(databaseName: name),
       ),
-      AppRoutes.databaseSlowLog: shellAwareModuleEntry(
-        routeName: AppRoutes.databaseSlowLog,
-        defaultBuilder: (_, settings) {
-          final arg = readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
-          final databaseName = arg['databaseName'] as String?;
-          if (databaseName == null) {
-            return const NotFoundPage();
-          }
-          return DatabaseSlowLogPage(
-                        databaseName: databaseName,
-          );
-        },
+      AppRoutes.databaseSlowLog: _databaseNameEntry(
+        AppRoutes.databaseSlowLog,
+        (name) => DatabaseSlowLogPage(databaseName: name),
       ),
       AppRoutes.databaseRemoteConfig: shellAwareModuleEntry(
         routeName: AppRoutes.databaseRemoteConfig,
@@ -1492,6 +1367,42 @@ import 'package:onepanel_client/features/toolbox/pages/toolbox_supervisor_page.d
     return RouteEntry(
       defaultBuilder: defaultBuilder,
       desktopShellBuilder: desktopBuilder,
+    );
+  }
+
+  RouteEntry _websiteSubPageEntry(
+    String routeName,
+    Widget Function(int websiteId, String displayName) build,
+  ) {
+    return shellAwareModuleEntry(
+      routeName: routeName,
+      defaultBuilder: (_, settings) {
+        final arg =
+            readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
+        final websiteId = arg['websiteId'] as int?;
+        if (websiteId == null) {
+          return const NotFoundPage();
+        }
+        return build(websiteId, arg['displayName']?.toString() ?? '');
+      },
+    );
+  }
+
+  RouteEntry _databaseNameEntry(
+    String routeName,
+    Widget Function(String databaseName) build,
+  ) {
+    return shellAwareModuleEntry(
+      routeName: routeName,
+      defaultBuilder: (_, settings) {
+        final arg =
+            readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
+        final databaseName = arg['databaseName'] as String?;
+        if (databaseName == null) {
+          return const NotFoundPage();
+        }
+        return build(databaseName);
+      },
     );
   }
 
