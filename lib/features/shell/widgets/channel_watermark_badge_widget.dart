@@ -11,35 +11,29 @@ class ChannelWatermarkBadgeWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final colorScheme = Theme.of(context).colorScheme;
-    // 左下角：避免遮挡 AppBar 右侧 actions 与右下角 FAB。
+    final scheme = Theme.of(context).colorScheme;
     return IgnorePointer(
       child: SafeArea(
         child: Align(
-          alignment: Alignment.bottomLeft,
+          alignment: Alignment.bottomRight,
           child: Padding(
-            padding: const EdgeInsets.only(left: 12, bottom: 84),
-            child: Transform.rotate(
-              angle: -0.08,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  // error 色随明暗主题切换：浅色下是警示红，深色下是亮粉，
-                  // 低透明度叠加后两边都能保持可读对比。
-                  color: colorScheme.error.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: colorScheme.error.withValues(alpha: 0.25),
-                  ),
+            padding: const EdgeInsets.only(right: 12, bottom: 4),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.6),
                 ),
-                child: Text(
-                  _channelLabel(context),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.5,
-                        color: colorScheme.error.withValues(alpha: 0.65),
-                      ),
+              ),
+              child: Text(
+                _channelLabel(context),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.4,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
                 ),
               ),
             ),

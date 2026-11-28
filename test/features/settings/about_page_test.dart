@@ -30,7 +30,7 @@ void main() {
     expect(find.text('About KenPanel'), findsOneWidget);
     expect(find.text('Build information'), findsOneWidget);
     expect(find.text('Channel'), findsOneWidget);
-    expect(find.text('Dev (Alpha)'), findsOneWidget);
+    expect(find.text('Beta'), findsOneWidget);
     expect(find.text('0.5.0-alpha.1 (42)'), findsOneWidget);
     expect(find.text('onepanel.iskenkenya.com'), findsWidgets);
 

@@ -26,10 +26,7 @@ class AppReleaseChannelConfig {
 
   static bool get shouldShowWatermark => isPreviewFamily;
 
-  // Preview/alpha users are developers/testers who need maximum log visibility.
-  static bool get forceDebugLogLevel =>
-      current == AppReleaseChannel.preview ||
-      current == AppReleaseChannel.alpha;
+  static bool get forceDebugLogLevel => current == AppReleaseChannel.preview;
 
   static bool get allowLogLevelSelection => !forceDebugLogLevel;
 
@@ -54,7 +51,7 @@ class AppReleaseChannelConfig {
       return fromBranch;
     }
 
-    return kReleaseMode ? AppReleaseChannel.release : AppReleaseChannel.alpha;
+    return kReleaseMode ? AppReleaseChannel.release : AppReleaseChannel.beta;
   }
 
   static AppReleaseChannel? _parseChannel(String value) {
@@ -117,9 +114,8 @@ class AppReleaseChannelConfig {
       return AppReleaseChannel.beta;
     }
 
-    // 'dev' maps to alpha (not preview) -- preview is reserved for canary/early access.
     if (normalized == 'dev' || normalized.startsWith('dev/')) {
-      return AppReleaseChannel.alpha;
+      return AppReleaseChannel.beta;
     }
 
     if (normalized.startsWith('alpha/')) {
