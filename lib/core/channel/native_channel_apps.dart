@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../core/config/api_config.dart';
 import '../../data/models/app_models.dart';
 import '../../features/apps/app_service.dart';
 import '../network/api_client_manager.dart';
@@ -36,12 +37,13 @@ class NativeChannelApps {
         return {'success': true, 'appId': info.id};
       case 'getHarmonyAppIcons':
         final keys = args['appKeys'] as List? ?? const <dynamic>[];
+        final panelScope = (await ApiConfigManager.getCurrentConfig())?.id;
         final icons = <String, String>{};
         // 逐项串行取回，命中磁盘缓存时不再请求面板；失败的键不出现在结果里，
         // 由原生侧保持默认图标。
         for (final key in keys.whereType<String>()) {
           if (key.isEmpty) continue;
-          final cached = await AppIconCache.read(key);
+          final cached = await AppIconCache.read(key, panelScope: panelScope);
           if (cached != null) {
             icons[key] = cached;
             continue;
@@ -50,10 +52,16 @@ class NativeChannelApps {
             final response = await service.getAppIcon(key);
             final type = response.headers.value('content-type')?.split(';').first;
             final bytes = response.data;
-            if (type == null || !type.startsWith('image/') || bytes == null || bytes.isEmpty) {
+            if (!AppIconCache.isValidImageContentType(type, allowSvg: true) ||
+                bytes == null ||
+                bytes.isEmpty) {
               continue;
             }
-            await AppIconCache.write(key, Uint8List.fromList(bytes));
+            await AppIconCache.write(
+              key,
+              Uint8List.fromList(bytes),
+              panelScope: panelScope,
+            );
             icons[key] = 'data:$type;base64,${base64Encode(bytes)}';
           } catch (error) {
             appLogger.wWithPackage('app-icon', '取回应用图标失败 $key: $error');
@@ -63,15 +71,22 @@ class NativeChannelApps {
       case 'getHarmonyAppIcon':
         final appKey = args['appKey'] as String? ?? '';
         if (appKey.isEmpty) return null;
-        final cached = await AppIconCache.read(appKey);
+        final panelScope = (await ApiConfigManager.getCurrentConfig())?.id;
+        final cached = await AppIconCache.read(appKey, panelScope: panelScope);
         if (cached != null) return cached;
         final response = await service.getAppIcon(appKey);
         final type = response.headers.value('content-type')?.split(';').first;
         final bytes = response.data;
-        if (type == null || !type.startsWith('image/') || bytes == null || bytes.isEmpty) {
+        if (!AppIconCache.isValidImageContentType(type, allowSvg: true) ||
+            bytes == null ||
+            bytes.isEmpty) {
           return null;
         }
-        await AppIconCache.write(appKey, Uint8List.fromList(bytes));
+        await AppIconCache.write(
+          appKey,
+          Uint8List.fromList(bytes),
+          panelScope: panelScope,
+        );
         return 'data:$type;base64,${base64Encode(bytes)}';
       case 'upgradeHarmonyApp':
         await service.operateInstalledApp(AppInstalledOperateRequest(

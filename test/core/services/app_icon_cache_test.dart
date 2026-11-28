@@ -78,6 +78,70 @@ void main() {
 
     expect(await AppIconCache.read('openresty'), isNull);
   });
+
+  test('cache keys are isolated across panels', () async {
+    final panelABytes = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1]);
+    final panelBBytes = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 2]);
+    await AppIconCache.write('my-local-app', panelABytes, panelScope: 'panel-a');
+    await AppIconCache.write('my-local-app', panelBBytes, panelScope: 'panel-b');
+
+    expect(
+      await AppIconCache.readBytes('my-local-app', panelScope: 'panel-a'),
+      panelABytes,
+    );
+    expect(
+      await AppIconCache.readBytes('my-local-app', panelScope: 'panel-b'),
+      panelBBytes,
+    );
+
+    await AppIconCache.invalidate('my-local-app', panelScope: 'panel-a');
+    expect(
+      await AppIconCache.readBytes('my-local-app', panelScope: 'panel-a'),
+      isNull,
+    );
+    expect(
+      await AppIconCache.readBytes('my-local-app', panelScope: 'panel-b'),
+      panelBBytes,
+    );
+  });
+
+  test('validates raster image response signatures and content-type', () {
+    const pngHeader = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    final htmlError = utf8.encode('<html><body>502 Bad Gateway</body></html>');
+
+    expect(
+      AppIconCache.isValidRasterResponse(
+        contentType: 'image/png',
+        bytes: pngHeader,
+      ),
+      isTrue,
+    );
+    expect(
+      AppIconCache.isValidRasterResponse(
+        contentType: 'text/html; charset=utf-8',
+        bytes: pngHeader,
+      ),
+      isFalse,
+    );
+    expect(
+      AppIconCache.isValidRasterResponse(
+        contentType: 'image/png',
+        bytes: htmlError,
+      ),
+      isFalse,
+    );
+    expect(
+      AppIconCache.isValidRasterResponse(
+        contentType: 'image/svg+xml',
+        bytes: utf8.encode('<svg></svg>'),
+      ),
+      isFalse,
+    );
+    expect(
+      AppIconCache.isValidImageContentType('image/svg+xml', allowSvg: true),
+      isTrue,
+    );
+  });
 }
 
 class _SandboxPathProvider extends PathProviderPlatform {
