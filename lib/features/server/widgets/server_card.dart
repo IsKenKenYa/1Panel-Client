@@ -9,6 +9,8 @@ import 'package:onepanel_client/features/server/widgets/server_actions_menu.dart
 import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 import 'package:onepanel_client/features/server/widgets/server_metric_badges.dart';
 
+enum _ServerContextAction { open, edit, delete }
+
 class ServerCard extends StatelessWidget {
   const ServerCard({
     super.key,
@@ -22,6 +24,74 @@ class ServerCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  Future<void> _showContextMenu(
+    BuildContext context,
+    Offset globalPosition,
+  ) async {
+    final l10n = context.l10n;
+    final canEdit = PanelPresentations.entries.containsKey(data.config.panelType);
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (overlay == null) return;
+    final localPosition = overlay.globalToLocal(globalPosition);
+    final selected = await showMenu<_ServerContextAction>(
+      context: context,
+      position: RelativeRect.fromRect(
+        Rect.fromLTWH(localPosition.dx, localPosition.dy, 0, 0),
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem(
+          value: _ServerContextAction.open,
+          child: Row(
+            children: [
+              const Icon(Icons.open_in_new_rounded, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.serverOpenDetail),
+            ],
+          ),
+        ),
+        if (canEdit)
+          PopupMenuItem(
+            value: _ServerContextAction.edit,
+            child: Row(
+              children: [
+                const Icon(Icons.edit_outlined, size: 18),
+                const SizedBox(width: 8),
+                Text(l10n.commonEdit),
+              ],
+            ),
+          ),
+        PopupMenuItem(
+          value: _ServerContextAction.delete,
+          child: Row(
+            children: [
+              Icon(
+                Icons.delete_outline,
+                size: 18,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                l10n.commonDelete,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    switch (selected) {
+      case _ServerContextAction.open:
+        onTap();
+      case _ServerContextAction.edit:
+        onEdit();
+      case _ServerContextAction.delete:
+        onDelete();
+      case null:
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,21 +107,25 @@ class ServerCard extends StatelessWidget {
       null => scheme.outline,
     };
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      color: AppTheme.cardSurface(scheme),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-        side: BorderSide(
-          color: data.isCurrent
-              ? scheme.primary.withValues(alpha: 0.65)
-              : scheme.outlineVariant.withValues(alpha: 0.6),
-          width: data.isCurrent ? 1.5 : 1,
+    return GestureDetector(
+      onSecondaryTapDown: (details) =>
+          _showContextMenu(context, details.globalPosition),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        color: AppTheme.cardSurface(scheme),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
+          side: BorderSide(
+            color: data.isCurrent
+                ? scheme.primary.withValues(alpha: 0.65)
+                : scheme.outlineVariant.withValues(alpha: 0.6),
+            width: data.isCurrent ? 1.5 : 1,
+          ),
         ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: scheme.primary.withValues(alpha: 0.04),
+          child: Padding(
           padding: AppDesignTokens.cardPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,6 +240,7 @@ class ServerCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

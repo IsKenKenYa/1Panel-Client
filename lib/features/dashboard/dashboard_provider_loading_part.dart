@@ -31,11 +31,12 @@ extension DashboardProviderLoading on DashboardProvider {
           (!_hasOpened || _visiblePages.isNotEmpty)) {
         processes = loadTopProcesses();
       }
-      final next = _loadingLive && !_needsBase
+      final liveSnapshot = _loadingLive && !_needsBase;
+      final next = liveSnapshot
           ? await _service.loadLiveData(_data)
           : await _loadBase();
       if (isDisposed) return;
-      _publishSnapshot(next);
+      _publishSnapshot(next, preserveSpeed: !liveSnapshot);
       if (processes == null && (!_hasOpened || _visiblePages.isNotEmpty)) {
         processes = loadTopProcesses();
       }
@@ -65,9 +66,21 @@ extension DashboardProviderLoading on DashboardProvider {
     return _service.loadDashboardData();
   }
 
-  void _publishSnapshot(DashboardData next) {
+  void _publishSnapshot(DashboardData next, {bool preserveSpeed = false}) {
     _data = next.copyWith(
       nodeInfo: _data.nodeInfo,
+      uploadSpeedBytesPerSec: preserveSpeed
+          ? (next.uploadSpeedBytesPerSec ?? _data.uploadSpeedBytesPerSec)
+          : next.uploadSpeedBytesPerSec,
+      downloadSpeedBytesPerSec: preserveSpeed
+          ? (next.downloadSpeedBytesPerSec ?? _data.downloadSpeedBytesPerSec)
+          : next.downloadSpeedBytesPerSec,
+      uploadSpeedHistory: preserveSpeed && next.uploadSpeedHistory.isEmpty
+          ? _data.uploadSpeedHistory
+          : next.uploadSpeedHistory,
+      downloadSpeedHistory: preserveSpeed && next.downloadSpeedHistory.isEmpty
+          ? _data.downloadSpeedHistory
+          : next.downloadSpeedHistory,
       topCpuProcesses: _data.topCpuProcesses,
       topMemoryProcesses: _data.topMemoryProcesses,
       appLaunchers: _data.appLaunchers,

@@ -163,6 +163,7 @@ class _ProcessItem extends StatelessWidget {
           style: TextStyle(
             color: _getUsageColor(context, usage),
             fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ),

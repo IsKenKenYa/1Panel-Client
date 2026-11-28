@@ -1,5 +1,6 @@
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/dashboard_models.dart';
+import 'package:onepanel_client/data/models/monitor_models.dart';
 
 class NodeInfo {
   const NodeInfo({
@@ -90,6 +91,16 @@ class QuickJumpOption {
   }
 }
 
+class NetworkSpeedPoint {
+  const NetworkSpeedPoint({
+    required this.time,
+    required this.bytesPerSecond,
+  });
+
+  final DateTime time;
+  final double bytesPerSecond;
+}
+
 class DashboardData {
   const DashboardData({
     this.systemInfo,
@@ -99,10 +110,20 @@ class DashboardData {
     this.memoryPercent,
     this.diskPercent,
     this.load,
+    this.load5,
+    this.load15,
+    this.loadUsagePercent,
     this.memoryUsage = '--',
     this.diskUsage = '--',
     this.uptime = '--',
     this.uptimeSeconds,
+    this.netBytesSent,
+    this.netBytesRecv,
+    this.uploadSpeedBytesPerSec,
+    this.downloadSpeedBytesPerSec,
+    this.uploadSpeedHistory = const [],
+    this.downloadSpeedHistory = const [],
+    this.disks = const [],
     this.lastUpdated,
     this.topCpuProcesses = const [],
     this.topMemoryProcesses = const [],
@@ -120,10 +141,20 @@ class DashboardData {
 
   /// 系统 1 分钟负载（load1），健康总览卡展示。
   final double? load;
+  final double? load5;
+  final double? load15;
+  final double? loadUsagePercent;
   final String memoryUsage;
   final String diskUsage;
   final String uptime;
   final int? uptimeSeconds;
+  final int? netBytesSent;
+  final int? netBytesRecv;
+  final double? uploadSpeedBytesPerSec;
+  final double? downloadSpeedBytesPerSec;
+  final List<NetworkSpeedPoint> uploadSpeedHistory;
+  final List<NetworkSpeedPoint> downloadSpeedHistory;
+  final List<DiskData> disks;
   final DateTime? lastUpdated;
   final List<ProcessInfo> topCpuProcesses;
   final List<ProcessInfo> topMemoryProcesses;
@@ -139,10 +170,20 @@ class DashboardData {
     double? memoryPercent,
     double? diskPercent,
     double? load,
+    double? load5,
+    double? load15,
+    double? loadUsagePercent,
     String? memoryUsage,
     String? diskUsage,
     String? uptime,
     int? uptimeSeconds,
+    int? netBytesSent,
+    int? netBytesRecv,
+    double? uploadSpeedBytesPerSec,
+    double? downloadSpeedBytesPerSec,
+    List<NetworkSpeedPoint>? uploadSpeedHistory,
+    List<NetworkSpeedPoint>? downloadSpeedHistory,
+    List<DiskData>? disks,
     DateTime? lastUpdated,
     List<ProcessInfo>? topCpuProcesses,
     List<ProcessInfo>? topMemoryProcesses,
@@ -158,10 +199,22 @@ class DashboardData {
       memoryPercent: memoryPercent ?? this.memoryPercent,
       diskPercent: diskPercent ?? this.diskPercent,
       load: load ?? this.load,
+      load5: load5 ?? this.load5,
+      load15: load15 ?? this.load15,
+      loadUsagePercent: loadUsagePercent ?? this.loadUsagePercent,
       memoryUsage: memoryUsage ?? this.memoryUsage,
       diskUsage: diskUsage ?? this.diskUsage,
       uptime: uptime ?? this.uptime,
       uptimeSeconds: uptimeSeconds ?? this.uptimeSeconds,
+      netBytesSent: netBytesSent ?? this.netBytesSent,
+      netBytesRecv: netBytesRecv ?? this.netBytesRecv,
+      uploadSpeedBytesPerSec:
+          uploadSpeedBytesPerSec ?? this.uploadSpeedBytesPerSec,
+      downloadSpeedBytesPerSec:
+          downloadSpeedBytesPerSec ?? this.downloadSpeedBytesPerSec,
+      uploadSpeedHistory: uploadSpeedHistory ?? this.uploadSpeedHistory,
+      downloadSpeedHistory: downloadSpeedHistory ?? this.downloadSpeedHistory,
+      disks: disks ?? this.disks,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       topCpuProcesses: topCpuProcesses ?? this.topCpuProcesses,
       topMemoryProcesses: topMemoryProcesses ?? this.topMemoryProcesses,

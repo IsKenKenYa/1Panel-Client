@@ -11,6 +11,8 @@ class DashboardService {
 
   final DashboardRepository _repository;
 
+  static const int _maxSpeedHistoryPoints = 24;
+
   Future<DashboardData> loadDashboardData() async {
     final baseData = await _repository.getDashboardBase();
     return _snapshotData(
@@ -34,6 +36,7 @@ class DashboardService {
       await _repository.getCurrentSnapshot(),
       systemInfo: previous.systemInfo,
       metrics: previous.metrics,
+      previous: previous,
     );
   }
 
@@ -41,12 +44,58 @@ class DashboardService {
     MonitorMetricsSnapshot snapshot, {
     required SystemInfo? systemInfo,
     required DashboardMetrics? metrics,
+    DashboardData? previous,
   }) {
     final memoryPercent = snapshot.memoryPercent;
     final memoryUsed = snapshot.memoryUsed;
     final memoryTotal = snapshot.memoryTotal;
-    final disk = snapshot.diskData.firstOrNull;
+    final disk =
+        snapshot.diskData.where((d) => d.path == '/').firstOrNull ??
+        snapshot.diskData.firstOrNull;
     final uptime = snapshot.uptime;
+    final now = snapshot.timestamp;
+    final prevTime = previous?.lastUpdated;
+    final elapsedSeconds = (now != null && prevTime != null)
+        ? now.difference(prevTime).inMilliseconds / 1000.0
+        : 0.0;
+
+    double? uploadSpeed;
+    double? downloadSpeed;
+    var uploadHistory = previous?.uploadSpeedHistory ?? const <NetworkSpeedPoint>[];
+    var downloadHistory =
+        previous?.downloadSpeedHistory ?? const <NetworkSpeedPoint>[];
+
+    if (now != null && prevTime != null && elapsedSeconds >= 0.5) {
+      if (snapshot.netBytesSent != null && previous?.netBytesSent != null) {
+        if (snapshot.netBytesSent! >= previous!.netBytesSent!) {
+          uploadSpeed =
+              (snapshot.netBytesSent! - previous.netBytesSent!) / elapsedSeconds;
+        } else {
+          // 计数器重置（例如主机重启）时归零，避免保留旧速率或出现尖峰。
+          uploadSpeed = 0.0;
+        }
+        uploadHistory = _appendSpeedPoint(
+          uploadHistory,
+          NetworkSpeedPoint(time: now, bytesPerSecond: uploadSpeed),
+        );
+      }
+      if (snapshot.netBytesRecv != null && previous?.netBytesRecv != null) {
+        if (snapshot.netBytesRecv! >= previous!.netBytesRecv!) {
+          downloadSpeed =
+              (snapshot.netBytesRecv! - previous.netBytesRecv!) / elapsedSeconds;
+        } else {
+          downloadSpeed = 0.0;
+        }
+        downloadHistory = _appendSpeedPoint(
+          downloadHistory,
+          NetworkSpeedPoint(time: now, bytesPerSecond: downloadSpeed),
+        );
+      }
+    } else if (previous != null && elapsedSeconds < 0.5) {
+      uploadSpeed = snapshot.netBytesSent != null ? previous.uploadSpeedBytesPerSec : null;
+      downloadSpeed = snapshot.netBytesRecv != null ? previous.downloadSpeedBytesPerSec : null;
+    }
+
     return DashboardData(
       systemInfo: systemInfo,
       metrics: metrics,
@@ -54,6 +103,9 @@ class DashboardService {
       memoryPercent: memoryPercent,
       diskPercent: snapshot.diskPercent,
       load: snapshot.load1,
+      load5: snapshot.load5,
+      load15: snapshot.load15,
+      loadUsagePercent: snapshot.loadUsagePercent,
       memoryUsage: memoryPercent != null
           ? '${memoryPercent.toStringAsFixed(1)}%'
           : (memoryUsed != null && memoryTotal != null
@@ -66,7 +118,27 @@ class DashboardService {
               '${formatBytes(disk.total, format: ByteSizeFormat.fixedGB)}',
       uptime: uptime != null ? _formatUptime(uptime) : '--',
       uptimeSeconds: uptime,
-      lastUpdated: snapshot.timestamp,
+      netBytesSent: snapshot.netBytesSent,
+      netBytesRecv: snapshot.netBytesRecv,
+      uploadSpeedBytesPerSec: uploadSpeed,
+      downloadSpeedBytesPerSec: downloadSpeed,
+      uploadSpeedHistory: uploadHistory,
+      downloadSpeedHistory: downloadHistory,
+      disks: snapshot.diskData,
+      lastUpdated: now,
+    );
+  }
+
+  List<NetworkSpeedPoint> _appendSpeedPoint(
+    List<NetworkSpeedPoint> history,
+    NetworkSpeedPoint point,
+  ) {
+    final next = [...history, point];
+    if (next.length <= _maxSpeedHistoryPoints) {
+      return List<NetworkSpeedPoint>.unmodifiable(next);
+    }
+    return List<NetworkSpeedPoint>.unmodifiable(
+      next.sublist(next.length - _maxSpeedHistoryPoints),
     );
   }
 

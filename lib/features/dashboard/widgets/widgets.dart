@@ -1,5 +1,7 @@
 export 'dashboard_loading_view.dart';
+export 'disk_partitions_card.dart';
 export 'health_overview_grid.dart';
+export 'network_speed_card.dart';
 export 'server_info_card.dart';
 export 'resource_card.dart';
 export 'quick_actions_card.dart';

@@ -112,23 +112,71 @@ class _DashboardContent extends StatelessWidget {
           maxWidth: spec.dashboardMaxWidth,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              const main = _DashboardMetrics();
+              const gap = SizedBox(height: 16);
               final shortcuts = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const QuickActionsCard(),
-                  const SizedBox(height: 16),
+                  gap,
                   Builder(
-                      builder: (context) => ActivityCard(
-                            activities: context
-                                .select((DashboardProvider p) => p.activities),
-                          )),
+                    builder: (context) => ActivityCard(
+                      activities: context.select(
+                        (DashboardProvider p) => p.activities,
+                      ),
+                    ),
+                  ),
                 ],
               );
+
+              if (constraints.maxWidth >= 1080) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _HealthOverviewSection(),
+                          gap,
+                          _ResourceOverviewSection(),
+                          _DiskPartitionsSection(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _NetworkSpeedSection(),
+                          gap,
+                          _TopProcessesSection(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 4,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const _ServerInfoSection(),
+                          gap,
+                          shortcuts,
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              const main = _DashboardMetrics();
               if (constraints.maxWidth < 840) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [main, const SizedBox(height: 16), shortcuts],
+                  children: [main, gap, shortcuts],
                 );
               }
               return Row(
@@ -147,51 +195,141 @@ class _DashboardContent extends StatelessWidget {
   }
 }
 
+class _HealthOverviewSection extends StatelessWidget {
+  const _HealthOverviewSection();
+
+  @override
+  Widget build(BuildContext context) {
+    context.select(
+      (DashboardProvider p) => (
+        p.data.cpuPercent,
+        p.data.memoryPercent,
+        p.data.diskPercent,
+        p.data.load,
+      ),
+    );
+    return HealthOverviewGrid(data: context.read<DashboardProvider>().data);
+  }
+}
+
+class _ResourceOverviewSection extends StatelessWidget {
+  const _ResourceOverviewSection();
+
+  @override
+  Widget build(BuildContext context) {
+    context.select(
+      (DashboardProvider p) => (
+        p.data.cpuPercent,
+        p.data.memoryPercent,
+        p.data.diskPercent,
+        p.data.memoryUsage,
+        p.data.diskUsage,
+      ),
+    );
+    return ResourceCard(data: context.read<DashboardProvider>().data);
+  }
+}
+
+class _NetworkSpeedSection extends StatelessWidget {
+  const _NetworkSpeedSection();
+
+  @override
+  Widget build(BuildContext context) {
+    context.select(
+      (DashboardProvider p) => (
+        p.data.netBytesSent,
+        p.data.netBytesRecv,
+        p.data.uploadSpeedBytesPerSec,
+        p.data.downloadSpeedBytesPerSec,
+        p.data.uploadSpeedHistory,
+        p.data.downloadSpeedHistory,
+        p.data.lastUpdated,
+      ),
+    );
+    return NetworkSpeedCard(data: context.read<DashboardProvider>().data);
+  }
+}
+
+class _DiskPartitionsSection extends StatelessWidget {
+  const _DiskPartitionsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final disks = context.select((DashboardProvider p) => p.data.disks);
+    if (disks.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        DiskPartitionsCard(disks: disks),
+      ],
+    );
+  }
+}
+
+class _ServerInfoSection extends StatelessWidget {
+  const _ServerInfoSection();
+
+  @override
+  Widget build(BuildContext context) {
+    context.select(
+      (DashboardProvider p) => (
+        p.data.systemInfo,
+        p.data.uptimeSeconds,
+        p.data.uptime,
+        p.data.load,
+        p.data.load5,
+        p.data.load15,
+        p.data.lastUpdated,
+      ),
+    );
+    return ServerInfoCard(data: context.read<DashboardProvider>().data);
+  }
+}
+
+class _TopProcessesSection extends StatelessWidget {
+  const _TopProcessesSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final (cpu, memory, loading) = context.select(
+      (DashboardProvider p) => (
+        p.data.topCpuProcesses,
+        p.data.topMemoryProcesses,
+        p.isLoadingTopProcesses &&
+            p.data.topCpuProcesses.isEmpty &&
+            p.data.topMemoryProcesses.isEmpty,
+      ),
+    );
+    return TopProcessesCard(
+      cpuProcesses: cpu,
+      memoryProcesses: memory,
+      isLoading: loading,
+      onRefresh: context.read<DashboardProvider>().loadTopProcesses,
+    );
+  }
+}
+
 class _DashboardMetrics extends StatelessWidget {
   const _DashboardMetrics();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Builder(builder: (context) {
-          context.select((DashboardProvider p) => (
-                p.data.cpuPercent,
-                p.data.memoryPercent,
-                p.data.diskPercent,
-                p.data.load,
-              ));
-          return HealthOverviewGrid(
-              data: context.read<DashboardProvider>().data);
-        }),
-        const SizedBox(height: 16),
-        Builder(builder: (context) {
-          context.select((DashboardProvider p) => (
-                p.data.systemInfo,
-                p.data.uptimeSeconds,
-                p.data.uptime,
-                p.data.lastUpdated,
-              ));
-          return ServerInfoCard(data: context.read<DashboardProvider>().data);
-        }),
-        const SizedBox(height: 16),
-        Builder(builder: (context) {
-          final (cpu, memory, loading) =
-              context.select((DashboardProvider p) => (
-                    p.data.topCpuProcesses,
-                    p.data.topMemoryProcesses,
-                    p.isLoadingTopProcesses &&
-                        p.data.topCpuProcesses.isEmpty &&
-                        p.data.topMemoryProcesses.isEmpty,
-                  ));
-          return TopProcessesCard(
-            cpuProcesses: cpu,
-            memoryProcesses: memory,
-            isLoading: loading,
-            onRefresh: context.read<DashboardProvider>().loadTopProcesses,
-          );
-        }),
+        _HealthOverviewSection(),
+        SizedBox(height: 16),
+        _ResourceOverviewSection(),
+        SizedBox(height: 16),
+        _NetworkSpeedSection(),
+        _DiskPartitionsSection(),
+        SizedBox(height: 16),
+        _ServerInfoSection(),
+        SizedBox(height: 16),
+        _TopProcessesSection(),
       ],
     );
   }

@@ -5,6 +5,21 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/container_models.dart'
     hide Container;
 import 'package:onepanel_client/features/containers/container_status_labels.dart';
+import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
+
+enum _ContainerContextAction {
+  start,
+  stop,
+  restart,
+  terminal,
+  logs,
+  rename,
+  upgrade,
+  edit,
+  commit,
+  cleanLog,
+  delete,
+}
 
 class ContainerCard extends StatelessWidget {
   final ContainerInfo container;
@@ -50,6 +65,116 @@ class ContainerCard extends StatelessWidget {
     return null;
   }
 
+  Future<void> _showContextMenu(
+    BuildContext context,
+    Offset globalPosition, {
+    required bool isRunning,
+  }) async {
+    final l10n = context.l10n;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (overlay == null) return;
+    final items = <PopupMenuEntry<_ContainerContextAction>>[
+      if (isRunning && onStop != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.stop,
+          child: Text(l10n.containerActionStop),
+        ),
+      if (isRunning && onRestart != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.restart,
+          child: Text(l10n.containerActionRestart),
+        ),
+      if (!isRunning && onStart != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.start,
+          child: Text(l10n.containerActionStart),
+        ),
+      if (onTerminal != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.terminal,
+          child: Text(l10n.containerActionTerminal),
+        ),
+      if (onLogs != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.logs,
+          child: Text(l10n.containerActionLogs),
+        ),
+      const PopupMenuDivider(),
+      if (onRename != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.rename,
+          child: Text(l10n.containerActionRename),
+        ),
+      if (onUpgrade != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.upgrade,
+          child: Text(l10n.containerActionUpgrade),
+        ),
+      if (onEdit != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.edit,
+          child: Text(l10n.containerActionEdit),
+        ),
+      if (onCommit != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.commit,
+          child: Text(l10n.containerActionCommit),
+        ),
+      if (onCleanLog != null)
+        PopupMenuItem(
+          value: _ContainerContextAction.cleanLog,
+          child: Text(l10n.containerActionCleanLog),
+        ),
+      if (onDelete != null) ...[
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: _ContainerContextAction.delete,
+          child: Text(
+            l10n.containerActionDelete,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ),
+      ],
+    ];
+    if (items.isEmpty) return;
+
+    final localPosition = overlay.globalToLocal(globalPosition);
+    final selected = await showMenu<_ContainerContextAction>(
+      context: context,
+      position: RelativeRect.fromRect(
+        Rect.fromLTWH(localPosition.dx, localPosition.dy, 0, 0),
+        Offset.zero & overlay.size,
+      ),
+      items: items,
+    );
+    switch (selected) {
+      case _ContainerContextAction.start:
+        onStart?.call();
+      case _ContainerContextAction.stop:
+        onStop?.call();
+      case _ContainerContextAction.restart:
+        onRestart?.call();
+      case _ContainerContextAction.terminal:
+        onTerminal?.call();
+      case _ContainerContextAction.logs:
+        onLogs?.call();
+      case _ContainerContextAction.rename:
+        onRename?.call();
+      case _ContainerContextAction.upgrade:
+        onUpgrade?.call();
+      case _ContainerContextAction.edit:
+        onEdit?.call();
+      case _ContainerContextAction.commit:
+        onCommit?.call();
+      case _ContainerContextAction.cleanLog:
+        onCleanLog?.call();
+      case _ContainerContextAction.delete:
+        onDelete?.call();
+      case null:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -62,19 +187,26 @@ class ContainerCard extends StatelessWidget {
     final projectName = _projectName();
     final ports = _formatPorts();
 
-    return Card(
-      elevation: 0,
-      color: AppTheme.cardSurface(scheme),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-        side: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.4),
-        ),
+    return GestureDetector(
+      onSecondaryTapDown: (details) => _showContextMenu(
+        context,
+        details.globalPosition,
+        isRunning: isRunning,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
+      child: Card(
+        elevation: 0,
+        color: AppTheme.cardSurface(scheme),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.4),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: scheme.primary.withValues(alpha: 0.04),
+          child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
           child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,6 +381,7 @@ class ContainerCard extends StatelessWidget {
       ),
         ),
       ),
+    ),
     );
   }
 
@@ -345,16 +478,17 @@ class _MetricChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final fg = accessibleMetricTextColor(color, scheme);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: color),
+          Icon(icon, size: 11, color: fg),
           const SizedBox(width: 3),
           Text(
             '$label ',
@@ -365,8 +499,9 @@ class _MetricChip extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
+                  color: fg,
                   fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
           ),
         ],
@@ -402,6 +537,7 @@ class _PortChip extends StatelessWidget {
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                   fontFamily: 'monospace',
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
           ),
         ],

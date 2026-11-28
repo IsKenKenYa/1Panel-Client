@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../core/i18n/l10n_x.dart';
-import '../../../shared/widgets/app_card.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import '../dashboard_provider.dart';
 
 class ResourceCard extends StatelessWidget {
@@ -18,28 +20,39 @@ class ResourceCard extends StatelessWidget {
 
     return AppCard(
       title: l10n.dashboardResourceTitle,
+      leading: SectionEntryIconBadge(
+        icon: Icons.speed_rounded,
+        color: AppDesignTokens.success,
+      ),
       child: Column(
         children: [
           _ResourceItem(
+            icon: Icons.developer_board_outlined,
             title: l10n.dashboardCpuUsage,
             value: data.cpuPercent != null
                 ? '${data.cpuPercent!.toStringAsFixed(1)}%'
                 : '--',
+            subtitle: data.systemInfo?.cpuCores != null &&
+                    data.systemInfo!.cpuCores! > 0
+                ? '${data.systemInfo!.cpuCores} ${l10n.dashboardCpuCoresLabel}'
+                : null,
             percent: data.cpuPercent,
-            color: colorScheme.primary,
+            color: AppDesignTokens.success,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDesignTokens.spacingMd),
           _ResourceItem(
+            icon: Icons.memory_outlined,
             title: l10n.dashboardMemoryUsage,
             value: data.memoryPercent != null
                 ? '${data.memoryPercent!.toStringAsFixed(1)}%'
                 : '--',
             subtitle: data.memoryUsage,
             percent: data.memoryPercent,
-            color: colorScheme.tertiary,
+            color: colorScheme.primary,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDesignTokens.spacingMd),
           _ResourceItem(
+            icon: Icons.storage_outlined,
             title: l10n.dashboardDiskUsage,
             value: data.diskPercent != null
                 ? '${data.diskPercent!.toStringAsFixed(1)}%'
@@ -55,6 +68,7 @@ class ResourceCard extends StatelessWidget {
 }
 
 class _ResourceItem extends StatelessWidget {
+  final IconData icon;
   final String title;
   final String value;
   final String? subtitle;
@@ -62,6 +76,7 @@ class _ResourceItem extends StatelessWidget {
   final Color color;
 
   const _ResourceItem({
+    required this.icon,
     required this.title,
     required this.value,
     this.subtitle,
@@ -71,71 +86,66 @@ class _ResourceItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final scheme = Theme.of(context).colorScheme;
+    final statusColor = _statusColor(scheme);
+    final labelColor = accessibleMetricTextColor(statusColor, scheme);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
+            Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+            const SizedBox(width: AppDesignTokens.spacingSm),
             Expanded(
-              flex: 3,
               child: Text(
                 title,
-                style: TextStyle(
-                  color: colorScheme.onSurfaceVariant,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: percent == null ? scheme.onSurfaceVariant : labelColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (subtitle != null && subtitle != '--')
                   Text(
-                    value,
+                    subtitle!,
                     textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: _getStatusColor(context, percent),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      textAlign: TextAlign.end,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
           ],
         ),
         if (percent != null) ...[
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: percent! / 100,
-              backgroundColor: color.withValues(alpha: 0.1),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                  _getStatusColor(context, percent)),
-              minHeight: 8,
-            ),
+          const SizedBox(height: AppDesignTokens.spacingSm),
+          AnimatedLinearMeter(
+            percent: percent,
+            color: statusColor,
+            minHeight: 7,
           ),
         ],
       ],
     );
   }
 
-  Color _getStatusColor(BuildContext context, double? percent) {
+  Color _statusColor(ColorScheme scheme) {
     if (percent == null) return color;
-    final colorScheme = Theme.of(context).colorScheme;
-    if (percent >= 90) return colorScheme.error;
-    if (percent >= 70) return colorScheme.tertiary;
+    if (percent! >= 90) return scheme.error;
+    if (percent! >= 70) return AppDesignTokens.warning;
     return color;
   }
 }

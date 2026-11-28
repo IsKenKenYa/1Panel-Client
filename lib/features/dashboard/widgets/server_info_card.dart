@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../core/i18n/l10n_x.dart';
-import '../../../data/models/common_models.dart';
-import '../../../shared/widgets/app_card.dart';
-import '../../../shared/widgets/label_value_row.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import '../dashboard_provider.dart';
 
 class ServerInfoCard extends StatelessWidget {
@@ -18,22 +18,34 @@ class ServerInfoCard extends StatelessWidget {
     final systemInfo = data.systemInfo;
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final loadLine = (data.load != null && data.load5 != null && data.load15 != null)
+        ? '${data.load!.toStringAsFixed(2)} / ${data.load5!.toStringAsFixed(2)} / ${data.load15!.toStringAsFixed(2)}'
+        : null;
 
     return AppCard(
       title: l10n.dashboardServerInfoTitle,
+      leading: systemInfo != null
+          ? OsDistroBadge.fromSystemInfo(
+              os: systemInfo.os,
+              platform: systemInfo.platform,
+            )
+          : SectionEntryIconBadge(
+              icon: Icons.dns_outlined,
+              color: AppDesignTokens.warning,
+            ),
       subtitle: Text(
         systemInfo != null
             ? l10n.dashboardServerStatusOk
             : l10n.dashboardServerStatusConnecting,
         style: TextStyle(
-          color:
-              systemInfo != null ? colorScheme.primary : colorScheme.tertiary,
+          color: systemInfo != null
+              ? colorScheme.primary
+              : colorScheme.tertiary,
         ),
       ),
-      trailing: Icon(
-        Icons.computer,
-        color: systemInfo != null ? colorScheme.primary : colorScheme.tertiary,
-      ),
+      trailing: systemInfo == null
+          ? Icon(Icons.computer, color: colorScheme.tertiary)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -49,12 +61,18 @@ class ServerInfoCard extends StatelessWidget {
             label: l10n.dashboardUptimeLabel,
             value: _formatUptime(context, data),
           ),
+          if (loadLine != null)
+            LabelValueRow(
+              label: l10n.serverLoadLabel,
+              value: loadLine,
+            ),
           if (data.lastUpdated != null) ...[
+            const SizedBox(height: AppDesignTokens.spacingXs),
             Text(
               l10n.dashboardUpdatedAt(_formatTime(data.lastUpdated!)),
-              style: TextStyle(
-                fontSize: 12,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -70,7 +88,6 @@ class ServerInfoCard extends StatelessWidget {
     final platformVersion = info.platformVersion ?? '';
     final kernelVersion = info.kernelVersion ?? '';
 
-    // 格式: Linux Ubuntu 24.04 (kernel: 6.8.0-84-generic)
     final parts = <String>[os];
     if (platform.isNotEmpty) parts.add(platform);
     if (platformVersion.isNotEmpty) parts.add(platformVersion);
