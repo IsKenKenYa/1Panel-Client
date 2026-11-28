@@ -13526,4 +13526,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardDiskCollapse => 'Show less';
+
+  @override
+  String get panelSessionSectionTitle => 'Panel account session';
+
+  @override
+  String get panelSessionSignedOutDesc =>
+      'Sign in with your 1Panel account password to manage MFA and Passkeys. Session credentials remain in memory only.';
+
+  @override
+  String panelSessionSignedInAs(String user) {
+    return 'Signed in as $user';
+  }
+
+  @override
+  String get panelSessionSignInAction => 'Sign in';
+
+  @override
+  String get panelSessionSignOutAction => 'End session';
+
+  @override
+  String get panelSessionAuthTitle => '1Panel session login';
+
+  @override
+  String get panelSessionCaptchaLabel => 'Verification answer';
+
+  @override
+  String get panelSessionCaptchaRefresh => 'Refresh captcha';
+
+  @override
+  String get panelSessionEntranceLabel => 'Security entrance (optional)';
+
+  @override
+  String get panelSessionMfaTitle => 'Verify 2FA code';
+
+  @override
+  String get panelSessionMfaBindLoaded => 'Authenticator secret generated';
+
+  @override
+  String get panelSessionMfaCopySecret => 'Copy secret';
+
+  @override
+  String get panelSessionMfaBindSuccess => 'MFA bound successfully';
+
+  @override
+  String get panelSessionPasskeyRegistered => 'Passkey registered';
+
+  @override
+  String get panelSessionPasskeyDeleted => 'Passkey deleted';
+
+  @override
+  String get panelSessionPasskeyHttpsRequired =>
+      'Passkey registration requires an HTTPS panel address matching BindDomain.';
+
+  @override
+  String get panelSessionWebUnsupportedDesc =>
+      'Browser security rules prevent reading 1Panel session cookies in-app. Use the panel web entry below to manage MFA and Passkeys.';
+
+  @override
+  String get panelSessionPasskeyUnsupportedVersion =>
+      'The connected panel version does not provide Passkey management endpoints.';
+
+  @override
+  String get panelSessionUntrustedTransportTitle =>
+      'Unverified connection risk';
+
+  @override
+  String get panelSessionUntrustedTransportConfirm =>
+      'This server uses HTTP or allows untrusted TLS certificates. Signing in sends your panel password and session cookie without verified transport protection. Continue anyway?';
+
+  @override
+  String get panelSessionPasskeyAppleDomain =>
+      'This Apple build does not declare Associated Domains for self-hosted panel domains. Register Passkeys via the panel web entry below.';
+
+  @override
+  String get panelSessionPasskeyAndroidOrigin =>
+      'Android native Passkey credentials use an app-signing origin that does not match 1Panel web origin checks. Register Passkeys via the panel web entry below.';
+
+  @override
+  String get panelSessionPasskeyWindowsPort =>
+      'Windows native Passkey registration supports standard HTTPS port 443 domains only. For custom ports, register Passkeys via the panel web entry below.';
+
+  @override
+  String get panelSessionMfaTitleLabel => 'Account label';
+
+  @override
+  String get panelSessionMfaIntervalLabel => 'Refresh interval (15-60s)';
+
+  @override
+  String get panelSessionMfaIntervalRangeError =>
+      'Interval must be between 15 and 60 seconds';
+
+  @override
+  String get panelSessionErrAuth => 'Incorrect panel username or password';
+
+  @override
+  String get panelSessionErrEntrance => 'Security entrance verification failed';
+
+  @override
+  String get panelSessionErrCaptcha => 'Incorrect verification code';
+
+  @override
+  String get panelSessionErrMfa => 'Invalid or expired 2FA code';
+
+  @override
+  String get panelSessionErrLocked =>
+      'Too many failed sign-in attempts. Try again later.';
+
+  @override
+  String get panelSessionErrPasskeyDisabled =>
+      'Passkeys require an HTTPS panel URL matching BindDomain';
+
+  @override
+  String get panelSessionErrPasskeyNotConfigured =>
+      'BindDomain or Passkey configuration is missing on the panel';
+
+  @override
+  String get panelSessionErrPasskeyLimit =>
+      'Maximum number of registered Passkeys reached';
+
+  @override
+  String get panelSessionErrPasskeyDuplicate =>
+      'This Passkey credential is already registered';
+
+  @override
+  String get panelSessionErrRemoteLogout =>
+      'Local session cleared, but server-side logout could not be confirmed. Verify active sessions in the panel.';
+
+  @override
+  String get panelSessionErrPublicKeyMissing =>
+      'Failed to retrieve panel encryption public key. Manage this server in the web UI.';
+
+  @override
+  String get panelSessionErrRedirectBlocked =>
+      'Session requests do not allow HTTP redirects. Connect directly to the panel URL.';
+
+  @override
+  String get panelSessionErrHtmlFallback =>
+      'This panel version or security entrance path is unreachable';
+
+  @override
+  String get panelSessionErrUntrustedTransport =>
+      'Untrusted HTTP or unverified TLS transport requires confirmation before signing in';
+
+  @override
+  String get panelSessionErrLoginFailed => 'Sign-in failed';
+
+  @override
+  String get panelSessionErrMfaSessionMissing =>
+      '2FA session expired. Please sign in again.';
+
+  @override
+  String get panelSessionErrMfaVerifyFailed => '2FA verification failed';
 }

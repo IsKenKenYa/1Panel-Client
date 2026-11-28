@@ -29,6 +29,19 @@ import 'package:onepanel_client/ui/desktop/common/widgets/desktop_routed_module_
 /// `IndexedStack` with a per-module `KeyedSubtree` key, or by handing
 /// the same `key` through from the parent's state. That way each
 /// module's inner stack survives the switch.
+class _ShellModuleActivityScope extends InheritedWidget {
+  const _ShellModuleActivityScope({
+    required this.active,
+    required super.child,
+  });
+
+  final bool active;
+
+  @override
+  bool updateShouldNotify(covariant _ShellModuleActivityScope oldWidget) =>
+      oldWidget.active != active;
+}
+
 class ShellContentHost extends StatefulWidget {
   const ShellContentHost({
     super.key,
@@ -39,6 +52,12 @@ class ShellContentHost extends StatefulWidget {
     this.embeddedRoute,
     this.embeddedRouteArguments,
   });
+
+  static bool isActiveOf(BuildContext context) {
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<_ShellModuleActivityScope>();
+    return scope?.active ?? true;
+  }
 
   final ClientModule module;
   final String? serverId;
@@ -101,12 +120,15 @@ class ShellContentHostState extends State<ShellContentHost> {
       );
     }
 
-    return NavigatorPopHandler<Object?>(
-      enabled: widget.active,
-      onPopWithResult: (result) {
-        if (widget.active) innerNavigator?.maybePop(result);
-      },
-      child: _buildInnerNavigator(),
+    return _ShellModuleActivityScope(
+      active: widget.active,
+      child: NavigatorPopHandler<Object?>(
+        enabled: widget.active,
+        onPopWithResult: (result) {
+          if (widget.active) innerNavigator?.maybePop(result);
+        },
+        child: _buildInnerNavigator(),
+      ),
     );
   }
 

@@ -13119,4 +13119,144 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboardDiskCollapse => '收起';
+
+  @override
+  String get panelSessionSectionTitle => '面板账号会话';
+
+  @override
+  String get panelSessionSignedOutDesc =>
+      '输入 1Panel 账号密码建立临时会话以管理 MFA 与 Passkey，凭据仅保留在当前内存会话中。';
+
+  @override
+  String panelSessionSignedInAs(String user) {
+    return '当前会话账号：$user';
+  }
+
+  @override
+  String get panelSessionSignInAction => '登录面板账号';
+
+  @override
+  String get panelSessionSignOutAction => '结束会话';
+
+  @override
+  String get panelSessionAuthTitle => '1Panel 会话验证';
+
+  @override
+  String get panelSessionCaptchaLabel => '图形验证码结果';
+
+  @override
+  String get panelSessionCaptchaRefresh => '刷新验证码';
+
+  @override
+  String get panelSessionEntranceLabel => '安全入口（选填）';
+
+  @override
+  String get panelSessionMfaTitle => '输入二次验证码';
+
+  @override
+  String get panelSessionMfaBindLoaded => '已生成认证器密钥';
+
+  @override
+  String get panelSessionMfaCopySecret => '复制密钥';
+
+  @override
+  String get panelSessionMfaBindSuccess => 'MFA 绑定成功';
+
+  @override
+  String get panelSessionPasskeyRegistered => 'Passkey 注册成功';
+
+  @override
+  String get panelSessionPasskeyDeleted => 'Passkey 已删除';
+
+  @override
+  String get panelSessionPasskeyHttpsRequired =>
+      '注册 Passkey 需要使用与 BindDomain 一致的 HTTPS 面板地址。';
+
+  @override
+  String get panelSessionWebUnsupportedDesc =>
+      '受浏览器安全策略限制，Web 端无法在应用内持有 1Panel 会话 Cookie，请通过下方网页入口前往面板管理 MFA 与 Passkey。';
+
+  @override
+  String get panelSessionPasskeyUnsupportedVersion =>
+      '当前面板版本暂未提供 Passkey 管理接口，MFA 仍可正常管理。';
+
+  @override
+  String get panelSessionUntrustedTransportTitle => '非受信任加密连接提示';
+
+  @override
+  String get panelSessionUntrustedTransportConfirm =>
+      '当前服务器使用 HTTP 明文传输或允许未验证的 TLS 证书，登录会话将传输面板账号密码并建立管理会话，存在被拦截或中间人篡改风险。是否继续？';
+
+  @override
+  String get panelSessionPasskeyAppleDomain =>
+      'Apple 客户端未声明自定义面板域名的 Associated Domains，请通过下方网页入口在浏览器中注册 Passkey。';
+
+  @override
+  String get panelSessionPasskeyAndroidOrigin =>
+      'Android 原生通行密钥使用应用签名来源，与 1Panel Web 来源校验不兼容，请通过下方网页入口在浏览器中注册。';
+
+  @override
+  String get panelSessionPasskeyWindowsPort =>
+      'Windows 原生通行密钥仅支持标准 443 端口 HTTPS 域名，非标准端口请通过下方网页入口在浏览器中注册。';
+
+  @override
+  String get panelSessionMfaTitleLabel => '验证器账号标识';
+
+  @override
+  String get panelSessionMfaIntervalLabel => '刷新周期（15–60 秒）';
+
+  @override
+  String get panelSessionMfaIntervalRangeError => '刷新周期需在 15 至 60 秒之间';
+
+  @override
+  String get panelSessionErrAuth => '面板用户名或密码错误';
+
+  @override
+  String get panelSessionErrEntrance => '安全入口校验失败';
+
+  @override
+  String get panelSessionErrCaptcha => '图形验证码错误';
+
+  @override
+  String get panelSessionErrMfa => 'MFA 验证码错误或已过期';
+
+  @override
+  String get panelSessionErrLocked => '登录失败次数过多，请稍后再试';
+
+  @override
+  String get panelSessionErrPasskeyDisabled =>
+      'Passkey 需要与 BindDomain 一致的 HTTPS 面板连接';
+
+  @override
+  String get panelSessionErrPasskeyNotConfigured => '面板尚未绑定域名或未配置 Passkey';
+
+  @override
+  String get panelSessionErrPasskeyLimit => '已达到 Passkey 注册数量上限';
+
+  @override
+  String get panelSessionErrPasskeyDuplicate => '该 Passkey 凭证已存在';
+
+  @override
+  String get panelSessionErrRemoteLogout => '已清除本地会话，但未能确认面板端注销，请在面板中核对会话状态';
+
+  @override
+  String get panelSessionErrPublicKeyMissing => '未能获取面板公钥，请改用网页管理';
+
+  @override
+  String get panelSessionErrRedirectBlocked => '会话通道不允许重定向，请使用面板直连地址';
+
+  @override
+  String get panelSessionErrHtmlFallback => '当前面板版本或安全入口路径不可达';
+
+  @override
+  String get panelSessionErrUntrustedTransport => '当前连接非受信任 HTTPS，请先确认传输风险后再登录';
+
+  @override
+  String get panelSessionErrLoginFailed => '登录失败';
+
+  @override
+  String get panelSessionErrMfaSessionMissing => '缺少 MFA 会话，请重新登录';
+
+  @override
+  String get panelSessionErrMfaVerifyFailed => 'MFA 验证失败';
 }

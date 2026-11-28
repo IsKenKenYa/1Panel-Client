@@ -25512,6 +25512,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get dashboardDiskCollapse;
+
+  /// No description provided for @panelSessionSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Panel account session'**
+  String get panelSessionSectionTitle;
+
+  /// No description provided for @panelSessionSignedOutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your 1Panel account password to manage MFA and Passkeys. Session credentials remain in memory only.'**
+  String get panelSessionSignedOutDesc;
+
+  /// No description provided for @panelSessionSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {user}'**
+  String panelSessionSignedInAs(String user);
+
+  /// No description provided for @panelSessionSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get panelSessionSignInAction;
+
+  /// No description provided for @panelSessionSignOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'End session'**
+  String get panelSessionSignOutAction;
+
+  /// No description provided for @panelSessionAuthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1Panel session login'**
+  String get panelSessionAuthTitle;
+
+  /// No description provided for @panelSessionCaptchaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification answer'**
+  String get panelSessionCaptchaLabel;
+
+  /// No description provided for @panelSessionCaptchaRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh captcha'**
+  String get panelSessionCaptchaRefresh;
+
+  /// No description provided for @panelSessionEntranceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Security entrance (optional)'**
+  String get panelSessionEntranceLabel;
+
+  /// No description provided for @panelSessionMfaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify 2FA code'**
+  String get panelSessionMfaTitle;
+
+  /// No description provided for @panelSessionMfaBindLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator secret generated'**
+  String get panelSessionMfaBindLoaded;
+
+  /// No description provided for @panelSessionMfaCopySecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy secret'**
+  String get panelSessionMfaCopySecret;
+
+  /// No description provided for @panelSessionMfaBindSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'MFA bound successfully'**
+  String get panelSessionMfaBindSuccess;
+
+  /// No description provided for @panelSessionPasskeyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey registered'**
+  String get panelSessionPasskeyRegistered;
+
+  /// No description provided for @panelSessionPasskeyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey deleted'**
+  String get panelSessionPasskeyDeleted;
+
+  /// No description provided for @panelSessionPasskeyHttpsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey registration requires an HTTPS panel address matching BindDomain.'**
+  String get panelSessionPasskeyHttpsRequired;
+
+  /// No description provided for @panelSessionWebUnsupportedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser security rules prevent reading 1Panel session cookies in-app. Use the panel web entry below to manage MFA and Passkeys.'**
+  String get panelSessionWebUnsupportedDesc;
+
+  /// No description provided for @panelSessionPasskeyUnsupportedVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'The connected panel version does not provide Passkey management endpoints.'**
+  String get panelSessionPasskeyUnsupportedVersion;
+
+  /// No description provided for @panelSessionUntrustedTransportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified connection risk'**
+  String get panelSessionUntrustedTransportTitle;
+
+  /// No description provided for @panelSessionUntrustedTransportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This server uses HTTP or allows untrusted TLS certificates. Signing in sends your panel password and session cookie without verified transport protection. Continue anyway?'**
+  String get panelSessionUntrustedTransportConfirm;
+
+  /// No description provided for @panelSessionPasskeyAppleDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'This Apple build does not declare Associated Domains for self-hosted panel domains. Register Passkeys via the panel web entry below.'**
+  String get panelSessionPasskeyAppleDomain;
+
+  /// No description provided for @panelSessionPasskeyAndroidOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Android native Passkey credentials use an app-signing origin that does not match 1Panel web origin checks. Register Passkeys via the panel web entry below.'**
+  String get panelSessionPasskeyAndroidOrigin;
+
+  /// No description provided for @panelSessionPasskeyWindowsPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows native Passkey registration supports standard HTTPS port 443 domains only. For custom ports, register Passkeys via the panel web entry below.'**
+  String get panelSessionPasskeyWindowsPort;
+
+  /// No description provided for @panelSessionMfaTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account label'**
+  String get panelSessionMfaTitleLabel;
+
+  /// No description provided for @panelSessionMfaIntervalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh interval (15-60s)'**
+  String get panelSessionMfaIntervalLabel;
+
+  /// No description provided for @panelSessionMfaIntervalRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval must be between 15 and 60 seconds'**
+  String get panelSessionMfaIntervalRangeError;
+
+  /// No description provided for @panelSessionErrAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect panel username or password'**
+  String get panelSessionErrAuth;
+
+  /// No description provided for @panelSessionErrEntrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Security entrance verification failed'**
+  String get panelSessionErrEntrance;
+
+  /// No description provided for @panelSessionErrCaptcha.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect verification code'**
+  String get panelSessionErrCaptcha;
+
+  /// No description provided for @panelSessionErrMfa.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired 2FA code'**
+  String get panelSessionErrMfa;
+
+  /// No description provided for @panelSessionErrLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed sign-in attempts. Try again later.'**
+  String get panelSessionErrLocked;
+
+  /// No description provided for @panelSessionErrPasskeyDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys require an HTTPS panel URL matching BindDomain'**
+  String get panelSessionErrPasskeyDisabled;
+
+  /// No description provided for @panelSessionErrPasskeyNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'BindDomain or Passkey configuration is missing on the panel'**
+  String get panelSessionErrPasskeyNotConfigured;
+
+  /// No description provided for @panelSessionErrPasskeyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum number of registered Passkeys reached'**
+  String get panelSessionErrPasskeyLimit;
+
+  /// No description provided for @panelSessionErrPasskeyDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This Passkey credential is already registered'**
+  String get panelSessionErrPasskeyDuplicate;
+
+  /// No description provided for @panelSessionErrRemoteLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Local session cleared, but server-side logout could not be confirmed. Verify active sessions in the panel.'**
+  String get panelSessionErrRemoteLogout;
+
+  /// No description provided for @panelSessionErrPublicKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to retrieve panel encryption public key. Manage this server in the web UI.'**
+  String get panelSessionErrPublicKeyMissing;
+
+  /// No description provided for @panelSessionErrRedirectBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Session requests do not allow HTTP redirects. Connect directly to the panel URL.'**
+  String get panelSessionErrRedirectBlocked;
+
+  /// No description provided for @panelSessionErrHtmlFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'This panel version or security entrance path is unreachable'**
+  String get panelSessionErrHtmlFallback;
+
+  /// No description provided for @panelSessionErrUntrustedTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Untrusted HTTP or unverified TLS transport requires confirmation before signing in'**
+  String get panelSessionErrUntrustedTransport;
+
+  /// No description provided for @panelSessionErrLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed'**
+  String get panelSessionErrLoginFailed;
+
+  /// No description provided for @panelSessionErrMfaSessionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'2FA session expired. Please sign in again.'**
+  String get panelSessionErrMfaSessionMissing;
+
+  /// No description provided for @panelSessionErrMfaVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'2FA verification failed'**
+  String get panelSessionErrMfaVerifyFailed;
 }
 
 class _AppLocalizationsDelegate

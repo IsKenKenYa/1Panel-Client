@@ -5488,5 +5488,55 @@
       }
     }
   },
-  "dashboardDiskCollapse": "Show less"
+  "dashboardDiskCollapse": "Show less",
+  "panelSessionSectionTitle": "Panel account session",
+  "panelSessionSignedOutDesc": "Sign in with your 1Panel account password to manage MFA and Passkeys. Session credentials remain in memory only.",
+  "panelSessionSignedInAs": "Signed in as {user}",
+  "@panelSessionSignedInAs": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "panelSessionSignInAction": "Sign in",
+  "panelSessionSignOutAction": "End session",
+  "panelSessionAuthTitle": "1Panel session login",
+  "panelSessionCaptchaLabel": "Verification answer",
+  "panelSessionCaptchaRefresh": "Refresh captcha",
+  "panelSessionEntranceLabel": "Security entrance (optional)",
+  "panelSessionMfaTitle": "Verify 2FA code",
+  "panelSessionMfaBindLoaded": "Authenticator secret generated",
+  "panelSessionMfaCopySecret": "Copy secret",
+  "panelSessionMfaBindSuccess": "MFA bound successfully",
+  "panelSessionPasskeyRegistered": "Passkey registered",
+  "panelSessionPasskeyDeleted": "Passkey deleted",
+  "panelSessionPasskeyHttpsRequired": "Passkey registration requires an HTTPS panel address matching BindDomain.",
+  "panelSessionWebUnsupportedDesc": "Browser security rules prevent reading 1Panel session cookies in-app. Use the panel web entry below to manage MFA and Passkeys.",
+  "panelSessionPasskeyUnsupportedVersion": "The connected panel version does not provide Passkey management endpoints.",
+  "panelSessionUntrustedTransportTitle": "Unverified connection risk",
+  "panelSessionUntrustedTransportConfirm": "This server uses HTTP or allows untrusted TLS certificates. Signing in sends your panel password and session cookie without verified transport protection. Continue anyway?",
+  "panelSessionPasskeyAppleDomain": "This Apple build does not declare Associated Domains for self-hosted panel domains. Register Passkeys via the panel web entry below.",
+  "panelSessionPasskeyAndroidOrigin": "Android native Passkey credentials use an app-signing origin that does not match 1Panel web origin checks. Register Passkeys via the panel web entry below.",
+  "panelSessionPasskeyWindowsPort": "Windows native Passkey registration supports standard HTTPS port 443 domains only. For custom ports, register Passkeys via the panel web entry below.",
+  "panelSessionMfaTitleLabel": "Account label",
+  "panelSessionMfaIntervalLabel": "Refresh interval (15-60s)",
+  "panelSessionMfaIntervalRangeError": "Interval must be between 15 and 60 seconds",
+  "panelSessionErrAuth": "Incorrect panel username or password",
+  "panelSessionErrEntrance": "Security entrance verification failed",
+  "panelSessionErrCaptcha": "Incorrect verification code",
+  "panelSessionErrMfa": "Invalid or expired 2FA code",
+  "panelSessionErrLocked": "Too many failed sign-in attempts. Try again later.",
+  "panelSessionErrPasskeyDisabled": "Passkeys require an HTTPS panel URL matching BindDomain",
+  "panelSessionErrPasskeyNotConfigured": "BindDomain or Passkey configuration is missing on the panel",
+  "panelSessionErrPasskeyLimit": "Maximum number of registered Passkeys reached",
+  "panelSessionErrPasskeyDuplicate": "This Passkey credential is already registered",
+  "panelSessionErrRemoteLogout": "Local session cleared, but server-side logout could not be confirmed. Verify active sessions in the panel.",
+  "panelSessionErrPublicKeyMissing": "Failed to retrieve panel encryption public key. Manage this server in the web UI.",
+  "panelSessionErrRedirectBlocked": "Session requests do not allow HTTP redirects. Connect directly to the panel URL.",
+  "panelSessionErrHtmlFallback": "This panel version or security entrance path is unreachable",
+  "panelSessionErrUntrustedTransport": "Untrusted HTTP or unverified TLS transport requires confirmation before signing in",
+  "panelSessionErrLoginFailed": "Sign-in failed",
+  "panelSessionErrMfaSessionMissing": "2FA session expired. Please sign in again.",
+  "panelSessionErrMfaVerifyFailed": "2FA verification failed"
 }
