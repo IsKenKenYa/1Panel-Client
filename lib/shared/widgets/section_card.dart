@@ -242,7 +242,7 @@ class SectionEntryList extends StatelessWidget {
             ListTile(
               key: item.key,
               minTileHeight: 56,
-              leading: _EntryIconBadge(
+              leading: SectionEntryIconBadge(
                 icon: item.icon,
                 color: item.iconColor,
               ),
@@ -285,32 +285,39 @@ class SectionEntryList extends StatelessWidget {
   }
 }
 
-class _EntryIconBadge extends StatelessWidget {
-  const _EntryIconBadge({required this.icon, this.color});
+/// 共享的 36dp 柔和着色圆角图标底块，深浅主题自动校正前景色满足无障碍对比度。
+class SectionEntryIconBadge extends StatelessWidget {
+  const SectionEntryIconBadge({super.key, required this.icon, this.color});
 
   final IconData icon;
   final Color? color;
 
+  static Color foregroundFor(Color? color, ColorScheme scheme) {
+    if (color == null) return scheme.onPrimaryContainer;
+    final isDark = scheme.brightness == Brightness.dark;
+    return Color.lerp(color, scheme.onSurface, isDark ? 0.50 : 0.25)!;
+  }
+
+  static Color backgroundFor(Color? color, ColorScheme scheme) {
+    final isDark = scheme.brightness == Brightness.dark;
+    if (color == null) {
+      return scheme.primaryContainer.withValues(alpha: isDark ? 0.45 : 0.65);
+    }
+    return color.withValues(alpha: isDark ? 0.18 : 0.12);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final accent = color ?? scheme.primary;
-    final isDark = scheme.brightness == Brightness.dark;
-    final bg = color != null
-        ? accent.withValues(alpha: isDark ? 0.18 : 0.12)
-        : scheme.primaryContainer.withValues(alpha: isDark ? 0.45 : 0.65);
-    final fg = color != null
-        ? Color.lerp(accent, scheme.onSurface, isDark ? 0.20 : 0.15)!
-        : scheme.onPrimaryContainer;
     return Container(
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: bg,
+        color: backgroundFor(color, scheme),
         borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: 20, color: fg),
+      child: Icon(icon, size: 20, color: foregroundFor(color, scheme)),
     );
   }
 }

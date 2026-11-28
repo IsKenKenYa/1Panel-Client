@@ -5,45 +5,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 class ChannelWatermarkBadgeWidget extends StatelessWidget {
   const ChannelWatermarkBadgeWidget({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    if (!AppReleaseChannelConfig.shouldShowWatermark) {
-      return const SizedBox.shrink();
-    }
-
-    final scheme = Theme.of(context).colorScheme;
-    return IgnorePointer(
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.bottomRight,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 12, bottom: 4),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.6),
-                ),
-              ),
-              child: Text(
-                _channelLabel(context),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.4,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _channelLabel(BuildContext context) {
+  static String labelOf(BuildContext context) {
     final l10n = context.l10n;
     switch (AppReleaseChannelConfig.current) {
       case AppReleaseChannel.preview:
@@ -57,5 +19,43 @@ class ChannelWatermarkBadgeWidget extends StatelessWidget {
       case AppReleaseChannel.release:
         return l10n.releaseChannelRelease;
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppReleaseChannelConfig.shouldShowWatermark) {
+      return const SizedBox.shrink();
+    }
+
+    final scheme = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.6),
+                ),
+              ),
+              child: Text(
+                labelOf(context),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.4,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

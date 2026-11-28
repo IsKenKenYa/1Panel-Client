@@ -121,7 +121,7 @@ class OnePanelModuleSections extends StatelessWidget {
       SectionEntryItem(
         title: l10n.serverModuleTerminal,
         icon: Icons.terminal_outlined,
-        iconColor: const Color(0xFF334155),
+        iconColor: const Color(0xFF64748B),
         onTap: () => _openRoute(context, AppRoutes.terminal),
       ),
       SectionEntryItem(
@@ -303,25 +303,9 @@ class _AdaptiveModuleGrid extends StatelessWidget {
             : AppDesignTokens.spacingLg,
         vertical: AppDesignTokens.spacingXs,
       ),
-      leading: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: (item.iconColor ?? scheme.primary).withValues(
-            alpha: scheme.brightness == Brightness.dark ? 0.18 : 0.12,
-          ),
-          borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
-        ),
-        alignment: Alignment.center,
-        child: Icon(
-          item.icon,
-          size: 20,
-          color: Color.lerp(
-            item.iconColor ?? scheme.primary,
-            scheme.onSurface,
-            scheme.brightness == Brightness.dark ? 0.20 : 0.15,
-          ),
-        ),
+      leading: SectionEntryIconBadge(
+        icon: item.icon,
+        color: item.iconColor,
       ),
       title: Text(
         item.title,

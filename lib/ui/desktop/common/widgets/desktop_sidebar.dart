@@ -12,6 +12,7 @@ import 'package:onepanel_client/features/server/widgets/panel_brand_icon.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/adaptive_shell_navigation_widget.dart';
+import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_widget.dart';
 
 enum DesktopNavigationPlacement {
   drawer,
@@ -115,7 +116,7 @@ class DesktopSidebar extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  context.l10n.releaseChannelBeta,
+                                  ChannelWatermarkBadgeWidget.labelOf(context),
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(
                                         color: scheme.onSecondaryContainer,
