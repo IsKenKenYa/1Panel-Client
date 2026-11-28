@@ -1,8 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/dashboard_models.dart';
+import 'package:onepanel_client/data/models/monitor_models.dart';
+import 'package:onepanel_client/data/repositories/dashboard_repository.dart';
 import 'package:onepanel_client/features/dashboard/models/dashboard_view_models.dart';
 import 'package:onepanel_client/features/dashboard/services/dashboard_service.dart';
+
+class _StubDashboardRepository extends DashboardRepository {
+  _StubDashboardRepository(this.snapshots);
+
+  final List<MonitorMetricsSnapshot> snapshots;
+  int _index = 0;
+
+  @override
+  Future<MonitorMetricsSnapshot> getCurrentSnapshot() async {
+    final current = snapshots[_index];
+    if (_index < snapshots.length - 1) _index++;
+    return current;
+  }
+}
 
 class _FakeDashboardService extends DashboardService {
   _FakeDashboardService({
@@ -357,6 +373,92 @@ void main() {
       expect(data.appLaunchers, isEmpty);
       expect(data.quickOptions, isEmpty);
       expect(data.nodeInfo, isNull);
+    });
+  });
+
+  group('DashboardService live network speed delta', () {
+    test('calculates upload/download speed across polls and caps history',
+        () async {
+      final t0 = DateTime(2026, 11, 28, 12, 0, 0);
+      final snapshots = <MonitorMetricsSnapshot>[
+        for (var i = 1; i <= 26; i++)
+          MonitorMetricsSnapshot(
+            cpuPercent: 10,
+            memoryPercent: 20,
+            diskPercent: 30,
+            netBytesSent: 1000 + i * 5000,
+            netBytesRecv: 2000 + i * 10000,
+            diskData: const [
+              DiskData(
+                path: '/',
+                type: 'ext4',
+                device: '/dev/vda1',
+                total: 100,
+                used: 30,
+                free: 70,
+                usedPercent: 30,
+              ),
+            ],
+            timestamp: t0.add(Duration(seconds: i * 5)),
+          ),
+      ];
+      final service = DashboardService(
+        repository: _StubDashboardRepository(snapshots),
+      );
+      var current = DashboardData(
+        netBytesSent: 1000,
+        netBytesRecv: 2000,
+        lastUpdated: t0,
+      );
+
+      for (var i = 0; i < 26; i++) {
+        current = await service.loadLiveData(current);
+      }
+
+      expect(current.uploadSpeedBytesPerSec, closeTo(1000.0, 0.01));
+      expect(current.downloadSpeedBytesPerSec, closeTo(2000.0, 0.01));
+      expect(current.uploadSpeedHistory, hasLength(24));
+      expect(current.downloadSpeedHistory, hasLength(24));
+      expect(current.disks, hasLength(1));
+    });
+
+    test('resets speed to zero on counter decrease and null when omitted',
+        () async {
+      final t0 = DateTime(2026, 11, 28, 12, 0, 0);
+      final service = DashboardService(
+        repository: _StubDashboardRepository([
+          MonitorMetricsSnapshot(
+            cpuPercent: 10,
+            memoryPercent: 20,
+            diskPercent: 30,
+            netBytesSent: 500,
+            netBytesRecv: 500,
+            timestamp: t0.add(const Duration(seconds: 5)),
+          ),
+          MonitorMetricsSnapshot(
+            cpuPercent: 10,
+            memoryPercent: 20,
+            diskPercent: 30,
+            timestamp: t0.add(const Duration(seconds: 10)),
+          ),
+        ]),
+      );
+
+      final initial = DashboardData(
+        netBytesSent: 10000,
+        netBytesRecv: 20000,
+        uploadSpeedBytesPerSec: 888.0,
+        downloadSpeedBytesPerSec: 999.0,
+        lastUpdated: t0,
+      );
+
+      final resetSample = await service.loadLiveData(initial);
+      expect(resetSample.uploadSpeedBytesPerSec, 0.0);
+      expect(resetSample.downloadSpeedBytesPerSec, 0.0);
+
+      final missingCounters = await service.loadLiveData(resetSample);
+      expect(missingCounters.uploadSpeedBytesPerSec, isNull);
+      expect(missingCounters.downloadSpeedBytesPerSec, isNull);
     });
   });
 }
