@@ -10,7 +10,7 @@ void main() {
     ).readAsString();
 
     expect(
-      source.contains("'mysql,mariadb,postgresql,redis,redis-cluster'"),
+      source.contains("'mysql,mariadb,postgresql,mongodb,redis,redis-cluster'"),
       isTrue,
     );
     expect(source.contains("type: 'remote'"), isFalse);
