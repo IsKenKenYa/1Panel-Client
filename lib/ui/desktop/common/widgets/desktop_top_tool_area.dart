@@ -10,12 +10,14 @@ class DesktopTopToolArea extends StatelessWidget {
     required this.selectedModule,
     this.showMenuButton = false,
     this.onOpenSettings,
+    this.onOpenQuickPalette,
     this.backgroundColor,
   });
 
   final ClientModule selectedModule;
   final bool showMenuButton;
   final VoidCallback? onOpenSettings;
+  final VoidCallback? onOpenQuickPalette;
   final Color? backgroundColor;
 
   @override
@@ -61,6 +63,14 @@ class DesktopTopToolArea extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onOpenQuickPalette != null) ...[
+                IconButton(
+                  tooltip: context.l10n.desktopQuickPaletteTitle,
+                  onPressed: onOpenQuickPalette,
+                  icon: const Icon(Icons.search_rounded),
+                ),
+                const SizedBox(width: 4),
+              ],
               const ServerSwitcherAction(),
               const SizedBox(width: 4),
               IconButton(

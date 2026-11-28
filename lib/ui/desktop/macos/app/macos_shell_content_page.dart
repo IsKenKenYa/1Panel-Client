@@ -9,8 +9,10 @@ import 'package:onepanel_client/features/shell/controllers/pinned_modules_contro
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/server_route_observer.dart';
 import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
+import 'package:onepanel_client/features/shell/widgets/desktop_shell_scope.dart';
 import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_content_host.dart';
+import 'package:onepanel_client/ui/desktop/common/widgets/desktop_quick_palette.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_sidebar.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_top_tool_area.dart';
 
@@ -38,6 +40,7 @@ class MacosShellContentPage extends StatefulWidget {
 class _MacosShellContentPageState extends State<MacosShellContentPage> {
   final _contentKey = GlobalKey<DesktopContentHostState>();
   late ClientModule _selectedModule;
+  bool _sidebarCollapsed = false;
   late final _embeddedRoute = ShellEmbeddedRoute(
     widget.initialEmbeddedRouteName, widget.initialEmbeddedRouteArguments,
   );
@@ -79,15 +82,24 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
         final inputKind = PlatformUtils.inputDeviceKinds(context);
         final placement = DesktopNavigationPlacement.of(context);
         final useDrawer = placement == DesktopNavigationPlacement.drawer;
+        void openModule(ClientModule module) =>
+            ServerSwitcherAction.openModule(context, module, _selectModule);
+        void openPalette() => showDesktopQuickPalette(
+              context,
+              modules: modules,
+              onSelectModule: openModule,
+            );
         final sidebar = DesktopSidebar(
-          width: 250,
-          extended: placement != DesktopNavigationPlacement.rail,
+          extended:
+              placement != DesktopNavigationPlacement.rail && !_sidebarCollapsed,
+          onToggleExtended: placement == DesktopNavigationPlacement.sidebar
+              ? () => setState(() => _sidebarCollapsed = !_sidebarCollapsed)
+              : null,
           backgroundColor: AppTheme.chromeSurface(scheme),
           modules: modules,
           selectedModule: selectedModule,
           hasServer: currentServer.hasServer,
-          onSelect: (module) =>
-              ServerSwitcherAction.openModule(context, module, _selectModule),
+          onSelect: openModule,
         );
 
         final child = Scaffold(
@@ -118,6 +130,7 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
                       selectedModule: selectedModule,
                       backgroundColor: scheme.surface,
                       onOpenSettings: () => _selectModule(ClientModule.settings),
+                      onOpenQuickPalette: openPalette,
                     ),
                     Expanded(
                       child: ClipRRect(
@@ -126,14 +139,16 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
                         ),
                         child: Container(
                           color: scheme.surface,
-                          child: DesktopContentHost(
-                            key: _contentKey,
-                            module: selectedModule,
-                            serverId: currentServer.currentServerId,
-                            serverRevision: revision,
-                            panelType: panelType,
-                            embeddedRoute: _embeddedRoute.name,
-                            embeddedRouteArguments: _embeddedRoute.arguments,
+                          child: DesktopShellScope(
+                            child: DesktopContentHost(
+                              key: _contentKey,
+                              module: selectedModule,
+                              serverId: currentServer.currentServerId,
+                              serverRevision: revision,
+                              panelType: panelType,
+                              embeddedRoute: _embeddedRoute.name,
+                              embeddedRouteArguments: _embeddedRoute.arguments,
+                            ),
                           ),
                         ),
                       ),
@@ -148,9 +163,8 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
         return DesktopModuleShortcuts(
           modifier: LogicalKeyboardKey.meta,
           modules: modules,
-          onSelect: (module) => ServerSwitcherAction.openModule(
-            context, module, _selectModule,
-          ),
+          onSelect: openModule,
+          onOpenPalette: openPalette,
           child: child,
         );
       },

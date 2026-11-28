@@ -25,12 +25,14 @@ class DesktopModuleShortcuts extends StatelessWidget {
     required this.modifier,
     required this.modules,
     required this.onSelect,
+    this.onOpenPalette,
     required this.child,
   });
 
   final LogicalKeyboardKey modifier;
   final List<ClientModule> modules;
   final ValueChanged<ClientModule> onSelect;
+  final VoidCallback? onOpenPalette;
   final Widget child;
 
   @override
@@ -42,6 +44,8 @@ class DesktopModuleShortcuts extends StatelessWidget {
             modifier,
             LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + index),
           ): () => onSelect(modules[index]),
+        if (onOpenPalette != null)
+          LogicalKeySet(modifier, LogicalKeyboardKey.keyK): onOpenPalette!,
       },
       child: Focus(autofocus: true, child: child),
     );

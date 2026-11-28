@@ -13,6 +13,7 @@ import 'package:onepanel_client/features/shell/controllers/current_server_contro
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/adaptive_shell_navigation_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_widget.dart';
+import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
 
 enum DesktopNavigationPlacement {
   drawer,
@@ -37,8 +38,9 @@ class DesktopSidebar extends StatelessWidget {
     required this.hasServer,
     required this.onSelect,
     this.extended = true,
-    this.width = 300,
+    this.width = 260,
     this.backgroundColor,
+    this.onToggleExtended,
   });
 
   final List<ClientModule> modules;
@@ -48,6 +50,7 @@ class DesktopSidebar extends StatelessWidget {
   final bool extended;
   final double width;
   final Color? backgroundColor;
+  final VoidCallback? onToggleExtended;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +93,7 @@ class DesktopSidebar extends StatelessWidget {
             minExtendedWidth: width,
             leading: extended
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 12, 12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -124,53 +127,97 @@ class DesktopSidebar extends StatelessWidget {
                                       ),
                                 ),
                               ),
+                            if (onToggleExtended != null) ...[
+                              const SizedBox(width: 4),
+                              IconButton(
+                                tooltip: context.l10n.desktopSidebarCollapse,
+                                onPressed: onToggleExtended,
+                                visualDensity: VisualDensity.compact,
+                                iconSize: 18,
+                                icon: const Icon(Icons.chevron_left_rounded),
+                              ),
+                            ],
                           ],
                         ),
                         if (currentServer != null) ...[
                           const SizedBox(height: AppDesignTokens.spacingSm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
+                          Semantics(
+                            button: true,
+                            label: context.l10n.serverActionSwitch,
+                            child: Material(
                               color: scheme.surfaceContainerLow,
                               borderRadius: BorderRadius.circular(
                                 AppDesignTokens.radiusMd,
                               ),
-                              border: Border.all(
-                                color: scheme.outlineVariant.withValues(
-                                  alpha: 0.55,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(
+                                  AppDesignTokens.radiusMd,
                                 ),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                PanelBrandIcon(
-                                  panelType: currentServer.panelType,
-                                  size: 18,
-                                  color: scheme.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    currentServer.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                onTap: () =>
+                                    ServerSwitcherAction.showServerPicker(
+                                      context,
+                                    ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      AppDesignTokens.radiusMd,
+                                    ),
+                                    border: Border.all(
+                                      color: scheme.outlineVariant.withValues(
+                                        alpha: 0.55,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      PanelBrandIcon(
+                                        panelType: currentServer.panelType,
+                                        size: 18,
+                                        color: scheme.primary,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          currentServer.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                      ),
+                                      Icon(
+                                        Icons.unfold_more_rounded,
+                                        size: 16,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ],
                       ],
                     ),
                   )
-                : null,
+                : (onToggleExtended != null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 12, bottom: 8),
+                          child: IconButton(
+                            tooltip: context.l10n.desktopSidebarExpand,
+                            onPressed: onToggleExtended,
+                            icon: const Icon(Icons.chevron_right_rounded),
+                          ),
+                        )
+                      : null),
             destinations: shellRailDestinations(
               context, modules, hasServer: hasServer,
             ),

@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/features/shell/app_shell_page.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/server_route_observer.dart';
 import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
+import 'package:onepanel_client/features/shell/widgets/desktop_shell_scope.dart';
 import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_content_host.dart';
+import 'package:onepanel_client/ui/desktop/common/widgets/desktop_quick_palette.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_sidebar.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_top_tool_area.dart';
 import 'package:onepanel_client/ui/routing/ui_target.dart';
@@ -39,6 +43,7 @@ class DesktopShellPage extends StatefulWidget {
 class _DesktopShellPageState extends State<DesktopShellPage> {
   final _contentKey = GlobalKey<DesktopContentHostState>();
   late ClientModule _selectedModule;
+  bool _sidebarCollapsed = false;
   late final _embeddedRoute = ShellEmbeddedRoute(
     widget.initialEmbeddedRouteName, widget.initialEmbeddedRouteArguments,
   );
@@ -92,15 +97,25 @@ class _DesktopShellPageState extends State<DesktopShellPage> {
         }
         final placement = DesktopNavigationPlacement.of(context);
         final useDrawer = placement == DesktopNavigationPlacement.drawer;
+        void openModule(ClientModule module) =>
+            ServerSwitcherAction.openModule(context, module, _selectModule);
+        void openPalette() => showDesktopQuickPalette(
+              context,
+              modules: modules,
+              onSelectModule: openModule,
+            );
         final sidebar = DesktopSidebar(
-          extended: placement != DesktopNavigationPlacement.rail,
+          extended:
+              placement != DesktopNavigationPlacement.rail && !_sidebarCollapsed,
+          onToggleExtended: placement == DesktopNavigationPlacement.sidebar
+              ? () => setState(() => _sidebarCollapsed = !_sidebarCollapsed)
+              : null,
           modules: modules,
           selectedModule: selectedModule,
           hasServer: currentServer.hasServer,
-          onSelect: (module) =>
-              ServerSwitcherAction.openModule(context, module, _selectModule),
+          onSelect: openModule,
         );
-        return Scaffold(
+        final scaffold = Scaffold(
           backgroundColor: scheme.surface,
           drawer: useDrawer ? Drawer(child: sidebar) : null,
           body: Column(
@@ -109,6 +124,7 @@ class _DesktopShellPageState extends State<DesktopShellPage> {
                 showMenuButton: useDrawer,
                 selectedModule: selectedModule,
                 onOpenSettings: () => _selectModule(ClientModule.settings),
+                onOpenQuickPalette: openPalette,
               ),
               Expanded(
                 child: Row(
@@ -117,7 +133,7 @@ class _DesktopShellPageState extends State<DesktopShellPage> {
                     Expanded(
                       child: ColoredBox(
                         color: scheme.surface,
-                        child: moduleContent,
+                        child: DesktopShellScope(child: moduleContent),
                       ),
                     ),
                   ],
@@ -125,6 +141,15 @@ class _DesktopShellPageState extends State<DesktopShellPage> {
               ),
             ],
           ),
+        );
+        return DesktopModuleShortcuts(
+          modifier: PlatformUtils.isMacOS
+              ? LogicalKeyboardKey.meta
+              : LogicalKeyboardKey.control,
+          modules: modules,
+          onSelect: openModule,
+          onOpenPalette: openPalette,
+          child: scaffold,
         );
       },
     );

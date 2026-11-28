@@ -7,8 +7,10 @@ import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/features/shell/server_route_observer.dart';
 import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
+import 'package:onepanel_client/features/shell/widgets/desktop_shell_scope.dart';
 import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_content_host.dart';
+import 'package:onepanel_client/ui/desktop/common/widgets/desktop_quick_palette.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_sidebar.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_top_tool_area.dart';
 
@@ -37,6 +39,7 @@ class WindowsShellContentPage extends StatefulWidget {
 class _WindowsShellContentPageState extends State<WindowsShellContentPage> {
   final _contentKey = GlobalKey<DesktopContentHostState>();
   late ClientModule _selectedModule;
+  bool _sidebarCollapsed = false;
   late final _embeddedRoute = ShellEmbeddedRoute(
     widget.initialEmbeddedRouteName, widget.initialEmbeddedRouteArguments,
   );
@@ -75,12 +78,22 @@ class _WindowsShellContentPageState extends State<WindowsShellContentPage> {
         void openModule(ClientModule module) {
           ServerSwitcherAction.openModule(context, module, _selectModule);
         }
+        void openPalette() {
+          showDesktopQuickPalette(
+            context,
+            modules: modules,
+            onSelectModule: openModule,
+          );
+        }
 
         final placement = DesktopNavigationPlacement.of(context);
         final useDrawer = placement == DesktopNavigationPlacement.drawer;
         final sidebar = DesktopSidebar(
-          width: 280,
-          extended: placement != DesktopNavigationPlacement.rail,
+          extended:
+              placement != DesktopNavigationPlacement.rail && !_sidebarCollapsed,
+          onToggleExtended: placement == DesktopNavigationPlacement.sidebar
+              ? () => setState(() => _sidebarCollapsed = !_sidebarCollapsed)
+              : null,
           backgroundColor: AppTheme.chromeSurface(scheme),
           modules: modules,
           selectedModule: selectedModule,
@@ -106,6 +119,7 @@ class _WindowsShellContentPageState extends State<WindowsShellContentPage> {
                             backgroundColor: scheme.surface,
                             onOpenSettings: () =>
                                 _selectModule(ClientModule.settings),
+                            onOpenQuickPalette: openPalette,
                           ),
                           if (hasEmbeddedRoute)
                             Container(
@@ -161,15 +175,17 @@ class _WindowsShellContentPageState extends State<WindowsShellContentPage> {
                               ),
                               child: Container(
                                 color: scheme.surface,
-                                child: DesktopContentHost(
-                                  key: _contentKey,
-                                  module: selectedModule,
-                                  serverId: currentServer.currentServerId,
-                                  serverRevision: revision,
-                                  panelType: panelType,
-                                  embeddedRoute: _embeddedRoute.name,
-                                  embeddedRouteArguments:
-                                      _embeddedRoute.arguments,
+                                child: DesktopShellScope(
+                                  child: DesktopContentHost(
+                                    key: _contentKey,
+                                    module: selectedModule,
+                                    serverId: currentServer.currentServerId,
+                                    serverRevision: revision,
+                                    panelType: panelType,
+                                    embeddedRoute: _embeddedRoute.name,
+                                    embeddedRouteArguments:
+                                        _embeddedRoute.arguments,
+                                  ),
                                 ),
                               ),
                             ),
@@ -188,6 +204,7 @@ class _WindowsShellContentPageState extends State<WindowsShellContentPage> {
           modifier: LogicalKeyboardKey.control,
           modules: modules,
           onSelect: openModule,
+          onOpenPalette: openPalette,
           child: child,
         );
       },
