@@ -85,7 +85,7 @@ jobs:
               ;;
           esac
 
-          APK_NAME="1panel-client-${RELEASE_KIND}-${VERSION_NAME}.apk"
+          APK_PREFIX="1panel-client-${RELEASE_KIND}-${VERSION_NAME}"
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
@@ -96,7 +96,7 @@ jobs:
           echo "release_kind=$RELEASE_KIND" >> "$GITHUB_OUTPUT"
           echo "publish_release=$PUBLISH_RELEASE" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
-          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_prefix=$APK_PREFIX" >> "$GITHUB_OUTPUT"
 
       - name: Validate Tag Source Branch Head
         shell: bash
@@ -148,17 +148,35 @@ jobs:
           storeFile=upload-keystore.jks
           EOF
 
-      - name: Build Android APK
+      - name: Build Android APKs (per ABI)
         run: |
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          flutter build apk --release \
+          flutter build apk --release --split-per-abi \
             --dart-define=APP_CHANNEL="${{ steps.meta.outputs.app_channel }}" \
             --dart-define=APP_GIT_BRANCH="${{ steps.meta.outputs.source_branch }}" \
             --dart-define=APP_GIT_COMMIT="${{ github.sha }}" \
             --dart-define=APP_BUILD_DATE="$BUILD_DATE" \
             --build-name="${{ steps.meta.outputs.version_name }}" \
             --build-number="${{ github.run_number }}"
-          cp build/app/outputs/flutter-apk/app-release.apk "build/${{ steps.meta.outputs.apk_name }}"
+          for ABI in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-${ABI}-release.apk" \
+              "build/${{ steps.meta.outputs.apk_prefix }}-${ABI}.apk"
+          done
+
+      - name: Verify ABI Split
+        run: |
+          for ABI in arm64-v8a armeabi-v7a x86_64; do
+            APK="build/${{ steps.meta.outputs.apk_prefix }}-${ABI}.apk"
+            if [ ! -f "$APK" ]; then
+              echo "::error::Missing split APK for ${ABI}: ${APK}"
+              exit 1
+            fi
+            PACKED_ABIS=$(unzip -Z1 "$APK" | awk -F/ '/^lib\//{print $2}' | sort -u | tr '\n' ' ')
+            if [ "$PACKED_ABIS" != "${ABI} " ]; then
+              echo "::error::${APK} native libraries are ${PACKED_ABIS}; expected only ${ABI}"
+              exit 1
+            fi
+          done
 
       - name: Prepare Release Notes
         id: notes
@@ -167,8 +185,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         shell: bash
         run: |
-          APK_PATH="build/${{ steps.meta.outputs.apk_name }}"
-          APK_SHA256=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          APK_PREFIX="build/${{ steps.meta.outputs.apk_prefix }}"
           CERT_INFO=$(keytool -J-Duser.language=en -J-Duser.country=US -list -v -keystore android/upload-keystore.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" 2>/dev/null)
           CERT_OWNER=$(echo "$CERT_INFO" | grep -m1 'Owner:' | sed 's/^[[:space:]]*Owner:[[:space:]]*//')
           CERT_SHA256=$(echo "$CERT_INFO" | grep -m1 'SHA256:' | sed 's/^[[:space:]]*SHA256:[[:space:]]*//')
@@ -193,13 +210,28 @@ jobs:
             echo ""
             echo "$CHANNEL_DESC"
             echo ""
+            echo "### Android Packages (split by ABI)"
+            echo ""
+            echo "| ABI | File | Size | SHA-256 |"
+            echo "| --- | --- | --- | --- |"
+            for ABI in arm64-v8a armeabi-v7a x86_64; do
+              APK="${APK_PREFIX}-${ABI}.apk"
+              SIZE_BYTES=$(stat -c%s "$APK")
+              SIZE_MB=$(awk -v bytes="$SIZE_BYTES" 'BEGIN { printf "%.1f MB", bytes / 1048576 }')
+              APK_SHA256=$(sha256sum "$APK" | awk '{print $1}')
+              echo "| \`${ABI}\` | \`$(basename "$APK")\` | ${SIZE_MB} | \`${APK_SHA256}\` |"
+            done
+            echo ""
+            echo "Each package carries native libraries for a single ABI."
+            echo "- \`arm64-v8a\` for 64-bit phones and tablets."
+            echo "- \`armeabi-v7a\` for 32-bit devices."
+            echo "- \`x86_64\` for emulators and x86_64 devices."
+            echo ""
             echo "### Build & Signing"
             echo "- **Tag**: \`${{ steps.meta.outputs.tag_name }}\`"
             echo "- **Version**: \`${{ steps.meta.outputs.version }}\`"
             echo "- **Channel**: \`${{ steps.meta.outputs.channel_label }}\`"
             echo "- **Source Branch**: \`${{ steps.meta.outputs.source_branch }}\`"
-            echo "- **Package**: \`${{ steps.meta.outputs.apk_name }}\`"
-            echo "- **APK SHA-256**: \`$APK_SHA256\`"
             echo "- **Signing**: \`release keystore\` (shared across CI \`debug\` / \`beta\` / \`pre-release\` / \`release\` tags)"
             if [ -n "$CERT_OWNER" ]; then
               echo "- **Signer DN**: \`$CERT_OWNER\`"
@@ -222,11 +254,11 @@ jobs:
             fi
           } > build/release-notes.md
 
-      - name: Upload APK Artifact
+      - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.meta.outputs.tag_name }}
-          path: build/${{ steps.meta.outputs.apk_name }}
+          path: build/${{ steps.meta.outputs.apk_prefix }}-*.apk
           compression-level: 0
 
       - name: Publish GitHub Release
@@ -244,8 +276,7 @@ jobs:
           draft: ${{ steps.meta.outputs.prerelease == 'true' }}
           generate_release_notes: true
           body_path: build/release-notes.md
-          files: |
-            build/${{ steps.meta.outputs.apk_name }}
+          files: build/${{ steps.meta.outputs.apk_prefix }}-*.apk
 
       - name: Publish Draft Release
         if: steps.meta.outputs.prerelease == 'true'
