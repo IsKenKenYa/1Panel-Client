@@ -15,3 +15,7 @@ class ClearSelectionIntent extends Intent {
 class OpenSettingsIntent extends Intent {
   const OpenSettingsIntent();
 }
+
+class OpenQuickPaletteIntent extends Intent {
+  const OpenQuickPaletteIntent();
+}

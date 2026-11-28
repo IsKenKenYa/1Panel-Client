@@ -5467,5 +5467,26 @@
   "websiteSslRunScript": "Run script",
   "websiteSslPushNodes": "Copy to nodes",
   "websiteSslNodeIds": "Node IDs, comma separated",
-  "websiteSslSelectAccount": "Select account"
+  "websiteSslSelectAccount": "Select account",
+  "dashboardNetworkRealtimeTitle": "Real-time network",
+  "dashboardNetworkUpload": "Upload",
+  "dashboardNetworkDownload": "Download",
+  "dashboardNetworkTotalSent": "Total sent",
+  "dashboardNetworkTotalRecv": "Total received",
+  "dashboardDiskPartitionsTitle": "Disk partitions",
+  "dashboardAwaitingNextSample": "Collecting speed samples...",
+  "desktopQuickPaletteTitle": "Quick switch",
+  "desktopQuickPaletteHint": "Search modules or servers",
+  "desktopSidebarCollapse": "Collapse sidebar",
+  "desktopSidebarExpand": "Expand sidebar",
+  "textPreviewLineNumbers": "Line numbers",
+  "dashboardDiskShowAll": "Show all ({count})",
+  "@dashboardDiskShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardDiskCollapse": "Show less"
 }

@@ -102,7 +102,7 @@ class AdaptiveLayoutSpec {
 
   double get dashboardMaxWidth {
     if (isDesktop) {
-      return 1280;
+      return 1440;
     }
     if (isTablet) {
       return 1040;

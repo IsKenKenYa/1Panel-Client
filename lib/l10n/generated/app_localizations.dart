@@ -25428,6 +25428,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select account'**
   String get websiteSslSelectAccount;
+
+  /// No description provided for @dashboardNetworkRealtimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time network'**
+  String get dashboardNetworkRealtimeTitle;
+
+  /// No description provided for @dashboardNetworkUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get dashboardNetworkUpload;
+
+  /// No description provided for @dashboardNetworkDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get dashboardNetworkDownload;
+
+  /// No description provided for @dashboardNetworkTotalSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sent'**
+  String get dashboardNetworkTotalSent;
+
+  /// No description provided for @dashboardNetworkTotalRecv.
+  ///
+  /// In en, this message translates to:
+  /// **'Total received'**
+  String get dashboardNetworkTotalRecv;
+
+  /// No description provided for @dashboardDiskPartitionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk partitions'**
+  String get dashboardDiskPartitionsTitle;
+
+  /// No description provided for @dashboardAwaitingNextSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Collecting speed samples...'**
+  String get dashboardAwaitingNextSample;
+
+  /// No description provided for @desktopQuickPaletteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick switch'**
+  String get desktopQuickPaletteTitle;
+
+  /// No description provided for @desktopQuickPaletteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search modules or servers'**
+  String get desktopQuickPaletteHint;
+
+  /// No description provided for @desktopSidebarCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse sidebar'**
+  String get desktopSidebarCollapse;
+
+  /// No description provided for @desktopSidebarExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand sidebar'**
+  String get desktopSidebarExpand;
+
+  /// No description provided for @textPreviewLineNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Line numbers'**
+  String get textPreviewLineNumbers;
+
+  /// No description provided for @dashboardDiskShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String dashboardDiskShowAll(int count);
+
+  /// No description provided for @dashboardDiskCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get dashboardDiskCollapse;
 }
 
 class _AppLocalizationsDelegate

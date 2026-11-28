@@ -13482,4 +13482,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get websiteSslSelectAccount => 'Select account';
+
+  @override
+  String get dashboardNetworkRealtimeTitle => 'Real-time network';
+
+  @override
+  String get dashboardNetworkUpload => 'Upload';
+
+  @override
+  String get dashboardNetworkDownload => 'Download';
+
+  @override
+  String get dashboardNetworkTotalSent => 'Total sent';
+
+  @override
+  String get dashboardNetworkTotalRecv => 'Total received';
+
+  @override
+  String get dashboardDiskPartitionsTitle => 'Disk partitions';
+
+  @override
+  String get dashboardAwaitingNextSample => 'Collecting speed samples...';
+
+  @override
+  String get desktopQuickPaletteTitle => 'Quick switch';
+
+  @override
+  String get desktopQuickPaletteHint => 'Search modules or servers';
+
+  @override
+  String get desktopSidebarCollapse => 'Collapse sidebar';
+
+  @override
+  String get desktopSidebarExpand => 'Expand sidebar';
+
+  @override
+  String get textPreviewLineNumbers => 'Line numbers';
+
+  @override
+  String dashboardDiskShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get dashboardDiskCollapse => 'Show less';
 }

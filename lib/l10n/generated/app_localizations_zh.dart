@@ -13075,4 +13075,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get websiteSslSelectAccount => '选择账户';
+
+  @override
+  String get dashboardNetworkRealtimeTitle => '实时网络速率';
+
+  @override
+  String get dashboardNetworkUpload => '上行';
+
+  @override
+  String get dashboardNetworkDownload => '下行';
+
+  @override
+  String get dashboardNetworkTotalSent => '累计上行';
+
+  @override
+  String get dashboardNetworkTotalRecv => '累计下行';
+
+  @override
+  String get dashboardDiskPartitionsTitle => '磁盘分区';
+
+  @override
+  String get dashboardAwaitingNextSample => '正在采集速率样本...';
+
+  @override
+  String get desktopQuickPaletteTitle => '快速跳转';
+
+  @override
+  String get desktopQuickPaletteHint => '搜索模块或服务器';
+
+  @override
+  String get desktopSidebarCollapse => '收起侧边栏';
+
+  @override
+  String get desktopSidebarExpand => '展开侧边栏';
+
+  @override
+  String get textPreviewLineNumbers => '显示行号';
+
+  @override
+  String dashboardDiskShowAll(int count) {
+    return '展开全部 ($count)';
+  }
+
+  @override
+  String get dashboardDiskCollapse => '收起';
 }

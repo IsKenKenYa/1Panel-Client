@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/l10n_x.dart';
@@ -277,5 +279,256 @@ class MetricSparklinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant MetricSparklinePainter oldDelegate) {
     return oldDelegate.values != values || oldDelegate.color != color;
+  }
+}
+
+/// 平滑过渡的线性用量指示条，兼容无障碍减弱动态效果与标准测试查找。
+class AnimatedLinearMeter extends StatelessWidget {
+  const AnimatedLinearMeter({
+    super.key,
+    required this.percent,
+    required this.color,
+    this.backgroundColor,
+    this.minHeight = 7,
+    this.borderRadius = 99,
+  });
+
+  final double? percent;
+  final Color color;
+  final Color? backgroundColor;
+  final double minHeight;
+  final double borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final target = percent == null
+        ? 0.0
+        : (percent! / 100.0).clamp(0.0, 1.0).toDouble();
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final trackColor =
+        backgroundColor ?? scheme.surfaceContainerHighest.withValues(alpha: 0.75);
+
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: TweenAnimationBuilder<double>(
+          duration: disableAnim ? Duration.zero : AppDesignTokens.motionNormal,
+          curve: Curves.easeOutCubic,
+          tween: Tween<double>(end: target),
+          builder: (context, value, _) {
+            return LinearProgressIndicator(
+              value: value,
+              minHeight: minHeight,
+              color: color,
+              backgroundColor: trackColor,
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// 实时平滑区域图中的单个采样点。
+class SmoothChartPoint {
+  const SmoothChartPoint({required this.time, required this.value});
+
+  final DateTime time;
+  final double value;
+}
+
+/// 实时平滑区域图中的单条曲线配置。
+class SmoothAreaSeries {
+  const SmoothAreaSeries({required this.points, required this.color});
+
+  final List<SmoothChartPoint> points;
+  final Color color;
+}
+
+/// 支持多序列、三次贝塞尔插值与渐变填充的平滑区域折线图。
+class SmoothAreaChart extends StatelessWidget {
+  const SmoothAreaChart({
+    super.key,
+    required this.series,
+    required this.now,
+    this.window = const Duration(seconds: 60),
+    this.height = 148,
+    this.minUpperBound = 2048,
+    this.formatTick,
+  });
+
+  final List<SmoothAreaSeries> series;
+  final DateTime now;
+  final Duration window;
+  final double height;
+  final double minUpperBound;
+  final String Function(double value)? formatTick;
+
+  static double calculateUpperBound(double currentMax, double minUpperBound) {
+    if (currentMax <= minUpperBound) return minUpperBound;
+    final magnitude =
+        math.pow(10, (math.log(currentMax) / math.ln10).floor()).toDouble();
+    final normalized = currentMax / magnitude;
+    final step = normalized <= 1
+        ? 1.0
+        : normalized <= 2
+            ? 2.0
+            : normalized <= 5
+                ? 5.0
+                : 10.0;
+    return magnitude * step * 1.2;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final windowStart = now.subtract(window);
+    var currentMax = 0.0;
+    for (final s in series) {
+      for (final point in s.points) {
+        if (!point.time.isBefore(windowStart) && point.value > currentMax) {
+          currentMax = point.value;
+        }
+      }
+    }
+    final upperBound = calculateUpperBound(currentMax, minUpperBound);
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: ClipRect(
+        child: CustomPaint(
+          painter: _SmoothAreaChartPainter(
+            series: series,
+            now: now,
+            windowSeconds: window.inMilliseconds / 1000.0,
+            upperBound: upperBound,
+            gridColor: scheme.outlineVariant.withValues(alpha: 0.35),
+            labelStyle: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ) ??
+                TextStyle(
+                  fontSize: 10,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
+                ),
+            formatTick: formatTick,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SmoothAreaChartPainter extends CustomPainter {
+  const _SmoothAreaChartPainter({
+    required this.series,
+    required this.now,
+    required this.windowSeconds,
+    required this.upperBound,
+    required this.gridColor,
+    required this.labelStyle,
+    this.formatTick,
+  });
+
+  final List<SmoothAreaSeries> series;
+  final DateTime now;
+  final double windowSeconds;
+  final double upperBound;
+  final Color gridColor;
+  final TextStyle labelStyle;
+  final String Function(double value)? formatTick;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0 || windowSeconds <= 0) return;
+    const stepCount = 3;
+    final stepHeight = size.height / stepCount;
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+
+    for (var i = 0; i <= stepCount; i++) {
+      final y = i * stepHeight;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+      if (i < stepCount && formatTick != null) {
+        final tickVal = upperBound * (1 - i / stepCount);
+        final tp = TextPainter(
+          text: TextSpan(text: formatTick!(tickVal), style: labelStyle),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(6, y + 3));
+      }
+    }
+
+    for (final s in series) {
+      _drawSeries(canvas, size, s);
+    }
+  }
+
+  void _drawSeries(Canvas canvas, Size size, SmoothAreaSeries s) {
+    final visible = <Offset>[];
+    for (final point in s.points) {
+      final diffSec = now.difference(point.time).inMilliseconds / 1000.0;
+      if (diffSec > windowSeconds + 2 || diffSec < -2) continue;
+      final x = ((1 - diffSec / windowSeconds) * size.width).clamp(
+        0.0,
+        size.width,
+      );
+      final normalized =
+          (point.value / upperBound).clamp(0.0, 1.0).toDouble();
+      final y = size.height - normalized * (size.height - 8) - 4;
+      visible.add(Offset(x, y));
+    }
+    if (visible.isEmpty) return;
+
+    final path = Path()..moveTo(visible.first.dx, visible.first.dy);
+    if (visible.length == 1) {
+      path.lineTo(size.width, visible.first.dy);
+    } else {
+      for (var i = 1; i < visible.length; i++) {
+        final prev = visible[i - 1];
+        final curr = visible[i];
+        final controlX = prev.dx + (curr.dx - prev.dx) / 2;
+        path.cubicTo(controlX, prev.dy, controlX, curr.dy, curr.dx, curr.dy);
+      }
+    }
+
+    final lastX = visible.length == 1 ? size.width : visible.last.dx;
+    final fillPath = Path.from(path)
+      ..lineTo(lastX, size.height)
+      ..lineTo(visible.first.dx, size.height)
+      ..close();
+
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          s.color.withValues(alpha: 0.22),
+          s.color.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..style = PaintingStyle.fill;
+
+    final strokePaint = Paint()
+      ..color = s.color
+      ..strokeWidth = 2.0
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    canvas.drawPath(fillPath, fillPaint);
+    canvas.drawPath(path, strokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SmoothAreaChartPainter oldDelegate) {
+    return now != oldDelegate.now ||
+        upperBound != oldDelegate.upperBound ||
+        series != oldDelegate.series;
   }
 }

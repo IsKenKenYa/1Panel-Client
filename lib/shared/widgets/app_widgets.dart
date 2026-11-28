@@ -2,6 +2,7 @@
 library;
 
 export 'app_card.dart';
+export 'app_skeleton.dart';
 export 'forms/app_form_dialog.dart';
 export 'forms/app_form_panel.dart';
 export 'forms/app_form_save_button.dart';
@@ -17,6 +18,7 @@ export 'operations/confirm_action_sheet_widget.dart';
 export 'operations/module_empty_state_widget.dart';
 export 'operations/module_error_state_widget.dart';
 export 'operations/partial_error_toast_listener.dart';
+export 'os_distro_badge.dart';
 export 'section_card.dart';
 export 'status_label_widget.dart';
 export 'text_preview_sheet.dart';

@@ -5169,5 +5169,26 @@
   "websiteSslRunScript": "执行脚本",
   "websiteSslPushNodes": "同步到节点",
   "websiteSslNodeIds": "节点 ID，逗号分隔",
-  "websiteSslSelectAccount": "选择账户"
+  "websiteSslSelectAccount": "选择账户",
+  "dashboardNetworkRealtimeTitle": "实时网络速率",
+  "dashboardNetworkUpload": "上行",
+  "dashboardNetworkDownload": "下行",
+  "dashboardNetworkTotalSent": "累计上行",
+  "dashboardNetworkTotalRecv": "累计下行",
+  "dashboardDiskPartitionsTitle": "磁盘分区",
+  "dashboardAwaitingNextSample": "正在采集速率样本...",
+  "desktopQuickPaletteTitle": "快速跳转",
+  "desktopQuickPaletteHint": "搜索模块或服务器",
+  "desktopSidebarCollapse": "收起侧边栏",
+  "desktopSidebarExpand": "展开侧边栏",
+  "textPreviewLineNumbers": "显示行号",
+  "dashboardDiskShowAll": "展开全部 ({count})",
+  "@dashboardDiskShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardDiskCollapse": "收起"
 }
