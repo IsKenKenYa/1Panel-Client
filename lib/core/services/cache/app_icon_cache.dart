@@ -20,29 +20,35 @@ class AppIconCache {
   static const Duration _maxAge = Duration(days: 30);
   static const String _directoryName = 'kenpanel_app_icons';
 
-  /// 读取缓存，缺失或过期时返回 null。
-  static Future<String?> read(String appKey) async {
-    final file = await _file(appKey);
-    if (file == null) return null;
+  /// 读取缓存原始字节，缺失或过期时返回 null。
+  static Future<Uint8List?> readBytes(String appKey) async {
     try {
+      final file = await _file(appKey);
+      if (file == null) return null;
       if (!await file.exists()) return null;
       final modified = await file.lastModified();
       if (DateTime.now().difference(modified) > _maxAge) return null;
       final bytes = await file.readAsBytes();
-      if (bytes.isEmpty) return null;
-      return 'data:image/png;base64,${base64Encode(bytes)}';
+      return bytes.isEmpty ? null : bytes;
     } catch (error) {
       appLogger.wWithPackage('app-icon', '读取图标缓存失败: $error');
       return null;
     }
   }
 
+  /// 读取缓存，缺失或过期时返回 null。
+  static Future<String?> read(String appKey) async {
+    final bytes = await readBytes(appKey);
+    if (bytes == null) return null;
+    return 'data:image/png;base64,${base64Encode(bytes)}';
+  }
+
   /// 写入缓存。字节来自网络，面板本身已按 PNG 返回。
   static Future<void> write(String appKey, Uint8List bytes) async {
     if (bytes.isEmpty) return;
-    final file = await _file(appKey);
-    if (file == null) return;
     try {
+      final file = await _file(appKey);
+      if (file == null) return;
       await file.parent.create(recursive: true);
       await file.writeAsBytes(bytes);
     } catch (error) {

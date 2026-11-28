@@ -177,15 +177,13 @@ class _TransferManagerPageState extends State<TransferManagerPage> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
         if (active.isNotEmpty) ...[
-          _SectionHeader(text: l10n.transferTabActive),
-          const SizedBox(height: 8),
+          SectionTitle(l10n.transferTabActive),
           for (final task in active)
             _DownloadTaskTile(task: task, onRefresh: provider.loadTasks),
           const SizedBox(height: 16),
         ],
         if (completed.isNotEmpty) ...[
-          _SectionHeader(text: l10n.transferTabCompleted),
-          const SizedBox(height: 8),
+          SectionTitle(l10n.transferTabCompleted),
           for (final task in completed)
             _DownloadTaskTile(task: task, onRefresh: provider.loadTasks),
         ],
@@ -211,14 +209,12 @@ class _TransferManagerPageState extends State<TransferManagerPage> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           children: [
             if (active.isNotEmpty) ...[
-              _SectionHeader(text: l10n.transferTabActive),
-              const SizedBox(height: 8),
+              SectionTitle(l10n.transferTabActive),
               for (final task in active) _UploadTaskTile(task: task),
               const SizedBox(height: 16),
             ],
             if (pending.isNotEmpty) ...[
-              _SectionHeader(text: l10n.transferTabPending),
-              const SizedBox(height: 8),
+              SectionTitle(l10n.transferTabPending),
               for (final task in pending) _UploadTaskTile(task: task),
             ],
           ],
@@ -241,23 +237,6 @@ class _TransferManagerPageState extends State<TransferManagerPage> {
     if (confirmed && context.mounted) {
       await provider.clearCompletedDownloads();
     }
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String text;
-
-  const _SectionHeader({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      text,
-      style: theme.textTheme.titleSmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
   }
 }
 

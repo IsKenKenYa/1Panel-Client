@@ -1,8 +1,8 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/services/cache/app_icon_cache.dart';
 import '../../../data/models/app_models.dart';
 import '../app_service.dart';
 
@@ -27,9 +27,16 @@ class AppIcon extends StatefulWidget {
 }
 
 class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
+  static const int _maxMemoryEntries = 200;
   static final Map<String, Uint8List> _cache = {};
   Uint8List? _iconBytes;
-  bool _isLoading = false;
+
+  static void _putMemoryCache(String cacheKey, Uint8List bytes) {
+    if (_cache.length >= _maxMemoryEntries && !_cache.containsKey(cacheKey)) {
+      _cache.remove(_cache.keys.first);
+    }
+    _cache[cacheKey] = bytes;
+  }
 
   @override
   void initState() {
@@ -65,32 +72,32 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
       }
     }
 
-    // 1. Check static cache
     if (key != null && _cache.containsKey(key)) {
-      setState(() {
-        _iconBytes = _cache[key];
-        _isLoading = false;
-      });
+      setState(() => _iconBytes = _cache[key]);
       return;
     }
 
     if (id != null && _cache.containsKey(id)) {
-      setState(() {
-        _iconBytes = _cache[id];
-        _isLoading = false;
-      });
+      setState(() => _iconBytes = _cache[id]);
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    final diskKey = key ?? id;
+    if (!kIsWeb && diskKey != null) {
+      final cachedBytes = await AppIconCache.readBytes(diskKey);
+      if (cachedBytes != null && cachedBytes.isNotEmpty) {
+        if (key != null) _putMemoryCache(key, cachedBytes);
+        if (id != null) _putMemoryCache(id, cachedBytes);
+        if (mounted) {
+          setState(() => _iconBytes = cachedBytes);
+        }
+        return;
+      }
+    }
 
+    if (!mounted) return;
     try {
       final appService = context.read<AppService>();
-      // 2. Fetch from service
-      // Use key first, then id
-
       Uint8List? bytes;
 
       try {
@@ -100,9 +107,7 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
             bytes = Uint8List.fromList(response.data!);
           }
         }
-      } catch (e) {
-        // If key fetch fails, we will try ID below if available
-      }
+      } catch (_) {}
 
       try {
         if ((bytes == null || bytes.isEmpty) && id != null) {
@@ -111,36 +116,19 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
             bytes = Uint8List.fromList(response.data!);
           }
         }
-      } catch (e) {
-        // Ignore and fallback to default icon
-      }
+      } catch (_) {}
 
       if (bytes != null && bytes.isNotEmpty) {
-        // 3. Cache bytes
-        if (key != null) _cache[key] = bytes;
-        if (id != null) _cache[id] = bytes;
-
-        if (mounted) {
-          setState(() {
-            _iconBytes = bytes;
-            _isLoading = false;
-          });
+        if (key != null) _putMemoryCache(key, bytes);
+        if (id != null) _putMemoryCache(id, bytes);
+        if (!kIsWeb && diskKey != null) {
+          AppIconCache.write(diskKey, bytes);
         }
-      } else {
-        // 4. Fetch failed or null data
         if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
+          setState(() => _iconBytes = bytes);
         }
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
+    } catch (_) {}
   }
 
   @override
@@ -173,17 +161,6 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
           height: widget.size,
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) => _buildDefaultIcon(),
-        ),
-      );
-    }
-
-    if (_isLoading) {
-      return SizedBox(
-        width: widget.size,
-        height: widget.size,
-        child: const Padding(
-          padding: EdgeInsets.all(8.0),
-          child: CircularProgressIndicator(strokeWidth: 2),
         ),
       );
     }
