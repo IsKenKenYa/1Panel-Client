@@ -217,7 +217,7 @@ jobs:
             for ABI in arm64-v8a armeabi-v7a x86_64; do
               APK="${APK_PREFIX}-${ABI}.apk"
               SIZE_BYTES=$(stat -c%s "$APK")
-              SIZE_MB=$(awk -v bytes="$SIZE_BYTES" 'BEGIN { printf "%.1f MB", bytes / 1048576 }')
+              SIZE_MB=$(awk -v bytes="$SIZE_BYTES" 'BEGIN { printf "%.1f MB", bytes / 1000000 }')
               APK_SHA256=$(sha256sum "$APK" | awk '{print $1}')
               echo "| \`${ABI}\` | \`$(basename "$APK")\` | ${SIZE_MB} | \`${APK_SHA256}\` |"
             done
