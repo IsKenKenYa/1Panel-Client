@@ -1132,4 +1132,95 @@ void main() {
     expect(provider.actionError, isNull);
     expect(provider.refreshError, isNotNull);
   });
+
+  test('clearMfaSetup invalidates in-flight loadMfaSetup response', () async {
+    final mfaArrived = Completer<void>();
+    final mfaRelease = Completer<void>();
+
+    server.listen((request) async {
+      final path = request.uri.path;
+      request.response.statusCode = 200;
+      request.response.headers.contentType = ContentType.json;
+      if (path == '/api/v2/core/auth/setting') {
+        final pubB64 = base64.encode(utf8.encode(_publicKeyPem));
+        request.response.headers.add(
+          HttpHeaders.setCookieHeader,
+          'panel_public_key="$pubB64"; Path=/',
+        );
+        request.response.write(jsonEncode({
+          'code': 200,
+          'message': '',
+          'data': {'needCaptcha': false, 'passkeySetting': false},
+        }));
+      } else if (path == '/api/v2/core/auth/login') {
+        request.response.headers.add(
+          HttpHeaders.setCookieHeader,
+          'psession=sess-mfa-epoch; Path=/',
+        );
+        request.response.write(jsonEncode({
+          'code': 200,
+          'message': '',
+          'data': {'name': 'admin', 'mfaStatus': 'Disable'},
+        }));
+      } else if (path == '/api/v2/core/auth/current') {
+        request.response.write(jsonEncode({
+          'code': 200,
+          'message': '',
+          'data': {'name': 'admin', 'mfaStatus': 'Disable', 'mfaInterval': 30},
+        }));
+      } else if (path == '/api/v2/core/auth/passkey/list') {
+        request.response.write(jsonEncode({'code': 200, 'message': '', 'data': []}));
+      } else if (path == '/api/v2/core/auth/mfa') {
+        if (!mfaArrived.isCompleted) mfaArrived.complete();
+        await mfaRelease.future;
+        request.response.write(jsonEncode({
+          'code': 200,
+          'message': '',
+          'data': {
+            'secret': 'STALEINTERVALSECRET',
+            'qrImage': 'data:image/png;base64,AQID',
+          },
+        }));
+      } else if (path == '/api/v2/core/auth/logout') {
+        request.response.write(jsonEncode({'code': 200, 'message': '', 'data': null}));
+      } else {
+        request.response.statusCode = 404;
+      }
+      await request.response.close();
+    });
+    addTearDown(() {
+      if (!mfaRelease.isCompleted) mfaRelease.complete();
+    });
+
+    final serverConfig = ApiConfig(
+      id: 'srv-mfa-epoch',
+      name: 'MFA Epoch',
+      url: baseUri.toString(),
+      apiKey: 'api-key',
+      panelType: ApiConfig.onePanelType,
+    );
+    final provider = PanelAccountSecurityProvider(
+      server: serverConfig,
+      passkeyService: _TestPlatformPasskeyService(),
+    );
+    addTearDown(provider.dispose);
+
+    provider.confirmUntrustedTransport();
+    expect(
+      await provider.signInWithPassword(
+        username: 'admin',
+        password: 'pw',
+        language: 'zh',
+      ),
+      isTrue,
+    );
+
+    final pending = provider.loadMfaSetup(title: 'Node', interval: 30);
+    await mfaArrived.future;
+    provider.clearMfaSetup();
+    mfaRelease.complete();
+
+    expect(await pending, isFalse);
+    expect(provider.mfaSetup, isNull);
+  });
 }

@@ -412,6 +412,7 @@ class _PanelMfaPasskeySectionsState extends State<PanelMfaPasskeySections> {
           ] else ...[
             TextField(
               controller: _mfaTitleController,
+              enabled: !provider.isBusy,
               onChanged: (_) => provider.clearMfaSetup(),
               decoration: InputDecoration(
                 labelText: l10n.panelSessionMfaTitleLabel,
@@ -420,6 +421,7 @@ class _PanelMfaPasskeySectionsState extends State<PanelMfaPasskeySections> {
             const SizedBox(height: AppDesignTokens.spacingMd),
             TextField(
               controller: _mfaIntervalController,
+              enabled: !provider.isBusy,
               keyboardType: TextInputType.number,
               onChanged: (_) => provider.clearMfaSetup(),
               decoration: InputDecoration(

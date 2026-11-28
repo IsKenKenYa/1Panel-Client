@@ -389,6 +389,9 @@ void main() {
       await accountProvider.signOut();
       accountProvider.dispose();
     });
+    // Drain dart:io keep-alive / snackbar FakeAsync timers created during interactive taps.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     settingsProvider.dispose();
   });
 
@@ -501,6 +504,7 @@ void main() {
     expect(logoutCalled, isTrue);
 
     accountProvider.dispose();
+    await tester.pump(const Duration(seconds: 5));
     settingsProvider.dispose();
   });
 
@@ -648,6 +652,7 @@ void main() {
     expect(find.text('1Panel 会话验证'), findsNothing);
 
     accountProvider.dispose();
+    await tester.pump(const Duration(seconds: 5));
     settingsProvider.dispose();
   });
 

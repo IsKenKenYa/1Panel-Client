@@ -69,6 +69,7 @@ class PanelAccountSecurityProvider extends ChangeNotifier
       const PasskeyAvailabilityResult.unsupported('');
   bool _passkeyAvailabilityLoaded = false;
   int _sessionEpoch = 0;
+  int _mfaSetupEpoch = 0;
   Future<void>? _pendingAuthFuture;
   Future<bool>? _pendingSignOutFuture;
   int _activeSessionOpCount = 0;
@@ -599,6 +600,7 @@ class PanelAccountSecurityProvider extends ChangeNotifier
   }
 
   void clearMfaSetup() {
+    _mfaSetupEpoch++;
     if (_mfaSetup == null) return;
     _mfaSetup = null;
     notifyListeners();
@@ -607,6 +609,7 @@ class PanelAccountSecurityProvider extends ChangeNotifier
   Future<bool> loadMfaSetup({String? title, int? interval}) async {
     if (!_sessionActive || _isBusy) return false;
     final epoch = _sessionEpoch;
+    final mfaEpoch = _mfaSetupEpoch;
     _isBusy = true;
     _actionError = null;
     _actionErrorKey = null;
@@ -624,7 +627,9 @@ class PanelAccountSecurityProvider extends ChangeNotifier
         title: effectiveTitle,
         interval: effectiveInterval,
       );
-      if (epoch != _sessionEpoch || isDisposed) return false;
+      if (epoch != _sessionEpoch || mfaEpoch != _mfaSetupEpoch || isDisposed) {
+        return false;
+      }
       _mfaSetup = setup;
       return true;
     } catch (error) {
