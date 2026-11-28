@@ -125,6 +125,8 @@ dependencies:
   # 保留此依赖供 Apple 风格 Flutter 浮层控件使用。SwiftUI 宿主使用系统组件和材质。
   cupertino_native: ^0.1.1
   liquid_glass_widgets: ^1.17.4
+  encrypt: ^5.0.3
+  pointycastle: ^3.9.1
 
 dev_dependencies:
   flutter_test:

@@ -4,28 +4,96 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:passkeys/authenticator.dart';
 import 'package:passkeys/types.dart';
 
+enum PasskeyIssueCode {
+  appleAssociatedDomain,
+  androidOrigin,
+  windowsCustomPort,
+}
+
 class PasskeyAvailabilityResult {
   const PasskeyAvailabilityResult({
     required this.isSupported,
     this.reason,
+    this.issueCode,
   });
 
   const PasskeyAvailabilityResult.supported()
       : isSupported = true,
-        reason = null;
+        reason = null,
+        issueCode = null;
 
-  const PasskeyAvailabilityResult.unsupported(this.reason)
-      : isSupported = false;
+  const PasskeyAvailabilityResult.unsupported(
+    this.reason, {
+    this.issueCode,
+  }) : isSupported = false;
 
   final bool isSupported;
   final String? reason;
+  final PasskeyIssueCode? issueCode;
 }
 
 class PasskeyService {
-  PasskeyService({PasskeyAuthenticator? authenticator})
-      : _authenticator = authenticator ?? PasskeyAuthenticator();
+  PasskeyService({
+    PasskeyAuthenticator? authenticator,
+    List<String> associatedAppleDomains = const <String>[],
+  })  : _authenticator = authenticator ?? PasskeyAuthenticator(),
+        _associatedAppleDomains = associatedAppleDomains
+            .map((e) => e.trim().toLowerCase())
+            .where((e) => e.isNotEmpty)
+            .toList(growable: false);
 
   final PasskeyAuthenticator _authenticator;
+  final List<String> _associatedAppleDomains;
+
+  bool hasRelyingPartyAssociation(String serverUrl) {
+    if (kIsWeb) return true;
+    if (PlatformCapabilities.current().isOhos) return false;
+    final uri = Uri.tryParse(serverUrl);
+    if (uri == null || uri.scheme.toLowerCase() != 'https') {
+      return false;
+    }
+    final host = uri.host.trim().toLowerCase();
+    if (host.isEmpty) return false;
+    switch (defaultTargetPlatform.name) {
+      case 'iOS':
+      case 'macOS':
+        return _associatedAppleDomains.any(
+          (domain) => host == domain || host.endsWith('.$domain'),
+        );
+      case 'windows':
+        return !uri.hasPort || uri.port == 443;
+      default:
+        return false;
+    }
+  }
+
+  Future<PasskeyAvailabilityResult> getAvailabilityForServer(
+    String serverUrl,
+  ) async {
+    final availability = await getAvailability();
+    if (!availability.isSupported) {
+      return availability;
+    }
+    if (!hasRelyingPartyAssociation(serverUrl)) {
+      if (defaultTargetPlatform.name == 'android') {
+        return const PasskeyAvailabilityResult.unsupported(
+          'Android 原生通行密钥使用应用签名来源，与 1Panel Web 来源校验不兼容，请通过下方网页入口在浏览器中注册',
+          issueCode: PasskeyIssueCode.androidOrigin,
+        );
+      }
+      if (defaultTargetPlatform.name == 'windows') {
+        return const PasskeyAvailabilityResult.unsupported(
+          'Windows 原生通行密钥仅支持标准 443 端口 HTTPS 域名，非标准端口请通过下方网页入口在浏览器中注册',
+          issueCode: PasskeyIssueCode.windowsCustomPort,
+        );
+      }
+      return const PasskeyAvailabilityResult.unsupported(
+        'Apple 客户端未声明面板域名 Associated Domains，请通过下方网页入口在浏览器中注册 Passkey',
+        issueCode: PasskeyIssueCode.appleAssociatedDomain,
+      );
+    }
+    return availability;
+  }
 
   Future<PasskeyAvailabilityResult> getAvailability() async {
     final capabilities = PlatformCapabilities.current();
@@ -87,10 +155,76 @@ class PasskeyService {
     }
   }
 
+  static Map<String, dynamic> normalizeRegisterPublicKey(
+    Map<String, dynamic> raw,
+  ) {
+    final normalized = Map<String, dynamic>.from(raw);
+    final rpRaw = raw['rp'];
+    if (rpRaw is Map) {
+      final rp = Map<String, dynamic>.from(rpRaw);
+      final id = (rp['id'] ?? '').toString().trim();
+      final name = (rp['name'] ?? '').toString().trim();
+      rp['id'] = id;
+      rp['name'] = name.isEmpty ? id : name;
+      normalized['rp'] = rp;
+    }
+
+    final userRaw = raw['user'];
+    if (userRaw is Map) {
+      final user = Map<String, dynamic>.from(userRaw);
+      final name = (user['name'] ?? '').toString().trim();
+      final displayName = (user['displayName'] ?? '').toString().trim();
+      user['id'] = (user['id'] ?? '').toString();
+      user['name'] = name.isEmpty ? (displayName.isEmpty ? 'user' : displayName) : name;
+      user['displayName'] = displayName.isEmpty ? user['name'] : displayName;
+      normalized['user'] = user;
+    }
+
+    final selectionRaw = raw['authenticatorSelection'];
+    if (selectionRaw is Map) {
+      final selection = Map<String, dynamic>.from(selectionRaw);
+      selection['requireResidentKey'] = selection['requireResidentKey'] == true;
+      selection['residentKey'] =
+          (selection['residentKey'] as String?)?.isNotEmpty == true
+              ? selection['residentKey']
+              : 'preferred';
+      selection['userVerification'] =
+          (selection['userVerification'] as String?)?.isNotEmpty == true
+              ? selection['userVerification']
+              : 'preferred';
+      normalized['authenticatorSelection'] = selection;
+    }
+
+    final excludeRaw = raw['excludeCredentials'];
+    if (excludeRaw is List) {
+      normalized['excludeCredentials'] = excludeRaw
+          .whereType<Map>()
+          .map((item) {
+            final cred = Map<String, dynamic>.from(item);
+            final transports = cred['transports'];
+            return <String, dynamic>{
+              'type': (cred['type'] as String?)?.isNotEmpty == true
+                  ? cred['type']
+                  : 'public-key',
+              'id': (cred['id'] ?? '').toString(),
+              'transports': transports is List
+                  ? transports.map((e) => e.toString()).toList()
+                  : const <String>[],
+            };
+          })
+          .where((cred) => (cred['id'] as String).isNotEmpty)
+          .toList();
+    }
+
+    return normalized;
+  }
+
   Future<Map<String, dynamic>> registerCredential(
     Map<String, dynamic> publicKey,
   ) async {
-    final request = RegisterRequestType.fromJson(publicKey);
+    final request = RegisterRequestType.fromJson(
+      normalizeRegisterPublicKey(publicKey),
+    );
     final response = await _authenticator.register(request);
     return response.toJson();
   }
