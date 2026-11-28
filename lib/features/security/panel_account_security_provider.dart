@@ -598,6 +598,12 @@ class PanelAccountSecurityProvider extends ChangeNotifier
     }
   }
 
+  void clearMfaSetup() {
+    if (_mfaSetup == null) return;
+    _mfaSetup = null;
+    notifyListeners();
+  }
+
   Future<bool> loadMfaSetup({String? title, int? interval}) async {
     if (!_sessionActive || _isBusy) return false;
     final epoch = _sessionEpoch;

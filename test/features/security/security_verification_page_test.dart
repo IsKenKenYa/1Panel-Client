@@ -337,6 +337,23 @@ void main() {
 
     expect(find.textContaining('UISECRETABCDEF12'), findsOneWidget);
 
+    // Editing MFA interval invalidates stale QR/secret so updated config cannot mismatch.
+    await tester.enterText(find.widgetWithText(TextField, '45'), '60');
+    await tester.pumpAndSettle();
+    expect(accountProvider.mfaSetup, isNull);
+    expect(find.textContaining('UISECRETABCDEF12'), findsNothing);
+
+    await tester.tap(find.text('加载 MFA 信息'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      if (accountProvider.mfaSetup != null) break;
+    }
+    await tester.pumpAndSettle();
+    expect(find.textContaining('UISECRETABCDEF12'), findsOneWidget);
+
     await tester.ensureVisible(find.text('绑定MFA'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '123456');
