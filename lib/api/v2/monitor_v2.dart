@@ -260,6 +260,48 @@ class MonitorV2Api {
 
   MonitorV2Api(this._client);
 
+  /// 搜索监控原始响应（保留完整响应体供仓库按数据量决定后台 isolate 解析）。
+  Future<Response<dynamic>> searchRaw(
+    MonitorSearch request, {
+    CancelToken? cancelToken,
+  }) {
+    return _client.post<dynamic>(
+      ApiConstants.buildApiPath('/hosts/monitor/search'),
+      data: request.toJson(),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// 获取 GPU 监控设备选项原始响应。
+  Future<Response<dynamic>> getGpuOptionsRaw() {
+    return _client.get<dynamic>(
+      ApiConstants.buildApiPath('/ai/gpu/options'),
+    );
+  }
+
+  /// 搜索 GPU 监控历史原始响应。
+  Future<Response<dynamic>> searchGpuRaw(Map<String, dynamic> request) {
+    return _client.post<dynamic>(
+      ApiConstants.buildApiPath('/ai/gpu/search'),
+      data: request,
+    );
+  }
+
+  /// 获取监控设置原始响应。
+  Future<Response<dynamic>> getSettingRaw() {
+    return _client.get<dynamic>(
+      ApiConstants.buildApiPath('/hosts/monitor/setting'),
+    );
+  }
+
+  /// 按单个键值项更新监控设置。
+  Future<Response<dynamic>> updateSettingItem(Map<String, dynamic> item) {
+    return _client.post<dynamic>(
+      ApiConstants.buildApiPath('/hosts/monitor/setting/update'),
+      data: item,
+    );
+  }
+
   /// 搜索监控数据
   ///
   /// POST /hosts/monitor/search

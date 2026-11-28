@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../api/v2/monitor_v2.dart' as monitor_api;
-import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../models/monitor_models.dart';
 import '../models/monitoring_runtime_models.dart';
@@ -25,13 +24,12 @@ class MonitorRepository {
       final now = DateTime.now();
       final startTime = now.subtract(const Duration(hours: 1));
 
-      final response = await client.post(
-        ApiConstants.buildApiPath('/hosts/monitor/search'),
-        data: {
-          'param': 'all',
-          'startTime': startTime.toUtc().toIso8601String(),
-          'endTime': now.toUtc().toIso8601String(),
-        },
+      final response = await monitor_api.MonitorV2Api(client).searchRaw(
+        monitor_api.MonitorSearch(
+          param: 'all',
+          startTime: startTime.toUtc().toIso8601String(),
+          endTime: now.toUtc().toIso8601String(),
+        ),
       );
 
       return parseMetricsResponse(response.data, now);
@@ -59,15 +57,14 @@ class MonitorRepository {
       final now = DateTime.now();
       final startTime = now.subtract(duration);
 
-      final response = await client.post(
-        ApiConstants.buildApiPath('/hosts/monitor/search'),
-        data: {
-          'param': 'all',
-          if (io != null) 'io': io,
-          if (network != null) 'network': network,
-          'startTime': startTime.toUtc().toIso8601String(),
-          'endTime': now.toUtc().toIso8601String(),
-        },
+      final response = await monitor_api.MonitorV2Api(client).searchRaw(
+        monitor_api.MonitorSearch(
+          param: 'all',
+          io: io,
+          network: network,
+          startTime: startTime.toUtc().toIso8601String(),
+          endTime: now.toUtc().toIso8601String(),
+        ),
       );
 
       return parseTimeSeriesResponse(response.data, param, valueKey);
@@ -95,16 +92,15 @@ class MonitorRepository {
     final now = endTime ?? DateTime.now();
     final start = startTime ?? now.subtract(duration);
 
-    final response = await client.post(
-      ApiConstants.buildApiPath('/hosts/monitor/search'),
+    final response = await monitor_api.MonitorV2Api(client).searchRaw(
+      monitor_api.MonitorSearch(
+        param: 'all',
+        io: io,
+        network: network,
+        startTime: start.toUtc().toIso8601String(),
+        endTime: now.toUtc().toIso8601String(),
+      ),
       cancelToken: cancelToken,
-      data: {
-        'param': 'all',
-        if (io != null) 'io': io,
-        if (network != null) 'network': network,
-        'startTime': start.toUtc().toIso8601String(),
-        'endTime': now.toUtc().toIso8601String(),
-      },
     );
 
     final body = response.data;
@@ -137,9 +133,8 @@ class MonitorRepository {
     String? deviceId;
     String? productName;
     bool legacy = false;
-    final optionsResponse = await client.get(
-      ApiConstants.buildApiPath('/ai/gpu/options'),
-    );
+    final api = monitor_api.MonitorV2Api(client);
+    final optionsResponse = await api.getGpuOptionsRaw();
     final optionsPayload = ApiResponseParser.asMap(
       optionsResponse.data,
       fallbackToRootMap: true,
@@ -159,16 +154,13 @@ class MonitorRepository {
     final now = DateTime.now();
     final startTime = now.subtract(const Duration(hours: 1));
 
-    final response = await client.post(
-      ApiConstants.buildApiPath('/ai/gpu/search'),
-      data: {
-        'startTime': startTime.toUtc().toIso8601String(),
-        'endTime': now.toUtc().toIso8601String(),
-        'deviceID': deviceId ?? '',
-        'productName': productName ?? '',
-        'legacy': legacy,
-      },
-    );
+    final response = await api.searchGpuRaw({
+      'startTime': startTime.toUtc().toIso8601String(),
+      'endTime': now.toUtc().toIso8601String(),
+      'deviceID': deviceId ?? '',
+      'productName': productName ?? '',
+      'legacy': legacy,
+    });
 
     if (response.data is Map) {
       final payload = ApiResponseParser.asMap(
@@ -184,9 +176,7 @@ class MonitorRepository {
   Future<MonitorSetting?> getSetting(DioClient client,
       {bool requireResponse = false}) async {
     try {
-      final response = await client.get(
-        ApiConstants.buildApiPath('/hosts/monitor/setting'),
-      );
+      final response = await monitor_api.MonitorV2Api(client).getSettingRaw();
       if (response.data is Map) {
         final payload = ApiResponseParser.asMap(
           response.data,
@@ -240,11 +230,9 @@ class MonitorRepository {
         updates.add({'key': 'DefaultNetwork', 'value': defaultNetwork});
       }
 
+      final api = monitor_api.MonitorV2Api(client);
       for (final update in updates) {
-        await client.post(
-          ApiConstants.buildApiPath('/hosts/monitor/setting/update'),
-          data: update,
-        );
+        await api.updateSettingItem(update);
       }
       return true;
     } catch (e, stack) {
