@@ -34,10 +34,12 @@ class DesktopTopToolArea extends StatelessWidget {
         bottom: false,
         child: Container(
           height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: scheme.outlineVariant),
+              bottom: BorderSide(
+                color: scheme.outlineVariant.withValues(alpha: 0.7),
+              ),
             ),
           ),
           child: Row(
@@ -54,7 +56,9 @@ class DesktopTopToolArea extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const ServerSwitcherAction(),

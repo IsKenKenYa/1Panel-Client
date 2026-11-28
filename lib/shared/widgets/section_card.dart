@@ -181,6 +181,7 @@ class SectionEntryItem {
     this.key,
     required this.title,
     required this.icon,
+    this.iconColor,
     this.onTap,
     this.subtitle,
     this.trailing,
@@ -192,6 +193,9 @@ class SectionEntryItem {
   final String title;
   final String? subtitle;
   final IconData icon;
+
+  /// 可选模块语义色，用于在浅色/深色主题中渲染柔和着色圆角图标底块。
+  final Color? iconColor;
 
   /// 为 null 时为纯信息展示条目（不可点击）。
   final VoidCallback? onTap;
@@ -238,16 +242,9 @@ class SectionEntryList extends StatelessWidget {
             ListTile(
               key: item.key,
               minTileHeight: 56,
-              leading: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius:
-                      BorderRadius.circular(AppDesignTokens.radiusSm),
-                ),
-                alignment: Alignment.center,
-                child: Icon(item.icon, size: 20),
+              leading: _EntryIconBadge(
+                icon: item.icon,
+                color: item.iconColor,
               ),
               title: Text(
                 item.title,
@@ -284,6 +281,36 @@ class SectionEntryList extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _EntryIconBadge extends StatelessWidget {
+  const _EntryIconBadge({required this.icon, this.color});
+
+  final IconData icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final accent = color ?? scheme.primary;
+    final isDark = scheme.brightness == Brightness.dark;
+    final bg = color != null
+        ? accent.withValues(alpha: isDark ? 0.18 : 0.12)
+        : scheme.primaryContainer.withValues(alpha: isDark ? 0.45 : 0.65);
+    final fg = color != null
+        ? Color.lerp(accent, scheme.onSurface, isDark ? 0.20 : 0.15)!
+        : scheme.onPrimaryContainer;
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, size: 20, color: fg),
     );
   }
 }

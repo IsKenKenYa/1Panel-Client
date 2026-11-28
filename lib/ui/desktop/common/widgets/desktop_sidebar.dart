@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:glass/glass.dart';
+import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
+import 'package:onepanel_client/features/server/widgets/panel_brand_icon.dart';
+import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/adaptive_shell_navigation_widget.dart';
 
@@ -57,18 +61,17 @@ class DesktopSidebar extends StatelessWidget {
         ? UIRenderPolicy.liquidGlassEnabled
         : UIRenderPolicy.glassEnabledFor(settings.uiRenderMode);
 
+    final currentServer =
+        context.watch<CurrentServerController?>()?.currentServer;
     return SafeArea(
       right: false,
       child: Container(
         width: extended ? width : null,
         decoration: BoxDecoration(
           border: Border(
-            right: BorderSide(color: scheme.outlineVariant),
+            right: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.7)),
           ),
         ),
-        // 桌面导航浮层液态玻璃：Container 不设背景色（玻璃 tint 承担底色），
-        // NavigationRail backgroundColor 本就 transparent；md3 模式玻璃禁用
-        // 后由 asGlass(enabled:false) 直通，需还原实色底。
         child: Container(
           color: glass ? null : bgColor,
           child: NavigationRail(
@@ -86,10 +89,84 @@ class DesktopSidebar extends StatelessWidget {
             minExtendedWidth: width,
             leading: extended
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: Text(
-                      context.l10n.appName,
-                      style: Theme.of(context).textTheme.titleLarge,
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                context.l10n.appName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            if (AppReleaseChannelConfig.isPreviewFamily)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.secondaryContainer,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  context.l10n.releaseChannelBeta,
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: scheme.onSecondaryContainer,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (currentServer != null) ...[
+                          const SizedBox(height: AppDesignTokens.spacingSm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(
+                                AppDesignTokens.radiusMd,
+                              ),
+                              border: Border.all(
+                                color: scheme.outlineVariant.withValues(
+                                  alpha: 0.55,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                PanelBrandIcon(
+                                  panelType: currentServer.panelType,
+                                  size: 18,
+                                  color: scheme.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    currentServer.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   )
                 : null,
@@ -99,8 +176,6 @@ class DesktopSidebar extends StatelessWidget {
           ),
         ),
       ).asGlass(
-        // 仅 liquidGlass 渲染模式启用玻璃；md3 模式保持实色侧栏。
-        // Glass.regular 预设与移动端浮层观感一致。
         enabled: glass,
         liquid: UIRenderPolicy.glassStyle,
         tintColor: bgColor,
