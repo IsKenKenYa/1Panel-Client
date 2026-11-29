@@ -1,6 +1,4 @@
-import 'package:dio/dio.dart';
 import '../network/api_client_manager.dart';
-import '../utils/error_message_utils.dart';
 
 typedef PermissionResolver = Future<bool> Function(String permission);
 
@@ -94,11 +92,7 @@ class BaseComponent {
     if (permission != null) {
       await ensurePermission(permission);
     }
-    try {
-      return await action();
-    } on DioException catch (e) {
-      throw Exception(ErrorMessageUtils.normalize(e));
-    }
+    return action();
   }
 }
 

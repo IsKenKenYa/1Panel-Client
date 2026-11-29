@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:onepanel_client/core/config/api_constants.dart';
+import 'package:onepanel_client/core/network/api_envelope.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/core/network/panel_http_client.dart';
 import 'package:onepanel_client/core/network/panel_password_encryptor.dart';
@@ -479,7 +480,10 @@ class PanelSessionClient {
         data: data,
         options: mergedOptions,
       );
-      return _unwrapEnvelope(response.data);
+      return _unwrapEnvelope(
+        response.data,
+        contentType: response.headers.value(Headers.contentTypeHeader),
+      );
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status != null && status >= 300 && status < 400) {
@@ -508,32 +512,24 @@ class PanelSessionClient {
     }
   }
 
-  dynamic _unwrapEnvelope(dynamic raw) {
-    if (raw is String) {
-      final lower = raw.trimLeft().toLowerCase();
-      if (lower.startsWith('<!doctype html') || lower.startsWith('<html')) {
-        throw const PanelSessionException(
-          '当前面板版本或安全入口路径不可达',
-          code: 404,
-          serverKey: 'ErrSessionHtmlFallback',
-        );
-      }
-      return raw;
-    }
-    if (raw is! Map) {
-      return raw;
-    }
-    final map = Map<String, dynamic>.from(raw);
-    final code = map['code'];
-    if (code is int && code != 200) {
-      final rawMsg = (map['message'] as String? ?? '').trim();
-      throw PanelSessionException(
-        _humanizeServerKey(rawMsg.isEmpty ? 'Error ($code)' : rawMsg),
-        code: code,
-        serverKey: rawMsg.isEmpty ? null : rawMsg,
+  dynamic _unwrapEnvelope(dynamic raw, {String? contentType}) {
+    if (ApiEnvelope.isHtmlFallback(payload: raw, contentType: contentType)) {
+      throw const PanelSessionException(
+        '当前面板版本或安全入口路径不可达',
+        code: 404,
+        serverKey: 'ErrSessionHtmlFallback',
       );
     }
-    return map.containsKey('data') ? map['data'] : map;
+    final code = ApiEnvelope.codeOf(raw);
+    if (code != null && code != ApiEnvelope.successCode) {
+      final serverKey = ApiEnvelope.messageOf(raw);
+      throw PanelSessionException(
+        _humanizeServerKey(serverKey ?? 'Error ($code)'),
+        code: code,
+        serverKey: serverKey,
+      );
+    }
+    return ApiEnvelope.unwrap(raw);
   }
 
   static String _humanizeServerKey(String raw) {

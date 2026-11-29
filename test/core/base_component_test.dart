@@ -22,7 +22,7 @@ void main() {
     );
   });
 
-  test('BaseComponent映射Dio异常信息', () async {
+  test('runGuarded 不重复归一化 DioException', () async {
     final component = BaseComponent();
     final error = DioException(
       requestOptions: RequestOptions(path: '/test'),
@@ -32,13 +32,7 @@ void main() {
       component.runGuarded(() async {
         throw error;
       }),
-      throwsA(
-        predicate(
-          (e) =>
-              e is Exception &&
-              e.toString().toLowerCase().contains('timed out'),
-        ),
-      ),
+      throwsA(same(error)),
     );
   });
 }
