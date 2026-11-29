@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file. (本项目�
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+#### Release Packaging and Notes
+- Android tag releases now publish `kenpanel-<kind>-<version>-<abi>.apk` for `arm64-v8a`, `armeabi-v7a`, and `x86_64`, and generate the release body from `scripts/render_release_notes.py`.
+- The release body describes KenPanel as a client for mainstream panels (1Panel, DPanel, and community adapters), lists supported panels, download guidance, and signing details, and renders the changelog with Chinese entries visible and English entries collapsed.
+- The release workflow validates the changelog version section before building and fails when the entry is missing, duplicated, or a category has no entries.
+
+#### 发布打包与发布说明（中文）
+- Android tag 发布的安装包改为 `kenpanel-<kind>-<version>-<abi>.apk` 命名，分别对应 `arm64-v8a`、`armeabi-v7a` 与 `x86_64`，发布正文由 `scripts/render_release_notes.py` 自动生成。
+- 发布正文说明 KenPanel 是面向主流面板的多面板客户端（当前适配 1Panel、DPanel，并持续扩展社区适配），包含支持面板、下载指引、签名信息，以及中文条目可见、英文条目折叠的更新日志。
+- 发布工作流在构建前校验 CHANGELOG 的版本条目，版本条目缺失、重复或分类下没有条目时直接失败。
+
 ## [0.6.2] - 2026-11-27
 
 ### Fixed
@@ -722,18 +736,3 @@ This release marks the completion of comprehensive 1Panel V2 API integration wit
 - **API Coverage**: 100% Complete / 100% 完成
 - **Core Features**: All Implemented / 全部实现
 - **Next Phase**: User feedback and continuous optimization / 用户反馈和持续优化
-
----
-
-## [Unreleased]
-
-### Planned Features (计划功能)
-- User experience optimization / 用户体验优化
-- Performance improvements for large datasets / 大数据集性能改进
-- Offline support and synchronization / 离线支持和同步
-- Extended language support / 扩展语言支持
-- Community feedback integration / 社区反馈集成
-
----
-
-*Last updated (最后更新): 2026-04-02*
