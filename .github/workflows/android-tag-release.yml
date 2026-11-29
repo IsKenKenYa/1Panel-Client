@@ -49,7 +49,7 @@ jobs:
           case "$TAG_NAME" in
             debug-*)
               APP_CHANNEL=alpha
-              CHANNEL_LABEL="Debug"
+              CHANNEL_LABEL="内部调试版"
               SOURCE_BRANCH="dev-v2"
               RELEASE_KIND="debug"
               PUBLISH_RELEASE="true"
@@ -57,7 +57,7 @@ jobs:
               ;;
             beta-*)
               APP_CHANNEL=beta
-              CHANNEL_LABEL="Beta"
+              CHANNEL_LABEL="公开测试版"
               SOURCE_BRANCH="dev-v2"
               RELEASE_KIND="beta"
               PUBLISH_RELEASE="true"
@@ -65,7 +65,7 @@ jobs:
               ;;
             pre-release-*)
               APP_CHANNEL=pre-release
-              CHANNEL_LABEL="Pre-Release"
+              CHANNEL_LABEL="候选发布版"
               SOURCE_BRANCH="dev-v2"
               RELEASE_KIND="pre-release"
               PUBLISH_RELEASE="true"
@@ -73,7 +73,7 @@ jobs:
               ;;
             v*)
               APP_CHANNEL=release
-              CHANNEL_LABEL="Release"
+              CHANNEL_LABEL="正式版"
               SOURCE_BRANCH="dev-v2"
               RELEASE_KIND="release"
               PUBLISH_RELEASE="true"
@@ -85,18 +85,21 @@ jobs:
               ;;
           esac
 
-          APK_PREFIX="1panel-client-${RELEASE_KIND}-${VERSION_NAME}"
+          APK_PREFIX="kenpanel-${RELEASE_KIND}-${VERSION_NAME}"
+          RELEASE_TITLE="KenPanel ${VERSION_NAME} · ${CHANNEL_LABEL}"
 
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
-          echo "app_channel=$APP_CHANNEL" >> "$GITHUB_OUTPUT"
-          echo "channel_label=$CHANNEL_LABEL" >> "$GITHUB_OUTPUT"
-          echo "source_branch=$SOURCE_BRANCH" >> "$GITHUB_OUTPUT"
-          echo "release_kind=$RELEASE_KIND" >> "$GITHUB_OUTPUT"
-          echo "publish_release=$PUBLISH_RELEASE" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
-          echo "apk_prefix=$APK_PREFIX" >> "$GITHUB_OUTPUT"
+          {
+            echo "version_name=$VERSION_NAME"
+            echo "tag_name=$TAG_NAME"
+            echo "app_channel=$APP_CHANNEL"
+            echo "channel_label=$CHANNEL_LABEL"
+            echo "source_branch=$SOURCE_BRANCH"
+            echo "release_kind=$RELEASE_KIND"
+            echo "publish_release=$PUBLISH_RELEASE"
+            echo "prerelease=$PRERELEASE"
+            echo "apk_prefix=$APK_PREFIX"
+            echo "release_title=$RELEASE_TITLE"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Validate Tag Source Branch Head
         shell: bash
@@ -111,6 +114,11 @@ jobs:
             echo "::error::Expected $REMOTE_HEAD_SHA but got $GITHUB_SHA"
             exit 1
           fi
+
+      - name: Validate Changelog
+        run: |
+          python3 scripts/render_release_notes.py validate \
+            --version "${{ steps.meta.outputs.version_name }}"
 
       - name: Flutter Pub Get
         run: flutter pub get
@@ -178,81 +186,56 @@ jobs:
             fi
           done
 
-      - name: Prepare Release Notes
-        id: notes
+      - name: Collect Release Metadata
+        id: info
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         shell: bash
         run: |
-          APK_PREFIX="build/${{ steps.meta.outputs.apk_prefix }}"
+          if [ -z "${ANDROID_HOME}" ] || [ ! -d "${ANDROID_HOME}/build-tools" ]; then
+            echo "::error::Android SDK build-tools not found for APK inspection"
+            exit 1
+          fi
+          AAPT2=$(find "${ANDROID_HOME}/build-tools" -name aapt2 -type f | sort -V | tail -n 1)
+          if [ -z "$AAPT2" ]; then
+            echo "::error::aapt2 not found in ${ANDROID_HOME}/build-tools"
+            exit 1
+          fi
+          APK="build/${{ steps.meta.outputs.apk_prefix }}-arm64-v8a.apk"
+          MIN_SDK=$("$AAPT2" dump badging "$APK" | grep -o "minSdkVersion:'[0-9]*'" | head -n 1 | tr -dc '0-9')
+          if [ -z "$MIN_SDK" ]; then
+            echo "::error::Could not read minSdk from ${APK}"
+            exit 1
+          fi
           CERT_INFO=$(keytool -J-Duser.language=en -J-Duser.country=US -list -v -keystore android/upload-keystore.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" 2>/dev/null)
-          CERT_OWNER=$(echo "$CERT_INFO" | grep -m1 'Owner:' | sed 's/^[[:space:]]*Owner:[[:space:]]*//')
+          SIGNER_DN=$(echo "$CERT_INFO" | grep -m1 'Owner:' | sed 's/^[[:space:]]*Owner:[[:space:]]*//')
           CERT_SHA256=$(echo "$CERT_INFO" | grep -m1 'SHA256:' | sed 's/^[[:space:]]*SHA256:[[:space:]]*//')
-
-          case "${{ steps.meta.outputs.release_kind }}" in
-            debug)
-              CHANNEL_DESC="Internal alpha build from \`${{ steps.meta.outputs.source_branch }}\` (GitHub prerelease)."
-              ;;
-            beta)
-              CHANNEL_DESC="Public beta preview build from \`${{ steps.meta.outputs.source_branch }}\`."
-              ;;
-            pre-release)
-              CHANNEL_DESC="Release candidate build from \`${{ steps.meta.outputs.source_branch }}\`."
-              ;;
-            release)
-              CHANNEL_DESC="Official Android release build from \`${{ steps.meta.outputs.source_branch }}\`."
-              ;;
-          esac
-
+          if [ -z "$SIGNER_DN" ] || [ -z "$CERT_SHA256" ]; then
+            echo "::error::Could not read signing certificate details"
+            exit 1
+          fi
           {
-            echo "## KenPanel ${{ steps.meta.outputs.tag_name }} (${{ steps.meta.outputs.channel_label }})"
-            echo ""
-            echo "$CHANNEL_DESC"
-            echo ""
-            echo "### Android Packages (split by ABI)"
-            echo ""
-            echo "| ABI | File | Size | SHA-256 |"
-            echo "| --- | --- | --- | --- |"
-            for ABI in arm64-v8a armeabi-v7a x86_64; do
-              APK="${APK_PREFIX}-${ABI}.apk"
-              SIZE_BYTES=$(stat -c%s "$APK")
-              SIZE_MB=$(awk -v bytes="$SIZE_BYTES" 'BEGIN { printf "%.1f MB", bytes / 1000000 }')
-              APK_SHA256=$(sha256sum "$APK" | awk '{print $1}')
-              echo "| \`${ABI}\` | \`$(basename "$APK")\` | ${SIZE_MB} | \`${APK_SHA256}\` |"
-            done
-            echo ""
-            echo "Each package carries native libraries for a single ABI."
-            echo "- \`arm64-v8a\` for 64-bit phones and tablets."
-            echo "- \`armeabi-v7a\` for 32-bit devices."
-            echo "- \`x86_64\` for emulators and x86_64 devices."
-            echo ""
-            echo "### Build & Signing"
-            echo "- **Tag**: \`${{ steps.meta.outputs.tag_name }}\`"
-            echo "- **Version**: \`${{ steps.meta.outputs.version }}\`"
-            echo "- **Channel**: \`${{ steps.meta.outputs.channel_label }}\`"
-            echo "- **Source Branch**: \`${{ steps.meta.outputs.source_branch }}\`"
-            echo "- **Signing**: \`release keystore\` (shared across CI \`debug\` / \`beta\` / \`pre-release\` / \`release\` tags)"
-            if [ -n "$CERT_OWNER" ]; then
-              echo "- **Signer DN**: \`$CERT_OWNER\`"
-            fi
-            if [ -n "$CERT_SHA256" ]; then
-              echo "- **Cert SHA-256**: \`$CERT_SHA256\`"
-            fi
-            echo "- **Feedback**: [GitHub Issues](https://github.com/${{ github.repository }}/issues)"
+            echo "min_sdk=$MIN_SDK"
+            echo "signer_dn=$SIGNER_DN"
+            echo "cert_sha256=$CERT_SHA256"
+          } >> "$GITHUB_OUTPUT"
 
-            if [ -f CHANGELOG.md ]; then
-              CHANGELOG_SECTION=$(awk -v ver="${{ steps.meta.outputs.version_name }}" '
-                $0 ~ "^## \\[" ver "\\]" { in_section=1; next }
-                in_section && /^## \[/ { exit }
-                in_section { print }
-              ' CHANGELOG.md)
-              if [ -n "$CHANGELOG_SECTION" ]; then
-                echo ""
-                echo "$CHANGELOG_SECTION"
-              fi
-            fi
-          } > build/release-notes.md
+      - name: Render Release Notes
+        run: |
+          python3 scripts/render_release_notes.py render \
+            --version "${{ steps.meta.outputs.version_name }}" \
+            --tag "${{ steps.meta.outputs.tag_name }}" \
+            --kind "${{ steps.meta.outputs.release_kind }}" \
+            --channel "${{ steps.meta.outputs.channel_label }}" \
+            --branch "${{ steps.meta.outputs.source_branch }}" \
+            --prefix "build/${{ steps.meta.outputs.apk_prefix }}" \
+            --repository "${{ github.repository }}" \
+            --commit "${{ github.sha }}" \
+            --min-sdk "${{ steps.info.outputs.min_sdk }}" \
+            --signer-dn "${{ steps.info.outputs.signer_dn }}" \
+            --cert-sha256 "${{ steps.info.outputs.cert_sha256 }}" \
+            --output build/release-notes.md
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
@@ -267,7 +250,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag_name }}
-          name: ${{ steps.meta.outputs.channel_label }} ${{ steps.meta.outputs.version_name }}
+          name: ${{ steps.meta.outputs.release_title }}
           target_commitish: ${{ github.sha }}
           prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
           # When creating prereleases on repositories with immutable-release policy,
