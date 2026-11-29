@@ -126,6 +126,10 @@ class ApiClientManager {
   Future<DashboardV2Api> getDashboardApi() async =>
       DashboardV2Api(await getCurrentClient());
 
+  /// 为调用方已按服务器解析的客户端构造 Dashboard API。
+  DashboardV2Api getDashboardApiForClient(DioClient client) =>
+      DashboardV2Api(client);
+
   Future<DatabaseV2Api> getDatabaseApi() async =>
       DatabaseV2Api(await getCurrentClient());
 
@@ -139,6 +143,10 @@ class ApiClientManager {
 
   Future<FirewallV2Api> getFirewallApi() async =>
       FirewallV2Api(await getCurrentClient());
+
+  /// 为调用方已按服务器解析的客户端构造 Firewall API。
+  FirewallV2Api getFirewallApiForClient(DioClient client) =>
+      FirewallV2Api(client);
 
   Future<HostV2Api> getHostApi() async => HostV2Api(await getCurrentClient());
 
@@ -174,6 +182,9 @@ class ApiClientManager {
 
   Future<TaskLogV2Api> getTaskLogApi() async =>
       TaskLogV2Api(await getCurrentClient());
+
+  /// 为调用方已按服务器解析的客户端构造 TaskLog API。
+  TaskLogV2Api getTaskLogApiForClient(DioClient client) => TaskLogV2Api(client);
 
   Future<TerminalV2Api> getTerminalApi() async =>
       TerminalV2Api(await getCurrentClient());

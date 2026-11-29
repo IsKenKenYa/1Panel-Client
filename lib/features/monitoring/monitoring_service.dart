@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
-import '../../api/v2/dashboard_v2.dart';
 import '../../core/services/base_component.dart';
 import '../../core/config/api_config.dart';
 import '../../core/network/dio_client.dart';
@@ -208,7 +207,8 @@ class MonitoringService extends BaseComponent {
 
   Future<MonitorMetricsSnapshot?> _dashboardMetrics(DioClient client) async {
     try {
-      final snapshot = await DashboardV2Api(client).getCurrentSnapshot();
+      final dashboardApi = clientManager.getDashboardApiForClient(client);
+      final snapshot = await dashboardApi.getCurrentSnapshot();
       return snapshot.hasData ? snapshot : null;
     } on NetworkException {
       // 历史查询同时包含最近一次采样，连接错误由 HTTP 客户端记录。

@@ -82,12 +82,11 @@ Map<String, dynamic> _ok() => {'success': true};
 Map<String, dynamic> _err(Object e) => {'success': false, 'error': e.toString()};
 
 /// B1 网站配置中心写通道使用的网站 V2 API（按需构造）。
-Future<WebsiteV2Api> _websiteApi() async =>
-    WebsiteV2Api(await ApiClientManager.instance.getCurrentClient());
+Future<WebsiteV2Api> _websiteApi() =>
+    ApiClientManager.instance.getWebsiteApi();
 
 /// B2 文件管理深度写通道使用的文件 V2 API（按需构造）。
-Future<FileV2Api> _fileApi() async =>
-    FileV2Api(await ApiClientManager.instance.getCurrentClient());
+Future<FileV2Api> _fileApi() => ApiClientManager.instance.getFileApi();
 
 /// 所有 Native Channel 写操作 handlers 的集中实现。
 /// 被 [NativeChannelManager] 的 dispatch switch 调用。
@@ -4566,8 +4565,8 @@ class NativeChannelWriteHandlers {
     }
   }
 
-  static Future<FirewallV2Api> _firewallV2Api() async =>
-      FirewallV2Api(await ApiClientManager.instance.getCurrentClient());
+  static Future<FirewallV2Api> _firewallV2Api() =>
+      ApiClientManager.instance.getFirewallApi();
 
   static FirewallPortWhitelistRule _whitelistRule(Object? value) {
     final map = value is Map ? value : const <String, dynamic>{};

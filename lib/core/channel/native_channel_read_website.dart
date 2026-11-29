@@ -5,8 +5,8 @@ import '../../api/v2/website_v2.dart';
 import '../services/logger/logger_service.dart';
 
 /// B1 网站配置中心读通道使用的网站 V2 API（按需构造）。
-Future<WebsiteV2Api> _websiteApi() async =>
-    WebsiteV2Api(await ApiClientManager.instance.getCurrentClient());
+Future<WebsiteV2Api> _websiteApi() =>
+    ApiClientManager.instance.getWebsiteApi();
 
 /// 读通道网站深度配置域：HTTPS、代理、重定向、伪静态、CORS、防盗链、
 /// BasicAuth、缓存、真实 IP、转发、负载均衡、域名与网站日志。

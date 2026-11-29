@@ -1,7 +1,6 @@
 import '../../core/services/base_component.dart';
 import '../../core/config/api_config.dart';
 import '../../api/v2/firewall_v2.dart';
-import '../../api/v2/task_log_v2.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/firewall_models.dart';
 import '../../data/models/firewall_v2_models.dart';
@@ -97,7 +96,9 @@ class FirewallService extends BaseComponent
   }) async {
     return runGuarded(() async {
       final config = await _requireSelectedConfig(expectedServerId);
-      final api = FirewallV2Api(clientManager.getClientForConfig(config));
+      final api = clientManager.getFirewallApiForClient(
+        clientManager.getClientForConfig(config),
+      );
       final request = FirewallRuleSearch(
         page: page,
         pageSize: pageSize,
@@ -119,7 +120,9 @@ class FirewallService extends BaseComponent
   }) async {
     return runGuarded(() async {
       final config = await _requireSelectedConfig();
-      final api = FirewallV2Api(clientManager.getClientForConfig(config));
+      final api = clientManager.getFirewallApiForClient(
+        clientManager.getClientForConfig(config),
+      );
       final request = FirewallRuleSearch(
         page: page,
         pageSize: pageSize,
@@ -196,12 +199,15 @@ class FirewallService extends BaseComponent
         action: payload.strategy,
         description: payload.description,
       );
-      final client = await clientManager.getCurrentClient();
-      final api = FirewallV2Api(client);
+      final api = await clientManager.getFirewallApi();
       if (await _repository.loadV2SettingsIfSupported(api) == null) {
         await _repository.operatePortRule(api, payload);
       } else {
-        await _repository.createRules(api, TaskLogV2Api(client), request);
+        await _repository.createRules(
+          api,
+          await clientManager.getTaskLogApi(),
+          request,
+        );
       }
     });
   }
@@ -222,12 +228,15 @@ class FirewallService extends BaseComponent
         action: payload.strategy,
         description: payload.description,
       );
-      final client = await clientManager.getCurrentClient();
-      final api = FirewallV2Api(client);
+      final api = await clientManager.getFirewallApi();
       if (await _repository.loadV2SettingsIfSupported(api) == null) {
         await _repository.operateIpRule(api, payload);
       } else {
-        await _repository.createRules(api, TaskLogV2Api(client), request);
+        await _repository.createRules(
+          api,
+          await clientManager.getTaskLogApi(),
+          request,
+        );
       }
     });
   }
@@ -255,7 +264,9 @@ class FirewallService extends BaseComponent
   }) async {
     return runGuarded(() async {
       final config = await _requireSelectedConfig(expectedServerId);
-      final api = FirewallV2Api(clientManager.getClientForConfig(config));
+      final api = clientManager.getFirewallApiForClient(
+        clientManager.getClientForConfig(config),
+      );
       if (await _repository.loadV2SettingsIfSupported(api) != null) {
         throw StateError('Reload the firewall rules before deleting them.');
       }
@@ -303,8 +314,8 @@ class FirewallService extends BaseComponent
       final config = await _requireSelectedConfig(serverId);
       final client = clientManager.getClientForConfig(config);
       await _repository.deleteInventoryRules(
-        FirewallV2Api(client),
-        TaskLogV2Api(client),
+        clientManager.getFirewallApiForClient(client),
+        clientManager.getTaskLogApiForClient(client),
         ids,
         expectedTargets: expectedTargets,
       );

@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:xterm/xterm.dart';
 
-import '../../api/v2/host_v2.dart';
 import '../../data/models/disk_management_models.dart';
 import '../../data/models/firewall_v2_models.dart';
 import '../../data/models/host_asset_models.dart';
@@ -355,10 +354,10 @@ class NativeChannelHarmonyHost {
         await ToolboxHostToolService().clearProcessFile(name: args['name'] as String, file: args['file'] as String);
         return true;
       case 'getNativeHostDiagnostics':
-        final api = HostV2Api(await ApiClientManager.instance.getCurrentClient());
+        final api = await ApiClientManager.instance.getHostApi();
         return {'summary': (await api.getDiagnosticsSummary()).data, 'goroutines': (await api.getDiagnosticsGoroutines()).data};
       case 'captureNativeHostProfile':
-        await HostV2Api(await ApiClientManager.instance.getCurrentClient())
+        await (await ApiClientManager.instance.getHostApi())
             .createRuntimeProfile(
           type: args['type'] as String,
           duration: args['duration'] as int?,

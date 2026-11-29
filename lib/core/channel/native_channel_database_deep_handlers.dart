@@ -36,7 +36,7 @@ class NativeChannelDatabaseDeepHandlers {
     if (factory != null) {
       return factory();
     }
-    return DatabaseV2Api(await ApiClientManager.instance.getCurrentClient());
+    return ApiClientManager.instance.getDatabaseApi();
   }
 
   static Future<BackupAccountV2Api> _backupApi() async {
@@ -44,9 +44,7 @@ class NativeChannelDatabaseDeepHandlers {
     if (factory != null) {
       return factory();
     }
-    return BackupAccountV2Api(
-      await ApiClientManager.instance.getCurrentClient(),
-    );
+    return ApiClientManager.instance.getBackupAccountApi();
   }
 
   static String _str(dynamic value) => value as String? ?? '';
