@@ -88,9 +88,9 @@ body:
   - type: input
     id: panel_version
     attributes:
-      label: "1Panel Version | 1Panel 版本"
-      description: "Optional but helpful. | 可选，但建议填写。"
-      placeholder: "v2.1.7"
+      label: "Panel Type & Version | 面板类型与版本"
+      description: "Optional but helpful. Include 1Panel or DPanel and the version. | 可选，但建议填写。请注明 1Panel 或 DPanel 及版本。"
+      placeholder: "1Panel v2.1.7 / DPanel 1.6.1"
   - type: textarea
     id: logs
     attributes:
