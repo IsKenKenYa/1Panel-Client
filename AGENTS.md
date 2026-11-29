@@ -489,7 +489,9 @@ python3 check_module_client_coverage.py --all                # 检查客户端�
 - 长期主干分支：`dev-v2`，与 1Panel 服务端 `dev-v2` 的单主干策略保持一致。
 - `main` 分支计划移除，所有功能集成、稳定验证与发布准备均围绕 `dev-v2` 展开。
 - Android APK 使用 tag 驱动发布：`debug-*`（Alpha）、`beta-*`（Beta 公开预览）、`pre-release-*`（Pre-Release）、`v*`（Release）。
-- Android 发布产物按 ABI 分离：`android-tag-release.yml` 使用 `flutter build apk --release --split-per-abi`，发布 `1panel-client-<kind>-<version>-arm64-v8a.apk`、`-armeabi-v7a.apk`、`-x86_64.apk` 三个安装包，并校验每个安装包只包含对应 ABI 的原生库；release body 列出每个安装包的大小与 SHA-256。
+- Android 发布产物按 ABI 分离：`android-tag-release.yml` 使用 `flutter build apk --release --split-per-abi`，发布 `kenpanel-<kind>-<version>-arm64-v8a.apk`、`-armeabi-v7a.apk`、`-x86_64.apk` 三个安装包，并校验每个安装包只包含对应 ABI 的原生库。
+- 发布正文由 `scripts/render_release_notes.py` 自动生成：说明 KenPanel 是面向主流面板的客户端（当前适配 1Panel 与 DPanel，并持续扩展社区适配），包含支持面板、按 ABI 下载表、安装说明与签名信息，并把 CHANGELOG 条目渲染为中文条目可见、英文条目折叠的更新日志。
+- 发布前必须在 `CHANGELOG.md` 写入与 `pubspec.yaml` 版本号一致的版本条目（分类使用 Added / Changed / Fixed / Removed / Deprecated / Security / Overview，中英文小节并存）；发布工作流在构建前运行 `python3 scripts/render_release_notes.py validate`，版本条目缺失、重复或分类下没有条目时直接失败。
 - tag 来源约束：`debug` / `beta` / `pre-release` / `v*` 均必须来自 `dev-v2`。
 - 版本号策略：当前默认仍采用客户端自身语义化版本（如 `v0.6.0`），与 1Panel V2 版本号同步的方案暂缓实施。
 
