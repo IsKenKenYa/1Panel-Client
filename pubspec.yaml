@@ -1,5 +1,5 @@
 name: onepanel_client
-description: "A mobile App based on the 1Panel Open API."
+description: "A cross-platform client for mainstream Linux panels (1Panel, DPanel, and community adapters)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
