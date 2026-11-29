@@ -2,7 +2,6 @@ export 'file_list_item.dart';
 export 'path_breadcrumb.dart';
 export 'selection_bar.dart';
 export 'server_selector.dart';
-export 'empty_state.dart';
 
 export 'dialogs/permission_dialog.dart';
 export 'dialogs/file_operation_dialog.dart';
