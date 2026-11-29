@@ -4,15 +4,16 @@
 
 ## 项目概述
 
-**1Panel Client** 是一个跨平台 Flutter 应用，提供对 1Panel Linux 服务器管理面板的移动、桌面与浏览器访问。
+**KenPanel** 是一个跨平台 Flutter 应用，面向 1Panel、DPanel 等主流 Linux 面板提供移动、桌面与浏览器访问。面板通过 `lib/data/panels/` 的 `PanelAdapter` / `PanelRegistry` 接入：1Panel 完整适配 V2 API，DPanel 覆盖面板概览与容器工作区，更多社区面板适配持续扩展。
 
 Flutter Web 复用 Dart 业务核心与 MDUI3，通过 Cloudflare 分发静态资源，接受 HTTP/HTTPS 面板地址并要求面板 CORS 授权。HTTP 由用户确认传输风险，仍受浏览器混合内容和局域网权限限制。浏览器凭据使用 Web Crypto AES-GCM 加密保存在 IndexedDB；本地密码仅检查非空与确认一致，成功后提交自动填充上下文并阻止密码表单网络提交；用户也可以选择浏览器密钥。读取或解密失败时保留数据并报告错误。浏览器日志不记录网络正文和查询参数。Web 门禁为 `flutter test --platform chrome test/web/`、`pnpm build:web` 与 `pnpm check:web`，完整规则见 `AGENTS.md`「Flutter Web 浏览器轨道」。
 
 ### 已完成能力
 - AI 管理模块（Ollama 模型、GPU 监控、域名绑定）
-- 完整 API 覆盖：33 个 V2 API 模块，425+ 端点
-- 数据模型：60+ 模型文件，含 JSON 序列化
-- 多服务器支持，API Key 认证
+- 1Panel API 覆盖：34 个 V2 API 模块、39 个客户端文件，425+ 端点
+- 数据模型：77 个模型文件，含 JSON 序列化
+- 多服务器支持，1Panel API Key 认证与 DPanel 账号会话
+- DPanel 面板概览与容器工作区
 - 核心基础设施：日志（自动 IP 掩码）、i18n（EN/ZH）、导航、Material Design 3
 - 容器管理、数据库管理、文件管理、网站管理、Dashboard 实时监控
 - Shell 架构：自适应壳 + 模块切换 + 服务器感知导航
@@ -81,7 +82,7 @@ lib/
 ├── api/v2/              # Retrofit API 客户端
 ├── config/              # 应用配置
 ├── core/                # 核心服务（config, i18n, network, services）
-├── data/                # 数据层（models, repositories）
+├── data/                # 数据层（panels, models, repositories）
 ├── features/            # 33 个功能模块
 │   ├── ai/ apps/ auth/ backups/ commands/ containers/
 │   ├── cronjobs/ dashboard/ databases/ files/ firewall/
@@ -116,7 +117,9 @@ appLogger.eWithPackage('network.api', '请求失败', error: e, stackTrace: stac
 
 ## 认证系统
 
-API 认证统一使用 HMAC-SHA256：`hmac_sha256(apiKey, '1panel:' + unixTimestamp)`，复用 `OnePanelAuthHeaders`，请求仅携带签名与时间戳。
+1Panel API 认证使用 HMAC-SHA256：`hmac_sha256(apiKey, '1panel:' + unixTimestamp)`，复用 `OnePanelAuthHeaders`，请求仅携带签名与时间戳。
+
+DPanel 使用账号登录获取 `accessToken`，后续请求注入 `X-DPanel-Authorization: Bearer <token>`；安全入口 Cookie 与 TOTP 在登录阶段处理。
 
 支持多服务器配置，安全存储，默认服务器选择。
 

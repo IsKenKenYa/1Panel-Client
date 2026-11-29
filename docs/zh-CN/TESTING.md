@@ -1,6 +1,6 @@
 # 测试指南
 
-1Panel 开源应用测试完整指南。
+KenPanel 测试完整指南。
 
 ---
 
@@ -141,24 +141,18 @@ test/
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import '../test_helper.dart';
+import 'package:onepanel_client/core/network/onepanel_auth_headers.dart';
 
 void main() {
-  group('TokenGenerator', () {
-    test('应该生成有效的 MD5 token', () {
-      // 准备
-      final apiKey = 'test_api_key';
-      final timestamp = 1704067200;
-      
-      // 执行
-      final token = TokenGenerator.generateToken(
-        apiKey: apiKey,
-        timestamp: timestamp,
+  group('OnePanelAuthHeaders', () {
+    test('为 API Key 与时间戳生成 HMAC-SHA256 签名', () {
+      final headers = OnePanelAuthHeaders.build(
+        'test_api_key',
+        now: DateTime.fromMillisecondsSinceEpoch(1704067200000),
       );
-      
-      // 验证
-      expect(token, isNotNull);
-      expect(token.length, equals(32)); // MD5 哈希长度
+
+      expect(headers['1Panel-Timestamp'], '1704067200');
+      expect(headers['1Panel-Token']!.length, 64);
     });
   });
 }

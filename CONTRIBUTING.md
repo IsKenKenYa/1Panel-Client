@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thank you for contributing to 1Panel Client.
+Thank you for contributing to KenPanel.
 
 ## Purpose
 
@@ -11,17 +11,17 @@ This guide helps contributors understand how to propose changes, prepare code, a
 - Read `AGENTS.md` first for mandatory repository rules.
 - Read `CLAUDE.md` for project details, commands, and workflow context.
 - Keep changes focused, incremental, and easy to review.
-- Check whether the task belongs to `dev`, `main`, or a release tag workflow before changing CI or release-related files.
+- Check whether the task belongs to `dev-v2` or a release tag workflow before changing CI or release-related files.
 
 ## Branch and Tag Strategy
 
-- `dev` is the long-lived feature aggregation branch.
-- `main` is the stable release baseline.
-- Android APK publishing is tag-driven:
-  - `debug-*` for internal alpha builds
+- `dev-v2` is the single long-lived trunk; feature work, fixes, and release preparation all happen there.
+- Android APK publishing is tag-driven, and every tag is created from `dev-v2`:
+  - `debug-*` for internal debug builds
   - `beta-*` for public beta builds
   - `pre-release-*` for candidate builds
-  - `release-*` for stable builds from `main`
+  - `v*` for stable builds
+- Each tag publishes three APKs split by ABI (`kenpanel-<kind>-<version>-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`) and requires a matching `CHANGELOG.md` version entry. The release body is generated from the changelog.
 - Do not change release workflows casually. Treat branch and tag policy as repository governance.
 
 ## Development Setup
@@ -76,7 +76,7 @@ By contributing, you agree that your contributions are licensed under GPL-3.0 to
 
 # 贡献指南
 
-感谢你为 1Panel Client 做出贡献。
+感谢你为 KenPanel 做出贡献。
 
 ## 目标
 
@@ -87,17 +87,17 @@ By contributing, you agree that your contributions are licensed under GPL-3.0 to
 - 先阅读 `AGENTS.md`，了解仓库的硬性规则。
 - 再阅读 `CLAUDE.md`，了解项目细节、常用命令和工作流背景。
 - 尽量保持改动聚焦、渐进、易于评审。
-- 如涉及 CI 或发布文件，请先确认该改动属于 `dev`、`main` 还是 release tag 流程。
+- 如涉及 CI 或发布文件，请先确认该改动属于 `dev-v2` 还是 tag 发布流程。
 
 ## 分支与标签策略
 
-- `dev` 是长期维护的功能聚合分支。
-- `main` 是稳定正式发布基线。
-- Android APK 使用 tag 驱动发布：
-  - `debug-*` 用于内部 alpha 构建
-  - `beta-*` 用于公开 beta 构建
+- `dev-v2` 是长期维护的单主干分支，功能、修复与发布准备都在此进行。
+- Android APK 使用 tag 驱动发布，且每个 tag 都从 `dev-v2` 创建：
+  - `debug-*` 用于内部调试构建
+  - `beta-*` 用于公开测试构建
   - `pre-release-*` 用于候选构建
-  - `release-*` 用于从 `main` 产出的正式构建
+  - `v*` 用于正式版本
+- 每个 tag 产出 `kenpanel-<kind>-<version>-arm64-v8a.apk`、`-armeabi-v7a.apk`、`-x86_64.apk` 三个按 ABI 分离的安装包，并要求 `CHANGELOG.md` 存在对应版本条目；发布正文由更新日志生成。
 - 不要随意修改发布工作流，分支和 tag 策略应视为仓库治理规则的一部分。
 
 ## 开发环境
@@ -116,7 +116,7 @@ By contributing, you agree that your contributions are licensed under GPL-3.0 to
 - Widget `build()` 内不得编写业务逻辑。
 - 默认使用 `Provider` 进行状态管理，除非有明确例外。
 - 使用 `appLogger`，禁止使用 `print()` 和 `debugPrint()`。
-- 遵守仓库文件大小规则，必要时主动拆分大文件。
+- 遵守仓库文件大小规则，必要时把大文件分成多个文件。
 
 ## 测试门禁
 

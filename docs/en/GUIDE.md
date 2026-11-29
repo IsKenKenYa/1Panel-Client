@@ -1,6 +1,6 @@
 # User Guide
 
-Complete guide for using the 1Panel Open Source App to manage your 1Panel servers.
+Complete guide for using KenPanel to manage 1Panel, DPanel, and other mainstream panel servers.
 
 ---
 
@@ -21,9 +21,9 @@ Complete guide for using the 1Panel Open Source App to manage your 1Panel server
 
 ## Getting Started
 
-### What is 1Panel Open Source App?
+### What is KenPanel?
 
-1Panel Open Source App is a Flutter-based mobile and desktop client for managing 1Panel servers. It provides a modern, intuitive interface for:
+KenPanel is a Flutter-based cross-platform client for managing 1Panel, DPanel, and other mainstream panel servers. It provides a unified, intuitive interface for:
 
 - Monitoring server status and resources
 - Managing Docker containers and images
@@ -31,16 +31,17 @@ Complete guide for using the 1Panel Open Source App to manage your 1Panel server
 - Managing databases (MySQL, PostgreSQL, Redis)
 - Managing websites and SSL certificates
 - Viewing system logs
+- DPanel panel overview and container workspace
 
 ### System Requirements
 
 **Mobile:**
-- Android 6.0+ (API 23+)
-- iOS 12.0+
+- Android 7.0+ (API 24+)
+- iOS 16.0+
 
 **Desktop:**
 - Windows 10+
-- macOS 10.14+
+- macOS 13.5+
 - Linux (Ubuntu 18.04+, Fedora 30+)
 
 **Web:**
@@ -53,7 +54,7 @@ Complete guide for using the 1Panel Open Source App to manage your 1Panel server
 When you first open the app, you'll see the welcome screen:
 
 1. **Welcome**: Introduction to the app features
-2. **Server Setup**: Add your first 1Panel server
+2. **Server Setup**: Add your first panel server
 3. **Get Started**: Begin managing your server
 
 ---
@@ -63,17 +64,19 @@ When you first open the app, you'll see the welcome screen:
 ### Prerequisites
 
 Before adding a server, ensure:
-- Your 1Panel server is running and accessible
-- You have the API key from your 1Panel panel
+- Your panel server is running and accessible
+- 1Panel has API access enabled, or a DPanel account can sign in
 - Your device can connect to the server network
 
 ### Step-by-Step Setup
 
 1. **Tap "Add Server"** on the main screen
-2. **Enter Server Information**:
+2. **Choose the panel type and enter the details**:
+   - **Panel Type**: 1Panel or DPanel
    - **Name**: A friendly name for this server (e.g., "Production Server")
    - **Address**: Server URL (e.g., `https://panel.example.com` or `http://192.168.1.100:8080`)
-   - **API Key**: Your 1Panel API key (found in 1Panel Panel Settings → API Interface)
+   - **1Panel**: API key (found in 1Panel Panel Settings → API Interface)
+   - **DPanel**: Username and password; include the safety entrance or TOTP code when the panel enables them
 
 3. **Test Connection**: Tap "Test Connection" to verify
 4. **Save**: Tap "Save" to add the server

@@ -2,9 +2,9 @@
 
 ## Prerequisites
 
-- Flutter 3.16+ or later
-- Dart 3.6+
-- Access to a 1Panel server with API access enabled
+- Flutter 3.44.9 or later
+- Dart 3.12.2+
+- A 1Panel server with API access enabled, or a DPanel panel that accepts account login
 
 ## Developer Standards
 
@@ -33,19 +33,30 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug build
 ```
 
-Note: Web is not in scope for the current native UI adaptation workflow.
+Note: the Web track uses Flutter Web + MDUI3; the native UI adaptation workflow does not cover Web.
 
 ## Authentication Setup
 
-1Panel API uses **API Key + Timestamp** authentication (No username/password required):
+The client selects an authentication method based on the panel type.
+
+### 1Panel
+
+1Panel API uses **API Key + Timestamp** signing:
 
 ```
-Token = MD5("1panel" + API-Key + UnixTimestamp)
+Token = HMAC-SHA256(API-Key, "1panel:" + UnixTimestamp)
 ```
 
 **Required Headers:**
-- `1Panel-Token`: MD5 hash of the authentication string
+- `1Panel-Token`: HMAC-SHA256 signature
 - `1Panel-Timestamp`: Current Unix timestamp (seconds)
+
+### DPanel
+
+DPanel uses account login:
+- Username and password
+- Optional safety entrance and TOTP verification
+- Later requests use `X-DPanel-Authorization: Bearer <accessToken>`
 
 ## Environment Configuration
 

@@ -1,6 +1,6 @@
 # Testing Guide
 
-Complete guide for testing the 1Panel Open Source App.
+Complete guide for testing KenPanel.
 
 ---
 
@@ -141,24 +141,18 @@ test/
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import '../test_helper.dart';
+import 'package:onepanel_client/core/network/onepanel_auth_headers.dart';
 
 void main() {
-  group('TokenGenerator', () {
-    test('should generate valid MD5 token', () {
-      // Arrange
-      final apiKey = 'test_api_key';
-      final timestamp = 1704067200;
-      
-      // Act
-      final token = TokenGenerator.generateToken(
-        apiKey: apiKey,
-        timestamp: timestamp,
+  group('OnePanelAuthHeaders', () {
+    test('generates an HMAC-SHA256 signature for the API key and timestamp', () {
+      final headers = OnePanelAuthHeaders.build(
+        'test_api_key',
+        now: DateTime.fromMillisecondsSinceEpoch(1704067200000),
       );
-      
-      // Assert
-      expect(token, isNotNull);
-      expect(token.length, equals(32)); // MD5 hash length
+
+      expect(headers['1Panel-Timestamp'], '1704067200');
+      expect(headers['1Panel-Token']!.length, 64);
     });
   });
 }

@@ -2,9 +2,9 @@
 
 ## 前置条件
 
-- Flutter 3.16+ 或更高版本
-- Dart 3.6+
-- 具有API访问权限的1Panel服务器
+- Flutter 3.44.9 或更高版本
+- Dart 3.12.2+
+- 已开启 API 访问的 1Panel 服务器，或可账号登录的 DPanel 面板
 
 ## 开发规范
 
@@ -45,19 +45,30 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug build
 ```
 
-说明：Web 不在当前原生 UI 适配范围内。
+说明：Web 轨道使用 Flutter Web + MDUI3；原生 UI 适配范围不包含 Web。
 
 ## 认证配置
 
-1Panel API 使用 **API密钥 + 时间戳** 认证方式（无需用户名密码）：
+客户端按面板类型选择认证方式。
+
+### 1Panel
+
+1Panel API 使用 **API Key + 时间戳** 签名：
 
 ```
-Token = MD5("1panel" + API-Key + UnixTimestamp)
+Token = HMAC-SHA256(API-Key, "1panel:" + UnixTimestamp)
 ```
 
 **必需请求头：**
-- `1Panel-Token`: 认证字符串的MD5哈希值
-- `1Panel-Timestamp`: 当前Unix时间戳（秒级）
+- `1Panel-Token`: HMAC-SHA256 签名
+- `1Panel-Timestamp`: 当前 Unix 时间戳（秒级）
+
+### DPanel
+
+DPanel 使用账号登录：
+- 用户名与密码
+- 可选安全入口与 TOTP 二次验证
+- 登录后使用 `X-DPanel-Authorization: Bearer <accessToken>` 访问接口
 
 ## 环境配置
 

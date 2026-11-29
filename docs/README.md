@@ -1,6 +1,8 @@
-# 1Panel Open Source App Documentation
+# KenPanel Documentation
 
-Welcome to the 1Panel Open Source App documentation. This documentation site provides comprehensive guides for users, developers, and contributors.
+Welcome to the KenPanel documentation. KenPanel is a cross-platform client for mainstream Linux panels, currently adapted to 1Panel and DPanel with an extensible community adapter registry.
+
+This documentation site provides guides for users, developers, and contributors.
 
 ---
 
@@ -59,11 +61,11 @@ Choose your preferred language:
 
 ---
 
-## About 1Panel Open Source App
+## About KenPanel
 
-1Panel Open Source App is a Flutter-based mobile and desktop client for managing 1Panel servers. It provides a modern, intuitive interface for server management.
+KenPanel is a Flutter-based cross-platform client for managing 1Panel, DPanel, and other mainstream Linux panels. It provides a unified, intuitive interface for server management.
 
-**Version**: 0.5.0-alpha.1+1
+**Version**: 0.6.2+1
 
 ### Features
 
@@ -76,13 +78,13 @@ Choose your preferred language:
 - **System Tools**: ClamAV, Fail2ban, FTP management
 - **Runtime Management**: PHP extensions, Node modules, Supervisor
 - **Backup & Restore**: Complete backup operations and recovery
-- **Multi-server Support**: Switch between multiple 1Panel instances
-- **Secure Authentication**: API key + timestamp (MD5 token)
+- **Multi-server Support**: Switch between multiple 1Panel and DPanel instances
+- **Secure Authentication**: 1Panel API key + HMAC-SHA256 signatures; DPanel account sessions
 
 ### Supported Platforms
 
-- **Mobile**: Android 6.0+, iOS 12.0+
-- **Desktop**: Windows 10+, macOS 10.14+, Linux
+- **Mobile**: Android 7.0+ (API 24+), iOS 16.0+
+- **Desktop**: Windows 10+, macOS 13.5+, Linux
 - **Web**: Modern browsers
 
 ---
