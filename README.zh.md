@@ -5,38 +5,72 @@
 <h1 align="center">KenPanel</h1>
 
 <p align="center">
-  <a href="https://github.com/IsKenKenYa/1Panel-Client/releases"><img src="https://img.shields.io/badge/版本-0.6.0%2B1-blue.svg" alt="版本" /></a>
-  <a href="https://github.com/IsKenKenYa/1Panel-Client/blob/dev-v2/LICENSE"><img src="https://img.shields.io/badge/许可-GPL--3.0-green.svg" alt="许可" /></a>
+  <a href="https://github.com/IsKenKenYa/1Panel-Client/releases"><img src="https://img.shields.io/badge/version-0.6.2%2B1-blue.svg" alt="版本" /></a>
+  <a href="https://github.com/IsKenKenYa/1Panel-Client/blob/dev-v2/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green.svg" alt="许可" /></a>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.44.9-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
+  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.12.2-0175C2?logo=dart&logoColor=white" alt="Dart" /></a>
 </p>
 
-<p align="center">用于连接和管理一台或多台 1Panel 服务器的第三方跨平台客户端。</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-API%2024%2B-3DDC84?logo=android&logoColor=white" alt="Android" />
+  <img src="https://img.shields.io/badge/iOS-Supported-000000?logo=apple&logoColor=white" alt="iOS" />
+  <img src="https://img.shields.io/badge/SwiftUI-Native-FA7343?logo=swift&logoColor=white" alt="SwiftUI" />
+  <img src="https://img.shields.io/badge/HarmonyOS-Flutter--OH-0A59F7" alt="HarmonyOS" />
+  <img src="https://img.shields.io/badge/macOS-Native-000000?logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Windows-Fluent-0078D6?logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/Linux-MDUI3-FCC624?logo=linux&logoColor=black" alt="Linux" />
+  <img src="https://img.shields.io/badge/Web-Flutter%20Web-4285F4?logo=googlechrome&logoColor=white" alt="Web" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/panels-1Panel%20%7C%20DPanel-6C5CE7" alt="支持面板：1Panel、DPanel" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/%E7%AE%97%E5%8A%9B%E8%B5%9E%E5%8A%A9-%E5%A4%A9%E6%8A%80%E8%B0%B7%EF%BC%88%E7%A6%8F%E5%B7%9E%EF%BC%89%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-6C5CE7?labelColor=1F2937" alt="算力赞助：天技谷（福州）科技有限公司">
+</p>
+
+<p align="center">面向主流 Linux 运维面板（1Panel、DPanel 与社区适配器）的第三方跨平台客户端。</p>
 
 <p align="center">
   <strong>中文</strong> | <a href="README.md">English</a>
 </p>
 
-> KenPanel 是独立的第三方客户端，不是 1Panel 官方产品，不隶属于、不代表杭州飞致云信息科技有限公司，
-> 也未获得其认可或赞助。「1Panel」仅用于说明与 1Panel 服务器软件的兼容性。
+> KenPanel 是独立的第三方客户端，与 1Panel、DPanel 等面板的官方团队无隶属关系，也未获得其认可或赞助。
+> 面板名称仅用于说明兼容范围。
 
 ---
 
 ## 它是什么
 
-- 一个面向 1Panel 用户的客户端，而不是只在浏览器里完成操作的管理方式
-- 以多服务器切换、状态查看和常用运维入口为核心体验
-- 让你在手机或桌面端也能快速处理日常 1Panel 管理任务
+- 面向 1Panel、DPanel 等主流面板用户的客户端，把常用运维操作集中到手机、桌面与浏览器
+- 以多服务器切换、状态查看和常用入口为核心体验
+- 在统一界面里适配不同面板，减少在多个 Web 面板之间来回切换
 
 ## 适合谁
 
-- 需要统一管理多台 1Panel 服务器的用户
+- 需要统一管理多台 1Panel、DPanel 等面板服务器的用户
 - 希望随时查看服务器状态并快速进入常用模块的运维用户
 - 愿意体验客户端新交互并提供反馈的早期使用者
 
+## 支持的面板
+
+| 面板 | 适配状态 | 能力范围 |
+| --- | --- | --- |
+| 1Panel | 完整适配 | V2 API 全量覆盖：仪表板、容器、文件、网站、应用、数据库、AI、防火墙、备份、计划任务等 34 个模块 |
+| DPanel | 基础适配 | 面板概览与容器工作区：容器、镜像、网络、存储卷、Compose |
+
+面板适配通过 `lib/data/panels/` 下的适配器注册接入；新增面板时实现 `PanelAdapter` 并在 `PanelRegistry` 注册即可。连接前请确认面板已开放客户端所需的接口。
+
 ## 你可以做什么
 
-本客户端为 1Panel 服务器提供全面的管理能力，**100% API 覆盖**（34 个模块，425+ 个端点）：
+本客户端对 1Panel 与 DPanel 提供分层适配，能力范围随面板类型不同。
 
-### 核心管理（8 个主模块）
+### 1Panel（完整适配）
+
+1Panel 适配覆盖 **34 个模块、425+ 个端点**。
+
+#### 核心管理（8 个主模块）
 - **仪表板**: 实时系统监控，包含 CPU、内存、磁盘和网络 I/O 指标
 - **文件管理**: 完整的文件操作，包括浏览、编辑、上传/下载、回收站、传输管理器、收藏夹和挂载点
 - **容器管理**: 完整的 Docker 生命周期管理，包含容器、镜像、Compose 编排、网络和卷
@@ -46,7 +80,7 @@
 - **数据库管理**: 完整支持 MySQL/MariaDB、PostgreSQL 和 Redis，包含备份和用户管理
 - **设置**: 系统配置、安全设置、快照和面板更新
 
-### 高级运维（14 个扩展模块）
+#### 高级运维（14 个扩展模块）
 - **防火墙管理**: 规则、IP 白名单和端口管理
 - **备份与恢复**: 备份账户、记录和完整的恢复操作
 - **定时任务管理**: 计划任务，包含执行历史和日志
@@ -62,61 +96,88 @@
 - **监控**: 实时指标和图表可视化
 - **终端**: SSH 终端访问
 
-### 系统特性
-- 多服务器切换和管理
+### DPanel（基础适配）
+
+DPanel 适配覆盖面板概览与容器工作区：
+
+- **面板概览**: 面板版本与 Lite/Standard 形态、系统信息、Docker 版本、容器与镜像数量、CPU 与内存
+- **容器**: 列表、启停、暂停与恢复、重启、详情查看
+- **镜像、网络、存储卷与 Compose**: 分区列表与基础信息
+- **账号登录**: 用户名与密码，可选安全入口与 TOTP 二次验证
+
+## 跨面板能力
+
+- 多服务器切换与管理，按面板类型区分连接方式
 - 统一日志系统，具备隐私保护（自动 IP 脱敏）
 - 完整国际化（中文/英文）
-- 移动端优化界面，支持平板
-- 安全认证，集成 1Panel API 密钥
+- 手机、平板、桌面与浏览器自适应界面
+- 1Panel 使用 API Key + HMAC-SHA256 签名认证，DPanel 使用账号会话登录
+- 1Panel 面板账号会话、MFA 与 Passkey 管理
 
-## 第一次使用（重要：开启 API 配置）
+## 第一次使用
 
-在使用 KenPanel 之前，您**必须**在 1Panel 服务器面板中开启 API 访问权限：
+### 1Panel：开启 API 配置
+
+在使用 1Panel 面板前，您**必须**在面板中开启 API 访问权限：
 
 1. **开启 API 及获取密钥**：登录 1Panel Web 面板。进入左侧菜单 **面板设置** -> **API 接口**。打开“API 接口”开关并确认，复制下方的 **API Key**。
 2. **配置 IP 白名单**：在同一个 API 接口设置页面，必须配置“允许的 IP”。如果您使用手机等移动网络（IP 会频繁变动），请填写 `0.0.0.0/0` 以允许所有 IP 访问。如果您有固定公网 IP 或 VPN，请填写具体的固定 IP 地址。
 3. **安装客户端**：在您的设备上安装 KenPanel。
-4. **添加服务器**：打开客户端，点击添加服务器。输入您的 1Panel 服务器地址（例如 `https://panel.example.com:port`）以及您刚才复制的 **API Key**。
-5. **连接**：测试连接并保存。现在您可以直接在客户端内管理服务器了！
+4. **添加服务器**：打开客户端，点击添加服务器，选择 1Panel 面板类型，输入服务器地址（例如 `https://panel.example.com:port`）以及刚才复制的 **API Key**。
+5. **连接**：测试连接并保存。
+
+客户端使用 HMAC-SHA256 对 API Key 与时间戳签名，API Key 不会出现在请求 URL 中。
+
+### DPanel：使用账号登录
+
+1. **安装客户端**：在您的设备上安装 KenPanel。
+2. **添加服务器**：打开客户端，点击添加服务器，选择 DPanel 面板类型。
+3. **填写地址**：输入 DPanel 面板地址。
+4. **填写账号**：输入用户名与密码；面板配置了安全入口或 TOTP 二次验证时，一并填写对应内容。
+5. **连接**：测试连接并保存。
 
 ## 发布渠道
 
-- `debug-*` 标签：内部测试 APK，用于开发验证。
-- `beta-*` 标签：公开预览 APK，用于收集反馈。
-- `pre-release-*` 标签：正式发布前的候选 APK。
+- `debug-*` 标签：内部调试安装包，用于开发与回归验证。
+- `beta-*` 标签：公开测试安装包，用于收集反馈。
+- `pre-release-*` 标签：正式发布前的候选安装包。
 - `v*` 标签：稳定版本发布。
 - 所有标签均从 `dev-v2` 分支创建。
+- 每个标签发布 `arm64-v8a`、`armeabi-v7a`、`x86_64` 三个按 ABI 分离的 `kenpanel-*` 安装包，发布正文由 CHANGELOG 自动生成。
 - 当前渠道暂不支持应用内自动更新。
 - 官方反馈渠道为 GitHub Issues：
   - [Issues](https://github.com/IsKenKenYa/1Panel-Client/issues)
 
 ## 近期更新
 
-### 0.6.0
+### 0.6.2
 
-- 新增终端工作台、运行时会话和 WebSocket 传输层，支持更完整的终端工作流。
-- 新增 Windows 原生主机桥接、能力白名单和系统托盘接入，补齐桌面端原生轨道。
-- 新增平台自适应壳与服务感知导航，保证模块切换始终留在统一壳内。
-- 新增统一 API 响应解析与异常处理，减少网络层重复逻辑。
-- 优化文件、数据库、网站、日志、监控、设置与安全相关的体验与流程。
-- 更新 iOS 与 macOS 工程配置，继续推进原生平台适配。
+- 修复 Android 正式版启动崩溃：为 `RoomDatabase`、`Worker`、`InputMerger` 与 `VersionedParcelable` 补充 R8 反射构造函数保留规则。
+- 启用 `v1`、`v2` 与 `v3` APK 签名，兼容荣耀 MagicOS 与第三方安装器的证书校验。
 
-本次版本仍属于 `debug` 渠道，发布前请先在目标平台验证。
+### 0.6.1
 
-## 🛠️ 技术栈
+- 新增 DPanel 多面板适配与多面板引导体验。
+- 支持运行期在 MDUI3 与液态玻璃渲染模式之间切换。
+- 补齐 V2 系统日志与任务日志接口，新增应用图标磁盘缓存。
+- Android 构建迁移到 Kotlin DSL，升级 Gradle、AGP 与 Kotlin 版本。
 
-- **框架**: Flutter 3.44.9 配合 Material Design 3（HarmonyOS 使用 Flutter-OH 3.44.9+ohos-1.0.0）
-- **网络**: Dio HTTP客户端，具备全面错误处理和重试机制
-- **状态管理**: Provider模式
-- **认证**: 基于MD5 token的身份验证（1Panel专用）
+完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 🛠️ 技术方案
+
+- **框架**: Flutter 3.44.9 + MDUI3（Android、Linux、Web）；Apple 与 Windows 提供 SwiftUI / Fluent 原生轨道；HarmonyOS 使用 Flutter-OH 3.44.9+ohos-1.0.0
+- **网络**: Dio HTTP 客户端，统一重试、错误处理与日志
+- **面板适配**: `PanelRegistry` / `PanelAdapter`；1Panel 使用 HMAC-SHA256 API Key，DPanel 使用账号会话
+- **状态管理**: Provider
 - **存储**: Flutter Secure Storage + SharedPreferences
-- **国际化**: 内置Flutter i18n (中文/英文)
-- **日志**: 统一日志系统，具备隐私保护（IP脱敏）
+- **国际化**: Flutter i18n（中文/英文）
+- **日志**: 统一日志系统，公网 IP 自动脱敏
 
 ## 开发规范
 
 - **权威规范**: `AGENTS.md`（架构、文件大小、测试的硬性规则）
-- **文件大小限制**: 所有代码文件硬上限 1000 LOC（不包括文档和生成文件）
+- **文件大小限制**: 所有代码文件硬上限 1500 LOC（不包括文档和生成文件）
 - **提交前基线**: 
   - `flutter analyze`（必须）
   - `dart run test/scripts/test_runner.dart unit`（必须）
@@ -127,19 +188,19 @@
 
 ## 🌐 网络架构
 
-本项目采用**基于Dio的全面网络架构**，经过全面验证完成1Panel V2 API集成：
+本项目采用基于 Dio 的网络层，并通过 `PanelRegistry` 适配不同面板：1Panel 使用 HMAC-SHA256 签名的 V2 OpenAPI，DPanel 使用账号登录与会话令牌。两端共用重试、超时、拦截器与日志能力。
 
 ### 🎯 **API 实现状态：生产就绪（425+ 端点）**
 
 经过对 1Panel V2 API 的全面分析和实现，本项目提供了**所有已记录 V2 端点的完整覆盖**。基于官方 V2 OpenAPI 规范（**429 个 API 端点**）和多轮验证：
 
-#### **已实现的 API 客户端（34 个文件）**
+#### **已实现的 API 客户端（39 个文件）**
 - ✅ **AI 管理** - `ai_v2.dart`
 - ✅ **应用管理** - `app_v2.dart`
 - ✅ **身份认证** - `auth_v2.dart`
 - ✅ **备份管理** - `backup_account_v2.dart`
 - ✅ **命令管理** - `command_v2.dart`
-- ✅ **容器管理** - `container_v2.dart`, `compose_v2.dart`
+- ✅ **容器管理** - `container_v2.dart`, `compose_v2.dart`, `container_log_stream_v2.dart`
 - ✅ **定时任务管理** - `cronjob_v2.dart`
 - ✅ **仪表板管理** - `dashboard_v2.dart`
 - ✅ **数据库管理** - `database_v2.dart`
@@ -165,17 +226,22 @@
 - ✅ **更新管理** - `update_v2.dart`
 - ✅ **用户管理** - `user_v2.dart`
 - ✅ **网站管理** - `website_v2.dart`, `website_group_v2.dart`
+- ✅ **健康检查** - `health_v2.dart`
+- ✅ **告警管理** - `alert_v2.dart`
+- ✅ **虚拟机管理** - `vm_v2.dart`
+- ✅ **XPack 模型下载** - `xpack_model_downloader_v2.dart`
 
 ### 核心组件
 
-- **DioClient**: 统一HTTP客户端，支持自动重试和错误处理
+- **DioClient**: 统一 HTTP 客户端，支持自动重试和错误处理
 - **拦截器系统**:
-  - **身份认证**: 1Panel专用的MD5 token生成
-    - MD5哈希: `MD5("1panel" + apiKey + timestamp)` (匹配服务器实现)
-    - 自动时间戳和签名头部 (`1Panel-Token`, `1Panel-Timestamp`)
+  - **身份认证**:
+    - 1Panel: `HMAC-SHA256(apiKey, "1panel:" + timestamp)`，自动注入 `1Panel-Token` 与 `1Panel-Timestamp`
+    - DPanel: 账号登录获取 `accessToken`，后续请求注入 `X-DPanel-Authorization: Bearer <token>`；安全入口 Cookie 与 TOTP 在前置步骤完成
   - 日志记录 (仅调试模式)
   - 指数退避重试机制
   - 自定义异常类型的错误处理
+- **面板适配层**: `PanelRegistry` / `PanelAdapter` 负责登录、会话与能力边界
 - **API客户端管理**: 多服务器集中客户端管理
 - **类型安全**: 强类型数据模型与全面API集成
 
@@ -185,23 +251,24 @@
 - ✅ **第 2 轮**: 深度模块分析和差距识别
 - ✅ **第 3 轮**: 最终完整性验证 - 确认生产就绪状态
 - ✅ **第 4 轮**: OpenAPI V2 规范分析，100% 覆盖验证
-- ✅ **当前状态**: 所有 34 个 API 模块已实现，68 数据模型
+- ✅ **当前状态**: 所有 34 个 API 模块已实现，77 个数据模型
 
 ### 网络功能
 
 - ✅ **自动重试**: 可配置的指数退避重试
 - ✅ **错误处理**: 统一异常处理和自定义类型
 - ✅ **日志记录**: 全面的请求/响应日志，具备隐私保护
-- ✅ **1Panel身份认证**: 服务器兼容的MD5 token生成和正确的头部信息
-- ✅ **API路径管理**: 所有端点自动处理`/api/v2`前缀
+- ✅ **1Panel 身份认证**: 服务器兼容的 HMAC-SHA256 签名与正确的头部信息
+- ✅ **DPanel 会话**: 账号登录、访问令牌、安全入口 Cookie 与 TOTP 二次验证
+- ✅ **API路径管理**: 所有 1Panel 端点自动处理`/api/v2`前缀
 - ✅ **常量管理**: 统一的API配置和路径管理
 - ✅ **完整类型安全**: 所有 425+ 端点均具有强类型模型
 - ✅ **统一架构**: 所有 API 客户端采用一致的模式
 - ✅ **构建集成**: 模型和序列化的自动代码生成
 - ✅ **超时管理**: 所有操作的可配置超时
-- ✅ **多服务器支持**: 管理多个1Panel实例
+- ✅ **多服务器支持**: 管理多个 1Panel 与 DPanel 实例
 - ✅ **完整V2 API覆盖**: 所有已记录的端点，涵盖 34 个 V2 API 模块
-- ✅ **强类型模型**: 68 个全面的数据模型文件，支持JSON序列化
+- ✅ **强类型模型**: 77 个全面的数据模型文件，支持JSON序列化
 - ✅ **隐私保护**: 日志中自动脱敏公网 IP
 
 ### API集成状态
@@ -209,9 +276,9 @@
 #### ✅ **完整实现概览**
 **总覆盖**: 425+ API端点，来自官方1Panel V2文档的所有功能区域
 
-**API文件**: 34 个模块，完整实现所有功能
-**数据模型**: 68 个全面模型文件，涵盖所有功能区域并支持JSON序列化
-**代码质量**: 所有文件遵循严格的 LOC 限制（≤1000 LOC 硬上限）
+**API文件**: 34 个模块、39 个客户端文件，完整实现所有功能
+**数据模型**: 77 个全面模型文件，涵盖所有功能区域并支持JSON序列化
+**代码质量**: 所有文件遵循严格的 LOC 限制（≤1500 LOC 硬上限）
 
 #### ✅ **完整API实现（所有 34 个模块）**
 - **AI 管理**: 完整的 Ollama 模型集成和 GPU 监控
@@ -251,7 +318,7 @@
 - 官方 Flutter 3.44.9（Android、iOS、macOS、Windows、Linux 与浏览器轨道）
 - Flutter-OH 3.44.9+ohos-1.0.0 与 DevEco Studio 26.0.0（HarmonyOS 构建，独立 SDK checkout，不与官方 Flutter 共用 `.dart_tool`）
 - Dart 3.12.2（随上述 Flutter SDK 安装）
-- 具有API访问权限的1Panel服务器
+- 已开启 API 访问的 1Panel 服务器，或可账号登录的 DPanel 面板
 
 HarmonyOS 环境准备与 Flutter SIG 版本线见 `docs/development/harmonyos_build_and_sideload.md`。
 
@@ -268,13 +335,9 @@ HarmonyOS 环境准备与 Flutter SIG 版本线见 `docs/development/harmonyos_b
    flutter pub get
    ```
 
-3. **配置1Panel服务器**
-   - 在应用设置中添加服务器配置
-   - 确保1Panel服务器已启用API访问
-   - 从1Panel管理面板获取API密钥（设置 → API接口）
-   - **认证方式**: 使用API密钥 + 时间戳（MD5令牌），无需用户名密码
-     - 令牌格式: `MD5("1panel" + apiKey + timestamp)`
-     - 请求头: `1Panel-Token` 和 `1Panel-Timestamp`
+3. **连接面板**
+   - 1Panel: 在面板「设置 → API 接口」开启 API 并复制 API Key；客户端使用 `HMAC-SHA256(apiKey, "1panel:" + timestamp)` 签名，请求头为 `1Panel-Token` 与 `1Panel-Timestamp`
+   - DPanel: 使用用户名与密码登录，可选安全入口与 TOTP 二次验证；登录后客户端使用 `X-DPanel-Authorization: Bearer <token>` 访问接口
 
 4. **运行应用**
    ```bash
@@ -288,11 +351,12 @@ HarmonyOS 环境准备与 Flutter SIG 版本线见 `docs/development/harmonyos_b
 ## 📱 平台支持
 
 - ✅ **Android**: 完整支持
-- ✅ **iOS**: 完整支持
+- ✅ **iOS / iPadOS**: 支持（SwiftUI 原生轨道 + MDUI3）
 - ✅ **HarmonyOS**: 支持（通过 Flutter-OH）
-- ✅ **Windows**: 支持（桌面端原生轨道）
-- ✅ **macOS**: 支持（桌面端原生轨道）
+- ✅ **Windows**: 支持（Fluent 原生轨道 + MDUI3）
+- ✅ **macOS**: 支持（SwiftUI 原生轨道 + MDUI3）
 - ✅ **Linux**: 支持（MDUI3 通用轨道）
+- ✅ **Web**: 支持（Flutter Web + MDUI3）
 
 ## 🏗️ 项目结构
 
@@ -350,11 +414,12 @@ lib/
 │   │   └── logger/
 │   │       ├── logger_service.dart  # 统一日志，具备 IP 脱敏 ✅
 │   │       ├── log_file_manager_service.dart # 日志文件管理 ✅
-│   │       └── log_preferences_service.dart  # 日志偏好设置 ✅
+│   │       └── log_preferences_service.dart  # 日志设置 ✅
 │   └── i18n/           # 国际化
 │       └── app_localizations.dart   # 本地化 ✅
 ├── data/               # 数据层
-│   └── models/         # 强类型数据模型（68 个文件）
+│   ├── panels/         # 面板适配器与注册表（1Panel、DPanel）
+│   └── models/         # 强类型数据模型（77 个文件）
 │       ├── common_models.dart       # 共享模型 ✅
 │       ├── ai_models.dart           # AI 管理模型 ✅
 │       ├── app_models.dart          # 应用模型 ✅
@@ -368,7 +433,7 @@ lib/
 │       ├── host_models.dart         # 主机管理模型 ✅
 │       ├── logs_models.dart         # 日志系统模型 ✅
 │       ├── system_group_models.dart # 系统组模型 ✅
-│       └── ... (55+ 其他模型文件) # 完整模型覆盖
+│       └── ... (64 个其他模型文件) # 完整模型覆盖
 ├── features/           # 34 个功能模块
 │   ├── ai/             # AI 管理（Ollama、MCP 服务器、代理）
 │   ├── apps/           # 应用商店管理
@@ -490,42 +555,50 @@ hflutter build hap --debug --no-codesign
 
 ### 网络请求
 
-所有网络请求都通过现代DioClient处理：
+所有网络请求都通过统一的 Dio 客户端处理：
 - **自动重试** (3次，指数退避)
 - **错误处理** 使用自定义异常类型
 - **请求日志** (仅调试模式)
-- **1Panel服务器身份认证** 自动MD5 token生成和签名验证
-- **API路径管理** 自动`/api/v2`前缀处理
+- **1Panel 身份认证** 自动生成 HMAC-SHA256 签名并注入 `1Panel-Token` 与 `1Panel-Timestamp`
+- **DPanel 会话** 账号登录获取访问令牌，后续请求注入 `X-DPanel-Authorization`
+- **API路径管理** 1Panel 自动处理 `/api/v2` 前缀
 
 ### API集成
 
-应用使用1Panel V2 API集成：
-- **类型安全客户端** 由Retrofit生成
-- **1Panel特定身份认证**:
-  - MD5哈希生成: `MD5("1panel" + apiKey + timestamp)` (匹配服务器实现)
+1Panel 使用 V2 API，DPanel 使用其面板接口，两者通过 `PanelRegistry` 隔离：
+- **类型安全客户端** 由 Retrofit 生成
+- **1Panel 身份认证**:
+  - 签名生成: `HMAC-SHA256(apiKey, "1panel:" + timestamp)`
   - 自动时间戳和签名头部 (`1Panel-Token`, `1Panel-Timestamp`)
-  - 动态token刷新和验证
-  - **API路径前缀**: 所有端点使用`/api/v2`前缀
+  - **API路径前缀**: 所有端点使用 `/api/v2` 前缀
+- **DPanel 身份认证**:
+  - 账号密码登录获取 `accessToken`
+  - 可选安全入口 Cookie 与 TOTP
+  - 后续请求使用 `X-DPanel-Authorization: Bearer <token>`
 - **全面错误处理** 针对网络问题
-- **多服务器支持** 管理多个1Panel实例
+- **多服务器支持** 管理多个 1Panel 与 DPanel 实例
 
-### 1Panel身份认证流程
+### 1Panel 身份认证流程
 
-1. **请求准备**: 每个API请求自动包含:
-   - `1Panel-Token`: `("1panel" + apiKey + timestamp)`的MD5哈希
-   - `1Panel-Timestamp`: 当前时间戳 (**秒级**) (服务器要求)
+1. **请求准备**: 每个 API 请求自动包含:
+   - `1Panel-Token`: HMAC-SHA256 签名
+   - `1Panel-Timestamp`: 当前时间戳（**秒级**）
    - `Content-Type`: `application/json`
    - `Accept`: `application/json`
    - `User-Agent`: `1Panel-Flutter-App/1.0.0`
 
-2. **MD5 Token生成** (匹配服务器端实现):
+2. **签名生成**:
    ```dart
-   // 服务器期望: MD5("1panel" + apiKey + timestamp)
-   final authString = '1panel$apiKey$timestamp';
-   final token = md5.convert(utf8.encode(authString)).toString();
+   import 'dart:convert';
+   import 'package:crypto/crypto.dart';
+
+   final message = '1panel:$timestamp';
+   final token = Hmac(sha256, utf8.encode(apiKey))
+       .convert(utf8.encode(message))
+       .toString();
    ```
 
-3. **API路径结构**: 所有端点使用`/api/v2`前缀:
+3. **API路径结构**: 所有端点使用 `/api/v2` 前缀:
    ```dart
    // 示例: /api/v2/ai/ollama/model
    final fullPath = '/api/v2$endpoint';
@@ -540,7 +613,7 @@ hflutter build hap --debug --no-codesign
 - **错误处理**: 全面异常处理
 - **测试**: 使用 Mockito 测试网络操作
 - **代码组织**: 清晰架构，职责分离
-- **文件大小限制**: 所有代码文件 ≤1000 LOC
+- **文件大小限制**: 所有代码文件 ≤1500 LOC
 
 ## 📄 文档
 
@@ -590,6 +663,7 @@ hflutter build hap --debug --no-codesign
 
 ## 🔗 相关项目
 
-- [1Panel服务器](https://github.com/1Panel-dev/1Panel) - 1Panel服务器
-- [Dio HTTP客户端](https://github.com/cfug/dio) - 我们使用的HTTP客户端库
-- [Flutter](https://flutter.dev/) - UI框架
+- [1Panel 服务器](https://github.com/1Panel-dev/1Panel) - 1Panel 服务器
+- [DPanel](https://github.com/donknap/dpanel) - 轻量化 Docker 可视化管理面板
+- [Dio HTTP 客户端](https://github.com/cfug/dio) - 我们使用的 HTTP 客户端库
+- [Flutter](https://flutter.dev/) - UI 框架

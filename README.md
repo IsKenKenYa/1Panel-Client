@@ -5,39 +5,72 @@
 <h1 align="center">KenPanel</h1>
 
 <p align="center">
-  <a href="https://github.com/IsKenKenYa/1Panel-Client/releases"><img src="https://img.shields.io/badge/version-0.6.0%2B1-blue.svg" alt="Version" /></a>
+  <a href="https://github.com/IsKenKenYa/1Panel-Client/releases"><img src="https://img.shields.io/badge/version-0.6.2%2B1-blue.svg" alt="Version" /></a>
   <a href="https://github.com/IsKenKenYa/1Panel-Client/blob/dev-v2/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green.svg" alt="License" /></a>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.44.9-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
+  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.12.2-0175C2?logo=dart&logoColor=white" alt="Dart" /></a>
 </p>
 
-<p align="center">A cross-platform third-party client for connecting to and managing one or more 1Panel servers.</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-API%2024%2B-3DDC84?logo=android&logoColor=white" alt="Android" />
+  <img src="https://img.shields.io/badge/iOS-Supported-000000?logo=apple&logoColor=white" alt="iOS" />
+  <img src="https://img.shields.io/badge/SwiftUI-Native-FA7343?logo=swift&logoColor=white" alt="SwiftUI" />
+  <img src="https://img.shields.io/badge/HarmonyOS-Flutter--OH-0A59F7" alt="HarmonyOS" />
+  <img src="https://img.shields.io/badge/macOS-Native-000000?logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Windows-Fluent-0078D6?logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/Linux-MDUI3-FCC624?logo=linux&logoColor=black" alt="Linux" />
+  <img src="https://img.shields.io/badge/Web-Flutter%20Web-4285F4?logo=googlechrome&logoColor=white" alt="Web" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/panels-1Panel%20%7C%20DPanel-6C5CE7" alt="Supported panels: 1Panel, DPanel" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/%E7%AE%97%E5%8A%9B%E8%B5%9E%E5%8A%A9-%E5%A4%A9%E6%8A%80%E8%B0%B7%EF%BC%88%E7%A6%8F%E5%B7%9E%EF%BC%89%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-6C5CE7?labelColor=1F2937" alt="算力赞助：天技谷（福州）科技有限公司">
+</p>
+
+<p align="center">A cross-platform third-party client for mainstream Linux panels (1Panel, DPanel, and community adapters).</p>
 
 <p align="center">
   <a href="README.zh.md">中文文档</a> | <strong>English</strong>
 </p>
 
-> KenPanel is an independent third-party client. It is not a 1Panel official product, is not affiliated with,
-> does not represent, and is not endorsed or sponsored by Hangzhou FIT2CLOUD Information Technology Co., Ltd.
-> "1Panel" is used only to describe compatibility with the 1Panel server software.
+> KenPanel is an independent third-party client. It has no affiliation with, endorsement from, or sponsorship by
+> the official teams of 1Panel, DPanel, or other panel projects. Panel names are used only to describe compatibility.
 
 ---
 
 ## What It Is
 
-- A client for users who manage 1Panel servers from mobile or desktop
+- A client for users of 1Panel, DPanel, and other mainstream panels, bringing common operations to mobile, desktop, and the browser
 - Built around multi-server switching, quick status reading, and common operations in one place
-- Designed for daily tasks such as checking server state, browsing files, managing containers, apps, and websites
+- Adapts different panels in one interface so you can work across them without hopping between web dashboards
 
 ## Who It Is For
 
-- 1Panel users who need to manage more than one server
+- Users who manage multiple 1Panel, DPanel, or other panel servers
 - Operators who want fast access to status and common actions away from the browser
 - Early adopters who want to try new client workflows and share feedback
 
+## Supported Panels
+
+| Panel | Status | Coverage |
+| --- | --- | --- |
+| 1Panel | Full | Complete V2 API coverage: dashboard, containers, files, websites, apps, databases, AI, firewall, backups, cronjobs, and 34 modules in total |
+| DPanel | Basic | Panel overview and container workspace: containers, images, networks, volumes, compose |
+
+Panel adapters are registered under `lib/data/panels/`; adding a panel means implementing `PanelAdapter` and registering it in the `PanelRegistry`. Confirm that the panel exposes the endpoints required by the client before connecting.
+
 ## What You Can Do
 
-This client provides comprehensive management capabilities for 1Panel servers with **100% API coverage** (34 modules, 425+ endpoints):
+The client adapts 1Panel and DPanel at different depths; the available capabilities depend on the panel type.
 
-### Core Management (8 Main Modules)
+### 1Panel (Full Adaptation)
+
+1Panel coverage includes **34 modules and 425+ endpoints**.
+
+#### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
 - **File Management**: Complete file operations including browse, edit, upload/download, recycle bin, transfer manager, favorites, and mount points
 - **Container Management**: Full Docker lifecycle management with containers, images, compose orchestration, networks, and volumes
@@ -47,7 +80,7 @@ This client provides comprehensive management capabilities for 1Panel servers wi
 - **Database Management**: Full support for MySQL/MariaDB, PostgreSQL, and Redis with backup and user management
 - **Settings**: System configuration, security settings, snapshots, and panel updates
 
-### Advanced Operations (14 Additional Modules)
+#### Advanced Operations (14 Additional Modules)
 - **Firewall Management**: Rules, IP whitelist, and port management
 - **Backup & Restore**: Backup accounts, records, and complete recovery operations
 - **Cronjob Management**: Scheduled tasks with execution history and logs
@@ -63,60 +96,88 @@ This client provides comprehensive management capabilities for 1Panel servers wi
 - **Monitoring**: Real-time metrics with chart visualization
 - **Terminal**: SSH terminal access
 
-### System Features
-- Multi-server switching and management
+### DPanel (Basic Adaptation)
+
+DPanel coverage includes the panel overview and container workspace:
+
+- **Panel overview**: panel version and Lite/Standard form, system information, Docker version, container and image counts, CPU and memory
+- **Containers**: list, start/stop, pause/unpause, restart, and inspect
+- **Images, networks, volumes, and compose**: section lists with basic information
+- **Account login**: username and password, optional security entrance and TOTP verification
+
+## Cross-Panel Features
+
+- Multi-server switching and management with panel-specific connections
 - Unified logging system with privacy protection (automatic IP masking)
 - Complete internationalization (Chinese/English)
-- Mobile-optimized interface with tablet support
-- Secure authentication with 1Panel API key integration
+- Adaptive interface for phones, tablets, desktop, and the browser
+- 1Panel uses API Key + HMAC-SHA256 signatures; DPanel uses account sessions
+- 1Panel in-app session, MFA, and Passkey management
 
-## First-Time Setup (Important: API Configuration)
+## First-Time Setup
 
-To use KenPanel, you **must enable API access** on your 1Panel server:
+### 1Panel: Enable API Access
+
+To use a 1Panel server, you **must enable API access** on the panel:
 
 1. **Enable API & Get Key**: Log into your 1Panel Web dashboard. Go to **Panel Settings** -> **API Interface** (面板设置 -> API 接口). Toggle the API switch to **Enable**. Copy your API Key.
-2. **Configure IP Whitelist**: In the same API settings section, you must add allowed IPs. If you are using a mobile device where your IP changes frequently, add `0.0.0.0/0` to allow all IP addresses. If you have a static IP or VPN, add that specific IP.
+2. **Configure IP Whitelist**: In the same API settings section, add the allowed IPs. If you use a mobile network where your IP changes frequently, add `0.0.0.0/0` to allow all IP addresses. If you have a static IP or VPN, add that specific IP.
 3. **Install the Client**: Install the KenPanel app on your device.
-4. **Add Server**: Open the app, add a new server by entering your 1Panel server URL (e.g., `https://panel.example.com:port`) and the **API Key** you copied.
-5. **Connect**: Test the connection and save. You can now manage your server natively!
+4. **Add Server**: Open the app, add a server, select the 1Panel panel type, and enter your server URL (e.g., `https://panel.example.com:port`) and the **API Key** you copied.
+5. **Connect**: Test the connection and save.
+
+The client signs each request with `HMAC-SHA256(apiKey, "1panel:" + timestamp)` and sends `1Panel-Token` and `1Panel-Timestamp`; the API key never appears in the request URL.
+
+### DPanel: Sign In With Panel Account
+
+1. **Install the Client**: Install the KenPanel app on your device.
+2. **Add Server**: Open the app, add a server, and select the DPanel panel type.
+3. **Enter the URL**: Enter the DPanel panel URL.
+4. **Enter Credentials**: Enter the username and password; fill in the security entrance or TOTP code when the panel requires them.
+5. **Connect**: Test the connection and save.
 
 ## Release Channels
 
-- `debug-*` tags publish internal alpha APKs for development verification.
-- `beta-*` tags publish public preview APKs for feedback collection.
+- `debug-*` tags publish internal debug APKs for development and regression verification.
+- `beta-*` tags publish public beta APKs for feedback collection.
 - `pre-release-*` tags publish candidate APKs before stable release.
-- `release-*` tags are reserved for stable releases from `main`.
+- `v*` tags publish stable releases.
+- All tags are created from `dev-v2`.
+- Each tag publishes three `kenpanel-*` APKs split by ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`); the release body is generated from the changelog.
 - Automatic in-app updates are not available in these channels yet.
 - The official feedback channel is GitHub Issues:
   - [Issues](https://github.com/IsKenKenYa/1Panel-Client/issues)
 
 ## Recent Updates
 
-### 0.6.0
+### 0.6.2
 
-- Added terminal workbench, runtime session, and WebSocket transport layers for longer-lived terminal workflows.
-- Added the Windows native host bridge, capability whitelist, and tray integration for the desktop track.
-- Added adaptive shell routing and server-aware navigation so module switching stays inside the shared shell.
-- Added unified API response parsing and exception handling to reduce duplicated network error logic.
-- Improved files, databases, websites, logs, monitoring, settings, and security flows across the app.
-- Updated iOS and macOS project configuration to keep the native platform track moving forward.
+- Fixed the Android release startup crash by preserving reflection constructors for `RoomDatabase`, `Worker`, `InputMerger`, and `VersionedParcelable` under R8.
+- Enabled `v1`, `v2`, and `v3` APK signing for Honor MagicOS and third-party installer certificate checks.
 
-This release is still part of the `debug` channel and should be validated on the target platform before production use.
+### 0.6.1
+
+- Added DPanel multi-panel adaptation and onboarding.
+- Added runtime switching between MDUI3 and liquid glass render modes.
+- Completed V2 system and task log endpoints and added app icon disk caching.
+- Migrated the Android build to Kotlin DSL and upgraded Gradle, AGP, and Kotlin.
+
+See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 ## 🛠️ Technology Stack
 
-- **Framework**: Flutter 3.44.9 with Material Design 3 (Flutter-OH 3.44.9+ohos-1.0.0 for HarmonyOS)
-- **Networking**: Dio HTTP Client with comprehensive error handling and retry mechanism
-- **State Management**: Provider pattern
-- **Authentication**: MD5 token-based authentication (1Panel-specific)
+- **Framework**: Flutter 3.44.9 + MDUI3 (Android, Linux, Web); SwiftUI / Fluent native tracks on Apple and Windows; Flutter-OH 3.44.9+ohos-1.0.0 for HarmonyOS
+- **Networking**: Dio HTTP client with unified retry, error handling, and logging
+- **Panel adapters**: `PanelRegistry` / `PanelAdapter`; 1Panel uses HMAC-SHA256 API keys, DPanel uses account sessions
+- **State Management**: Provider
 - **Storage**: Flutter Secure Storage + SharedPreferences
-- **Internationalization**: Built-in Flutter i18n (English/Chinese)
+- **Internationalization**: Flutter i18n (English/Chinese)
 - **Logging**: Unified logging system with privacy protection (IP masking)
 
 ## Development Standards
 
 - **Authoritative standards**: `AGENTS.md` (hard rules for architecture, file size, testing)
-- **File size limits**: 1000 LOC hard cap for all code files (excluding docs and generated files)
+- **File size limits**: 1500 LOC hard cap for all code files (excluding docs and generated files)
 - **Pre-commit baseline**: 
   - `flutter analyze` (mandatory)
   - `dart run test/scripts/test_runner.dart unit` (mandatory)
@@ -127,19 +188,19 @@ This release is still part of the `debug` channel and should be validated on the
 
 ## 🌐 Network Architecture
 
-This project uses a **comprehensive Dio-based networking architecture** with complete 1Panel V2 API integration after extensive verification:
+The app uses a Dio-based network layer and routes each panel through `PanelRegistry`: 1Panel uses the signed V2 OpenAPI with HMAC-SHA256, while DPanel uses account login and a session token. Both share retries, timeouts, interceptors, and logging.
 
 ### 🎯 **API Implementation Status: Production Ready (425+ Endpoints)**
 
 After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds:
 
-#### **Implemented API Clients (34 files)**
+#### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
 - ✅ **App Management** - `app_v2.dart`
 - ✅ **Authentication** - `auth_v2.dart`
 - ✅ **Backup Management** - `backup_account_v2.dart`
 - ✅ **Command Management** - `command_v2.dart`
-- ✅ **Container Management** - `container_v2.dart`, `compose_v2.dart`
+- ✅ **Container Management** - `container_v2.dart`, `compose_v2.dart`, `container_log_stream_v2.dart`
 - ✅ **Cronjob Management** - `cronjob_v2.dart`
 - ✅ **Dashboard Management** - `dashboard_v2.dart`
 - ✅ **Database Management** - `database_v2.dart`
@@ -165,17 +226,22 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Update Management** - `update_v2.dart`
 - ✅ **User Management** - `user_v2.dart`
 - ✅ **Website Management** - `website_v2.dart`, `website_group_v2.dart`
+- ✅ **Health Check** - `health_v2.dart`
+- ✅ **Alert Management** - `alert_v2.dart`
+- ✅ **Virtual Machine Management** - `vm_v2.dart`
+- ✅ **XPack Model Download** - `xpack_model_downloader_v2.dart`
 
 ### Core Components
 
 - **DioClient**: Unified HTTP client with automatic retry and error handling
 - **Interceptors**:
-  - **Authentication**: 1Panel-specific MD5 token generation
-    - MD5 hash: `MD5("1panel" + apiKey + timestamp)` (matches server implementation)
-    - Automatic timestamp and signature headers (`1Panel-Token`, `1Panel-Timestamp`)
+  - **Authentication**:
+    - 1Panel: `HMAC-SHA256(apiKey, "1panel:" + timestamp)`, with automatic `1Panel-Token` and `1Panel-Timestamp` headers
+    - DPanel: account login returns an `accessToken`; later requests send `X-DPanel-Authorization: Bearer <token>`, with the optional safety entrance cookie and TOTP handled during login
   - Logging (Debug mode only)
   - Retry mechanism with exponential backoff
   - Error handling with custom exception types
+- **Panel adapters**: `PanelRegistry` / `PanelAdapter` own login, sessions, and capability boundaries
 - **API Client Management**: Centralized client management for multiple servers
 - **Type Safety**: Strong-typed data models with comprehensive API integration
 
@@ -185,23 +251,24 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Round 2**: Deep module analysis and gap identification
 - ✅ **Round 3**: Final integrity verification - Production ready status confirmed
 - ✅ **Round 4**: OpenAPI V2 specification analysis with 100% coverage verification
-- ✅ **Current Status**: All 34 API modules implemented with 68 data models
+- ✅ **Current Status**: All 34 API modules implemented with 77 data models
 
 ### Network Features
 
 - ✅ **Automatic Retry**: Configurable retry with exponential backoff
 - ✅ **Error Handling**: Unified exception handling with custom types
 - ✅ **Logging**: Comprehensive request/response logging with privacy protection
-- ✅ **1Panel Authentication**: Server-compatible MD5 token generation with proper headers
-- ✅ **API Path Management**: Automatic `/api/v2` prefix handling for all endpoints
+- ✅ **1Panel Authentication**: Server-compatible HMAC-SHA256 signatures with proper headers
+- ✅ **DPanel Session**: Account login, access token, safety entrance cookie, and TOTP verification
+- ✅ **API Path Management**: Automatic `/api/v2` prefix handling for 1Panel endpoints
 - ✅ **Constants Management**: Unified API configuration and path management
 - ✅ **Complete Type Safety**: All 425+ endpoints with strongly-typed models
 - ✅ **Unified Architecture**: Consistent patterns across all API clients
 - ✅ **Build Integration**: Automated code generation for models and serialization
 - ✅ **Timeout Management**: Configurable timeouts for all operations
-- ✅ **Multi-server Support**: Manage multiple 1Panel instances
+- ✅ **Multi-server Support**: Manage multiple 1Panel and DPanel instances
 - ✅ **Complete V2 API Coverage**: All documented endpoints across 34 V2 API modules
-- ✅ **Strong-Typed Models**: 68 comprehensive data model files with JSON serialization
+- ✅ **Strong-Typed Models**: 77 comprehensive data model files with JSON serialization
 - ✅ **Privacy Protection**: Automatic public IP masking in logs
 
 ### API Integration Status
@@ -209,9 +276,9 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 #### ✅ **Complete Implementation Overview**
 **Total Coverage**: 425+ API endpoints across all functional areas from official 1Panel V2 documentation
 
-**API Files**: 34 total modules with complete implementation
-**Data Models**: 68 comprehensive model files covering all functional areas with JSON serialization
-**Code Quality**: All files follow strict LOC limits (≤1000 LOC hard cap)
+**API Files**: 34 modules with 39 client files and complete implementation
+**Data Models**: 77 comprehensive model files covering all functional areas with JSON serialization
+**Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
 #### ✅ **Complete API Implementation (All 34 modules)**
 - **AI Management**: Complete Ollama model integration and GPU monitoring
@@ -248,7 +315,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 
 #### 🔧 **Architecture Highlights**
 
-**Complete Data Model Coverage** (68 files):
+**Complete Data Model Coverage** (77 files):
 - `common_models.dart` - Shared models (OperateByID, PageResult, etc.)
 - `ai_models.dart` - AI and Ollama management models
 - `app_models.dart`, `app_config_models.dart`, `app_store_models.dart` - Application management
@@ -296,7 +363,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - Flutter 3.44.9 for Android, iOS, macOS, Windows, Linux and the browser track
 - Flutter-OH 3.44.9+ohos-1.0.0 plus DevEco Studio 26.0.0 for HarmonyOS builds (separate SDK checkout, do not share `.dart_tool` with the official Flutter)
 - Dart 3.12.2 (installed with the Flutter SDKs above)
-- Access to a 1Panel server with API access enabled
+- A 1Panel server with API access enabled, or a DPanel panel that accepts account login
 
 HarmonyOS environment setup and the Flutter SIG version line are documented in `docs/development/harmonyos_build_and_sideload.md`.
 
@@ -313,13 +380,9 @@ HarmonyOS environment setup and the Flutter SIG version line are documented in `
    flutter pub get
    ```
 
-3. **Configure your 1Panel server**
-   - Add server configuration in the app settings
-   - Ensure API access is enabled on your 1Panel server
-   - Get your API key from the 1Panel admin panel (Settings → API Interface)
-   - **Authentication**: Uses API Key + Timestamp (MD5 token), no username/password required
-     - Token format: `MD5("1panel" + apiKey + timestamp)`
-     - Headers: `1Panel-Token` and `1Panel-Timestamp`
+3. **Connect a panel**
+   - 1Panel: enable API access under **Panel Settings → API Interface**, copy the API Key; the client signs with `HMAC-SHA256(apiKey, "1panel:" + timestamp)` and sends `1Panel-Token` and `1Panel-Timestamp`
+   - DPanel: sign in with username and password, with optional safety entrance and TOTP; later requests use `X-DPanel-Authorization: Bearer <token>`
 
 4. **Run the application**
    ```bash
@@ -333,11 +396,12 @@ HarmonyOS environment setup and the Flutter SIG version line are documented in `
 ## 📱 Platform Support
 
 - ✅ **Android**: Full support
-- ✅ **iOS**: Full support
+- ✅ **iOS / iPadOS**: Supported (SwiftUI native track + MDUI3)
 - ✅ **HarmonyOS**: Supported (via Flutter-OH)
-- ✅ **Windows**: Supported (native desktop track)
-- ✅ **macOS**: Supported (native desktop track)
+- ✅ **Windows**: Supported (Fluent native track + MDUI3)
+- ✅ **macOS**: Supported (SwiftUI native track + MDUI3)
 - ✅ **Linux**: Supported (MDUI3 common track)
+- ✅ **Web**: Supported (Flutter Web + MDUI3)
 
 ## 🏗️ Project Structure
 
@@ -399,7 +463,8 @@ lib/
 │   └── i18n/           # Internationalization
 │       └── app_localizations.dart   # Localizations ✅
 ├── data/               # Data layer
-│   └── models/         # Strong-typed data models (68 files)
+│   ├── panels/         # Panel adapters and registry (1Panel, DPanel)
+│   └── models/         # Strong-typed data models (77 files)
 │       ├── common_models.dart       # Shared models ✅
 │       ├── ai_models.dart           # AI management models ✅
 │       ├── app_models.dart          # Application models ✅
@@ -413,7 +478,7 @@ lib/
 │       ├── host_models.dart         # Host management models ✅
 │       ├── logs_models.dart         # Logging system models ✅
 │       ├── system_group_models.dart # System group models ✅
-│       └── ... (55+ other model files) # Complete model coverage
+│       └── ... (64 other model files) # Complete model coverage
 ├── features/           # 34 feature modules
 │   ├── ai/             # AI management (Ollama, MCP servers, agents)
 │   ├── apps/           # App store management
@@ -520,39 +585,47 @@ The app uses a comprehensive logging system with `appLogger`. Logs are:
 
 ### Network Requests
 
-All network requests go through the modern DioClient with:
+All network requests go through the shared Dio client:
 - **Automatic retry** (3 attempts with exponential backoff)
 - **Error handling** with custom exception types
 - **Request logging** (debug mode only)
-- **1Panel Server Authentication** with automatic MD5 token generation and signature verification
-- **API Path Management** with automatic `/api/v2` prefix handling
+- **1Panel authentication** with automatic HMAC-SHA256 signatures and `1Panel-Token` / `1Panel-Timestamp` headers
+- **DPanel session** with account login and `X-DPanel-Authorization` on later requests
+- **API Path Management** with automatic `/api/v2` prefix handling for 1Panel
 
 ### API Integration
 
-The app integrates with 1Panel V2 API using:
+1Panel uses the V2 API and DPanel uses its panel API; `PanelRegistry` keeps the two apart:
 - **Type-safe clients** generated by Retrofit
-- **1Panel-Specific Authentication**:
-  - MD5 hash generation: `MD5("1panel" + apiKey + timestamp)` (matches server implementation)
+- **1Panel authentication**:
+  - Signature: `HMAC-SHA256(apiKey, "1panel:" + timestamp)`
   - Automatic timestamp and signature headers (`1Panel-Token`, `1Panel-Timestamp`)
-  - Dynamic token refresh and validation
   - **API Path Prefix**: All endpoints use `/api/v2` prefix
+- **DPanel authentication**:
+  - Account login returns an `accessToken`
+  - Optional safety entrance cookie and TOTP
+  - Later requests use `X-DPanel-Authorization: Bearer <token>`
 - **Comprehensive error handling** for network issues
-- **Multi-server support** for managing multiple 1Panel instances
+- **Multi-server support** for managing multiple 1Panel and DPanel instances
 
 ### 1Panel Authentication Flow
 
 1. **Request Preparation**: Each API request automatically includes:
-   - `1Panel-Token`: MD5 hash of `("1panel" + apiKey + timestamp)`
-   - `1Panel-Timestamp`: Current timestamp in **seconds** (server requirement)
+   - `1Panel-Token`: HMAC-SHA256 signature
+   - `1Panel-Timestamp`: Current timestamp in **seconds**
    - `Content-Type`: `application/json`
    - `Accept`: `application/json`
    - `User-Agent`: `1Panel-Flutter-App/1.0.0`
 
-2. **MD5 Token Generation** (matching server-side implementation):
+2. **Signature Generation**:
    ```dart
-   // Server expects: MD5("1panel" + apiKey + timestamp)
-   final authString = '1panel$apiKey$timestamp';
-   final token = md5.convert(utf8.encode(authString)).toString();
+   import 'dart:convert';
+   import 'package:crypto/crypto.dart';
+
+   final message = '1panel:$timestamp';
+   final token = Hmac(sha256, utf8.encode(apiKey))
+       .convert(utf8.encode(message))
+       .toString();
    ```
 
 3. **API Path Structure**: All endpoints use `/api/v2` prefix:
@@ -620,5 +693,6 @@ See [LICENSE](LICENSE) for the full license text.
 ## 🔗 Related Projects
 
 - [1Panel Server](https://github.com/1Panel-dev/1Panel) - The 1Panel server
+- [DPanel](https://github.com/donknap/dpanel) - A lightweight Docker management panel
 - [Dio HTTP Client](https://github.com/cfug/dio) - The HTTP client library we use
 - [Flutter](https://flutter.dev/) - The UI framework
