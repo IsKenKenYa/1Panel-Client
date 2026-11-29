@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/storage/platform_secure_storage.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:uuid/uuid.dart';
@@ -130,8 +131,7 @@ abstract final class ApiConfigManager {
   static Future<PlatformSecureStorage> _vault() async =>
       _storage ??= await PlatformSecureStorage.create(namespace: _namespace);
 
-  static Future<SharedPreferences> _preferences() =>
-      SharedPreferences.getInstance();
+  static Future<SharedPreferences> _preferences() => PreferencesStore.load();
 
   // 每次保存使用独立的凭据条目，且绑定服务器、面板类型与面板地址。
   static String _secretKey(ApiConfig config) =>

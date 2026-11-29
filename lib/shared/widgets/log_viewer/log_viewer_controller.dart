@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 import 'log_parser.dart';
 import 'log_theme.dart';
 
@@ -149,7 +149,7 @@ class LogViewerController extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> _loadSettings() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencesStore.load();
       final jsonStr = prefs.getString(_storageKey);
       if (jsonStr != null) {
         final json = jsonDecode(jsonStr);
@@ -167,7 +167,7 @@ class LogViewerController extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> _saveSettings() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencesStore.load();
       final jsonStr = jsonEncode(_settings.toJson());
       await prefs.setString(_storageKey, jsonStr);
     } catch (e) {

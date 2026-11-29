@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 
 class PinnedModulesController extends ChangeNotifier with SafeChangeNotifier {
@@ -19,7 +19,7 @@ class PinnedModulesController extends ChangeNotifier with SafeChangeNotifier {
   List<ClientModule> get options => List.unmodifiable(kPinnableClientModules);
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final stored = prefs.getStringList(_storageKey);
     _pins = _normalizePins(
         stored?.map(clientModuleFromId).whereType<ClientModule>().toList());
@@ -78,7 +78,7 @@ class PinnedModulesController extends ChangeNotifier with SafeChangeNotifier {
   }
 
   Future<void> _persist() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     await prefs.setStringList(
       _storageKey,
       _pins.map((module) => module.storageId).toList(growable: false),

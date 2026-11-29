@@ -1,6 +1,6 @@
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/config/api_constants.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 
 /// 后台任务只持久保存服务器 ID，每次重新签名前校验任务的目标地址。
 abstract final class OnePanelDownloadSource {
@@ -32,19 +32,19 @@ abstract final class OnePanelDownloadSource {
   }
 
   static Future<void> remember(String taskId, String serverId) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     if (!await prefs.setString(_key(taskId), serverId)) {
       throw StateError('无法保存下载任务所属服务器');
     }
   }
 
   static Future<void> forget(String taskId) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     await prefs.remove(_key(taskId));
   }
 
   static Future<ApiConfig> owner(String taskId, Uri target) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final id = prefs.getString(_key(taskId));
     if (id == null) throw StateError('无法确定下载任务所属服务器');
     final config = await ApiConfigManager.getConfig(id);

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 import 'package:onepanel_client/shared/security_gateway/models/security_gateway_models.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SecurityGatewaySnapshotStore {
   SecurityGatewaySnapshotStore._();
@@ -90,7 +90,7 @@ class SecurityGatewaySnapshotStore {
 
   Future<void> _loadFromStorage() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencesStore.load();
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.trim().isEmpty) {
         return;
@@ -115,7 +115,7 @@ class SecurityGatewaySnapshotStore {
   }
 
   Future<void> _persistToStorage() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final payload =
         _snapshots.values.map(_snapshotToJson).toList(growable: false);
     await prefs.setString(_storageKey, jsonEncode(payload));

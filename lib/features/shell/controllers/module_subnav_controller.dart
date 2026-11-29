@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 
 class ModuleSubnavController extends ChangeNotifier with SafeChangeNotifier {
   ModuleSubnavController({
@@ -24,7 +24,7 @@ class ModuleSubnavController extends ChangeNotifier with SafeChangeNotifier {
       _orderedIds.skip(maxVisibleItems).toList(growable: false);
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final stored = prefs.getStringList(storageKey);
     _orderedIds = _normalize(stored ?? defaultOrder);
     _loaded = true;
@@ -33,14 +33,14 @@ class ModuleSubnavController extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> reorder(List<String> orderedIds) async {
     _orderedIds = _normalize(orderedIds);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     await prefs.setStringList(storageKey, _orderedIds);
     notifyListeners();
   }
 
   Future<void> reset() async {
     _orderedIds = List<String>.from(defaultOrder, growable: false);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     await prefs.remove(storageKey);
     notifyListeners();
   }

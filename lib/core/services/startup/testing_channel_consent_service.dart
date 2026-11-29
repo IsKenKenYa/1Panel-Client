@@ -1,5 +1,5 @@
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class TestingChannelConsentState {
   const TestingChannelConsentState({
@@ -21,7 +21,7 @@ class TestingChannelConsentService {
   static const String _consentKeyPrefix = 'startup.testing_consent';
 
   Future<TestingChannelConsentState> readState(String channel) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final packageInfo = await PackageInfo.fromPlatform();
     final versionKey = '${packageInfo.version}+${packageInfo.buildNumber}';
     final storageKey = '$_consentKeyPrefix.$channel.$versionKey';
@@ -36,7 +36,7 @@ class TestingChannelConsentService {
   }
 
   Future<void> markAccepted(TestingChannelConsentState state) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     await prefs.setBool(state.storageKey, true);
   }
 }

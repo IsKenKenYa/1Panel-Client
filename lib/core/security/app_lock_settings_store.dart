@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 
 class AppLockSettings {
   const AppLockSettings({
@@ -60,7 +60,7 @@ class AppLockSettingsStore {
   static const String _protectedModuleIdsKey = 'app_lock_protected_modules';
 
   Future<AppLockSettings> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
 
     final enabled =
         prefs.getBool(enabledPreferenceKey) ?? AppLockSettings.defaults.enabled;
@@ -85,7 +85,7 @@ class AppLockSettingsStore {
   }
 
   Future<void> save(AppLockSettings settings) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final current = await load();
     Future<void> write(Future<bool> operation) async {
       try {
