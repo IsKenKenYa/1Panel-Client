@@ -50,6 +50,15 @@ class AppDesignTokens {
   static const Color warning = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFDC2626);
 
+  /// 模块入口与指标徽标的柔和语义色板（配合 SectionEntryIconBadge 深浅自动校正对比度）。
+  static const Color accentBlue = Color(0xFF2563EB);
+  static const Color accentTeal = Color(0xFF0D9488);
+  static const Color accentIndigo = Color(0xFF4F46E5);
+  static const Color accentPurple = Color(0xFF7C3AED);
+  static const Color accentCyan = Color(0xFF0891B2);
+  static const Color accentOrange = Color(0xFFEA580C);
+  static const Color accentPink = Color(0xFFDB2777);
+
   static const EdgeInsets pagePadding = EdgeInsets.symmetric(
     horizontal: spacingLg,
     vertical: spacingLg,
