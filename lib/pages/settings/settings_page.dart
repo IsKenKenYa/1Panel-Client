@@ -176,9 +176,11 @@ class _SettingsPageState extends State<SettingsPage> {
       String title,
       String route, {
       String? subtitle,
+      Color? iconColor,
     }) {
       return SectionEntryItem(
         icon: icon,
+        iconColor: iconColor,
         title: title,
         subtitle: subtitle,
         onTap: () => openRouteRespectingShell(context, route),
@@ -209,6 +211,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   Icons.color_lens_outlined,
                   l10n.settingsTheme,
                   AppRoutes.settingsTheme,
+                  iconColor: AppDesignTokens.accentPurple,
                   subtitle: switch (themeMode) {
                     ThemeMode.light => l10n.themeLight,
                     ThemeMode.dark => l10n.themeDark,
@@ -218,6 +221,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 SectionEntryItem(
                   icon: Icons.design_services_outlined,
+                  iconColor: AppDesignTokens.accentIndigo,
                   title: l10n.settingsUIRenderMode,
                   subtitle: hostMissing
                       ? l10n.settingsUIRenderModeHostMissingStatus
@@ -234,6 +238,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   Icons.language_outlined,
                   l10n.settingsLanguage,
                   AppRoutes.settingsLanguage,
+                  iconColor: AppDesignTokens.accentBlue,
                   subtitle: switch (languageCode) {
                     'zh' => l10n.languageZh,
                     'en' => l10n.languageEn,
@@ -250,11 +255,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   Icons.lock_person_outlined,
                   l10n.settingsAppLock,
                   AppRoutes.settingsAppLock,
+                  iconColor: AppDesignTokens.success,
                 ),
                 destination(
                   Icons.folder_outlined,
                   l10n.settingsCacheTitle,
                   AppRoutes.settingsStorage,
+                  iconColor: AppDesignTokens.accentOrange,
                 ),
               ],
             ),
@@ -266,6 +273,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   Icons.dns_outlined,
                   l10n.settingsServerManagement,
                   AppRoutes.server,
+                  iconColor: AppDesignTokens.accentTeal,
                   subtitle: l10n.settingsServerManagementSubtitle,
                 ),
                 if (panelName != null)
@@ -273,6 +281,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     Icons.tune_outlined,
                     l10n.systemSettingsPanelSection,
                     AppRoutes.systemSettings,
+                    iconColor: AppDesignTokens.accentCyan,
                     subtitle: panelName,
                   ),
               ],
@@ -285,9 +294,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   Icons.feedback_outlined,
                   l10n.settingsFeedbackCenterTitle,
                   AppRoutes.settingsFeedbackCenter,
+                  iconColor: AppDesignTokens.accentPink,
                 ),
                 SectionEntryItem(
                   icon: Icons.slideshow_outlined,
+                  iconColor: AppDesignTokens.accentIndigo,
                   title: l10n.settingsResetOnboarding,
                   onTap: _resetOnboarding,
                 ),
@@ -295,11 +306,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   Icons.policy_outlined,
                   l10n.settingsLegalCenterTitle,
                   AppRoutes.settingsLegalCenter,
+                  iconColor: AppDesignTokens.accentTeal,
                 ),
                 destination(
                   Icons.info_outlined,
                   l10n.settingsAbout,
                   AppRoutes.settingsAbout,
+                  iconColor: AppDesignTokens.accentBlue,
                 ),
               ],
             ),
