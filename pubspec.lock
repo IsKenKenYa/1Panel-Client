@@ -385,7 +385,7 @@ packages:
     source: hosted
     version: "0.7.15"
   device_info_plus:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: "third_party/patched_packages/device_info_plus"
       relative: true

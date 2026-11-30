@@ -127,6 +127,7 @@ dependencies:
   liquid_glass_widgets: ^1.17.4
   encrypt: ^5.0.3
   pointycastle: ^3.9.1
+  device_info_plus: ^12.3.0
 
 dev_dependencies:
   flutter_test:

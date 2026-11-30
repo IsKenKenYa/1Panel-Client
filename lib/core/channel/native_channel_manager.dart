@@ -113,6 +113,8 @@ class NativeChannelManager implements NativeChannelPort {
         return NativeChannelReadHandlers.getTranslations();
       case 'getUIRenderMode':
         return NativeChannelReadHandlers.getUIRenderMode();
+      case 'checkAppUpdate':
+        return NativeChannelReadHandlers.checkAppUpdate(arguments);
 
       // ── Read: 新增 ─────────────────────────────────────────────────────
       case 'getCommands':
