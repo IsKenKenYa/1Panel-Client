@@ -13356,6 +13356,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appUpdateCurrentVersion => '当前版本';
 
   @override
+  String get appUpdateVersionLabel => '版本号';
+
+  @override
+  String get appUpdateStatusTitle => '更新状态';
+
+  @override
+  String get appUpdateSettingsTitle => '更新设置';
+
+  @override
+  String get appUpdateLastChecked => '上次检查';
+
+  @override
+  String get appUpdateReady => '下载完成，可安装';
+
+  @override
   String get appUpdateLatestVersion => '最新版本';
 
   @override

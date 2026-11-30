@@ -25957,6 +25957,36 @@ abstract class AppLocalizations {
   /// **'Current version'**
   String get appUpdateCurrentVersion;
 
+  /// No description provided for @appUpdateVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get appUpdateVersionLabel;
+
+  /// No description provided for @appUpdateStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update status'**
+  String get appUpdateStatusTitle;
+
+  /// No description provided for @appUpdateSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update settings'**
+  String get appUpdateSettingsTitle;
+
+  /// No description provided for @appUpdateLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked'**
+  String get appUpdateLastChecked;
+
+  /// No description provided for @appUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded; ready to install'**
+  String get appUpdateReady;
+
   /// No description provided for @appUpdateLatestVersion.
   ///
   /// In en, this message translates to:

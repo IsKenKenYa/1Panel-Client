@@ -13777,6 +13777,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appUpdateCurrentVersion => 'Current version';
 
   @override
+  String get appUpdateVersionLabel => 'Version';
+
+  @override
+  String get appUpdateStatusTitle => 'Update status';
+
+  @override
+  String get appUpdateSettingsTitle => 'Update settings';
+
+  @override
+  String get appUpdateLastChecked => 'Last checked';
+
+  @override
+  String get appUpdateReady => 'Downloaded; ready to install';
+
+  @override
   String get appUpdateLatestVersion => 'Latest version';
 
   @override

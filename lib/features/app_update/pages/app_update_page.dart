@@ -40,82 +40,107 @@ class AppUpdatePage extends StatelessWidget {
         controller.supportsInAppInstall &&
         controller.asset != null &&
         controller.asset!.sha256 != null;
-    final canInstall = status == AppUpdateStatus.ready &&
-        controller.downloadPath != null;
 
     return SettingsScaffold(
       title: l10n.appUpdateTitle,
       body: ListView(
         padding: AppDesignTokens.scrollPagePadding(context),
         children: [
-          SectionCard(
+          SectionPropertyList(
             title: l10n.appUpdateCurrentVersion,
-            child: Column(
-              children: [
-                _InfoRow(
-                  label: l10n.appUpdateCurrentVersion,
-                  value:
-                      '${controller.currentVersion} (${controller.currentBuildNumber})',
+            properties: [
+              SectionProperty(
+                label: l10n.appUpdateVersionLabel,
+                value:
+                    '${controller.currentVersion} (${controller.currentBuildNumber})',
+              ),
+              SectionProperty(
+                label: l10n.appUpdateChannel,
+                value: channelLabel,
+              ),
+              SectionProperty(
+                label: l10n.appUpdatePlatform,
+                value: _platformLabel(PlatformCapabilities.current()),
+              ),
+              if (controller.deviceAbi != null)
+                SectionProperty(
+                  label: l10n.appUpdateAbi,
+                  value: controller.deviceAbi!,
                 ),
-                _InfoRow(
-                  label: l10n.appUpdateChannel,
-                  value: channelLabel,
-                ),
-                _InfoRow(
-                  label: l10n.appUpdatePlatform,
-                  value: _platformLabel(PlatformCapabilities.current()),
-                ),
-                if (controller.deviceAbi != null)
-                  _InfoRow(
-                    label: l10n.appUpdateAbi,
-                    value: controller.deviceAbi!,
-                  ),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(height: AppDesignTokens.spacingMd),
+          const SizedBox(height: AppDesignTokens.spacingLg),
           SectionCard(
-            title: l10n.appUpdateNotesTitle,
+            title: l10n.appUpdateStatusTitle,
+            padding: AppDesignTokens.cardPadding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(_statusIcon(status), color: _statusColor(scheme, status)),
-                    const SizedBox(width: AppDesignTokens.spacingSm),
+                    SectionEntryIconBadge(
+                      icon: _statusIcon(status),
+                      color: _statusColor(scheme, status),
+                    ),
+                    const SizedBox(width: AppDesignTokens.spacingMd),
                     Expanded(
-                      child: Text(
-                        _statusText(l10n, controller),
-                        style: theme.textTheme.titleSmall,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _statusText(l10n, controller),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (status != AppUpdateStatus.checking &&
+                              controller.lastCheckAt != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              '${l10n.appUpdateLastChecked} '
+                              '${_formatDateTime(controller.lastCheckAt!)}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                          if (_releaseMeta(
+                                l10n,
+                                status,
+                                release,
+                                controller.asset,
+                              ) case final meta?) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              meta,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
                 ),
-                if (release != null &&
-                    (status == AppUpdateStatus.updateAvailable ||
-                        status == AppUpdateStatus.downloading ||
-                        status == AppUpdateStatus.ready ||
-                        status == AppUpdateStatus.installerHandoff)) ...[
-                  const SizedBox(height: AppDesignTokens.spacingSm),
-                  _InfoRow(
-                    label: l10n.appUpdateLatestVersion,
-                    value: release.version?.toString() ?? release.tagName,
+                if (status == AppUpdateStatus.checking) ...[
+                  const SizedBox(height: AppDesignTokens.spacingLg),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: const LinearProgressIndicator(minHeight: 6),
                   ),
-                  if (release.publishedAt != null)
-                    _InfoRow(
-                      label: l10n.appUpdateReleaseDate,
-                      value: _formatDate(release.publishedAt!),
-                    ),
-                  if (controller.asset != null)
-                    _InfoRow(
-                      label: l10n.appUpdateAssetSize,
-                      value: _formatBytes(controller.asset!.size),
-                    ),
                 ],
                 if (status == AppUpdateStatus.downloading) ...[
-                  const SizedBox(height: AppDesignTokens.spacingSm),
-                  LinearProgressIndicator(
-                    value: controller.downloadProgress,
+                  const SizedBox(height: AppDesignTokens.spacingLg),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: controller.downloadProgress,
+                      minHeight: 6,
+                    ),
                   ),
                 ],
                 if (status == AppUpdateStatus.error) ...[
@@ -127,59 +152,73 @@ class AppUpdatePage extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: AppDesignTokens.spacingMd),
-                Wrap(
-                  spacing: AppDesignTokens.spacingSm,
-                  runSpacing: AppDesignTokens.spacingSm,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: canCheck ? () => _check(context) : null,
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: Text(
-                        status == AppUpdateStatus.checking
-                            ? l10n.appUpdateChecking
-                            : l10n.appUpdateCheck,
-                      ),
-                    ),
-                    if (canDownload)
-                      FilledButton.icon(
-                        onPressed: () => _download(context),
-                        icon: const Icon(Icons.download_rounded),
-                        label: Text(l10n.appUpdateDownload),
-                      ),
-                    if (canInstall)
-                      FilledButton.icon(
-                        onPressed: () => _install(context),
-                        icon: const Icon(Icons.install_mobile_rounded),
-                        label: Text(l10n.appUpdateInstall),
-                      ),
-                    if (status == AppUpdateStatus.downloading)
-                      OutlinedButton.icon(
-                        onPressed: controller.cancelDownload,
-                        icon: const Icon(Icons.close_rounded),
-                        label: Text(l10n.appUpdateCancel),
-                      ),
-                    if (!controller.supportsInAppInstall ||
-                        (status == AppUpdateStatus.updateAvailable &&
-                            controller.asset?.sha256 == null))
-                      OutlinedButton.icon(
-                        onPressed: () => _openReleases(context),
-                        icon: const Icon(Icons.open_in_new_rounded),
-                        label: Text(l10n.appUpdateOpenReleases),
-                      ),
-                    if (release != null && release.body.trim().isNotEmpty)
-                      TextButton.icon(
-                        onPressed: () => _showNotes(context, release),
-                        icon: const Icon(Icons.article_outlined),
-                        label: Text(l10n.appUpdateNotesAction),
-                      ),
-                  ],
-                ),
+                if (status != AppUpdateStatus.checking) ...[
+                  const SizedBox(height: AppDesignTokens.spacingLg),
+                  Wrap(
+                    spacing: AppDesignTokens.spacingSm,
+                    runSpacing: AppDesignTokens.spacingSm,
+                    children: [
+                      if (status == AppUpdateStatus.downloading)
+                        OutlinedButton.icon(
+                          onPressed: controller.cancelDownload,
+                          icon: const Icon(Icons.close_rounded),
+                          label: Text(l10n.appUpdateCancel),
+                        )
+                      else if (status == AppUpdateStatus.updateAvailable) ...[
+                        if (canDownload)
+                          FilledButton.icon(
+                            onPressed: () => _download(context),
+                            icon: const Icon(Icons.download_rounded),
+                            label: Text(l10n.appUpdateDownload),
+                          )
+                        else
+                          FilledButton.tonalIcon(
+                            onPressed: () => _openReleases(context),
+                            icon: const Icon(Icons.open_in_new_rounded),
+                            label: Text(l10n.appUpdateOpenReleases),
+                          ),
+                      ] else if (status == AppUpdateStatus.ready)
+                        FilledButton.icon(
+                          onPressed: () => _install(context),
+                          icon: const Icon(Icons.install_mobile_rounded),
+                          label: Text(l10n.appUpdateInstall),
+                        )
+                      else if (status == AppUpdateStatus.installerHandoff)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _openReleases(context),
+                          icon: const Icon(Icons.open_in_new_rounded),
+                          label: Text(l10n.appUpdateOpenReleases),
+                        )
+                      else
+                        FilledButton.tonalIcon(
+                          onPressed: canCheck ? () => _check(context) : null,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(l10n.appUpdateCheck),
+                        ),
+                      if (status == AppUpdateStatus.error)
+                        OutlinedButton.icon(
+                          onPressed: () => _openReleases(context),
+                          icon: const Icon(Icons.open_in_new_rounded),
+                          label: Text(l10n.appUpdateOpenReleases),
+                        ),
+                      if (release != null && release.body.trim().isNotEmpty)
+                        TextButton.icon(
+                          onPressed: () => _showNotes(context, release),
+                          icon: const Icon(Icons.article_outlined),
+                          label: Text(l10n.appUpdateNotesAction),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-          const SizedBox(height: AppDesignTokens.spacingMd),
+          const SizedBox(height: AppDesignTokens.spacingLg),
           SectionCard(
+            title: l10n.appUpdateSettingsTitle,
+            description: controller.supportsInAppInstall
+                ? null
+                : l10n.appUpdateUnsupported,
             child: Column(
               children: [
                 SwitchListTile(
@@ -188,25 +227,24 @@ class AppUpdatePage extends StatelessWidget {
                   value: controller.autoCheckEnabled,
                   onChanged: (value) => controller.setAutoCheckEnabled(value),
                 ),
-                if (controller.supportsInAppInstall)
+                if (controller.supportsInAppInstall) ...[
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: AppDesignTokens.spacingLg,
+                    endIndent: AppDesignTokens.spacingLg,
+                    color: scheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
                   SwitchListTile(
                     title: Text(l10n.appUpdateWifiOnly),
                     subtitle: Text(l10n.appUpdateWifiOnlyDesc),
                     value: controller.wifiOnly,
                     onChanged: (value) => controller.setWifiOnly(value),
                   ),
+                ],
               ],
             ),
           ),
-          if (!controller.supportsInAppInstall) ...[
-            const SizedBox(height: AppDesignTokens.spacingSm),
-            Text(
-              l10n.appUpdateUnsupported,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -267,6 +305,29 @@ class AppUpdatePage extends StatelessWidget {
     );
   }
 
+  String? _releaseMeta(
+    AppLocalizations l10n,
+    AppUpdateStatus status,
+    AppRelease? release,
+    AppReleaseAsset? asset,
+  ) {
+    if (release == null) {
+      return null;
+    }
+    final parts = <String>[];
+    if (status != AppUpdateStatus.updateAvailable) {
+      final version = release.version?.toString() ?? release.tagName;
+      parts.add('${l10n.appUpdateLatestVersion} $version');
+    }
+    if (release.publishedAt != null) {
+      parts.add(_formatDate(release.publishedAt!));
+    }
+    if (asset != null) {
+      parts.add(_formatBytes(asset.size));
+    }
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   String _statusText(
     AppLocalizations l10n,
     AppUpdateController controller,
@@ -282,7 +343,7 @@ class AppUpdatePage extends StatelessWidget {
       AppUpdateStatus.downloading => l10n.appUpdateDownloading(
           ((controller.downloadProgress ?? 0) * 100).round(),
         ),
-      AppUpdateStatus.ready => l10n.appUpdateInstall,
+      AppUpdateStatus.ready => l10n.appUpdateReady,
       AppUpdateStatus.installerHandoff => l10n.appUpdateInstallerOpened,
       AppUpdateStatus.error => _errorText(l10n, controller.errorKind),
       AppUpdateStatus.idle => l10n.settingsUpdateSubtitleIdle,
@@ -336,13 +397,26 @@ class AppUpdatePage extends StatelessWidget {
     if (snapshot.isWeb) {
       return 'Web';
     }
-    return snapshot.targetPlatform.name;
+    return switch (snapshot.targetPlatform) {
+      TargetPlatform.android => 'Android',
+      TargetPlatform.iOS => 'iOS',
+      TargetPlatform.macOS => 'macOS',
+      TargetPlatform.windows => 'Windows',
+      TargetPlatform.linux => 'Linux',
+      TargetPlatform.fuchsia => 'Fuchsia',
+    };
   }
 
   String _formatDate(DateTime date) {
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
     return '${date.year}-$month-$day';
+  }
+
+  String _formatDateTime(DateTime date) {
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    return '${_formatDate(date)} $hour:$minute';
   }
 
   String _formatBytes(int bytes) {
@@ -365,43 +439,5 @@ class AppUpdatePage extends StatelessWidget {
         ? withoutDetails.substring(sectionIndex)
         : withoutDetails;
     return notes.trim();
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppDesignTokens.spacingSm),
-          Expanded(
-            flex: 3,
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
