@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 /// Website CORS configuration page.
 class WebsiteCorsPage extends StatefulWidget {
@@ -68,12 +69,21 @@ class _WebsiteCorsPageState extends State<WebsiteCorsPage> {
         child: _config == null
             ?  Center(child: Text(context.l10n.commonEmpty))
             : ListView(
-                padding: AppDesignTokens.cardPadding,
+                padding: AppDesignTokens.scrollPagePadding(context),
                 children: [
-                  Card(
+                  SectionCard(
+                    padding: EdgeInsets.zero,
                     child: SwitchListTile(
-                      title:  Text(context.l10n.websiteCorsTitle),
-                      subtitle: Text(_config?['enable'] == true ? 'Enabled' : 'Disabled'),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spacingLg,
+                      ),
+                      secondary: const Icon(Icons.shield_outlined),
+                      title: Text(context.l10n.websiteCorsTitle),
+                      subtitle: Text(
+                        _config?['enable'] == true
+                            ? context.l10n.systemSettingsEnabled
+                            : context.l10n.systemSettingsDisabled,
+                      ),
                       value: _config?['enable'] == true,
                       onChanged: _update,
                     ),
