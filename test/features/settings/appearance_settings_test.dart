@@ -41,10 +41,19 @@ void main() {
         );
 
     await tester.pumpWidget(page(scheme));
-    expect(find.byType(SwitchListTile), findsOneWidget);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ThemeSettingsPage)),
+    );
+    expect(
+      find.widgetWithText(SwitchListTile, l10n.themeDynamicColor),
+      findsOneWidget,
+    );
     expect(find.byTooltip('#2196F3'), findsNothing);
     await tester.pumpWidget(page(null));
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(
+      find.widgetWithText(SwitchListTile, l10n.themeDynamicColor),
+      findsNothing,
+    );
     expect(find.byTooltip('#2196F3'), findsOneWidget);
   });
 }

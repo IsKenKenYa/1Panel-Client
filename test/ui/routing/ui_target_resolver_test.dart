@@ -88,6 +88,7 @@ void main() {
         AppRoutes.settingsTheme,
         AppRoutes.settingsStorage,
         AppRoutes.settingsAppLock,
+        AppRoutes.settingsUpdate,
         AppRoutes.settingsAbout,
         ...AppRoutes.panelSettings,
       ]) {
