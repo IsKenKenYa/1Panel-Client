@@ -67,70 +67,71 @@ class AppLockSettingsPage extends StatelessWidget {
                             l10n.appLockDeviceAuthUnsupported),
                   ),
                 ),
-                const SizedBox(height: AppDesignTokens.spacingMd),
-                SectionCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    children: [
-                      SwitchListTile.adaptive(
-                        secondary: const Icon(Icons.lock_outlined),
-                        title: Text(l10n.appLockEnable),
-                        subtitle: Text(l10n.appLockEnableDesc),
-                        value: settings.enabled,
-                        onChanged: controller.isUnlocking
-                            ? null
-                            : (value) => saveAppPreference(context, () async {
-                                  if (value) {
-                                    final success =
-                                        await controller.enableWithVerification(
-                                      reason: l10n.appLockUnlockReasonEnable,
-                                    );
-                                    if (!context.mounted) {
-                                      return;
-                                    }
-                                    if (!success) {
-                                      SnackBarUtils.showError(
-                                        context,
-                                        controller.lastError ??
-                                            l10n.appLockAuthFailed,
-                                      );
-                                    }
+                const SizedBox(height: AppDesignTokens.spacingLg),
+                SectionCard.list(
+                  title: l10n.appLockBehaviorSection,
+                  children: [
+                    SwitchListTile.adaptive(
+                      secondary: const Icon(Icons.lock_outlined),
+                      title: Text(l10n.appLockEnable),
+                      subtitle: Text(l10n.appLockEnableDesc),
+                      value: settings.enabled,
+                      onChanged: controller.isUnlocking
+                          ? null
+                          : (value) => saveAppPreference(context, () async {
+                                if (value) {
+                                  final success =
+                                      await controller.enableWithVerification(
+                                    reason: l10n.appLockUnlockReasonEnable,
+                                  );
+                                  if (!context.mounted) {
                                     return;
                                   }
+                                  if (!success) {
+                                    SnackBarUtils.showError(
+                                      context,
+                                      controller.lastError ??
+                                          l10n.appLockAuthFailed,
+                                    );
+                                  }
+                                  return;
+                                }
 
-                                  await controller.disable();
-                                }),
-                      ),
-                      SwitchListTile.adaptive(
-                        secondary: const Icon(Icons.home_outlined),
-                        title: Text(l10n.appLockLockOnAppOpen),
-                        subtitle: Text(l10n.appLockLockOnAppOpenDesc),
-                        value: settings.lockOnAppOpen,
-                        onChanged: settings.enabled
-                            ? (value) => saveAppPreference(
-                                  context,
-                                  () => controller.updateLockOnAppOpen(value),
-                                )
-                            : null,
-                      ),
-                      SwitchListTile.adaptive(
-                        secondary: const Icon(Icons.shield_outlined),
-                        title: Text(l10n.appLockLockOnProtectedModule),
-                        subtitle: Text(l10n.appLockLockOnProtectedModuleDesc),
-                        value: settings.lockOnProtectedModule,
-                        onChanged: settings.enabled
-                            ? (value) => saveAppPreference(
-                                  context,
-                                  () => controller
-                                      .updateLockOnProtectedModule(value),
-                                )
-                            : null,
-                      ),
-                      ListTile(
-                        leading: const Icon(Icons.timer_outlined),
-                        title: Text(l10n.appLockRelockAfterMinutes),
-                        subtitle: DropdownButton<int>(
-                          isExpanded: true,
+                                await controller.disable();
+                              }),
+                    ),
+                    SwitchListTile.adaptive(
+                      secondary: const Icon(Icons.home_outlined),
+                      title: Text(l10n.appLockLockOnAppOpen),
+                      subtitle: Text(l10n.appLockLockOnAppOpenDesc),
+                      value: settings.lockOnAppOpen,
+                      onChanged: settings.enabled
+                          ? (value) => saveAppPreference(
+                                context,
+                                () => controller.updateLockOnAppOpen(value),
+                              )
+                          : null,
+                    ),
+                    SwitchListTile.adaptive(
+                      secondary: const Icon(Icons.shield_outlined),
+                      title: Text(l10n.appLockLockOnProtectedModule),
+                      subtitle: Text(l10n.appLockLockOnProtectedModuleDesc),
+                      value: settings.lockOnProtectedModule,
+                      onChanged: settings.enabled
+                          ? (value) => saveAppPreference(
+                                context,
+                                () => controller.updateLockOnProtectedModule(
+                                  value,
+                                ),
+                              )
+                          : null,
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.timer_outlined),
+                      title: Text(l10n.appLockRelockAfterMinutes),
+                      subtitle: Text(l10n.appLockRelockAfterMinutesDesc),
+                      trailing: DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
                           value: settings.relockAfterMinutes,
                           onChanged: settings.enabled
                               ? (value) {
@@ -158,91 +159,98 @@ class AppLockSettingsPage extends StatelessWidget {
                               .toList(growable: false),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppDesignTokens.spacingMd),
+                const SizedBox(height: AppDesignTokens.spacingLg),
                 SectionCard(
-                  padding: AppDesignTokens.pagePadding,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  title: l10n.appLockProtectedModules,
+                  description: l10n.appLockProtectedModulesDesc,
+                  action: Wrap(
+                    spacing: AppDesignTokens.spacingXs,
                     children: [
-                      Wrap(
-                        spacing: AppDesignTokens.spacingSm,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            l10n.appLockProtectedModules,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          TextButton(
-                            onPressed: settings.enabled &&
-                                    settings.lockOnProtectedModule
-                                ? () {
-                                    saveAppPreference(
-                                      context,
-                                      () => controller.updateProtectedModuleIds(
+                      TextButton(
+                        onPressed: settings.enabled &&
+                                settings.lockOnProtectedModule
+                            ? () {
+                                saveAppPreference(
+                                  context,
+                                  () =>
+                                      controller.updateProtectedModuleIds(
                                         moduleOptions
                                             .map(
                                               (module) => module.storageId,
                                             )
                                             .toList(growable: false),
                                       ),
-                                    );
-                                  }
-                                : null,
-                            child: Text(l10n.appLockSelectAll),
-                          ),
-                          TextButton(
-                            onPressed: settings.enabled &&
-                                    settings.lockOnProtectedModule
-                                ? () {
-                                    saveAppPreference(
-                                      context,
-                                      () => controller.updateProtectedModuleIds(
-                                        const <String>[],
-                                      ),
-                                    );
-                                  }
-                                : null,
-                            child: Text(l10n.appLockClearAll),
-                          ),
-                        ],
+                                );
+                              }
+                            : null,
+                        child: Text(l10n.appLockSelectAll),
                       ),
-                      if (!settings.lockOnProtectedModule)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: AppDesignTokens.spacingSm,
-                          ),
+                      TextButton(
+                        onPressed: settings.enabled &&
+                                settings.lockOnProtectedModule
+                            ? () {
+                                saveAppPreference(
+                                  context,
+                                  () => controller.updateProtectedModuleIds(
+                                    const <String>[],
+                                  ),
+                                );
+                              }
+                            : null,
+                        child: Text(l10n.appLockClearAll),
+                      ),
+                    ],
+                  ),
+                  child: !settings.lockOnProtectedModule
+                      ? Padding(
+                          padding: AppDesignTokens.cardPadding,
                           child: Text(
                             l10n.appLockNoProtectedModules,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         )
-                      else
-                        ...moduleOptions.map(
-                          (module) => CheckboxListTile.adaptive(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(module.label(l10n)),
-                            value: protectedModuleIds.contains(
-                              module.storageId,
-                            ),
-                            onChanged: settings.enabled
-                                ? (checked) {
-                                    saveAppPreference(
-                                      context,
-                                      () => controller.setModuleProtected(
-                                        module.storageId,
-                                        checked == true,
-                                      ),
-                                    );
-                                  }
-                                : null,
-                          ),
+                      : Column(
+                          children: [
+                            for (final (index, module)
+                                in moduleOptions.indexed) ...[
+                              CheckboxListTile.adaptive(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppDesignTokens.spacingLg,
+                                ),
+                                secondary: Icon(module.icon),
+                                title: Text(module.label(l10n)),
+                                value: protectedModuleIds.contains(
+                                  module.storageId,
+                                ),
+                                onChanged: settings.enabled
+                                    ? (checked) {
+                                        saveAppPreference(
+                                          context,
+                                          () => controller.setModuleProtected(
+                                            module.storageId,
+                                            checked == true,
+                                          ),
+                                        );
+                                      }
+                                    : null,
+                              ),
+                              if (index < moduleOptions.length - 1)
+                                Divider(
+                                  height: 1,
+                                  thickness: 1,
+                                  indent: AppDesignTokens.spacingLg,
+                                  endIndent: AppDesignTokens.spacingLg,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant
+                                      .withValues(alpha: 0.5),
+                                ),
+                            ],
+                          ],
                         ),
-                    ],
-                  ),
                 ),
               ],
             ),

@@ -1267,6 +1267,8 @@
   "appLockLockOnProtectedModule": "Require unlock for protected modules",
   "appLockLockOnProtectedModuleDesc": "Only selected modules will require another verification",
   "appLockRelockAfterMinutes": "Relock after background time",
+  "appLockRelockAfterMinutesDesc": "How long the app can stay in the background before asking again",
+  "appLockBehaviorSection": "Lock behavior",
   "appLockRelockAfterMinutesOption": "{minutes} min",
   "@appLockRelockAfterMinutesOption": {
     "placeholders": {
@@ -1276,6 +1278,7 @@
     }
   },
   "appLockProtectedModules": "Protected modules",
+  "appLockProtectedModulesDesc": "Choose the modules that require another verification",
   "appLockSelectAll": "Select all",
   "appLockClearAll": "Clear",
   "appLockNoProtectedModules": "Module protection is currently disabled.",

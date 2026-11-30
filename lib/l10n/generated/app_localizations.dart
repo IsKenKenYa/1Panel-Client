@@ -5600,6 +5600,18 @@ abstract class AppLocalizations {
   /// **'Relock after background time'**
   String get appLockRelockAfterMinutes;
 
+  /// No description provided for @appLockRelockAfterMinutesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How long the app can stay in the background before asking again'**
+  String get appLockRelockAfterMinutesDesc;
+
+  /// No description provided for @appLockBehaviorSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock behavior'**
+  String get appLockBehaviorSection;
+
   /// No description provided for @appLockRelockAfterMinutesOption.
   ///
   /// In en, this message translates to:
@@ -5611,6 +5623,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Protected modules'**
   String get appLockProtectedModules;
+
+  /// No description provided for @appLockProtectedModulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the modules that require another verification'**
+  String get appLockProtectedModulesDesc;
 
   /// No description provided for @appLockSelectAll.
   ///

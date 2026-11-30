@@ -1266,6 +1266,8 @@
   "appLockLockOnProtectedModule": "访问受保护模块时要求解锁",
   "appLockLockOnProtectedModuleDesc": "仅对你选择的模块再次验证身份",
   "appLockRelockAfterMinutes": "后台停留后重新上锁",
+  "appLockRelockAfterMinutesDesc": "回到前台后再次验证身份的时间",
+  "appLockBehaviorSection": "锁定行为",
   "appLockRelockAfterMinutesOption": "{minutes} 分钟",
   "@appLockRelockAfterMinutesOption": {
     "placeholders": {
@@ -1275,6 +1277,7 @@
     }
   },
   "appLockProtectedModules": "受保护模块",
+  "appLockProtectedModulesDesc": "选择需要再次验证身份的功能模块",
   "appLockSelectAll": "全选",
   "appLockClearAll": "清空",
   "appLockNoProtectedModules": "当前未启用模块级保护。",

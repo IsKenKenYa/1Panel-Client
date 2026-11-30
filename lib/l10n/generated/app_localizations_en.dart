@@ -2977,12 +2977,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockRelockAfterMinutes => 'Relock after background time';
 
   @override
+  String get appLockRelockAfterMinutesDesc =>
+      'How long the app can stay in the background before asking again';
+
+  @override
+  String get appLockBehaviorSection => 'Lock behavior';
+
+  @override
   String appLockRelockAfterMinutesOption(int minutes) {
     return '$minutes min';
   }
 
   @override
   String get appLockProtectedModules => 'Protected modules';
+
+  @override
+  String get appLockProtectedModulesDesc =>
+      'Choose the modules that require another verification';
 
   @override
   String get appLockSelectAll => 'Select all';

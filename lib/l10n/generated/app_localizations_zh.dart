@@ -2869,12 +2869,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appLockRelockAfterMinutes => '后台停留后重新上锁';
 
   @override
+  String get appLockRelockAfterMinutesDesc => '回到前台后再次验证身份的时间';
+
+  @override
+  String get appLockBehaviorSection => '锁定行为';
+
+  @override
   String appLockRelockAfterMinutesOption(int minutes) {
     return '$minutes 分钟';
   }
 
   @override
   String get appLockProtectedModules => '受保护模块';
+
+  @override
+  String get appLockProtectedModulesDesc => '选择需要再次验证身份的功能模块';
 
   @override
   String get appLockSelectAll => '全选';
