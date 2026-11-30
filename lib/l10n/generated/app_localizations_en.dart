@@ -4717,6 +4717,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appStoreUpdate => 'Update';
 
   @override
+  String get appStoreUpdatable => 'Updates';
+
+  @override
+  String get appStoreUpdatesEmptyTitle => 'No updates available';
+
+  @override
+  String get appStoreUpdatesEmptyDesc => 'All installed apps are up to date.';
+
+  @override
+  String get appStoreAllCategories => 'All';
+
+  @override
+  String get appDetailSpecsTitle => 'Specifications';
+
+  @override
+  String get appDetailKeyLabel => 'App Key';
+
+  @override
+  String get appDetailArchLabel => 'Architectures';
+
+  @override
+  String get appDetailMemoryLabel => 'Memory Required';
+
+  @override
+  String get appDetailGpuLabel => 'GPU Support';
+
+  @override
+  String get appDetailLatestVersionLabel => 'Latest Version';
+
+  @override
+  String get appDetailWebsiteLabel => 'Website';
+
+  @override
+  String get appDetailGithubLabel => 'GitHub';
+
+  @override
+  String get appDetailSupported => 'Supported';
+
+  @override
+  String get appDetailUnsupported => 'Not Supported';
+
+  @override
   String get appStoreSearchHint => 'Search apps';
 
   @override

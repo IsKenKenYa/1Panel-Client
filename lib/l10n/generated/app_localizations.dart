@@ -8834,6 +8834,90 @@ abstract class AppLocalizations {
   /// **'Update'**
   String get appStoreUpdate;
 
+  /// No description provided for @appStoreUpdatable.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get appStoreUpdatable;
+
+  /// No description provided for @appStoreUpdatesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No updates available'**
+  String get appStoreUpdatesEmptyTitle;
+
+  /// No description provided for @appStoreUpdatesEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'All installed apps are up to date.'**
+  String get appStoreUpdatesEmptyDesc;
+
+  /// No description provided for @appStoreAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get appStoreAllCategories;
+
+  /// No description provided for @appDetailSpecsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get appDetailSpecsTitle;
+
+  /// No description provided for @appDetailKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App Key'**
+  String get appDetailKeyLabel;
+
+  /// No description provided for @appDetailArchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Architectures'**
+  String get appDetailArchLabel;
+
+  /// No description provided for @appDetailMemoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Required'**
+  String get appDetailMemoryLabel;
+
+  /// No description provided for @appDetailGpuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GPU Support'**
+  String get appDetailGpuLabel;
+
+  /// No description provided for @appDetailLatestVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Version'**
+  String get appDetailLatestVersionLabel;
+
+  /// No description provided for @appDetailWebsiteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get appDetailWebsiteLabel;
+
+  /// No description provided for @appDetailGithubLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get appDetailGithubLabel;
+
+  /// No description provided for @appDetailSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported'**
+  String get appDetailSupported;
+
+  /// No description provided for @appDetailUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Supported'**
+  String get appDetailUnsupported;
+
   /// No description provided for @appStoreSearchHint.
   ///
   /// In en, this message translates to:

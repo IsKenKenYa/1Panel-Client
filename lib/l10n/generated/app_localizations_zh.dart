@@ -4550,6 +4550,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appStoreUpdate => '更新';
 
   @override
+  String get appStoreUpdatable => '可更新';
+
+  @override
+  String get appStoreUpdatesEmptyTitle => '暂无可更新应用';
+
+  @override
+  String get appStoreUpdatesEmptyDesc => '所有已安装应用均为最新版本。';
+
+  @override
+  String get appStoreAllCategories => '全部';
+
+  @override
+  String get appDetailSpecsTitle => '应用规格';
+
+  @override
+  String get appDetailKeyLabel => '应用标识';
+
+  @override
+  String get appDetailArchLabel => '支持架构';
+
+  @override
+  String get appDetailMemoryLabel => '建议内存';
+
+  @override
+  String get appDetailGpuLabel => 'GPU 支持';
+
+  @override
+  String get appDetailLatestVersionLabel => '最新版本';
+
+  @override
+  String get appDetailWebsiteLabel => '官网';
+
+  @override
+  String get appDetailGithubLabel => 'GitHub';
+
+  @override
+  String get appDetailSupported => '支持';
+
+  @override
+  String get appDetailUnsupported => '不支持';
+
+  @override
   String get appStoreSearchHint => '搜索应用';
 
   @override
