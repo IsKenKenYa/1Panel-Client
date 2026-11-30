@@ -3999,6 +3999,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get proxySettingsEnable => '启用代理';
 
   @override
+  String get proxySettingsConnectionSection => '代理服务器';
+
+  @override
   String get proxySettingsType => '代理类型';
 
   @override

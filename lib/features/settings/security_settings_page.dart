@@ -72,9 +72,13 @@ class SecuritySettingsPage extends StatelessWidget {
           const SizedBox(height: AppDesignTokens.spacingMd),
           SectionCard(
             title: l10n.securitySettingsPasswordPolicy,
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spacingLg,
+                  ),
                   secondary: const Icon(Icons.password_outlined),
                   title: Text(l10n.securitySettingsComplexityVerification),
                   value: complexityEnabled,
@@ -85,8 +89,20 @@ class SecuritySettingsPage extends StatelessWidget {
                     value ? 'Enable' : 'Disable',
                   ),
                 ),
-                const Divider(height: 1),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: AppDesignTokens.spacingLg,
+                  endIndent: AppDesignTokens.spacingLg,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .outlineVariant
+                      .withValues(alpha: 0.5),
+                ),
                 ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spacingLg,
+                  ),
                   leading: const Icon(Icons.calendar_today_outlined),
                   title: Text(l10n.securitySettingsExpirationDays),
                   subtitle: Text(settings?.expirationDays ?? '0'),

@@ -21,6 +21,9 @@ class LanguageSettingsPage extends StatelessWidget {
         padding: AppDesignTokens.scrollPagePadding(context),
         children: [
           SectionCard(
+            title: l10n.settingsLanguage,
+            description: l10n.settingsLanguageHint,
+            padding: EdgeInsets.zero,
             child: RadioGroup<String>(
               groupValue: language ?? 'system',
               onChanged: (value) {
@@ -35,11 +38,46 @@ class LanguageSettingsPage extends StatelessWidget {
               child: Column(
                 children: [
                   RadioListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     value: 'system',
                     title: Text(l10n.languageSystem),
                   ),
-                  RadioListTile(value: 'zh', title: Text(l10n.languageZh)),
-                  RadioListTile(value: 'en', title: Text(l10n.languageEn)),
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: AppDesignTokens.spacingLg,
+                    endIndent: AppDesignTokens.spacingLg,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .outlineVariant
+                        .withValues(alpha: 0.5),
+                  ),
+                  RadioListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
+                    value: 'zh',
+                    title: Text(l10n.languageZh),
+                  ),
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: AppDesignTokens.spacingLg,
+                    endIndent: AppDesignTokens.spacingLg,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .outlineVariant
+                        .withValues(alpha: 0.5),
+                  ),
+                  RadioListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
+                    value: 'en',
+                    title: Text(l10n.languageEn),
+                  ),
                 ],
               ),
             ),

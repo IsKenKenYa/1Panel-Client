@@ -1763,6 +1763,7 @@
   "snapshotDeleteErrorTitle": "Failed to delete snapshot",
   "proxySettingsTitle": "Proxy Settings",
   "proxySettingsEnable": "Enable Proxy",
+  "proxySettingsConnectionSection": "Proxy server",
   "proxySettingsType": "Proxy Type",
   "proxySettingsHttp": "HTTP Proxy",
   "proxySettingsHttps": "HTTPS Proxy",

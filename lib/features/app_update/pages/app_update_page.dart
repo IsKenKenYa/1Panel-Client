@@ -219,9 +219,14 @@ class AppUpdatePage extends StatelessWidget {
             description: controller.supportsInAppInstall
                 ? null
                 : l10n.appUpdateUnsupported,
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spacingLg,
+                  ),
+                  secondary: const Icon(Icons.autorenew_rounded),
                   title: Text(l10n.appUpdateAutoCheck),
                   subtitle: Text(l10n.appUpdateAutoCheckDesc),
                   value: controller.autoCheckEnabled,
@@ -236,6 +241,10 @@ class AppUpdatePage extends StatelessWidget {
                     color: scheme.outlineVariant.withValues(alpha: 0.5),
                   ),
                   SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
+                    secondary: const Icon(Icons.wifi_rounded),
                     title: Text(l10n.appUpdateWifiOnly),
                     subtitle: Text(l10n.appUpdateWifiOnlyDesc),
                     value: controller.wifiOnly,

@@ -4157,6 +4157,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proxySettingsEnable => 'Enable Proxy';
 
   @override
+  String get proxySettingsConnectionSection => 'Proxy server';
+
+  @override
   String get proxySettingsType => 'Proxy Type';
 
   @override

@@ -220,8 +220,13 @@ class _MonitorSettingsPageState extends State<MonitorSettingsPage> {
               padding: AppDesignTokens.pagePadding,
               children: [
                 SectionCard(
-                  title: widget.server.name,
+                  title: l10n.monitorSettings,
+                  description: widget.server.name,
+                  padding: EdgeInsets.zero,
                   child: SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     secondary: const Icon(Icons.monitor_heart_outlined),
                     title: Text(l10n.monitorSettingsEnable),
                     value: settings.enabled!,
@@ -287,7 +292,11 @@ class _MonitorSettingsPageState extends State<MonitorSettingsPage> {
                 ),
                 const SizedBox(height: AppDesignTokens.spacingMd),
                 SectionCard(
+                  padding: EdgeInsets.zero,
                   child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     leading: const Icon(Icons.delete_outline),
                     iconColor: Theme.of(context).colorScheme.error,
                     textColor: Theme.of(context).colorScheme.error,

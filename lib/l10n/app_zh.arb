@@ -1710,6 +1710,7 @@
   "snapshotDeleteErrorTitle": "删除快照失败",
   "proxySettingsTitle": "代理设置",
   "proxySettingsEnable": "启用代理",
+  "proxySettingsConnectionSection": "代理服务器",
   "proxySettingsType": "代理类型",
   "proxySettingsHttp": "HTTP代理",
   "proxySettingsHttps": "HTTPS代理",

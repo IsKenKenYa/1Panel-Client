@@ -71,7 +71,11 @@ class _ProxySettingsPageState extends State<ProxySettingsPage> {
           padding: AppDesignTokens.pagePadding,
           children: [
             SectionCard(
+              padding: EdgeInsets.zero,
               child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppDesignTokens.spacingLg,
+                ),
                 secondary: const Icon(Icons.vpn_lock_outlined),
                 title: Text(l10n.proxySettingsEnable),
                 value: _enabled,
@@ -82,12 +86,16 @@ class _ProxySettingsPageState extends State<ProxySettingsPage> {
                 },
               ),
             ),
-            const SizedBox(height: AppDesignTokens.spacingMd),
+            const SizedBox(height: AppDesignTokens.spacingLg),
             SectionCard(
-              title: l10n.proxySettingsTitle,
+              title: l10n.proxySettingsConnectionSection,
+              padding: EdgeInsets.zero,
               child: Column(
                 children: [
                   ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     leading: const Icon(Icons.category_outlined),
                     title: Text(l10n.proxySettingsType),
                     trailing: DropdownButton<String>(
@@ -110,7 +118,9 @@ class _ProxySettingsPageState extends State<ProxySettingsPage> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     child: TextFormField(
                       controller: _hostController,
                       decoration: InputDecoration(
@@ -128,7 +138,9 @@ class _ProxySettingsPageState extends State<ProxySettingsPage> {
                   ),
                   const SizedBox(height: 8),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     child: TextFormField(
                       controller: _portController,
                       decoration: InputDecoration(
@@ -147,7 +159,9 @@ class _ProxySettingsPageState extends State<ProxySettingsPage> {
                   ),
                   const SizedBox(height: 8),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     child: TextFormField(
                       controller: _userController,
                       decoration: InputDecoration(
@@ -159,7 +173,9 @@ class _ProxySettingsPageState extends State<ProxySettingsPage> {
                   ),
                   const SizedBox(height: 8),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     child: TextFormField(
                       controller: _passwordController,
                       decoration: InputDecoration(

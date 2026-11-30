@@ -7760,6 +7760,12 @@ abstract class AppLocalizations {
   /// **'Enable Proxy'**
   String get proxySettingsEnable;
 
+  /// No description provided for @proxySettingsConnectionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy server'**
+  String get proxySettingsConnectionSection;
+
   /// No description provided for @proxySettingsType.
   ///
   /// In en, this message translates to:

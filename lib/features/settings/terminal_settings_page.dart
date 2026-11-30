@@ -209,8 +209,13 @@ class _TerminalSettingsPageState extends State<TerminalSettingsPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: AppDesignTokens.spacingMd),
                 SectionCard(
+                  padding: EdgeInsets.zero,
                   child: SwitchListTile.adaptive(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     secondary: const Icon(Icons.flash_on_outlined),
                     title: Text(l10n.terminalSettingsCursorBlink),
                     value:
@@ -324,9 +329,13 @@ class _TerminalSettingsPageState extends State<TerminalSettingsPage> {
                 const SizedBox(height: AppDesignTokens.spacingMd),
                 SectionCard(
                   title: l10n.terminalSettingsDefaultLocalConnection,
+                  padding: EdgeInsets.zero,
                   child: Column(
                     children: [
                       SwitchListTile.adaptive(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignTokens.spacingLg,
+                        ),
                         secondary: const Icon(Icons.computer_outlined),
                         title: Text(l10n.terminalSettingsShowLocalByDefault),
                         subtitle: Text(connection?.summary ?? '-'),
@@ -351,7 +360,20 @@ class _TerminalSettingsPageState extends State<TerminalSettingsPage> {
                           }
                         },
                       ),
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: AppDesignTokens.spacingLg,
+                        endIndent: AppDesignTokens.spacingLg,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .outlineVariant
+                            .withValues(alpha: 0.5),
+                      ),
                       ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignTokens.spacingLg,
+                        ),
                         leading: const Icon(Icons.settings_ethernet_outlined),
                         title: Text(l10n.terminalSettingsCurrentConnection),
                         subtitle: Text(connection?.summary ?? '-'),

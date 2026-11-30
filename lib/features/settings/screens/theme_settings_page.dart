@@ -39,6 +39,9 @@ class ThemeSettingsPage extends StatelessWidget {
     final l10n = context.l10n;
     final themeController = context.watch<ThemeController>();
     final hasSystemPalette = context.watch<ColorScheme?>() != null;
+    final rowPadding = const EdgeInsets.symmetric(
+      horizontal: AppDesignTokens.spacingLg,
+    );
 
     return SettingsScaffold(
       title: l10n.settingsThemeDisplay,
@@ -46,6 +49,9 @@ class ThemeSettingsPage extends StatelessWidget {
         padding: AppDesignTokens.scrollPagePadding(context),
         children: [
           SectionCard(
+            title: l10n.settingsTheme,
+            description: l10n.settingsThemeSubtitle,
+            padding: EdgeInsets.zero,
             child: RadioGroup<ThemeMode>(
               groupValue: themeController.themeMode,
               onChanged: (value) {
@@ -59,14 +65,19 @@ class ThemeSettingsPage extends StatelessWidget {
               child: Column(
                 children: [
                   RadioListTile(
+                    contentPadding: rowPadding,
                     value: ThemeMode.system,
                     title: Text(l10n.themeSystem),
                   ),
+                  const _RowDivider(),
                   RadioListTile(
+                    contentPadding: rowPadding,
                     value: ThemeMode.light,
                     title: Text(l10n.themeLight),
                   ),
+                  const _RowDivider(),
                   RadioListTile(
+                    contentPadding: rowPadding,
                     value: ThemeMode.dark,
                     title: Text(l10n.themeDark),
                   ),
@@ -75,9 +86,12 @@ class ThemeSettingsPage extends StatelessWidget {
             ),
           ),
           if (hasSystemPalette) ...[
-            const SizedBox(height: AppDesignTokens.spacingMd),
+            const SizedBox(height: AppDesignTokens.spacingLg),
             SectionCard(
+              padding: EdgeInsets.zero,
               child: SwitchListTile(
+                contentPadding: rowPadding,
+                secondary: const Icon(Icons.palette_outlined),
                 title: Text(l10n.themeDynamicColor),
                 subtitle: Text(l10n.themeDynamicColorDesc),
                 value: themeController.useDynamicColor,
@@ -89,10 +103,11 @@ class ThemeSettingsPage extends StatelessWidget {
             ),
           ],
           if (!hasSystemPalette || !themeController.useDynamicColor) ...[
-            const SizedBox(height: AppDesignTokens.spacingMd),
+            const SizedBox(height: AppDesignTokens.spacingLg),
             SectionCard(
               title: l10n.themeSeedColor,
-              padding: const EdgeInsets.all(AppDesignTokens.spacingMd),
+              description: l10n.themeSeedColorFallbackDesc,
+              padding: AppDesignTokens.cardPadding,
               child: Wrap(
                 spacing: AppDesignTokens.spacingSm,
                 runSpacing: AppDesignTokens.spacingSm,
@@ -111,10 +126,11 @@ class ThemeSettingsPage extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppDesignTokens.spacingMd),
+          const SizedBox(height: AppDesignTokens.spacingLg),
           SectionCard(
             title: l10n.settingsTextScale,
             description: l10n.settingsTextScaleDesc,
+            padding: EdgeInsets.zero,
             child: RadioGroup<AppTextScale>(
               groupValue: themeController.textScale,
               onChanged: (value) {
@@ -128,14 +144,19 @@ class ThemeSettingsPage extends StatelessWidget {
               child: Column(
                 children: [
                   RadioListTile(
+                    contentPadding: rowPadding,
                     value: AppTextScale.system,
                     title: Text(l10n.settingsTextScaleSystem),
                   ),
+                  const _RowDivider(),
                   RadioListTile(
+                    contentPadding: rowPadding,
                     value: AppTextScale.large,
                     title: Text(l10n.settingsTextScaleLarge),
                   ),
+                  const _RowDivider(),
                   RadioListTile(
+                    contentPadding: rowPadding,
                     value: AppTextScale.extraLarge,
                     title: Text(l10n.settingsTextScaleExtraLarge),
                   ),
@@ -143,9 +164,12 @@ class ThemeSettingsPage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppDesignTokens.spacingMd),
+          const SizedBox(height: AppDesignTokens.spacingLg),
           SectionCard(
+            padding: EdgeInsets.zero,
             child: SwitchListTile(
+              contentPadding: rowPadding,
+              secondary: const Icon(Icons.motion_photos_off_outlined),
               title: Text(l10n.settingsReduceMotion),
               subtitle: Text(l10n.settingsReduceMotionDesc),
               value: themeController.reduceMotion,
@@ -157,6 +181,23 @@ class ThemeSettingsPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RowDivider extends StatelessWidget {
+  const _RowDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: AppDesignTokens.spacingLg,
+      endIndent: AppDesignTokens.spacingLg,
+      color: Theme.of(context).colorScheme.outlineVariant.withValues(
+            alpha: 0.5,
+          ),
     );
   }
 }
