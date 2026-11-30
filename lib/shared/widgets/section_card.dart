@@ -34,6 +34,10 @@ class SectionTitle extends StatelessWidget {
 ///
 /// 若分组内容是一组可点击入口（icon + title + chevron 列表），
 /// 请使用 [SectionEntryList]，不要手工拼 ListTile。
+///
+/// 分组标题必须放在卡片外（本组件的 `title`），禁止在卡片正文里再用
+/// `titleMedium` 充当分区标题；卡片内的开关/单选/复选行需要 16dp 横向
+/// 内边距，成组时优先使用 [SectionCard.list] 获得统一分隔线。
 class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
