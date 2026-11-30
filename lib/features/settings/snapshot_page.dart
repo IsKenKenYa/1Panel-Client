@@ -100,17 +100,9 @@ class _SnapshotPageState extends State<SnapshotPage> {
     AppLocalizations l10n,
   ) {
     if (_loadError != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(_loadError!, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _loadData, child: Text(l10n.commonRetry)),
-          ],
-        ),
+      return ModuleErrorStateWidget(
+        message: _loadError,
+        onRetry: _loadData,
       );
     }
 
@@ -118,13 +110,36 @@ class _SnapshotPageState extends State<SnapshotPage> {
       return _buildEmptyState(context, l10n);
     }
 
-    return ListView.builder(
-      padding: AppDesignTokens.pagePadding,
-      itemCount: snapshots.length,
-      itemBuilder: (context, index) {
-        final snapshot = snapshots[index] as Map<String, dynamic>;
-        return _buildSnapshotCard(context, theme, snapshot, l10n);
-      },
+    return ListView(
+      padding: AppDesignTokens.scrollPagePadding(context),
+      children: [
+        SectionCard(
+          title: l10n.snapshotTitle,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final (index, snapshot) in snapshots.indexed) ...[
+                _buildSnapshotRow(
+                  context,
+                  theme,
+                  snapshot as Map<String, dynamic>,
+                  l10n,
+                ),
+                if (index < snapshots.length - 1)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: AppDesignTokens.spacingLg,
+                    endIndent: AppDesignTokens.spacingLg,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.5,
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -147,50 +162,51 @@ class _SnapshotPageState extends State<SnapshotPage> {
     );
   }
 
-  Widget _buildSnapshotCard(
+  Widget _buildSnapshotRow(
     BuildContext context,
     ThemeData theme,
     Map<String, dynamic> snapshot,
     AppLocalizations l10n,
   ) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppDesignTokens.spacingSm),
-      child: ListTile(
-        leading: const Icon(Icons.photo_library_outlined),
-        title: Text(snapshot['name'] ?? 'Snapshot ${snapshot['id']}'),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${l10n.snapshotCreatedAt}: ${snapshot['createdAt'] ?? '-'}'),
-            Text(
-              '${l10n.snapshotDescription}: ${snapshot['description'] ?? '-'}',
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppDesignTokens.spacingLg,
+        vertical: AppDesignTokens.spacingXs,
+      ),
+      leading: const Icon(Icons.photo_library_outlined),
+      title: Text(snapshot['name'] ?? 'Snapshot ${snapshot['id']}'),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${l10n.snapshotCreatedAt}: ${snapshot['createdAt'] ?? '-'}'),
+          Text(
+            '${l10n.snapshotDescription}: ${snapshot['description'] ?? '-'}',
+          ),
+        ],
+      ),
+      isThreeLine: true,
+      trailing: PopupMenuButton<String>(
+        onSelected: (value) =>
+            _handleSnapshotAction(context, value, snapshot, l10n),
+        itemBuilder: (context) => [
+          PopupMenuItem(value: 'recover', child: Text(l10n.snapshotRecover)),
+          PopupMenuItem(
+            value: 'rollback',
+            child: Text(l10n.snapshotRollback),
+          ),
+          PopupMenuItem(
+            value: 'editDesc',
+            child: Text(l10n.snapshotEditDesc),
+          ),
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            value: 'delete',
+            child: Text(
+              l10n.snapshotDelete,
+              style: TextStyle(color: theme.colorScheme.error),
             ),
-          ],
-        ),
-        isThreeLine: true,
-        trailing: PopupMenuButton<String>(
-          onSelected: (value) =>
-              _handleSnapshotAction(context, value, snapshot, l10n),
-          itemBuilder: (context) => [
-            PopupMenuItem(value: 'recover', child: Text(l10n.snapshotRecover)),
-            PopupMenuItem(
-              value: 'rollback',
-              child: Text(l10n.snapshotRollback),
-            ),
-            PopupMenuItem(
-              value: 'editDesc',
-              child: Text(l10n.snapshotEditDesc),
-            ),
-            const PopupMenuDivider(),
-            PopupMenuItem(
-              value: 'delete',
-              child: Text(
-                l10n.snapshotDelete,
-                style: const TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
