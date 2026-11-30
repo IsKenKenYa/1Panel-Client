@@ -72,6 +72,9 @@ class AppLockSettingsPage extends StatelessWidget {
                   title: l10n.appLockBehaviorSection,
                   children: [
                     SwitchListTile.adaptive(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spacingLg,
+                      ),
                       secondary: const Icon(Icons.lock_outlined),
                       title: Text(l10n.appLockEnable),
                       subtitle: Text(l10n.appLockEnableDesc),
@@ -101,6 +104,9 @@ class AppLockSettingsPage extends StatelessWidget {
                               }),
                     ),
                     SwitchListTile.adaptive(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spacingLg,
+                      ),
                       secondary: const Icon(Icons.home_outlined),
                       title: Text(l10n.appLockLockOnAppOpen),
                       subtitle: Text(l10n.appLockLockOnAppOpenDesc),
@@ -113,6 +119,9 @@ class AppLockSettingsPage extends StatelessWidget {
                           : null,
                     ),
                     SwitchListTile.adaptive(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spacingLg,
+                      ),
                       secondary: const Icon(Icons.shield_outlined),
                       title: Text(l10n.appLockLockOnProtectedModule),
                       subtitle: Text(l10n.appLockLockOnProtectedModuleDesc),
@@ -127,6 +136,9 @@ class AppLockSettingsPage extends StatelessWidget {
                           : null,
                     ),
                     ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spacingLg,
+                      ),
                       leading: const Icon(Icons.timer_outlined),
                       title: Text(l10n.appLockRelockAfterMinutes),
                       subtitle: Text(l10n.appLockRelockAfterMinutesDesc),
