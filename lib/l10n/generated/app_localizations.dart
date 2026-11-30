@@ -5093,13 +5093,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutProjectSummary.
   ///
   /// In en, this message translates to:
-  /// **'KenPanel is a third-party client for managing 1Panel servers across multiple environments.'**
+  /// **'KenPanel is a third-party cross-platform client for mainstream Linux panels such as 1Panel and DPanel, with unified multi-environment management and ongoing community panel support.'**
   String get aboutProjectSummary;
 
   /// No description provided for @aboutProjectFeatureList.
   ///
   /// In en, this message translates to:
-  /// **'Core capabilities: multi-server management, file and website operations, terminal access, and status monitoring.'**
+  /// **'Core capabilities: multi-server management, container and file operations, website management, terminal access, and status monitoring.'**
   String get aboutProjectFeatureList;
 
   /// No description provided for @aboutFeedbackAction.
@@ -9191,7 +9191,7 @@ abstract class AppLocalizations {
   /// No description provided for @appUpdateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Update App'**
+  /// **'Software update'**
   String get appUpdateTitle;
 
   /// No description provided for @appUpdateConfirm.
@@ -25854,6 +25854,456 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2FA verification failed'**
   String get panelSessionErrMfaVerifyFailed;
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching settings'**
+  String get settingsSearchEmpty;
+
+  /// No description provided for @settingsThemeDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme & display'**
+  String get settingsThemeDisplay;
+
+  /// No description provided for @settingsUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Software update'**
+  String get settingsUpdateTitle;
+
+  /// No description provided for @settingsUpdateSubtitleIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get settingsUpdateSubtitleIdle;
+
+  /// No description provided for @settingsUpdateSubtitleChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates'**
+  String get settingsUpdateSubtitleChecking;
+
+  /// No description provided for @settingsUpdateSubtitleLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get settingsUpdateSubtitleLatest;
+
+  /// No description provided for @settingsUpdateSubtitleAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} available'**
+  String settingsUpdateSubtitleAvailable(String version);
+
+  /// No description provided for @settingsUpdateSubtitleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed'**
+  String get settingsUpdateSubtitleError;
+
+  /// No description provided for @settingsTextScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingsTextScale;
+
+  /// No description provided for @settingsTextScaleSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get settingsTextScaleSystem;
+
+  /// No description provided for @settingsTextScaleLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get settingsTextScaleLarge;
+
+  /// No description provided for @settingsTextScaleExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get settingsTextScaleExtraLarge;
+
+  /// No description provided for @settingsTextScaleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales on top of the system text size, capped at 2.0x'**
+  String get settingsTextScaleDesc;
+
+  /// No description provided for @settingsReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get settingsReduceMotion;
+
+  /// No description provided for @settingsReduceMotionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable transitions and decorative animations in this app'**
+  String get settingsReduceMotionDesc;
+
+  /// No description provided for @appUpdateCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version'**
+  String get appUpdateCurrentVersion;
+
+  /// No description provided for @appUpdateLatestVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version'**
+  String get appUpdateLatestVersion;
+
+  /// No description provided for @appUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get appUpdateCheck;
+
+  /// No description provided for @appUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get appUpdateChecking;
+
+  /// No description provided for @appUpdateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You are up to date'**
+  String get appUpdateUpToDate;
+
+  /// No description provided for @appUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String appUpdateAvailable(String version);
+
+  /// No description provided for @appUpdateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download update'**
+  String get appUpdateDownload;
+
+  /// No description provided for @appUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String appUpdateDownloading(int percent);
+
+  /// No description provided for @appUpdateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install update'**
+  String get appUpdateInstall;
+
+  /// No description provided for @appUpdateOpenReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Releases'**
+  String get appUpdateOpenReleases;
+
+  /// No description provided for @appUpdateCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get appUpdateCancel;
+
+  /// No description provided for @appUpdateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get appUpdateRetry;
+
+  /// No description provided for @appUpdateAutoCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get appUpdateAutoCheck;
+
+  /// No description provided for @appUpdateAutoCheckDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'At most once a day; checks versions only and never downloads automatically'**
+  String get appUpdateAutoCheckDesc;
+
+  /// No description provided for @appUpdateWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Download over Wi-Fi only'**
+  String get appUpdateWifiOnly;
+
+  /// No description provided for @appUpdateWifiOnlyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Block update downloads on mobile data'**
+  String get appUpdateWifiOnlyDesc;
+
+  /// No description provided for @appUpdateWifiRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Download blocked because the network is not Wi-Fi'**
+  String get appUpdateWifiRequired;
+
+  /// No description provided for @appUpdateNoRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'No release is available for this channel'**
+  String get appUpdateNoRelease;
+
+  /// No description provided for @appUpdateNoAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'No package matches this device architecture'**
+  String get appUpdateNoAsset;
+
+  /// No description provided for @appUpdateNoDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'This package has no checksum; download from Releases'**
+  String get appUpdateNoDigest;
+
+  /// No description provided for @appUpdateRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub rate limit reached; try again later'**
+  String get appUpdateRateLimited;
+
+  /// No description provided for @appUpdateNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed; check your network'**
+  String get appUpdateNetworkError;
+
+  /// No description provided for @appUpdateDigestMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Package verification failed; try again'**
+  String get appUpdateDigestMismatch;
+
+  /// No description provided for @appUpdateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update download failed'**
+  String get appUpdateDownloadFailed;
+
+  /// No description provided for @appUpdatePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Install permission is missing; allow app installation in system settings'**
+  String get appUpdatePermissionDenied;
+
+  /// No description provided for @appUpdateInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to launch the system installer'**
+  String get appUpdateInstallFailed;
+
+  /// No description provided for @appUpdateInstallerOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The system installer is open; follow the prompts to finish'**
+  String get appUpdateInstallerOpened;
+
+  /// No description provided for @appUpdateUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Download from Releases on this platform'**
+  String get appUpdateUnsupported;
+
+  /// No description provided for @appUpdateNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get appUpdateNotesTitle;
+
+  /// No description provided for @appUpdateNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No release notes'**
+  String get appUpdateNotesEmpty;
+
+  /// No description provided for @appUpdateReleaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get appUpdateReleaseDate;
+
+  /// No description provided for @appUpdateAssetSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Package size'**
+  String get appUpdateAssetSize;
+
+  /// No description provided for @appUpdateChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get appUpdateChannel;
+
+  /// No description provided for @appUpdatePlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get appUpdatePlatform;
+
+  /// No description provided for @appUpdateAbi.
+  ///
+  /// In en, this message translates to:
+  /// **'Architecture'**
+  String get appUpdateAbi;
+
+  /// No description provided for @appUpdateBuildNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get appUpdateBuildNumber;
+
+  /// No description provided for @appUpdateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get appUpdateCheckFailed;
+
+  /// No description provided for @appUpdateNotesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View release notes'**
+  String get appUpdateNotesAction;
+
+  /// No description provided for @appUpdateCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Download canceled'**
+  String get appUpdateCanceled;
+
+  /// No description provided for @aboutBuildLocalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Local build (not injected)'**
+  String get aboutBuildLocalValue;
+
+  /// No description provided for @aboutPlatformLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get aboutPlatformLabel;
+
+  /// No description provided for @aboutAbiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Architecture'**
+  String get aboutAbiLabel;
+
+  /// No description provided for @aboutUpdateSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Software Update'**
+  String get aboutUpdateSectionTitle;
+
+  /// No description provided for @aboutUpdateCheckAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get aboutUpdateCheckAction;
+
+  /// No description provided for @aboutUpdateDetailsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get aboutUpdateDetailsAction;
+
+  /// No description provided for @aboutUpdateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You are up to date'**
+  String get aboutUpdateLatest;
+
+  /// No description provided for @aboutUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} available'**
+  String aboutUpdateAvailable(String version);
+
+  /// No description provided for @aboutUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get aboutUpdateChecking;
+
+  /// No description provided for @aboutUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get aboutUpdateError;
+
+  /// No description provided for @settingsUpdateCacheTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update packages'**
+  String get settingsUpdateCacheTitle;
+
+  /// No description provided for @settingsUpdateCacheDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded update packages'**
+  String get settingsUpdateCacheDesc;
+
+  /// No description provided for @settingsUpdateCacheClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear update packages'**
+  String get settingsUpdateCacheClear;
+
+  /// No description provided for @settingsUpdateCacheEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No update packages'**
+  String get settingsUpdateCacheEmpty;
+
+  /// No description provided for @settingsUpdateCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Update packages cleared'**
+  String get settingsUpdateCacheCleared;
+
+  /// No description provided for @settingsUpdateCacheSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Using {size}'**
+  String settingsUpdateCacheSize(String size);
+
+  /// No description provided for @settingsAppLockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get settingsAppLockOn;
+
+  /// No description provided for @settingsAppLockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsAppLockOff;
+
+  /// No description provided for @settingsAppLockRelockMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock after {minutes} min'**
+  String settingsAppLockRelockMinutes(int minutes);
+
+  /// No description provided for @settingsCurrentPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current panel settings'**
+  String get settingsCurrentPanel;
 }
 
 class _AppLocalizationsDelegate

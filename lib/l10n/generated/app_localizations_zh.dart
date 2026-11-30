@@ -2595,10 +2595,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutProjectSummary =>
-      'KenPanel 是用于管理 1Panel 服务器的第三方客户端，支持多环境统一管理。';
+      'KenPanel 是面向 1Panel、DPanel 等主流 Linux 面板的第三方跨平台客户端，支持多环境统一管理并持续扩展社区面板适配。';
 
   @override
-  String get aboutProjectFeatureList => '核心能力：多服务器管理、文件与网站操作、终端访问、运行状态监控。';
+  String get aboutProjectFeatureList => '核心能力：多服务器管理、容器与文件操作、网站管理、终端访问、运行状态监控。';
 
   @override
   String get aboutFeedbackAction => '打开 GitHub Issues';
@@ -4731,7 +4731,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appUpdate => '更新';
 
   @override
-  String get appUpdateTitle => '更新应用';
+  String get appUpdateTitle => '软件更新';
 
   @override
   String appUpdateConfirm(String app, String version) {
@@ -13301,4 +13301,241 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get panelSessionErrMfaVerifyFailed => 'MFA 验证失败';
+
+  @override
+  String get settingsSearchHint => '搜索设置';
+
+  @override
+  String get settingsSearchEmpty => '没有匹配的设置';
+
+  @override
+  String get settingsThemeDisplay => '主题与显示';
+
+  @override
+  String get settingsUpdateTitle => '软件更新';
+
+  @override
+  String get settingsUpdateSubtitleIdle => '未检查更新';
+
+  @override
+  String get settingsUpdateSubtitleChecking => '正在检查更新';
+
+  @override
+  String get settingsUpdateSubtitleLatest => '已是最新版本';
+
+  @override
+  String settingsUpdateSubtitleAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get settingsUpdateSubtitleError => '检查更新失败';
+
+  @override
+  String get settingsTextScale => '字体大小';
+
+  @override
+  String get settingsTextScaleSystem => '跟随系统';
+
+  @override
+  String get settingsTextScaleLarge => '大';
+
+  @override
+  String get settingsTextScaleExtraLarge => '特大';
+
+  @override
+  String get settingsTextScaleDesc => '在系统文字缩放基础上再放大，总缩放上限 2.0 倍';
+
+  @override
+  String get settingsReduceMotion => '减少动画';
+
+  @override
+  String get settingsReduceMotionDesc => '关闭本应用内的过渡与装饰动画';
+
+  @override
+  String get appUpdateCurrentVersion => '当前版本';
+
+  @override
+  String get appUpdateLatestVersion => '最新版本';
+
+  @override
+  String get appUpdateCheck => '检查更新';
+
+  @override
+  String get appUpdateChecking => '正在检查...';
+
+  @override
+  String get appUpdateUpToDate => '已是最新版本';
+
+  @override
+  String appUpdateAvailable(String version) {
+    return '发现新版本 $version';
+  }
+
+  @override
+  String get appUpdateDownload => '下载更新';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return '正在下载 $percent%';
+  }
+
+  @override
+  String get appUpdateInstall => '安装更新';
+
+  @override
+  String get appUpdateOpenReleases => '前往 Releases';
+
+  @override
+  String get appUpdateCancel => '取消下载';
+
+  @override
+  String get appUpdateRetry => '重试';
+
+  @override
+  String get appUpdateAutoCheck => '自动检查更新';
+
+  @override
+  String get appUpdateAutoCheckDesc => '每天最多检查一次，仅检查版本，不自动下载';
+
+  @override
+  String get appUpdateWifiOnly => '仅 Wi-Fi 下载';
+
+  @override
+  String get appUpdateWifiOnlyDesc => '使用移动网络时阻止下载安装包';
+
+  @override
+  String get appUpdateWifiRequired => '当前不是 Wi-Fi 网络，已阻止下载';
+
+  @override
+  String get appUpdateNoRelease => '当前渠道暂无可用版本';
+
+  @override
+  String get appUpdateNoAsset => '没有适用于本机架构的安装包';
+
+  @override
+  String get appUpdateNoDigest => '该安装包缺少校验信息，请前往 Releases 下载';
+
+  @override
+  String get appUpdateRateLimited => 'GitHub 请求受限，请稍后再试';
+
+  @override
+  String get appUpdateNetworkError => '检查更新失败，请检查网络';
+
+  @override
+  String get appUpdateDigestMismatch => '安装包校验失败，请重试';
+
+  @override
+  String get appUpdateDownloadFailed => '下载更新失败';
+
+  @override
+  String get appUpdatePermissionDenied => '未授予安装权限，请在系统设置中允许安装应用';
+
+  @override
+  String get appUpdateInstallFailed => '无法启动系统安装器';
+
+  @override
+  String get appUpdateInstallerOpened => '已打开系统安装器，请按提示完成安装';
+
+  @override
+  String get appUpdateUnsupported => '当前平台请前往 Releases 下载';
+
+  @override
+  String get appUpdateNotesTitle => '更新说明';
+
+  @override
+  String get appUpdateNotesEmpty => '暂无更新说明';
+
+  @override
+  String get appUpdateReleaseDate => '发布时间';
+
+  @override
+  String get appUpdateAssetSize => '安装包大小';
+
+  @override
+  String get appUpdateChannel => '发布渠道';
+
+  @override
+  String get appUpdatePlatform => '运行平台';
+
+  @override
+  String get appUpdateAbi => '本机架构';
+
+  @override
+  String get appUpdateBuildNumber => '构建号';
+
+  @override
+  String get appUpdateCheckFailed => '检查失败';
+
+  @override
+  String get appUpdateNotesAction => '查看更新说明';
+
+  @override
+  String get appUpdateCanceled => '已取消下载';
+
+  @override
+  String get aboutBuildLocalValue => '本地构建（未注入）';
+
+  @override
+  String get aboutPlatformLabel => '运行平台';
+
+  @override
+  String get aboutAbiLabel => '本机架构';
+
+  @override
+  String get aboutUpdateSectionTitle => '软件更新';
+
+  @override
+  String get aboutUpdateCheckAction => '检查更新';
+
+  @override
+  String get aboutUpdateDetailsAction => '查看详情';
+
+  @override
+  String get aboutUpdateLatest => '已是最新版本';
+
+  @override
+  String aboutUpdateAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get aboutUpdateChecking => '正在检查...';
+
+  @override
+  String get aboutUpdateError => '检查失败';
+
+  @override
+  String get settingsUpdateCacheTitle => '更新安装包';
+
+  @override
+  String get settingsUpdateCacheDesc => '已下载的更新安装包';
+
+  @override
+  String get settingsUpdateCacheClear => '清理更新安装包';
+
+  @override
+  String get settingsUpdateCacheEmpty => '暂无更新安装包';
+
+  @override
+  String get settingsUpdateCacheCleared => '已清理更新安装包';
+
+  @override
+  String settingsUpdateCacheSize(String size) {
+    return '占用 $size';
+  }
+
+  @override
+  String get settingsAppLockOn => '已开启';
+
+  @override
+  String get settingsAppLockOff => '未开启';
+
+  @override
+  String settingsAppLockRelockMinutes(int minutes) {
+    return '自动锁定 $minutes 分钟';
+  }
+
+  @override
+  String get settingsCurrentPanel => '当前面板设置';
 }

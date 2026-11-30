@@ -7,6 +7,7 @@ import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/core/services/cache/file_preview_cache_manager.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/features/app_update/services/app_update_cache_service.dart';
 import 'package:onepanel_client/features/settings/widgets/system_settings_tiles.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_save_action.dart';
 import 'package:onepanel_client/shared/widgets/label_value_row.dart';
@@ -23,6 +24,21 @@ class CacheSettingsPage extends StatefulWidget {
 
 class _CacheSettingsPageState extends State<CacheSettingsPage> {
   bool _busy = false;
+  final AppUpdateCacheService _updateCache = AppUpdateCacheService();
+  int? _updateCacheSize;
+  bool _clearingUpdateCache = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshUpdateCacheSize();
+  }
+
+  Future<void> _refreshUpdateCacheSize() async {
+    final size = await _updateCache.totalSize();
+    if (!mounted) return;
+    setState(() => _updateCacheSize = size);
+  }
 
   Future<void> _apply(Future<void> Function() action) async {
     if (_busy) return;
@@ -50,6 +66,38 @@ class _CacheSettingsPageState extends State<CacheSettingsPage> {
         SnackBarUtils.showSuccess(context, l10n.settingsCacheCleared);
       }
     });
+  }
+
+  Future<void> _clearUpdateCache() async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.settingsUpdateCacheClear,
+      message: l10n.settingsUpdateCacheDesc,
+      confirmLabel: l10n.settingsUpdateCacheClear,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _clearingUpdateCache = true);
+    try {
+      await _updateCache.clear();
+      await _refreshUpdateCacheSize();
+      if (mounted) {
+        SnackBarUtils.showSuccess(context, l10n.settingsUpdateCacheCleared);
+      }
+    } finally {
+      if (mounted) setState(() => _clearingUpdateCache = false);
+    }
+  }
+
+  String _formatSize(int bytes) {
+    if (bytes >= 1000000) {
+      return '${(bytes / 1000000).toStringAsFixed(1)} MB';
+    }
+    if (bytes >= 1000) {
+      return '${(bytes / 1000).toStringAsFixed(1)} KB';
+    }
+    return '$bytes B';
   }
 
   @override
@@ -156,6 +204,31 @@ class _CacheSettingsPageState extends State<CacheSettingsPage> {
                   onPressed: _busy ? null : _clearCache,
                   icon: const Icon(Icons.delete_outline),
                   label: Text(l10n.settingsCacheClear),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppDesignTokens.spacingLg),
+          SectionCard(
+            title: l10n.settingsUpdateCacheTitle,
+            description: l10n.settingsUpdateCacheDesc,
+            padding: AppDesignTokens.pagePadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _updateCacheSize == null || _updateCacheSize == 0
+                      ? l10n.settingsUpdateCacheEmpty
+                      : l10n.settingsUpdateCacheSize(
+                          _formatSize(_updateCacheSize!),
+                        ),
+                ),
+                const SizedBox(height: AppDesignTokens.spacingMd),
+                OutlinedButton.icon(
+                  onPressed:
+                      _clearingUpdateCache ? null : _clearUpdateCache,
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(l10n.settingsUpdateCacheClear),
                 ),
               ],
             ),

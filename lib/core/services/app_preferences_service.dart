@@ -7,6 +7,7 @@ import 'package:synchronized/synchronized.dart';
 
 import 'package:onepanel_client/core/security/app_lock_settings_store.dart';
 import 'package:onepanel_client/core/storage/preferences_store.dart';
+import 'package:onepanel_client/core/theme/app_text_scale.dart';
 import 'package:onepanel_client/core/theme/ui_render_mode.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 
@@ -25,6 +26,11 @@ class AppPreferencesService {
   static const String _useDynamicColorKey = 'app_use_dynamic_color';
   static const String _seedColorKey = 'app_seed_color';
   static const String _uiRenderModeKey = 'app_ui_render_mode';
+  static const String _textScaleKey = 'app_text_scale';
+  static const String _reduceMotionKey = 'app_reduce_motion';
+  static const String _updateAutoCheckKey = 'app_update_auto_check';
+  static const String _updateWifiOnlyKey = 'app_update_wifi_only';
+  static const String _updateLastCheckKey = 'app_update_last_check_ms';
   static const String _useFilePickerForFileOperationsKey =
       'app_use_file_picker_for_file_operations';
   static const String _fileSaveSubDirectoryNameKey =
@@ -223,5 +229,59 @@ class AppPreferencesService {
   Future<void> saveFileLastPaths(Map<String, String> paths) => _write(
         _fileLastPathKey,
         (prefs) => prefs.setString(_fileLastPathKey, jsonEncode(paths)),
+      );
+
+  Future<AppTextScale> loadTextScale() async {
+    final prefs = await PreferencesStore.load();
+    return AppTextScale.fromStorage(prefs.getString(_textScaleKey));
+  }
+
+  Future<void> saveTextScale(AppTextScale scale) => _write(
+        _textScaleKey,
+        (prefs) => prefs.setString(_textScaleKey, scale.storageValue),
+      );
+
+  Future<bool> loadReduceMotion() async {
+    final prefs = await PreferencesStore.load();
+    return prefs.getBool(_reduceMotionKey) ?? false;
+  }
+
+  Future<void> saveReduceMotion(bool value) => _write(
+        _reduceMotionKey,
+        (prefs) => prefs.setBool(_reduceMotionKey, value),
+      );
+
+  Future<bool> loadUpdateAutoCheck() async {
+    final prefs = await PreferencesStore.load();
+    return prefs.getBool(_updateAutoCheckKey) ?? true;
+  }
+
+  Future<void> saveUpdateAutoCheck(bool value) => _write(
+        _updateAutoCheckKey,
+        (prefs) => prefs.setBool(_updateAutoCheckKey, value),
+      );
+
+  Future<bool> loadUpdateWifiOnly() async {
+    final prefs = await PreferencesStore.load();
+    return prefs.getBool(_updateWifiOnlyKey) ?? false;
+  }
+
+  Future<void> saveUpdateWifiOnly(bool value) => _write(
+        _updateWifiOnlyKey,
+        (prefs) => prefs.setBool(_updateWifiOnlyKey, value),
+      );
+
+  Future<DateTime?> loadUpdateLastCheckAt() async {
+    final prefs = await PreferencesStore.load();
+    final value = prefs.getInt(_updateLastCheckKey);
+    if (value == null) {
+      return null;
+    }
+    return DateTime.fromMillisecondsSinceEpoch(value);
+  }
+
+  Future<void> saveUpdateLastCheckAt(DateTime value) => _write(
+        _updateLastCheckKey,
+        (prefs) => prefs.setInt(_updateLastCheckKey, value.millisecondsSinceEpoch),
       );
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_scaffold.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/theme/app_text_scale.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_save_action.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
@@ -40,7 +41,7 @@ class ThemeSettingsPage extends StatelessWidget {
     final hasSystemPalette = context.watch<ColorScheme?>() != null;
 
     return SettingsScaffold(
-      title: l10n.settingsTheme,
+      title: l10n.settingsThemeDisplay,
       body: ListView(
         padding: AppDesignTokens.scrollPagePadding(context),
         children: [
@@ -110,6 +111,50 @@ class ThemeSettingsPage extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: AppDesignTokens.spacingMd),
+          SectionCard(
+            title: l10n.settingsTextScale,
+            description: l10n.settingsTextScaleDesc,
+            child: RadioGroup<AppTextScale>(
+              groupValue: themeController.textScale,
+              onChanged: (value) {
+                if (value != null) {
+                  saveAppPreference(
+                    context,
+                    () => themeController.updateTextScale(value),
+                  );
+                }
+              },
+              child: Column(
+                children: [
+                  RadioListTile(
+                    value: AppTextScale.system,
+                    title: Text(l10n.settingsTextScaleSystem),
+                  ),
+                  RadioListTile(
+                    value: AppTextScale.large,
+                    title: Text(l10n.settingsTextScaleLarge),
+                  ),
+                  RadioListTile(
+                    value: AppTextScale.extraLarge,
+                    title: Text(l10n.settingsTextScaleExtraLarge),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppDesignTokens.spacingMd),
+          SectionCard(
+            child: SwitchListTile(
+              title: Text(l10n.settingsReduceMotion),
+              subtitle: Text(l10n.settingsReduceMotionDesc),
+              value: themeController.reduceMotion,
+              onChanged: (value) => saveAppPreference(
+                context,
+                () => themeController.updateReduceMotion(value),
+              ),
+            ),
+          ),
         ],
       ),
     );

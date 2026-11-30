@@ -2690,11 +2690,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutProjectSummary =>
-      'KenPanel is a third-party client for managing 1Panel servers across multiple environments.';
+      'KenPanel is a third-party cross-platform client for mainstream Linux panels such as 1Panel and DPanel, with unified multi-environment management and ongoing community panel support.';
 
   @override
   String get aboutProjectFeatureList =>
-      'Core capabilities: multi-server management, file and website operations, terminal access, and status monitoring.';
+      'Core capabilities: multi-server management, container and file operations, website management, terminal access, and status monitoring.';
 
   @override
   String get aboutFeedbackAction => 'Open GitHub Issues';
@@ -4899,7 +4899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appUpdate => 'Update';
 
   @override
-  String get appUpdateTitle => 'Update App';
+  String get appUpdateTitle => 'Software update';
 
   @override
   String appUpdateConfirm(String app, String version) {
@@ -13720,4 +13720,250 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelSessionErrMfaVerifyFailed => '2FA verification failed';
+
+  @override
+  String get settingsSearchHint => 'Search settings';
+
+  @override
+  String get settingsSearchEmpty => 'No matching settings';
+
+  @override
+  String get settingsThemeDisplay => 'Theme & display';
+
+  @override
+  String get settingsUpdateTitle => 'Software update';
+
+  @override
+  String get settingsUpdateSubtitleIdle => 'Not checked yet';
+
+  @override
+  String get settingsUpdateSubtitleChecking => 'Checking for updates';
+
+  @override
+  String get settingsUpdateSubtitleLatest => 'Up to date';
+
+  @override
+  String settingsUpdateSubtitleAvailable(String version) {
+    return 'Version $version available';
+  }
+
+  @override
+  String get settingsUpdateSubtitleError => 'Update check failed';
+
+  @override
+  String get settingsTextScale => 'Text size';
+
+  @override
+  String get settingsTextScaleSystem => 'Follow system';
+
+  @override
+  String get settingsTextScaleLarge => 'Large';
+
+  @override
+  String get settingsTextScaleExtraLarge => 'Extra large';
+
+  @override
+  String get settingsTextScaleDesc =>
+      'Scales on top of the system text size, capped at 2.0x';
+
+  @override
+  String get settingsReduceMotion => 'Reduce motion';
+
+  @override
+  String get settingsReduceMotionDesc =>
+      'Disable transitions and decorative animations in this app';
+
+  @override
+  String get appUpdateCurrentVersion => 'Current version';
+
+  @override
+  String get appUpdateLatestVersion => 'Latest version';
+
+  @override
+  String get appUpdateCheck => 'Check for updates';
+
+  @override
+  String get appUpdateChecking => 'Checking...';
+
+  @override
+  String get appUpdateUpToDate => 'You are up to date';
+
+  @override
+  String appUpdateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get appUpdateDownload => 'Download update';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get appUpdateInstall => 'Install update';
+
+  @override
+  String get appUpdateOpenReleases => 'Open Releases';
+
+  @override
+  String get appUpdateCancel => 'Cancel download';
+
+  @override
+  String get appUpdateRetry => 'Retry';
+
+  @override
+  String get appUpdateAutoCheck => 'Check for updates automatically';
+
+  @override
+  String get appUpdateAutoCheckDesc =>
+      'At most once a day; checks versions only and never downloads automatically';
+
+  @override
+  String get appUpdateWifiOnly => 'Download over Wi-Fi only';
+
+  @override
+  String get appUpdateWifiOnlyDesc => 'Block update downloads on mobile data';
+
+  @override
+  String get appUpdateWifiRequired =>
+      'Download blocked because the network is not Wi-Fi';
+
+  @override
+  String get appUpdateNoRelease => 'No release is available for this channel';
+
+  @override
+  String get appUpdateNoAsset => 'No package matches this device architecture';
+
+  @override
+  String get appUpdateNoDigest =>
+      'This package has no checksum; download from Releases';
+
+  @override
+  String get appUpdateRateLimited =>
+      'GitHub rate limit reached; try again later';
+
+  @override
+  String get appUpdateNetworkError => 'Update check failed; check your network';
+
+  @override
+  String get appUpdateDigestMismatch =>
+      'Package verification failed; try again';
+
+  @override
+  String get appUpdateDownloadFailed => 'Update download failed';
+
+  @override
+  String get appUpdatePermissionDenied =>
+      'Install permission is missing; allow app installation in system settings';
+
+  @override
+  String get appUpdateInstallFailed => 'Unable to launch the system installer';
+
+  @override
+  String get appUpdateInstallerOpened =>
+      'The system installer is open; follow the prompts to finish';
+
+  @override
+  String get appUpdateUnsupported => 'Download from Releases on this platform';
+
+  @override
+  String get appUpdateNotesTitle => 'Release notes';
+
+  @override
+  String get appUpdateNotesEmpty => 'No release notes';
+
+  @override
+  String get appUpdateReleaseDate => 'Published';
+
+  @override
+  String get appUpdateAssetSize => 'Package size';
+
+  @override
+  String get appUpdateChannel => 'Channel';
+
+  @override
+  String get appUpdatePlatform => 'Platform';
+
+  @override
+  String get appUpdateAbi => 'Architecture';
+
+  @override
+  String get appUpdateBuildNumber => 'Build';
+
+  @override
+  String get appUpdateCheckFailed => 'Check failed';
+
+  @override
+  String get appUpdateNotesAction => 'View release notes';
+
+  @override
+  String get appUpdateCanceled => 'Download canceled';
+
+  @override
+  String get aboutBuildLocalValue => 'Local build (not injected)';
+
+  @override
+  String get aboutPlatformLabel => 'Platform';
+
+  @override
+  String get aboutAbiLabel => 'Architecture';
+
+  @override
+  String get aboutUpdateSectionTitle => 'Software Update';
+
+  @override
+  String get aboutUpdateCheckAction => 'Check for updates';
+
+  @override
+  String get aboutUpdateDetailsAction => 'View details';
+
+  @override
+  String get aboutUpdateLatest => 'You are up to date';
+
+  @override
+  String aboutUpdateAvailable(String version) {
+    return 'Version $version available';
+  }
+
+  @override
+  String get aboutUpdateChecking => 'Checking...';
+
+  @override
+  String get aboutUpdateError => 'Check failed';
+
+  @override
+  String get settingsUpdateCacheTitle => 'Update packages';
+
+  @override
+  String get settingsUpdateCacheDesc => 'Downloaded update packages';
+
+  @override
+  String get settingsUpdateCacheClear => 'Clear update packages';
+
+  @override
+  String get settingsUpdateCacheEmpty => 'No update packages';
+
+  @override
+  String get settingsUpdateCacheCleared => 'Update packages cleared';
+
+  @override
+  String settingsUpdateCacheSize(String size) {
+    return 'Using $size';
+  }
+
+  @override
+  String get settingsAppLockOn => 'Enabled';
+
+  @override
+  String get settingsAppLockOff => 'Disabled';
+
+  @override
+  String settingsAppLockRelockMinutes(int minutes) {
+    return 'Auto-lock after $minutes min';
+  }
+
+  @override
+  String get settingsCurrentPanel => 'Current panel settings';
 }

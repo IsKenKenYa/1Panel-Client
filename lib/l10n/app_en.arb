@@ -1116,8 +1116,8 @@
   "aboutBuildDateLabel": "Build date",
   "aboutOfficialDomainLabel": "Official domain",
   "aboutProjectSectionTitle": "Project",
-  "aboutProjectSummary": "KenPanel is a third-party client for managing 1Panel servers across multiple environments.",
-  "aboutProjectFeatureList": "Core capabilities: multi-server management, file and website operations, terminal access, and status monitoring.",
+  "aboutProjectSummary": "KenPanel is a third-party cross-platform client for mainstream Linux panels such as 1Panel and DPanel, with unified multi-environment management and ongoing community panel support.",
+  "aboutProjectFeatureList": "Core capabilities: multi-server management, container and file operations, website management, terminal access, and status monitoring.",
   "aboutFeedbackAction": "Open GitHub Issues",
   "aboutFeedbackHint": "Report bugs, usability issues, and suggestions in the official issue tracker.",
   "aboutReleaseNotesSectionTitle": "Release notes",
@@ -5552,5 +5552,123 @@
   "panelSessionErrUntrustedTransport": "Untrusted HTTP or unverified TLS transport requires confirmation before signing in",
   "panelSessionErrLoginFailed": "Sign-in failed",
   "panelSessionErrMfaSessionMissing": "2FA session expired. Please sign in again.",
-  "panelSessionErrMfaVerifyFailed": "2FA verification failed"
+  "panelSessionErrMfaVerifyFailed": "2FA verification failed",
+  "settingsSearchHint": "Search settings",
+  "settingsSearchEmpty": "No matching settings",
+  "settingsThemeDisplay": "Theme & display",
+  "settingsUpdateTitle": "Software update",
+  "settingsUpdateSubtitleIdle": "Not checked yet",
+  "settingsUpdateSubtitleChecking": "Checking for updates",
+  "settingsUpdateSubtitleLatest": "Up to date",
+  "settingsUpdateSubtitleAvailable": "Version {version} available",
+  "@settingsUpdateSubtitleAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateSubtitleError": "Update check failed",
+  "settingsTextScale": "Text size",
+  "settingsTextScaleSystem": "Follow system",
+  "settingsTextScaleLarge": "Large",
+  "settingsTextScaleExtraLarge": "Extra large",
+  "settingsTextScaleDesc": "Scales on top of the system text size, capped at 2.0x",
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionDesc": "Disable transitions and decorative animations in this app",
+  "appUpdateTitle": "Software update",
+  "appUpdateCurrentVersion": "Current version",
+  "appUpdateLatestVersion": "Latest version",
+  "appUpdateCheck": "Check for updates",
+  "appUpdateChecking": "Checking...",
+  "appUpdateUpToDate": "You are up to date",
+  "appUpdateAvailable": "Version {version} is available",
+  "@appUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownload": "Download update",
+  "appUpdateDownloading": "Downloading {percent}%",
+  "@appUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateInstall": "Install update",
+  "appUpdateOpenReleases": "Open Releases",
+  "appUpdateCancel": "Cancel download",
+  "appUpdateRetry": "Retry",
+  "appUpdateAutoCheck": "Check for updates automatically",
+  "appUpdateAutoCheckDesc": "At most once a day; checks versions only and never downloads automatically",
+  "appUpdateWifiOnly": "Download over Wi-Fi only",
+  "appUpdateWifiOnlyDesc": "Block update downloads on mobile data",
+  "appUpdateWifiRequired": "Download blocked because the network is not Wi-Fi",
+  "appUpdateNoRelease": "No release is available for this channel",
+  "appUpdateNoAsset": "No package matches this device architecture",
+  "appUpdateNoDigest": "This package has no checksum; download from Releases",
+  "appUpdateRateLimited": "GitHub rate limit reached; try again later",
+  "appUpdateNetworkError": "Update check failed; check your network",
+  "appUpdateDigestMismatch": "Package verification failed; try again",
+  "appUpdateDownloadFailed": "Update download failed",
+  "appUpdatePermissionDenied": "Install permission is missing; allow app installation in system settings",
+  "appUpdateInstallFailed": "Unable to launch the system installer",
+  "appUpdateInstallerOpened": "The system installer is open; follow the prompts to finish",
+  "appUpdateUnsupported": "Download from Releases on this platform",
+  "appUpdateNotesTitle": "Release notes",
+  "appUpdateNotesEmpty": "No release notes",
+  "appUpdateReleaseDate": "Published",
+  "appUpdateAssetSize": "Package size",
+  "appUpdateChannel": "Channel",
+  "appUpdatePlatform": "Platform",
+  "appUpdateAbi": "Architecture",
+  "appUpdateBuildNumber": "Build",
+  "appUpdateCheckFailed": "Check failed",
+  "appUpdateNotesAction": "View release notes",
+  "appUpdateCanceled": "Download canceled",
+  "aboutBuildLocalValue": "Local build (not injected)",
+  "aboutPlatformLabel": "Platform",
+  "aboutAbiLabel": "Architecture",
+  "aboutUpdateSectionTitle": "Software Update",
+  "aboutUpdateCheckAction": "Check for updates",
+  "aboutUpdateDetailsAction": "View details",
+  "aboutUpdateLatest": "You are up to date",
+  "aboutUpdateAvailable": "Version {version} available",
+  "@aboutUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutUpdateChecking": "Checking...",
+  "aboutUpdateError": "Check failed",
+  "settingsUpdateCacheTitle": "Update packages",
+  "settingsUpdateCacheDesc": "Downloaded update packages",
+  "settingsUpdateCacheClear": "Clear update packages",
+  "settingsUpdateCacheEmpty": "No update packages",
+  "settingsUpdateCacheCleared": "Update packages cleared",
+  "settingsUpdateCacheSize": "Using {size}",
+  "@settingsUpdateCacheSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppLockOn": "Enabled",
+  "settingsAppLockOff": "Disabled",
+  "settingsAppLockRelockMinutes": "Auto-lock after {minutes} min",
+  "@settingsAppLockRelockMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCurrentPanel": "Current panel settings"
 }

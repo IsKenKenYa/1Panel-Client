@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/config/build_metadata_config.dart';
 import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/shared/widgets/section_card.dart';
+import 'package:onepanel_client/data/models/app_update_models.dart';
+import 'package:onepanel_client/features/app_update/providers/app_update_controller.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_scaffold.dart';
+import 'package:onepanel_client/features/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
+import 'package:provider/provider.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
@@ -38,6 +44,8 @@ class _AboutPageState extends State<AboutPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final channelLabel = _channelLabel(context);
+    final update = context.watch<AppUpdateController?>();
+    final platformLabel = _platformLabel();
     return SettingsScaffold(
       title: l10n.aboutPageTitle,
       body: FutureBuilder<PackageInfo>(
@@ -75,9 +83,21 @@ class _AboutPageState extends State<AboutPage> {
                     ),
                     const Divider(height: 24),
                     _InfoRow(
+                      label: l10n.aboutPlatformLabel,
+                      value: platformLabel,
+                    ),
+                    if (update?.deviceAbi != null) ...[
+                      const Divider(height: 24),
+                      _InfoRow(
+                        label: l10n.aboutAbiLabel,
+                        value: update!.deviceAbi!,
+                      ),
+                    ],
+                    const Divider(height: 24),
+                    _InfoRow(
                       label: l10n.aboutBranchLabel,
                       value: AppReleaseChannelConfig.branchName.isEmpty
-                          ? '-'
+                          ? l10n.aboutBuildLocalValue
                           : AppReleaseChannelConfig.branchName,
                       onCopy: AppReleaseChannelConfig.branchName.isEmpty
                           ? null
@@ -90,7 +110,7 @@ class _AboutPageState extends State<AboutPage> {
                     _InfoRow(
                       label: l10n.aboutCommitLabel,
                       value: BuildMetadataConfig.shortCommit.isEmpty
-                          ? '-'
+                          ? l10n.aboutBuildLocalValue
                           : BuildMetadataConfig.shortCommit,
                       onCopy: BuildMetadataConfig.gitCommit.isEmpty
                           ? null
@@ -103,7 +123,7 @@ class _AboutPageState extends State<AboutPage> {
                     _InfoRow(
                       label: l10n.aboutBuildDateLabel,
                       value: BuildMetadataConfig.buildDate.isEmpty
-                          ? '-'
+                          ? l10n.aboutBuildLocalValue
                           : BuildMetadataConfig.buildDate,
                       onCopy: BuildMetadataConfig.buildDate.isEmpty
                           ? null
@@ -125,6 +145,50 @@ class _AboutPageState extends State<AboutPage> {
                 ),
               ),
               const SizedBox(height: AppDesignTokens.spacingLg),
+              if (update != null) ...[
+                SectionCard(
+                  title: l10n.aboutUpdateSectionTitle,
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_updateSummary(l10n, update)),
+                      if (update.release != null) ...[
+                        const SizedBox(height: AppDesignTokens.spacingSm),
+                        _InfoRow(
+                          label: l10n.appUpdateLatestVersion,
+                          value: update.release!.version?.toString() ??
+                              update.release!.tagName,
+                        ),
+                      ],
+                      const SizedBox(height: AppDesignTokens.spacingMd),
+                      Wrap(
+                        spacing: AppDesignTokens.spacingSm,
+                        runSpacing: AppDesignTokens.spacingSm,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: update.status ==
+                                    AppUpdateStatus.checking
+                                ? null
+                                : () => _checkForUpdate(context),
+                            icon: const Icon(Icons.system_update_outlined),
+                            label: Text(l10n.aboutUpdateCheckAction),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => openRouteRespectingShell(
+                              context,
+                              AppRoutes.settingsUpdate,
+                            ),
+                            icon: const Icon(Icons.arrow_forward_rounded),
+                            label: Text(l10n.aboutUpdateDetailsAction),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spacingLg),
+              ],
               SectionCard(
                 title: l10n.aboutProjectSectionTitle,
                 padding: AppDesignTokens.cardPadding,
@@ -181,6 +245,46 @@ class _AboutPageState extends State<AboutPage> {
         },
       ),
     );
+  }
+
+  String _updateSummary(
+    AppLocalizations l10n,
+    AppUpdateController controller,
+  ) {
+    return switch (controller.status) {
+      AppUpdateStatus.checking => l10n.aboutUpdateChecking,
+      AppUpdateStatus.upToDate => l10n.aboutUpdateLatest,
+      AppUpdateStatus.updateAvailable => l10n.aboutUpdateAvailable(
+          controller.release?.version?.toString() ??
+              controller.release?.tagName ??
+              '',
+        ),
+      AppUpdateStatus.error => l10n.aboutUpdateError,
+      AppUpdateStatus.downloading ||
+      AppUpdateStatus.ready ||
+      AppUpdateStatus.installerHandoff =>
+        l10n.aboutUpdateAvailable(
+          controller.release?.version?.toString() ??
+              controller.release?.tagName ??
+              '',
+        ),
+      AppUpdateStatus.idle => l10n.settingsUpdateSubtitleIdle,
+    };
+  }
+
+  Future<void> _checkForUpdate(BuildContext context) async {
+    final controller = context.read<AppUpdateController>();
+    final l10n = context.l10n;
+    await controller.check();
+    if (!context.mounted || controller.errorKind == null) {
+      return;
+    }
+    SnackBarUtils.showError(context, l10n.aboutUpdateError);
+  }
+
+  String _platformLabel() {
+    final snapshot = PlatformCapabilities.current();
+    return snapshot.isWeb ? 'Web' : snapshot.targetPlatform.name;
   }
 
   Future<void> _openLink(BuildContext context, String url) async {

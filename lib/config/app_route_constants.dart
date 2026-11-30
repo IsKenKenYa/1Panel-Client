@@ -6,6 +6,7 @@ class AppRoutes {
     settingsAppLock,
     settingsStorage,
     settingsAbout,
+    settingsUpdate,
     settingsLanguage,
     settingsFeedbackCenter,
     settingsLegalCenter,
@@ -63,6 +64,7 @@ class AppRoutes {
   static const String settingsAppLock = '/settings/app-lock';
   static const String settingsStorage = '/settings/storage';
   static const String settingsAbout = '/settings/about';
+  static const String settingsUpdate = '/settings/update';
   static const String settingsLanguage = '/settings/language';
   static const String settingsFeedbackCenter = '/settings/feedback-center';
   static const String settingsLegalCenter = '/settings/legal-center';

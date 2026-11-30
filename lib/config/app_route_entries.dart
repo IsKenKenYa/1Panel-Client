@@ -40,6 +40,7 @@ import 'package:onepanel_client/ui/routing/route_registry.dart';
 import 'package:onepanel_client/features/terminal/terminal_page.dart';
 import 'package:onepanel_client/pages/settings/settings_page.dart';
 import 'package:onepanel_client/pages/settings/cache_settings_page.dart';
+import 'package:onepanel_client/features/app_update/pages/app_update_page.dart';
 import 'package:onepanel_client/features/settings/about_page.dart';
 import 'package:onepanel_client/features/settings/app_lock_settings_page.dart';
 import 'package:onepanel_client/features/settings/screens/theme_settings_page.dart';
@@ -515,6 +516,7 @@ import 'package:onepanel_client/features/toolbox/pages/toolbox_supervisor_page.d
         (AppRoutes.settingsFeedbackCenter, FeedbackCenterPage()),
         (AppRoutes.settingsLegalCenter, LegalCenterPage()),
         (AppRoutes.settingsMainlandSdkDisclosure, MainlandSdkDisclosurePage()),
+        (AppRoutes.settingsUpdate, AppUpdatePage()),
         (AppRoutes.settingsAbout, AboutPage()),
       ])
         name: shellAwareModuleEntry(

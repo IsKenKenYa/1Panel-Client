@@ -2,19 +2,26 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
+import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
+import 'package:onepanel_client/core/services/app_preferences_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/services/native_host_launcher.dart';
 import 'package:onepanel_client/core/services/onboarding_service.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/theme/app_text_scale.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
 import 'package:onepanel_client/core/theme/ui_render_mode.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/app_update_models.dart';
+import 'package:onepanel_client/features/app_update/providers/app_update_controller.dart';
+import 'package:onepanel_client/features/security/app_lock_controller.dart';
+import 'package:onepanel_client/features/settings/widgets/app_log_level_dialog.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_save_action.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/shell_navigation.dart';
@@ -41,6 +48,14 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _choosingRenderMode = false;
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _chooseRenderMode() async {
     if (_choosingRenderMode) return;
@@ -91,8 +106,6 @@ class _SettingsPageState extends State<SettingsPage> {
         () => settings.updateUIRenderMode(selected),
       );
       if (!saved || !mounted) return;
-      // 液态玻璃与 MDUI3 都是 Flutter 内渲染形态，切换即时生效；
-      // 只有切到原生宿主才需要拉起另一个进程。
       if (selected != UIRenderMode.native || !windows) {
         SnackBarUtils.showSuccess(
           context,
@@ -154,15 +167,32 @@ class _SettingsPageState extends State<SettingsPage> {
     final spec = AdaptiveLayoutSpec.of(context);
     final inShell = ShellDrawerScope.maybeOf(context) != null;
     final canPop = !inShell && Navigator.canPop(context);
-    final (renderMode, hostMissing, languageCode) = context.select(
+    final (renderMode, hostMissing, languageCode, cacheStrategy,
+        cacheMaxSizeMB) = context.select(
       (AppSettingsController settings) => (
         settings.uiRenderMode,
         settings.nativeHostMissing,
-        settings.locale?.languageCode
+        settings.locale?.languageCode,
+        settings.cacheStrategy,
+        settings.cacheMaxSizeMB,
       ),
     );
-    final themeMode =
-        context.select((ThemeController? theme) => theme?.themeMode);
+    final (themeMode, textScale) = context.select(
+      (ThemeController? theme) => (theme?.themeMode, theme?.textScale),
+    );
+    final (appLockEnabled, appLockMinutes) = context.select(
+      (AppLockController? controller) => (
+        controller?.isEnabled ?? false,
+        controller?.settings.relockAfterMinutes ?? 0,
+      ),
+    );
+    final (updateStatus, updateVersion, appVersion) = context.select(
+      (AppUpdateController? controller) => (
+        controller?.status,
+        controller?.release?.version?.toString(),
+        controller?.currentVersion,
+      ),
+    );
     final panelName = context.select((CurrentServerController? controller) {
       final server = controller?.currentServer;
       if (server == null || server.panelType != ApiConfig.onePanelType) {
@@ -170,6 +200,60 @@ class _SettingsPageState extends State<SettingsPage> {
       }
       return server.name;
     });
+
+    final channelLabel = switch (AppReleaseChannelConfig.current) {
+      AppReleaseChannel.preview => l10n.releaseChannelPreview,
+      AppReleaseChannel.alpha => l10n.releaseChannelAlpha,
+      AppReleaseChannel.beta => l10n.releaseChannelBeta,
+      AppReleaseChannel.preRelease => l10n.releaseChannelPreRelease,
+      AppReleaseChannel.release => l10n.releaseChannelRelease,
+    };
+
+    final textScaleLabel = switch (textScale) {
+      AppTextScale.large => l10n.settingsTextScaleLarge,
+      AppTextScale.extraLarge => l10n.settingsTextScaleExtraLarge,
+      AppTextScale.system || null => null,
+    };
+    final themeSubtitle = [
+      switch (themeMode) {
+        ThemeMode.light => l10n.themeLight,
+        ThemeMode.dark => l10n.themeDark,
+        ThemeMode.system || null => l10n.themeSystem,
+      },
+      if (textScaleLabel != null) textScaleLabel,
+    ].join(' · ');
+
+    final appLockSubtitle = appLockEnabled
+        ? [
+            l10n.settingsAppLockOn,
+            if (appLockMinutes > 0)
+              l10n.settingsAppLockRelockMinutes(appLockMinutes),
+          ].join(' · ')
+        : l10n.settingsAppLockOff;
+
+    final cacheStrategyLabel = switch (cacheStrategy) {
+      CacheStrategy.hybrid => l10n.settingsCacheStrategyHybrid,
+      CacheStrategy.memoryOnly => l10n.settingsCacheStrategyMemoryOnly,
+      CacheStrategy.diskOnly => l10n.settingsCacheStrategyDiskOnly,
+    };
+    final cacheSubtitle = '$cacheStrategyLabel · $cacheMaxSizeMB MB';
+
+    final updateSubtitle = switch (updateStatus) {
+      AppUpdateStatus.checking => l10n.settingsUpdateSubtitleChecking,
+      AppUpdateStatus.updateAvailable ||
+      AppUpdateStatus.downloading ||
+      AppUpdateStatus.ready ||
+      AppUpdateStatus.installerHandoff =>
+        l10n.settingsUpdateSubtitleAvailable(updateVersion ?? ''),
+      AppUpdateStatus.upToDate => l10n.settingsUpdateSubtitleLatest,
+      AppUpdateStatus.error => l10n.settingsUpdateSubtitleError,
+      AppUpdateStatus.idle || null => l10n.settingsUpdateSubtitleIdle,
+    };
+
+    final aboutSubtitle =
+        appVersion == null || appVersion.isEmpty
+            ? null
+            : '$appVersion · $channelLabel';
 
     SectionEntryItem destination(
       IconData icon,
@@ -186,6 +270,137 @@ class _SettingsPageState extends State<SettingsPage> {
         onTap: () => openRouteRespectingShell(context, route),
       );
     }
+
+    final sections = <_SettingsSection>[
+      _SettingsSection(
+        title: l10n.settingsAppearanceLanguage,
+        items: [
+          destination(
+            Icons.color_lens_outlined,
+            l10n.settingsThemeDisplay,
+            AppRoutes.settingsTheme,
+            iconColor: AppDesignTokens.accentPurple,
+            subtitle: themeSubtitle,
+          ),
+          SectionEntryItem(
+            icon: Icons.design_services_outlined,
+            iconColor: AppDesignTokens.accentIndigo,
+            title: l10n.settingsUIRenderMode,
+            subtitle: hostMissing
+                ? l10n.settingsUIRenderModeHostMissingStatus
+                : switch (renderMode) {
+                    UIRenderMode.native => l10n.settingsUIRenderModeNative,
+                    UIRenderMode.liquidGlass =>
+                      l10n.settingsUIRenderModeLiquidGlass,
+                    UIRenderMode.md3 => l10n.settingsUIRenderModeMD3,
+                  },
+            onTap: _choosingRenderMode ? null : _chooseRenderMode,
+          ),
+          destination(
+            Icons.language_outlined,
+            l10n.settingsLanguage,
+            AppRoutes.settingsLanguage,
+            iconColor: AppDesignTokens.accentBlue,
+            subtitle: switch (languageCode) {
+              'zh' => l10n.languageZh,
+              'en' => l10n.languageEn,
+              _ => l10n.languageSystem,
+            },
+          ),
+        ],
+      ),
+      _SettingsSection(
+        title: l10n.settingsSecurityStorage,
+        items: [
+          destination(
+            Icons.lock_person_outlined,
+            l10n.settingsAppLock,
+            AppRoutes.settingsAppLock,
+            iconColor: AppDesignTokens.success,
+            subtitle: appLockSubtitle,
+          ),
+          destination(
+            Icons.folder_outlined,
+            l10n.settingsCacheTitle,
+            AppRoutes.settingsStorage,
+            iconColor: AppDesignTokens.accentOrange,
+            subtitle: cacheSubtitle,
+          ),
+        ],
+      ),
+      _SettingsSection(
+        title: l10n.settingsConnections,
+        items: [
+          destination(
+            Icons.dns_outlined,
+            l10n.settingsServerManagement,
+            AppRoutes.server,
+            iconColor: AppDesignTokens.accentTeal,
+            subtitle: l10n.settingsServerManagementSubtitle,
+          ),
+          if (panelName != null)
+            destination(
+              Icons.tune_outlined,
+              l10n.settingsCurrentPanel,
+              AppRoutes.systemSettings,
+              iconColor: AppDesignTokens.accentCyan,
+              subtitle: panelName,
+            ),
+        ],
+      ),
+      _SettingsSection(
+        title: l10n.settingsHelpAbout,
+        items: [
+          destination(
+            Icons.system_update_outlined,
+            l10n.settingsUpdateTitle,
+            AppRoutes.settingsUpdate,
+            iconColor: AppDesignTokens.accentIndigo,
+            subtitle: updateSubtitle,
+          ),
+          destination(
+            Icons.feedback_outlined,
+            l10n.settingsFeedbackCenterTitle,
+            AppRoutes.settingsFeedbackCenter,
+            iconColor: AppDesignTokens.accentPink,
+            subtitle: appLogLevelLabel(l10n, appLogger.minLogLevel),
+          ),
+          SectionEntryItem(
+            icon: Icons.slideshow_outlined,
+            iconColor: AppDesignTokens.accentIndigo,
+            title: l10n.settingsResetOnboarding,
+            onTap: _resetOnboarding,
+          ),
+          destination(
+            Icons.policy_outlined,
+            l10n.settingsLegalCenterTitle,
+            AppRoutes.settingsLegalCenter,
+            iconColor: AppDesignTokens.accentTeal,
+          ),
+          destination(
+            Icons.info_outlined,
+            l10n.settingsAbout,
+            AppRoutes.settingsAbout,
+            iconColor: AppDesignTokens.accentBlue,
+            subtitle: aboutSubtitle,
+          ),
+        ],
+      ),
+    ];
+
+    final normalizedQuery = _query.trim().toLowerCase();
+    final visibleSections = normalizedQuery.isEmpty
+        ? sections
+        : [
+            for (final section in sections)
+              if (section.items.any((item) => _matches(item, normalizedQuery)))
+                _SettingsSection(
+                  title: section.title,
+                  items: section.items
+                      .where((item) => _matches(item, normalizedQuery))
+                      .toList(growable: false),
+                ),
+          ];
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -204,121 +419,68 @@ class _SettingsPageState extends State<SettingsPage> {
         child: ListView(
           padding: spec.pagePadding + shellListBottomPadding(context),
           children: [
-            SectionEntryList(
-              title: l10n.settingsAppearanceLanguage,
-              items: [
-                destination(
-                  Icons.color_lens_outlined,
-                  l10n.settingsTheme,
-                  AppRoutes.settingsTheme,
-                  iconColor: AppDesignTokens.accentPurple,
-                  subtitle: switch (themeMode) {
-                    ThemeMode.light => l10n.themeLight,
-                    ThemeMode.dark => l10n.themeDark,
-                    ThemeMode.system => l10n.themeSystem,
-                    null => null,
-                  },
-                ),
-                SectionEntryItem(
-                  icon: Icons.design_services_outlined,
-                  iconColor: AppDesignTokens.accentIndigo,
-                  title: l10n.settingsUIRenderMode,
-                  subtitle: hostMissing
-                      ? l10n.settingsUIRenderModeHostMissingStatus
-                      : switch (renderMode) {
-                          UIRenderMode.native =>
-                            l10n.settingsUIRenderModeNative,
-                          UIRenderMode.liquidGlass =>
-                            l10n.settingsUIRenderModeLiquidGlass,
-                          UIRenderMode.md3 => l10n.settingsUIRenderModeMD3,
+            TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l10n.settingsSearchHint,
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.commonClear,
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
                         },
-                  onTap: _choosingRenderMode ? null : _chooseRenderMode,
+                      ),
+                filled: true,
+                isDense: true,
+                border: OutlineInputBorder(
+                  borderRadius:
+                      BorderRadius.circular(AppDesignTokens.radiusMd),
+                  borderSide: BorderSide.none,
                 ),
-                destination(
-                  Icons.language_outlined,
-                  l10n.settingsLanguage,
-                  AppRoutes.settingsLanguage,
-                  iconColor: AppDesignTokens.accentBlue,
-                  subtitle: switch (languageCode) {
-                    'zh' => l10n.languageZh,
-                    'en' => l10n.languageEn,
-                    _ => l10n.languageSystem,
-                  },
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: AppDesignTokens.spacingLg),
-            SectionEntryList(
-              title: l10n.settingsSecurityStorage,
-              items: [
-                destination(
-                  Icons.lock_person_outlined,
-                  l10n.settingsAppLock,
-                  AppRoutes.settingsAppLock,
-                  iconColor: AppDesignTokens.success,
-                ),
-                destination(
-                  Icons.folder_outlined,
-                  l10n.settingsCacheTitle,
-                  AppRoutes.settingsStorage,
-                  iconColor: AppDesignTokens.accentOrange,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppDesignTokens.spacingLg),
-            SectionEntryList(
-              title: l10n.settingsConnections,
-              items: [
-                destination(
-                  Icons.dns_outlined,
-                  l10n.settingsServerManagement,
-                  AppRoutes.server,
-                  iconColor: AppDesignTokens.accentTeal,
-                  subtitle: l10n.settingsServerManagementSubtitle,
-                ),
-                if (panelName != null)
-                  destination(
-                    Icons.tune_outlined,
-                    l10n.systemSettingsPanelSection,
-                    AppRoutes.systemSettings,
-                    iconColor: AppDesignTokens.accentCyan,
-                    subtitle: panelName,
+            if (visibleSections.isEmpty)
+              SectionCard(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppDesignTokens.spacingLg),
+                  child: Center(
+                    child: Text(
+                      l10n.settingsSearchEmpty,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ),
-              ],
-            ),
-            const SizedBox(height: AppDesignTokens.spacingLg),
-            SectionEntryList(
-              title: l10n.settingsHelpAbout,
-              items: [
-                destination(
-                  Icons.feedback_outlined,
-                  l10n.settingsFeedbackCenterTitle,
-                  AppRoutes.settingsFeedbackCenter,
-                  iconColor: AppDesignTokens.accentPink,
                 ),
-                SectionEntryItem(
-                  icon: Icons.slideshow_outlined,
-                  iconColor: AppDesignTokens.accentIndigo,
-                  title: l10n.settingsResetOnboarding,
-                  onTap: _resetOnboarding,
-                ),
-                destination(
-                  Icons.policy_outlined,
-                  l10n.settingsLegalCenterTitle,
-                  AppRoutes.settingsLegalCenter,
-                  iconColor: AppDesignTokens.accentTeal,
-                ),
-                destination(
-                  Icons.info_outlined,
-                  l10n.settingsAbout,
-                  AppRoutes.settingsAbout,
-                  iconColor: AppDesignTokens.accentBlue,
-                ),
-              ],
-            ),
+              ),
+            for (final (index, section) in visibleSections.indexed) ...[
+              SectionEntryList(
+                title: section.title,
+                items: section.items,
+              ),
+              if (index < visibleSections.length - 1)
+                const SizedBox(height: AppDesignTokens.spacingLg),
+            ],
           ],
         ),
       ),
     );
   }
+
+  bool _matches(SectionEntryItem item, String query) {
+    return item.title.toLowerCase().contains(query) ||
+        (item.subtitle?.toLowerCase().contains(query) ?? false);
+  }
+}
+
+class _SettingsSection {
+  const _SettingsSection({required this.title, required this.items});
+
+  final String title;
+  final List<SectionEntryItem> items;
 }

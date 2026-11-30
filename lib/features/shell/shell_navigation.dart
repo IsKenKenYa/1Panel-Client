@@ -151,6 +151,7 @@ ShellRouteTarget? shellRouteTargetForRoute(String route) {
     case AppRoutes.settingsTheme:
     case AppRoutes.settingsAppLock:
     case AppRoutes.settingsStorage:
+    case AppRoutes.settingsUpdate:
     case AppRoutes.settingsAbout:
     case AppRoutes.settingsFeedbackCenter:
     case AppRoutes.settingsLegalCenter:

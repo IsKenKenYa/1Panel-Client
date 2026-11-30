@@ -14,10 +14,12 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:onepanel_client/core/platform/runner_data_path.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
+import 'package:onepanel_client/features/app_update/providers/app_update_controller.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/platform/services/browser_document_service.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
+import 'package:onepanel_client/core/theme/app_text_scaler.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/transfer/transfer_manager.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
@@ -188,6 +190,9 @@ void main() async {
           ChangeNotifierProvider(create: (_) => settings),
           ChangeNotifierProvider(create: (_) => appearance),
           ChangeNotifierProvider(
+            create: (_) => AppUpdateController()..load(),
+          ),
+          ChangeNotifierProvider(
             create: (_) => AppLockController(),
           ),
           // Server Management
@@ -282,6 +287,11 @@ class _AppBootstrapState extends State<AppBootstrap>
       await guarded(
         'transferManager',
         () async => context.read<TransferManager>().init(),
+      );
+      if (!mounted) return;
+      await guarded(
+        'appUpdate',
+        () => context.read<AppUpdateController>().maybeAutoCheck(),
       );
     });
   }
@@ -415,10 +425,21 @@ class _MyAppState extends State<MyApp> {
                     ),
                   ),
                 );
+                final media = MediaQuery.of(context);
+                final appMedia = media.copyWith(
+                  textScaler: AppTextScaler(
+                    base: media.textScaler,
+                    factor: themeController.textScale.factor,
+                  ).clamp(maxScaleFactor: 2.0),
+                  disableAnimations:
+                      media.disableAnimations || themeController.reduceMotion,
+                );
+                final mediaWrappedContent =
+                    MediaQuery(data: appMedia, child: content);
                 if (kIsWeb) {
                   BrowserDocumentService.updateLanguage(
                       Localizations.localeOf(context).toLanguageTag());
-                  return content;
+                  return mediaWrappedContent;
                 }
                 final isAndroid =
                     defaultTargetPlatform == TargetPlatform.android &&
@@ -506,9 +527,9 @@ class _MyAppState extends State<MyApp> {
                                     ? Brightness.light
                                     : Brightness.dark,
                           ),
-                          child: content,
+                          child: mediaWrappedContent,
                         )
-                      : content,
+                      : mediaWrappedContent,
                 );
               },
               theme: AppTheme.getLightTheme(
