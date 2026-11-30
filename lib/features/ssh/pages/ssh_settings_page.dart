@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -9,9 +10,7 @@ import 'package:onepanel_client/features/ssh/providers/ssh_settings_provider.dar
 import 'package:onepanel_client/features/ssh/widgets/ssh_raw_file_editor_widget.dart';
 import 'package:onepanel_client/features/ssh/widgets/ssh_section_nav_widget.dart';
 import 'package:onepanel_client/features/ssh/widgets/ssh_settings_status_card_widget.dart';
-import 'package:onepanel_client/shared/widgets/forms/app_form_sheet.dart';
-import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
-import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/snackbar_utils.dart';
@@ -61,47 +60,50 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
               tooltip: l10n.commonRefresh,
             ),
           ],
-          body: Column(
-            children: <Widget>[
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: SshSectionNavWidget(currentRoute: '/ssh'),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: info == null && !provider.hasError,
-                  errorMessage: provider.errorMessage,
-                  onRetry: provider.load,
-                  emptyTitle: l10n.commonEmpty,
-                  emptyDescription: l10n.commonLoadFailedTitle,
-                  child: ListView(
-                    padding: AppDesignTokens.cardPadding,
-                    children: <Widget>[
-                      if (info != null)
-                        SshSettingsStatusCardWidget(
-                          info: info,
-                          isBusy: provider.isMutating,
-                          onOperate: _confirmOperate,
-                          onToggleAutoStart: _confirmToggleAutoStart,
-                        ),
-                      if (info != null) ...<Widget>[
-                        const SizedBox(height: 12),
-                        _buildSettingCard(context, info),
-                        const SizedBox(height: 12),
-                        SshRawFileEditorWidget(
-                          controller: _rawFileController,
-                          isBusy: provider.isMutating,
-                          onReload: provider.reloadRawConfig,
-                          onCopy: _copyRawConfig,
-                          onSave: _confirmSaveRawFile,
-                        ),
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: SshSectionNavWidget(currentRoute: '/ssh'),
+                ),
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: info == null && !provider.hasError,
+                    errorMessage: provider.errorMessage,
+                    onRetry: provider.load,
+                    emptyTitle: l10n.commonEmpty,
+                    emptyDescription: l10n.commonLoadFailedTitle,
+                    child: ListView(
+                      padding: AppDesignTokens.scrollPagePadding(context),
+                      children: <Widget>[
+                        if (info != null)
+                          SshSettingsStatusCardWidget(
+                            info: info,
+                            isBusy: provider.isMutating,
+                            onOperate: _confirmOperate,
+                            onToggleAutoStart: _confirmToggleAutoStart,
+                          ),
+                        if (info != null) ...<Widget>[
+                          const SizedBox(height: 12),
+                          _buildSettingCard(context, info),
+                          const SizedBox(height: 12),
+                          SshRawFileEditorWidget(
+                            controller: _rawFileController,
+                            isBusy: provider.isMutating,
+                            onReload: provider.reloadRawConfig,
+                            onCopy: _copyRawConfig,
+                            onSave: _confirmSaveRawFile,
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -110,18 +112,17 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
 
   Widget _buildSettingCard(BuildContext context, SshInfo info) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l10n.sshSettingsNetworkSectionTitle,
-                style: Theme.of(context).textTheme.titleMedium),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.sshPortLabel),
-              subtitle: Text(info.port),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SectionEntryList(
+          title: l10n.sshSettingsNetworkSectionTitle,
+          items: [
+            SectionEntryItem(
+              icon: Icons.numbers_outlined,
+              iconColor: AppDesignTokens.accentBlue,
+              title: l10n.sshPortLabel,
+              subtitle: info.port,
               trailing: const Icon(Icons.edit_outlined),
               onTap: () => _editSetting(
                 label: l10n.sshPortLabel,
@@ -129,10 +130,11 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
                 currentValue: info.port,
               ),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.sshListenAddressLabel),
-              subtitle: Text(info.listenAddress),
+            SectionEntryItem(
+              icon: Icons.lan_outlined,
+              iconColor: AppDesignTokens.accentTeal,
+              title: l10n.sshListenAddressLabel,
+              subtitle: info.listenAddress,
               trailing: const Icon(Icons.edit_outlined),
               onTap: () => _editSetting(
                 label: l10n.sshListenAddressLabel,
@@ -140,10 +142,11 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
                 currentValue: info.listenAddress,
               ),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.sshPermitRootLoginLabel),
-              subtitle: Text(info.permitRootLogin),
+            SectionEntryItem(
+              icon: Icons.person_outline,
+              iconColor: AppDesignTokens.accentIndigo,
+              title: l10n.sshPermitRootLoginLabel,
+              subtitle: info.permitRootLogin,
               trailing: const Icon(Icons.edit_outlined),
               onTap: () => _editSetting(
                 label: l10n.sshPermitRootLoginLabel,
@@ -151,11 +154,17 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
                 currentValue: info.permitRootLogin,
               ),
             ),
-            const Divider(),
-            Text(l10n.sshSettingsAuthenticationSectionTitle,
-                style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
+        const SizedBox(height: AppDesignTokens.spacingLg),
+        SectionCard.list(
+          title: l10n.sshSettingsAuthenticationSectionTitle,
+          children: [
             SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppDesignTokens.spacingLg,
+              ),
+              secondary: const Icon(Icons.password_outlined),
               title: Text(l10n.sshPasswordAuthenticationLabel),
               value: info.passwordAuthentication == 'yes',
               onChanged: (value) => _confirmToggleSetting(
@@ -166,7 +175,10 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
               ),
             ),
             SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppDesignTokens.spacingLg,
+              ),
+              secondary: const Icon(Icons.key_outlined),
               title: Text(l10n.sshPubkeyAuthenticationLabel),
               value: info.pubkeyAuthentication == 'yes',
               onChanged: (value) => _confirmToggleSetting(
@@ -177,7 +189,10 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
               ),
             ),
             SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppDesignTokens.spacingLg,
+              ),
+              secondary: const Icon(Icons.dns_outlined),
               title: Text(l10n.sshUseDnsLabel),
               value: info.useDNS == 'yes',
               onChanged: (value) => _confirmToggleSetting(
@@ -189,7 +204,7 @@ class _SshSettingsPageState extends State<SshSettingsPage> {
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 
