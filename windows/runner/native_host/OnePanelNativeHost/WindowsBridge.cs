@@ -114,6 +114,12 @@ public static partial class WindowsBridge
         return await InvokeWithRetryAsync("getSettings");
     }
 
+    /// <summary>只读检查客户端更新；下载与安装仍由各平台自行处理。</summary>
+    public static async Task<JsonElement?> CheckAppUpdateAsync()
+    {
+        return await InvokeWithRetryAsync("checkAppUpdate");
+    }
+
     /// <summary>宿主 L10n 数据源：当前 locale 整份 arb 字典（getTranslations）。</summary>
     public static async Task<JsonElement?> GetTranslationsAsync()
     {

@@ -32,6 +32,8 @@ class SettingsViewModel: ObservableObject {
     @Published var isClearingCache: Bool = false
     @Published private(set) var cacheCleared = false
     @Published private(set) var cacheClearError: String?
+    @Published var isCheckingUpdate: Bool = false
+    @Published var updateMessage: String?
 
     // ── 应用信息 ──────────────────────────────────────────────────────────────
     let appVersion: String
@@ -141,6 +143,46 @@ class SettingsViewModel: ObservableObject {
     func openWebsite() {
         if let url = URL(string: "https://1panel.cn") {
             NSWorkspace.shared.open(url)
+        }
+    }
+
+    func checkForUpdates() {
+        guard !isCheckingUpdate else { return }
+        isCheckingUpdate = true
+        updateMessage = nil
+        ChannelManager.shared.invokeDataMethod("checkAppUpdate") { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.isCheckingUpdate = false
+                guard let dict = result as? [String: Any],
+                      (dict["error"] as? String ?? "").isEmpty else {
+                    self.updateMessage = TranslationsManager.shared.get(
+                        "appUpdateNetworkError",
+                        fallback: "Update check failed; check your network"
+                    )
+                    return
+                }
+                let latest = dict["latestVersion"] as? String ?? ""
+                if dict["updateAvailable"] as? Bool == true {
+                    let template = TranslationsManager.shared.get(
+                        "appUpdateAvailable",
+                        fallback: "Version {version} is available"
+                    )
+                    self.updateMessage = template.replacingOccurrences(
+                        of: "{version}",
+                        with: latest
+                    )
+                    if let raw = dict["releaseUrl"] as? String,
+                       let url = URL(string: raw) {
+                        NSWorkspace.shared.open(url)
+                    }
+                } else {
+                    self.updateMessage = TranslationsManager.shared.get(
+                        "appUpdateUpToDate",
+                        fallback: "You are up to date"
+                    )
+                }
+            }
         }
     }
 }

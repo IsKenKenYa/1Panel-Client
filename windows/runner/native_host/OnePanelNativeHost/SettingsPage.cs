@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -117,6 +118,7 @@ public sealed class SettingsPage : ModulePageBase
         // Appearance group first: dedicated backdrop/render-mode/language
         // controls above the generic key/value list.
         BuildAppearanceGroup(rootPanel, renderMode, language);
+        BuildUpdateGroup(rootPanel);
 
         var currentCategory = "";
         foreach (var setting in settings)
@@ -256,6 +258,74 @@ public sealed class SettingsPage : ModulePageBase
                     await L10n.LoadAsync();
                     (App.MainWindow as MainWindow)?.ApplyLanguage();
                 })));
+    }
+
+    private void BuildUpdateGroup(StackPanel rootPanel)
+    {
+        rootPanel.Children.Add(new TextBlock
+        {
+            Text = L10n.T("settingsUpdateTitle", "Software update"),
+            FontSize = 18,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Margin = new Thickness(0, 16, 0, 8),
+        });
+
+        var checkButton = new Button
+        {
+            Content = L10n.T("appUpdateCheck", "Check for updates"),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 0, 0, 8),
+        };
+        checkButton.Click += async (_, _) => await CheckForUpdatesAsync();
+        rootPanel.Children.Add(checkButton);
+    }
+
+    private async System.Threading.Tasks.Task CheckForUpdatesAsync()
+    {
+        var result = await WindowsBridge.CheckAppUpdateAsync();
+        if (result == null)
+        {
+            _errorToast.Show(L10n.T("appUpdateNetworkError",
+                "Update check failed; check your network"));
+            return;
+        }
+
+        var error = result.Value.TryGetProperty("error", out var errorValue)
+            ? errorValue.GetString()
+            : null;
+        if (!string.IsNullOrEmpty(error))
+        {
+            _errorToast.Show(L10n.T("appUpdateNetworkError",
+                "Update check failed; check your network"));
+            return;
+        }
+
+        var available = result.Value.TryGetProperty("updateAvailable", out var availableValue)
+            && availableValue.GetBoolean();
+        var latest = result.Value.TryGetProperty("latestVersion", out var latestValue)
+            ? latestValue.GetString() ?? ""
+            : "";
+        var releaseUrl = result.Value.TryGetProperty("releaseUrl", out var urlValue)
+            ? urlValue.GetString()
+            : null;
+
+        var message = available
+            ? L10n.T("appUpdateAvailable", "Version {version} is available")
+                .Replace("{version}", latest)
+            : L10n.T("appUpdateUpToDate", "You are up to date");
+        var dialog = new ContentDialog
+        {
+            Title = L10n.T("settingsUpdateTitle", "Software update"),
+            Content = new TextBlock { Text = message },
+            CloseButtonText = L10n.T("commonClose", "Close"),
+            XamlRoot = XamlRoot,
+        };
+        await dialog.ShowAsync();
+
+        if (available && !string.IsNullOrEmpty(releaseUrl))
+        {
+            Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true });
+        }
     }
 
     /// <summary>
