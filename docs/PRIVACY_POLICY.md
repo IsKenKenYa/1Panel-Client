@@ -26,6 +26,7 @@ To provide core functionality, the App may process the following data **on your 
 Current baseline:
 
 - No mandatory remote telemetry upload is enabled by default.
+- Update checks request public version metadata from the GitHub Releases API and do not send panel URLs, API keys, server names, or usage records; automatic checks can be disabled in settings.
 - If future versions introduce crash collection, telemetry, or third-party SDK collection, we will:
   - disclose purpose, data categories, retention period, and processing basis;
   - provide withdrawal/opt-out mechanism when required;

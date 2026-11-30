@@ -144,7 +144,8 @@ The client signs each request with `HMAC-SHA256(apiKey, "1panel:" + timestamp)` 
 - `v*` tags publish stable releases.
 - All tags are created from `dev-v2`.
 - Each tag publishes three `kenpanel-*` APKs split by ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`); the release body is generated from the changelog.
-- Automatic in-app updates are not available in these channels yet.
+- Android supports in-app update checks, downloads the package for the device ABI, verifies its SHA-256 digest, and opens the system installer. Automatic checks can be disabled under "Software update", with an optional Wi-Fi-only download switch.
+- iOS, macOS, Windows, Linux, Web, and HarmonyOS open the Releases page after checking for updates.
 - The official feedback channel is GitHub Issues:
   - [Issues](https://github.com/IsKenKenYa/1Panel-Client/issues)
 

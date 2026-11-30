@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+#### In-App Software Updates and Settings Center
+- Added GitHub Releases update checks with channel-aware version selection, ABI-aware APK selection, SHA-256 digest verification, and Android system installer handoff; other platforms open the Releases page.
+- Added a Software Update page with manual/automatic checks, a Wi-Fi-only download switch, download progress, and release notes.
+- Added settings search, current-value subtitles, text size and reduce-motion settings, update package cache management, and multi-panel About copy with update status and platform/architecture rows.
+
+#### 应用内软件更新与设置中心（中文）
+- 新增基于 GitHub Releases 的客户端更新检查，按渠道选择版本、按 ABI 选择安装包、校验 SHA-256 后在 Android 打开系统安装器；其他平台打开 Releases 页面。
+- 新增「软件更新」页面，包含手动/自动检查、仅 Wi-Fi 下载、下载进度与更新说明。
+- 设置页新增搜索与当前值副标题；主题页新增字体大小与减少动画；存储页支持清理更新安装包；关于页改为多面板文案并展示更新状态、运行平台与本机架构。
+
 ### Changed
 
 #### Release Packaging and Notes

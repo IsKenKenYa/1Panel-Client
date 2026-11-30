@@ -144,7 +144,8 @@ DPanel 适配覆盖面板概览与容器工作区：
 - `v*` 标签：稳定版本发布。
 - 所有标签均从 `dev-v2` 分支创建。
 - 每个标签发布 `arm64-v8a`、`armeabi-v7a`、`x86_64` 三个按 ABI 分离的 `kenpanel-*` 安装包，发布正文由 CHANGELOG 自动生成。
-- 当前渠道暂不支持应用内自动更新。
+- Android 支持应用内检查更新，按设备 ABI 下载安装包并在 SHA-256 校验后打开系统安装器；自动检查可在「软件更新」中关闭，也可开启仅 Wi-Fi 下载。
+- iOS、macOS、Windows、Linux、Web 与 HarmonyOS 检查更新后打开 Releases 页面下载。
 - 官方反馈渠道为 GitHub Issues：
   - [Issues](https://github.com/IsKenKenYa/1Panel-Client/issues)
 
