@@ -91,22 +91,21 @@ class _UpgradePageState extends State<UpgradePage> {
           }
 
           return ListView(
-            padding: AppDesignTokens.pagePadding,
+            padding: AppDesignTokens.scrollPagePadding(context),
             children: [
-              SectionTitle(l10n.upgradeCurrentVersion),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.info_outlined),
-                  title: Text(l10n.upgradeCurrentVersionLabel),
-                  trailing: Text(
-                    currentVersion,
-                    style: const TextStyle(color: Colors.grey),
+              SectionPropertyList(
+                title: l10n.upgradeCurrentVersion,
+                properties: [
+                  SectionProperty(
+                    label: l10n.upgradeCurrentVersionLabel,
+                    value: currentVersion,
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              SectionTitle(l10n.upgradeAvailableVersions),
-              Card(
+              const SizedBox(height: AppDesignTokens.spacingLg),
+              SectionCard(
+                title: l10n.upgradeAvailableVersions,
+                padding: EdgeInsets.zero,
                 child: FutureBuilder<List<dynamic>?>(
                   future: _releasesFuture,
                   builder: (context, releasesSnapshot) {
@@ -158,97 +157,100 @@ class _UpgradePageState extends State<UpgradePage> {
                     }
 
                     return Column(
-                      children: releases.map((release) {
-                        final version =
-                            release['version'] as String? ?? 'Unknown';
-                        final description =
-                            release['description'] as String? ?? '';
-                        final isLatest = release['isLatest'] == true;
-                        final isDowngrade = _isDowngrade(
-                          currentVersion,
-                          version,
-                        );
-
-                        return ListTile(
-                          leading: Icon(
-                            isLatest
-                                ? Icons.new_releases
-                                : isDowngrade
-                                ? Icons.history
-                                : Icons.update_outlined,
-                            color: isLatest
-                                ? Colors.green
-                                : isDowngrade
-                                ? Colors.orange
-                                : null,
-                          ),
-                          title: Row(
-                            children: [
-                              Text(version),
-                              if (isLatest) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    l10n.upgradeLatest,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.green,
-                                    ),
+                      children: [
+                        for (final (index, release)
+                            in releases.indexed) ...[
+                          Builder(
+                            builder: (context) {
+                              final version = release['version'] as String? ??
+                                  'Unknown';
+                              final description =
+                                  release['description'] as String? ?? '';
+                              final isLatest = release['isLatest'] == true;
+                              final isDowngrade = _isDowngrade(
+                                currentVersion,
+                                version,
+                              );
+                              return ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppDesignTokens.spacingLg,
+                                  vertical: AppDesignTokens.spacingXs,
+                                ),
+                                leading: Icon(
+                                  isLatest
+                                      ? Icons.new_releases_outlined
+                                      : isDowngrade
+                                          ? Icons.history
+                                          : Icons.update_outlined,
+                                  color: isLatest
+                                      ? AppDesignTokens.success
+                                      : isDowngrade
+                                          ? AppDesignTokens.warning
+                                          : null,
+                                ),
+                                title: Row(
+                                  children: [
+                                    Flexible(child: Text(version)),
+                                    if (isLatest) ...[
+                                      const SizedBox(
+                                        width: AppDesignTokens.spacingSm,
+                                      ),
+                                      StatusLabelWidget(
+                                        label: l10n.upgradeLatest,
+                                        color: AppDesignTokens.success,
+                                      ),
+                                    ],
+                                    if (isDowngrade) ...[
+                                      const SizedBox(
+                                        width: AppDesignTokens.spacingSm,
+                                      ),
+                                      StatusLabelWidget(
+                                        label: l10n.upgradeDowngradeButton,
+                                        color: AppDesignTokens.warning,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                subtitle: description.isNotEmpty
+                                    ? Text(
+                                        description,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      )
+                                    : null,
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.notes_outlined),
+                                  tooltip: l10n.upgradeViewNotes,
+                                  onPressed: () => _showReleaseNotes(
+                                    context,
+                                    provider,
+                                    l10n,
+                                    version,
                                   ),
                                 ),
-                              ],
-                              if (isDowngrade) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    l10n.upgradeDowngradeButton,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.orange,
-                                    ),
-                                  ),
+                                onTap: () => _showUpgradeDialog(
+                                  context,
+                                  provider,
+                                  l10n,
+                                  version,
+                                  isDowngrade,
                                 ),
-                              ],
-                            ],
+                              );
+                            },
                           ),
-                          subtitle: description.isNotEmpty
-                              ? Text(description, maxLines: 2)
-                              : null,
-                          trailing: IconButton(
-                            icon: const Icon(Icons.notes_outlined),
-                            tooltip: l10n.upgradeViewNotes,
-                            onPressed: () => _showReleaseNotes(
-                              context,
-                              provider,
-                              l10n,
-                              version,
+                          if (index < releases.length - 1)
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              indent: AppDesignTokens.spacingLg,
+                              endIndent: AppDesignTokens.spacingLg,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.5),
                             ),
-                          ),
-                          onTap: () => _showUpgradeDialog(
-                            context,
-                            provider,
-                            l10n,
-                            version,
-                            isDowngrade,
-                          ),
-                        );
-                      }).toList(),
+                        ],
+                      ],
                     );
                   },
                 ),

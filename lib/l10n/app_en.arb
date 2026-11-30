@@ -3834,6 +3834,7 @@
   "imageOpsImageNameHint": "Image name (e.g. registry/myimage:v1)",
   "toolboxSupervisorTitle": "Supervisor",
   "toolboxSupervisorStatusTitle": "Supervisor Status",
+  "toolboxSupervisorProcesses": "Processes",
   "toolboxSupervisorEmpty": "No processes",
   "toolboxSupervisorNotInit": "Not initialized",
   "monitorSettingsStatus": "Monitor Status",

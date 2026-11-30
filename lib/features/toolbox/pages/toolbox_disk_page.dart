@@ -364,87 +364,142 @@ class _DiskSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return SectionCard(
       title: title,
-      padding: AppDesignTokens.cardPadding,
+      padding: EdgeInsets.zero,
       child: Column(
-        children: items
-            .map((DiskInfo disk) {
-              final rows = disk.partitions.isNotEmpty
-                  ? disk.partitions
-                  : <DiskBasicInfo>[
-                      DiskBasicInfo(
-                        device: disk.device,
-                        size: disk.size,
-                        model: disk.model,
-                        diskType: disk.diskType,
-                        isRemovable: disk.isRemovable,
-                        isSystem: disk.isSystem,
-                        filesystem: disk.filesystem,
-                        used: disk.used,
-                        avail: disk.avail,
-                        usePercent: disk.usePercent,
-                        mountPoint: disk.mountPoint,
-                        isMounted: disk.isMounted,
-                        serial: disk.serial,
-                      ),
-                    ];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
+        children: [
+          for (final (index, disk) in items.indexed) ...[
+            Padding(
+              padding: AppDesignTokens.cardPadding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        disk.device,
-                        style: Theme.of(context).textTheme.titleMedium,
+                      SectionEntryIconBadge(
+                        icon: Icons.storage_outlined,
+                        color: AppDesignTokens.accentBlue,
                       ),
-                      const SizedBox(height: 6),
-                      Text('${l10n.toolboxDiskSizeLabel}: ${disk.size}'),
-                      if (disk.model.isNotEmpty)
-                        Text('${l10n.toolboxDiskModelLabel}: ${disk.model}'),
-                      const SizedBox(height: 8),
-                      if (!isSystemSection &&
-                          disk.partitions.isEmpty &&
-                          !disk.isMounted &&
-                          onPartition != null)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: OutlinedButton.icon(
-                            onPressed: () => onPartition!(disk),
-                            icon: const Icon(Icons.add_circle_outline),
-                            label: Text(l10n.toolboxDiskPartitionAction),
-                          ),
+                      const SizedBox(width: AppDesignTokens.spacingMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              disk.device,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              disk.model.isEmpty
+                                  ? disk.size
+                                  : '${disk.size} · ${disk.model}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
-                      ...rows.map((DiskBasicInfo row) {
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(row.device),
-                          subtitle: Text(
-                            '${l10n.toolboxDiskMountPointLabel}: ${row.mountPoint.isEmpty ? l10n.toolboxDiskUnmounted : row.mountPoint}\n'
-                            '${l10n.toolboxDiskFilesystemLabel}: ${row.filesystem.isEmpty ? '-' : row.filesystem}',
-                          ),
-                          trailing: isSystemSection
-                              ? Text(l10n.toolboxDiskSystemDiskTag)
-                              : row.isMounted
-                              ? TextButton(
-                                  onPressed: () => onUnmount?.call(row),
-                                  child: Text(l10n.toolboxDiskUnmountAction),
-                                )
-                              : TextButton(
-                                  onPressed: () => onMount?.call(row),
-                                  child: Text(l10n.toolboxDiskMountAction),
-                                ),
-                        );
-                      }),
+                      ),
+                      if (isSystemSection) ...[
+                        const SizedBox(width: AppDesignTokens.spacingSm),
+                        StatusLabelWidget(
+                          label: l10n.toolboxDiskSystemDiskTag,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ],
                     ],
                   ),
-                ),
-              );
-            })
-            .toList(growable: false),
+                  if (disk.partitions.isEmpty) ...[
+                    const SizedBox(height: AppDesignTokens.spacingSm),
+                    Text(
+                      '${l10n.toolboxDiskModelLabel}: '
+                      '${disk.model.isEmpty ? '-' : disk.model}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (!isSystemSection &&
+                      disk.partitions.isEmpty &&
+                      !disk.isMounted &&
+                      onPartition != null) ...[
+                    const SizedBox(height: AppDesignTokens.spacingSm),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: () => onPartition!(disk),
+                        icon: const Icon(Icons.add_circle_outline),
+                        label: Text(l10n.toolboxDiskPartitionAction),
+                      ),
+                    ),
+                  ],
+                  ..._rowsFor(disk).map((DiskBasicInfo row) {
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.storage_outlined),
+                      title: Text(row.device),
+                      subtitle: Text(
+                        '${l10n.toolboxDiskMountPointLabel}: ${row.mountPoint.isEmpty ? l10n.toolboxDiskUnmounted : row.mountPoint}\n'
+                        '${l10n.toolboxDiskFilesystemLabel}: ${row.filesystem.isEmpty ? '-' : row.filesystem}',
+                      ),
+                      isThreeLine: true,
+                      trailing: row.isMounted
+                          ? TextButton(
+                              onPressed: () => onUnmount?.call(row),
+                              child: Text(l10n.toolboxDiskUnmountAction),
+                            )
+                          : TextButton(
+                              onPressed: () => onMount?.call(row),
+                              child: Text(l10n.toolboxDiskMountAction),
+                            ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+            if (index < items.length - 1)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: AppDesignTokens.spacingLg,
+                endIndent: AppDesignTokens.spacingLg,
+                color: scheme.outlineVariant.withValues(alpha: 0.5),
+              ),
+          ],
+        ],
       ),
     );
+  }
+
+  List<DiskBasicInfo> _rowsFor(DiskInfo disk) {
+    if (disk.partitions.isNotEmpty) {
+      return disk.partitions;
+    }
+    return <DiskBasicInfo>[
+      DiskBasicInfo(
+        device: disk.device,
+        size: disk.size,
+        model: disk.model,
+        diskType: disk.diskType,
+        isRemovable: disk.isRemovable,
+        isSystem: disk.isSystem,
+        filesystem: disk.filesystem,
+        used: disk.used,
+        avail: disk.avail,
+        usePercent: disk.usePercent,
+        mountPoint: disk.mountPoint,
+        isMounted: disk.isMounted,
+        serial: disk.serial,
+      ),
+    ];
   }
 }

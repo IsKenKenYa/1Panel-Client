@@ -17071,6 +17071,12 @@ abstract class AppLocalizations {
   /// **'Supervisor Status'**
   String get toolboxSupervisorStatusTitle;
 
+  /// No description provided for @toolboxSupervisorProcesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Processes'**
+  String get toolboxSupervisorProcesses;
+
   /// No description provided for @toolboxSupervisorEmpty.
   ///
   /// In en, this message translates to:

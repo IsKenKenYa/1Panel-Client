@@ -3771,6 +3771,7 @@
   "imageOpsImageNameHint": "镜像名（如 registry/myimage:v1）",
   "toolboxSupervisorTitle": "Supervisor",
   "toolboxSupervisorStatusTitle": "Supervisor 状态",
+  "toolboxSupervisorProcesses": "进程列表",
   "toolboxSupervisorEmpty": "暂无进程",
   "toolboxSupervisorNotInit": "未初始化",
   "monitorSettingsStatus": "监控状态",

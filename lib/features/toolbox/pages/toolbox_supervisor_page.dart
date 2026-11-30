@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/host_tool_repository.dart';
 import 'package:onepanel_client/data/models/host_tool_models.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// Supervisor process management page.
 /// Mirrors frontend's toolbox/supervisor page: list/create/operate/config/file.
@@ -71,72 +73,140 @@ class _ToolboxSupervisorPageState extends State<ToolboxSupervisorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final initialized = _status?.config.init == true;
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: scheme.surface,
       appBar: AppBar(
-        title:  Text(context.l10n.toolboxSupervisorTitle),
+        title: Text(l10n.toolboxSupervisorTitle),
         actions: [
-          IconButton(tooltip: context.l10n.commonRefresh, icon: const Icon(Icons.refresh_outlined), onPressed: _load),
+          IconButton(
+            tooltip: l10n.commonRefresh,
+            icon: const Icon(Icons.refresh_outlined),
+            onPressed: _load,
+          ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: Text(_error!))
-              : Column(
-                  children: [
-                    if (_status != null)
-                      Card(
-                        margin: AppDesignTokens.cardPadding,
-                        child: ListTile(
-                          title:  Text(context.l10n.toolboxSupervisorStatusTitle),
-                          subtitle: Text('${context.l10n.commonStatus}: ${_status?.config.init ?? false ? context.l10n.appStatusRunning : context.l10n.toolboxSupervisorNotInit}'),
-                          trailing: Icon(
-                            _status?.config.init == true ? Icons.check_circle : Icons.error_outline,
-                            color: _status?.config.init == true ? Colors.green : Colors.orange,
+      body: AdaptiveWidthContainer(
+        maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+        child: _isLoading
+            ? const AppSkeletonList()
+            : _error != null
+                ? ModuleErrorStateWidget(message: _error, onRetry: _load)
+                : ListView(
+                    padding: AppDesignTokens.scrollPagePadding(context),
+                    children: [
+                      if (_status != null) ...[
+                        SectionCard(
+                          title: l10n.toolboxSupervisorStatusTitle,
+                          padding: EdgeInsets.zero,
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppDesignTokens.spacingLg,
+                              vertical: AppDesignTokens.spacingXs,
+                            ),
+                            leading: Icon(
+                              initialized
+                                  ? Icons.check_circle_outline
+                                  : Icons.error_outline,
+                              color: initialized
+                                  ? AppDesignTokens.success
+                                  : AppDesignTokens.warning,
+                            ),
+                            title: Text(
+                              initialized
+                                  ? l10n.appStatusRunning
+                                  : l10n.toolboxSupervisorNotInit,
+                            ),
                           ),
                         ),
-                      ),
-                    Expanded(
-                      child: _processes.isEmpty
-                          ?  Center(child: Text(context.l10n.toolboxSupervisorEmpty))
-                          : ListView.builder(
-                              itemCount: _processes.length,
-                              itemBuilder: (context, index) {
-                                final p = _processes[index] as Map? ?? {};
-                                final status = p['status']?.toString() ?? '';
-                                final isRunning = status == 'RUNNING';
-                                return Card(
-                                  child: ListTile(
-                                    title: Text(p['name']?.toString() ?? ''),
-                                    subtitle: Text('${context.l10n.commonStatus}: $status | PID: ${p['pid'] ?? 'N/A'}'),
-                                    trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton(tooltip: context.l10n.commonStop, 
-                                          icon: Icon(isRunning ? Icons.pause : Icons.play_arrow_outlined),
-                                          onPressed: () => _operateProcess(
-                                            p['name']?.toString() ?? '',
-                                            isRunning ? 'stop' : 'start',
+                        const SizedBox(height: AppDesignTokens.spacingLg),
+                      ],
+                      SectionCard(
+                        title: l10n.toolboxSupervisorProcesses,
+                        padding: EdgeInsets.zero,
+                        child: _processes.isEmpty
+                            ? Padding(
+                                padding: AppDesignTokens.cardPadding,
+                                child: Text(
+                                  l10n.toolboxSupervisorEmpty,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                ),
+                              )
+                            : Column(
+                                children: [
+                                  for (final (index, process)
+                                      in _processes.indexed) ...[
+                                    Builder(
+                                      builder: (context) {
+                                        final p = process as Map? ?? {};
+                                        final status =
+                                            p['status']?.toString() ?? '';
+                                        final isRunning = status == 'RUNNING';
+                                        final name =
+                                            p['name']?.toString() ?? '';
+                                        return ExpressiveRow(
+                                          title: name,
+                                          subtitle:
+                                              '${l10n.commonStatus}: $status',
+                                          meta: ['PID ${p['pid'] ?? 'N/A'}'],
+                                          trailing: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              IconButton(
+                                                tooltip: isRunning
+                                                    ? l10n.commonStop
+                                                    : l10n.commonStart,
+                                                icon: Icon(
+                                                  isRunning
+                                                      ? Icons.pause
+                                                      : Icons
+                                                          .play_arrow_outlined,
+                                                ),
+                                                onPressed: () =>
+                                                    _operateProcess(
+                                                  name,
+                                                  isRunning ? 'stop' : 'start',
+                                                ),
+                                              ),
+                                              IconButton(
+                                                icon: const Icon(
+                                                  Icons.restart_alt,
+                                                ),
+                                                tooltip: l10n.commonRestart,
+                                                onPressed: () =>
+                                                    _operateProcess(
+                                                  name,
+                                                  'restart',
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(Icons.restart_alt),
-                                          tooltip: context.l10n.commonRestart,
-                                          onPressed: () => _operateProcess(
-                                            p['name']?.toString() ?? '',
-                                            'restart',
-                                          ),
-                                        ),
-                                      ],
+                                        );
+                                      },
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
+                                    if (index < _processes.length - 1)
+                                      Divider(
+                                        height: 1,
+                                        thickness: 1,
+                                        indent: AppDesignTokens.spacingLg,
+                                        endIndent: AppDesignTokens.spacingLg,
+                                        color: scheme.outlineVariant
+                                            .withValues(alpha: 0.5),
+                                      ),
+                                  ],
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
+      ),
     );
   }
 }

@@ -144,76 +144,102 @@ class _ToolboxHostToolPageState extends State<ToolboxHostToolPage> {
           const SizedBox(height: 12),
           SectionCard(
             title: l10n.toolboxHostToolProcessSectionTitle,
-            padding: AppDesignTokens.cardPadding,
+            padding: EdgeInsets.zero,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.icon(
-                    onPressed: provider.isMutating
-                        ? null
-                        : () => _showProcessDialog(context, provider),
-                    icon: const Icon(Icons.add_outlined),
-                    label: Text(l10n.commonCreate),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDesignTokens.spacingLg,
+                    AppDesignTokens.spacingMd,
+                    AppDesignTokens.spacingLg,
+                    0,
                   ),
-                ),
-                const SizedBox(height: 12),
-                if (provider.processes.isEmpty)
-                  Text(l10n.commonEmpty)
-                else
-                  ...provider.processes.map(
-                    (HostToolProcessConfig process) => Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        title: Text(process.name.isEmpty ? '-' : process.name),
-                        subtitle: Text(
-                          '${l10n.toolboxHostToolCommandLabel}: ${process.command.isEmpty ? '-' : process.command}\n'
-                          '${l10n.toolboxHostToolNumprocsLabel}: ${process.numprocs.isEmpty ? '-' : process.numprocs}\n'
-                          '${l10n.toolboxHostToolStatusLabel}: ${process.status.isEmpty ? '-' : process.status.map((HostToolProcessStatus item) => item.status).join(', ')}',
-                        ),
-                        isThreeLine: true,
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (String value) => _handleProcessAction(
-                            context,
-                            provider,
-                            process,
-                            value,
-                          ),
-                          itemBuilder: (_) => <PopupMenuEntry<String>>[
-                            PopupMenuItem<String>(
-                              value: 'edit',
-                              child: Text(l10n.commonEdit),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'start',
-                              child: Text(l10n.toolboxHostToolStartAction),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'stop',
-                              child: Text(l10n.toolboxHostToolStopAction),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'restart',
-                              child: Text(l10n.commonRestart),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'config',
-                              child: Text(l10n.toolboxHostToolConfigFileAction),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'out.log',
-                              child: Text(l10n.toolboxHostToolOutLogAction),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'err.log',
-                              child: Text(l10n.toolboxHostToolErrLogAction),
-                            ),
-                          ],
-                        ),
-                      ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.icon(
+                      onPressed: provider.isMutating
+                          ? null
+                          : () => _showProcessDialog(context, provider),
+                      icon: const Icon(Icons.add_outlined),
+                      label: Text(l10n.commonCreate),
                     ),
                   ),
+                ),
+                if (provider.processes.isEmpty)
+                  Padding(
+                    padding: AppDesignTokens.cardPadding,
+                    child: Text(l10n.commonEmpty),
+                  )
+                else
+                  for (final (index, process)
+                      in provider.processes.indexed) ...[
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spacingLg,
+                        vertical: AppDesignTokens.spacingXs,
+                      ),
+                      leading: const Icon(Icons.memory_outlined),
+                      title: Text(
+                        process.name.isEmpty ? '-' : process.name,
+                      ),
+                      subtitle: Text(
+                        '${l10n.toolboxHostToolCommandLabel}: ${process.command.isEmpty ? '-' : process.command}\n'
+                        '${l10n.toolboxHostToolNumprocsLabel}: ${process.numprocs.isEmpty ? '-' : process.numprocs}\n'
+                        '${l10n.toolboxHostToolStatusLabel}: ${process.status.isEmpty ? '-' : process.status.map((HostToolProcessStatus item) => item.status).join(', ')}',
+                      ),
+                      isThreeLine: true,
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (String value) => _handleProcessAction(
+                          context,
+                          provider,
+                          process,
+                          value,
+                        ),
+                        itemBuilder: (_) => <PopupMenuEntry<String>>[
+                          PopupMenuItem<String>(
+                            value: 'edit',
+                            child: Text(l10n.commonEdit),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'start',
+                            child: Text(l10n.toolboxHostToolStartAction),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'stop',
+                            child: Text(l10n.toolboxHostToolStopAction),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'restart',
+                            child: Text(l10n.commonRestart),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'config',
+                            child: Text(l10n.toolboxHostToolConfigFileAction),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'out.log',
+                            child: Text(l10n.toolboxHostToolOutLogAction),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'err.log',
+                            child: Text(l10n.toolboxHostToolErrLogAction),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (index < provider.processes.length - 1)
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: AppDesignTokens.spacingLg,
+                        endIndent: AppDesignTokens.spacingLg,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .outlineVariant
+                            .withValues(alpha: 0.5),
+                      ),
+                  ],
               ],
             ),
           ),

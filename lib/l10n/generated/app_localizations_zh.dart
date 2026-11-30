@@ -8807,6 +8807,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolboxSupervisorStatusTitle => 'Supervisor 状态';
 
   @override
+  String get toolboxSupervisorProcesses => '进程列表';
+
+  @override
   String get toolboxSupervisorEmpty => '暂无进程';
 
   @override

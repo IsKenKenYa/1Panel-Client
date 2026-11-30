@@ -9047,6 +9047,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolboxSupervisorStatusTitle => 'Supervisor Status';
 
   @override
+  String get toolboxSupervisorProcesses => 'Processes';
+
+  @override
   String get toolboxSupervisorEmpty => 'No processes';
 
   @override
