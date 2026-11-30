@@ -292,131 +292,163 @@ class _WorkbenchSidebar extends StatelessWidget {
     final l10n = context.l10n;
 
     return ListView(
-      padding: AppDesignTokens.pagePadding,
+      padding: AppDesignTokens.scrollPagePadding(context),
       children: <Widget>[
-        Text(
-          l10n.serverModuleTerminal,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          provider.localConnection.summary,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+        SectionCard(
+          title: l10n.serverModuleTerminal,
+          description: provider.localConnection.summary,
+          padding: AppDesignTokens.cardPadding,
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: provider.isLaunchingSession
+                      ? null
+                      : () => onOpenLocalSession(),
+                  icon: const Icon(Icons.computer_outlined),
+                  label: Text(l10n.terminalWorkbenchLocalLabel),
+                ),
+              ),
+              const SizedBox(width: AppDesignTokens.spacingSm),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: provider.isLaunchingSession
+                      ? null
+                      : () => onOpenHostPicker(),
+                  icon: const Icon(Icons.dns_outlined),
+                  label: Text(l10n.serverPageTitle),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: provider.isLaunchingSession
-                    ? null
-                    : () => onOpenLocalSession(),
-                icon: const Icon(Icons.computer_outlined),
-                label: Text(l10n.terminalWorkbenchLocalLabel),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: provider.isLaunchingSession
-                    ? null
-                    : () => onOpenHostPicker(),
-                icon: const Icon(Icons.dns_outlined),
-                label: Text(l10n.serverPageTitle),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.terminalWorkbenchSessionsTitle,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        if (provider.sessions.isEmpty)
-          Card(
-            child: Padding(
-              padding: AppDesignTokens.cardPadding,
-              child: Text(l10n.terminalWorkbenchNoSessions),
-            ),
-          )
-        else
-          ...provider.sessions.map((session) {
-            final isActive =
-                provider.activeSession?.descriptor.sessionKey ==
-                session.descriptor.sessionKey;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  leading: Icon(session.descriptor.icon),
-                  title: Text(session.descriptor.title),
-                  subtitle: Text(
-                    switch (session.connectionState) {
-                      TerminalSessionConnectionState.connected =>
-                        session.latencyMs == null
-                            ? l10n.terminalWorkbenchStatusConnected
-                            : '${l10n.terminalWorkbenchStatusConnected} · ${session.latencyMs}ms',
-                      TerminalSessionConnectionState.connecting =>
-                        l10n.dashboardServerStatusConnecting,
-                      TerminalSessionConnectionState.closed =>
-                        l10n.terminalWorkbenchStatusClosed,
-                      TerminalSessionConnectionState.error =>
-                        session.errorMessage ?? l10n.commonError,
-                      TerminalSessionConnectionState.idle =>
-                        l10n.terminalWorkbenchStatusIdle,
-                    },
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: IconButton(
-                    onPressed: () =>
-                        provider.closeSession(session.descriptor.sessionKey),
-                    icon: const Icon(Icons.close),
-                    tooltip: l10n.commonClose,
-                  ),
-                  selected: isActive,
-                  onTap: () => onSessionTap(session),
+        const SizedBox(height: AppDesignTokens.spacingLg),
+        SectionCard(
+          title: l10n.terminalWorkbenchSessionsTitle,
+          padding: EdgeInsets.zero,
+          child: provider.sessions.isEmpty
+              ? Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Text(l10n.terminalWorkbenchNoSessions),
+                )
+              : Column(
+                  children: <Widget>[
+                    for (final (index, session) in provider.sessions.indexed) ...[
+                      Builder(
+                        builder: (context) {
+                          final isActive = provider
+                                  .activeSession?.descriptor.sessionKey ==
+                              session.descriptor.sessionKey;
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppDesignTokens.spacingLg,
+                              vertical: AppDesignTokens.spacingXs,
+                            ),
+                            leading: Icon(session.descriptor.icon),
+                            title: Text(session.descriptor.title),
+                            subtitle: Text(
+                              switch (session.connectionState) {
+                                TerminalSessionConnectionState.connected =>
+                                  session.latencyMs == null
+                                      ? l10n.terminalWorkbenchStatusConnected
+                                      : '${l10n.terminalWorkbenchStatusConnected} · ${session.latencyMs}ms',
+                                TerminalSessionConnectionState.connecting =>
+                                  l10n.dashboardServerStatusConnecting,
+                                TerminalSessionConnectionState.closed =>
+                                  l10n.terminalWorkbenchStatusClosed,
+                                TerminalSessionConnectionState.error =>
+                                  session.errorMessage ?? l10n.commonError,
+                                TerminalSessionConnectionState.idle =>
+                                  l10n.terminalWorkbenchStatusIdle,
+                              },
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: IconButton(
+                              onPressed: () => provider.closeSession(
+                                session.descriptor.sessionKey,
+                              ),
+                              icon: const Icon(Icons.close),
+                              tooltip: l10n.commonClose,
+                            ),
+                            selected: isActive,
+                            onTap: () => onSessionTap(session),
+                          );
+                        },
+                      ),
+                      if (index < provider.sessions.length - 1)
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: AppDesignTokens.spacingLg,
+                          endIndent: AppDesignTokens.spacingLg,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .outlineVariant
+                              .withValues(alpha: 0.5),
+                        ),
+                    ],
+                  ],
                 ),
-              ),
-            );
-          }),
-        const SizedBox(height: 12),
-        Text(
-          context.l10n.operationsSshSessionsTitle,
-          style: Theme.of(context).textTheme.titleMedium,
         ),
-        const SizedBox(height: 8),
-        if (provider.activeSshSessions.isEmpty)
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.hub_outlined),
-              title: Text(context.l10n.sshSessionsEmptyTitle),
-              subtitle: Text(context.l10n.sshSessionsEmptyDescription),
-            ),
-          )
-        else
-          ...provider.activeSshSessions.map((item) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  leading: const Icon(Icons.hub_outlined),
-                  title: Text(item.username),
-                  subtitle: Text('${item.host} · ${item.terminal}'),
-                  trailing: IconButton(
-                    onPressed: provider.isDisconnectingSshSession
-                        ? null
-                        : () => provider.disconnectActiveSshSession(item.pid),
-                    icon: const Icon(Icons.link_off_outlined),
-                    tooltip: context.l10n.commonClose,
+        const SizedBox(height: AppDesignTokens.spacingLg),
+        SectionCard(
+          title: l10n.operationsSshSessionsTitle,
+          padding: EdgeInsets.zero,
+          child: provider.activeSshSessions.isEmpty
+              ? Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.sshSessionsEmptyTitle),
+                      const SizedBox(height: AppDesignTokens.spacingXs),
+                      Text(
+                        l10n.sshSessionsEmptyDescription,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
+                )
+              : Column(
+                  children: <Widget>[
+                    for (final (index, item)
+                        in provider.activeSshSessions.indexed) ...[
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignTokens.spacingLg,
+                          vertical: AppDesignTokens.spacingXs,
+                        ),
+                        leading: const Icon(Icons.hub_outlined),
+                        title: Text(item.username),
+                        subtitle: Text('${item.host} · ${item.terminal}'),
+                        trailing: IconButton(
+                          onPressed: provider.isDisconnectingSshSession
+                              ? null
+                              : () => provider.disconnectActiveSshSession(
+                                    item.pid,
+                                  ),
+                          icon: const Icon(Icons.link_off_outlined),
+                          tooltip: l10n.commonClose,
+                        ),
+                      ),
+                      if (index < provider.activeSshSessions.length - 1)
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: AppDesignTokens.spacingLg,
+                          endIndent: AppDesignTokens.spacingLg,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .outlineVariant
+                              .withValues(alpha: 0.5),
+                        ),
+                    ],
+                  ],
                 ),
-              ),
-            );
-          }),
+        ),
       ],
     );
   }
