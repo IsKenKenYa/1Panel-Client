@@ -96,6 +96,7 @@ jobs:
           dart run test/scripts/check_duplicate_types.dart
           dart run test/scripts/check_api_request_bodies.dart
           dart run test/scripts/check_envelope_unwrapping.dart
+          dart run test/scripts/check_workflow_triggers.dart
           dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary

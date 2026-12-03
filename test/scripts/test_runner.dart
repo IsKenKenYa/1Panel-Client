@@ -420,6 +420,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_envelope_unwrapping.dart'],
     );
+    printHeader('工作流触发检查');
+    final workflowTriggerExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_workflow_triggers.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -434,6 +439,7 @@ class TestRunner {
     if (duplicateTypeExitCode != 0) failures++;
     if (requestBodyExitCode != 0) failures++;
     if (envelopeUnwrapExitCode != 0) failures++;
+    if (workflowTriggerExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
