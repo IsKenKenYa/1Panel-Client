@@ -1045,3 +1045,62 @@ T-A04b 已收口。下一轮可以从 T-C01（严格静态检查）、T-A07（�
 - 是否统一配置验证测试的 `hasApiKey` 口径。
 - 是否清理 `test/debug` 的同类守卫。
 - 167 个在途文件的处理方式。
+
+## I-18 归档三份过期状态文档
+
+- 日期：2026-12-03
+- 主题：把仍在声明“当前状态”的三份过期文档移入 `docs/development/archive/`，减少与阶段总计划并列的状态源。
+- 对应任务：T-A07 的第一批。
+
+### 归档文件
+
+| 原路径 | 新路径 | 原因 |
+| --- | --- | --- |
+| `docs/development/todo_wip.md` | `docs/development/archive/todo_wip.md` | 旧功能待办，仍写运行时、防火墙待建设 |
+| `docs/development/project_roadmap.md` | `docs/development/archive/project_roadmap.md` | 旧路线图，版本 0.5.0-alpha 与当前 0.6.2 脱节 |
+| `docs/development/modules/module_planning_index.md` | `docs/development/archive/module_planning_index.md` | 旧模块规划索引，版本与模型数已过期 |
+
+### 实现方式
+
+- 三份文档顶部加入“仅历史参考”标注，并链接到阶段总计划与架构体检报告。
+- 新增 `docs/development/archive/README.md`，说明归档规则与已归档清单。
+- 更新 `documentation_map.md`、`architecture_audit_20261203.md`、`governance_backlog.md`、`阶段总计划.md`、`doc_change_summary.md` 中的路径引用。
+- `todo_wip.md` 等文档不再出现在 `docs/development` 顶层。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 旧路径残留 | 只在 `archive/README.md` 的“原位置”列出现 |
+| 归档文档顶部标注 | 3 份全部存在 |
+| 归档索引 | `archive/README.md` 已建立 |
+| 文档路径引用 | 相关引用已改为 `archive/` 路径 |
+| 代码门禁 | 本次只改文档，未触发代码门禁 |
+
+### 提交
+
+- `333d5ecb docs(architecture): 归档三份过期状态文档`
+
+### 已知局限
+
+- T-A07 还没有完成：`30day_retrospective.md`、`release_candidate_review.md`、`regression_report_round*.md`、`s2_*.md`、`dual_track_audit_report.md`、`doc_sync_report.md` 等历史文档仍在顶层。
+- `docs/CODE_WIKI.md` 的 MD5 描述仍未修正。
+- `documentation_map.md` 中仍保留审计时的旧数字（例如 40 个客户端），这些属于历史证据，当前事实见 `README.md` 与架构体检报告。
+
+### 本轮没有做的事
+
+- 没有迁移其余历史文档。
+- 没有修正 `docs/CODE_WIKI.md`。
+- 没有进入代码结构治理。
+
+### 下一轮建议
+
+I-19 继续 T-A07，把其余明显过期且没有活跃引用的历史文档分批归档。也可以先做 T-C01 的严格规则测量记录，或 T-A09 的仓库卫生。
+
+如果 T-A01 已解决，直接进入 T-B12 或 T-B08。
+
+### 待人类决定
+
+- 是否继续把 `30day_retrospective.md`、`s2_*.md` 等历史文档移入归档。
+- `design/` 与 `技术图/` 的归属是否保留在根目录。
+- 167 个在途文件的处理方式。
