@@ -32,7 +32,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 裸日志调用 | 0 处 | `check_log_packages.dart` |
 | 代码规模 | 33 个功能模块、125 个模型文件、39 个客户端、870 条路径、1,028 处调用 | `check_doc_metrics.dart` |
 | 单元子集覆盖率 | 实测 8.5%，下限 8.0%（I-91 重新测量；原 9.9% 是 I-13 的旧值，分母随功能代码增长已变大） | `coverage_baseline.txt` |
-| 门禁脚本 | 18 个接入 unit 与 CI | `test_runner.dart`、`flutter-ci.yml` |
+| 门禁脚本 | 19 个接入 unit 与 CI | `test_runner.dart`、`flutter-ci.yml` |
 
 ## 已完成的七十九轮迭代（按主题归并）
 
@@ -68,6 +68,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 决策记录 | I-100 | 新建 `architecture_decisions.md`：6 条已定、5 条待决策、2 条已放弃；新增 T-B25、T-B26 两个任务，界面门禁复测 655 项通过 |
 | 目录下载提示 | I-101 | 守卫从抛出编码异常改为 `DirectoryDownloadNotSupportedException`，页面给出「目录不支持下载」；新增本地化键与一例回归用例 |
 | 编码异常门禁 | I-102 | 新增 `check_machine_coded_exceptions`：`Exception`/`StateError`/`ArgumentError` 的文本若只由小写字母、数字与下划线组成即失败；当前 0 处，防回归用 |
+| 本地化键门禁与地图刷新 | I-103 | 新增 `check_l10n_key_parity`（两侧各 4,379 键，差异 0）；架构地图修正 4 行过期数字、新增 5 行单一来源条目 |
 
 ## 剩余任务排序
 
