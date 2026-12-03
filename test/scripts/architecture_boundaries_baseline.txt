@@ -10,6 +10,8 @@
 # 2026-12-03（I-45）：GroupService 从 features/group/services 迁入
 # lib/core/services 后，core 里两处通道不再 import features/group，
 # core_to_features 由 148 降到 146。
-feature_to_shell 158
+# 2026-12-03（I-57）：删除遗留认证模块后，它 import features/shell 的 1 条
+# 依赖消失，feature_to_shell 由 158 降到 157。
+feature_to_shell 157
 core_to_features 146
 feature_reexport_core 0
