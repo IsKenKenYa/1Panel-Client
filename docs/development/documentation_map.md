@@ -49,6 +49,7 @@
 
 | 文档 | 行数 | 最近提交 | 内容 |
 | --- | --- | --- | --- |
+| `archive/README.md` | 新建 | 2026-12-03 | 历史文档归档索引 | 本次新建 |
 | `30day_retrospective.md` | 298 | 2026-05-11 | 30 天总复盘；自评 100% 完成，但同文档 checklist 有 9 类为 0% |
 | `api_adapter_report.md` | 217 | 2026-02-13 | V2 接口适配报告 |
 | `api_coverage.md` | 289 | 2026-04-02 | 旧覆盖度统计：26 个客户端、31 个模型、425 个端点 |
@@ -63,7 +64,7 @@
 | `exception_approval_template.md` | 31 | 2026-05-11 | 例外审批模板，未见实际使用记录 |
 | `governance_sync_record.md` | 30 | 2026-08-28 | 治理同步记录 |
 | `material_you_design_guide.md` | 872 | 2025-09-12 | 早期 M3 设计指南 |
-| `project_roadmap.md` | 431 | 2026-04-02 | 旧路线图：版本 0.5.0-alpha，与当前 0.6.2 脱节 |
+| `archive/project_roadmap.md` | 431 | 2026-04-02 | 旧路线图：版本 0.5.0-alpha，与当前 0.6.2 脱节 |
 | `regression_report_round1.md` | 未统计 | 2026-05-11 | 回归报告 |
 | `regression_report_round2.md` | 未统计 | 2026-05-11 | 回归报告 |
 | `release_candidate_review.md` | 未统计 | 2026-05-11 | 发布候选评审 |
@@ -73,13 +74,13 @@
 | `s2_regression_results.md` | 未统计 | 2026-04-02 | S2 回归结果 |
 | `s2_risk_residual_list.md` | 未统计 | 2026-04-02 | S2 剩余风险 |
 | `s2_route_cleanup_list.md` | 未统计 | 2026-04-02 | S2 路由清理清单 |
-| `todo_wip.md` | 未统计 | 2026-04-02 | 旧功能待办；仍写运行时、防火墙待建设，实际已实现 |
+| `archive/todo_wip.md` | 未统计 | 2026-04-02 | 旧功能待办；仍写运行时、防火墙待建设，实际已实现 |
 | `ui_api_gap_review.md` | 未统计 | 2026-04-02 | 旧 UI 与接口差异审查 |
 | `ui_design_specification.md` | 1,774 | 2025-09-12 | 早期 UI 设计规范 |
 | `ui_flow_design.md` | 593 | 2026-04-02 | 早期界面流程 |
 | `ui_revamp_notes.md` | 未统计 | 2026-04-02 | 旧界面改造记录 |
 | `windows_interaction_capabilities.md` | 未统计 | 2026-05-08 | Windows 交互能力记录 |
-| `modules/module_planning_index.md` | 386 | 2026-04-02 | 旧模块规划索引：版本 0.5.0-alpha，114 个模型 |
+| `archive/module_planning_index.md` | 386 | 2026-04-02 | 旧模块规划索引：版本 0.5.0-alpha，114 个模型 |
 | `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` | 425 | 早期 | 写 124 个用例、80% 覆盖率目标、Codecov，与实际约 3,192 个用例且无覆盖率门禁不符 |
 
 ### 2.3 模块目录文档
@@ -108,11 +109,11 @@
 | C5 | CODE_WIKI 写认证使用 MD5，实际是 HMAC-SHA256 | `docs/CODE_WIKI.md` 认证章节；`lib/core/network/onepanel_auth_headers.dart:23` |
 | C6 | 30 天复盘写任务完成率 100%，同文档 checklist 有 9 类 0%、1 类 8.3% | `docs/development/30day_retrospective.md:88-112` |
 | C7 | 平台矩阵写 HarmonyOS“占位/未启动”，实际有 116 个 ArkTS 文件、28,066 行原生界面，AGENTS 将其定为一等目标 | `docs/development/platform_matrix_status.md:16`；`AGENTS.md:349` |
-| C8 | 模块规划索引写版本 0.5.0-alpha、114 个模型、1000 行上限，实际 0.6.2、135 个模型、1500 行上限 | `docs/development/modules/module_planning_index.md:12`；`pubspec.yaml:19`；`AGENTS.md:371` |
+| C8 | 模块规划索引写版本 0.5.0-alpha、114 个模型、1000 行上限，实际 0.6.2、135 个模型、1500 行上限 | `docs/development/archive/module_planning_index.md:12`；`pubspec.yaml:19`；`AGENTS.md:371` |
 | C9 | 旧 API 覆盖文档写 26 个客户端、31 个模型，实际 40 个客户端、135 个模型 | `docs/development/api_coverage.md:8-9` |
 | C10 | `.env.example` 写 MD5 签名公式，实现是 HMAC-SHA256 | `.env.example:12`；`onepanel_auth_headers.dart:23` |
 | C11 | 阶段总计划内部重复：“文档定位”“规范源与约束”“阶段目标”“当前问题基线”各出现两次 | `阶段总计划.md:3` 与 `:1786`、`:735` 与 `:1799`、`:783` 与 `:1846`、`:820` 与 `:1980` |
-| C12 | `todo_wip.md` 写运行时、防火墙、备份账户待建设，实际这些模块已交付并有测试 | `docs/development/todo_wip.md`；`lib/features/runtimes`、`firewall`、`backups` |
+| C12 | `archive/todo_wip.md` 写运行时、防火墙、备份账户待建设，实际这些模块已交付并有测试 | `docs/development/archive/todo_wip.md`；`lib/features/runtimes`、`firewall`、`backups` |
 | C13 | `docs/en/TESTING.md` 写 124 个用例与 80% 覆盖率目标，实际约 3,192 个用例、无覆盖率门禁 | `docs/en/TESTING.md:35-43`、`:282-284`；测试统计与 CI 配置 |
 | C14 | AGENTS 写“当前功能批次唯一计划入口是阶段总计划”，但 `project_roadmap`、`module_planning_index`、`api_coverage` 仍在声明状态 | `AGENTS.md` 计划章节；上述四份文档 |
 
@@ -164,9 +165,9 @@ README、CLAUDE、架构地图、阶段总计划中的模型数、客户端数�
 
 建议优先归档以下文档，它们最容易误导当前判断：
 
-- `project_roadmap.md`
-- `todo_wip.md`
-- `module_planning_index.md`
+- `archive/project_roadmap.md`
+- `archive/todo_wip.md`
+- `archive/module_planning_index.md`
 - `api_coverage.md`
 - `api_mapping.md`
 - `30day_retrospective.md`

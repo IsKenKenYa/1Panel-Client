@@ -48,7 +48,7 @@
 
 ### 5. 模块规划总览
 
-- 文件: `docs/development/modules/module_planning_index.md`
+- 文件: `docs/development/archive/module_planning_index.md`
 - 操作: 更新
 - 变更内容:
   - 新增"Swagger-客户端覆盖全局状态"章节

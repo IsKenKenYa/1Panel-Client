@@ -106,12 +106,12 @@
 ### T-A07 文档状态源收口与归档
 
 - 对应问题：P1-11。
-- 前置：无。
+- 状态：进行中（三份过期状态文档已归档；其余历史文档待迁移）。
 - 范围：
-  - 在 `docs/development/` 建立 `archive/` 目录，把 `30day_retrospective.md`、`release_candidate_review.md`、`regression_report_round*.md`、`s2_*.md`、`dual_track_audit_report.md`、`doc_sync_report.md` 等历史文档移入，并在顶部加“仅历史参考”标注。
+  - 已建立 `docs/development/archive/`，并归档 `archive/todo_wip.md`、`archive/project_roadmap.md`、`archive/module_planning_index.md`，顶部均加“仅历史参考”标注。
+  - 待归档：`30day_retrospective.md`、`release_candidate_review.md`、`regression_report_round*.md`、`s2_*.md`、`dual_track_audit_report.md`、`doc_sync_report.md` 等。
   - 保留现行文档：`AGENTS.md`、`architecture_map.md`、`architecture_audit_20261203.md`、`governance_backlog.md`、`documentation_map.md`、`阶段总计划.md`、平台构建指南。
   - 修正 `docs/CODE_WIKI.md` 的 MD5 描述，或直接标注为历史文档。
-  - 删除或归档 `todo_wip.md`、`project_roadmap.md`、`module_planning_index.md`，避免与阶段总计划并列声明状态。
 - 验收：`docs/development` 顶层只剩现行文档与 `archive/`；每份归档文档顶部有标注；主索引只指向现行文档。
 - 风险：历史证据仍有引用价值，归档不删除内容。
 

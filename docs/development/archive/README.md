@@ -1,0 +1,17 @@
+# 历史文档归档
+
+> 本目录存放停止维护的历史文档。归档保留原始内容，便于追溯决策与证据；当前状态以 [阶段总计划](../modules/阶段总计划.md)、[架构地图](../architecture_map.md) 与 [架构体检报告](../architecture_audit_20261203.md) 为准。
+
+## 已归档文档
+
+| 文档 | 原位置 | 归档原因 |
+| --- | --- | --- |
+| [todo_wip.md](todo_wip.md) | `docs/development/todo_wip.md` | 旧功能待办，仍写运行时、防火墙待建设，实际已实现 |
+| [project_roadmap.md](project_roadmap.md) | `docs/development/project_roadmap.md` | 旧路线图，版本 0.5.0-alpha 与当前 0.6.2 脱节 |
+| [module_planning_index.md](module_planning_index.md) | `docs/development/modules/module_planning_index.md` | 旧模块规划索引，版本与模型数均已过期 |
+
+## 归档规则
+
+- 文档顶部必须有“仅历史参考”标注。
+- 当前事实只写入现行文档，不写进归档文档。
+- 归档文档不再随功能迭代更新；如需引用，使用归档路径。

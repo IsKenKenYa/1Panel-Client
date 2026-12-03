@@ -348,8 +348,8 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 
 #### P1-11 文档状态源分裂，历史文档没有退役
 
-- 现象：`阶段总计划.md` 4,515 行，由多份文档拼接而成，“文档定位”“规范源”“阶段目标”“当前问题基线”各出现两次；同时存在 `project_roadmap.md`、`module_planning_index.md`、`api_coverage.md`、`todo_wip.md` 四份各自声明状态的文档；README、CLAUDE、模块索引中的数字与代码不一致。
-- 证据：`docs/development/modules/阶段总计划.md:3` 与 `:1786`；`docs/development/project_roadmap.md:5-8`（版本 0.5.0-alpha）；`docs/development/modules/module_planning_index.md:12`（版本 0.5.0-alpha，114 个模型）；`docs/development/api_coverage.md:8-9`（26 个客户端、31 个模型）；`README.md:255`（77 个模型）、`:198`（39 个客户端）；`CLAUDE.md:13-14`（77 个模型、39 个客户端）；`docs/CODE_WIKI.md` 写 MD5 签名，实际为 HMAC-SHA256。
+- 现象：`阶段总计划.md` 4,515 行，由多份文档拼接而成，“文档定位”“规范源”“阶段目标”“当前问题基线”各出现两次；同时存在 `archive/project_roadmap.md`、`archive/module_planning_index.md`、`api_coverage.md`、`archive/todo_wip.md` 四份各自声明状态的文档；README、CLAUDE、模块索引中的数字与代码不一致。
+- 证据：`docs/development/modules/阶段总计划.md:3` 与 `:1786`；`docs/development/archive/project_roadmap.md:5-8`（版本 0.5.0-alpha）；`docs/development/archive/module_planning_index.md:12`（版本 0.5.0-alpha，114 个模型）；`docs/development/api_coverage.md:8-9`（26 个客户端、31 个模型）；`README.md:255`（77 个模型）、`:198`（39 个客户端）；`CLAUDE.md:13-14`（77 个模型、39 个客户端）；`docs/CODE_WIKI.md` 写 MD5 签名，实际为 HMAC-SHA256。
 - 影响：新人与 Agent 会按过期数字判断覆盖率；同一“完成状态”有多个互相矛盾的来源；真正的当前事实只存在于一份 4,515 行的台账里。
 - 方向：把文档分成三类：现行事实、历史证据、自动生成。现行事实只保留 `AGENTS.md`、架构地图、阶段总计划与少量操作指南；历史文档统一移入归档目录并在顶部标注“仅历史参考”；数字类事实改为由脚本生成或由 CI 校验。
 - 修复状态（2026-12-03，I-12）：README、README.zh 与 CLAUDE 的模型数从 77 改为 135，模块数从 33 改为 34，端点描述改为 870+ 个不同路径、1,029 处调用；Retrofit 描述改为 Dio。历史文档归档与数字自动校验仍待 T-A07、T-C11。
@@ -629,7 +629,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 | 文档盘点 | 同一目录下 `doc_inventory.md` |
 | 静态门禁 | `test/scripts/check_flutter_ui_guards.dart`、`.github/workflows/flutter-ci.yml:56` |
 | 台账状态 | `docs/development/modules/阶段总计划.md` 的批次表与验证命令 |
-| 文档矛盾 | README、CLAUDE、`docs/CODE_WIKI.md`、`api_coverage.md`、`module_planning_index.md` |
+| 文档矛盾 | README、CLAUDE、`docs/CODE_WIKI.md`、`api_coverage.md`、`archive/module_planning_index.md` |
 | 平台规模 | 本地扫描 `platform_totals` |
 
 ### 10.3 本地证据目录
