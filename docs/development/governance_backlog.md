@@ -171,10 +171,11 @@
 
 - 对应问题：P1-5。
 - 前置：T-B01。
-- 状态：进行中（容器模块已收口，见 I-72）。
+- 状态：进行中（容器与网站两个模块已收口，见 I-72、I-73）。
 - 范围：选 3 个代表模块（`containers`、`settings`、`website_ssl`）先定职责：Repository 负责取数、解析、缓存、错误映射；Service 负责业务编排。禁止 Service 直接 `ApiClientManager.instance`，禁止 Widget 直接 `PanelSession`。对只做转发的仓库，合并进 Service 或补齐真实能力。
 - 交付（I-72）：`ContainerRepository` 接管 Compose 项目分页查询与容器日志流，`ContainerService` 不再直接取客户端；仓库负责 Compose 客户端的缓存与服务器切换时的清理。
-- 剩余：`settings` 与 `website_ssl` 两个模块仍有 5 处直接取客户端（诊断页、防火墙、文件传输、两个网站服务），待按同样的方式迁移。
+- 交付（I-73）：`WebsiteAccountService` 与 `WebsiteTemplateService` 改为注入 `WebsiteRepository`，共用公开的 `ensureWebsiteApi()`，不再各自缓存客户端。
+- 剩余：`settings` 与 `file_transfer` 三处直接取客户端属于「按用户填写的配置取客户端」，与仓库持有的当前服务器客户端不是同一语义，需要先定规则再迁移。
 - 验收：3 个模块内不存在绕过仓库的 API 获取；仓库有明确职责说明；测试可以只替换仓库。
 - 风险：不同模块现状差异大，先定规则再迁移，避免一刀切。
 

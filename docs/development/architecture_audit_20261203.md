@@ -311,7 +311,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`lib/data/repositories/app_repository.dart:14-21`、`container_repository.dart:15-26`；`lib/features/server/panels/dpanel_module_sections.dart:86-116`。容器模块的两处绕过已在 I-72 收口，其余绕过点见修复状态。
 - 影响：“Repository 是数据单一来源”这条规则名不副实；缓存、解析、错误策略没有统一入口；测试无法只替换数据层。
 - 方向：明确一层职责：Repository 负责取数与数据加工、缓存、错误映射；Service 负责业务编排。禁止 Service 与 Widget 直接获取客户端或会话；对只做转发的仓库，要么合并进 Service，要么补齐真实的数据层能力。
-- 修复状态（2026-12-03，I-72）：容器模块的两处绕过已收口。`ContainerService` 原来直接调用 `ApiClientManager.instance.getComposeApi()` 与 `getContainerLogStreamApi()`，现在改为调用 `ContainerRepository.listComposeProjectsPage()` 与 `streamContainerLogs()`；仓库同时接管 Compose 客户端的缓存与 `resetForServerChange` 清理。`lib/features` 里剩余的 `ApiClientManager.instance.get*` 从 7 处降到 5 处（设置页诊断、防火墙、文件传输、两个网站服务、容器日志流以外的调用）。
+- 修复状态（2026-12-03，I-72、I-73）：容器模块的两处绕过已收口，`ContainerService` 改为调用 `ContainerRepository.listComposeProjectsPage()` 与 `streamContainerLogs()`。网站模块的两处也已收口：`WebsiteAccountService` 与 `WebsiteTemplateService` 不再各自缓存 `WebsiteV2Api`，改为注入 `WebsiteRepository` 并调用公开的 `ensureWebsiteApi()`。`lib/features` 里剩余的 `ApiClientManager.instance.get*` 从 10 处降到 3 处，剩下的三处分别是设置页的诊断工具（按用户填写的配置取客户端）、防火墙服务与文件传输服务（按目标服务器配置取客户端）。
 
 #### P1-6 模型层单一来源破裂
 

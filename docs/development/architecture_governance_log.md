@@ -4229,3 +4229,57 @@ I-73 按同样方式处理网站模块的两个服务（`website_account_service
 - 容器操作的上百处 API 调用是否要全部搬进 `ContainerRepository`（会让仓库膨胀到上千行，或者按资源类型分成多个仓库）。
 - D13：两页证书健康度配色是否统一。
 - 其余见 ROI 文档末尾清单。
+
+## I-73 两个网站服务共用仓库的客户端
+
+- 日期：2026-12-03
+- 主题：模板服务与 SSL 账户服务不再各自缓存 `WebsiteV2Api`，改为共用网站的仓库。
+- 对应问题：P1-5。
+
+### 绕过点
+
+| 服务 | 原来的取客户端方式 |
+| --- | --- |
+| `WebsiteAccountService` | 自建 `_api` 缓存，调用 `ApiClientManager.instance.getWebsiteApi()` |
+| `WebsiteTemplateService` | 同上 |
+
+`WebsiteRepository` 已经有私有的 `_ensureWebsiteApi()`，做的是同一件事。两个服务各自持有一份客户端缓存，等于把「网站 API 客户端生命周期」实现了三遍。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/website_repository.dart` | `_ensureWebsiteApi()` 改为公开的 `ensureWebsiteApi()`，内部 17 处调用同步改名 |
+| `lib/features/websites/services/website_account_service.dart` | 构造参数由 `WebsiteV2Api? api` 改为 `WebsiteRepository? repository`，取客户端改为 `_repository.ensureWebsiteApi()` |
+| `lib/features/websites/services/website_template_service.dart` | 同上 |
+| 四个网站测试文件 | 假服务的 `super(api: null)` 改为 `super(repository: null)` |
+
+两个服务的公开方法签名没有变化，页面与 Provider 的调用方式不受影响。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/websites` | 58 项全部通过 |
+| 绕过统计 | `lib/features` 里的 `ApiClientManager.instance.get*` 从 5 处降到 3 处 |
+
+### 提交
+
+- `71a187b8 refactor(websites): 两个网站服务共用仓库的客户端`
+
+### 已知局限
+
+- 剩下三处（设置页诊断、防火墙服务、文件传输服务）都是「按用户填写的服务器配置取客户端」，与仓库持有的当前连接客户端属于两种用途。把它们搬进仓库需要先定「仓库是否也负责任意服务器的客户端」，属于规则层面的事。
+- 两个服务仍然直接调用 `WebsiteV2Api` 的方法，没有把取数动作下沉到仓库。真正的不一致在于：仓库有一部分取数方法，服务又有一部分，边界仍不清晰。
+- 服务注入仓库后，同一个页面上若同时用到仓库与服务，会出现两个 `WebsiteRepository` 实例，各自缓存客户端；要彻底共享需要上层统一持有仓库实例。
+
+### 下一轮建议
+
+I-74 处理设置页诊断、防火墙与文件传输三处按配置取客户端的写法，先定「仓库是否负责任意服务器客户端」的规则；或转向请求体缺字段的第三批（备份 5 条）。
+
+### 待人类决定
+
+- 仓库是否负责「按任意服务器配置取客户端」，还是这类调用统一走一个新的连接工具。
+- 容器与网站模块的仓库是否要接管全部取数动作（会让仓库显著变大）。
+- D13：两页证书健康度配色是否统一。
