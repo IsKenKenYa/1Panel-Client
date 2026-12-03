@@ -390,6 +390,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_empty_catches.dart'],
     );
+    printHeader('日志包名检查');
+    final logPackageExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_log_packages.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -398,6 +403,7 @@ class TestRunner {
     if (docMetricsExitCode != 0) failures++;
     if (docIndexExitCode != 0) failures++;
     if (emptyCatchExitCode != 0) failures++;
+    if (logPackageExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
