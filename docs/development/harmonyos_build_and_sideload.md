@@ -211,7 +211,7 @@ Flutter 侧 facade：
 
 - `PlatformFileService`
 - `PlatformDiagnosticsService`
-- `PlatformDownloadService`
+- `OhosDownloadService`
 - `OhosPlatformChannel`
 
 当前 `OhosPlatformPlugin` 覆盖运行信息、文件保存、路径打开等基础能力。后续文件选择、系统分享、下载任务、媒体预览、终端 I/O、生物认证真机能力继续在该 bridge 下扩展。
