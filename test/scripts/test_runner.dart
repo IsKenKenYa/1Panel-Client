@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import '../test_env_config.dart';
+
 class TestRunner {
+  static final Map<String, String> _dotEnv = TestEnvConfig.loadDotEnv();
   static const String reset = '\x1B[0m';
   static const String red = '\x1B[31m';
   static const String green = '\x1B[32m';
@@ -70,30 +73,25 @@ class TestRunner {
   }
 
   static String get liveTestTimeout {
-    final raw = Platform.environment['LIVE_API_TEST_TIMEOUT'];
-    if (raw == null || raw.isEmpty) {
-      return '60s';
-    }
-    return raw;
+    return TestEnvConfig.read('LIVE_API_TEST_TIMEOUT', _dotEnv) ?? '60s';
   }
 
   static int get liveTestRetries {
-    final raw = Platform.environment['LIVE_API_TEST_RETRIES'];
-    final retries = int.tryParse(raw ?? '1') ?? 1;
+    final retries = TestEnvConfig.readInt(
+      'LIVE_API_TEST_RETRIES',
+      _dotEnv,
+      defaultValue: 1,
+    );
     return retries < 1 ? 1 : retries;
   }
 
-  static bool get liveApiEnabled {
-    final raw = Platform.environment['RUN_LIVE_API_TESTS']?.toLowerCase();
-    return raw == 'true' || raw == '1' || raw == 'yes';
-  }
+  static bool get liveApiEnabled =>
+      TestEnvConfig.liveTestsEnabled(_dotEnv);
 
   /// 面板配置写入类套件（设置、快照、SSH、终端）只在破坏性模式下运行，
   /// 避免默认真服务器门禁修改测试主机的面板配置或生成快照。
-  static bool get destructiveEnabled {
-    final raw = Platform.environment['RUN_DESTRUCTIVE_TESTS']?.toLowerCase();
-    return raw == 'true' || raw == '1' || raw == 'yes';
-  }
+  static bool get destructiveEnabled =>
+      TestEnvConfig.readBool('RUN_DESTRUCTIVE_TESTS', _dotEnv);
 
   static bool _isPanelConfigLiveSuite(String path) {
     final name = _fileName(path).toLowerCase();
@@ -425,6 +423,12 @@ class TestRunner {
         return false;
       }
       return true;
+    }
+
+    final credentialIssue = TestEnvConfig.missingLiveCredentials(_dotEnv);
+    if (credentialIssue != null) {
+      printError(credentialIssue);
+      return false;
     }
 
     final normalizedFilter = moduleFilter?.toLowerCase();

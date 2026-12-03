@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
+import 'test_env_config.dart';
 
 /// 测试配置类
 class TestConfig {
@@ -14,58 +15,28 @@ class TestConfig {
   /// 初始化测试配置
   static Future<void> initialize() async {
     if (_initialized) return;
-
     try {
-      final envFile = File('.env');
-      if (envFile.existsSync()) {
-        final content = await envFile.readAsString();
-        _env = _parseEnv(content);
-      } else {
-        _env = {};
-        debugPrint('Warning: .env file not found, using default values');
-      }
-      _initialized = true;
+      _env = TestEnvConfig.loadDotEnv();
     } catch (e) {
-      _env = {};
+      _env = const <String, String>{};
       debugPrint('Error loading .env file: $e');
-      _initialized = true;
     }
-  }
-
-  /// 解析环境变量文件
-  static Map<String, String> _parseEnv(String content) {
-    final env = <String, String>{};
-    final lines = content.split('\n');
-
-    for (var line in lines) {
-      line = line.trim();
-      if (line.isEmpty || line.startsWith('#')) continue;
-
-      final index = line.indexOf('=');
-      if (index > 0) {
-        final key = line.substring(0, index).trim();
-        final value = line.substring(index + 1).trim();
-        env[key] = value;
-      }
-    }
-
-    return env;
+    _initialized = true;
   }
 
   /// 获取配置值
   static String get(String key, {String defaultValue = ''}) {
-    return _env[key] ?? defaultValue;
+    return TestEnvConfig.read(key, _env) ?? defaultValue;
   }
 
   /// 获取布尔配置值
   static bool getBool(String key, {bool defaultValue = false}) {
-    final value = _env[key]?.toLowerCase();
-    return value == 'true' || value == '1';
+    return TestEnvConfig.readBool(key, _env, defaultValue: defaultValue);
   }
 
   /// 获取整数配置值
   static int getInt(String key, {int defaultValue = 0}) {
-    return int.tryParse(_env[key] ?? '') ?? defaultValue;
+    return int.tryParse(TestEnvConfig.read(key, _env) ?? '') ?? defaultValue;
   }
 
   // 快捷访问常用配置
@@ -78,7 +49,9 @@ class TestConfig {
   static String get testIp => get('TEST_IP', defaultValue: '127.0.0.1');
   static String get testEmail =>
       get('TEST_EMAIL', defaultValue: 'test@example.com');
-  static bool get runIntegrationTests => getBool('RUN_INTEGRATION_TESTS');
+  static bool get runIntegrationTests =>
+      TestEnvConfig.liveTestsEnabled(_env);
+  static bool get runLiveApiTests => getBool('RUN_LIVE_API_TESTS');
   static bool get runDestructiveTests => getBool('RUN_DESTRUCTIVE_TESTS');
   static int get testTimeout => getInt('TEST_TIMEOUT', defaultValue: 30000);
   static int get tokenValidityMinutes =>
