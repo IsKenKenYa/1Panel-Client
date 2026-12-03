@@ -9,6 +9,7 @@ import 'package:onepanel_client/shared/security_gateway/utils/security_gateway_u
 import 'package:onepanel_client/shared/security_gateway/widgets/security_status_chip.dart';
 
 import '../providers/website_ssl_center_provider.dart';
+import '../widgets/certificate_health_label.dart';
 import '../widgets/website_ssl_upload_dialog.dart';
 import 'website_certificate_detail_page.dart';
 import 'website_site_ssl_page.dart';
@@ -578,7 +579,7 @@ class _CertificateGroupSection extends StatelessWidget {
                     children: [
                       Expanded(child: Text(cert.primaryDomain ?? '-')),
                       SecurityStatusChip(
-                        label: _localizedHealthLabel(
+                        label: certificateHealthLabel(
                           context,
                           resolveCertificateHealthStatus(cert.expireDate),
                         ),
@@ -674,23 +675,6 @@ class _CertificateGroupSection extends StatelessWidget {
         return Theme.of(context).colorScheme.error;
       case CertificateHealthStatus.unknown:
         return Theme.of(context).colorScheme.secondary;
-    }
-  }
-
-  String _localizedHealthLabel(
-    BuildContext context,
-    CertificateHealthStatus status,
-  ) {
-    final l10n = context.l10n;
-    switch (status) {
-      case CertificateHealthStatus.healthy:
-        return l10n.websitesSslHealthHealthy;
-      case CertificateHealthStatus.expiringSoon:
-        return l10n.websitesSslHealthExpiringSoon;
-      case CertificateHealthStatus.expired:
-        return l10n.websitesSslHealthExpired;
-      case CertificateHealthStatus.unknown:
-        return l10n.websitesSslHealthUnknown;
     }
   }
 }

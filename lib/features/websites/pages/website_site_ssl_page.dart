@@ -13,6 +13,7 @@ import 'package:onepanel_client/shared/security_gateway/widgets/config_diff_prev
 import 'package:onepanel_client/shared/security_gateway/widgets/risk_notice_banner.dart';
 import 'package:onepanel_client/shared/security_gateway/widgets/security_status_chip.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/features/websites/widgets/certificate_health_label.dart';
 import 'package:provider/provider.dart';
 
 class WebsiteSiteSslPage extends StatelessWidget {
@@ -109,7 +110,7 @@ class _WebsiteSiteSslBody extends StatelessWidget {
                             ),
                           ),
                           SecurityStatusChip(
-                            label: _localizedHealthLabel(
+                            label: certificateHealthLabel(
                               context,
                               resolveCertificateHealthStatus(
                                 boundCertificate?.expireDate,
@@ -413,23 +414,6 @@ class _WebsiteSiteSslBody extends StatelessWidget {
         return Theme.of(context).colorScheme.error;
       case CertificateHealthStatus.unknown:
         return Theme.of(context).colorScheme.secondary;
-    }
-  }
-
-  String _localizedHealthLabel(
-    BuildContext context,
-    CertificateHealthStatus status,
-  ) {
-    final l10n = context.l10n;
-    switch (status) {
-      case CertificateHealthStatus.healthy:
-        return l10n.websitesSslHealthHealthy;
-      case CertificateHealthStatus.expiringSoon:
-        return l10n.websitesSslHealthExpiringSoon;
-      case CertificateHealthStatus.expired:
-        return l10n.websitesSslHealthExpired;
-      case CertificateHealthStatus.unknown:
-        return l10n.websitesSslHealthUnknown;
     }
   }
 }
