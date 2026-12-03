@@ -405,6 +405,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_cross_feature_imports.dart'],
     );
+    printHeader('同名类型检查');
+    final duplicateTypeExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_duplicate_types.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -416,6 +421,7 @@ class TestRunner {
     if (logPackageExitCode != 0) failures++;
     if (directoryLayoutExitCode != 0) failures++;
     if (crossFeatureExitCode != 0) failures++;
+    if (duplicateTypeExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');

@@ -93,6 +93,7 @@ jobs:
           dart run test/scripts/check_log_packages.dart
           dart run test/scripts/check_directory_layout.dart
           dart run test/scripts/check_cross_feature_imports.dart
+          dart run test/scripts/check_duplicate_types.dart
           dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary
