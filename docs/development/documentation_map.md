@@ -54,7 +54,7 @@
 | `archive/module-feature-planning.md` | 25,362 字节 | 2026-11-15 | 旧模块功能规划 | 已归档 |
 | `archive/30day_retrospective.md` | 298 | 2026-05-11 | 30 天总复盘；自评 100% 完成，但同文档 checklist 有 9 类为 0% |
 | `api_adapter_report.md` | 217 | 2026-02-13 | V2 接口适配报告 |
-| `api_coverage.md` | 289 | 2026-04-02 | 旧覆盖度统计：26 个客户端、31 个模型、425 个端点 |
+| `archive/api_coverage.md` | 289 | 2026-04-02 | 旧覆盖度统计：26 个客户端、31 个模型、425 个端点 |
 | `archive/api_mapping.md` | 2,059 | 2025-09-12 | 最早的接口映射表 |
 | `apple_native_split_design.md` | 704 | 2026-05-08 | Apple 原生轨道文件分层设计 |
 | `apple_semantic_alignment_v1.md` | 182 | 2026-05-08 | Apple 语义一致性审计 |
@@ -72,9 +72,9 @@
 | `archive/release_candidate_review.md` | 未统计 | 2026-05-11 | 发布候选评审 |
 | `requirement_tracking_matrix.md` | 未统计 | 2026-04-02 | 旧需求跟踪矩阵 |
 | `requirements_analysis.md` | 361 | 2025-09-12 | 早期需求分析 |
-| `s2_module_completion_list.md` | 未统计 | 2026-04-02 | S2 阶段模块完成清单 |
-| `s2_regression_results.md` | 未统计 | 2026-04-02 | S2 回归结果 |
-| `s2_risk_residual_list.md` | 未统计 | 2026-04-02 | S2 剩余风险 |
+| `archive/s2_module_completion_list.md` | 未统计 | 2026-04-02 | S2 阶段模块完成清单 |
+| `archive/s2_regression_results.md` | 未统计 | 2026-04-02 | S2 回归结果 |
+| `archive/s2_risk_residual_list.md` | 未统计 | 2026-04-02 | S2 剩余风险 |
 | `archive/s2_route_cleanup_list.md` | 未统计 | 2026-04-02 | S2 路由清理清单 |
 | `archive/todo_wip.md` | 未统计 | 2026-04-02 | 旧功能待办；仍写运行时、防火墙待建设，实际已实现 |
 | `ui_api_gap_review.md` | 未统计 | 2026-04-02 | 旧 UI 与接口差异审查 |
@@ -112,7 +112,7 @@
 | C6 | 30 天复盘写任务完成率 100%，同文档 checklist 有 9 类 0%、1 类 8.3% | `docs/development/archive/30day_retrospective.md:88-112` |
 | C7 | 平台矩阵写 HarmonyOS“占位/未启动”，实际有 116 个 ArkTS 文件、28,066 行原生界面，AGENTS 将其定为一等目标 | `docs/development/platform_matrix_status.md:16`；`AGENTS.md:349` |
 | C8 | 模块规划索引写版本 0.5.0-alpha、114 个模型、1000 行上限，实际 0.6.2、135 个模型、1500 行上限 | `docs/development/archive/module_planning_index.md:12`；`pubspec.yaml:19`；`AGENTS.md:371` |
-| C9 | 旧 API 覆盖文档写 26 个客户端、31 个模型，实际 40 个客户端、135 个模型 | `docs/development/api_coverage.md:8-9` |
+| C9 | 旧 API 覆盖文档写 26 个客户端、31 个模型，实际 39 个客户端、135 个模型 | `docs/development/archive/api_coverage.md:8-9` |
 | C10 | `.env.example` 写 MD5 签名公式，实现是 HMAC-SHA256 | `.env.example:12`；`onepanel_auth_headers.dart:23` |
 | C11 | 阶段总计划内部重复：“文档定位”“规范源与约束”“阶段目标”“当前问题基线”各出现两次 | `阶段总计划.md:3` 与 `:1786`、`:735` 与 `:1799`、`:783` 与 `:1846`、`:820` 与 `:1980` |
 | C12 | `archive/todo_wip.md` 写运行时、防火墙、备份账户待建设，实际这些模块已交付并有测试 | `docs/development/archive/todo_wip.md`；`lib/features/runtimes`、`firewall`、`backups` |
@@ -183,11 +183,13 @@ README、CLAUDE、架构地图、阶段总计划中的模型数、客户端数�
 - `archive/material_you_design_guide.md`
 - `archive/data_model_design.md`
 - `archive/s2_route_cleanup_list.md`
+- `archive/api_coverage.md`
+- `archive/s2_module_completion_list.md`
+- `archive/s2_regression_results.md`
+- `archive/s2_risk_residual_list.md`
 
 仍待归档：
 
-- `api_coverage.md`
-- `s2_*.md`
 - `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md`
 
 归档时保留原文，不删除内容；在文件顶部加“仅历史参考，当前事实见……”并指向现行文档。

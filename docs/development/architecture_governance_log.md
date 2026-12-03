@@ -1488,3 +1488,59 @@ I-26 可以继续 T-A07 的最后一批，或修正 `docs/CODE_WIKI.md`。严格
 - 是否把 `s2_*.md` 与 `TESTING.md` 全部归档。
 - `docs/CODE_WIKI.md` 是修正还是直接标注为历史文档。
 - 设计稿目录的归属。
+
+## I-26 归档 S2 与 API 覆盖历史文档
+
+- 日期：2026-12-03
+- 主题：归档最后一批仍留在 `docs/development` 顶层的 S2 与 API 覆盖文档。
+- 对应任务：T-A07 的第四批。
+
+### 归档文件
+
+| 原路径 | 新路径 |
+| --- | --- |
+| `api_coverage.md` | `archive/api_coverage.md` |
+| `s2_module_completion_list.md` | `archive/s2_module_completion_list.md` |
+| `s2_regression_results.md` | `archive/s2_regression_results.md` |
+| `s2_risk_residual_list.md` | `archive/s2_risk_residual_list.md` |
+
+### 完成内容
+
+- 四份文档顶部加入“仅历史参考”标注。
+- `archive/README.md` 增加四条记录。
+- `documentation_map.md` 的已归档清单与待归档清单同步更新。
+- 累计归档文档从 16 份增加到 20 份。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 归档文档顶部标注 | 4 份全部存在 |
+| 归档索引 | 已更新 |
+| 代码门禁 | 本次只改文档，未触发代码门禁 |
+
+### 提交
+
+- `docs(architecture): 归档 S2 与 API 覆盖文档`（本轮提交）
+
+### 已知局限
+
+- `docs/en/TESTING.md` 与 `docs/zh-CN/TESTING.md` 仍未归档。
+- `docs/CODE_WIKI.md` 的 MD5 描述仍未修正。
+- 20 份归档文档只做了路径与标注整理，没有逐份校对内容。
+
+### 本轮没有做的事
+
+- 没有处理 TESTING 文档。
+- 没有修正 `docs/CODE_WIKI.md`。
+- 没有推进 data 层 strict-casts。
+
+### 下一轮建议
+
+I-27 可以处理 `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` 与 `docs/CODE_WIKI.md`，把 T-A07 收口。
+
+### 待人类决定
+
+- TESTING 文档是归档还是更新为当前测试门禁说明。
+- `docs/CODE_WIKI.md` 是修正还是直接标注为历史文档。
+- 设计稿目录的归属。

@@ -22,6 +22,10 @@
 | [material_you_design_guide.md](material_you_design_guide.md) | `docs/development/material_you_design_guide.md` | 旧 Material You 设计指南 |
 | [data_model_design.md](data_model_design.md) | `docs/development/data_model_design.md` | 旧数据模型设计 |
 | [s2_route_cleanup_list.md](s2_route_cleanup_list.md) | `docs/development/s2_route_cleanup_list.md` | S2 阶段路由清理清单 |
+| [api_coverage.md](api_coverage.md) | `docs/development/api_coverage.md` | 旧 API 覆盖度统计 |
+| [s2_module_completion_list.md](s2_module_completion_list.md) | `docs/development/s2_module_completion_list.md` | S2 阶段模块完成清单 |
+| [s2_regression_results.md](s2_regression_results.md) | `docs/development/s2_regression_results.md` | S2 阶段回归结果 |
+| [s2_risk_residual_list.md](s2_risk_residual_list.md) | `docs/development/s2_risk_residual_list.md` | S2 阶段风险残留清单 |
 
 ## 归档规则
 
