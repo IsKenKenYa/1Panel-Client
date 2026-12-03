@@ -31,6 +31,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_coverage_baseline.dart` | 单元子集覆盖率不低于 9.0% | `coverage_baseline.txt` | 补测试；阈值变化时更新基线 |
 | `check_envelope_unwrapping.dart` | 新增 `response.data?['data']` 或 `response.data as Map/List` 这类手工解信封写法 | `envelope_unwrapping_baseline.txt` | 改用 `ApiResponseParser`；清单见 `envelope_unwrapping_inventory.md` |
 | `check_workflow_triggers.dart` | 每个带 `paths` 过滤的工作流都把自身文件写进 `paths`；每个工作流都有 `name` 与 `on` | 无 | 按报错补上缺失项 |
+| `check_unreferenced_files.dart` | `lib/` 下没有任何其他文件引用的 Dart 文件必须登记在允许清单里 | `unreferenced_file_allowlist.txt` | 删除该文件，或在清单里写「文件\|原因」 |
 
 ## 基线的维护规则
 

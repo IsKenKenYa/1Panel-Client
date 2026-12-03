@@ -3394,3 +3394,78 @@ I-60 处理只剩测试引用的 `api_exception_handler` 与 `windows_shell_brid
 - `api_test_page.dart` 与 `app_store_page.dart` 是否保留为调试入口。
 - `onepanel/macos_shell` 与 `onepanel/windows_bridge` 两条未启用的原生通道是否连同 Dart 客户端一起删除。
 - 设计稿目录的归属。
+
+## I-60 冻结孤立文件
+
+- 日期：2026-12-03
+- 主题：把「哪些文件在 lib 内部没有引用」变成可重复执行的检查，并删除两个确认无用的条目。
+- 对应问题：P1-2 的延伸与「防回归约束」。
+
+### 检查口径
+
+`test/scripts/check_unreferenced_files.dart` 统计 `lib/` 下每个 Dart 文件（排除 `*.g.dart`、`*.freezed.dart`）的文件名是否出现在任何其他 `lib/` 文件的内容里。这种判定同时覆盖 import、export、part 与路径拼接；本仓没有通过反射获取类型的用法。
+
+允许清单 `test/scripts/unreferenced_file_allowlist.txt` 每行写「文件路径|保留原因」，用来登记确实应当保留的孤立文件。清单条目在恢复正常引用后会被提示移除。
+
+### 现状
+
+首次运行得到 9 个孤立文件，逐个判断后的处理：
+
+| 文件 | 处理 | 依据 |
+| --- | --- | --- |
+| `lib/core/network/api_exception_handler.dart` | 删除，连同 `test/core/network/api_exception_handler_test.dart` | `safeApiCall` 只在测试里被调用；这类「出错就返回兜底值」的包装与仓库要求的就地崩溃相反 |
+| `lib/features/operations_center/pages/stage_one_module_placeholder_page.dart` | 删除 | 占位页，代码与测试都零引用 |
+| `lib/api/v2/user_v2.dart` | 登记 | I-52 已核实为旧认证实现，该文件有在途改动 |
+| `lib/data/models/snapshot_models.dart` | 登记 | 自带 `part 'snapshot_models.g.dart'`，当前有在途改动 |
+| `lib/features/apps/app_store_page.dart` | 登记 | 只有界面测试引用，是否保留为调试入口待人类决定 |
+| `lib/features/settings/api_test_page.dart` | 登记 | 同上 |
+| `lib/core/channel/windows/windows_shell_bridge.dart` | 登记 | 原生侧 `windows/runner/flutter_window.cpp` 注册了 `onepanel/windows_bridge`，Dart 侧尚未接线 |
+| `lib/ui/desktop/macos/bridge/macos_shell_channel.dart` | 登记 | 原生侧 `macos/Runner/UI/Core/ChannelManager.swift` 注册了 `onepanel/macos_shell`，Dart 侧尚未接线 |
+| `lib/features/shell/platform/macos/macos_appearance_channel.dart` | 登记 | 原生侧 `macos/Runner/MainFlutterWindow.swift` 注册了 `onepanel/macos_appearance`，Dart 侧尚未接线 |
+
+三条未接线的原生通道都同时存在原生处理器与 Dart 客户端，属于「两边各写一半」的状态，记为待人类决定，没有单侧删除。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/core/network/api_exception_handler.dart` | 删除（73 行） |
+| `test/core/network/api_exception_handler_test.dart` | 删除（179 行） |
+| `lib/features/operations_center/pages/stage_one_module_placeholder_page.dart` | 删除（37 行） |
+| `test/scripts/check_unreferenced_files.dart` | 新增检查 |
+| `test/scripts/unreferenced_file_allowlist.txt` | 新增允许清单，7 条 |
+| `test/scripts/test_runner.dart`、`.github/workflows/flutter-ci.yml` | 接入门禁 |
+| `docs/development/guard_reference.md` | 补一行说明 |
+| `docs/development/architecture_audit_20261203.md` | 规模表重算：Dart 文件 1,072、逻辑行 193,909、功能模块文件 647 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 孤立文件检查 | 7 个已登记、0 个未登记，退出 0 |
+| 反向验证 | 清单为空时该检查以退出 1 列出 9 个文件 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 工作流 YAML | 9 个解析通过 |
+| `test_runner unit` | 退出 0；通过 1378 项、跳过 4 项 |
+
+单元测试数量从 1397 降到 1378，因为 `api_exception_handler_test.dart` 的 19 个用例随被测代码一起删除。
+
+### 提交
+
+- `725cce1a chore(guards): 冻结孤立文件并删除无引用抽象`
+
+### 已知局限
+
+- 判定只看「文件名是否出现在其他文件内容里」。同名子串命中会造成漏报，例如某文件恰好被别处的注释提到文件名，就会被判定为有引用。
+- `lib/l10n/generated` 与生成文件不参与判定，因此生成物引用的文件不会被计入。
+- 三条未接线原生通道与原 `user_v2.dart`、`snapshot_models.dart` 仍在清单里，属于待处理项而非最终状态。
+
+### 下一轮建议
+
+I-61 处理 `PlatformDownloadService` 的接口形状，让「支持或不支持下载」由接口承担；或继续处理剩余 39 处手工解信封。
+
+### 待人类决定
+
+- `app_store_page.dart` 与 `api_test_page.dart` 是否保留为调试入口。
+- `onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance` 三条原生通道是接线还是两侧一起删除。
+- 设计稿目录的归属。
