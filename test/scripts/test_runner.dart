@@ -380,12 +380,18 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_doc_metrics.dart'],
     );
+    printHeader('文档索引检查');
+    final docIndexExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/generate_doc_index.dart', '--check'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
     if (flutterUiGuardExitCode != 0) failures++;
     if (architectureBoundaryExitCode != 0) failures++;
     if (docMetricsExitCode != 0) failures++;
+    if (docIndexExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
