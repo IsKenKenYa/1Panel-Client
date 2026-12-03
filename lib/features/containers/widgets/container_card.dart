@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/container_models.dart'
     hide Container;
+import 'package:onepanel_client/core/theme/metric_colors.dart';
 import 'package:onepanel_client/features/containers/container_status_labels.dart';
-import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 
 enum _ContainerContextAction {
   start,

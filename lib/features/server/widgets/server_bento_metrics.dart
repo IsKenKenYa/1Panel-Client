@@ -3,29 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/theme/metric_colors.dart';
 import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/server_metrics_snapshot.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
-
-export 'package:onepanel_client/core/utils/format_utils.dart'
-    show formatBytes, formatCompactUptime;
-
-/// 按使用率阈值返回语义健康色（<60% 绿 / 60–85% 琥珀 / ≥85% 红）。
-Color metricHealthColor(double? percent, ColorScheme scheme) {
-  if (percent == null) return scheme.outline;
-  if (percent >= 85) return AppDesignTokens.danger;
-  if (percent >= 60) return AppDesignTokens.warning;
-  return AppDesignTokens.success;
-}
-
-/// 按当前主题明暗将语义色向 `onSurface` 混合，确保小号文案对比度满足无障碍要求。
-Color accessibleMetricTextColor(Color indicatorColor, ColorScheme scheme) {
-  final isDark = scheme.brightness == Brightness.dark;
-  return Color.lerp(indicatorColor, scheme.onSurface, isDark ? 0.55 : 0.65)!;
-}
-
-/// 字节数格式化别名，转发至共享 [formatBytes]。
-String formatCompactBytes(int bytes) => formatBytes(bytes);
 
 /// 面向多面板的 Bento 运行态概览：
 /// - 容器管理面板（DPanel）展示 Docker 容器、镜像与容器资源占用；
@@ -95,16 +76,16 @@ class _HostBentoView extends StatelessWidget {
         ? (isZh ? '${metrics.cpuCores}核' : '${metrics.cpuCores}C')
         : null;
     final memSubtitle = metrics.memoryUsedBytes != null
-        ? formatCompactBytes(metrics.memoryUsedBytes!)
+        ? formatBytes(metrics.memoryUsedBytes!)
         : (metrics.memoryTotalBytes != null
-              ? formatCompactBytes(metrics.memoryTotalBytes!)
+              ? formatBytes(metrics.memoryTotalBytes!)
               : null);
     final diskLabel =
         (metrics.diskMountPath != null && metrics.diskMountPath!.isNotEmpty)
         ? '${l10n.serverDiskLabel} (${metrics.diskMountPath})'
         : l10n.serverDiskLabel;
     final diskSize = metrics.diskUsedBytes != null
-        ? formatCompactBytes(metrics.diskUsedBytes!)
+        ? formatBytes(metrics.diskUsedBytes!)
         : null;
 
     if (compact) {
@@ -234,7 +215,7 @@ class _DockerBentoView extends StatelessWidget {
     final runRatio = total > 0 ? (running / total * 100) : 0.0;
     final imagesText = metrics.imagesCount?.toString() ?? '--';
     final memUsedText = metrics.containerMemoryUsedBytes != null
-        ? formatCompactBytes(metrics.containerMemoryUsedBytes!)
+        ? formatBytes(metrics.containerMemoryUsedBytes!)
         : (metrics.memoryPercent != null
               ? '${metrics.memoryPercent!.toStringAsFixed(1)}%'
               : '--');

@@ -2,8 +2,9 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/metric_colors.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/features/containers/containers_provider.dart';
-import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 
 /// 容器模块顶部摘要卡片（参考图一上半布局）
 /// 左栏：容器统计  右栏：Compose 统计
