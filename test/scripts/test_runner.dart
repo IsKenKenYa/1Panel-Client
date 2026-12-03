@@ -11,6 +11,36 @@ class TestRunner {
   static const String blue = '\x1B[34m';
   static const String cyan = '\x1B[36m';
 
+  static int _passedTests = 0;
+  static int _skippedTests = 0;
+  static int _failedSuites = 0;
+
+  static void _resetTestStats() {
+    _passedTests = 0;
+    _skippedTests = 0;
+    _failedSuites = 0;
+  }
+
+  static void _recordTestStats(int exitCode, String output) {
+    if (exitCode != 0) {
+      _failedSuites++;
+      return;
+    }
+    final matches = RegExp(r'\+(\d+)(?: ~(\d+))?').allMatches(output);
+    if (matches.isEmpty) {
+      return;
+    }
+    final match = matches.last;
+    _passedTests += int.parse(match.group(1)!);
+    _skippedTests += int.tryParse(match.group(2) ?? '') ?? 0;
+  }
+
+  static void _printTestStats(String label) {
+    stdout.writeln(
+      '$label 统计: 通过 $_passedTests 项，跳过 $_skippedTests 项，失败套件 $_failedSuites 个。',
+    );
+  }
+
   static void printColor(String message, String color) {
     stdout.writeln('$color$message$reset');
   }
@@ -39,10 +69,17 @@ class TestRunner {
     printColor('ℹ️  $message', cyan);
   }
 
-  static Future<int> runCommand(String command, List<String> args) async {
+  static Future<int> runCommand(
+    String command,
+    List<String> args, {
+    bool recordTestStats = false,
+  }) async {
     final result = await Process.run(command, args);
     stdout.write(result.stdout);
     stderr.write(result.stderr);
+    if (recordTestStats) {
+      _recordTestStats(result.exitCode, '${result.stdout}${result.stderr}');
+    }
     return result.exitCode;
   }
 
@@ -61,8 +98,11 @@ class TestRunner {
       printHeader(description);
     }
 
-    final exitCode =
-        await runCommand(flutterCommand, ['test', testPath, '--reporter=expanded']);
+    final exitCode = await runCommand(
+      flutterCommand,
+      ['test', testPath, '--reporter=expanded'],
+      recordTestStats: true,
+    );
 
     if (exitCode == 0) {
       printSuccess('测试通过');
@@ -119,12 +159,16 @@ class TestRunner {
         printWarning('重试 $attempt/$liveTestRetries: $testPath');
       }
 
-      final exitCode = await runCommand(flutterCommand, [
-        'test',
-        testPath,
-        '--reporter=expanded',
-        '--timeout=$liveTestTimeout',
-      ]);
+      final exitCode = await runCommand(
+        flutterCommand,
+        [
+          'test',
+          testPath,
+          '--reporter=expanded',
+          '--timeout=$liveTestTimeout',
+        ],
+        recordTestStats: true,
+      );
 
       success = exitCode == 0;
       if (!success && attempt < liveTestRetries) {
@@ -315,6 +359,7 @@ class TestRunner {
 
   static Future<bool> runUnitTests({String? moduleFilter}) async {
     printHeader('运行单元测试');
+    _resetTestStats();
     printHeader('HarmonyOS 设计规范检查');
     final harmonyDesignExitCode = await runCommand(
       Platform.resolvedExecutable,
@@ -405,7 +450,9 @@ class TestRunner {
       }
     }
 
-    return _reportFailures('单元测试', failures);
+    final result = _reportFailures('单元测试', failures);
+    _printTestStats('单元测试');
+    return result;
   }
 
   static bool _reportFailures(String label, int failures) {
@@ -421,9 +468,11 @@ class TestRunner {
     bool requireLive = false,
   }) async {
     printHeader('运行集成测试');
+    _resetTestStats();
     if (!liveApiEnabled) {
       printWarning('未开启真实API测试环境，跳过集成测试');
       printInfo('提示: 设置 RUN_LIVE_API_TESTS=true 以运行真实API测试');
+      _printTestStats('集成测试');
       if (requireLive) {
         printError('集成测试命令要求 RUN_LIVE_API_TESTS=true，当前未开启');
         return false;
@@ -434,6 +483,7 @@ class TestRunner {
     final credentialIssue = TestEnvConfig.missingLiveCredentials(_dotEnv);
     if (credentialIssue != null) {
       printError(credentialIssue);
+      _printTestStats('集成测试');
       return false;
     }
 
@@ -495,10 +545,13 @@ class TestRunner {
 
     if (discovered == 0) {
       printError('未发现匹配的集成测试，不能把空集合视为通过');
+      _printTestStats('集成测试');
       return false;
     }
 
-    return _reportFailures('集成测试', failures);
+    final result = _reportFailures('集成测试', failures);
+    _printTestStats('集成测试');
+    return result;
   }
 
   static bool _matchesModuleFilter(String path, String? normalizedFilter) {
@@ -510,9 +563,11 @@ class TestRunner {
 
   static Future<bool> runUiTests() async {
     printHeader('运行UI/Widget测试');
+    _resetTestStats();
     final uiTests = await _discoverUiTests();
     if (uiTests.isEmpty) {
       printInfo('未发现 UI/Widget 测试文件');
+      _printTestStats('UI测试');
       return true;
     }
 
@@ -524,9 +579,11 @@ class TestRunner {
     final exitCode = await runCommand(
       flutterCommand,
       ['test', ...uiTests, '--reporter=compact', '-j', '1'],
+      recordTestStats: true,
     );
     if (exitCode == 0) {
       printSuccess('测试通过');
+      _printTestStats('UI测试');
       return true;
     }
 
@@ -538,7 +595,9 @@ class TestRunner {
       final ok = await runTests(testFile, description: 'UI测试: $name');
       if (!ok) failures++;
     }
-    return _reportFailures('UI测试', failures);
+    final result = _reportFailures('UI测试', failures);
+    _printTestStats('UI测试');
+    return result;
   }
 }
 
