@@ -349,6 +349,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`pubspec.yaml:43-45`、`:103`、`:143`；`pubspec_overrides.yaml`；`.github/workflows/flutter-ci.yml`、`flutter-ui-test.yml`、`flutter-integration.yml` 中的 Flutter 版本。
 - 影响：构建结果不可复现；依赖解析被覆盖规则影响；新人会以为项目使用 Retrofit，实际全部是手写客户端。
 - 方向：删除未使用依赖；测试库归位；把覆盖项集中记录原因与退出条件；CI 固定 Flutter 版本并定期升级。
+- 修复状态（2026-12-03，I-01）：已删除 `retrofit`、`retrofit_generator`、`freezed`、`freezed_annotation`，`mockito` 已移到 `dev_dependencies`；`pub get` 移除了 11 个不再被依赖的包。CI 版本固定、依赖覆盖退出条件尚未处理。
 
 #### P1-13 原生桥接层超大且反向依赖业务
 
@@ -421,6 +422,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：引用统计；`lib/core/i18n/app_localizations.dart`；`lib/core/config/api_constants.dart` 的 `ApiPaths`；`lib/api/v2/snapshot_v2.dart`；`lib/features/operations_center/pages/stage_one_module_placeholder_page.dart`。
 - 影响：阅读者会误以为这些是现行实现；搜索与索引被污染。
 - 方向：确认无调用后删除；删除前在台账记录替代关系；把“是否有引用”纳入评审清单。
+- 修复状态（2026-12-03，I-01）：已删除 `PlatformAdaptiveShellPage`（原始 726 行，0 处实例化）、`lib/core/i18n/app_localizations.dart`（219 行，0 引用）与 `ApiPaths`（唯一调用已改为路径字面量）。`SnapshotV2Api` 保留，因为 `test/api_client/phaseC_batch3_contract_alignment_test.dart` 仍直接引用它；待迁移该契约测试后再删除。
 
 #### P2-4 无障碍与性能缺少可执行基线
 

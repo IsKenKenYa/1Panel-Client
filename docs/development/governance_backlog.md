@@ -66,15 +66,10 @@
 ### T-A06 删除确认无用的代码与依赖
 
 - 对应问题：P1-2、P1-12、P2-3。
-- 前置：T-A01。
-- 范围：
-  - 删除 `lib/features/shell/platform/platform_adaptive_shell_page.dart`（726 行，无实例化）。
-  - 删除 `lib/core/i18n/app_localizations.dart`（219 行，无引用）。
-  - 删除 `ApiPaths`（仅 1 处使用）或迁移该处调用后删除。
-  - 删除 `SnapshotV2Api`（无 Manager 入口）或接入后再保留。
-  - 删除 `retrofit`、`retrofit_generator`、`freezed`、`freezed_annotation` 依赖；把 `mockito` 移到 `dev_dependencies`。
-- 验收：`grep` 引用为零；`flutter pub get` 正常；`flutter analyze` 无新增问题；依赖清单与代码一致。
-- 风险：删除 API 客户端前先确认没有动态入口；删除依赖前检查生成器是否被 `build_runner` 隐式使用。
+- 状态：已完成（2026-12-03，迭代 I-01）。
+- 完成内容：删除 `lib/features/shell/platform/platform_adaptive_shell_page.dart`、`lib/core/i18n/app_localizations.dart`、`ApiPaths`；删除 `retrofit`、`retrofit_generator`、`freezed`、`freezed_annotation`；`mockito` 移至 `dev_dependencies`。
+- 保留项：`SnapshotV2Api` 仍被 `test/api_client/phaseC_batch3_contract_alignment_test.dart` 直接引用，待迁移该测试后再删除。
+- 验收：引用为零；`flutter analyze --no-pub lib` 无问题；两个守卫通过；定向测试 111 项通过、1 项跳过；`pub get` 移除 11 个不再被依赖的包。
 
 ### T-A07 文档状态源收口与归档
 
