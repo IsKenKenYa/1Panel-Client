@@ -55,11 +55,7 @@
 /groups/search
 /hosts/monitor/setting
 /hosts/monitor/setting/update
-/hosts/tool/supervisor/process
-/hosts/tool/supervisor/process/file
 /logs/system/files
-/runtimes/supervisor/process
-/runtimes/supervisor/process/file
 /settings/ssh
 /settings/ssh/check/info
 /settings/ssh/conn
