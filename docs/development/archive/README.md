@@ -17,6 +17,11 @@
 | [release_candidate_review.md](release_candidate_review.md) | `docs/development/release_candidate_review.md` | 旧发布候选评审 |
 | [regression_report_round1.md](regression_report_round1.md) | `docs/development/regression_report_round1.md` | 旧回归报告 |
 | [regression_report_round2.md](regression_report_round2.md) | `docs/development/regression_report_round2.md` | 旧回归报告 |
+| [api_mapping.md](api_mapping.md) | `docs/development/api_mapping.md` | 旧 API 映射表，已被 `lib/api/v2` 取代 |
+| [ui_design_specification.md](ui_design_specification.md) | `docs/development/ui_design_specification.md` | 旧 UI 设计规范 |
+| [material_you_design_guide.md](material_you_design_guide.md) | `docs/development/material_you_design_guide.md` | 旧 Material You 设计指南 |
+| [data_model_design.md](data_model_design.md) | `docs/development/data_model_design.md` | 旧数据模型设计 |
+| [s2_route_cleanup_list.md](s2_route_cleanup_list.md) | `docs/development/s2_route_cleanup_list.md` | S2 阶段路由清理清单 |
 
 ## 归档规则
 

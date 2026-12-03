@@ -1432,3 +1432,59 @@ I-25 可以继续 T-A07 的第三批，或处理 `docs/CODE_WIKI.md`。严格类
 - 是否继续归档 `s2_*.md` 与设计规范类历史文档。
 - `docs/CODE_WIKI.md` 是修正还是直接标注为历史文档。
 - 设计稿目录的归属。
+
+## I-25 归档设计规范与 API 映射历史文档
+
+- 日期：2026-12-03
+- 主题：归档仍留在 `docs/development` 顶层的设计规范、API 映射与 S2 路由清单。
+- 对应任务：T-A07 的第三批。
+
+### 归档文件
+
+| 原路径 | 新路径 |
+| --- | --- |
+| `api_mapping.md` | `archive/api_mapping.md` |
+| `ui_design_specification.md` | `archive/ui_design_specification.md` |
+| `material_you_design_guide.md` | `archive/material_you_design_guide.md` |
+| `data_model_design.md` | `archive/data_model_design.md` |
+| `s2_route_cleanup_list.md` | `archive/s2_route_cleanup_list.md` |
+
+### 完成内容
+
+- 五份文档顶部加入“仅历史参考”标注。
+- `archive/README.md` 增加五条记录。
+- `documentation_map.md` 的“已归档 / 仍待归档”清单同步更新。
+- 累计归档文档从 11 份增加到 16 份。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 归档文档顶部标注 | 5 份全部存在 |
+| 归档索引 | 已更新 |
+| 代码门禁 | 本次只改文档，未触发代码门禁 |
+
+### 提交
+
+- `docs(architecture): 归档设计规范与 API 映射`（本轮提交）
+
+### 已知局限
+
+- 仍有 `api_coverage.md`、`s2_module_completion_list.md`、`s2_regression_results.md`、`s2_risk_residual_list.md`、`docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` 待归档。
+- `docs/CODE_WIKI.md` 的 MD5 描述仍未修正。
+
+### 本轮没有做的事
+
+- 没有迁移剩余历史文档。
+- 没有修正 `docs/CODE_WIKI.md`。
+- 没有推进 data 层 strict-casts。
+
+### 下一轮建议
+
+I-26 可以继续 T-A07 的最后一批，或修正 `docs/CODE_WIKI.md`。严格类型检查仍要等 `common_models.dart` 的在途修改处理。
+
+### 待人类决定
+
+- 是否把 `s2_*.md` 与 `TESTING.md` 全部归档。
+- `docs/CODE_WIKI.md` 是修正还是直接标注为历史文档。
+- 设计稿目录的归属。

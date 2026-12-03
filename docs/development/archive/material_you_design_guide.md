@@ -1,5 +1,7 @@
 # 1Panel 移动端APP - Material You Design 3 设计指南
 
+> 仅历史参考。本文停止维护，当前设计规范见 [跨平台 UI 治理](../cross_platform_ui_governance.md)。
+
 ## 1. Material You Design 3 概述
 
 ### 1.1 什么是Material You Design 3

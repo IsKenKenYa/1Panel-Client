@@ -55,17 +55,17 @@
 | `archive/30day_retrospective.md` | 298 | 2026-05-11 | 30 天总复盘；自评 100% 完成，但同文档 checklist 有 9 类为 0% |
 | `api_adapter_report.md` | 217 | 2026-02-13 | V2 接口适配报告 |
 | `api_coverage.md` | 289 | 2026-04-02 | 旧覆盖度统计：26 个客户端、31 个模型、425 个端点 |
-| `api_mapping.md` | 2,059 | 2025-09-12 | 最早的接口映射表 |
+| `archive/api_mapping.md` | 2,059 | 2025-09-12 | 最早的接口映射表 |
 | `apple_native_split_design.md` | 704 | 2026-05-08 | Apple 原生轨道文件分层设计 |
 | `apple_semantic_alignment_v1.md` | 182 | 2026-05-08 | Apple 语义一致性审计 |
 | `ci_run_manual.md` | 217 | 2026-05-11 | 旧 CI 运行手册 |
 | `code_review_process.md` | 27 | 2026-02-14 | 旧代码评审流程 |
-| `data_model_design.md` | 1,350 | 2025-09-12 | 早期数据模型设计 |
+| `archive/data_model_design.md` | 1,350 | 2025-09-12 | 早期数据模型设计 |
 | `archive/doc_sync_report.md` | 96 | 2026-05-11 | 旧文档同步验证报告 |
 | `archive/dual_track_audit_report.md` | 417 | 2026-05-08 | 双轨审计报告 |
 | `exception_approval_template.md` | 31 | 2026-05-11 | 例外审批模板，未见实际使用记录 |
 | `governance_sync_record.md` | 30 | 2026-08-28 | 治理同步记录 |
-| `material_you_design_guide.md` | 872 | 2025-09-12 | 早期 M3 设计指南 |
+| `archive/material_you_design_guide.md` | 872 | 2025-09-12 | 早期 M3 设计指南 |
 | `archive/project_roadmap.md` | 431 | 2026-04-02 | 旧路线图：版本 0.5.0-alpha，与当前 0.6.2 脱节 |
 | `archive/regression_report_round1.md` | 未统计 | 2026-05-11 | 回归报告 |
 | `archive/regression_report_round2.md` | 未统计 | 2026-05-11 | 回归报告 |
@@ -75,10 +75,10 @@
 | `s2_module_completion_list.md` | 未统计 | 2026-04-02 | S2 阶段模块完成清单 |
 | `s2_regression_results.md` | 未统计 | 2026-04-02 | S2 回归结果 |
 | `s2_risk_residual_list.md` | 未统计 | 2026-04-02 | S2 剩余风险 |
-| `s2_route_cleanup_list.md` | 未统计 | 2026-04-02 | S2 路由清理清单 |
+| `archive/s2_route_cleanup_list.md` | 未统计 | 2026-04-02 | S2 路由清理清单 |
 | `archive/todo_wip.md` | 未统计 | 2026-04-02 | 旧功能待办；仍写运行时、防火墙待建设，实际已实现 |
 | `ui_api_gap_review.md` | 未统计 | 2026-04-02 | 旧 UI 与接口差异审查 |
-| `ui_design_specification.md` | 1,774 | 2025-09-12 | 早期 UI 设计规范 |
+| `archive/ui_design_specification.md` | 1,774 | 2025-09-12 | 早期 UI 设计规范 |
 | `ui_flow_design.md` | 593 | 2026-04-02 | 早期界面流程 |
 | `ui_revamp_notes.md` | 未统计 | 2026-04-02 | 旧界面改造记录 |
 | `windows_interaction_capabilities.md` | 未统计 | 2026-05-08 | Windows 交互能力记录 |
@@ -178,15 +178,16 @@ README、CLAUDE、架构地图、阶段总计划中的模型数、客户端数�
 - `archive/release_candidate_review.md`
 - `archive/regression_report_round1.md`
 - `archive/regression_report_round2.md`
+- `archive/api_mapping.md`
+- `archive/ui_design_specification.md`
+- `archive/material_you_design_guide.md`
+- `archive/data_model_design.md`
+- `archive/s2_route_cleanup_list.md`
 
 仍待归档：
 
 - `api_coverage.md`
-- `api_mapping.md`
 - `s2_*.md`
-- `ui_design_specification.md`
-- `material_you_design_guide.md`
-- `data_model_design.md`
 - `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md`
 
 归档时保留原文，不删除内容；在文件顶部加“仅历史参考，当前事实见……”并指向现行文档。
