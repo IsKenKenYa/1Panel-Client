@@ -6436,3 +6436,59 @@ I-113 逐个核对刚提到的四个端点是否有业务调用方，能删则�
 - 是否需要统一的「日志中心」入口（当前容器日志在容器模块、系统日志在日志模块）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-113 删除无调用方的 Docker 日志配置端点
+
+- 日期：2026-12-04
+- 主题：删掉 Docker 日志配置这条没有任何入口的调用链，连带删除它的请求模型。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 问题
+
+I-112 之后剩下四个可疑端点里，逐个核对调用方：
+
+| 端点 | 客户端方法 | 业务调用方 |
+| --- | --- | --- |
+| `/containers/clean/log` | `container_v2.cleanContainerLog` | 原生通道 `cleanContainerLog` → `ContainerService`，保留 |
+| `/containers/compose/clean/log` | `compose_v2.cleanComposeLog` | 原生通道 `cleanComposeLog` → 编排服务，保留 |
+| `/cronjobs/records/log` | `cronjob_v2.getRecordLog` | `CronjobRepository.getRecordLog`，保留 |
+| `/containers/logoption/update` | `container_v2.updateDockerLogOption` | 只有一处未被调用的服务包装，删除 |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/container_v2.dart` | 删除 `updateDockerLogOption` |
+| `lib/features/containers/container_service.dart` | 删除对应服务包装 |
+| `lib/data/models/container_docker_models.dart` | 删除 `LogOption` 模型；删除两个方法后它已无任何引用 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 路径 868 → 867、调用 1,012 → 1,011 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/containers` | 35 项全部通过 |
+| 文档数字检查 | 通过：路径 867、调用 1,011 |
+| 重复端点检查 | 通过：仍为 68 个已知重复（该端点此前已不重复） |
+| `test_runner unit` | 退出 0；通过 1381 项、跳过 4 项 |
+
+### 提交
+
+- `a0c22b45 refactor(containers): 删除无调用方的 Docker 日志配置端点与模型`
+
+### 已知局限
+
+- 上游有 `/containers/logoption/update` 端点，删除后客户端不再覆盖它；如果将来要做「Docker 日志大小配置」界面，需要重新加回客户端与模型。这一条登记为产品决定。
+- 只核对了这四个端点；其余 68 个重复端点中的跨模块项尚未逐条核对调用方。
+- `LogOption` 删除后，「模型文件数」不变（它只是文件里的一个类），所以文档数字只动了路径与调用数。
+
+### 下一轮建议
+
+I-114 按 T-B28 第 2 批处理四个同名不同语义的 `/groups` 端点（补注释并从基线移除），或等 `user_v2.dart` 提交后删除旧认证实现（一次减少 5 个重复）。
+
+### 待人类决定
+
+- 是否需要「Docker 日志大小配置」功能（端点已删除，恢复需要重新实现）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
