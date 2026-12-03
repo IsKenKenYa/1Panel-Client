@@ -3930,3 +3930,66 @@ I-68 处理第一优先级的 `updateSearchQuery`、`updateGroupFilter`、`updat
 - 是否同意为此引入一个带搜索与分组状态的通知者基类（会改动 6 个 Provider 的继承关系）。
 - D13：两页证书健康度配色是否统一。
 - 其余见 ROI 文档末尾清单。
+
+## I-68 收紧重复函数判定阈值
+
+- 日期：2026-12-03
+- 主题：把重复函数的判定从「含签名共三条语句」改为「方法体内三条语句」，去掉简单 setter 的误报。
+- 对应任务：T-B18 的后续校准。
+
+### 问题
+
+I-67 的判定用 `normalized.split(';').length < 3` 过滤，其中 `normalized` 包含签名行与结尾花括号，所以实际门槛只是「方法体两句」。这会把 `updateSearchQuery`（6 处）、`updateGroupFilter`（3 处）、`updateKeyword`（4 处）、`_ensureApi`（4 处）、`clearError`（3 处）、`_isEnabled`（2 处）、`_buildStandaloneProvider`（2 处）、`_ensureWebsiteApi`（2 处）这类一两句的简单设置方法计为重复债务。
+
+为两个赋值提取共享基类，会把原本无关的 Provider 耦合在一起，违反「不为单次使用创建抽象」；但它们被记入基线后，反而会让人以为需要处理。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `test/scripts/check_duplicate_functions.dart` | 先定位方法体的第一个 `{`，只统计其后内容的分号数量，要求不少于三条语句 |
+| `test/scripts/duplicate_function_baseline.txt` | 从 14 条下调为 6 条 |
+| `docs/development/duplicate_function_inventory.md` | 重写判定说明，列出剩余 6 组与「不纳入的类别」及其理由 |
+
+### 调整后的结果
+
+剩余 6 组、16 处实现：
+
+| 函数 | 处数 | 位置 |
+| --- | --- | --- |
+| `initialize` | 3 | 运行态三个 PHP Provider |
+| `_onStrategyChanged` | 3 | 防火墙三个标签页 |
+| `_toggleSelectionMode` | 3 | 防火墙三个标签页 |
+| `_selectModule` | 3 | 桌面壳三处 |
+| `_channelLabel` | 2 | 路由配置页与设置页反馈中心 |
+| `loadPhpContainerConfig` | 2 | `container_v2` 与 `runtime_v2` |
+
+从基线移除的八条都归入「一两句的简单设置方法」：它们的重复是语法层面的，收敛收益低于耦合成本。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 重复函数检查 | 6 个已知分组，退出 0 |
+| 基线下调提示 | 八条从「有 N 处」降为 0，符合预期 |
+| 文档语言 | 禁用词检查通过 |
+
+### 提交
+
+- `3620bf79 chore(guards): 收紧重复函数判定阈值`
+
+### 已知局限
+
+- 阈值按语句数划分，属于启发式规则：三条语句的业务方法若确实应当共享，仍会被计入，需要人工判断。
+- 「简单设置方法不纳入」意味着这类小重复会继续存在于代码里，本检查不再关注它们。
+- 逐字符判定仍然无法发现写法不同的等价实现。
+
+### 下一轮建议
+
+I-69 处理剩余 6 组里的防火墙三个标签页（`_onStrategyChanged` 与 `_toggleSelectionMode`），两组合计 6 处实现。
+
+### 待人类决定
+
+- 防火墙三个标签页是否合并成共享控制器的结构（会改动三个标签页的类结构）。
+- D13：两页证书健康度配色是否统一。
+- 其余见 ROI 文档末尾清单。
