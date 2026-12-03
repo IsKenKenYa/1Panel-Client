@@ -3,7 +3,7 @@ import 'package:onepanel_client/api/v2/container_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
-import 'package:onepanel_client/data/models/container_compose_models.dart';
+import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
 import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
@@ -82,6 +82,47 @@ class ContainerRepository {
       SearchWithPage(page: page, pageSize: pageSize, info: info),
     );
     return response.data ?? emptyPageResult<Map<String, dynamic>>();
+  }
+
+  /// 读取容器表单，保留上游未建模的字段。
+  Future<Map<String, dynamic>> loadContainerForm(String name) async {
+    final api = await ensureApi();
+    final response = await api.getContainerForm(name);
+    return response.data?.toJson() ?? const <String, dynamic>{};
+  }
+
+  /// 以表单字段创建容器。表单里未建模的可选项经 `ContainerOperate.extra` 透传。
+  Future<void> createContainerFromForm(Map<String, dynamic> payload) async {
+    final api = await ensureApi();
+    await api.createContainer(ContainerOperate.fromJson(payload));
+  }
+
+  /// 以表单字段更新容器。
+  Future<void> updateContainerFromForm(Map<String, dynamic> payload) async {
+    final api = await ensureApi();
+    await api.updateContainer(ContainerOperate.fromJson(payload));
+  }
+
+  Future<void> tagImage(ImageTag request) async {
+    final api = await ensureApi();
+    await api.tagImage(request);
+  }
+
+  Future<void> saveImage(ImageSave request) async {
+    final api = await ensureApi();
+    await api.saveImage(request);
+  }
+
+  Future<void> loadImage(ImageLoad request) async {
+    final api = await ensureApi();
+    await api.loadImage(request);
+  }
+
+  /// 查看容器或 Compose 项目内容（上游 `/containers/inspect` 返回文本）。
+  Future<String> inspectContainerContent(InspectReq request) async {
+    final api = await ensureApi();
+    final response = await api.inspectContainer(request);
+    return response.data ?? '';
   }
 
   /// 订阅容器日志流。服务端以 SSE 帧推送，取消经取消令牌传到网络层。

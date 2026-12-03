@@ -36,6 +36,12 @@ class ContainerOperate extends Equatable {
   final List<VolumeHelper>? volumes;
   final String? workingDir;
 
+  /// 上游表单里本模型尚未显式建模的字段。
+  ///
+  /// 原生容器的创建与编辑表单会带上一些客户端没有单独定义的可选项，透传这些字段
+  /// 可以避免「读出来再提交」时丢字段。已知字段仍以本模型的值为准。
+  final Map<String, dynamic> extra;
+
   const ContainerOperate({
     this.autoRemove,
     this.cmd,
@@ -66,9 +72,14 @@ class ContainerOperate extends Equatable {
     this.user,
     this.volumes,
     this.workingDir,
+    this.extra = const <String, dynamic>{},
   });
 
   factory ContainerOperate.fromJson(Map<String, dynamic> json) {
+    final extra = <String, dynamic>{
+      for (final entry in json.entries)
+        if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    };
     return ContainerOperate(
       autoRemove: json['autoRemove'] as bool?,
       cmd: (json['cmd'] as List?)?.cast<String>(),
@@ -103,11 +114,45 @@ class ContainerOperate extends Equatable {
           ?.map((item) => VolumeHelper.fromJson(item as Map<String, dynamic>))
           .toList(),
       workingDir: json['workingDir'] as String?,
+      extra: extra,
     );
   }
 
+  static const Set<String> _knownKeys = <String>{
+    'autoRemove',
+    'cmd',
+    'containerID',
+    'cpuShares',
+    'dns',
+    'domainName',
+    'entrypoint',
+    'env',
+    'exposedPorts',
+    'forcePull',
+    'hostname',
+    'image',
+    'ipv4',
+    'ipv6',
+    'labels',
+    'macAddr',
+    'memory',
+    'name',
+    'nanoCPUs',
+    'network',
+    'openStdin',
+    'privileged',
+    'publishAllPorts',
+    'restartPolicy',
+    'taskID',
+    'tty',
+    'user',
+    'volumes',
+    'workingDir',
+  };
+
   Map<String, dynamic> toJson() {
-    return {
+    return <String, dynamic>{
+      ...extra,
       'autoRemove': autoRemove,
       'cmd': cmd,
       'containerID': containerID,
@@ -935,15 +980,20 @@ class InspectReq extends Equatable {
   final String id;
   final String type;
 
+  /// 查看 Compose 项目内容时带上项目路径，上游请求体的 `detail` 字段。
+  final String? detail;
+
   const InspectReq({
     required this.id,
     required this.type,
+    this.detail,
   });
 
   factory InspectReq.fromJson(Map<String, dynamic> json) {
     return InspectReq(
       id: json['id'] as String,
       type: json['type'] as String,
+      detail: json['detail'] as String?,
     );
   }
 
@@ -951,11 +1001,12 @@ class InspectReq extends Equatable {
     return {
       'id': id,
       'type': type,
+      if (detail != null) 'detail': detail,
     };
   }
 
   @override
-  List<Object?> get props => [id, type];
+  List<Object?> get props => [id, type, detail];
 }
 
 /// 镜像构建模型

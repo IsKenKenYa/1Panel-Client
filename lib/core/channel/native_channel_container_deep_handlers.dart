@@ -1,27 +1,17 @@
-import '../../api/v2/api_response_parser.dart';
-import '../config/api_constants.dart';
-import '../network/api_client_manager.dart';
 import '../../data/models/container_models.dart';
+import '../../data/repositories/container_repository.dart';
 import '../../features/containers/container_service.dart';
 import '../../features/orchestration/services/orchestration_service.dart';
 
 class NativeChannelContainerDeepHandlers {
   static Future<Map<String, dynamic>> getContainerForm(dynamic arguments) async {
-    final client = await ApiClientManager.instance.getCurrentClient();
-    final result = await client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/info'),
-      data: {'name': arguments['name'] as String},
-    );
-    return ApiResponseParser.asMap(result.data);
+    return ContainerRepository().loadContainerForm(arguments['name'] as String);
   }
 
   static Future<Map<String, dynamic>> createContainerFromForm(dynamic arguments) async {
     final request = Map<String, dynamic>.from(arguments as Map);
     request['taskID'] = DateTime.now().millisecondsSinceEpoch.toString();
-    final client = await ApiClientManager.instance.getCurrentClient();
-    await client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers'), data: request,
-    );
+    await ContainerRepository().createContainerFromForm(request);
     return {'success': true};
   }
   static Future<Map<String, dynamic>> getContainerStats(dynamic arguments) async {
@@ -53,10 +43,7 @@ class NativeChannelContainerDeepHandlers {
   static Future<Map<String, dynamic>> updateContainer(dynamic arguments) async {
     final request = Map<String, dynamic>.from(arguments as Map);
     request['taskID'] = DateTime.now().millisecondsSinceEpoch.toString();
-    final client = await ApiClientManager.instance.getCurrentClient();
-    await client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/update'), data: request,
-    );
+    await ContainerRepository().updateContainerFromForm(request);
     return {'success': true};
   }
 
@@ -92,20 +79,23 @@ class NativeChannelContainerDeepHandlers {
   }
 
   static Future<Map<String, dynamic>> tagContainerImage(dynamic arguments) async {
-    final api = await ApiClientManager.instance.getContainerApi();
-    await api.tagImage(ImageTag.fromJson(Map<String, dynamic>.from(arguments as Map)));
+    await ContainerRepository().tagImage(
+      ImageTag.fromJson(Map<String, dynamic>.from(arguments as Map)),
+    );
     return {'success': true};
   }
 
   static Future<Map<String, dynamic>> saveContainerImage(dynamic arguments) async {
-    final api = await ApiClientManager.instance.getContainerApi();
-    await api.saveImage(ImageSave.fromJson(Map<String, dynamic>.from(arguments as Map)));
+    await ContainerRepository().saveImage(
+      ImageSave.fromJson(Map<String, dynamic>.from(arguments as Map)),
+    );
     return {'success': true};
   }
 
   static Future<Map<String, dynamic>> loadContainerImage(dynamic arguments) async {
-    final api = await ApiClientManager.instance.getContainerApi();
-    await api.loadImage(ImageLoad.fromJson(Map<String, dynamic>.from(arguments as Map)));
+    await ContainerRepository().loadImage(
+      ImageLoad.fromJson(Map<String, dynamic>.from(arguments as Map)),
+    );
     return {'success': true};
   }
 

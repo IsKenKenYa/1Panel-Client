@@ -272,6 +272,23 @@ class ContainerV2Api {
     );
   }
 
+  /// 读取容器表单（上游 `/containers/info`）。
+  ///
+  /// 原生容器的创建与编辑表单按字段名原样读取与提交，因此这里保留上游字段，
+  /// 未单独建模的字段经 `ContainerOperate.extra` 透传。
+  Future<Response<ContainerOperate>> getContainerForm(String name) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/info'),
+      data: <String, dynamic>{'name': name},
+    );
+    return Response<ContainerOperate>(
+      data: ApiResponseParser.extractData(response, ContainerOperate.fromJson),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
   /// 清理容器日志
   Future<Response<void>> cleanContainerLog(OperationWithName request) async {
     return await _client.post<void>(

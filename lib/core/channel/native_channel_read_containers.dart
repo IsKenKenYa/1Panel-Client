@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-import '../config/api_constants.dart';
-import '../network/api_client_manager.dart';
 import '../network/network_exceptions.dart';
 import '../utils/error_message_utils.dart';
+import '../../data/models/container_models.dart';
 import '../../data/repositories/container_repository.dart';
 import '../../data/repositories/process_repository.dart';
 import '../../features/containers/container_service.dart';
@@ -290,17 +289,9 @@ class NativeChannelContainerReadHandlers {
       if (name.isEmpty || path.isEmpty) {
         return '';
       }
-      final client = await ApiClientManager.instance.getCurrentClient();
-      final response = await client.post<Map<String, dynamic>>(
-        ApiConstants.buildApiPath('/containers/inspect'),
-        data: <String, dynamic>{
-          'id': name,
-          'type': 'compose',
-          'detail': path,
-        },
+      return await ContainerRepository().inspectContainerContent(
+        InspectReq(id: name, type: 'compose', detail: path),
       );
-      final data = response.data?['data'];
-      return data is String ? data : '';
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'Failed to get compose content for native: $e');
       return '';
