@@ -48,10 +48,8 @@
 /core/settings/upgrade
 /core/settings/upgrade/notes
 /core/settings/upgrade/releases
-/cronjobs/group/update
 /cronjobs/script/options
 /dashboard/base/os
-/files/user/group
 /groups/search
 /hosts/monitor/setting
 /hosts/monitor/setting/update
@@ -61,4 +59,3 @@
 /settings/ssh/conn
 /settings/ssh/default
 /toolbox/fail2ban/operate/sshd
-/websites/batch/group
