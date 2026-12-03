@@ -516,6 +516,10 @@ class DeviceBaseInfo extends Equatable {
   final String? systemVersion;
   final String? timeZone;
   final int? swapMemoryTotal;
+  final int? swapMemoryUsed;
+  final int? swapMemoryAvailable;
+  final int? maxSwapSize;
+  final List<SwapHelper> swapDetails;
 
   const DeviceBaseInfo({
     this.dns,
@@ -528,9 +532,14 @@ class DeviceBaseInfo extends Equatable {
     this.systemVersion,
     this.timeZone,
     this.swapMemoryTotal,
+    this.swapMemoryUsed,
+    this.swapMemoryAvailable,
+    this.maxSwapSize,
+    this.swapDetails = const <SwapHelper>[],
   });
 
   factory DeviceBaseInfo.fromJson(Map<String, dynamic> json) {
+    final rawSwapDetails = json['swapDetails'];
     return DeviceBaseInfo(
       dns: _dnsToText(json['dns']),
       hostname: json['hostname'] as String?,
@@ -542,6 +551,16 @@ class DeviceBaseInfo extends Equatable {
       systemVersion: json['systemVersion'] as String?,
       timeZone: json['timeZone'] as String?,
       swapMemoryTotal: (json['swapMemoryTotal'] as num?)?.toInt(),
+      swapMemoryUsed: (json['swapMemoryUsed'] as num?)?.toInt(),
+      swapMemoryAvailable: (json['swapMemoryAvailable'] as num?)?.toInt(),
+      maxSwapSize: (json['maxSize'] as num?)?.toInt(),
+      swapDetails: rawSwapDetails is List
+          ? rawSwapDetails
+              .whereType<Map>()
+              .map((entry) =>
+                  SwapHelper.fromJson(Map<String, dynamic>.from(entry)))
+              .toList()
+          : const <SwapHelper>[],
     );
   }
 
@@ -567,6 +586,10 @@ class DeviceBaseInfo extends Equatable {
       'systemVersion': systemVersion,
       'timeZone': timeZone,
       'swapMemoryTotal': swapMemoryTotal,
+      'swapMemoryUsed': swapMemoryUsed,
+      'swapMemoryAvailable': swapMemoryAvailable,
+      'maxSize': maxSwapSize,
+      'swapDetails': swapDetails.map((entry) => entry.toJson()).toList(),
     };
   }
 
@@ -582,7 +605,55 @@ class DeviceBaseInfo extends Equatable {
         systemVersion,
         timeZone,
         swapMemoryTotal,
+        swapMemoryUsed,
+        swapMemoryAvailable,
+        maxSwapSize,
+        swapDetails,
       ];
+}
+
+/// 交换分区条目。
+///
+/// 既作为 `/toolbox/device/base` 返回的 `swapDetails` 条目，也作为
+/// `/toolbox/device/update/swap` 的请求体。`size` 单位为 MB，`size` 为 0 时
+/// 表示关闭并移除该交换分区。
+class SwapHelper extends Equatable {
+  final String path;
+  final int size;
+  final String used;
+  final bool isNew;
+  final String? taskID;
+
+  const SwapHelper({
+    required this.path,
+    this.size = 0,
+    this.used = '0',
+    this.isNew = false,
+    this.taskID,
+  });
+
+  factory SwapHelper.fromJson(Map<String, dynamic> json) {
+    return SwapHelper(
+      path: json['path'] as String? ?? '',
+      size: (json['size'] as num?)?.toInt() ?? 0,
+      used: '${json['used'] ?? '0'}',
+      isNew: json['isNew'] as bool? ?? false,
+      taskID: json['taskID'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'path': path,
+      'size': size,
+      'used': used,
+      'isNew': isNew,
+      if (taskID != null) 'taskID': taskID,
+    };
+  }
+
+  @override
+  List<Object?> get props => [path, size, used, isNew, taskID];
 }
 
 /// 设备配置单项更新请求。

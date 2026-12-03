@@ -80,8 +80,12 @@ class ToolboxDeviceService {
     );
   }
 
-  Future<void> updateSwap(String swap) {
-    return _repository.updateDeviceSwap(swap);
+  /// 提交一条交换分区设置。
+  ///
+  /// 上游按任务执行，请求体需要路径与大小（单位 MB），`size` 为 0 表示关闭并
+  /// 移除该分区。任务标识由调用方生成，用于在面板的任务记录里定位。
+  Future<void> updateSwap(SwapHelper request) {
+    return _repository.updateDeviceSwap(request);
   }
 
   Future<void> verifyDns(String key, String value) async {

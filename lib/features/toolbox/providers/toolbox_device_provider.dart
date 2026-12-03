@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/toolbox/services/toolbox_device_service.dart';
+import 'package:uuid/uuid.dart';
 
 class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
   ToolboxDeviceProvider({ToolboxDeviceService? service})
@@ -131,10 +132,19 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<bool> updateSwap(String swap) async {
-    final trimmed = swap.trim();
-    if (trimmed.isEmpty) {
-      _error = 'swap-empty';
+  /// 提交一条交换分区设置。
+  ///
+  /// [sizeMb] 为 0 表示关闭并移除该分区。任务标识在这里生成，便于后续在面板的
+  /// 任务记录里对照。
+  Future<bool> updateSwap({
+    required String path,
+    required int sizeMb,
+    required String used,
+    required bool isNew,
+  }) async {
+    final trimmedPath = path.trim();
+    if (trimmedPath.isEmpty) {
+      _error = 'swap-path-empty';
       notifyListeners();
       return false;
     }
@@ -144,7 +154,15 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
 
     try {
-      await _service.updateSwap(trimmed);
+      await _service.updateSwap(
+        SwapHelper(
+          path: trimmedPath,
+          size: sizeMb,
+          used: used,
+          isNew: isNew,
+          taskID: const Uuid().v4(),
+        ),
+      );
       await load(silent: true);
       return true;
     } catch (error, stackTrace) {

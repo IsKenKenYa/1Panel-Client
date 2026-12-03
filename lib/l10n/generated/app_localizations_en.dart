@@ -5931,6 +5931,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolboxDeviceSwap => 'Swap';
 
   @override
+  String get toolboxDeviceSwapNewEntry => 'New swap file';
+
+  @override
   String get toolboxDeviceTimeLabel => 'Local Time';
 
   @override

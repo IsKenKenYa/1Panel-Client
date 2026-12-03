@@ -298,10 +298,10 @@ class ToolboxV2Api {
   }
 
   /// 更新交换分区
-  Future<Response<void>> updateDeviceSwap(String swap) async {
+  Future<Response<void>> updateDeviceSwap(SwapHelper request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/device/update/swap'),
-      data: {'swap': swap},
+      data: request.toJson(),
     );
   }
 

@@ -58,9 +58,9 @@ class ToolboxRepository {
     await api.updateDevicePassword(request);
   }
 
-  Future<void> updateDeviceSwap(String swap) async {
+  Future<void> updateDeviceSwap(SwapHelper request) async {
     final api = await _ensureApi();
-    await api.updateDeviceSwap(swap);
+    await api.updateDeviceSwap(request);
   }
 
   Future<void> checkDns(String key, String value) async {

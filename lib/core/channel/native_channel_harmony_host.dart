@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:uuid/uuid.dart';
 import 'package:xterm/xterm.dart';
 
 import '../../data/models/disk_management_models.dart';
@@ -253,14 +254,14 @@ class NativeChannelHarmonyHost {
         );
         final swap = '${args['swap'] ?? ''}'.trim();
         if (swap.isNotEmpty) {
-          await ToolboxDeviceService().updateSwap(swap);
+          await _saveNativeSwap(swap);
         }
         return true;
       case 'saveNativeDevicePassword':
         await ToolboxDeviceService().updatePassword(oldPassword: args['oldPassword'] as String, newPassword: args['newPassword'] as String);
         return true;
       case 'saveNativeDeviceSwap':
-        await ToolboxDeviceService().updateSwap(args['swap'] as String);
+        await _saveNativeSwap('${args['swap'] ?? ''}');
         return true;
       case 'verifyNativeDeviceDns':
         await ToolboxDeviceService().verifyDns(args['key'] as String, args['value'] as String);
@@ -479,6 +480,33 @@ class NativeChannelHarmonyHost {
       rethrow;
     }
     return id;
+  }
+
+  /// 原生页面只传交换分区大小，这里补上路径信息。
+  ///
+  /// 已有交换分区时用第一条的路径；没有时抛错，由原生层提示用户先在面板里
+  /// 建立交换分区。`size` 为 0 表示关闭该分区。
+  static Future<void> _saveNativeSwap(String sizeText) async {
+    final size = int.tryParse(sizeText.trim());
+    if (size == null || size < 0) {
+      throw ArgumentError('交换分区大小需要是非负整数');
+    }
+    final service = ToolboxDeviceService();
+    final snapshot = await service.loadSnapshot();
+    final details = snapshot.baseInfo.swapDetails;
+    if (details.isEmpty) {
+      throw StateError('当前没有可修改的交换分区');
+    }
+    final current = details.first;
+    await service.updateSwap(
+      SwapHelper(
+        path: current.path,
+        size: size,
+        used: current.used,
+        isNew: current.isNew,
+        taskID: const Uuid().v4(),
+      ),
+    );
   }
 }
 

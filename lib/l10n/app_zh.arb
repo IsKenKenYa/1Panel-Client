@@ -2394,6 +2394,7 @@
   "toolboxDeviceDns": "DNS",
   "toolboxDeviceNtp": "NTP",
   "toolboxDeviceSwap": "Swap",
+  "toolboxDeviceSwapNewEntry": "新建交换分区",
   "toolboxDeviceTimeLabel": "本地时间",
   "toolboxDeviceSystemLabel": "系统",
   "toolboxDeviceCheckDns": "检查 DNS",

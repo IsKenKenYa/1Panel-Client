@@ -5746,6 +5746,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolboxDeviceSwap => 'Swap';
 
   @override
+  String get toolboxDeviceSwapNewEntry => '新建交换分区';
+
+  @override
   String get toolboxDeviceTimeLabel => '本地时间';
 
   @override

@@ -9,7 +9,6 @@ container_v2|loadImage -> /containers/image/load
 container_v2|pushImage -> /containers/image/push
 container_v2|saveImage -> /containers/image/save
 container_v2|tagImage -> /containers/image/tag
-toolbox_v2|updateDeviceSwap -> /toolbox/device/update/swap
 user_v2|login -> /core/auth/login
 user_v2|mfaLogin -> /core/auth/mfalogin
 ai_v2|verifyAgentAccount -> /ai/accounts/verify

@@ -15,6 +15,7 @@ class _FakeToolboxDeviceService extends ToolboxDeviceService {
   String? lastOldPassword;
   String? lastNewPassword;
   String? lastSwap;
+  SwapHelper? lastSwapRequest;
 
   bool failNextConfig = false;
   bool failNextDns = false;
@@ -81,13 +82,13 @@ class _FakeToolboxDeviceService extends ToolboxDeviceService {
   }
 
   @override
-  Future<void> updateSwap(String swap) async {
+  Future<void> updateSwap(SwapHelper request) async {
     if (failNextSwap) {
       failNextSwap = false;
       throw Exception('mock swap update failure');
     }
     updateSwapCallCount += 1;
-    lastSwap = swap;
+    lastSwapRequest = request;
   }
 }
 
@@ -169,23 +170,35 @@ void main() {
     expect(service.lastNewPassword, 'new-pass-123');
   });
 
-  test('ToolboxDeviceProvider updateSwap validates empty and refreshes',
-      () async {
+  test('ToolboxDeviceProvider updateSwap 校验路径并带上任务标识', () async {
     final service = _FakeToolboxDeviceService();
     final provider = ToolboxDeviceProvider(service: service);
 
-    final invalid = await provider.updateSwap(' ');
+    final invalid = await provider.updateSwap(
+      path: ' ',
+      sizeMb: 4096,
+      used: '0',
+      isNew: false,
+    );
     expect(invalid, isFalse);
-    expect(provider.error, 'swap-empty');
+    expect(provider.error, 'swap-path-empty');
 
     await provider.load();
     final initialLoadCount = service.loadSnapshotCallCount;
 
-    final ok = await provider.updateSwap('4096');
+    final ok = await provider.updateSwap(
+      path: '/swapfile',
+      sizeMb: 4096,
+      used: '0',
+      isNew: true,
+    );
 
     expect(ok, isTrue);
     expect(service.updateSwapCallCount, 1);
-    expect(service.lastSwap, '4096');
+    expect(service.lastSwapRequest?.path, '/swapfile');
+    expect(service.lastSwapRequest?.size, 4096);
+    expect(service.lastSwapRequest?.isNew, isTrue);
+    expect(service.lastSwapRequest?.taskID, isNotEmpty);
     expect(service.loadSnapshotCallCount, initialLoadCount + 1);
   });
 

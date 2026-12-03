@@ -11174,6 +11174,12 @@ abstract class AppLocalizations {
   /// **'Swap'**
   String get toolboxDeviceSwap;
 
+  /// No description provided for @toolboxDeviceSwapNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New swap file'**
+  String get toolboxDeviceSwapNewEntry;
+
   /// No description provided for @toolboxDeviceTimeLabel.
   ///
   /// In en, this message translates to:

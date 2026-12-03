@@ -2457,6 +2457,7 @@
   "toolboxDeviceDns": "DNS",
   "toolboxDeviceNtp": "NTP",
   "toolboxDeviceSwap": "Swap",
+  "toolboxDeviceSwapNewEntry": "New swap file",
   "toolboxDeviceTimeLabel": "Local Time",
   "toolboxDeviceSystemLabel": "System",
   "toolboxDeviceCheckDns": "Check DNS",

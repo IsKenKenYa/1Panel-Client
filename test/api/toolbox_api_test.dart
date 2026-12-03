@@ -136,6 +136,53 @@ void main() {
         expect(restored.dns, equals(model.dns));
       });
 
+      test('DeviceBaseInfo 解析交换分区明细与上限', () {
+        final info = DeviceBaseInfo.fromJson(<String, dynamic>{
+          'swapMemoryTotal': 2048,
+          'swapMemoryUsed': 512,
+          'swapMemoryAvailable': 1536,
+          'maxSize': 8192,
+          'swapDetails': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'path': '/swapfile',
+              'size': 2048,
+              'used': '512',
+              'isNew': false,
+            },
+          ],
+        });
+
+        expect(info.swapMemoryTotal, 2048);
+        expect(info.swapMemoryUsed, 512);
+        expect(info.swapMemoryAvailable, 1536);
+        expect(info.maxSwapSize, 8192);
+        expect(info.swapDetails, hasLength(1));
+        expect(info.swapDetails.single.path, '/swapfile');
+        expect(info.swapDetails.single.size, 2048);
+      });
+
+      test('SwapHelper 按上游结构体序列化', () {
+        const request = SwapHelper(
+          path: '/swapfile',
+          size: 4096,
+          used: '0',
+          isNew: true,
+          taskID: 'task-1',
+        );
+
+        expect(
+          request.toJson(),
+          equals(<String, dynamic>{
+            'path': '/swapfile',
+            'size': 4096,
+            'used': '0',
+            'isNew': true,
+            'taskID': 'task-1',
+          }),
+        );
+        expect(SwapHelper.fromJson(request.toJson()).path, '/swapfile');
+      });
+
       test('DeviceConfUpdate应该正确序列化和反序列化', () {
         const model = DeviceConfUpdate(key: 'Hostname', value: 'new-hostname');
 
