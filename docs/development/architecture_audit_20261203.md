@@ -331,7 +331,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`lib/core/config/api_constants.dart:14-19`；`lib/core/network/panel_http_client.dart:11-13`；`lib/api/github/github_release_api.dart:13-14`；`lib/core/network/interceptors/retry_interceptor.dart:35-57`；`lib/api/v2` 中 POST 与 GET 调用计数。
 - 影响：偶发超时没有补偿；不同面板与不同端点的失败表现不可预期；重试配置看起来存在，实际覆盖很低。
 - 方向：建立单一超时表，按接口类别给出默认值与例外；重试策略按“是否幂等”定义，写操作只对明确的幂等端点重试；记录每次例外的原因。
-- 修复状态（2026-12-03，I-33）：新增 `lib/core/network/api_timeout_policy.dart` 与 `docs/development/api_timeout_policy.md`，按等待原因给出命名常量；1Panel 默认、非 1Panel 面板默认与 9 处端点级覆盖已改为引用常量，数值不变。重试拦截器核对后确认已按幂等性限定（无请求体的 GET/HEAD、非流式、单次重试、尊重 Retry-After）。`app_v2`、`setting_v2`、`update_v2`、`ssh_v2` 的 6 处覆盖仍在字面量状态，等当前在途修改提交后迁移。
+- 修复状态（2026-12-03，I-33、I-34）：新增 `lib/core/network/api_timeout_policy.dart` 与 `docs/development/api_timeout_policy.md`，按等待原因给出命名常量；默认超时改为 `Duration` 常量并删除 `ApiConstants` 的三个整数常量，15 处调用改为引用策略常量，数值不变。重试拦截器核对后确认已按幂等性限定（无请求体的 GET/HEAD、非流式、单次重试、尊重 Retry-After）。`app_v2`、`setting_v2`、`update_v2`、`ssh_v2` 的 6 处覆盖仍在字面量状态，等当前在途修改提交后迁移。
 
 #### P1-9 平台能力 facade 存在空承诺
 
