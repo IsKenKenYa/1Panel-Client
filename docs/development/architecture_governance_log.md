@@ -4717,3 +4717,70 @@ I-82 按同样方式处理容器模块的 Provider，或先把近似重复扫描
 
 - 是否把「加载/错误/刷新」这套骨架提升成全局 Provider 基类（会影响 98 个 `ChangeNotifier`），还是按模块各自收口。
 - D13：两页证书健康度配色是否统一。
+
+## I-82 防盗链与 CORS 页面收成一份实现
+
+- 日期：2026-12-04
+- 主题：把两个 96 行的同构页面合并成一个按参数配置的页面，顺带修掉开关请求体的字段顺序问题。
+- 对应问题：P1-2（平行实现）。
+
+### 两个页面差在哪
+
+`website_leech_page.dart` 与 `website_cors_page.dart` 都是 96 行，逐行比较后只有五处不同：
+
+| 差异点 | 防盗链 | CORS |
+| --- | --- | --- |
+| 类名 | `WebsiteLeechPage` | `WebsiteCorsPage` |
+| 读取方法 | `getLeechConfig` | `getCorsConfig` |
+| 保存方法 | `updateLeechConfig` | `updateCorsConfig` |
+| 标题 | `l10n.websiteLeechTitle` | 固定文本 `CORS` |
+| 图标与开关文案 | `link_off_outlined`、`websiteLeechProtection` | `shield_outlined`、`websiteCorsTitle` |
+
+其余部分（加载、错误状态、重试、开关渲染、保存后重新加载、成功与失败提示）完全相同。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/websites/pages/website_toggle_config_page.dart` | 新增：一个按参数配置的开关类页面，提供 `.leech` 与 `.cors` 两个命名构造方法；错误文案改用 `ErrorMessageUtils.userFacingMessage`；接受可选的 `WebsiteConfigRepository` 供测试注入 |
+| `website_cors_page.dart`、`website_leech_page.dart` | 删除 |
+| `lib/config/app_route_entries.dart` | 两个路由改为构造共享页面 |
+| `test/features/websites/website_toggle_config_page_test.dart` | 新增四条例行：CORS 初始状态、切换开关提交并重新加载、防盗链自己的标题与文案、加载失败显示错误 |
+
+### 顺带修掉的缺陷
+
+原实现保存时的请求体是：
+
+```dart
+{'websiteId': widget.websiteId, 'enable': enable, ...?_config}
+```
+
+展开的旧配置放在最后，`_config` 里的 `enable` 会覆盖刚切换的值，等于开关请求永远发送旧状态。合并后的实现把展开放到最前，`websiteId` 与 `enable` 放在后面，新值才能生效。新用例「切换开关提交请求并重新加载」断言提交的 `enable` 是切换后的值，这条用例在旧实现上会失败。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/websites test/config` | 69 项全部通过，含新增四例 |
+| 架构边界与横向依赖 | 均未变化，退出 0 |
+| 孤立文件检查 | 7 个已登记、0 个未登记 |
+
+### 提交
+
+- `9d295f2b refactor(websites): 防盗链与 CORS 页面收成一份实现`
+
+### 已知局限
+
+- 本次改动包含行为修正：开关保存后的请求体里 `enable` 字段的值会与旧实现不同（旧实现发旧值）。当前没有真实面板可验证这条修正的端到端效果，只能依据上游前端行为与请求体语义判断。
+- 页面里仍有 `_isLoading`、`_error` 这套本地状态，没有像 I-81 那样收进 Provider，因为这两个页面原本就直接用仓库、没有 Provider。
+- `website_resource_page.dart` 结构类似，但它承载的是资源列表而非开关，本轮没有并入。
+
+### 下一轮建议
+
+I-83 处理 `website_resource_page.dart` 与 `lib/features/websites/pages/` 里其余同构页面，或按 I-81 的方式推广 Provider 骨架到容器模块。
+
+### 待人类决定
+
+- 网站子页面是否统一引入 Provider（现在是页面直接持有仓库）。
+- D13：两页证书健康度配色是否统一。
