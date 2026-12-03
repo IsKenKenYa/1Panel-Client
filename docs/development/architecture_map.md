@@ -285,6 +285,8 @@ flowchart LR
 
 模块规模前六：`websites` 11,291 行、`files` 10,911 行、`ai` 7,498 行、`containers` 6,539 行、`settings` 6,417 行、`runtimes` 5,929 行。
 
+`lib/` 顶层只允许 8 个目录：`api`、`config`、`core`、`data`、`features`、`l10n`、`shared`、`ui`。历史遗留的 `lib/pages`（5 个文件）已在 I-41 迁入所属模块并删除，`lib/ui/mobile`（只有 `.gitkeep`）同时删除。`lib/widgets` 仍在，按 T-B01 分批迁入 `shared/widgets` 或所属模块，迁移完成前由 `test/scripts/check_directory_layout.dart` 作为待迁移项列出。顶层目录清单调整需要同步修改该脚本与本段。
+
 模块内部目录没有统一模板，共出现五种形态：
 
 1. 标准四级：`providers/`、`services/`、`widgets/`、`pages/`，如 `backups`、`cronjobs`、`runtimes`。

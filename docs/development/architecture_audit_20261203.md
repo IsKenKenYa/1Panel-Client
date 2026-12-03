@@ -416,6 +416,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：模块结构表；`find lib/pages lib/widgets lib/ui/mobile`；`lib/core/config` 与 `lib/config` 的文件清单。
 - 影响：新人无法按统一规则找到代码；Agent 每次都要先判断该模块采用哪种布局；移动目录时容易留下旧入口。
 - 方向：定义一份模块模板，迁移一个模块就统一一个；保留的公共目录必须在架构地图中写明职责，空的或只剩个位数文件的目录应合并。
+- 修复状态（2026-12-03，I-41）：`lib/pages` 已删除：设置页 3 个文件迁入 `lib/features/settings/`，服务器配置页与服务器选择页这 2 个 13 行的薄转发页没有任何调用方，直接删除。`lib/ui/mobile`（只有 `.gitkeep`）删除。新增 `test/scripts/check_directory_layout.dart`，规定 `lib/` 顶层 8 个允许目录，并把 `lib/widgets` 作为待迁移项列出。`lib/widgets`（3 个文件）与 `lib/config` 的归属仍待处理。
 
 ### P2
 

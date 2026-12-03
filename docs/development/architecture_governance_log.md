@@ -2258,3 +2258,71 @@ I-41 可以处理崩溃上报的接入边界，或统计 653 处宽泛捕获的�
 - 崩溃上报服务选型（是否允许第三方服务、是否需要自建）。
 - Web 日志持久化的保留天数与配额上限。
 - 设计稿目录的归属。
+
+## I-41 合并残留公共目录并删除薄转发页
+
+- 日期：2026-12-03
+- 主题：把 `lib/pages` 与 `lib/ui/mobile` 两个历史残留入口清理掉，并用守卫固定 `lib/` 顶层结构。
+- 对应任务：T-B02、P1-19 的第一批。
+
+### 问题
+
+`lib/pages` 只剩 5 个文件：3 个设置页，2 个 13 行的薄转发页。`lib/ui/mobile` 只有一个 `.gitkeep`。这类残留入口会让新人和 Agent 每次都要判断“页面到底在 `lib/pages` 还是模块目录里”。
+
+两个转发页的实际情况：
+
+| 文件 | 行数 | 内容 | 调用方 |
+| --- | --- | --- | --- |
+| `lib/pages/server/server_config_page.dart` | 13 | `return const ServerFormPage();` | 0 |
+| `lib/pages/server/server_selection_page.dart` | 13 | `return const ServerListPage(enableCoach: false);` | 0 |
+
+两者都零调用，是典型的兼容壳。删除后路由与调用方不需要任何改动。
+
+### 实现方式
+
+| 动作 | 对象 |
+| --- | --- |
+| 迁入 `lib/features/settings/` | `settings_page.dart`、`cache_settings_page.dart`、`api_test_page.dart` |
+| 直接删除 | `server_config_page.dart`、`server_selection_page.dart` |
+| 删除目录 | `lib/pages`、`lib/ui/mobile`（含 `.gitkeep`） |
+| 更新 import | `lib/config/app_route_entries.dart`、`lib/features/shell/module_registry.dart`、3 个 `integration_test/` 文件、7 个 `test/` 文件、1 处读取源码路径的策略测试 |
+| 新增守卫 | `test/scripts/check_directory_layout.dart`，接入 CI 与 `unit` 门禁 |
+
+守卫规则：`lib/` 顶层只允许 `api`、`config`、`core`、`data`、`features`、`l10n`、`shared`、`ui`；`lib/pages` 与 `lib/ui/mobile` 出现即失败；`lib/widgets` 作为待迁移项打印提示，不阻断。
+
+### 一处连带发现
+
+设置页迁入 `lib/features/settings` 后，架构边界守卫报告 `feature_to_shell` 从 154 升到 158。原因是这 4 条依赖（`current_server_controller`、`shell_navigation`、`shell_drawer_scope`、`shell_list_bottom_padding`）一直存在，只是因为文件在 `lib/pages` 目录里没有被统计到。基线调整为 158 并在基线文件里写明了原因；迁移这些依赖到 `shared` 属于 T-B01。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 旧路径引用 | `package:onepanel_client/pages/` 在 `lib`、`test`、`integration_test` 中出现 0 次 |
+| 目录布局守卫正向 | 退出 0，顶层目录 9 个（含待迁移的 `widgets`） |
+| 目录布局守卫反向 | 临时创建 `lib/pages` 后退出 1，指出不在清单且不应重建，随后删除 |
+| 架构边界守卫 | `feature_to_shell 158/158`、`core_to_features 148/148` |
+| 定向测试 | 设置页、路由宿主、溢出与策略测试全部通过 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+| 工作流 YAML | 9 个解析通过 |
+
+### 提交
+
+见本轮 Git 记录。
+
+### 已知局限
+
+- `lib/widgets` 3 个文件仍是待迁移项，两个在途文件（`app_shell_page.dart`、`adaptive_shell_navigation_widget.dart`）还在 import 旧路径。
+- `lib/config` 与 `lib/core/config` 两处配置目录并存，未处理。
+- 模块内部布局的五种形态没有统一，本轮只清理了公共残留目录。
+
+### 下一轮建议
+
+I-42 可以在那两个在途文件提交后完成 `lib/widgets` 迁移，或处理 `lib/config` 与 `lib/core/config` 的合并。
+
+### 待人类决定
+
+- `lib/config`（路由）是否整体迁入 `lib/core/routing`。
+- `lib/widgets/navigation` 的 3 个文件归到 `shared/widgets` 还是 `features/shell`。
+- 设计稿目录的归属。
