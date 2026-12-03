@@ -8,15 +8,15 @@
 | 文档 | 行数 | 标题 |
 | --- | --- | --- |
 | `api_timeout_policy.md` | 110 | 接口超时策略 |
-| `architecture_audit_20261203.md` | 666 | KenPanel 项目全景与架构体检报告 |
-| `architecture_governance_log.md` | 2009 | 架构治理迭代记录 |
+| `architecture_audit_20261203.md` | 667 | KenPanel 项目全景与架构体检报告 |
+| `architecture_governance_log.md` | 2058 | 架构治理迭代记录 |
 | `architecture_governance_roi.md` | 104 | 架构治理 ROI 排序（2026-12-03） |
 | `architecture_map.md` | 364 | KenPanel 架构地图与数据流 |
 | `cross_platform_ui_governance.md` | 316 | Cross-Platform UI Governance |
 | `developer_knowledge_mcp.md` | 61 | Developer Knowledge MCP 使用指南 |
 | `development_environment_setup.md` | 476 | 1Panel 移动端APP - 开发环境设置文档 |
 | `documentation_map.md` | 225 | 文档体系现状 |
-| `governance_backlog.md` | 426 | 治理任务池 |
+| `governance_backlog.md` | 427 | 治理任务池 |
 | `harmonyos_build_and_sideload.md` | 257 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |
