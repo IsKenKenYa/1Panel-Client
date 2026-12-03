@@ -173,8 +173,7 @@ import 'package:onepanel_client/features/orchestration/orchestration_page.dart';
 import 'package:onepanel_client/data/models/host_models.dart';
 import 'package:onepanel_client/features/websites/pages/website_https_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_redirect_page.dart';
-import 'package:onepanel_client/features/websites/pages/website_cors_page.dart';
-import 'package:onepanel_client/features/websites/pages/website_leech_page.dart';
+import 'package:onepanel_client/features/websites/pages/website_toggle_config_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_log_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_auth_basic_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_resource_page.dart';
@@ -1148,11 +1147,13 @@ import 'package:onepanel_client/features/toolbox/pages/toolbox_supervisor_page.d
       ),
       AppRoutes.websiteCors: _websiteSubPageEntry(
         AppRoutes.websiteCors,
-        (id, name) => WebsiteCorsPage(websiteId: id, displayName: name),
+        (id, name) =>
+            WebsiteToggleConfigPage.cors(websiteId: id, displayName: name),
       ),
       AppRoutes.websiteLeech: _websiteSubPageEntry(
         AppRoutes.websiteLeech,
-        (id, name) => WebsiteLeechPage(websiteId: id, displayName: name),
+        (id, name) =>
+            WebsiteToggleConfigPage.leech(websiteId: id, displayName: name),
       ),
       AppRoutes.websiteLog: _websiteSubPageEntry(
         AppRoutes.websiteLog,
