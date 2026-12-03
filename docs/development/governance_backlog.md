@@ -456,10 +456,12 @@
 
 - 对应问题：P1-17。
 - 前置：无。
-- 现象：`test/features/security/security_verification_page_test.dart` 单独运行时 22 项全部通过；与 `test/features/settings` 或 `test/features/toolbox` 一起运行（默认并发）时有 1 项失败；加 `--concurrency=1` 后两者都通过。失败现象与错误文案改动无关，是此前就存在的用例隔离问题。
-- 范围：定位该项用例依赖的共享状态（面板会话、服务器配置缓存或定时器），改成在每个用例内建立与清理，不依赖全局。
-- 验收：该文件与任意其他模块用例并行运行时稳定通过；相关共享状态的使用方式登记在测试规范里。
-- 风险：共享状态可能来自应用代码而非测试本身，改动涉及全局单例时需要行为基线。
+- 状态：完成（I-89）。
+- 现象：`test/features/security/security_verification_page_test.dart` 单独运行时 22 项全部通过；与 `test/features/settings` 或 `test/features/toolbox` 一起运行（默认并发）时有 1 项失败；加 `--concurrency=1` 后两者都通过。
+- 根因（I-89）：失败点是登录提交之后的 `pumpAndSettle`。请求进行中界面上有一直在转的进度指示器，`pumpAndSettle` 要等所有动画停下，负载升高后前一步 80 毫秒的固定等待不够，请求没结束，于是等到超时。
+- 交付（I-89）：新增 `pumpUntilText` 有界推进辅助函数，替换两处等待真实异步结果的 `pumpAndSettle`；`security` 与 `settings`、`toolbox` 以及五个目录并行运行全部通过（64、50、135 项）。
+- 验收：该文件与任意其他模块用例并行运行时稳定通过。
+- 剩余风险：该文件还有十余处 `pumpAndSettle`，其余测试文件同样存在这类写法，尚未统一排查。
 
 ## 任务依赖图
 
