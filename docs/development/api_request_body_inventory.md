@@ -23,9 +23,9 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | 项目 | 数量 |
 | --- | --- |
 | 客户端方法总数（含 `buildApiPath` 与 `data:`） | 986 |
-| 完成比对 | 229 |
+| 完成比对 | 227 |
 | 跳过（请求体为列表、字符串、经变量传递，或端点不在上游 Go 代码里） | 757 |
-| 基线内待修 | 24 |
+| 基线内待修 | 19 |
 
 ## 待修清单
 
@@ -34,7 +34,7 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | 客户端 | 方法 | 端点 | 缺少的必填字段 | 外部调用方 | 初步判定 |
 | --- | --- | --- | --- | --- | --- |
 | `file_v2` | `convertFileLog` | `/files/convert/log` | `page`、`pageSize` | 0 | 无调用方，优先删除或补齐 |
-| `container_v2` | `updateDockerIpv6Option` | `/containers/ipv6option/update` | `ip6Tables` | 2 | 有调用方，需补齐字段 |
+| `container_v2` | `updateDockerIpv6Option` | `/containers/ipv6option/update` | `ip6Tables` | 0 | 已处理（I-108）：确认只有一处服务包装、没有任何业务调用方，方法与包装一并删除 |
 | `container_v2` | `buildImage` | `/containers/image/build` | `from`、`name` | 7 | 模型字段整体不符，需要重写 |
 | `container_v2` | `loadImage` | `/containers/image/load` | `paths` | 8 | 模型用 `filePath`，上游要 `paths` 数组 |
 | `container_v2` | `pushImage` | `/containers/image/push` | `repoID`、`tagName`、`name` | 8 | 模型字段整体不符 |

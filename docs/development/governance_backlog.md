@@ -520,6 +520,18 @@
 - 验收：三套页面共享同一份模块切换与路由状态逻辑。
 - 风险：合并后平台差异靠参数表达，参数会逐渐增多，反而降低可读性。
 
+### T-B27 `container_v2` 与 `docker_v2` 的容器镜像端点重复
+
+- 对应问题：P1-2（平行实现）、P1-5（模块边界）。
+- 前置：无。
+- 状态：待决策。
+- 现象：`lib/api/v2/docker_v2.dart` 有 15 个 `/containers` 端点，其中镜像相关 7 个（`image/all`、`image/pull`、`image/build`、`image/load`、`image/save`、`image/tag`、`image/push`、`image/search`）与 `lib/api/v2/container_v2.dart` 的 73 个端点重复；两边用同一批请求模型，因此请求体基线里同一缺陷被记了两次。
+- 调用现状：编排模块的仓库层走 `DockerV2Api`，容器模块走 `ContainerV2Api`；两个客户端都有真实用途，删除任一侧都要改调用方。
+- 候选：镜像端点归 `container_v2`，`docker_v2` 只保留真正独有的端点；或反之，把容器相关全部归 `docker_v2` 并让容器模块改用它。
+- 影响：归属确定后，请求体基线里 5 条重复记录可以合并为一份，镜像相关修一次即可。
+- 验收：同一端点只出现在一个客户端里；请求体基线里没有同端点两条记录。
+- 风险：两侧调用方分布在多个模块，迁移期间容易遗漏；`docker_v2` 当前带在途改动，需等提交后再动。记录见 `architecture_decisions.md` 的 AD-12。
+
 ## 任务依赖图
 
 ```mermaid
