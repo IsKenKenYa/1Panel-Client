@@ -3643,7 +3643,7 @@ I-63 把本轮新增的三项任务登记进 `governance_backlog.md`，并处理
 
 ### 提交
 
-- `dbb0b0f7 docs(architecture): 统一两种模块口径的措辞`
+- `bc31ec27 docs(architecture): 统一两种模块口径的措辞`
 
 ### 已知局限
 
