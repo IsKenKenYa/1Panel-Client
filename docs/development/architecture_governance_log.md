@@ -287,3 +287,50 @@ I-05 做 T-A04d：统计并打印通过、失败、跳过数量；给手动集�
 
 - 本机 `.env` 已把 `RUN_INTEGRATION_TESTS` 设为 true；是否希望 `all` 默认读取它并执行真实面板测试。若不希望，应统一为 false，需要时只通过进程环境变量临时打开。
 - 是否接受旧开关继续保留一个版本。
+
+## I-05 删除无入口的 SnapshotV2Api
+
+- 日期：2026-12-03
+- 主题：Deletion over Accumulation。清理一个只在测试里出现、与 `SettingV2Api` 完全重复的 API 客户端。
+- 对应任务：T-A06 的保留项。
+
+### 为什么选这个点
+
+`SnapshotV2Api` 有 9 个 `/settings/snapshot` 端点，与 `SettingV2Api` 的同名方法重复；生产代码没有任何入口，唯一引用来自一条接口约定测试。这个点改动小、边界清楚，适合在测试门禁修复之后继续减少重复实现。
+
+### 实现方式
+
+| 改动 | 作用 |
+| --- | --- |
+| `test/api_client/phaseC_batch3_contract_alignment_test.dart` | 把快照重建用例改为调用 `SettingV2Api.recreateSnapshot`，使用 `SnapshotRecreate` 模型 |
+| `lib/api/v2/snapshot_v2.dart` | 删除整个文件（128 行，含重复的 9 个端点与 3 个请求模型） |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 引用检查 | `SnapshotV2Api` 与 `snapshot_v2.dart` 全仓 0 处引用 |
+| `flutter analyze --no-pub lib` | `No issues found!` |
+| 定向测试 | `phaseC_batch3_contract_alignment_test.dart` 7 项通过 |
+| `test_runner unit` | 退出 0 |
+| 静态分析基线 | 不变，info 473、warning 32、error 0 |
+
+### 提交
+
+- `1a78c2ec refactor(api): 删除无入口的 SnapshotV2Api 并迁移接口约定测试`
+
+### 本轮没有做的事
+
+- 没有处理 `DockerV2Api` 与 `ContainerV2Api` 的端点重复。
+- 没有处理 `SnapshotV2Api` 之外的其他重复模型与客户端。
+- 没有继续测试跳过的统计与集成工作流凭据检查。
+
+### 下一轮建议
+
+I-06 做 T-A04d：统计并打印通过、失败、跳过数量；给手动集成测试工作流增加凭据存在性检查。完成后测试门禁这条线收口，再进入结构治理 T-B01。
+
+如果想直接进入结构治理，也可以改做 T-B01（Shell 共享设施上移），但需要在开始前把 CI 实跑一次，确认测试门禁在 Ubuntu 上稳定。
+
+### 待人类决定
+
+- `DockerV2Api` 与 `ContainerV2Api` 的重复端点是合并到 `ContainerV2Api`，还是保留两个模块各自的入口。这个问题涉及 API 客户端组织方式，需要在结构治理批次里拍板。

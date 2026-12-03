@@ -426,7 +426,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：引用统计；`lib/core/i18n/app_localizations.dart`；`lib/core/config/api_constants.dart` 的 `ApiPaths`；`lib/api/v2/snapshot_v2.dart`；`lib/features/operations_center/pages/stage_one_module_placeholder_page.dart`。
 - 影响：阅读者会误以为这些是现行实现；搜索与索引被污染。
 - 方向：确认无调用后删除；删除前在台账记录替代关系；把“是否有引用”纳入评审清单。
-- 修复状态（2026-12-03，I-01）：已删除 `PlatformAdaptiveShellPage`（原始 726 行，0 处实例化）、`lib/core/i18n/app_localizations.dart`（219 行，0 引用）与 `ApiPaths`（唯一调用已改为路径字面量）。`SnapshotV2Api` 保留，因为 `test/api_client/phaseC_batch3_contract_alignment_test.dart` 仍直接引用它；待迁移该接口约定测试后再删除。
+- 修复状态（2026-12-03，I-01、I-05）：已删除 `PlatformAdaptiveShellPage`（原始 726 行，0 处实例化）、`lib/core/i18n/app_localizations.dart`（219 行，0 引用）与 `ApiPaths`（唯一调用已改为路径字面量）；I-05 已把 `SnapshotV2Api` 的唯一测试迁移到 `SettingV2Api` 并删除该客户端。
 
 #### P2-4 无障碍与性能缺少可执行基线
 
