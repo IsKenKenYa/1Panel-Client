@@ -90,7 +90,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
   String? get _content => _provider.content;
   bool get _isLoading => _provider.isLoading;
   String? get _error => _provider.error;
-  FileType get _fileType => _provider.fileType;
+  PreviewFileType get _fileType => _provider.fileType;
   String? get _localFilePath => _provider.localFilePath;
   CacheSource? get _cacheSource => _provider.cacheSource;
   List<String> get _pagedLines => _provider.pagedLines;
@@ -276,7 +276,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                 tooltip: l10n.filesGoToLine,
                 onPressed: () => _showGoToLineDialog(context),
               ),
-            if (_fileType == FileType.text || _fileType == FileType.markdown)
+            if (_fileType == PreviewFileType.text ||
+                _fileType == PreviewFileType.markdown)
               IconButton(
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => _openEditor(context),
@@ -356,21 +357,21 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     }
 
     switch (_fileType) {
-      case FileType.image:
+      case PreviewFileType.image:
         return _buildImagePreview(context, theme);
-      case FileType.video:
+      case PreviewFileType.video:
         return _buildVideoPreview(context, theme);
-      case FileType.audio:
+      case PreviewFileType.audio:
         return _buildAudioPreview(context, theme, l10n);
-      case FileType.markdown:
+      case PreviewFileType.markdown:
         return _usePagedTextPreview
             ? _buildTextPreview(context, theme)
             : _buildMarkdownPreview(context, theme);
-      case FileType.pdf:
+      case PreviewFileType.pdf:
         return _buildPdfPreview(context, theme);
-      case FileType.text:
+      case PreviewFileType.text:
         return _buildTextPreview(context, theme);
-      case FileType.unknown:
+      case PreviewFileType.unknown:
         return _buildUnsupportedPreview(context, l10n, theme);
     }
   }
@@ -847,5 +848,3 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     );
   }
 }
-
-typedef FileType = PreviewFileType;

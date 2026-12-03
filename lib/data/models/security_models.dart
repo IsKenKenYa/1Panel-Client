@@ -426,67 +426,6 @@ class SecurityStatus extends Equatable {
       ];
 }
 
-/// Security configuration model
-class SecurityConfig extends Equatable {
-  final bool? enableFirewall;
-  final bool? enableIntrusionDetection;
-  final bool? enableAutoScan;
-  final int? scanInterval;
-  final String? scanType;
-  final bool? enableNotifications;
-  final String? notificationEmail;
-  final Map<String, dynamic>? customRules;
-
-  const SecurityConfig({
-    this.enableFirewall,
-    this.enableIntrusionDetection,
-    this.enableAutoScan,
-    this.scanInterval,
-    this.scanType,
-    this.enableNotifications,
-    this.notificationEmail,
-    this.customRules,
-  });
-
-  factory SecurityConfig.fromJson(Map<String, dynamic> json) {
-    return SecurityConfig(
-      enableFirewall: json['enableFirewall'] as bool?,
-      enableIntrusionDetection: json['enableIntrusionDetection'] as bool?,
-      enableAutoScan: json['enableAutoScan'] as bool?,
-      scanInterval: json['scanInterval'] as int?,
-      scanType: json['scanType'] as String?,
-      enableNotifications: json['enableNotifications'] as bool?,
-      notificationEmail: json['notificationEmail'] as String?,
-      customRules: json['customRules'] as Map<String, dynamic>?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'enableFirewall': enableFirewall,
-      'enableIntrusionDetection': enableIntrusionDetection,
-      'enableAutoScan': enableAutoScan,
-      'scanInterval': scanInterval,
-      'scanType': scanType,
-      'enableNotifications': enableNotifications,
-      'notificationEmail': notificationEmail,
-      'customRules': customRules,
-    };
-  }
-
-  @override
-  List<Object?> get props => [
-        enableFirewall,
-        enableIntrusionDetection,
-        enableAutoScan,
-        scanInterval,
-        scanType,
-        enableNotifications,
-        notificationEmail,
-        customRules
-      ];
-}
-
 /// Security log model
 class SecurityLog extends Equatable {
   final int? id;

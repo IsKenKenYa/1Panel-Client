@@ -3,9 +3,7 @@
 # 处理方案见 docs/development/duplicate_type_inventory.md。
 CommonBackup 2
 CommonRecover 2
-ContainerComposeLogSearch 2
 ContainerStats 2
-FileType 2
 GroupCreate 2
 GroupSearch 2
 GroupUpdate 2
@@ -14,7 +12,5 @@ MonitorSetting 2
 PageResult 2
 RecordSearch 2
 SSLApply 2
-SSLCertificateInfo 2
-SecurityConfig 2
 SettingUpdate 2
 SystemInfo 2
