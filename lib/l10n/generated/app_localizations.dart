@@ -3968,6 +3968,12 @@ abstract class AppLocalizations {
   /// **'Download cancelled'**
   String get filesDownloadCancelled;
 
+  /// No description provided for @filesDownloadDirectoryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders cannot be downloaded'**
+  String get filesDownloadDirectoryUnsupported;
+
   /// No description provided for @filesMoveSuccess.
   ///
   /// In en, this message translates to:

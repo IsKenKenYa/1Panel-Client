@@ -2022,6 +2022,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesDownloadCancelled => '下载已取消';
 
   @override
+  String get filesDownloadDirectoryUnsupported => '目录不支持下载';
+
+  @override
   String get filesMoveSuccess => '移动成功';
 
   @override

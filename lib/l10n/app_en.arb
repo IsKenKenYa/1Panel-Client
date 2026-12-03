@@ -908,6 +908,7 @@
     }
   },
   "filesDownloadCancelled": "Download cancelled",
+  "filesDownloadDirectoryUnsupported": "Folders cannot be downloaded",
   "filesMoveSuccess": "Moved",
   "filesMoveDestination": "Destination directory",
   "filesUploadSuccess": "Uploaded",

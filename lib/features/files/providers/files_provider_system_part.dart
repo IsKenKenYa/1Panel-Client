@@ -89,7 +89,7 @@ extension FilesProviderSystemMixin on FilesProvider {
 
   Future<String?> downloadFile(FileInfo file) async {
     if (file.isDir) {
-      throw Exception('cannot_download_directory');
+      throw const DirectoryDownloadNotSupportedException();
     }
 
     final hasPermission = await _service.checkAndRequestStoragePermission();

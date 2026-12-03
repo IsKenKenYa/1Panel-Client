@@ -55,6 +55,11 @@ extension _FilesViewAsyncActions on _FilesViewState {
       if (!context.mounted) return;
       if (isRequestCancelled(e)) {
         SnackBarUtils.showInfo(context, l10n.filesDownloadCancelled);
+      } else if (e is DirectoryDownloadNotSupportedException) {
+        SnackBarUtils.showInfo(
+          context,
+          l10n.filesDownloadDirectoryUnsupported,
+        );
       } else {
         SnackBarUtils.showErrorWithDebugDetails(context, l10n.filesDownloadFailed, error: e, stackTrace: stackTrace);
       }

@@ -2075,6 +2075,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesDownloadCancelled => 'Download cancelled';
 
   @override
+  String get filesDownloadDirectoryUnsupported =>
+      'Folders cannot be downloaded';
+
+  @override
   String get filesMoveSuccess => 'Moved';
 
   @override

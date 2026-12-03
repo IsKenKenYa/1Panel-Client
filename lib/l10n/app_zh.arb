@@ -911,6 +911,7 @@
     }
   },
   "filesDownloadCancelled": "下载已取消",
+  "filesDownloadDirectoryUnsupported": "目录不支持下载",
   "filesDownloadSaving": "正在保存到: {path}",
   "@filesDownloadSaving": {
     "placeholders": {
