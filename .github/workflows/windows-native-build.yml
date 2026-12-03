@@ -6,11 +6,13 @@ on:
       - dev-v2
     paths:
       - "windows/**"
+      - ".github/workflows/windows-native-build.yml"
   pull_request:
     branches:
       - dev-v2
     paths:
       - "windows/**"
+      - ".github/workflows/windows-native-build.yml"
 
 concurrency:
   group: windows-native-build-${{ github.ref }}

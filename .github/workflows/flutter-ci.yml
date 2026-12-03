@@ -25,7 +25,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.x"
+          flutter-version: "3.44.9"
           channel: stable
           cache: true
 
@@ -52,8 +52,13 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
-      - name: Flutter Analyze
-        run: flutter analyze 2>&1 | tee analyze-output.txt
+      - name: Static Analysis Baseline
+        run: dart run test/scripts/check_analyze_baseline.dart
+
+      - name: Architecture Guards
+        run: |
+          dart run test/scripts/check_flutter_ui_guards.dart
+          dart run test/scripts/check_harmony_design_guards.dart
 
       - name: Analyze Summary
         if: always()
@@ -86,7 +91,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.x"
+          flutter-version: "3.44.9"
           channel: stable
           cache: true
 

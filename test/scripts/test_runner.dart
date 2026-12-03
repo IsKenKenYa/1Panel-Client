@@ -304,6 +304,11 @@ class TestRunner {
 
   static Future<bool> runUnitTests({String? moduleFilter}) async {
     printHeader('运行单元测试');
+    printHeader('静态分析基线检查');
+    final analyzeExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_analyze_baseline.dart'],
+    );
     printHeader('HarmonyOS 设计规范检查');
     final harmonyDesignExitCode = await runCommand(
       Platform.resolvedExecutable,
@@ -316,6 +321,7 @@ class TestRunner {
     );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
+    if (analyzeExitCode != 0) failures++;
     if (harmonyDesignExitCode != 0) failures++;
     if (flutterUiGuardExitCode != 0) failures++;
 

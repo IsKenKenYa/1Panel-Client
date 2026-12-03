@@ -54,6 +54,7 @@ app.*.map.json
 
 # Analysis and logs
 /logs/
+/analyze-output.txt
 /docs/v2_api_analysis.md
 /api_analysis_*
 /.zcode-middle-result/
