@@ -1,0 +1,4 @@
+# 当前口径：test/api、test/auth、test/bugfix、test/core、test/widget_test 的行覆盖率。
+# 2026-12-03 实测 9.9%，下限留出 0.9 个点余量。
+# 覆盖率提升后，应同步上调 total_min；覆盖率下降时先排查新增未覆盖代码。
+total_min 9.0

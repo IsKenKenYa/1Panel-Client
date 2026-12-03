@@ -1,0 +1,65 @@
+name: Flutter Coverage
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+jobs:
+  coverage:
+    name: Unit Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.9"
+          channel: stable
+          cache: true
+
+      - name: Cache Pub
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
+      - name: Flutter Pub Get
+        run: flutter pub get
+
+      - name: Run Unit Coverage
+        env:
+          RUN_LIVE_API_TESTS: "false"
+          RUN_INTEGRATION_TESTS: "false"
+        run: |
+          flutter test --coverage --no-pub \
+            test/api \
+            test/auth \
+            test/bugfix \
+            test/core \
+            test/widget_test
+
+      - name: Parse Coverage
+        run: dart run test/scripts/parse_coverage.dart
+
+      - name: Check Coverage Baseline
+        run: dart run test/scripts/check_coverage_baseline.dart
+
+      - name: Upload Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage/lcov.info
+            coverage/coverage_report.json
+          if-no-files-found: warn
