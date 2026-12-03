@@ -206,13 +206,6 @@ class ContainerService extends BaseComponent {
     });
   }
 
-  Future<void> updateDockerIpv6Option(LogOption request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.updateDockerIpv6Option(request);
-    });
-  }
-
   Future<List<ContainerOption>> listContainersByImage() {
     return runGuarded(() async {
       final api = await _ensureApi();
