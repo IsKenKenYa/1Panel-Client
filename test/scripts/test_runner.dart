@@ -259,6 +259,13 @@ class TestRunner {
         continue;
       }
 
+      // test/ui 整目录原先由 CI 直接 `flutter test test/ui` 执行，
+      // 其中包含不调用 testWidgets 的纯 Dart 用例，不能在 UI 发现逻辑里漏掉。
+      if (normalizedPath.startsWith('test/ui/')) {
+        uiTests.add(entity.path);
+        continue;
+      }
+
       final content = await entity.readAsString();
       final isWidgetTest = content.contains('testWidgets(') ||
           content.contains('matchesGoldenFile(');
@@ -422,6 +429,7 @@ class TestRunner {
 
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
+    var discovered = 0;
 
     // test/api_client: 真实 API 契约测试（排除 *_alignment_test.dart 静态套件）。
     final apiDir = Directory('test/api_client');
@@ -437,6 +445,7 @@ class TestRunner {
           .map((f) => f.path)
           .toList();
 
+      discovered += testFiles.length;
       printInfo(
           '发现 ${testFiles.length} 个 api_client 集成测试，超时时间: $liveTestTimeout，重试次数: $liveTestRetries');
       if (!destructiveEnabled) {
@@ -463,6 +472,7 @@ class TestRunner {
           .toList()
         ..sort();
 
+      discovered += testFiles.length;
       printInfo('发现 ${testFiles.length} 个 integration 目录测试');
 
       for (final testFile in testFiles) {
@@ -471,6 +481,11 @@ class TestRunner {
             await runLiveTestWithRetry(testFile, description: '集成测试: $name');
         if (!ok) failures++;
       }
+    }
+
+    if (discovered == 0) {
+      printError('未发现匹配的集成测试，不能把空集合视为通过');
+      return false;
     }
 
     return _reportFailures('集成测试', failures);
