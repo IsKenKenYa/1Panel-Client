@@ -100,8 +100,8 @@ class _FirewallIpTabState extends State<FirewallIpTab>
                   if (mounted && created == true) await _loadRules();
                 },
                 onDeleteSelected: () => _deleteSelected(provider),
-                onAcceptSelected: () => _toggleSelected(provider, 'accept'),
-                onDropSelected: () => _toggleSelected(provider, 'drop'),
+                onAcceptSelected: () => toggleSelectedStrategy(provider, 'accept'),
+                onDropSelected: () => toggleSelectedStrategy(provider, 'drop'),
                 supportsLegacyChanges: provider.supportsLegacyChanges,
               );
               if (provider.items.isEmpty) {
@@ -161,21 +161,14 @@ class _FirewallIpTabState extends State<FirewallIpTab>
       );
   }
 
-  Future<void> _loadRules() async {
-    if (!mounted) {
-      return;
-    }
-    final provider = context.read<FirewallIpProvider>();
-    await provider.load(
-      search: _searchController.text.trim().isEmpty
-          ? null
-          : _searchController.text.trim(),
-      strategy: strategyFilter == 'all' ? null : strategyFilter,
+  Future<void> _loadRules() {
+    final keyword = _searchController.text.trim();
+    return reloadRules(
+      () => context.read<FirewallIpProvider>().load(
+        search: keyword.isEmpty ? null : keyword,
+        strategy: strategyFilter == 'all' ? null : strategyFilter,
+      ),
     );
-    if (!mounted) {
-      return;
-    }
-    selection.clear();
   }
 
   @override
@@ -199,26 +192,6 @@ class _FirewallIpTabState extends State<FirewallIpTab>
         }
       },
     );
-  }
-
-  Future<void> _toggleSelected(
-    FirewallIpProvider provider,
-    String strategy,
-  ) async {
-    if (!selection.hasSelection) {
-      return;
-    }
-    for (final rule in selection.toList()) {
-      final current = (rule.strategy ?? '').toLowerCase();
-      if (current == strategy) {
-        continue;
-      }
-      await provider.toggleStrategy(rule, strategy);
-    }
-    if (!mounted) {
-      return;
-    }
-    selection.clear();
   }
 
   Future<void> _handleAction(
