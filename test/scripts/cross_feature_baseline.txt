@@ -1,0 +1,45 @@
+# 功能模块之间的横向依赖存量基线。
+# 每行「源模块|features 下的目标路径 次数」，只允许下调。
+# shell 相关依赖由 architecture_boundaries 的 feature_to_shell 统计，本文件不重复记录。
+# 迁移目标见 docs/development/cross_feature_dependencies.md。
+app_update|settings/widgets/settings_scaffold.dart 1
+apps|containers/container_service.dart 1
+backups|apps/app_service.dart 1
+commands|group/widgets/group_selector_sheet_widget.dart 2
+containers|files/files_service.dart 1
+containers|files/widgets/dialogs/server_directory_picker_dialog.dart 1
+containers|orchestration/compose_page.dart 1
+containers|orchestration/image_page.dart 1
+containers|orchestration/network_page.dart 1
+containers|orchestration/providers/compose_provider.dart 2
+containers|orchestration/providers/image_provider.dart 2
+containers|orchestration/providers/network_provider.dart 2
+containers|orchestration/providers/volume_provider.dart 2
+containers|orchestration/volume_page.dart 1
+containers|terminal/models/terminal_runtime_models.dart 1
+containers|terminal/terminal_page.dart 1
+cronjobs|group/widgets/group_selector_sheet_widget.dart 2
+dashboard|settings/settings_provider.dart 1
+dashboard|settings/upgrade_page.dart 1
+host_assets|group/widgets/group_selector_sheet_widget.dart 2
+logs|websites/services/websites_service.dart 1
+monitoring|settings/monitor_settings_page.dart 1
+onboarding|server/panels/panel_presentation.dart 1
+orchestration|containers/containers_page_create_dialogs.dart 1
+orchestration|containers/containers_page_image_dialogs.dart 1
+script_library|group/widgets/group_selector_sheet_widget.dart 1
+security_gateway|openresty/services/openresty_service.dart 1
+security_gateway|settings/panel_ssl/services/panel_ssl_service.dart 1
+security_gateway|websites/services/website_certificate_service.dart 1
+server|onboarding/coach_mark_overlay.dart 2
+settings|app_update/providers/app_update_controller.dart 2
+settings|app_update/services/app_update_cache_service.dart 1
+settings|backups/services/backup_account_service.dart 1
+settings|monitoring/monitoring_provider.dart 1
+settings|security/app_lock_controller.dart 2
+settings|security/app_lock_gate.dart 1
+settings|terminal/services/terminal_appearance.dart 1
+terminal|settings/terminal_settings_page.dart 1
+terminal|ssh/services/ssh_service.dart 1
+vm|files/services/file_transfer_service.dart 1
+websites|security_gateway/providers/security_gateway_center_provider.dart 1

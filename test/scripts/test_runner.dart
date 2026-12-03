@@ -400,6 +400,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_directory_layout.dart'],
     );
+    printHeader('横向依赖检查');
+    final crossFeatureExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_cross_feature_imports.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -410,6 +415,7 @@ class TestRunner {
     if (emptyCatchExitCode != 0) failures++;
     if (logPackageExitCode != 0) failures++;
     if (directoryLayoutExitCode != 0) failures++;
+    if (crossFeatureExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
