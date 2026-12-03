@@ -394,9 +394,20 @@ class DatabaseRepository {
     }
   }
 
-  Future<void> deleteDatabase(int id) async {
+  /// 删除数据库。请求体需要类型与库名，端点由 API 客户端按类型选择。
+  Future<void> deleteDatabase(DatabaseListItem item) async {
+    final id = item.id;
+    if (id == null) {
+      throw ArgumentError('删除数据库需要条目带有 id');
+    }
     final api = await _getApi();
-    await api.deleteDatabase(OperateByID(id: id));
+    await api.deleteDatabase(
+      DatabaseDeleteRequest(
+        id: id,
+        type: item.engine,
+        database: item.lookupName,
+      ),
+    );
   }
 
   Future<void> updateDescription(

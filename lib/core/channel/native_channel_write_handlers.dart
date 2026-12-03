@@ -3224,14 +3224,11 @@ class NativeChannelWriteHandlers {
     }
   }
 
-  /// 删除数据库。参数：`{id: int|String}`
+  /// 删除数据库。参数：`{scope, lookupName?|name, engine?, source?, id?}`
   static Future<Map<String, dynamic>> deleteDatabase(dynamic arguments) async {
     try {
-      final id = int.tryParse('${arguments['id'] ?? ''}');
-      if (id == null) {
-        return {'success': false, 'error': 'id is required'};
-      }
-      await DatabasesService().deleteDatabase(id);
+      final item = _rebuildDatabaseItem(arguments);
+      await DatabasesService().deleteDatabase(item);
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'deleteDatabase failed: $e');

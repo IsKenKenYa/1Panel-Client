@@ -815,3 +815,32 @@ class DatabaseFormInput extends Equatable {
         timeout,
       ];
 }
+
+/// 删除数据库的请求体。
+///
+/// 上游三类数据库的删除结构体字段完全一致（`id`、`type`、`database`、
+/// `forceDelete`、`deleteBackup`），区别只在端点：MySQL 族走 `/databases/del`，
+/// PostgreSQL 族走 `/databases/pg/del`，MongoDB 走 `/databases/mongodb/del`。
+class DatabaseDeleteRequest {
+  const DatabaseDeleteRequest({
+    required this.id,
+    required this.type,
+    required this.database,
+    this.forceDelete = false,
+    this.deleteBackup = false,
+  });
+
+  final int id;
+  final String type;
+  final String database;
+  final bool forceDelete;
+  final bool deleteBackup;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'type': type,
+        'database': database,
+        'forceDelete': forceDelete,
+        'deleteBackup': deleteBackup,
+      };
+}

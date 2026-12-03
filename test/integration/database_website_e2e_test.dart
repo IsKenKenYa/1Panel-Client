@@ -68,7 +68,13 @@ Future<void> main() async {
                 .toList();
             if (matches.isEmpty) return;
             for (final item in matches) {
-              await databaseApi.deleteDatabase(OperateByID(id: item.id));
+              await databaseApi.deleteDatabase(
+                DatabaseDeleteRequest(
+                  id: item.id,
+                  type: item.type,
+                  database: item.name,
+                ),
+              );
             }
           } catch (e) {
             // ignore: avoid_print

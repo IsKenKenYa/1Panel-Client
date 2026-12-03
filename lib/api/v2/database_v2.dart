@@ -12,11 +12,25 @@ class DatabaseV2Api {
 
   final DioClient _client;
 
-  Future<Response<void>> deleteDatabase(OperateByID request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/databases/del'),
-      data: request.toJson(),
-    );
+  /// 删除数据库。
+  ///
+  /// 三类数据库的请求体字段一致，端点不同：MySQL 族 `/databases/del`、
+  /// PostgreSQL 族 `/databases/pg/del`、MongoDB `/databases/mongodb/del`。
+  /// 这里按类型转到已有的分类型方法，端点字面量仍只有一份。
+  Future<Response<void>> deleteDatabase(DatabaseDeleteRequest request) {
+    final payload = request.toJson();
+    return switch (request.type) {
+      'mysql' || 'mariadb' || 'mysql-cluster' =>
+        deleteMysqlDatabase(payload),
+      'postgresql' || 'postgresql-cluster' =>
+        deletePostgresqlDatabase(payload),
+      'mongodb' => deleteMongodbDatabase(payload),
+      final other => throw ArgumentError.value(
+          other,
+          'type',
+          '找不到这个数据库类型的删除端点',
+        ),
+    };
   }
 
   Future<Response<void>> updateDatabase(DatabaseUpdate request) async {
