@@ -1,9 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import '../../api/v2/compose_v2.dart';
 import '../../api/v2/container_v2.dart';
-import '../../core/network/api_client_manager.dart';
 import '../../core/services/base_component.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/container_extension_models.dart';
@@ -23,21 +21,13 @@ class ContainerService extends BaseComponent {
             );
 
   final ContainerRepository _repository;
-  // Compose API uses a separate client because it lives in a different API module
-  // than container operations (ComposeV2Api vs ContainerV2Api).
-  ComposeV2Api? _composeApi;
 
   Future<ContainerV2Api> _ensureApi() async {
     return _repository.ensureApi();
   }
 
-  Future<ComposeV2Api> _ensureComposeApi() async {
-    return _composeApi ??= await ApiClientManager.instance.getComposeApi();
-  }
-
   void resetForServerChange() {
     _repository.resetForServerChange();
-    _composeApi = null;
   }
 
   Future<List<ContainerInfo>> listContainers() {
@@ -360,10 +350,9 @@ class ContainerService extends BaseComponent {
     String? tail,
     bool follow = true,
     bool timestamps = false,
-  }) async* {
-    final api = await ApiClientManager.instance.getContainerLogStreamApi();
-    yield* api.streamContainerLogs(
-      container: containerName,
+  }) {
+    return _repository.streamContainerLogs(
+      containerName,
       since: since,
       tail: tail,
       follow: follow,
@@ -547,10 +536,8 @@ class ContainerService extends BaseComponent {
     int page = 1,
     int pageSize = 100,
   }) {
-    return runGuarded(() async {
-      final api = await _ensureComposeApi();
-      final response = await api.listComposes(page: page, pageSize: pageSize);
-      return response.data ?? PageResult(items: [], total: 0);
+    return runGuarded(() {
+      return _repository.listComposeProjectsPage(page: page, pageSize: pageSize);
     });
   }
 }
