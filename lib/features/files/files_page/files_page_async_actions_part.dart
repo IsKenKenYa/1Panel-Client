@@ -53,8 +53,7 @@ extension _FilesViewAsyncActions on _FilesViewState {
         stackTrace: stackTrace,
       );
       if (!context.mounted) return;
-      final errorMsg = e.toString();
-      if (errorMsg.contains('cancelled')) {
+      if (isRequestCancelled(e)) {
         SnackBarUtils.showInfo(context, l10n.filesDownloadCancelled);
       } else {
         SnackBarUtils.showErrorWithDebugDetails(context, l10n.filesDownloadFailed, error: e, stackTrace: stackTrace);
