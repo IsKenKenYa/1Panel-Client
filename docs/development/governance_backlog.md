@@ -275,10 +275,10 @@
 ### T-C01 严格静态检查
 
 - 对应问题：P0-2、P1-19。
-- 状态：进行中（core 层已启用 strict-casts 并清零；其余目录待推进）。
-- 完成内容：新增 `lib/core/analysis_options.yaml`，在 core 层启用 `strict-casts`；修正 4 处类型转换错误，当前 `flutter analyze --no-pub` 为 0 issue。
-- 存量测量：根层启用 strict-casts 时共有 174 个错误，其中 `lib/features` 121 个、`lib/data` 29 个、`test/api_client` 16 个、`lib/shared` 4 个、`lib/core` 4 个；core 的 4 个已在 I-21 清零。
-- 剩余范围：按目录推进 data、shared、features 与 test/api_client；之后再评估 `strict-inference` 与 `strict-raw-types`。
+- 状态：进行中（core 与 shared 层已启用 strict-casts 并清零；其余目录待推进）。
+- 完成内容：新增 `lib/core/analysis_options.yaml` 与 `lib/shared/analysis_options.yaml`，在两层启用 `strict-casts`；修正 8 处类型转换错误，当前 `flutter analyze --no-pub` 为 0 issue。
+- 存量测量：根层启用 strict-casts 时共有 174 个错误，其中 `lib/features` 121 个、`lib/data` 29 个、`test/api_client` 16 个、`lib/shared` 4 个、`lib/core` 4 个；core 与 shared 的 8 个已在 I-21、I-22 清零。
+- 剩余范围：按目录推进 data、features 与 test/api_client；之后再评估 `strict-inference` 与 `strict-raw-types`。
 - 验收：新增代码无法引入裸 `dynamic` 与宽泛捕获；存量按目录逐步清零。
 - 风险：严格规则会产生大量告警，需要按目录分批推进；`lib/features` 存量最大，必须先有干净工作区。
 

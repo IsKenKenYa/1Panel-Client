@@ -1277,3 +1277,50 @@ I-22 可以继续把 `strict-casts` 推进到 `lib/shared`（4 个错误）或 `
 - 是否按 core → shared → data → features 的顺序推进。
 - `lib/features` 的 121 个错误要等 167 个在途文件处理后再开始。
 - 设计稿目录的归属。
+
+## I-22 在 shared 层启用 strict-casts
+
+- 日期：2026-12-03
+- 主题：把 core 层的严格类型检查推进到 shared 层。
+- 对应任务：T-C01 的第二层。
+
+### 实现方式
+
+- 新增 `lib/shared/analysis_options.yaml`，继承根配置并启用 `strict-casts`。
+- 修正 `security_gateway_snapshot_store.dart` 的动态返回值。
+- 修正 `log_theme_editor.dart` 与 `log_viewer_controller.dart` 的 JSON Map 显式转换。
+- 共 4 处类型转换错误。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `test_runner unit` | 退出 0；通过 1372 项、跳过 4 项 |
+| shared strict-casts 错误 | 从 4 降到 0 |
+| 剩余 strict-casts 错误 | 166 个（features 121、data 29、test/api_client 16） |
+
+### 提交
+
+- `658b56ab chore(analysis): 在 shared 层启用 strict-casts`
+
+### 已知局限
+
+- 只启用了 `strict-casts`，没有启用 `strict-inference` 与 `strict-raw-types`。
+- 剩余 166 个错误中，`lib/features` 占 121 个，受在途文件影响最大。
+- `lib/data` 的 29 个错误可以继续推进。
+
+### 本轮没有做的事
+
+- 没有处理 data、features 与 test/api_client。
+- 没有处理设计稿目录。
+
+### 下一轮建议
+
+I-23 把 `strict-casts` 推进到 `lib/data`（29 个错误），然后再评估 features。data 目录比 features 更容易验证，且大部分文件不在本轮的在途修改里。
+
+### 待人类决定
+
+- 是否继续推进 data 层。
+- `lib/features` 的 121 个错误是否等 167 个在途文件处理后再开始。
+- 设计稿目录的归属。
