@@ -83,7 +83,7 @@
 | `ui_revamp_notes.md` | 未统计 | 2026-04-02 | 旧界面改造记录 |
 | `windows_interaction_capabilities.md` | 未统计 | 2026-05-08 | Windows 交互能力记录 |
 | `archive/module_planning_index.md` | 386 | 2026-04-02 | 旧模块规划索引：版本 0.5.0-alpha，114 个模型 |
-| `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` | 425 | 早期 | 写 124 个用例、80% 覆盖率目标、Codecov，与实际约 3,192 个用例且无覆盖率门禁不符 |
+| `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` | 425 | 2026-12-03 | 已更新为 3,000+ 用例与 9.9% unit 子集覆盖率基线 |
 
 ### 2.3 模块目录文档
 
@@ -108,7 +108,7 @@
 | C2 | README 与 CLAUDE 写 39 个 API 客户端，实际 40 个文件 | `README.md:198`、`CLAUDE.md:14`；`lib/api/v2` 40 个类 |
 | C3 | README 写 425+ 端点，代码中出现 861 个不同路径、1,002 处路径调用 | `README.md:71`、`:194`；`buildApiPath` 统计 |
 | C4 | README 写“Retrofit 生成类型安全客户端”，代码中 Retrofit 使用为 0 | `README.md:551`、`:600`、`:643`；`lib/` 无 `@RestApi` |
-| C5 | CODE_WIKI 写认证使用 MD5，实际是 HMAC-SHA256 | `docs/CODE_WIKI.md` 认证章节；`lib/core/network/onepanel_auth_headers.dart:23` |
+| C5 | CODE_WIKI 写认证使用 MD5，实际是 HMAC-SHA256 | I-27 已修正为 HMAC-SHA256；见 `docs/CODE_WIKI.md` 认证章节 |
 | C6 | 30 天复盘写任务完成率 100%，同文档 checklist 有 9 类 0%、1 类 8.3% | `docs/development/archive/30day_retrospective.md:88-112` |
 | C7 | 平台矩阵写 HarmonyOS“占位/未启动”，实际有 116 个 ArkTS 文件、28,066 行原生界面，AGENTS 将其定为一等目标 | `docs/development/platform_matrix_status.md:16`；`AGENTS.md:349` |
 | C8 | 模块规划索引写版本 0.5.0-alpha、114 个模型、1000 行上限，实际 0.6.2、135 个模型、1500 行上限 | `docs/development/archive/module_planning_index.md:12`；`pubspec.yaml:19`；`AGENTS.md:371` |
@@ -116,7 +116,7 @@
 | C10 | `.env.example` 写 MD5 签名公式，实现是 HMAC-SHA256 | `.env.example:12`；`onepanel_auth_headers.dart:23` |
 | C11 | 阶段总计划内部重复：“文档定位”“规范源与约束”“阶段目标”“当前问题基线”各出现两次 | `阶段总计划.md:3` 与 `:1786`、`:735` 与 `:1799`、`:783` 与 `:1846`、`:820` 与 `:1980` |
 | C12 | `archive/todo_wip.md` 写运行时、防火墙、备份账户待建设，实际这些模块已交付并有测试 | `docs/development/archive/todo_wip.md`；`lib/features/runtimes`、`firewall`、`backups` |
-| C13 | `docs/en/TESTING.md` 写 124 个用例与 80% 覆盖率目标，实际约 3,192 个用例、无覆盖率门禁 | `docs/en/TESTING.md:35-43`、`:282-284`；测试统计与 CI 配置 |
+| C13 | `docs/en/TESTING.md` 写 124 个用例与 80% 覆盖率目标，实际约 3,192 个用例、无覆盖率门禁 | I-27 已更新为 3,000+ 用例与 9.9% unit 覆盖率基线 |
 | C14 | AGENTS 写“当前功能批次唯一计划入口是阶段总计划”，但 `project_roadmap`、`module_planning_index`、`api_coverage` 仍在声明状态 | `AGENTS.md` 计划章节；上述四份文档 |
 
 ## 4. 阶段总计划的特殊问题
@@ -190,7 +190,9 @@ README、CLAUDE、架构地图、阶段总计划中的模型数、客户端数�
 
 仍待归档：
 
-- `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md`
+- 无
+
+`docs/en/TESTING.md` 与 `docs/zh-CN/TESTING.md` 已更新为当前测试门禁说明，继续作为现行操作指南保留。
 
 归档时保留原文，不删除内容；在文件顶部加“仅历史参考，当前事实见……”并指向现行文档。
 

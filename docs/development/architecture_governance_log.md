@@ -1544,3 +1544,50 @@ I-27 可以处理 `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` 与 `docs/CODE_
 - TESTING 文档是归档还是更新为当前测试门禁说明。
 - `docs/CODE_WIKI.md` 是修正还是直接标注为历史文档。
 - 设计稿目录的归属。
+
+## I-27 更新测试指南并修正认证描述
+
+- 日期：2026-12-03
+- 主题：把仍然写旧统计的测试指南更新为当前门禁说明，并修正 CODE_WIKI 的认证算法。
+- 对应任务：T-A07 的收尾部分。
+
+### 完成内容
+
+- `docs/en/TESTING.md` 与 `docs/zh-CN/TESTING.md` 的测试总数从 124 改为 3,000+。
+- 覆盖率目标从“80% / 90% / 100%”改为当前的实际基线：unit 子集 9.9%，CI 下限 9.0%，全仓覆盖率尚未成为门禁。
+- 移除 Codecov 与 mock 服务器的过期描述，改为报告产物上传与真实面板凭据的手动集成工作流。
+- `docs/CODE_WIKI.md` 的 MD5 认证描述改为 `hmac_sha256(apiKey, '1panel:' + timestamp)`。
+- 更新 `documentation_map.md` 的 C5、C13 与归档清单。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 旧统计残留 | 两份 TESTING 文档不再出现 124 与 80% / 90% 目标 |
+| 认证算法 | CODE_WIKI 不再出现 MD5 |
+| 代码门禁 | 本次只改文档，未触发代码门禁 |
+
+### 提交
+
+- `docs(guides): 更新测试指南与认证描述`（本轮提交）
+
+### 已知局限
+
+- 测试总数使用 3,000+ 的近似值，没有按当前测试发现结果精确统计。
+- 全仓覆盖率仍未成为门禁。
+- `platform_matrix_status.md`、`native_ui_adaptation_workflow.md` 等历史文档仍在 `docs/development` 顶层。
+
+### 本轮没有做的事
+
+- 没有归档剩余历史文档。
+- 没有推进 data 层 strict-casts。
+
+### 下一轮建议
+
+I-28 继续 T-A07 的最后一批历史文档归档，或处理设计稿目录归属。
+
+### 待人类决定
+
+- 是否继续归档 `platform_matrix_status.md` 与 `native_ui_adaptation_workflow.md`。
+- 全仓覆盖率何时提升为门禁。
+- 设计稿目录的归属。

@@ -87,7 +87,7 @@ lib/
 
 **认证流程**:
 1. 生成秒级时间戳
-2. 计算MD5哈希: `MD5("1panel" + apiKey + timestamp)`
+2. 计算 HMAC-SHA256: `hmac_sha256(apiKey, '1panel:' + timestamp)`
 3. 添加请求头: `1Panel-Token` 和 `1Panel-Timestamp`
 
 **核心代码**:
@@ -449,7 +449,7 @@ dart run test/scripts/test_runner.dart all
 - 统一的服务器配置管理
 
 ### 2. 安全认证
-- API Key + MD5时间戳认证
+- API Key + HMAC-SHA256 时间戳认证
 - 安全存储API密钥（Flutter Secure Storage）
 - 应用锁保护
 
