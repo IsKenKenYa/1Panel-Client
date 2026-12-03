@@ -3,15 +3,7 @@
 # 处理方案见 docs/development/duplicate_function_inventory.md。
 _selectModule 3
 _channelLabel 2
-updateSearchQuery 6
-updateGroupFilter 3
-_isEnabled 2
-_buildStandaloneProvider 2
-clearError 3
 initialize 3
-updateKeyword 4
 _onStrategyChanged 3
 _toggleSelectionMode 3
-_ensureApi 4
 loadPhpContainerConfig 2
-_ensureWebsiteApi 2

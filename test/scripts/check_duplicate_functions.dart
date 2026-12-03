@@ -157,7 +157,14 @@ Map<String, List<String>> _scan(String root) {
         continue;
       }
       final normalized = body.toString().replaceAll(RegExp(r'//[^/]*'), '');
-      if (normalized.split(';').length < 3) {
+      // 只统计方法体内部的语句：切掉签名里的第一个 `{` 之前的部分。
+      final bodyStart = normalized.indexOf('{');
+      if (bodyStart < 0) {
+        continue;
+      }
+      final bodyStatements =
+          normalized.substring(bodyStart + 1).split(';').length - 1;
+      if (bodyStatements < 3) {
         continue;
       }
       byBody
