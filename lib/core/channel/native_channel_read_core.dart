@@ -76,7 +76,8 @@ class NativeChannelCoreHandlers {
     appLogger.d('translations served for locale ${locale.languageCode}');
     try {
       final jsonString = await rootBundle.loadString(arbPath);
-      final Map<String, dynamic> translations = jsonDecode(jsonString);
+      final Map<String, dynamic> translations =
+          jsonDecode(jsonString) as Map<String, dynamic>;
       translations.removeWhere((key, value) => key.startsWith('@'));
       return translations;
     } catch (e) {

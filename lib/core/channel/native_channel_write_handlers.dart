@@ -1600,7 +1600,10 @@ class NativeChannelWriteHandlers {
           paramsMap[field.envKey] = field.defaultValue?.toString() ?? '';
         }
         if (requestedName.isNotEmpty) {
-          arguments = <String, dynamic>{...arguments, 'name': requestedName};
+          arguments = <String, dynamic>{
+            ...(arguments as Map).cast<String, dynamic>(),
+            'name': requestedName,
+          };
         }
       }
       if (detailId == null) {
@@ -2966,7 +2969,7 @@ class NativeChannelWriteHandlers {
     try {
       final service = FirewallService();
       final serverId = arguments['serverId'] as String?;
-      if (arguments.containsKey('inventoryId')) {
+      if ((arguments as Map).containsKey('inventoryId')) {
         final id = arguments['inventoryId'] as String?;
         if (id == null || id.isEmpty || serverId == null || serverId.isEmpty) {
           throw const FormatException('Invalid firewall inventory identity.');
