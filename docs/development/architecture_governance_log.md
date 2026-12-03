@@ -6777,3 +6777,73 @@ I-119 继续核对干净客户端（`vm_v2`、`xpack_model_downloader_v2`、`ale
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14/T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-119 容器与主机工具客户端删掉没有调用方的方法
+
+- 日期：2026-12-04
+- 主题：继续逐个核对客户端方法，容器客户端删除 8 个、主机工具客户端删除 2 个零引用方法。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 问题
+
+| 客户端 | 方法 | 端点 | 判定 |
+| --- | --- | --- | --- |
+| `container_v2` | `getContainerInfo` | `/containers/info` | 没有界面读取容器信息 |
+| `container_v2` | `getContainerLimits` | `/containers/limit` | 没有资源限制界面 |
+| `container_v2` | `deleteVolume` | `/containers/volume/del` | 卷删除走编排客户端的实现 |
+| `container_v2` | `getRepoStatus` | `/containers/repo/status` | 镜像仓库状态没有界面 |
+| `container_v2` | `searchRepos` | `/containers/repo/search` | 仓库列表没有界面 |
+| `container_v2` | `createTemplateBatch` | `/containers/template/batch` | 批量建模版没有入口 |
+| `container_v2` | `updateDaemonJsonSetting` | `/containers/daemonjson/update` | Daemon 配置只做了文件方式 |
+| `container_v2` | `downloadContainerLog` | `/containers/download/log` | 容器日志下载没有入口 |
+| `host_tool_v2` | `setToolConfig` | `/hosts/tool/config/set` | 主机工具配置没有入口 |
+| `host_tool_v2` | `getSupervisorProcessFile` | `/hosts/tool/supervisor/process/file/get` | 主机 supervisor 配置文件读取没有入口 |
+
+每个名字在 `lib/` 与 `test/` 里除定义处外出现 0 次。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/container_v2.dart` | 删除 8 个方法；`setting_models.dart` 成为无用 import，一并删除 |
+| `lib/api/v2/host_tool_v2.dart` | 删除 2 个方法 |
+| `test/scripts/duplicate_endpoint_baseline.txt` | 删除 `/containers/volume/del`，重复端点从 58 降到 57 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 路径 857 → 850、调用 989 → 979 |
+| `docs/development/duplicate_endpoint_inventory.md` | 状态改为 57 个，网络与卷一组改为只剩网络，新增「已处理」一行 |
+| `docs/development/architecture_decisions.md` | 新增 AD-15：容器与主机工具里没有入口的功能端点，待决策 |
+| `docs/development/governance_backlog.md` | 新增 T-B30 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/containers test/features/toolbox test/api_client/runtime_v2_alignment_test.dart` | 65 项全部通过 |
+| 重复端点检查 | 通过：57 个已知重复 |
+| 文档数字检查 | 通过：路径 850、调用 979 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 一次误报
+
+跑测试时把已改名的 `container_v2_alignment_test.dart` 写进了命令，目录里只有 `runtime_v2_alignment_test.dart`，命令报「文件不存在」，看起来像失败。换成正确文件名后全部通过。
+
+### 提交
+
+- `4d43400e refactor(containers): 删除容器与主机工具客户端 10 个没有调用方的方法`
+
+### 已知局限
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取属于功能缺口，删除后客户端不再覆盖这些端点；是否补界面记录在 AD-15 与 T-B30。
+- 卷删除现在只由编排客户端覆盖，容器模块的卷页面如果需要删除卷，要改调编排客户端或重新加方法。
+- 其余带在途改动的客户端（`file_v2`、`setting_v2`、`docker_v2` 等）仍有零引用方法，等提交后再处理。
+
+### 下一轮建议
+
+I-120 继续核对干净客户端的零引用方法（`runtime_v2`、`vm_v2`、`xpack_model_downloader_v2` 已扫过，结果为零），转向「客户端方法返回值与上游 DTO 不一致」的下一批，或从 `alert_v2`、`compose_v2` 的响应解析写法开始。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。

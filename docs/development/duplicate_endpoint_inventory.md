@@ -8,7 +8,7 @@
 
 扫描 `lib/api/v2/*.dart`，提取每个 `buildApiPath('…')` 的路径。同一个路径出现在两个及以上客户端文件里，计为一条重复端点。基线只允许下调，新出现的重复会被门禁拦下。
 
-当前状态：**58 个端点重复**，涉及 16 个客户端文件。按原因分四类。I-111 删除编排相关的 6 个重复端点（79 → 73），I-112 删除日志客户端的 5 个跨模块端点（73 → 68），I-114 删除分组客户端的 3 个重复端点（68 → 65），I-115 删除进程客户端的 4 个 supervisor 重复端点（65 → 61），I-116 删除分组客户端里属于定时任务、文件、网站模块的 3 个端点（61 → 58）。
+当前状态：**57 个端点重复**，涉及 16 个客户端文件。按原因分四类。I-111 删除编排相关的 6 个重复端点（79 → 73），I-112 删除日志客户端的 5 个跨模块端点（73 → 68），I-114 删除分组客户端的 3 个重复端点（68 → 65），I-115 删除进程客户端的 4 个 supervisor 重复端点（65 → 61），I-116 删除分组客户端里属于定时任务、文件、网站模块的 3 个端点（61 → 58），I-119 删除容器客户端的 1 个卷删除端点（58 → 57）。
 
 ## 一、历史遗留的重复实现
 
@@ -33,7 +33,7 @@
 | 端点组 | 客户端 | 说明 |
 | --- | --- | --- |
 | `/containers/image*`（9 个） | `container_v2` 与 `docker_v2` | 两端都有调用方，归属见 T-B27 |
-| `/containers/network*`、`/containers/volume*`（6 个） | `container_v2` 与 `docker_v2` | 同上 |
+| `/containers/network*`（3 个） | `container_v2` 与 `docker_v2` | 同上，卷删除端点已在 I-119 归 `docker_v2` |
 | `/core/script/*`（3 个） | `command_v2` 与 `script_library_v2` | 命令库与脚本库共享脚本端点 |
 | `/cronjobs/script/options` | `command_v2` 与 `cronjob_v2` | 定时任务里的脚本选择 |
 | `/alert/cronjob/list` | `alert_v2` 与 `cronjob_v2` | 告警里的定时任务列表 |
@@ -68,6 +68,7 @@
 | I-114 | `/groups`、`/groups/del`、`/groups/update` | 网站分组客户端里这 3 个方法只做转发、没有调用方，删除后端点归 `SystemGroupV2Api` 的 agent 分组方法；同时删除 `SystemGroupV2Api` 里 4 个只转发的别名方法，并在两处客户端注释说明 `/groups/search` 的相同路径用法 |
 | I-115 | `/hosts/tool/supervisor/process`、`/hosts/tool/supervisor/process/file`、`/runtimes/supervisor/process`、`/runtimes/supervisor/process/file` | 进程客户端里这 4 个端点的方法返回 `Response<void>`、没有调用方，删除后宿主机版本归 `host_tool_v2`、运行时版本归 `runtime_v2`，两边都有强类型返回 |
 | I-116 | `/cronjobs/group/update`、`/files/user/group`、`/websites/batch/group` | 分组客户端里这 3 个端点属于定时任务、文件、网站模块，方法没有调用方；删除后端点归 `cronjob_v2`、`file_v2`、`website_v2` 中已有的实现 |
+| I-119 | `/containers/volume/del` | 容器客户端的 `deleteVolume` 没有调用方，端点归 `docker_v2`；同轮还删除了容器客户端另外 7 个无调用方方法与主机工具客户端 2 个无调用方方法 |
 
 ## 维护规则
 

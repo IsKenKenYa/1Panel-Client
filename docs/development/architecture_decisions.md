@@ -122,6 +122,13 @@
 - 影响：删除只移除了客户端外壳，上游端点仍在 `docs/OpenSource/1Panel` 的 Swagger 里，重新实现的工作量集中在界面与状态接线。
 - 状态：待决策（T-B29）。
 
+### AD-15 容器与主机工具里没有入口的功能端点
+
+- 背景：I-119 逐个核对客户端方法时，容器客户端 8 个方法、主机工具客户端 2 个方法没有调用方，按删除优先原则已删除。涉及：容器信息读取（`/containers/info`）、资源限制（`/containers/limit`）、卷删除（`/containers/volume/del`）、镜像仓库状态与搜索（`/containers/repo/status`、`/containers/repo/search`）、模版批量创建（`/containers/template/batch`）、Daemon 键值配置更新（`/containers/daemonjson/update`）、容器日志下载（`/containers/download/log`）、主机工具配置设置（`/hosts/tool/config/set`）、主机 supervisor 配置文件读取（`/hosts/tool/supervisor/process/file/get`）。
+- 判定依据：这些方法是零引用，其中卷删除与镜像仓库相关功能在编排模块里有同类实现。容器日志下载、模版批量创建、主机 supervisor 配置文件读取属于「上游有、客户端没入口」的功能缺口。
+- 候选：需要这些能力时重新实现客户端方法并接线；或确认产品不做，保持删除状态。
+- 状态：待决策（T-B30）。
+
 ---
 
 ## 已放弃的决策
