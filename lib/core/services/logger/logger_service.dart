@@ -74,6 +74,11 @@ class AppLogger {
           .cleanupExpired()
           .catchError((Object _, StackTrace __) {}),
     );
+    unawaited(
+      LogFileManagerService()
+          .restoreBrowserLogs()
+          .catchError((Object _, StackTrace __) {}),
+    );
   }
 
   Future<void> loadPreferences() async {
