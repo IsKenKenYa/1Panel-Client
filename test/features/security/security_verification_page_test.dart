@@ -161,6 +161,27 @@ void main() {
     );
   }
 
+  /// 有界推进若干帧，直到目标文本出现。
+  ///
+  /// 登录与 MFA 请求走真实异步，期间界面上有一直在转的进度指示器。
+  /// `pumpAndSettle` 要等所有动画停下，遇到进度指示器会一直等到超时，
+  /// 机器负载高时尤其容易发生，所以等待异步结果时只推进固定帧数。
+  Future<void> pumpUntilText(
+    WidgetTester tester,
+    String text, {
+    int attempts = 150,
+  }) async {
+    for (var attempt = 0; attempt < attempts; attempt += 1) {
+      await tester.pump(const Duration(milliseconds: 30));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      if (find.text(text).evaluate().isNotEmpty) {
+        return;
+      }
+    }
+  }
+
   testWidgets('hides in-app MFA/Passkey sections on non-1Panel servers',
       (tester) async {
     final dpanelServer = ApiConfig(
@@ -303,16 +324,7 @@ void main() {
     // Unverified HTTP connection shows explicit risk confirmation before login sheet.
     expect(find.text('非受信任加密连接提示'), findsOneWidget);
     await tester.tap(find.text('确认'));
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 30));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      if (find.text('1Panel 会话验证').evaluate().isNotEmpty) {
-        break;
-      }
-    }
-    await tester.pumpAndSettle();
+    await pumpUntilText(tester, '1Panel 会话验证');
 
     expect(find.text('1Panel 会话验证'), findsOneWidget);
     final fields = find.byType(TextFormField);
@@ -322,7 +334,7 @@ void main() {
       await tester.tap(find.text('登录面板账号').last);
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
-    await tester.pumpAndSettle();
+    await pumpUntilText(tester, '当前会话账号：admin');
 
     expect(find.text('当前会话账号：admin'), findsOneWidget);
     expect(find.text('Pixel Phone'), findsOneWidget);
