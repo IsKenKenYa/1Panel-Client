@@ -3659,3 +3659,76 @@ I-64 处理 T-B16：把 `PlatformCapabilities` 的能力开关与界面提示写
 - D12：两种模块口径是否长期保留两种说法。
 - D11：三条未接线原生通道的处理方式。
 - 其余六条见 `architecture_governance_roi.md` 末尾清单。
+
+## I-64 平台能力开关与界面行为对照
+
+- 日期：2026-12-03
+- 主题：把每个平台能力开关与真实调用方、界面行为写在一起，并删掉四个没有调用方的开关。
+- 对应任务：T-B16。
+
+### 核对结果
+
+逐个统计 `PlatformCapabilitiesSnapshot` 的开关在 `lib/` 里的引用次数，得到两组：
+
+| 开关 | 生产调用方 | 界面或流程行为 |
+| --- | --- | --- |
+| `isOhos` | 25 处，平台 facade 与文件服务 | OHOS 走 ArkTS 通道，其他平台走 Dart 或系统 API |
+| `isDesktopHost` | `lib/main.dart`、`platform_utils.dart` | 决定是否构建桌面壳 |
+| `isMobileHost` | `platform_utils.dart` 输入设备判定 | 手机与平板用触摸布局 |
+| `supportsBackgroundDownloader` | 3 处，含 `lib/main.dart` | 走 `flutter_downloader` 并轮询进度；Android 同时开启 edge-to-edge |
+| `supportsOpenDownloadedFile` | `transfer_manager_page.dart` | 显示「打开」动作，不支持时提示并给复制路径 |
+| `supportsAndroidIntent` | 文件服务与文件 Provider | 用 Intent 打开或分享 |
+| `supportsNativeFilePicker` | `platform_file_service.dart` | OHOS 走原 ArkTS 选择器 |
+| `supportsNativeFileSave` | `platform_file_service.dart` | OHOS 走原生保存通道 |
+| `supportsNativeDownloader` | 4 处，含传输 Provider | 走 `OhosDownloadService`，进度由 EventChannel 推送 |
+
+零调用方的四个开关已删除：`supportsSecureStorage`、`supportsNativeLogExport`、`supportsNativeMediaPreview`（原调用方在 I-56 已删除）、`supportsPasskeys`（Passkey 可用性由服务端设置与 `PasskeyService` 决定）。
+
+### 一处本地重复定义
+
+`lib/main.dart` 原来用 `!kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux)` 自己判断桌面，与能力对象里的 `isDesktopHost` 是同一规则的两份实现。本轮改为调用能力对象。
+
+`lib/core/config/logger_config.dart` 也用 `dart:io` 判断桌面，但它要探测 `stdout.supportsAnsiEscapes` 与终端列数，属于真实宿主与标准输出能力，与产品能力属于两类问题，保留原样并在对照表里写明理由。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/core/platform/platform_capabilities.dart` | 删除 4 个开关（33 行） |
+| `lib/main.dart` | 桌面判定改为 `capabilities.isDesktopHost` |
+| `test/core/platform/platform_capabilities_test.dart` | 去掉已删除开关的断言 |
+| `docs/development/platform_capability_matrix.md` | 新增对照表与新增开关的操作步骤 |
+| `test/scripts/check_platform_capability_consumers.dart` | 新增检查：每个开关必须有调用方且登记在对照表 |
+| `test/scripts/test_runner.dart`、`.github/workflows/flutter-ci.yml` | 接入门禁 |
+| `docs/development/guard_reference.md`、`governance_backlog.md`、`architecture_audit_20261203.md` | 登记检查与进展 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 能力开关检查 | 9 个开关都有调用方且已登记，退出 0 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/platform` | 21 项通过 |
+| `test_runner unit` | 退出 0；通过 1378 项、跳过 4 项 |
+| 工作流 YAML | 9 个解析通过 |
+
+### 提交
+
+- `ca1d761b refactor(platform): 删除没有调用方的能力开关并统一桌面判定`
+- `5cbae461 chore(guards): 检查平台能力开关的调用方`
+
+### 已知局限
+
+- 对照表只覆盖 `PlatformCapabilitiesSnapshot` 的开关，`platform_utils.dart` 的输入设备判定与断点常量不在检查范围内。
+- 界面行为的描述来自阅读调用方代码，没有在真机上逐项验证；下载与文件打开的路径依赖 Android、OHOS 真机。
+- 删除 `supportsPasskeys` 之后，如果将来要在界面上按平台隐藏 Passkey 入口，需要连带消费方一起加回。
+
+### 下一轮建议
+
+I-65 继续 T-B05 的剩余 39 处手工解信封，或处理孤立文件清单里 `app_store_page.dart` 与 `api_test_page.dart` 的去留。
+
+### 待人类决定
+
+- D11：三条未接线原生通道的处理方式。
+- `app_store_page.dart` 与 `api_test_page.dart` 是否保留为调试入口。
+- 其余六条见 `architecture_governance_roi.md` 末尾清单。

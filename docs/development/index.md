@@ -10,7 +10,7 @@
 | `api_request_body_inventory.md` | 77 | 请求体字段清单 |
 | `api_timeout_policy.md` | 110 | 接口超时策略 |
 | `architecture_audit_20261203.md` | 685 | KenPanel 项目全景与架构体检报告 |
-| `architecture_governance_log.md` | 3661 | 架构治理迭代记录 |
+| `architecture_governance_log.md` | 3734 | 架构治理迭代记录 |
 | `architecture_governance_roi.md` | 99 | 架构治理 ROI 排序（2026-12-03，I-62 更新） |
 | `architecture_map.md` | 375 | KenPanel 架构地图与数据流 |
 | `cross_feature_dependencies.md` | 88 | 功能模块之间的横向依赖 |
@@ -20,8 +20,8 @@
 | `documentation_map.md` | 225 | 文档体系现状 |
 | `duplicate_type_inventory.md` | 82 | 同名类型清单 |
 | `envelope_unwrapping_inventory.md` | 83 | 信封解包清单 |
-| `governance_backlog.md` | 453 | 治理任务池 |
-| `guard_reference.md` | 58 | 门禁脚本参考 |
+| `governance_backlog.md` | 455 | 治理任务池 |
+| `guard_reference.md` | 59 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |

@@ -39,7 +39,7 @@ I-64 删除了四个零调用方的开关，判断依据是「生产代码零引
 
 ## 一处有意保留的例外
 
-`lib/core/config/logger_config.dart` 直接读 `dart:io` 的 `Platform` 判断是否为桌面，用于探测 `stdout.supportsAnsiEscapes` 与终端列数。这个判断需要真实宿主信息与标准输出能力，与 `PlatformCapabilities` 回答的「产品能力」不是同一类问题，因此保留 `dart:io` 读取，不并入能力对象。
+`lib/core/config/logger_config.dart` 直接读 `dart:io` 的 `Platform` 判断是否为桌面，用于探测 `stdout.supportsAnsiEscapes` 与终端列数。这个判断需要真实宿主信息与标准输出能力，与 `PlatformCapabilities` 回答的「产品能力」属于两类问题，因此保留 `dart:io` 读取，不并入能力对象。
 
 ## 检查规则
 

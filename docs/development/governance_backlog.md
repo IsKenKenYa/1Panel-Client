@@ -278,7 +278,9 @@
 
 - 对应问题：P1-9。
 - 前置：无。
+- 状态：完成（I-64）。
 - 范围：把 `PlatformCapabilities` 里每个能力开关与界面上的提示或隐藏行为写成一份对照表，说明哪些能力当前不可用、界面如何表达；覆盖下载、媒体预览、Passkey、系统文件选择、日志导出。
+- 交付：新增 `docs/development/platform_capability_matrix.md`，列出 9 个开关的判定条件、生产调用方与界面行为；删除 `supportsSecureStorage`、`supportsNativeLogExport`、`supportsNativeMediaPreview`、`supportsPasskeys` 四个零调用方开关；新增 `test/scripts/check_platform_capability_consumers.dart`，要求每个开关都有调用方且登记在表里；`lib/main.dart` 的桌面判定从本地的 `Platform.isMacOS` 组合改为调用能力对象。
 - 验收：每个能力开关在文档里有对应界面行为；新增能力时必须同时登记表格。
 - 风险：文档与行为的对应需要逐页核对，容易遗漏隐藏入口。
 
