@@ -9,13 +9,7 @@
 /backups/options
 /backups/search/files
 /containers/clean/log
-/containers/compose
 /containers/compose/clean/log
-/containers/compose/env
-/containers/compose/operate
-/containers/compose/search
-/containers/compose/test
-/containers/compose/update
 /containers/daemonjson/file
 /containers/files/content
 /containers/files/del

@@ -68,7 +68,7 @@ The client adapts 1Panel and DPanel at different depths; the available capabilit
 
 ### 1Panel (Full Adaptation)
 
-1Panel coverage includes **34 V2 API modules and 869+ distinct API paths**.
+1Panel coverage includes **34 V2 API modules and 868+ distinct API paths**.
 
 #### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
@@ -191,9 +191,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 The app uses a Dio-based network layer and routes each panel through `PanelRegistry`: 1Panel uses the signed V2 OpenAPI with HMAC-SHA256, while DPanel uses account login and a session token. Both share retries, timeouts, interceptors, and logging.
 
-### 🎯 **API Implementation Status: Production Ready (869+ API Paths)**
+### 🎯 **API Implementation Status: Production Ready (868+ API Paths)**
 
-After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 1,025 call sites across 869 distinct paths:
+After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 1,017 call sites across 868 distinct paths:
 
 #### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
@@ -263,7 +263,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **DPanel Session**: Account login, access token, safety entrance cookie, and TOTP verification
 - ✅ **API Path Management**: Automatic `/api/v2` prefix handling for 1Panel endpoints
 - ✅ **Constants Management**: Unified API configuration and path management
-- ✅ **Complete Type Safety**: All 869+ distinct API paths with strongly-typed models
+- ✅ **Complete Type Safety**: All 868+ distinct API paths with strongly-typed models
 - ✅ **Unified Architecture**: Consistent patterns across all API clients
 - ✅ **Build Integration**: Automated code generation for models and serialization
 - ✅ **Timeout Management**: Configurable timeouts for all operations
@@ -275,7 +275,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 ### API Integration Status
 
 #### ✅ **Complete Implementation Overview**
-**Total Coverage**: 869+ distinct API paths (1,025 call sites) across all functional areas from official 1Panel V2 documentation
+**Total Coverage**: 868+ distinct API paths (1,017 call sites) across all functional areas from official 1Panel V2 documentation
 
 **API Files**: 34 V2 API modules with 39 client files and complete implementation
 **Data Models**: 125 comprehensive model files covering all functional areas with JSON serialization

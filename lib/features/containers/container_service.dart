@@ -455,8 +455,7 @@ class ContainerService extends BaseComponent {
 
   Future<void> createCompose(ContainerComposeCreate request) {
     return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.createCompose(request);
+      await _repository.createComposeProject(request);
     });
   }
 

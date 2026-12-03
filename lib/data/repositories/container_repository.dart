@@ -3,6 +3,7 @@ import 'package:onepanel_client/api/v2/container_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/models/container_compose_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
 import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
@@ -36,6 +37,18 @@ class ContainerRepository {
     final api = await _ensureComposeApi();
     final response = await api.listComposes(page: page, pageSize: pageSize);
     return response.data ?? emptyPageResult<ComposeProject>();
+  }
+
+  /// 新建 Compose 项目。
+  ///
+  /// 容器模块的「新建 Compose」入口最终也落在编排客户端的同一个端点上，所以经
+  /// 仓库统一取 `ComposeV2Api`，容器客户端不再重复实现该端点。
+  Future<ComposeProject?> createComposeProject(
+    ContainerComposeCreate request,
+  ) async {
+    final api = await _ensureComposeApi();
+    final response = await api.createCompose(request);
+    return response.data;
   }
 
   /// 订阅容器日志流。服务端以 SSE 帧推送，取消经取消令牌传到网络层。

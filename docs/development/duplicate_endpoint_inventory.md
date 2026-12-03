@@ -8,7 +8,7 @@
 
 扫描 `lib/api/v2/*.dart`，提取每个 `buildApiPath('…')` 的路径。同一个路径出现在两个及以上客户端文件里，计为一条重复端点。基线只允许下调，新出现的重复会被门禁拦下。
 
-当前状态：**79 个端点重复**，涉及 18 个客户端文件。按原因分四类。
+当前状态：**73 个端点重复**，涉及 18 个客户端文件。按原因分四类。I-111 已把编排相关的 6 个重复端点从容器客户端删除，基线随之从 79 降到 73。
 
 ## 一、历史遗留的重复实现
 
@@ -35,7 +35,6 @@
 
 | 端点组 | 客户端 | 说明 |
 | --- | --- | --- |
-| `/containers/compose*`（7 个） | `compose_v2` 与 `container_v2` | 编排与容器都写了一份，容器侧有调用方 |
 | `/containers/image*`（9 个） | `container_v2` 与 `docker_v2` | 两端都有调用方，归属见 T-B27 |
 | `/containers/network*`、`/containers/volume*`（6 个） | `container_v2` 与 `docker_v2` | 同上 |
 | `/core/script/*`（3 个） | `command_v2` 与 `script_library_v2` | 命令库与脚本库共享脚本端点 |
@@ -62,6 +61,12 @@
 | 4 | 跨模块复用（逐条判断保留或删除） | 剩余 |
 
 处理思路与归属决策记录在 `architecture_decisions.md` 的 AD-13，任务登记为 T-B28。
+
+## 已处理
+
+| 迭代 | 端点 | 处理方式 |
+| --- | --- | --- |
+| I-111 | `/containers/compose`、`/containers/compose/search`、`/containers/compose/operate`、`/containers/compose/env`、`/containers/compose/update`、`/containers/compose/test` | 容器客户端一侧删除，端点归 `compose_v2`；容器模块的「新建 Compose」改由仓库取编排客户端；`/containers/compose/pin` 没有调用方，一并删除 |
 
 ## 维护规则
 
