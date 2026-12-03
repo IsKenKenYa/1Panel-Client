@@ -457,6 +457,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`lib/core/services/base_component.dart:20-30`；`lib/features/monitoring/data/datasources/monitor_local_datasource.dart`；各仓库实现。
 - 影响：断网、切服务器、返回页面时行为不一致；重复请求多。
 - 方向：先明确哪些数据允许缓存、缓存多久、失效条件；把缓存能力放到 Repository 层；删除没有真实调用方的缓存接口。
+- 修复状态（2026-12-03，I-43）：`GroupService` 的分组缓存在 6 处调用方各建一个实例、各持一份缓存，且缓存键不含服务器标识，切换服务器后会读到上一台服务器的分组。改为全实例共享一份缓存，键包含「服务器标识 + 作用域 + 类型」，改动分组后按后缀清掉所有服务器的同名条目；服务器标识通过可注入的 `GroupServerKeyProvider` 读取，便于测试。新增 3 项单元测试覆盖实例共享、跨实例失效与多服务器隔离。`BaseComponent` 与其他仓库的缓存策略仍未统一。
 
 #### P2-6 提交规范与本地钩子没有真正执行
 

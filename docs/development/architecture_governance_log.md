@@ -2384,3 +2384,64 @@ I-43 可以扫描功能模块里被其他模块 import 的内部辅助函数，�
 - 功能模块之间直接互相 import 是否也要纳入边界守卫（目前只冻结了与 shell、core 的关系）。
 - `ByteSizeFormat` 的 9 种格式是否收敛为 3 到 4 种。
 - 设计稿目录的归属。
+
+## I-43 分组缓存按服务器共享且隔离
+
+- 日期：2026-12-03
+- 主题：把「同一份业务数据被六个实例各缓存一份」改成一份按服务器隔离的共享缓存。
+- 对应任务：P2-5 缓存策略的第一批。
+
+### 问题
+
+`GroupService` 的分组列表缓存是实例字段。全仓有 6 处各自 `GroupService()`：
+
+| 调用方 | 位置 |
+| --- | --- |
+| 命令管理 | `command_service.dart` |
+| 计划任务 | `cronjob_form_service.dart` 与 `cronjob_repository.dart` |
+| 主机资产 | `host_asset_service.dart` |
+| 脚本库 | `script_library_service.dart` |
+| 原生写通道 | `native_channel_write_handlers.dart` |
+| HarmonyOS 自动化通道 | `native_channel_harmony_automation.dart` |
+
+每个实例各持一份缓存，两个后果：
+
+- 在一个模块新建分组后，其他模块的分组下拉要等自己的缓存过期才看到。
+- 缓存键只有「作用域 + 类型」，没有服务器标识。切换服务器后，同一页面再次读取分组会命中上一台服务器的缓存。
+
+### 实现方式
+
+- 缓存从实例字段改为类字段，所有实例共享一份。
+- 缓存键改为 `服务器标识:作用域:类型`，服务器标识来自当前 `ApiConfig.id`。
+- 读取当前配置需要异步调用，缓存键计算随之改为异步。
+- `invalidate` 改为按后缀清理：删掉所有服务器上同名「作用域 + 类型」的条目。
+- 服务器标识通过可注入的 `GroupServerKeyProvider` 读取，默认走 `ApiConfigManager`；测试注入固定值，避免依赖 Flutter 绑定。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `test/features/group` | 14 项通过（新增 3 项：实例共享缓存、跨实例失效、多服务器隔离） |
+| `test_runner unit` | 退出 0；通过 1400 项（上一轮 1397）、跳过 4 项 |
+
+### 提交
+
+- `2be9d050 fix(group): 分组缓存按服务器共享且隔离`
+
+### 已知局限
+
+- 每次读取分组多一次当前配置读取（从内存与本地设置读取，不发网络请求）。
+- 缓存只在同一次应用运行内有效，重启后重新拉取。
+- `forceRefresh` 参数与「缓存是否命中」耦合，没有独立成显式刷新策略。
+- 其他仓库的缓存策略仍未统一，`BaseComponent` 的缓存只有 7 个服务使用。
+
+### 下一轮建议
+
+I-44 可以继续 P2-5：把缓存能力集中到 Repository 层，或核对 `BaseComponent` 的 7 个使用者是否都还需要它。
+
+### 待人类决定
+
+- 分组缓存是否需要按用户设置保留时长。
+- 其他模块的缓存是统一上移到 Repository，还是逐个删除。
+- 设计稿目录的归属。
