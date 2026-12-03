@@ -8,7 +8,7 @@
 
 扫描 `lib/api/v2/*.dart`，提取每个 `buildApiPath('…')` 的路径。同一个路径出现在两个及以上客户端文件里，计为一条重复端点。基线只允许下调，新出现的重复会被门禁拦下。
 
-当前状态：**68 个端点重复**，涉及 17 个客户端文件。按原因分四类。I-111 删除编排相关的 6 个重复端点（79 → 73），I-112 删除日志客户端的 5 个跨模块端点（73 → 68）。
+当前状态：**65 个端点重复**，涉及 16 个客户端文件。按原因分四类。I-111 删除编排相关的 6 个重复端点（79 → 73），I-112 删除日志客户端的 5 个跨模块端点（73 → 68），I-114 删除分组客户端的 3 个重复端点（68 → 65）。
 
 ## 一、历史遗留的重复实现
 
@@ -25,7 +25,6 @@
 | --- | --- | --- |
 | `setting_v2` | `/core/settings/ssl/*`、`/hosts/monitor/setting*`、`/settings/ssh/*`、`/core/settings/terminal/*`、`/core/settings/upgrade*`、`/core/settings/apps/store/*`、`/dashboard/base/os`、`/backups/del`、`/backups/options` | 分别归 `ssl_v2`、`monitor_v2`、`ssh_v2`、`terminal_v2`、`update_v2`、`app_v2`、`dashboard_v2`、`backup_account_v2` |
 | `file_v2` | `/containers/files/*`、`/containers/daemonjson/file`、`/logs/system/files`、`/backups/search/files`、`/files/user/group` | 容器内文件归 `container_v2`，系统日志文件归 `logs_v2`，备份目录搜索归 `backup_account_v2` |
-| `system_group_v2` 与 `website_group_v2` | `/groups`、`/groups/del`、`/groups/search`、`/groups/update` | 两套分组接口看似同路径，实际按 `type` 区分；需要确认后合并或明确注释差异 |
 | `process_v2` 与 `runtime_v2`、`host_tool_v2` | `/runtimes/supervisor/process*`、`/hosts/tool/supervisor/process*` | supervisor 进程管理在两处实现，归属需要确认 |
 
 这一类要改调用方，工作量比第一类大，按模块分批处理。
@@ -48,14 +47,14 @@
 
 ## 四、同名不同语义
 
-`/groups`、`/groups/del`、`/groups/search`、`/groups/update` 在 `system_group_v2` 与 `website_group_v2` 里各有一份，路径相同但传入的 `type` 不同（系统分组与网站分组）。这类重复只在路径层面一致，合并会混淆语义，处理方式是在两处客户端加注释说明差异，并从基线里移除（属于「已说明的多套实现」）。
+`/groups/search` 在 `system_group_v2` 与 `website_group_v2` 里各有一份，路径相同但传入的 `type` 不同：系统侧用于 agent 分组搜索，网站侧固定传 `website` 并自行按 `type` 过滤返回项。I-114 在两处客户端写了注释说明差异，并从基线移除了 `/groups`、`/groups/del`、`/groups/update` 三条（这三条在网站客户端只做转发、没有调用方，已删除）。剩下的 `/groups/search` 属于「已说明的多套实现」，保留在基线里作为跨模块共用的登记项。
 
 ## 处理顺序
 
 | 顺序 | 类别 | 预计减少 |
 | --- | --- | --- |
 | 1 | 历史遗留（等 `user_v2` 删除） | 5 个 |
-| 2 | 同名不同语义（加注释后从基线移除） | 4 个 |
+| 2 | 同名不同语义（已说明并保留 1 条） | 已完成 |
 | 3 | 聚合型客户端（按模块分批改调用方） | 约 40 个 |
 | 4 | 跨模块复用（逐条判断保留或删除） | 剩余 |
 
@@ -67,6 +66,7 @@
 | --- | --- | --- |
 | I-111 | `/containers/compose`、`/containers/compose/search`、`/containers/compose/operate`、`/containers/compose/env`、`/containers/compose/update`、`/containers/compose/test` | 容器客户端一侧删除，端点归 `compose_v2`；容器模块的「新建 Compose」改由仓库取编排客户端；`/containers/compose/pin` 没有调用方，一并删除 |
 | I-112 | `/containers/clean/log`、`/containers/compose/clean/log`、`/containers/logoption/update`、`/containers/search/log`、`/cronjobs/records/log` | 日志客户端里这 5 个方法没有业务调用方（只有路由用例），删除后端点归各自的容器与定时任务客户端 |
+| I-114 | `/groups`、`/groups/del`、`/groups/update` | 网站分组客户端里这 3 个方法只做转发、没有调用方，删除后端点归 `SystemGroupV2Api` 的 agent 分组方法；同时删除 `SystemGroupV2Api` 里 4 个只转发的别名方法，并在两处客户端注释说明 `/groups/search` 的相同路径用法 |
 
 ## 维护规则
 

@@ -6492,3 +6492,65 @@ I-114 按 T-B28 第 2 批处理四个同名不同语义的 `/groups` 端点（�
 - 是否需要「Docker 日志大小配置」功能（端点已删除，恢复需要重新实现）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-114 分组客户端去掉转发层
+
+- 日期：2026-12-04
+- 主题：删除分组客户端里只做转发的别名方法与网站客户端里没有调用方的三个方法。
+- 对应问题：P1-2（平行实现）、P1-3（浅层转发）。
+
+### 问题
+
+分组相关端点分布在两个客户端里：
+
+| 客户端 | 方法 | 实际调用方 |
+| --- | --- | --- |
+| `SystemGroupV2Api` | `createCoreGroup`、`searchCoreGroups`、`updateCoreGroup`、`deleteCoreGroup`（`/core/groups*`） | `GroupRepository` |
+| `SystemGroupV2Api` | `createAgentGroup`、`searchAgentGroups`、`updateAgentGroup`、`deleteAgentGroup`（`/groups*`） | `GroupRepository` |
+| `SystemGroupV2Api` | `createGroup`、`searchGroups`、`updateGroup`、`deleteGroup`（转发到 core 四个方法） | 无 |
+| `WebsiteGroupV2Api` | `searchGroups`（`/groups/search`） | `WebsiteRepository` |
+| `WebsiteGroupV2Api` | `getGroups`、`updateGroup`、`deleteGroup` | 无 |
+
+四个别名方法与三个网站方法都没有业务调用方，其中别名方法只是把调用转给 core 方法，属于浅层转发。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/system_group_v2.dart` | 删除 4 个别名方法；在 agent 分组方法上方加注释，说明 `/groups/search` 与网站客户端的共用关系 |
+| `lib/api/v2/website_group_v2.dart` | 删除 `getGroups`、`updateGroup`、`deleteGroup`；类注释改为只说明 `/groups/search` 的用途与 `type` 区分 |
+| `test/api_client/website_group_api_client_test.dart` | 删除 4 个用例，保留 `searchGroups` 一条 |
+| `test/api_client/phase_c_batch3_contract_alignment_test.dart` | 删除 `WebsiteGroupV2Api /groups` 检查用例与相应 import |
+| `test/scripts/duplicate_endpoint_baseline.txt` | 删除 `/groups`、`/groups/del`、`/groups/update` 三条，重复端点从 68 降到 65 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 调用数 1,011 → 1,008（路径数不变） |
+| `docs/development/duplicate_endpoint_inventory.md` | 状态改为 65 个、涉及 16 个文件；同名不同语义一节改为只说明保留的 `/groups/search`；「已处理」表补一行 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/api_client/{group,website_group,phase_c_batch3,phase1}... test/features/websites` | 98 项全部通过 |
+| 重复端点检查 | 通过：65 个已知重复 |
+| 文档数字检查 | 通过：路径 867、调用 1,008 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `98e1e423 refactor(groups): 删除分组客户端里只做转发的方法并下调重复端点基线`
+
+### 已知局限
+
+- `/groups/search` 仍在两个客户端里各写一份，属于跨模块共用，登记在基线里；要彻底合一需要把网站分组的请求也改成强类型模型，涉及网站仓库的过滤逻辑。
+- 网站分组客户端现在只剩一个方法，是否把它并入 `SystemGroupV2Api` 或 `website_v2`，取决于 AD-13 的客户端划分原则。
+- 删掉的三个网站方法与四个别名方法都没有业务调用方，但删掉后上游端点仍由系统客户端覆盖，没有减少接口覆盖面。
+
+### 下一轮建议
+
+I-115 开始 T-B28 第 3 批：把 `file_v2` 里属于容器、系统日志、备份目录的端点移回各自客户端（可减少约 8 条重复）。
+
+### 待人类决定
+
+- AD-13 客户端划分原则（决定网站分组客户端是否保留）。
+- T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
