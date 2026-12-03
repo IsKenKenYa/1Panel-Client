@@ -2970,3 +2970,77 @@ I-53 可以在 `user_v2.dart` 的在途改动提交后完成删除；或处理 `
 - `user_v2.dart` 与 `user_models.dart` 是否确认删除（删除后用户管理能力需要重新实现才会再有）。
 - `toolbox` 的 swap 与 fail2ban 更新界面参数是否需要按上游结构体调整。
 - 设计稿目录的归属。
+
+## I-53 客户端解信封统一走 parser
+
+- 日期：2026-12-03
+- 主题：把「响应载荷里取 data」的写法统一到一个入口，并冻结剩余存量。
+- 对应问题：P1-7 响应信封解包迁移只做了一半。
+
+### 现状核对
+
+信封规则本来就有唯一实现：`lib/core/network/api_envelope.dart` 负责业务码、`message`、`data` 解包与 HTML 回退页识别，`lib/api/v2/api_response_parser.dart` 在其上做类型转换，`unwrap` 直接委托给它。问题是客户端方法里仍在各自写 `response.data?['data']` 与 `response.data as Map`，等于把信封假设复制进几十个方法。
+
+### 本轮迁移
+
+按文件干净程度挑出 17 个客户端，分三批并行处理，合计迁移 37 处：
+
+| 文件 | 迁移 | 迁移后剩余 |
+| --- | --- | --- |
+| `runtime_v2.dart` | 14 | 0 |
+| `logs_v2.dart` | 7 | 0 |
+| `compose_v2.dart` | 3 | 0 |
+| `task_log_v2.dart` | 3 | 0 |
+| `host_tool_v2.dart` | 2 | 3 |
+| `process_v2.dart` | 2 | 0 |
+| `script_library_v2.dart` | 2 | 0 |
+| `disk_management_v2.dart` | 2 | 3 |
+| `container_v2.dart` | 2 | 7 |
+
+`alert_v2`、`xpack_model_downloader_v2`、`website_v2`、`toolbox_v2`、`host_v2`、`vm_v2`、`database_v2` 原本已经走统一入口，未改。
+
+三种替换写法与语义依据：
+
+| 原写法 | 替换后 | 依据 |
+| --- | --- | --- |
+| 取 `['data']` 再断言为 map，缺失时给空 map | `ApiResponseParser.asMap(response.data)` | 缺失时同样返回空 map |
+| 先取信封、非 map 时回退整份载荷 | `asMap(response.data, fallbackToRootMap: true)` | 保留根 map 回退 |
+| 载荷可能是 Map、String、List 的多态取值 | `ApiResponseParser.unwrap(response.data)` | `asMap` 会强制单一类型 |
+
+### 一处行为差异
+
+`asMap` 在信封完全没有 `data` 键时返回整份信封，原写法返回空 map。1Panel 正常响应都带 `data`，差异只在异常响应上出现；迁移时凡是原本有根 map 回退的写法都显式传了 `fallbackToRootMap: true`，没有回退需求的才用默认值。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 信封解包守卫 | 当前存量 56 处，退出 0 |
+| `test/api_client` | 486 项通过、240 项跳过 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+| 脚本与工作流 | 工作流 YAML 9 个解析通过 |
+
+过程中 `test/api_client/ssh_api_client_test.dart` 有一次依赖真实面板的用例超时，重跑通过，与本轮改动无关。
+
+### 提交
+
+- `8bb33e25 refactor(api): 客户端解信封统一走 parser`
+- `d8c242e8 chore(guards): 冻结手工解信封写法`
+
+### 已知局限
+
+- 剩余 56 处集中在有在途改动的客户端与几个私有提取方法（`firewall_v2` 的 `_extractMapPayload`、`_unwrapMap`，`disk_management_v2`、`host_tool_v2` 的私有方法）。
+- 守卫只统计两种写法；`payload['data']` 这种先取局部变量的间接写法不在统计内。
+- `panel_session_client.dart` 与 `dpanel_adapter.dart` 的独立解包逻辑没有纳入本次统计与迁移。
+- 解析失败时显式抛出这一条没做，当前仍以空 map、空列表兜底。
+
+### 下一轮建议
+
+I-54 可以先处理 `firewall_v2`、`disk_management_v2`、`host_tool_v2` 的私有提取方法，把剩余 56 处再降一批；或在途客户端提交后继续迁移。
+
+### 待人类决定
+
+- 解析失败是否要改成显式抛出（涉及各页面的错误提示行为）。
+- `panel_session_client` 与 `dpanel_adapter` 的独立解包是否也纳入统一入口。
+- 设计稿目录的归属。
