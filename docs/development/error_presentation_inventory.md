@@ -34,18 +34,18 @@ final errorMsg = e.toString();   // 不命中，局部变量
 | `lib/features/files` | 0 | I-83 全部改为 `userFacingMessage`，共 13 处 |
 | `lib/features/databases` | 0 | I-84 全部改为 `userFacingMessage`，共 11 处 |
 | `lib/features/vm` | 0 | I-85 全部改为 `userFacingMessage`，共 5 处 |
-| `lib/features` 其余模块 | 29 处、20 个文件 | 登记在基线里，逐模块迁移 |
+| `lib/features/websites` | 0 | I-86 全部改为 `userFacingMessage`，共 6 处 |
+| `lib/features` 其余模块 | 23 处、14 个文件 | 登记在基线里，逐模块迁移 |
 | `lib/api/v2`、`lib/core` | 不在判定范围 | 这些层次不直接展示给用户 |
 
-剩余 29 处的分布：
+剩余 23 处的分布：
 
 | 模块 | 文件数 | 处数 |
 | --- | --- | --- |
 | `ai` | 7 | 13 |
-| `websites` | 6 | 6 |
 | `settings` | 2 | 3 |
-| `group` | 1 | 2 |
 | `containers` | 2 | 2 |
+| `group` | 1 | 2 |
 | `security` | 1 | 1 |
 | `toolbox` | 1 | 1 |
 

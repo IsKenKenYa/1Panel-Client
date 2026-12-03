@@ -4936,3 +4936,47 @@ I-86 处理 `websites` 模块的 6 处（6 个页面各 1 处，全部干净）�
 
 - 错误文案是否接入 `AppLocalizations`。
 - D13：两页证书健康度配色是否统一。
+
+## I-86 网站模块错误文案统一
+
+- 日期：2026-12-04
+- 主题：按 T-B21 的批次继续迁移错误文案，本轮处理网站模块。
+- 对应问题：P1-15。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `website_auth_basic_page.dart`、`website_https_page.dart`、`website_load_balancer_page.dart`、`website_log_page.dart`、`website_redirect_page.dart`、`website_resource_page.dart` | 各 1 处 `_error = e.toString()` 改为 `ErrorMessageUtils.userFacingMessage(e)`，共 6 处 |
+| `test/scripts/raw_error_strings_baseline.txt` | 删除网站模块 6 行，基线从 29 处降到 23 处 |
+| `docs/development/error_presentation_inventory.md` | 更新存量与分布两张表 |
+
+网站模块现在 0 处。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/websites` | 62 项全部通过 |
+| 原始错误文本检查 | 存量 23 处，退出 0 |
+| `test_runner unit` | 退出 0；通过 1387 项、跳过 4 项 |
+
+### 提交
+
+- `18e11ac5 fix(websites): 错误文案统一走用户可读翻译`
+
+### 已知局限
+
+- 剩余 23 处、14 个文件：`ai` 13 处（7 个文件，其中 5 个页面带在途改动）、`settings` 3 处、`containers` 2 处、`group` 2 处、`security` 1 处、`toolbox` 1 处。
+- `website_config_center_page.dart` 与 `website_list_page_body.dart` 带其他会话的在途改动，本轮没有触碰；它们不在错误文案基线里。
+- 本轮只替换文案来源，没有评估各页面里对错误文本的二次加工。
+
+### 下一轮建议
+
+I-87 处理 `settings`、`group`、`containers`、`security`、`toolbox` 这五处小模块（合计 9 处、8 个文件），一次收掉后只剩 `ai` 模块的 13 处。
+
+### 待人类决定
+
+- 错误文案是否接入 `AppLocalizations`。
+- D13：两页证书健康度配色是否统一。
