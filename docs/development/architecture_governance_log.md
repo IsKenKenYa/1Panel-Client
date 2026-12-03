@@ -4577,3 +4577,62 @@ I-79 处理交换分区的请求体：需要路径、大小与任务标识，界
 
 - 交换分区界面是否补上路径选择与大小输入，以及是否需要展示任务日志。
 - D13：两页证书健康度配色是否统一。
+
+## I-79 交换分区请求体按上游结构体发送
+
+- 日期：2026-12-03
+- 主题：交换分区从「一个大小字符串」改成按条目提交，并补齐基础信息里的交换分区字段。
+- 对应问题：P1-20 的工具箱部分。
+
+### 发现
+
+| 事实 | 证据 |
+| --- | --- |
+| 上游 `/toolbox/device/update/swap` 绑定 `dto.SwapHelper{path, size, used, isNew, taskID}` | `agent/app/api/v2/device.go:183`、`agent/app/dto/device.go:25` |
+| `path` 为必填，`size` 单位为 MB，`size` 为 0 时关闭并移除该分区 | `agent/app/service/device.go:235` |
+| 基础信息里带 `swapMemoryUsed`、`swapMemoryAvailable`、`maxSize` 与 `swapDetails` | `agent/app/dto/device.go:12-17` |
+| 客户端只发 `{swap: 大小}`，基础信息只解析了 `swapMemoryTotal` | `updateDeviceSwap(String)`、`DeviceBaseInfo` |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/models/toolbox_models.dart` | 新增 `SwapHelper`；`DeviceBaseInfo` 增加 `swapMemoryUsed`、`swapMemoryAvailable`、`maxSwapSize`、`swapDetails` 四个字段的解析与序列化 |
+| `lib/api/v2/toolbox_v2.dart` | `updateDeviceSwap(SwapHelper)`，请求体取 `toJson()` |
+| `lib/data/repositories/toolbox_repository.dart` | 同步改为接收 `SwapHelper` |
+| `lib/features/toolbox/services/toolbox_device_service.dart` | `updateSwap(SwapHelper)` |
+| `lib/features/toolbox/providers/toolbox_device_provider.dart` | `updateSwap({path, sizeMb, used, isNew})`，路径为空时返回 `swap-path-empty`，任务标识用 `Uuid().v4()` 生成 |
+| `lib/features/toolbox/pages/toolbox_device_page_actions_part.dart` | 交换分区对话框改为按条目编辑：列出当前分区与各自大小，末尾提供新建路径与大小；只提交大小有变化的条目，新建条目单独提交 |
+| `lib/core/channel/native_channel_harmony_host.dart` | `saveNativeDevice` 与 `saveNativeDeviceSwap` 共用 `_saveNativeSwap`：按大小文本找到当前分区的路径后提交，没有可改分区时抛错 |
+| `lib/l10n/app_zh.arb`、`lib/l10n/app_en.arb` | 新增 `toolboxDeviceSwapNewEntry` |
+| 测试 | 基础信息解析与 `SwapHelper` 序列化各一条；provider 的交换分区用例改为断言路径、大小、`isNew` 与任务标识 |
+| `test/scripts/api_request_body_baseline.txt` | 删除 `updateDeviceSwap` 一条 |
+| `docs/development/api_request_body_inventory.md` | 该条标记为已处理 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/toolbox test/api/toolbox_api_test.dart` | 56 项全部通过 |
+| 请求体字段检查 | 基线从 21 条降到 20 条，退出 0 |
+
+### 提交
+
+- `87858ec7 fix(toolbox): 交换分区按上游结构体提交`
+
+### 已知局限
+
+- 新建分区需要用户自己填绝对路径（1Panel 前端用面板安装目录推导 `.1panel_swap`，客户端拿不到这个目录，本轮没有推测）。
+- 提交后没有打开任务日志页面，只重新加载基础信息；面板侧的任务记录可以在别处查看。
+- Harmony 原生页面的交换分区入口仍只传大小，路径取当前第一条分区；原生页面没有改造，也没有做 HAP 构建验证。
+
+### 下一轮建议
+
+I-80 处理 `lib/features/toolbox` 之外尚未闭环的请求体条目（容器镜像四个方法、备份账户五条），或转向 `lib/widgets` 目录收尾。
+
+### 待人类决定
+
+- 新建交换分区是否需要从面板配置推导默认路径。
+- 是否需要为交换分区接入任务日志页面。
+- D13：两页证书健康度配色是否统一。
