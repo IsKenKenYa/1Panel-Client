@@ -143,7 +143,7 @@ Mandatory constraints:
 - native and MDUI3 modes must share the same Dart non-UI core
 - no duplicated business rules between native and MDUI3 presentation stacks
 - platform-native UX enhancements must preserve shared state/service/repository contracts
-- business/UI code must call platform capabilities through reviewed facades such as `PlatformFileService`, `PlatformDiagnosticsService`, `PlatformDownloadService`, and `PlatformMediaService`
+- business/UI code must call platform capabilities through reviewed facades such as `PlatformFileService`, `PlatformDiagnosticsService`, and `PlatformDownloadService`
 - ArkTS bridge code may own file picker/save, URL/file opening, downloads, log export, media preview, terminal I/O, and biometric system integration, but must not own 1Panel business rules
 
 ## HarmonyOS Platform Bridge
