@@ -6909,3 +6909,60 @@ I-121 继续 T-B31：迁移 `native_channel_read_containers.dart` 的 5 处与 `
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-121 容器读通道改走仓库与服务
+
+- 日期：2026-12-04
+- 主题：把容器读通道里 3 处裸路径请求与 5 处直接取客户端改成仓库或服务调用。
+- 对应问题：P1-4（跨层访问）、P1-2（平行实现）。
+
+### 问题
+
+`native_channel_read_containers.dart` 里 9 处直接实现数据访问：
+
+| 处理 | 原来的做法 | 问题 |
+| --- | --- | --- |
+| 镜像、网络、卷三个列表 | `getCurrentClient()` 加 `ApiConstants.buildApiPath('/containers/...')` 裸请求 | 端点在通道层又写了一遍，与 `container_v2` 重复 |
+| 监听端口进程 | `getProcessApi().getListeningProcesses()` | 仓库已有同名方法 |
+| 镜像仓库、编排模版 | `getContainerApi().getRepos()`、`getTemplates()` | 服务已有 `listRepos`、`listTemplates` |
+| 容器内文件列表、文件内容 | `getFileApi().searchContainerFiles()`、`getContainerFileContent()` | 服务已有同名方法 |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/container_repository.dart` | 新增 `listContainerImages`、`searchContainerNetworks`、`searchContainerVolumes`，分别走 `ContainerV2Api` 的 `getAllImages`、`searchNetworks`、`searchVolumes` |
+| `lib/core/channel/native_channel_read_containers.dart` | 9 处全部改走仓库与服务；删掉裸路径、`ApiClientManager` 直接取用与三个不再需要的 import |
+| `test/scripts/channel_direct_api_baseline.txt` | 该文件一行删除，直接取用从 26 处降到 21 处 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 调用数 979 → 976（通道层的 3 个裸 `buildApiPath` 消失，端点仍在 `container_v2`） |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/channel test/features/containers` | 328 项全部通过 |
+| 原生通道分层检查 | 通过：当前 21 处 |
+| 文档数字检查 | 通过：路径 850、调用 976 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `b8b01b21 refactor(channel): 容器读通道改走仓库与服务`
+
+### 已知局限
+
+- 门禁的正则不统计 `getCurrentClient()` 形式的直接取用，所以迁移前该文件记录的 5 处其实是 9 处；本轮按实际 9 处全部迁移，基线数字仍按门禁统计口径记录。
+- `getComposeContent` 仍用 `getCurrentClient()` 加裸路径 `/containers/inspect`，因为它需要请求体里的 `detail` 字段，而 `InspectReq` 目前只有 `id` 与 `type`；下一轮要么扩展模型，要么在仓库加方法。
+- `ContainerRepository` 之前只有编排项目相关方法，本轮补了三个列表方法；容器模块其余操作仍走 `ContainerService` 直接调用客户端，服务层承担了数据访问职责，属于后续要理清的部分。
+
+### 下一轮建议
+
+I-122 继续 T-B31：处理 `native_channel_container_deep_handlers.dart` 的 3 处与 `native_channel_write_handlers.dart` 的 7 处；可先补仓库的项目表、镜像标签与保存方法。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
