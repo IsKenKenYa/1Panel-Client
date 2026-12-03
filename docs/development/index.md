@@ -19,7 +19,7 @@
 | `developer_knowledge_mcp.md` | 61 | Developer Knowledge MCP 使用指南 |
 | `development_environment_setup.md` | 476 | 1Panel 移动端APP - 开发环境设置文档 |
 | `documentation_map.md` | 227 | 文档体系现状 |
-| `duplicate_function_inventory.md` | 55 | 重复函数清单 |
+| `duplicate_function_inventory.md` | 54 | 重复函数清单 |
 | `duplicate_type_inventory.md` | 82 | 同名类型清单 |
 | `envelope_unwrapping_inventory.md` | 83 | 信封解包清单 |
 | `error_presentation_inventory.md` | 64 | 错误文案呈现清单 |

@@ -3,7 +3,6 @@ import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/container_models.dart';
 import '../../data/models/common_models.dart';
-import '../../data/models/runtime_models.dart';
 import '../../data/models/setting_models.dart';
 import 'api_response_parser.dart';
 
@@ -886,32 +885,6 @@ class ContainerV2Api {
   Future<Response<void>> pinComposeProject(ComposePin request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/compose/pin'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 读取 PHP 运行时容器配置
-  Future<Response<PHPContainerConfig>> loadPhpContainerConfig(int id) async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/runtimes/php/container/$id'),
-    );
-    final rawData = ApiResponseParser.unwrap(response.data);
-    final config = switch (rawData) {
-      Map<String, dynamic> map => PHPContainerConfig.fromJson(map),
-      _ => PHPContainerConfig(id: id),
-    };
-    return Response<PHPContainerConfig>(
-      data: config.id == 0 ? config.copyWith(id: id) : config,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新 PHP 运行时容器配置
-  Future<Response<void>> updatePhpContainerConfig(PHPContainerConfig request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/runtimes/php/container/update'),
       data: request.toJson(),
     );
   }

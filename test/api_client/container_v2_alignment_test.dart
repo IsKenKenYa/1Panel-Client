@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/container_v2.dart';
+import 'package:onepanel_client/api/v2/runtime_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
@@ -180,7 +181,7 @@ void main() {
             },
           };
 
-      final api = ContainerV2Api(client);
+      final api = RuntimeV2Api(client);
       final response = await api.loadPhpContainerConfig(9);
 
       expect(requestMethod, 'GET');
@@ -190,7 +191,7 @@ void main() {
     });
 
     test('aligns /runtimes/php/container/update route and payload', () async {
-      final api = ContainerV2Api(client);
+      final api = RuntimeV2Api(client);
 
       await api.updatePhpContainerConfig(
         const PHPContainerConfig(id: 9, containerName: 'php-84'),

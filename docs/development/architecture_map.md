@@ -343,7 +343,7 @@ flowchart LR
 | 概念 | 权威位置 | 现状 |
 | --- | --- | --- |
 | 接口信封 | `lib/core/network/api_envelope.dart` | 唯一成功码与 HTML 回退判定；统一解包入口在 `lib/api/v2/api_response_parser.dart`，仍有 39 处手工解信封，登记在 `envelope_unwrapping_baseline.txt` |
-| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 1,027 处调用；路径字符串本身分散在 39 个客户端 |
+| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 1,025 处调用；路径字符串本身分散在 39 个客户端 |
 | 路由 | `lib/config/app_route_constants.dart` + `RouteRegistry` | 141 个常量，注册表集中；仍有 2 处字符串字面量路由 |
 | 模块标识 | `features/shell/models/client_module.dart` | 9 个壳内模块的枚举唯一，但展示元数据与面板能力也混在这个文件 |
 | 主题与设计令牌 | `lib/core/theme/app_theme.dart`、`app_design_tokens.dart` | 单一主题入口；页面中仍有直接写颜色的 18 个文件 |

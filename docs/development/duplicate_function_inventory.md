@@ -17,9 +17,8 @@
 | 函数 | 组内文件数 | 出现位置 | 判定 |
 | --- | --- | --- | --- |
 | `_selectModule` | 3 | 桌面壳三处（通用壳、macOS 内容页、Windows 内容页） | 壳内容页合并（T-B10）时一并处理 |
-| `loadPhpContainerConfig` | 2 | `container_v2` 与 `runtime_v2` | 两个客户端之间的同名方法，归属问题未定 |
 
-基线文件记录 2 条，合计 5 处实现。
+基线文件记录 1 条，合计 3 处实现。
 
 ## 不纳入的类别
 
@@ -35,7 +34,6 @@
 | 优先级 | 组 | 处理方式 |
 | --- | --- | --- |
 | 中 | `_selectModule` | 与壳内容页合并（T-B10）一起处理 |
-| 待决策 | `loadPhpContainerConfig` | 依赖 `container_v2` 与 `docker_v2` 的客户归属 |
 
 ## 已处理
 
@@ -46,6 +44,7 @@
 | I-69 | `_onStrategyChanged`、`_toggleSelectionMode` | 防火墙三个页签收进 `FirewallRuleTabSelectionMixin` |
 | I-70 | `_channelLabel` | 发布通道文案收进 `core/config/release_channel_label.dart` |
 | I-71 | `initialize` | 运行态三个 PHP Provider 收进 `RuntimeManageArgsProvider` |
+| I-109 | `loadPhpContainerConfig`、`updatePhpContainerConfig` | 确认 `container_v2` 一侧没有调用方，删除这两个方法，端点归 `runtime_v2` |
 
 ## 维护规则
 
