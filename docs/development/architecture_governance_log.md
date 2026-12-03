@@ -7021,3 +7021,59 @@ I-123 继续 T-B31：处理 `native_channel_apps.dart`（2 处）与 `native_cha
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-123 应用商店与主机通道改走仓库
+
+- 日期：2026-12-04
+- 主题：把应用商店通道与主机通道里 4 处直接取客户端改走已有仓库方法。
+- 对应问题：P1-4（跨层访问）。
+
+### 问题
+
+| 通道方法 | 原来的做法 | 仓库已有能力 |
+| --- | --- | --- |
+| `loadAppDatabaseFormats` | `getDatabaseApi().loadFormatCollations` 直接调用 | 没有对应方法，需要补 |
+| `loadAppWebsiteDir` | `getSettingApi().getWebsiteDir` 直接调用 | 没有对应方法，需要补 |
+| `getNativeHostDiagnostics` | `getHostApi()` 后取摘要与协程信息 | `HostAssetRepository.getDiagnosticsSummary`、`getDiagnosticsGoroutines` |
+| `captureNativeHostProfile` | `getHostApi().createRuntimeProfile` | `HostAssetRepository.createRuntimeProfile` |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/database_repository.dart` | 新增 `loadFormatCollations` |
+| `lib/data/repositories/setting_repository.dart` | 新增 `getWebsiteDir`（该仓库此前只有 `ensureApi`，现在有了第一个业务方法） |
+| `lib/core/channel/native_channel_apps.dart` | 两个方法改走仓库，删掉直接取客户端与无用 import |
+| `lib/core/channel/native_channel_harmony_host.dart` | 两个方法改走 `HostAssetRepository`，删掉直接取客户端与无用 import |
+| `test/scripts/channel_direct_api_baseline.txt` | 两行删除，直接取用从 18 处降到 14 处 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/channel` | 293 项全部通过 |
+| 原生通道分层检查 | 通过：当前 14 处 |
+| 文档数字检查 | 通过：路径 850、调用 973（仓库方法复用已有客户端方法，端点与调用次数不变） |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `4b3d1a85 refactor(channel): 应用商店与主机通道改走仓库`
+
+### 已知局限
+
+- `SettingRepository` 现在只有一个业务方法，其余设置相关调用仍由 `SettingsService` 直接取客户端；后续要按设置模块成批收进仓库，而不是零散补方法。
+- 剩余 14 处：`native_channel_write_handlers.dart` 7 处、`native_channel_harmony_databases.dart` 3 处、`native_channel_database_deep_handlers.dart` 2 处、`native_channel_read_automation.dart` 与 `native_channel_read_website.dart` 各 1 处。
+- `native_channel_database_deep_handlers.dart` 的两处写在带测试注入工厂的辅助函数里，迁移要保留注入能力，属于单独一轮。
+
+### 下一轮建议
+
+I-124 处理 `native_channel_write_handlers.dart` 的 7 处：先按网站配置域分批（缓存、防盗链、BasicAuth、路径鉴权、负载均衡等），每批都改走 `WebsiteConfigRepository`。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
