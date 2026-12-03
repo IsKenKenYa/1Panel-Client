@@ -2,6 +2,7 @@ import 'package:onepanel_client/api/v2/ai_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/ai/agent_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class AgentsRepository {
   AgentsRepository({ApiClientManager? clientManager})
@@ -48,11 +49,7 @@ class AgentsRepository {
         info: keyword,
       ),
     );
-    return response.data ??
-        const PageResult<AgentItem>(
-          items: <AgentItem>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<AgentItem>();
   }
 
   Future<AgentItem> createAgent(AgentCreateReq request) async {
@@ -93,11 +90,7 @@ class AgentsRepository {
         name: name,
       ),
     );
-    return response.data ??
-        const PageResult<AgentAccountItem>(
-          items: <AgentAccountItem>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<AgentAccountItem>();
   }
 
   Future<void> createAccount(AgentAccountCreateReq request) async {

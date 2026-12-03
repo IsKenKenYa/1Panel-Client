@@ -3,6 +3,7 @@ import '../../core/services/base_component.dart';
 import '../../data/models/alert_models.dart';
 import '../../data/models/common_models.dart';
 import '../../data/repositories/alert_repository.dart';
+import '../../data/repositories/page_result_fallbacks.dart';
 
 /// 告警中心业务服务。
 ///
@@ -52,8 +53,7 @@ class AlertService extends BaseComponent {
           order: 'descending',
         ),
       );
-      return response.data ??
-          const PageResult<AlertInfo>(items: <AlertInfo>[], total: 0);
+      return response.data ?? emptyPageResult<AlertInfo>();
     });
   }
 
@@ -117,8 +117,7 @@ class AlertService extends BaseComponent {
       final response = await (await _ensureApi()).searchAlertLogs(
         AlertLogSearch(page: page, pageSize: pageSize, status: status),
       );
-      return response.data ??
-          const PageResult<AlertLog>(items: <AlertLog>[], total: 0);
+      return response.data ?? emptyPageResult<AlertLog>();
     });
   }
 
@@ -154,8 +153,7 @@ class AlertService extends BaseComponent {
           excludeTypes: hiddenConfigTypes,
         ),
       );
-      final result = response.data ??
-          const PageResult<AlertConfigInfo>(items: <AlertConfigInfo>[], total: 0);
+      final result = response.data ?? emptyPageResult<AlertConfigInfo>();
       return PageResult<AlertConfigInfo>(
         items: result.items
             .where((item) => !hiddenConfigTypes.contains(item.type))

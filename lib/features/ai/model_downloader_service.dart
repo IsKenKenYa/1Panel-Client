@@ -4,6 +4,7 @@ import '../../data/models/common_models.dart';
 import '../../data/models/model_downloader_models.dart';
 import '../../data/models/setting_models.dart';
 import '../../data/repositories/model_downloader_repository.dart';
+import '../../data/repositories/page_result_fallbacks.dart';
 
 /// 模型下载器业务服务。
 ///
@@ -80,8 +81,7 @@ class ModelDownloaderService extends BaseComponent {
       final response = await (await _ensureApi()).searchHuggingFaceModels(
         ModelSearch(page: page, pageSize: pageSize, query: query, sort: sort),
       );
-      return response.data ??
-          const PageResult<ModelItem>(items: <ModelItem>[], total: 0);
+      return response.data ?? emptyPageResult<ModelItem>();
     });
   }
 
@@ -124,8 +124,7 @@ class ModelDownloaderService extends BaseComponent {
       final response = await (await _ensureApi()).searchModelScopeModels(
         ModelSearch(page: page, pageSize: pageSize, query: query, sort: sort),
       );
-      return response.data ??
-          const PageResult<ModelItem>(items: <ModelItem>[], total: 0);
+      return response.data ?? emptyPageResult<ModelItem>();
     });
   }
 
@@ -175,8 +174,7 @@ class ModelDownloaderService extends BaseComponent {
           downloadType: downloadType,
         ),
       );
-      return response.data ??
-          const PageResult<LocalModelItem>(items: <LocalModelItem>[], total: 0);
+      return response.data ?? emptyPageResult<LocalModelItem>();
     });
   }
 
@@ -213,11 +211,7 @@ class ModelDownloaderService extends BaseComponent {
           includeLocal: includeLocal,
         ),
       );
-      return response.data ??
-          const PageResult<ModelDownloadTaskItem>(
-            items: <ModelDownloadTaskItem>[],
-            total: 0,
-          );
+      return response.data ?? emptyPageResult<ModelDownloadTaskItem>();
     });
   }
 

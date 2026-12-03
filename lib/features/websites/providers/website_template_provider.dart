@@ -3,6 +3,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/website_template_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 import '../services/website_template_service.dart';
 
@@ -17,10 +18,9 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
   String? error;
   String? operationError;
 
-  PageResult<WebsiteTemplateDto> templates =
-      PageResult<WebsiteTemplateDto>(items: const [], total: 0);
+  PageResult<WebsiteTemplateDto> templates = emptyPageResult<WebsiteTemplateDto>();
   PageResult<WebsiteTemplateOutputDto> outputs =
-      PageResult<WebsiteTemplateOutputDto>(items: const [], total: 0);
+      emptyPageResult<WebsiteTemplateOutputDto>();
   WebsiteTemplateDto? editingTemplate;
   String previewHtml = '';
 

@@ -4,6 +4,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 import 'package:onepanel_client/features/runtimes/services/php_runtime_service.dart';
 import 'runtime_manage_args_provider.dart';
 
@@ -18,10 +19,7 @@ class PhpExtensionsProvider extends ChangeNotifier
   String _keyword = '';
   PHPExtensionsRes _extensions = const PHPExtensionsRes();
   PageResult<PHPExtensionRecord> _extensionRecords =
-      const PageResult<PHPExtensionRecord>(
-    items: <PHPExtensionRecord>[],
-    total: 0,
-  );
+      emptyPageResult<PHPExtensionRecord>();
   bool _isOperating = false;
 
   String get keyword => _keyword;
@@ -68,10 +66,7 @@ class PhpExtensionsProvider extends ChangeNotifier
         stackTrace: stackTrace,
       );
       _extensions = const PHPExtensionsRes();
-      _extensionRecords = const PageResult<PHPExtensionRecord>(
-        items: <PHPExtensionRecord>[],
-        total: 0,
-      );
+      _extensionRecords = emptyPageResult<PHPExtensionRecord>();
       setError('runtime.detail.loadFailed');
     }
   }
@@ -211,10 +206,7 @@ class PhpExtensionsProvider extends ChangeNotifier
         'features.runtimes.providers.php_extensions',
         'load extension records failed: $error\n$stackTrace',
       );
-      _extensionRecords = const PageResult<PHPExtensionRecord>(
-        items: <PHPExtensionRecord>[],
-        total: 0,
-      );
+      _extensionRecords = emptyPageResult<PHPExtensionRecord>();
     }
   }
 }
