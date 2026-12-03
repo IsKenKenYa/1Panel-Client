@@ -33,7 +33,7 @@
 | `retrofit`、`retrofit_generator` | 全仓 0 处 `@RestApi` / package 引用 | 删除依赖 |
 | `freezed`、`freezed_annotation` | 全仓 0 处 `@freezed` / package 引用 | 删除依赖 |
 | `mockito` | 测试使用，原先放在生产依赖 | 移到 `dev_dependencies` |
-| `SnapshotV2Api` | 生产代码 0 处使用，但 `test/api_client/phaseC_batch3_contract_alignment_test.dart` 直接引用 | 保留；删除需要先迁移该测试 |
+| `SnapshotV2Api` | 生产代码 0 处使用，但 `test/api_client/phase_c_batch3_contract_alignment_test.dart` 直接引用 | 保留；删除需要先迁移该测试 |
 
 `SnapshotV2Api` 的保留是刻意的：它现在只服务一条接口约定测试，不能算完全无引用。把它和测试迁移放到后续单独一轮，避免本轮同时改生产客户端与测试。
 
@@ -302,7 +302,7 @@ I-05 做 T-A04d：统计并打印通过、失败、跳过数量；给手动集�
 
 | 改动 | 作用 |
 | --- | --- |
-| `test/api_client/phaseC_batch3_contract_alignment_test.dart` | 把快照重建用例改为调用 `SettingV2Api.recreateSnapshot`，使用 `SnapshotRecreate` 模型 |
+| `test/api_client/phase_c_batch3_contract_alignment_test.dart` | 把快照重建用例改为调用 `SettingV2Api.recreateSnapshot`，使用 `SnapshotRecreate` 模型 |
 | `lib/api/v2/snapshot_v2.dart` | 删除整个文件（128 行，含重复的 9 个端点与 3 个请求模型） |
 
 ### 验证结果
@@ -561,3 +561,63 @@ I-10 继续处理 T-A04b 的 5 文件试点，或者开始按类别清理 info�
 
 - 473 项 info 是一次集中清理，还是按目录分批清理。
 - 是否接受 warning 基线为 0、info 基线暂时保持 473。
+
+## I-10 清零静态分析 info
+
+- 日期：2026-12-03
+- 主题：Enforceable Architecture。把 473 项 info 清零，让 `flutter analyze` 本身直接通过。
+- 对应问题：P0-2 的收尾。
+
+### 为什么选这个点
+
+I-09 清零了 warning，但 info 仍有 473 项，CI 依赖基线脚本的“info 不致命”模式才能通过。清零后，静态分析门禁不再需要解释“为什么还有 473 项”，任何新诊断都会立即失败，规则更简单。
+
+### 实现方式
+
+| 类型 | 数量 | 处理 |
+| --- | --- | --- |
+| `test/debug`、`test/bugfix` 命令行调试脚本里的 `print` | 440 | 在这 9 个脚本首行加 `// ignore_for_file: avoid_print`，并在需要时同时忽略 `avoid_function_literals_in_foreach_calls` |
+| 测试文件里的局部辅助函数以下划线开头 | 21 | 改为不以单下划线开头的局部名称，同步更新调用处 |
+| 未使用的 import | 3 | 删除 import |
+| 相对路径导入 `lib` | 2 | 改为 `package:onepanel_client/...` |
+| 文档注释里的尖括号 | 3 | 用反引号包裹 |
+| 文件名不符合小写下划线 | 1 | `phaseC_batch3_contract_alignment_test.dart` 改为 `phase_c_batch3_contract_alignment_test.dart` |
+| 基线 | 1 | `analyze_baseline.txt` 从 473/0/0 改为 0/0/0 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!`，退出 0 |
+| 基线脚本 | 通过：info 0/0，warning 0/0，error 0/0 |
+| `test_runner unit` | 退出 0，通过 1372 项、跳过 4 项、失败套件 0 个 |
+| `test_runner ui` | 退出 0，通过 651 项、跳过 0 项、失败套件 0 个 |
+| 旧测试文件路径引用 | 文档里的 2 处路径已同步改为新文件名 |
+| 工作流 YAML | 8 个工作流解析通过 |
+
+### 提交
+
+- `dad9c3fa test(analyze): 清零静态分析 info 并更新基线`
+
+### 已知局限
+
+- 9 个命令行调试脚本使用文件级忽略；这些脚本不进入应用运行时路径，`print` 是它们预期的输出方式。如果它们进入生产代码，需要重新启用检查。
+- 文件名修改会影响外部文档、脚本或人工命令里的旧路径；本仓库内引用已同步，外部引用需要各自更新。
+- 基线为 0/0/0 后，本地仍然可以直接改大基线文件；CI 的“基线不允许上调”对比步骤只能拦住提交到主分支的改动。
+
+### 本轮没有做的事
+
+- 没有迁移 212 处缺密钥早退（T-A04b）。
+- 没有进入结构治理。
+- 没有在 GitHub Actions 上实际运行。
+
+### 下一轮建议
+
+测试门禁与静态分析这条线已经收口，剩余可做的只有 T-A04b。结构治理 T-B01 仍需要先解决 167 个在途文件。
+
+如果下一轮之前能把 167 个在途文件分组提交或隔离，建议直接进入 T-B01，并让边界守卫记录 154 与 148 的下降。
+
+### 待人类决定
+
+- 是否接受 9 个调试脚本使用文件级 `avoid_print` 忽略。
+- 167 个在途文件的处理方式。

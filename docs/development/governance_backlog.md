@@ -35,9 +35,9 @@
 
 - 对应问题：P0-2。
 - 状态：已完成（本地验证；GitHub Actions 实跑待确认）。
-- 完成内容：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`；错误立即失败，info 与 warning 分别对照 473 与 0 的基线，任一超限即失败，下降时提示下调基线；CI 的 analyze 步骤改为执行该脚本；增加“基线不允许上调”的对比步骤。
-- 验收：基线脚本正常时退出 0；info 基线临时改为 472 时退出 1；全仓 analyze 当前为 473 info、0 warning、0 error。
-- 风险：473 项 info 尚未清零；CI 的 Ubuntu 环境需要一次实际运行来确认诊断数与本地一致；本地仍可直接改大基线文件。
+- 完成内容：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`；错误立即失败，info、warning、error 分别不得超过基线；CI 的 analyze 步骤改为执行该脚本；增加“基线不允许上调”的对比步骤。I-09 与 I-10 已把基线从 473/32/0 逐级清零到 0/0/0。
+- 验收：基线脚本正常时退出 0；全仓 `flutter analyze --no-pub` 当前为 0 info、0 warning、0 error，退出 0。
+- 风险：CI 的 Ubuntu 环境需要一次实际运行来确认诊断数与本地一致；本地仍可直接改大基线文件。
 
 ### T-A03 架构守卫接入 CI 并固定工具版本
 
