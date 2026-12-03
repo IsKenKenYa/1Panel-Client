@@ -4890,3 +4890,49 @@ I-85 处理 `ai` 模块的 13 处；该模块有 5 个页面带在途改动，�
 
 - `_friendlyErrorMessages` 这套二次加工在友好文案之上是否还有价值。
 - 错误文案是否接入 `AppLocalizations`。
+
+## I-85 虚拟机模块错误文案统一
+
+- 日期：2026-12-04
+- 主题：按 T-B21 的批次继续迁移错误文案，本轮处理虚拟机模块。
+- 对应问题：P1-15。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/vm/widgets/vm_instance_dialogs.dart` | 2 处 `_error = error.toString()` 改为 `ErrorMessageUtils.userFacingMessage(error)` |
+| `vm_orphan_dialog.dart` | 2 处同样替换 |
+| `vm_monitor_dialog.dart` | 1 处同样替换 |
+| `test/scripts/raw_error_strings_baseline.txt` | 删除虚拟机模块 3 行，基线从 34 处降到 29 处 |
+| `docs/development/error_presentation_inventory.md` | 更新存量与分布两张表 |
+
+虚拟机模块现在 0 处。选择这个模块的原因：`ai` 模块有 5 个页面当前带在途改动，`vm` 是剩下能整块处理的模块里最大的一块。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/vm` | 43 项全部通过 |
+| 原始错误文本检查 | 存量 29 处，退出 0 |
+| `test_runner unit` | 退出 0；通过 1387 项、跳过 4 项 |
+
+### 提交
+
+- `32cac1db fix(vm): 错误文案统一走用户可读翻译`
+
+### 已知局限
+
+- 剩余 29 处分布：`ai` 13、`websites` 6、`settings` 3、`group` 2、`containers` 2、`security` 1、`toolbox` 1、`mcp` 1。
+- `vm_page.dart` 当前带其他会话的在途改动（页签布局调整），本轮没有触碰。
+- 与上一轮相同：本轮只替换文案来源，没有评估各页面里对错误文本的二次加工。
+
+### 下一轮建议
+
+I-86 处理 `websites` 模块的 6 处（6 个页面各 1 处，全部干净），或等 `ai` 模块的在途改动提交后处理它的 13 处。
+
+### 待人类决定
+
+- 错误文案是否接入 `AppLocalizations`。
+- D13：两页证书健康度配色是否统一。
