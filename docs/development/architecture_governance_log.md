@@ -4636,3 +4636,28 @@ I-80 处理 `lib/features/toolbox` 之外尚未闭环的请求体条目（容器
 - 新建交换分区是否需要从面板配置推导默认路径。
 - 是否需要为交换分区接入任务日志页面。
 - D13：两页证书健康度配色是否统一。
+
+## I-80 顶层导航组件迁移暂停
+
+- 日期：2026-12-03
+- 主题：`lib/widgets` 迁移在本轮无法完成，记录阻塞原因后就地停下。
+- 对应问题：P1-19。
+
+### 阻塞原因
+
+迁移需要改两个库内调用方的 import：`lib/features/shell/app_shell_page.dart` 与 `lib/features/shell/widgets/adaptive_shell_navigation_widget.dart`。这两个文件当前带有其他会话的在途改动（壳页面结构与导航重构），提交时会把对方未完成的工作一起带走。
+
+### 本轮实际动作
+
+在确认阻塞前已经完成了一次完整的迁移并跑通：3 个文件迁入 `lib/features/shell/widgets/navigation/`，7 个调用方改 import，目录布局脚本把 `lib/widgets` 加入禁止清单并做了反向验证，89 项壳模块用例通过。发现两个调用方带在途改动后，把这些改动全部恢复到迁移前的状态：文件移回 `lib/widgets/navigation/`，import 改回旧路径，脚本与文档段落恢复原样。
+
+工作树回到本轮开始时的样子，没有提交任何迁移改动。
+
+### 下一步
+
+等待 `app_shell_page.dart` 与 `adaptive_shell_navigation_widget.dart` 的在途改动提交后重做，步骤与本轮已验证的那次一致。
+
+### 待人类决定
+
+- `lib/widgets/navigation` 的 3 个文件最终归到 `lib/features/shell/widgets/navigation/` 还是 `lib/shared/widgets/navigation/`（前者与调用方一致，后者作为通用组件库更合适）。
+- D13：两页证书健康度配色是否统一。
