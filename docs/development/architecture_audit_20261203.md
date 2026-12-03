@@ -597,6 +597,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 | D10 | 文档归档与删除权限 | 是否允许把过期路线图、复盘、旧审计报告移入归档目录并从主索引移除 |
 | D11 | 三条未接线原生通道的处理 | `onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance` 的原生侧已有处理器、Dart 侧无调用方：接线到界面，或两侧一起删除 |
 | D12 | 文档里两种模块口径的措辞 | 「34 个 V2 API 模块」与「33 个功能模块目录」是否需要长期维持两种说法，或改为统一术语 |
+| D13 | 证书健康度的配色 | 网站证书列表页用主色与第三色表示健康与临近到期，站点 SSL 页用语义色 `success` 与 `warning`；两页是否统一为一套配色 |
 
 ## 9. 术语表
 

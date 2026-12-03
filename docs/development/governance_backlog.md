@@ -402,6 +402,22 @@
 - 验收：每条通道只有「已接线且有调用方」或「两侧都不存在」两种状态，不再存在单侧实现。
 - 风险：删除要同时改 `windows/runner` 与 `macos/Runner` 的原生代码，需要跑 Windows 与 Apple 构建门禁。
 
+### T-B17 网站模块剩余重复的收口
+
+- 对应问题：P1-2。
+- 前置：`website_config_center_page.dart` 的在途改动提交。
+- 范围：`WebsiteConfigPage` 有 4 处相同的路由构造（2 处在 `website_config_center_page.dart`、1 处 `website_routing_rules_page.dart`、1 处 `website_security_access_page.dart`），在页面类上增加静态 `open` 方法后统一调用；`updateHttpsConfig` 在两个 service 里的重复实现与 `_channelLabel` 的两份映射一并处理。
+- 验收：`WebsiteConfigPage` 的路由构造只剩页面类里的一个方法；相关重复函数从扫描报告中消失。
+- 风险：路由构造改动会影响页面跳转，需要跑 UI 门禁与网站模块测试。
+
+### T-B18 重复函数扫描接入门禁
+
+- 对应问题：P1-2、P1-17。
+- 前置：无。
+- 范围：把 `architecture-review-20261203/dup_funcs.py` 的判定逻辑整理成 `test/scripts/check_duplicate_functions.dart`，用允许清单登记框架结构（`initState`、`dispose`、`toJson`）与确有必要的成对实现，其余逐字符相同的函数直接失败。
+- 验收：新增的重复函数在提交前就会被拦下；清单条目在重复消失后提醒移除。
+- 风险：判定只覆盖逐字符相同的函数体，语义相同但写法不同的重复仍需人工发现，门禁不能宣称覆盖全部重复。
+
 ## 任务依赖图
 
 ```mermaid

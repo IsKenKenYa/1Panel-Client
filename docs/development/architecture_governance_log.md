@@ -3795,3 +3795,65 @@ I-66 处理 `_localizedHealthLabel` 与 `_openAdvanced` 这两组网站模块内
 - 是否接受容量文本从 `15.0 KB` 变为 `15 KB` 这类统一化差异。
 - D11：三条未接线原生通道的处理方式。
 - 其余见 ROI 文档末尾清单。
+
+## I-66 证书健康度文案收成唯一实现
+
+- 日期：2026-12-03
+- 主题：网站模块里证书健康度文案有两份逐字符相同的实现，收成一处；配色差异登记为待决策。
+- 对应问题：P1-2。
+
+### 核对结果
+
+两个页面各有一份 `_localizedHealthLabel(BuildContext, CertificateHealthStatus)`，逐字符相同，都把四种健康状态翻成中英文文案：
+
+| 位置 |
+| --- |
+| `lib/features/websites/pages/website_site_ssl_page.dart` |
+| `lib/features/websites/pages/website_ssl_center_page.dart` |
+
+相邻的 `_healthColor` 名字相同但配色不同，属于语义分歧，不作为重复处理：
+
+| 状态 | 站点 SSL 页 | 证书列表页 |
+| --- | --- | --- |
+| 健康 | `AppDesignTokens.success` | `colorScheme.primary` |
+| 临近到期 | `AppDesignTokens.warning` | `colorScheme.tertiary` |
+| 已过期 | `colorScheme.error` | `colorScheme.error` |
+| 未知 | `colorScheme.secondary` | `colorScheme.secondary` |
+
+两页的配色差异会改变界面观感，需要人类确定统一方向，因此记为决策 D13，本轮不动。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/websites/widgets/certificate_health_label.dart` | 新增，提供 `certificateHealthLabel(BuildContext, CertificateHealthStatus)` |
+| `website_site_ssl_page.dart` | 删除私有 `_localizedHealthLabel`，调用改为共享函数 |
+| `website_ssl_center_page.dart` | 同上 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/websites` | 58 项全部通过 |
+| 重复扫描 | `_localizedHealthLabel` 不再出现在报告中 |
+
+### 提交
+
+- `c9a5dee9 refactor(websites): 证书健康度文案收成唯一实现`
+
+### 已知局限
+
+- 同模块还有三处重复没有处理：`WebsiteConfigPage` 有 4 处相同的路由构造（其中 2 处所在文件有在途改动）、`updateHttpsConfig` 在两个 service 里重复、`_channelLabel` 在路由配置与设置页各一份。已登记为 T-B17。
+- `_healthColor` 的配色分歧没有统一，记为 D13；在两页统一之前，健康度配色仍有两套。
+- 重复判定只覆盖逐字符相同的函数体。
+
+### 下一轮建议
+
+I-67 把重复函数扫描整理成门禁脚本（T-B18），让这类重复在提交前被拦下。
+
+### 待人类决定
+
+- D13：两页证书健康度配色是否统一，统一到语义色还是主题色。
+- D11：三条未接线原生通道的处理方式。
+- 其余见 ROI 文档末尾清单。
