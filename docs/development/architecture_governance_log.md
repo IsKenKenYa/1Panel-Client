@@ -4845,3 +4845,48 @@ I-84 按同样步骤迁移 `databases` 模块的 11 处，或处理 `ai` 模块�
 
 - 错误文案是否要接入 `AppLocalizations`，按当前语言显示。
 - D13：两页证书健康度配色是否统一。
+
+## I-84 数据库模块错误文案统一
+
+- 日期：2026-12-04
+- 主题：按 T-B21 的批次继续迁移错误文案，本轮处理数据库模块。
+- 对应问题：P1-15。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/databases/databases_provider.dart` | 5 处 `_error = e.toString()` 改为 `ErrorMessageUtils.userFacingMessage(e)` |
+| `database_mongodb_page.dart` 等 6 个页面 | 各 1 处同样替换，共 6 处 |
+| `test/scripts/raw_error_strings_baseline.txt` | 删除数据库模块 7 行，基线从 45 处降到 34 处 |
+| `docs/development/error_presentation_inventory.md` | 更新存量与分布两张表 |
+
+数据库模块现在 0 处，与文件模块一致。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/databases` | 36 项全部通过 |
+| 原始错误文本检查 | 存量 34 处，退出 0 |
+| `test_runner unit` | 退出 0；通过 1387 项、跳过 4 项 |
+
+### 提交
+
+- `6b866078 fix(databases): 错误文案统一走用户可读翻译`
+
+### 已知局限
+
+- 数据库模块的 Provider 里有一处把错误文本再传给 `_friendlyErrorMessages` 做二次加工，本轮只替换了来源，没有评估这套二次加工是否还需要（它现在接收的已经是友好文案）。
+- 剩余 34 处分布：`ai` 13、`websites` 6、`vm` 5、`settings` 3、`group` 2、`containers` 2、`security` 1、`toolbox` 1 等。
+- 用例断言错误文本的地方本轮没有涉及，数据库模块现有用例只看成功与失败分支。
+
+### 下一轮建议
+
+I-85 处理 `ai` 模块的 13 处；该模块有 5 个页面带在途改动，需要先确认这些文件的状态，必要时先做 `vm` 或 `websites`。
+
+### 待人类决定
+
+- `_friendlyErrorMessages` 这套二次加工在友好文案之上是否还有价值。
+- 错误文案是否接入 `AppLocalizations`。
