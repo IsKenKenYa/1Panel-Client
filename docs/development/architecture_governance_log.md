@@ -3206,3 +3206,65 @@ I-57 可以处理 `PlatformDownloadService` 的接口形状，把「支持下载
 - `PlatformDownloadService` 抽象接口是否保留（保留则需要让调用方改用接口，删除则 `OhosDownloadService` 直接作具体类型使用）。
 - 媒体预览能力是否在近期规划内。
 - 设计稿目录的归属。
+
+## I-57 删除遗留认证模块
+
+- 日期：2026-12-03
+- 主题：按删除判定清理一整套没有生产调用方的认证实现。
+- 对应问题：P1-2 同一职责存在多套表现层实现。
+
+### 发现方式
+
+写了一个临时扫描脚本，统计 `lib/` 下每个 Dart 文件的名字是否出现在其他文件的内容里，得到 30 个候选。逐个核对 import 关系后确认 `lib/features/auth` 是唯一的大块：
+
+| 事实 | 证据 |
+| --- | --- |
+| 5 个文件共 1,150 行 | `auth_provider` 372、`login_page` 497、`auth_service` 125、`auth_repository` 94、`auth_session_store` 62 |
+| 生产代码零引用 | `grep -rn "features/auth/" lib` 只命中模块内部互相 import |
+| 类名零引用 | `AuthProvider`、`AuthRepository`、`AuthService`、`AuthSessionStore`、`LoginPage` 在 `lib/` 之外没有任何命中 |
+| 真实调用方只有测试 | `test/features/auth/auth_provider_test.dart` 与 `auth_service_test.dart` |
+| 真实登录链路在别处 | 面板适配层 `lib/features/server/panels/panel_presentation.dart` 提供登录表单；DPanel 会话在 `lib/features/security/widgets/panel_session_auth_sheet.dart` |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/auth/` 下 5 个文件 | 删除 |
+| `test/features/auth/auth_provider_test.dart`、`auth_service_test.dart` | 删除（被测对象已不存在） |
+| `test/scripts/check_doc_metrics.dart` | 功能模块期望值 34 改为 33，校验输出同步 |
+| `README.md`、`README.zh.md`、`CLAUDE.md` | `features/` 目录注释从 34 个模块改为 33 个模块 |
+| `docs/development/architecture_map.md` | 模块地图去掉 `auth`，模块总数 34 改为 33，登记「全部平铺」那一类里去掉了 `auth` |
+| `docs/development/architecture_audit_20261203.md` | P1-2 补上本次修复状态 |
+
+`test/features/auth/` 目录随后为空并被移除，`test/auth/token_auth_test.dart` 与本次删除无关（它测试 `OnePanelAuthHeaders` 的签名逻辑），保持不变。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_doc_metrics.dart` | 通过：模型 135、客户端 39、模块 33、路径 870、调用 1,029 |
+| `check_architecture_boundaries.dart` | 通过：158/158、146/146、0/0 |
+| 文档索引 | 一致 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+| 全仓残留引用 | `grep -rn "features/auth" lib test` 与 `grep` 测试脚本均无命中 |
+
+### 提交
+
+- `5e6b258a refactor(auth): 删除没有生产调用方的遗留认证模块`
+
+### 已知局限
+
+- 模块数量从 34 变成 33 之后，README 与 CLAUDE 里仍有多处写「34 个 V2 API 模块」与「34 个模块」，这些指的是 API 模块数量（`lib/api/v2` 下的模块划分），与功能模块目录数量是两个口径。文档数字检查只校验目录数量这一个口径，两处口径混用仍可能让读者误解，是否统一措辞留待人类决定。
+- 临时扫描脚本的判定只比较文件名是否出现在其他文件内容里，存在漏报与误报，核对结论都以 import 关系为准。剩下的候选（`api_exception_handler`、`module_stack_preserver`、`list_detail_host`、`openresty_json_editor`、`openresty_json_view`、`logger_example` 等）逐个复核后再处理。
+- 删除的是实现与界面，`data/models/auth_models.dart` 与 `api/v2/auth_v2.dart` 属于真实链路，保留。
+
+### 下一轮建议
+
+I-58 继续核对扫描出的其余候选文件，确认无引用后删除；或处理 `PlatformDownloadService` 的接口形状。
+
+### 待人类决定
+
+- 文档里「34 个 V2 API 模块」与「33 个功能模块」两种口径是否要在措辞上明确区分。
+- 媒体预览与用户管理这类已删除能力是否需要重新实现。
+- 设计稿目录的归属。

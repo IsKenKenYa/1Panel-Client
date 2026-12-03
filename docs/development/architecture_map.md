@@ -274,14 +274,16 @@ flowchart LR
 
 ## 6. 模块地图
 
-34 个功能模块全部位于 `lib/features`，按业务归属可以分成四组：
+33 个功能模块全部位于 `lib/features`，按业务归属可以分成四组：
 
 | 分组 | 模块 |
 | --- | --- |
-| 壳与连接 | `shell`、`server`、`onboarding`、`auth`、`security`、`settings` |
+| 壳与连接 | `shell`、`server`、`onboarding`、`security`、`settings` |
 | 核心运维 | `dashboard`、`containers`、`files`、`websites`、`apps`、`databases`、`ai`、`runtimes`、`monitoring`、`logs` |
 | 扩展运维 | `firewall`、`backups`、`cronjobs`、`ssh`、`terminal`、`processes`、`host_assets`、`commands`、`script_library`、`toolbox`、`openresty`、`vm`、`orchestration`、`alert` |
 | 辅助与占位 | `group`、`operations_center`、`security_gateway`、`app_update` |
+
+登录与认证的界面由面板适配层（`server` 模块的 `PanelPresentation`）与 `security` 模块的会话面板承载，`lib/features/auth` 这套遗留实现的 5 个文件（1,150 行）在 I-57 删除。
 
 模块规模前六：`websites` 11,291 行、`files` 10,911 行、`ai` 7,498 行、`containers` 6,539 行、`settings` 6,417 行、`runtimes` 5,929 行。
 
@@ -293,9 +295,9 @@ flowchart LR
 2. Provider 在根目录：`ai_provider.dart`、`containers_provider.dart`、`settings_provider.dart`。
 3. 使用 `controllers/` 与 `platform/` 代替 `providers/`：`shell`。
 4. 自带数据层：`monitoring/data/datasources`、`monitoring/models`。
-5. 全部平铺：`auth`、`onboarding`、`operations_center`。
+5. 全部平铺：`onboarding`、`operations_center`。
 
-34 个功能模块里只有 9 个是壳内模块，其余通过路由进入。下表的登记点针对壳内模块；新增普通功能页面只需要路由常量与路由条目，若要在原生轨道提供入口，还需要改对应原生侧栏或模块枚举。
+33 个功能模块里只有 9 个是壳内模块，其余通过路由进入。下表的登记点针对壳内模块；新增普通功能页面只需要路由常量与路由条目，若要在原生轨道提供入口，还需要改对应原生侧栏或模块枚举。
 
 | 登记点 | 文件 | 现状 |
 | --- | --- | --- |
