@@ -302,7 +302,7 @@ void main() {
       );
 
       expect(result['success'], isFalse);
-      expect(result['error'], contains('No API config available'));
+      expect(result['error'], contains('未配置服务器连接'));
     });
 
     test('grantDatabaseUser 缺 db 快速失败', () async {
