@@ -719,16 +719,10 @@ class ContainersProvider extends ChangeNotifier with SafeChangeNotifier {
   }
 
   /// 删除镜像
-  Future<bool> deleteImage(String imageId) async {
+  Future<bool> deleteImage(String imageName) async {
     try {
       await _ensureService();
-      final id = int.tryParse(imageId);
-      if (id == null) {
-        _data = _data.copyWith(error: '删除镜像失败: 无效镜像ID');
-        notifyListeners();
-        return false;
-      }
-      await _service!.removeImage(id);
+      await _service!.removeImage(imageName);
       await loadImages(); // 刷新列表
       return true;
     } catch (e) {

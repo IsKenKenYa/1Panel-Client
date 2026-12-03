@@ -178,11 +178,13 @@ void main() {
       expect(provider.data.error, contains('停止容器失败'));
     });
 
-    test('deleteImage rejects non numeric id without touching service',
-        () async {
-      expect(await provider.deleteImage('abc'), isFalse);
-      expect(provider.data.error, contains('无效镜像ID'));
-      verifyNever(() => service.removeImage(any()));
+    test('deleteImage 按镜像名称调用服务并刷新列表', () async {
+      when(() => service.removeImage('nginx:latest')).thenAnswer((_) async {});
+      when(() => service.listImages())
+          .thenAnswer((_) async => const <ContainerImage>[]);
+
+      expect(await provider.deleteImage('nginx:latest'), isTrue);
+      verify(() => service.removeImage('nginx:latest')).called(1);
     });
 
     test('commitContainer refreshes images instead of containers', () async {

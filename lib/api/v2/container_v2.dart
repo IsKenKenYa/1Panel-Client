@@ -537,17 +537,17 @@ class ContainerV2Api {
   }
 
   /// 删除镜像
-  Future<Response<ContainerPruneReport>> removeImage(
-      BatchDelete request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+  /// 删除镜像
+  ///
+  /// 上游 `/containers/image/remove` 的请求体是 `dto.BatchDelete`，`names` 为必填，
+  /// 用镜像名称标识要删除的对象。
+  Future<Response<void>> removeImage(
+    List<String> names, {
+    bool force = false,
+  }) async {
+    return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/image/remove'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: ApiResponseParser.extractData(response, ContainerPruneReport.fromJson),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
+      data: <String, dynamic>{'names': names, 'force': force},
     );
   }
 
@@ -605,10 +605,16 @@ class ContainerV2Api {
   }
 
   /// 删除网络
-  Future<Response<void>> deleteNetwork(BatchDelete request) async {
+  ///
+  /// 上游 `/containers/network/del` 的请求体是 `dto.BatchDelete`，`names` 为必填，
+  /// 用网络名称标识要删除的对象。
+  Future<Response<void>> deleteNetwork(
+    List<String> names, {
+    bool force = false,
+  }) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/network/del'),
-      data: request.toJson(),
+      data: <String, dynamic>{'names': names, 'force': force},
     );
   }
 
@@ -650,10 +656,16 @@ class ContainerV2Api {
   }
 
   /// 删除卷
-  Future<Response<void>> deleteVolume(BatchDelete request) async {
+  ///
+  /// 上游 `/containers/volume/del` 的请求体是 `dto.BatchDelete`，`names` 为必填，
+  /// 用卷名称标识要删除的对象。
+  Future<Response<void>> deleteVolume(
+    List<String> names, {
+    bool force = false,
+  }) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/volume/del'),
-      data: request.toJson(),
+      data: <String, dynamic>{'names': names, 'force': force},
     );
   }
 

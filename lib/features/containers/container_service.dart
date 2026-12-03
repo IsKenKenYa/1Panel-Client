@@ -170,10 +170,10 @@ class ContainerService extends BaseComponent {
     });
   }
 
-  Future<void> removeImage(int imageId) {
+  Future<void> removeImage(String imageName) {
     return runGuarded(() async {
       final api = await _ensureApi();
-      await api.removeImage(BatchDelete(ids: [imageId]));
+      await api.removeImage(<String>[imageName]);
     });
   }
 
