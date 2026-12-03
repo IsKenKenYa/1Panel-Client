@@ -414,7 +414,9 @@
 
 - 对应问题：P1-2、P1-17。
 - 前置：无。
+- 状态：完成（I-67）。
 - 范围：把 `architecture-review-20261203/dup_funcs.py` 的判定逻辑整理成 `test/scripts/check_duplicate_functions.dart`，用允许清单登记框架结构（`initState`、`dispose`、`toJson`）与确有必要的成对实现，其余逐字符相同的函数直接失败。
+- 交付：新增检查脚本与基线 `duplicate_function_baseline.txt`（14 组、42 处实现），框架固定方法按名字排除；新增 `docs/development/duplicate_function_inventory.md` 逐组写出出现位置与处理优先级；检查接入 CI 与 `unit` 门禁。
 - 验收：新增的重复函数在提交前就会被拦下；清单条目在重复消失后提醒移除。
 - 风险：判定只覆盖逐字符相同的函数体，语义相同但写法不同的重复仍需人工发现，门禁不能宣称覆盖全部重复。
 

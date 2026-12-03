@@ -3857,3 +3857,76 @@ I-67 把重复函数扫描整理成门禁脚本（T-B18），让这类重复在�
 - D13：两页证书健康度配色是否统一，统一到语义色还是主题色。
 - D11：三条未接线原生通道的处理方式。
 - 其余见 ROI 文档末尾清单。
+
+## I-67 冻结逐字符相同的函数体
+
+- 日期：2026-12-03
+- 主题：把「重复函数扫描」从一次性脚本变成门禁，防止重复继续增长。
+- 对应任务：T-B18。
+
+### 判定方式
+
+在 `lib/` 的 Dart 文件里找出带方法体的函数，把方法体压成单行（去掉空白与行内注释），要求至少包含三条语句才参与统计。同一个函数名在多个文件里出现完全相同的函数体时算一组重复。`initState`、`dispose`、`build`、`toJson`、`fromJson`、`props`、`toString`、`didUpdateWidget`、`didChangeDependencies`、`createState` 这十个框架固定方法按名字排除。
+
+### 首次运行结果
+
+现存 14 组、合计 42 处实现：
+
+| 函数 | 处数 | 主要位置 |
+| --- | --- | --- |
+| `updateSearchQuery` | 6 | 主机资产、计划任务、脚本库、AI MCP、命令、备份账户六个 Provider |
+| `_ensureApi` | 4 | 网站模块两个 service 与两个仓库 |
+| `updateKeyword` | 4 | 运行态三个 PHP Provider 与 SSH 日志 Provider |
+| `updateGroupFilter` | 3 | 主机资产、计划任务、脚本库 Provider |
+| `clearError` | 3 | 设置、监控、网站 Provider |
+| `initialize` | 3 | 运行态三个 PHP Provider |
+| `_selectModule` | 3 | 桌面壳三处 |
+| `_onStrategyChanged` | 3 | 防火墙三个标签页 |
+| `_toggleSelectionMode` | 3 | 防火墙三个标签页 |
+| `_channelLabel` | 2 | 路由配置页与设置页反馈中心 |
+| `_isEnabled` | 2 | 设置页与系统设置页 |
+| `_buildStandaloneProvider` | 2 | 系统设置页与终端设置页 |
+| `_ensureWebsiteApi` | 2 | 网站仓库与网站 SSL 仓库 |
+| `loadPhpContainerConfig` | 2 | `container_v2` 与 `runtime_v2` |
+
+对照组里最值得先处理的是 `updateSearchQuery`、`updateGroupFilter`、`updateKeyword` 三组：13 处实现做的是同一件事，收敛成共享基类后能一处改全部生效。`_ensureApi` 与 `_ensureWebsiteApi` 可在仓库基类里提供。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `test/scripts/check_duplicate_functions.dart` | 新增检查 |
+| `test/scripts/duplicate_function_baseline.txt` | 新增基线，14 条 |
+| `docs/development/duplicate_function_inventory.md` | 新增清单，逐组写出现位置、判定与处理优先级 |
+| `test/scripts/test_runner.dart`、`.github/workflows/flutter-ci.yml` | 接入门禁 |
+| `docs/development/guard_reference.md`、`governance_backlog.md` | 登记检查与进展 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 重复函数检查 | 14 个已知分组，退出 0 |
+| 反向验证 | 基线为空时以退出 1 列出 14 组重复 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `test_runner unit` | 退出 0；通过 1378 项、跳过 4 项 |
+| 工作流 YAML | 9 个解析通过 |
+
+### 提交
+
+- `f842b9c5 chore(guards): 冻结逐字符相同的函数体`
+
+### 已知局限
+
+- 只覆盖逐字符相同的函数体。语义相同但写法不同的重复（例如前面几轮遇到的缩进不同的等价 switch）发现不了。
+- 判定依赖「方法体至少三条语句」，两条语句的小方法不计入；这类小重复会继续存在。
+- 同名但函数体不同的两组（`_ensureApi` 在不同层次、`clearError` 在不同 Provider）按名字分组，若将来两个同名函数在各自层次里增长，基线会按名字合并计数，需要人工核对。
+
+### 下一轮建议
+
+I-68 处理第一优先级的 `updateSearchQuery`、`updateGroupFilter`、`updateKeyword` 三组，把 13 处实现收敛到一处。
+
+### 待人类决定
+
+- 是否同意为此引入一个带搜索与分组状态的通知者基类（会改动 6 个 Provider 的继承关系）。
+- D13：两页证书健康度配色是否统一。
+- 其余见 ROI 文档末尾清单。
