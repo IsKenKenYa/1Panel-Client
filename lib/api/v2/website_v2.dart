@@ -398,13 +398,6 @@ class WebsiteV2Api {
     return list.whereType<Map<String, dynamic>>().toList();
   }
 
-  Future<void> operateCustomRewrite(Map<String, dynamic> request) async {
-    await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/rewrite/custom'),
-      data: request,
-    );
-  }
-
   Future<void> updateWebsiteRewrite({
     required int websiteId,
     required String name,
@@ -494,13 +487,6 @@ class WebsiteV2Api {
   Future<void> updateWebsiteCorsConfig(Map<String, dynamic> request) async {
     await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/cors/update'),
-      data: request,
-    );
-  }
-
-  Future<void> operateCrossSiteAccess(Map<String, dynamic> request) async {
-    await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/crosssite'),
       data: request,
     );
   }
@@ -622,13 +608,6 @@ class WebsiteV2Api {
   Future<void> updateWebsiteStreamConfig(Map<String, dynamic> request) async {
     await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/stream/update'),
-      data: request,
-    );
-  }
-
-  Future<void> execWebsiteComposer(Map<String, dynamic> request) async {
-    await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/exec/composer'),
       data: request,
     );
   }
@@ -800,24 +779,6 @@ class WebsiteV2Api {
         'name': name,
         'content': content,
       },
-    );
-  }
-
-  // ==================== New website endpoints (R5 API adaptation) ====================
-
-  /// Batch set SSL for multiple websites.
-  Future<void> batchSetSsl(Map<String, dynamic> request) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/websites/batch/ssl'),
-      data: request,
-    );
-  }
-
-  /// Change website group.
-  Future<void> changeWebsiteGroup(Map<String, dynamic> request) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/websites/group/change'),
-      data: request,
     );
   }
 
