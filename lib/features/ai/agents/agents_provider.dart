@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/ai/agent_models.dart';
 
 import 'agents_repository.dart';
@@ -95,7 +96,7 @@ class AgentsProvider extends ChangeNotifier with SafeChangeNotifier {
         error: error,
         stackTrace: stackTrace,
       );
-      _error = error.toString();
+      _error = ErrorMessageUtils.userFacingMessage(error);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -121,7 +122,7 @@ class AgentsProvider extends ChangeNotifier with SafeChangeNotifier {
         error: error,
         stackTrace: stackTrace,
       );
-      _error = error.toString();
+      _error = ErrorMessageUtils.userFacingMessage(error);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -143,7 +144,7 @@ class AgentsProvider extends ChangeNotifier with SafeChangeNotifier {
     try {
       await _loadAccounts();
     } catch (error) {
-      _error = error.toString();
+      _error = ErrorMessageUtils.userFacingMessage(error);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -191,6 +192,6 @@ class AgentsProvider extends ChangeNotifier with SafeChangeNotifier {
       error: error,
       stackTrace: stackTrace,
     );
-    _error = error.toString();
+    _error = ErrorMessageUtils.userFacingMessage(error);
   }
 }

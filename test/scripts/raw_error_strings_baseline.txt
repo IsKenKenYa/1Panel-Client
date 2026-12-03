@@ -1,8 +1,6 @@
 # 界面状态里直接存放原始异常文本的存量基线。
 # 每行「文件路径 数量」，只允许下调。
 # 目标写法是 ErrorMessageUtils.userFacingMessage(error)，见 docs/development/error_presentation_inventory.md。
-lib/features/ai/agents/agents_provider.dart 4
-lib/features/ai/mcp_server_provider.dart 5
 lib/features/ai/pages/ai_accounts_page.dart 1
 lib/features/ai/pages/ai_agents_page.dart 1
 lib/features/ai/pages/ai_gpu_history_page.dart 1
