@@ -3095,3 +3095,64 @@ I-55 可以处理 `task_log_v2` 最后 1 处，或转向其他未被在途改动
 - 解析失败是否改成显式抛出。
 - `panel_session_client`、`dpanel_adapter` 是否纳入统一入口。
 - 设计稿目录的归属。
+
+## I-55 工作流触发路径检查
+
+- 日期：2026-12-03
+- 主题：把「改工作流必须把自身写进 paths」这条规则变成机器检查，并顺手收掉最后一处解包。
+- 对应问题：P1-18 的一部分。
+
+### 发现
+
+`AGENTS.md` 写明「改动 workflow 文件时，同一提交把 `.github/workflows/<自身文件>` 加进该 workflow 的 `paths`」。9 个工作流里 5 个没有 `paths` 过滤（不适用），3 个已经包含自身文件，`doc-sync-check.yml` 漏了：
+
+```
+paths:
+  - 'AGENTS.md'
+  - 'CLAUDE.md'
+  - '.kiro/**'
+  - 'docs/development/**'
+```
+
+结果是只改这个工作流本身时它不会运行，规则形同虚设。
+
+### 实现方式
+
+| 动作 | 对象 |
+| --- | --- |
+| 补触发路径 | `.github/workflows/doc-sync-check.yml` 的 `paths` 加上自身 |
+| 新增检查 | `test/scripts/check_workflow_triggers.dart`：带 `paths` 过滤的工作流必须包含自身文件；每个工作流必须有顶层 `name` 与 `on` |
+| 接入门禁 | CI 架构守卫与 `test_runner unit` |
+| 顺带收口 | `task_log_v2.dart` 最后 1 处 `response.data?['data'] as int? ?? 0` 改为 `ApiResponseParser.unwrap` |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 工作流守卫 | 9 个工作流全部通过 |
+| 工作流守卫反向验证 | 补路径前该检查以「doc-sync-check.yml 使用 paths 过滤但没有把自身文件加进 paths」退出 1 |
+| 工作流 YAML | 9 个解析通过 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 信封解包守卫 | 40 → 39 处，`task_log_v2` 清零 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `b5ddcdd4 fix(ci): 补上工作流自身的触发路径并收口一处解包`
+- `1a2458d4 chore(guards): 检查工作流自身触发路径`
+
+### 已知局限
+
+- 检查是文本级的：只要 `paths` 里出现自身路径字符串就算通过，不校验 `paths` 是否写在正确的触发分支下。
+- 纯 Dart 改动触发原生构建、HarmonyOS 与 Web 构建仍未实现，这是 P1-18 的主体，需要单独设计。
+- 核查发现 `panel_session_client` 与 `dpanel_adapter` 的解包各有独立职责，已在 `envelope_unwrapping_inventory.md` 记录，不再作为重复实现处理。
+
+### 下一轮建议
+
+I-56 可以设计「纯 Dart 改动至少构建一个原生轨道」的触发方案，或继续 39 处解包的剩余部分。
+
+### 待人类决定
+
+- 纯 Dart 改动是否要在 PR 阶段触发 iOS 或 macOS 构建（耗时与成本需要评估）。
+- 增加 Web 与 HarmonyOS 构建任务是否可接受。
+- 设计稿目录的归属。

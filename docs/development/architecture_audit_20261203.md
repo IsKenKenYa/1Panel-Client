@@ -411,7 +411,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`.github/workflows/ios-build.yml:7-13`；`macos-build.yml:7-13`；`windows-native-build.yml:7-13`；工作流清单。
 - 影响：跨端编译错误只能在本地或发布时发现；原生轨道改动缺少自动验证；AGENTS 中“修改 workflow 必须把自身加入 paths”的规则没有被执行。
 - 方向：为 Dart 核心变更增加“至少构建一个原生轨道”的任务；补 HarmonyOS HAP 与 Web 静态构建；修正 paths 并加入 workflow 自身。
-- 修复状态（2026-12-03，I-02）：macOS 与 Windows 工作流的 `paths` 已加入自身 workflow 文件；纯 Dart 改动触发原生构建、HarmonyOS 与 Web 构建仍未处理。
+- 修复状态（2026-12-03，I-02、I-55）：I-02 把 macOS 与 Windows 工作流的 `paths` 加入自身 workflow 文件。I-55 新增 `test/scripts/check_workflow_triggers.dart`，要求每个带 `paths` 过滤的工作流都把自身文件写进 `paths`，并要求每个工作流都有顶层 `name` 与 `on` 触发；该检查发现 `doc-sync-check.yml` 漏了自身路径，已补上，现在 9 个工作流全部通过。纯 Dart 改动触发原生构建、HarmonyOS 与 Web 构建仍未处理。
 
 #### P1-19 命名与目录结构不统一
 

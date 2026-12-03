@@ -61,10 +61,18 @@
 | `file_v2.dart` | 3 | 有在途改动 |
 | `ssl_v2.dart` | 2 | 有在途改动 |
 | `monitor_v2.dart` | 2 | 有在途改动 |
-| `task_log_v2.dart` | 1 | 剩余为标量文本取值 |
 | `docker_v2.dart` | 1 | 有在途改动 |
 
-九个文件里八个有在途改动，只剩 `task_log_v2` 的 1 处标量文本取值可以随时处理。等这些文件提交后再降。
+八个文件全部有在途改动，手工解信封总量 39 处。`task_log_v2` 的最后一处在 I-55 处理完毕，该文件已清零。
+
+## 两个不纳入统一入口的实现
+
+I-53 与 I-54 核对后确认，下面两处看起来像「又一套解包」的地方，实际职责不同，保留：
+
+| 位置 | 实际职责 | 依据 |
+| --- | --- | --- |
+| `lib/core/network/panel_session_client.dart` 的 `_unwrapEnvelope` | 在 `ApiEnvelope` 之上加会话通道的错误策略：HTML 回退页抛 404、业务码非 200 抛 `PanelSessionException`、错误键转成用户可读文案 | 业务码、`message`、`data` 都调用 `ApiEnvelope`，没有第二份解包逻辑 |
+| `lib/data/panels/dpanel_adapter.dart` 的 `_unwrapPayload` | DPanel 自己的响应格式：错误放在 `error` 与 `message` 字段，`code` 允许 0 与 200，`accessToken` 有独立语义 | 这是另一个面板的协议，与 1Panel 信封属于两份不同的定义 |
 
 ## 一个行为差异
 

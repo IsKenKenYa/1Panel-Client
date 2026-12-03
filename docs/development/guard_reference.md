@@ -29,6 +29,8 @@ dart run test/scripts/test_runner.dart unit
 | `check_directory_layout.dart` | `lib/` 顶层目录必须在 8 个允许目录内；`lib/pages`、`lib/ui/mobile` 不得重建 | 脚本内清单 | 新能力放进已有目录；确有新目录需求先改脚本与架构地图 |
 | `check_commit_messages.dart` | 最近 10 条提交的头部符合 Conventional Commits 且带 `scope` | 无 | 本地钩子会先拦住；CI 只做复查 |
 | `check_coverage_baseline.dart` | 单元子集覆盖率不低于 9.0% | `coverage_baseline.txt` | 补测试；阈值变化时更新基线 |
+| `check_envelope_unwrapping.dart` | 新增 `response.data?['data']` 或 `response.data as Map/List` 这类手工解信封写法 | `envelope_unwrapping_baseline.txt` | 改用 `ApiResponseParser`；清单见 `envelope_unwrapping_inventory.md` |
+| `check_workflow_triggers.dart` | 每个带 `paths` 过滤的工作流都把自身文件写进 `paths`；每个工作流都有 `name` 与 `on` | 无 | 按报错补上缺失项 |
 
 ## 基线的维护规则
 
