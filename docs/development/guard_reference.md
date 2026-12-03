@@ -1,0 +1,55 @@
+# 门禁脚本参考
+
+> 记录日期：2026-12-03（迭代 I-52）
+> 用途：说明每个自动检查保护什么、失败时怎么处理、基线怎么调整。新增或修改脚本时同步更新本文件。
+
+## 一次跑全部检查
+
+```bash
+dart run test/scripts/test_runner.dart unit
+```
+
+`unit` 会先依次运行本文件的全部检查，再跑单元测试子集。任一项失败即整体失败。CI 的 `flutter-ci.yml` 用同一批命令，两边口径一致。
+
+## 检查清单
+
+| 脚本 | 保护什么 | 基线文件 | 失败时怎么做 |
+| --- | --- | --- | --- |
+| `check_analyze_baseline.dart` | 静态分析的 info、warning、error 三类数量不回升 | `analyze_baseline.txt` | 修掉新出现的告警；确认是误报才调整基线 |
+| `check_flutter_ui_guards.dart` | 四条规则：单文件 1500 行上限（超限需登记在遗留清单）、UI 层禁止 import `api/v2` 与 `package:dio`、对话框与提示必须走共享组件、`lib/features` 与 `lib/pages` 里手写 `Card(`、`ListTile(`、`Scaffold(` 的数量不超过上限 | 脚本内固定上限 | 按报错提示复用共享组件或改走 Service/Repository |
+| `check_harmony_design_guards.dart` | `ohos/entry/src/main/ets/native_ui` 下 ArkTS 文件的设计规范：菜单与上下文菜单必须带系统材质参数、分栏模式必须设置占位与宽度、关键文件必须存在、材质声明必须使用指定风格 | 脚本内规则 | 按报错提示改 ArkTS 文件 |
+| `check_architecture_boundaries.dart` | 三个方向的依赖边数：功能模块引用壳、核心层引用功能模块、功能模块转发核心层 | `architecture_boundaries_baseline.txt` | 新增依赖先迁到 `shared` 或 `core`；确实合理才调基线并写明原因 |
+| `check_cross_feature_imports.dart` | 功能模块之间的横向依赖（41 条边、51 处 import） | `cross_feature_baseline.txt` | 先看 `docs/development/cross_feature_dependencies.md` 的判定，再决定上移还是调基线 |
+| `check_duplicate_types.dart` | 同名公开类型（13 个名字、26 处定义） | `duplicate_type_baseline.txt` | 合并或改名；清单见 `docs/development/duplicate_type_inventory.md` |
+| `check_api_request_bodies.dart` | 客户端请求体是否缺上游 Go 结构体的必填字段 | `api_request_body_baseline.txt` | 按上游结构体补齐字段；清单见 `docs/development/api_request_body_inventory.md` |
+| `check_doc_metrics.dart` | README、README.zh、CLAUDE 里的模型数、客户端数、模块数、路径数、调用数与真实代码一致 | 脚本内固定期望值 | 统计变化时同时改脚本与三份文档 |
+| `generate_doc_index.dart --check` | `docs/development/index.md` 与目录结构一致 | 生成文件本身 | 运行一次 `dart run test/scripts/generate_doc_index.dart` |
+| `check_empty_catches.dart` | 新增 `catch (...) {}` 空捕获 | `empty_catch_baseline.txt` | 补日志并写明容忍原因；基线只允许下调 |
+| `check_log_packages.dart` | 新增不带包名的 `appLogger.d/i/w/e/t/f` 调用 | `log_package_baseline.txt` | 改用 `xWithPackage`；基线只允许下调 |
+| `check_directory_layout.dart` | `lib/` 顶层目录必须在 8 个允许目录内；`lib/pages`、`lib/ui/mobile` 不得重建 | 脚本内清单 | 新能力放进已有目录；确有新目录需求先改脚本与架构地图 |
+| `check_commit_messages.dart` | 最近 10 条提交的头部符合 Conventional Commits 且带 `scope` | 无 | 本地钩子会先拦住；CI 只做复查 |
+| `check_coverage_baseline.dart` | 单元子集覆盖率不低于 9.0% | `coverage_baseline.txt` | 补测试；阈值变化时更新基线 |
+
+## 基线的维护规则
+
+1. 基线只允许下调。数量下降时脚本会打印「建议同步下调基线」，照着改。
+2. 需要上调时，必须在基线文件里写注释说明原因，并在 `docs/development/architecture_governance_log.md` 对应迭代里记录。
+3. 基线文件格式统一为「键 数量」或「键」，每行一个，`#` 开头为注释。
+
+## 三类检查的区别
+
+| 类型 | 例子 | 判定依据 |
+| --- | --- | --- |
+| 数量冻结 | 架构边界、同名类型、横向依赖、空捕获、日志包名 | 与基线逐条比对，超基线即失败 |
+| 规则扫描 | UI 守卫、HarmonyOS 设计守卫、目录布局、请求体字段 | 按规则直接判断，不依赖基线 |
+| 一致性 | 文档数字、文档索引、覆盖率 | 生成物与源头是否一致 |
+
+## 与文档的关系
+
+| 检查 | 配套文档 |
+| --- | --- |
+| 架构边界、横向依赖 | `architecture_map.md`、`cross_feature_dependencies.md` |
+| 同名类型 | `duplicate_type_inventory.md` |
+| 请求体字段 | `api_request_body_inventory.md` |
+| 超时与重试 | `api_timeout_policy.md` |
+| 文档索引 | `index.md`（生成文件） |

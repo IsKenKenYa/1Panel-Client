@@ -20,6 +20,7 @@
 | `documentation_map.md` | 225 | 文档体系现状 |
 | `duplicate_type_inventory.md` | 82 | 同名类型清单 |
 | `governance_backlog.md` | 428 | 治理任务池 |
+| `guard_reference.md` | 55 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 257 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |
