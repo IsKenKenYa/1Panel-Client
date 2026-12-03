@@ -122,7 +122,11 @@ class LogSettings {
       showTimestamp: json['showTimestamp'] as bool? ?? true,
       timestampFormat: timestampFormat,
       themeMode: themeMode,
-      theme: json['theme'] != null ? LogTheme.fromJson(json['theme']) : null,
+      theme: json['theme'] != null
+          ? LogTheme.fromJson(
+              (json['theme'] as Map).cast<String, dynamic>(),
+            )
+          : null,
     );
   }
 }
@@ -153,7 +157,7 @@ class LogViewerController extends ChangeNotifier with SafeChangeNotifier {
       final jsonStr = prefs.getString(_storageKey);
       if (jsonStr != null) {
         final json = jsonDecode(jsonStr);
-        _settings = LogSettings.fromJson(json);
+        _settings = LogSettings.fromJson((json as Map).cast<String, dynamic>());
         notifyListeners();
       }
     } catch (e) {

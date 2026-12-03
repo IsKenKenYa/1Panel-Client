@@ -177,7 +177,7 @@ class SecurityGatewaySnapshotStore {
     if (normalized == null) {
       return '';
     }
-    return normalized;
+    return normalized as Object;
   }
 
   dynamic _normalizeDynamic(dynamic value) {
