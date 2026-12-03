@@ -113,7 +113,7 @@ appLogger.eWithPackage('network.api', '请求失败', error: e, stackTrace: stac
 - Profile：Info, Warning, Error, Fatal
 - Release：Warning, Error, Fatal
 
-**隐私保护**：公网 IP 自动掩码为 `***.***.***.***`，内网 IP 保留。文件输出全模式启用。
+**隐私保护**：公网 IPv4 自动掩码为 `***.***.***.***`，公网 IPv6 掩码为 `****:****:****:****:****:****:****:****`；内网、回环、链路本地与唯一本地地址保留。脱敏实现在 `lib/core/services/logger/log_sanitizer.dart`。文件输出全模式启用。
 
 ## 认证系统
 
