@@ -2915,3 +2915,58 @@ I-52 可以从第一批开始修镜像相关的 5 组模型，或在确认 `user
 - 镜像编排页现有表单字段与上游 `dto/image.go` 的对应关系（涉及界面需要调整）。
 - `user_v2` 的 `login`/`mfaLogin` 是否可以删除。
 - 设计稿目录的归属。
+
+## I-52 用户管理客户端核实与门禁参考
+
+- 日期：2026-12-03
+- 主题：核实 `user_v2.dart` 是否还活着，并把全部门禁脚本整理成一份参考。
+- 对应任务：P1-20 的第二批前置核实。
+
+### 核实结论
+
+`lib/api/v2/user_v2.dart`（373 行）是一套并行认证实现，与在用的 `auth_v2.dart`（545 行）重复：
+
+| 事实 | 证据 |
+| --- | --- |
+| 全仓没有引用它 | `grep -rn "user_v2" lib` 为空，`ApiClientManager` 没有对应的获取入口 |
+| 它用的路径在上游不存在 | 它请求 `/users/current`，上游 Go 只有 `/core/auth/current` |
+| 它的模型只服务它自己 | `lib/data/models/user_models.dart`（686 行、13 个类）只被 `user_v2.dart` 引用 |
+| 真实调用方只有测试 | 两个测试文件引用它 |
+
+结论：`user_v2.dart` 与 `user_models.dart` 合计约 1,060 行应当删除，同时删除 `test/api_client/user_api_client_test.dart`，并把 `v2_parser_contract_regression_test.dart` 里那段用户断言改成 `AuthV2Api`。
+
+删除未执行，原因是 `lib/api/v2/user_v2.dart` 有在途改动（信封解包迁移），按「不动在途文件」的约定留到该文件提交后再做。处理顺序已更新到 `docs/development/api_request_body_inventory.md` 的第二批。
+
+### 本轮交付
+
+被在途文件挡住后，改用不碰代码的交付：新增 `docs/development/guard_reference.md`，把 13 个门禁脚本逐条写清「保护什么、基线文件、失败时怎么做」，并补两张对照表：数量冻结 / 规则扫描 / 一致性三类检查的区别，以及每个检查对应的配套文档。
+
+写这份文档时核对出两处原先描述不准的地方：`check_flutter_ui_guards.dart` 的规则是四条（文件行数上限、UI 层禁止 import `api/v2` 与 `dio`、对话框与提示复用、手写 `Card(`、`ListTile(`、`Scaffold(` 数量上限），不含桌面壳布局条款；`check_harmony_design_guards.dart` 检查的是菜单系统材质、分栏占位与宽度、关键文件存在、材质声明风格，不含通道名。文档按实际规则改写。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 文档索引 | 一致，新增文件已进索引 |
+| 文档语言 | 禁用词检查通过 |
+| 脚本与文档一致性 | 逐条对照脚本源码确认规则描述 |
+
+### 提交
+
+- `52332e01 docs(guards): 补充门禁脚本参考`
+
+### 已知局限
+
+- 用户管理客户端与孤立模型仍未删除，等在途文件提交。
+- 门禁参考只覆盖 `test/scripts` 下的检查，Git 钩子与工作流层面的检查只写了一行说明。
+- 本轮没有改代码，也没有改基线。
+
+### 下一轮建议
+
+I-53 可以在 `user_v2.dart` 的在途改动提交后完成删除；或处理 `toolbox_v2` 与 `database_v2` 的请求体字段（这两个客户端都干净）。
+
+### 待人类决定
+
+- `user_v2.dart` 与 `user_models.dart` 是否确认删除（删除后用户管理能力需要重新实现才会再有）。
+- `toolbox` 的 swap 与 fail2ban 更新界面参数是否需要按上游结构体调整。
+- 设计稿目录的归属。

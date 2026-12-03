@@ -43,7 +43,7 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | `toolbox_v2` | `updateDeviceConf` | `/toolbox/device/update/conf` | `key` | 3 | 需补齐字段 |
 | `toolbox_v2` | `updateDeviceSwap` | `/toolbox/device/update/swap` | `path` | 3 | 需补齐字段 |
 | `toolbox_v2` | `updateFail2ban` | `/toolbox/fail2ban/update` | `key` | 3 | 需补齐字段 |
-| `user_v2` | `login` | `/core/auth/login` | `name`、`language` | 7 | 登录另有 `LoginRequest` 与独立客户端，此方法疑为旧实现 |
+| `user_v2` | `login` | `/core/auth/login` | `name`、`language` | 7 | 已核实为旧实现：整个 `user_v2.dart` 在 `lib/` 里没有引用，且它用的 `/users/current` 在上游 Go 路由里不存在（上游只有 `/core/auth/current`） |
 | `user_v2` | `mfaLogin` | `/core/auth/mfalogin` | `sessionId`、`code` | 7 | 同上 |
 | `ai_v2` | `verifyAgentAccount` | `/ai/accounts/verify` | `apiType` | 1 | 需补齐字段 |
 | `database_v2` | `deleteDatabase` | `/databases/del` | `type`、`database` | 9 | 需补齐字段 |
@@ -65,7 +65,7 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | 批次 | 范围 | 前置条件 | 状态 |
 | --- | --- | --- | --- |
 | 第一批 | 镜像 5 组模型按 `dto/image.go` 重写，`container_v2` 与 `docker_v2` 同步 | 需要确认编排页现有表单字段与上游字段的对应关系 | 待核对 |
-| 第二批 | `user_v2` 的 `login`/`mfaLogin` 与现有 `LoginRequest` 客户端去重 | 确认 `user_v2` 这两个方法是否已无调用方 | 待核对 |
+| 第二批 | 删除 `user_v2.dart` 与 `user_models.dart`（后者只被它引用，13 个类是孤立模型） | `lib/api/v2/user_v2.dart` 有在途改动，等提交后再删 | 等待 |
 | 第三批 | `backup_account_v2` 5 个方法补齐 `type`、`downloadAccountID` 等字段 | 需要确认备份页面的参数来源 | 待核对 |
 | 第四批 | `toolbox_v2` 3 个方法与 `database_v2`、`ai_v2` 各 1 个方法补齐字段 | 无 | 待核对 |
 | 第五批 | `file_v2.convertFileLog` 删除或补齐 | 确认无调用方 | 待核对 |
