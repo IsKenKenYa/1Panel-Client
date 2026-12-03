@@ -440,6 +440,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_duplicate_functions.dart'],
     );
+    printHeader('重复端点检查');
+    final duplicateEndpointExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_duplicate_endpoints.dart'],
+    );
     printHeader('原始错误文本检查');
     final rawErrorStringExitCode = await runCommand(
       Platform.resolvedExecutable,
@@ -488,6 +493,7 @@ class TestRunner {
     if (unreferencedFileExitCode != 0) failures++;
     if (platformCapabilityExitCode != 0) failures++;
     if (duplicateFunctionExitCode != 0) failures++;
+    if (duplicateEndpointExitCode != 0) failures++;
     if (rawErrorStringExitCode != 0) failures++;
     if (noServerMagicExitCode != 0) failures++;
     if (machineCodedExceptionExitCode != 0) failures++;
