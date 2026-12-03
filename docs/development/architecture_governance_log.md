@@ -2686,3 +2686,61 @@ I-48 可以在 `monitor_v2.dart` 提交后删除 `MonitorSetting` 的无调用�
 - 6 个无调用方定义是删除还是保留（需要确认上游接口是否仍在使用这些请求体）。
 - `ContainerStats` 的汇总版本改名成 `ContainersSummaryStats` 是否可接受。
 - 设计稿目录的归属。
+
+## I-48 删除四组无调用方的同名定义
+
+- 日期：2026-12-03
+- 主题：把 I-47 清单里确认没有任何调用方的同名定义删掉。
+- 对应任务：P1-6 模型层单一来源的第二批。
+
+### 选择依据
+
+I-47 的清单里，17 个同名类型中有 6 个两个方向都没有外部调用方。本轮挑出其中 4 组全部文件都干净、删除面可控的：
+
+| 类型名 | 处理 | 删除行数 |
+| --- | --- | --- |
+| `ContainerComposeLogSearch` | `docker_models.dart` 与 `container_extension_models.dart` 两处都删 | 69 |
+| `FileType` | `file/file_create.dart` 的枚举删除；`file_preview_page.dart` 的 `typedef FileType = PreviewFileType` 删除，9 处用法改用 `PreviewFileType` | 18 + 21 |
+| `SSLCertificateInfo` | `ssl_models.dart` 与 `website_aux_models.dart` 两处都删 | 214 |
+| `SecurityConfig` | `monitoring_models.dart` 与 `security_models.dart` 两处都删 | 163 |
+
+合计 479 行删除、10 行新增。
+
+### 删除前的核实方式
+
+1. 全仓 grep 类名，确认除定义文件以外没有任何引用。
+2. 带 `as` 前缀的引用扫描，确认没有 `前缀.类名` 形式的用法。
+3. 检查 `lib/data/models` 的 barrel export，确认没有间接导出。
+4. 检查同名 `*.g.dart` 与测试文件，确认没有生成代码或测试引用。
+
+四项都为空才开始删除。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 同名类型守卫 | 由「17 个名字、34 处定义」降到「13 个名字、26 处定义」，基线同步下调 4 行 |
+| 定向测试 | `test/data`、`test/features/files`、`test/features/containers` 共 405 项通过、1 项跳过 |
+| 相关模块测试 | `test/features/websites`、`test/features/security_gateway` 共 99 项通过、1 项跳过 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `6356d19c refactor(models): 删除四组同名的无调用方定义`
+
+### 已知局限
+
+- `LogLevel` 与 `SSLApply` 两组仍保留：两者都只在各自文件内部使用，语义是否重复需要对照上游接口确认。
+- `ContainerStats`、`SystemInfo`、`RecordSearch` 三组属于异概念同名，处理方式是改名，改名牵动在途文件。
+- 剩余 8 组同概念重复都在 `common_models.dart`、`app_models.dart`、`monitor_v2.dart` 里，这些文件有在途改动。
+
+### 下一轮建议
+
+I-49 可以在 `monitor_v2.dart` 提交后删除 `MonitorSetting` 的第二份定义；或处理 `LogLevel` 与 `SSLApply` 两组语义核对。
+
+### 待人类决定
+
+- `LogLevel` 两份是否属于同一概念（业务日志级别与日志查看器解析级别）。
+- `ContainerStats` 汇总版本改名成 `ContainersSummaryStats` 是否可接受。
+- 设计稿目录的归属。
