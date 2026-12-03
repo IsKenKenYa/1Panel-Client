@@ -17,16 +17,16 @@ void main() {
     api = SettingV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successResponse(
+  Response<Map<String, dynamic>> successResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -41,7 +41,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/core/settings/menu/update'),
+              requestOptions: opts('/core/settings/menu/update'),
             ));
 
         final request = MenuUpdate(
@@ -60,7 +60,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/core/settings/menu/update'),
+              requestOptions: opts('/core/settings/menu/update'),
             ));
 
         final request = MenuUpdate(menus: []);
@@ -77,7 +77,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/core/settings/menu/update'),
+              requestOptions: opts('/core/settings/menu/update'),
             ));
 
         final request = MenuUpdate(menus: ['dashboard']);
@@ -94,7 +94,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/core/settings/menu/update'),
+              requestOptions: opts('/core/settings/menu/update'),
             ));
 
         final request = MenuUpdate(
@@ -116,7 +116,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': ['dashboard', 'container', 'website', 'database'],
             }, path: '/core/settings/menu/default'));
 
@@ -131,7 +131,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse(
+        )).thenAnswer((_) async => successResponse(
               {},
               path: '/core/settings/menu/default',
             ));

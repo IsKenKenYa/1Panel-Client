@@ -20,16 +20,16 @@ void main() {
     api = ComposeV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successResponse(
+  Response<Map<String, dynamic>> successResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -135,7 +135,7 @@ void main() {
           any,
           data: anyNamed('data'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'id': '2',
                 'name': 'new-compose',
@@ -164,7 +164,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/operate'),
+              requestOptions: opts('/containers/compose/operate'),
             ));
 
         final compose = ContainerCompose(
@@ -186,7 +186,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/operate'),
+              requestOptions: opts('/containers/compose/operate'),
             ));
 
         final compose = ContainerCompose(
@@ -208,7 +208,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/operate'),
+              requestOptions: opts('/containers/compose/operate'),
             ));
 
         final compose = ContainerCompose(
@@ -230,7 +230,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/operate'),
+              requestOptions: opts('/containers/compose/operate'),
             ));
 
         final compose = ContainerCompose(
@@ -252,7 +252,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/operate'),
+              requestOptions: opts('/containers/compose/operate'),
             ));
 
         final compose = ContainerCompose(
@@ -274,7 +274,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/operate'),
+              requestOptions: opts('/containers/compose/operate'),
             ));
 
         final compose = ContainerCompose(
@@ -294,7 +294,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/operate'),
+              requestOptions: opts('/containers/compose/operate'),
             ));
 
         final compose = ContainerCompose(
@@ -312,7 +312,7 @@ void main() {
           any,
           data: anyNamed('data'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': ['DB_HOST=localhost', 'DB_PORT=5432'],
             }, path: '/containers/compose/env'));
 
@@ -328,7 +328,7 @@ void main() {
           any,
           data: anyNamed('data'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': [],
             }, path: '/containers/compose/env'));
 
@@ -347,7 +347,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/update'),
+              requestOptions: opts('/containers/compose/update'),
             ));
 
         final request = ContainerComposeUpdateRequest(
@@ -369,7 +369,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/test'),
+              requestOptions: opts('/containers/compose/test'),
             ));
 
         final request = ContainerComposeCreate(
@@ -391,7 +391,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/compose/clean/log'),
+              requestOptions: opts('/containers/compose/clean/log'),
             ));
 
         final request = ContainerComposeLogCleanRequest(

@@ -18,7 +18,7 @@ void main() {
     api = HostToolV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
   group('HostToolV2Api', () {
     group('getToolStatus', () {
@@ -49,7 +49,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: jsonResponse,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool'),
+              requestOptions: opts('/api/v2/hosts/tool'),
             ));
 
         final response = await api.getToolStatus(request);
@@ -75,7 +75,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: jsonResponse,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool'),
+              requestOptions: opts('/api/v2/hosts/tool'),
             ));
 
         final response = await api.getToolStatus(request);
@@ -93,7 +93,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool'),
+              requestOptions: opts('/api/v2/hosts/tool'),
             ));
 
         final response = await api.getToolStatus(request);
@@ -123,7 +123,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: jsonResponse,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/config'),
+              requestOptions: opts('/api/v2/hosts/tool/config'),
             ));
 
         final response = await api.getToolConfig(request);
@@ -146,7 +146,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/config'),
+              requestOptions: opts('/api/v2/hosts/tool/config'),
             ));
 
         final response = await api.getToolConfig(request);
@@ -169,7 +169,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/init'),
+              requestOptions: opts('/api/v2/hosts/tool/init'),
             ));
 
         final response = await api.initTool(request);
@@ -190,7 +190,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/operate'),
+              requestOptions: opts('/api/v2/hosts/tool/operate'),
             ));
 
         final response = await api.operateTool(request);
@@ -234,7 +234,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: jsonResponse,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/supervisor/process'),
+              requestOptions: opts('/api/v2/hosts/tool/supervisor/process'),
             ));
 
         final response = await api.getSupervisorProcesses();
@@ -273,7 +273,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: jsonResponse,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/supervisor/process'),
+              requestOptions: opts('/api/v2/hosts/tool/supervisor/process'),
             ));
 
         final response = await api.getSupervisorProcesses();
@@ -290,7 +290,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/supervisor/process'),
+              requestOptions: opts('/api/v2/hosts/tool/supervisor/process'),
             ));
 
         final response = await api.getSupervisorProcesses();
@@ -306,7 +306,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: {'code': 200, 'data': 'unexpected_string'},
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/tool/supervisor/process'),
+              requestOptions: opts('/api/v2/hosts/tool/supervisor/process'),
             ));
 
         final response = await api.getSupervisorProcesses();
@@ -334,7 +334,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/hosts/tool/supervisor/process'),
+                  opts('/api/v2/hosts/tool/supervisor/process'),
             ));
 
         final response = await api.upsertSupervisorProcess(request);
@@ -356,7 +356,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/hosts/tool/supervisor/process'),
+                  opts('/api/v2/hosts/tool/supervisor/process'),
             ));
 
         final response = await api.operateSupervisorProcess(request);
@@ -381,7 +381,7 @@ void main() {
               data: {'code': 200, 'data': fileContent},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/hosts/tool/supervisor/process/file'),
+                  opts('/api/v2/hosts/tool/supervisor/process/file'),
             ));
 
         final response = await api.operateSupervisorProcessFile(request);
@@ -404,7 +404,7 @@ void main() {
               data: {'code': 200, 'data': null},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/hosts/tool/supervisor/process/file'),
+                  opts('/api/v2/hosts/tool/supervisor/process/file'),
             ));
 
         final response = await api.operateSupervisorProcessFile(request);

@@ -19,16 +19,16 @@ void main() {
     api = DockerV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successResponse(
+  Response<Map<String, dynamic>> successResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -40,7 +40,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [
                   {
@@ -72,7 +72,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [],
                 'total': 0,
@@ -89,7 +89,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'items': [
                 {
                   'name': 'vol-1',
@@ -110,7 +110,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [
                   {
@@ -146,7 +146,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/volume'),
+              requestOptions: opts('/containers/volume'),
             ));
 
         final request = VolumeCreate(name: 'my-volume');
@@ -163,7 +163,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/volume'),
+              requestOptions: opts('/containers/volume'),
             ));
 
         final request = VolumeCreate(
@@ -190,7 +190,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/volume/del'),
+              requestOptions: opts('/containers/volume/del'),
             ));
 
         await api.removeVolume('my-volume');

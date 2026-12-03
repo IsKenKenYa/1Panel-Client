@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/foundation.dart';
-import '../../lib/api/v2/backup_account_v2.dart';
-import '../../lib/core/network/dio_client.dart';
+import 'package:onepanel_client/api/v2/backup_account_v2.dart';
+import 'package:onepanel_client/core/network/dio_client.dart';
 import '../core/test_config_manager.dart';
 
 void main() {

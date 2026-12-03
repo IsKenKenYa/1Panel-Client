@@ -5,8 +5,8 @@ import 'dart:io';
 ///
 /// 用法:
 ///   dart run test/scripts/parse_coverage.dart                    # 解析当前覆盖率
-///   dart run test/scripts/parse_coverage.dart --diff <old.json>  # 对比两份报告
-///   dart run test/scripts/parse_coverage.dart --output <path>    # 指定输出路径
+///   dart run test/scripts/parse_coverage.dart --diff `<old.json>`  # 对比两份报告
+///   dart run test/scripts/parse_coverage.dart --output `<path>`    # 指定输出路径
 void main(List<String> args) async {
   final lcovPath = 'coverage/lcov.info';
   final outputPath = 'coverage/coverage_report.json';

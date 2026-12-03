@@ -19,16 +19,16 @@ void main() {
     api = DockerV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successResponse(
+  Response<Map<String, dynamic>> successResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -40,7 +40,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [
                   {
@@ -76,7 +76,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [],
                 'total': 0,
@@ -93,7 +93,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'items': [
                 {
                   'id': 'net-001',
@@ -115,7 +115,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [
                   {
@@ -156,7 +156,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/network'),
+              requestOptions: opts('/containers/network'),
             ));
 
         final request = NetworkCreate(
@@ -176,7 +176,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/network'),
+              requestOptions: opts('/containers/network'),
             ));
 
         final request = NetworkCreate(
@@ -204,7 +204,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/network/del'),
+              requestOptions: opts('/containers/network/del'),
             ));
 
         await api.removeNetwork('net-001');

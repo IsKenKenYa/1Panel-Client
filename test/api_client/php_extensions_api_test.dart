@@ -19,16 +19,16 @@ void main() {
     api = RuntimeV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successResponse(
+  Response<Map<String, dynamic>> successResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -39,7 +39,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'extensions': ['curl', 'json', 'mbstring'],
                 'supportExtensions': [
@@ -74,7 +74,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': <String, dynamic>{},
             }, path: '/runtimes/php/1/extensions'));
 
@@ -92,7 +92,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [
                   {'id': 1, 'name': 'My Extensions', 'extensions': 'redis,swoole'},
@@ -119,7 +119,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [],
                 'total': 0,
@@ -142,7 +142,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/runtimes/php/extensions'),
+              requestOptions: opts('/runtimes/php/extensions'),
             ));
 
         final request = PHPExtensionRecordCreate(
@@ -164,7 +164,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/runtimes/php/extensions/update'),
+              requestOptions: opts('/runtimes/php/extensions/update'),
             ));
 
         final request = PHPExtensionRecordUpdate(
@@ -186,7 +186,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/runtimes/php/extensions/del'),
+              requestOptions: opts('/runtimes/php/extensions/del'),
             ));
 
         final request = PHPExtensionRecordDelete(id: 1);
@@ -205,7 +205,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/runtimes/php/extensions/install'),
+              requestOptions: opts('/runtimes/php/extensions/install'),
             ));
 
         final request = PHPExtensionInstallRequest(
@@ -228,7 +228,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/runtimes/php/extensions/uninstall'),
+              requestOptions: opts('/runtimes/php/extensions/uninstall'),
             ));
 
         final request = PHPExtensionInstallRequest(

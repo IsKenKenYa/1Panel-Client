@@ -20,16 +20,16 @@ void main() {
     api = DockerV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successResponse(
+  Response<Map<String, dynamic>> successResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -40,7 +40,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': [
                 {
                   'id': 'sha256:abc123',
@@ -81,7 +81,7 @@ void main() {
                 },
               ],
               statusCode: 200,
-              requestOptions: _opts('/containers/image/all'),
+              requestOptions: opts('/containers/image/all'),
             ));
 
         final response = await api.listImages();
@@ -94,7 +94,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse(
+        )).thenAnswer((_) async => successResponse(
               {'unexpected': 'format'},
               path: '/containers/image/all',
             ));
@@ -114,7 +114,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/image/pull'),
+              requestOptions: opts('/containers/image/pull'),
             ));
 
         final request = ImagePull(
@@ -140,7 +140,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': 'build-task-id-123',
             }, path: '/containers/image/build'));
 
@@ -159,7 +159,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse(
+        )).thenAnswer((_) async => successResponse(
               {},
               path: '/containers/image/build',
             ));
@@ -184,7 +184,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/image/load'),
+              requestOptions: opts('/containers/image/load'),
             ));
 
         final request = ImageLoad(filePath: '/tmp/image.tar');
@@ -203,7 +203,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/image/save'),
+              requestOptions: opts('/containers/image/save'),
             ));
 
         final request = ImageSave(
@@ -225,7 +225,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/image/tag'),
+              requestOptions: opts('/containers/image/tag'),
             ));
 
         final request = ImageTag(
@@ -248,7 +248,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/image/push'),
+              requestOptions: opts('/containers/image/push'),
             ));
 
         final request = ImagePush(image: 'my-registry/nginx', tag: 'v1');
@@ -264,7 +264,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [
                   {
@@ -293,7 +293,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'items': [],
                 'total': 0,
@@ -317,7 +317,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/image/remove'),
+              requestOptions: opts('/containers/image/remove'),
             ));
 
         await api.removeImage('sha256:abc123', force: true);
@@ -340,7 +340,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/containers/image/remove'),
+              requestOptions: opts('/containers/image/remove'),
             ));
 
         await api.removeImage('sha256:abc123');

@@ -18,7 +18,7 @@ void main() {
     api = TerminalV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
   group('TerminalV2Api', () {
     group('createTerminalSession', () {
@@ -42,7 +42,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: sessionJson,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/sessions'),
+              requestOptions: opts('/api/v2/terminal/sessions'),
             ));
 
         final response = await api.createTerminalSession(request);
@@ -81,7 +81,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: sessionsJson,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/sessions'),
+              requestOptions: opts('/api/v2/terminal/sessions'),
             ));
 
         final response = await api.getTerminalSessions();
@@ -101,7 +101,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/sessions'),
+              requestOptions: opts('/api/v2/terminal/sessions'),
             ));
 
         final response = await api.getTerminalSessions();
@@ -127,7 +127,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: sessionJson,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/sessions/sess-001'),
+              requestOptions: opts('/api/v2/terminal/sessions/sess-001'),
             ));
 
         final response = await api.getTerminalSessionDetail('sess-001');
@@ -144,7 +144,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/sessions/delete'),
+              requestOptions: opts('/api/v2/terminal/sessions/delete'),
             ));
 
         final response = await api.deleteTerminalSession('sess-001');
@@ -172,7 +172,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: resultJson,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/command'),
+              requestOptions: opts('/api/v2/terminal/command'),
             ));
 
         final response = await api.executeTerminalCommand(request);
@@ -198,7 +198,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: resultJson,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/command'),
+              requestOptions: opts('/api/v2/terminal/command'),
             ));
 
         final response = await api.executeTerminalCommand(request);
@@ -217,7 +217,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/core/settings/terminal/search'),
+                  opts('/api/v2/core/settings/terminal/search'),
             ));
 
         final response = await api.searchTerminalSettings({'key': 'value'});
@@ -234,7 +234,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/core/settings/terminal/update'),
+                  opts('/api/v2/core/settings/terminal/update'),
             ));
 
         final response = await api.updateTerminalSettings({'key': 'newValue'});
@@ -252,7 +252,7 @@ void main() {
               data: {'output': 'line1\nline2\n'},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/output'),
+                  opts('/api/v2/terminal/sessions/sess-001/output'),
             ));
 
         final response = await api.getTerminalOutput('sess-001');
@@ -269,7 +269,7 @@ void main() {
               data: {'output': 'tail output'},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/output'),
+                  opts('/api/v2/terminal/sessions/sess-001/output'),
             ));
 
         final response = await api.getTerminalOutput('sess-001', lines: 50);
@@ -286,7 +286,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/input'),
+                  opts('/api/v2/terminal/sessions/sess-001/input'),
             ));
 
         final response = await api.sendTerminalInput(
@@ -306,7 +306,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/resize'),
+                  opts('/api/v2/terminal/sessions/sess-001/resize'),
             ));
 
         final response = await api.resizeTerminal(
@@ -328,7 +328,7 @@ void main() {
               data: {'history': ['ls', 'cd /tmp', 'cat file']},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/history'),
+                  opts('/api/v2/terminal/sessions/sess-001/history'),
             ));
 
         final response = await api.getTerminalHistory('sess-001');
@@ -344,7 +344,7 @@ void main() {
               data: {'history': <String>[]},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/history'),
+                  opts('/api/v2/terminal/sessions/sess-001/history'),
             ));
 
         final response = await api.getTerminalHistory('sess-001', limit: 50);
@@ -360,7 +360,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts(
+              requestOptions: opts(
                   '/api/v2/terminal/sessions/sess-001/history/clear'),
             ));
 
@@ -379,7 +379,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/status'),
+                  opts('/api/v2/terminal/sessions/sess-001/status'),
             ));
 
         final response = await api.getTerminalStatus('sess-001');
@@ -396,7 +396,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/rename'),
+                  opts('/api/v2/terminal/sessions/sess-001/rename'),
             ));
 
         final response = await api.renameTerminalSession(
@@ -417,7 +417,7 @@ void main() {
               data: {'files': []},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/files'),
+                  opts('/api/v2/terminal/sessions/sess-001/files'),
             ));
 
         final response = await api.getTerminalFiles('sess-001');
@@ -433,7 +433,7 @@ void main() {
               data: {'files': []},
               statusCode: 200,
               requestOptions:
-                  _opts('/api/v2/terminal/sessions/sess-001/files'),
+                  opts('/api/v2/terminal/sessions/sess-001/files'),
             ));
 
         final response =
@@ -450,7 +450,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts(
+              requestOptions: opts(
                   '/api/v2/terminal/sessions/sess-001/files/upload'),
             ));
 
@@ -468,7 +468,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts(
+              requestOptions: opts(
                   '/api/v2/terminal/sessions/sess-001/files/upload'),
             ));
 
@@ -489,7 +489,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts(
+              requestOptions: opts(
                   '/api/v2/terminal/sessions/sess-001/files/download'),
             ));
 
@@ -510,7 +510,7 @@ void main() {
           options: anyNamed('options'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts(
+              requestOptions: opts(
                   '/api/v2/terminal/sessions/sess-001/processes'),
             ));
 
@@ -527,7 +527,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts(
+              requestOptions: opts(
                   '/api/v2/terminal/sessions/sess-001/processes/terminate'),
             ));
 
@@ -548,7 +548,7 @@ void main() {
           options: anyNamed('options'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/config'),
+              requestOptions: opts('/api/v2/terminal/config'),
             ));
 
         final response = await api.getTerminalConfig();
@@ -564,7 +564,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/config'),
+              requestOptions: opts('/api/v2/terminal/config'),
             ));
 
         final response = await api.updateTerminalConfig({
@@ -584,7 +584,7 @@ void main() {
           options: anyNamed('options'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/themes'),
+              requestOptions: opts('/api/v2/terminal/themes'),
             ));
 
         final response = await api.getTerminalThemes();
@@ -600,7 +600,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/theme'),
+              requestOptions: opts('/api/v2/terminal/theme'),
             ));
 
         final response = await api.setTerminalTheme('monokai');
@@ -617,7 +617,7 @@ void main() {
           options: anyNamed('options'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/fonts'),
+              requestOptions: opts('/api/v2/terminal/fonts'),
             ));
 
         final response = await api.getTerminalFonts();
@@ -633,7 +633,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/font'),
+              requestOptions: opts('/api/v2/terminal/font'),
             ));
 
         final response = await api.setTerminalFont(font: 'Fira Code');
@@ -647,7 +647,7 @@ void main() {
           data: anyNamed('data'),
         )).thenAnswer((_) async => Response(
               statusCode: 200,
-              requestOptions: _opts('/api/v2/terminal/font'),
+              requestOptions: opts('/api/v2/terminal/font'),
             ));
 
         final response =

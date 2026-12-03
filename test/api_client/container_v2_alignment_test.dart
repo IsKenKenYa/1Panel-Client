@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/container_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
-import 'package:onepanel_client/data/models/container_compose_models.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
 
 void main() {

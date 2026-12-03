@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/app_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
