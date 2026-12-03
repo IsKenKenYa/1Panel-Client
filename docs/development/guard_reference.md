@@ -35,6 +35,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_platform_capability_consumers.dart` | 平台能力开关必须有生产调用方，并且登记在对照表 | `platform_capability_matrix.md` | 删除该开关，或补上消费方与表格条目 |
 | `check_duplicate_functions.dart` | 逐字符相同的函数体不得增长 | `duplicate_function_baseline.txt` | 提取共享实现；确需成对时登记基线；清单见 `duplicate_function_inventory.md` |
 | `check_duplicate_endpoints.dart` | 同一个端点不得出现在多个客户端里 | `duplicate_endpoint_baseline.txt` | 改到唯一客户端；跨模块复用时登记基线；清单见 `duplicate_endpoint_inventory.md` |
+| `check_channel_direct_api.dart` | 原生通道不得直接取 API 客户端 | `channel_direct_api_baseline.txt` | 改成调用服务或仓库；确需直接取用时登记基线；任务见 T-B31 |
 | `check_raw_error_strings.dart` | 界面状态字段不得直接存放 `e.toString()` 的原始异常文本 | `raw_error_strings_baseline.txt` | 改用 `ErrorMessageUtils.userFacingMessage(error)`；清单见 `error_presentation_inventory.md` |
 | `check_no_server_magic_string.dart` | `lib/` 里不得再出现「未配置服务器」的历史异常文本 | 无（要求 0 处） | 改用 `NoServerConfiguredException` 并按类型判断 |
 | `check_machine_coded_exceptions.dart` | `Exception`/`StateError`/`ArgumentError` 的文本不得只由小写字母、数字与下划线组成（机器编码） | 无（要求 0 处） | 改用专门异常类型；需要文本时写完整中文说明 |

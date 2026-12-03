@@ -445,6 +445,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_duplicate_endpoints.dart'],
     );
+    printHeader('原生通道分层检查');
+    final channelDirectApiExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_channel_direct_api.dart'],
+    );
     printHeader('原始错误文本检查');
     final rawErrorStringExitCode = await runCommand(
       Platform.resolvedExecutable,
@@ -494,6 +499,7 @@ class TestRunner {
     if (platformCapabilityExitCode != 0) failures++;
     if (duplicateFunctionExitCode != 0) failures++;
     if (duplicateEndpointExitCode != 0) failures++;
+    if (channelDirectApiExitCode != 0) failures++;
     if (rawErrorStringExitCode != 0) failures++;
     if (noServerMagicExitCode != 0) failures++;
     if (machineCodedExceptionExitCode != 0) failures++;

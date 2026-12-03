@@ -101,6 +101,7 @@ jobs:
           dart run test/scripts/check_platform_capability_consumers.dart
           dart run test/scripts/check_duplicate_functions.dart
           dart run test/scripts/check_duplicate_endpoints.dart
+          dart run test/scripts/check_channel_direct_api.dart
           dart run test/scripts/check_raw_error_strings.dart
           dart run test/scripts/check_no_server_magic_string.dart
           dart run test/scripts/check_machine_coded_exceptions.dart

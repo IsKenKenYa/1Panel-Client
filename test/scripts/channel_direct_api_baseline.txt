@@ -1,0 +1,12 @@
+# 原生通道直接取 API 客户端的存量基线。
+# 每行「文件路径|直接取用次数」，只允许下调。
+# 处理方向见 docs/development/governance_backlog.md 的 T-B31。
+lib/core/channel/native_channel_apps.dart|2
+lib/core/channel/native_channel_container_deep_handlers.dart|3
+lib/core/channel/native_channel_database_deep_handlers.dart|2
+lib/core/channel/native_channel_harmony_databases.dart|3
+lib/core/channel/native_channel_harmony_host.dart|2
+lib/core/channel/native_channel_read_automation.dart|1
+lib/core/channel/native_channel_read_containers.dart|5
+lib/core/channel/native_channel_read_website.dart|1
+lib/core/channel/native_channel_write_handlers.dart|7
