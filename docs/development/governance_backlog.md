@@ -335,9 +335,9 @@
 ### T-C08 崩溃上报与日志集中
 
 - 对应问题：P1-15。
-- 状态：进行中（空捕获与 IPv6 脱敏已完成；崩溃上报、Web 日志持久化、URL 脱敏、日志包名待做）。
-- 完成内容：新增 `test/scripts/check_empty_catches.dart` 与 `test/scripts/empty_catch_baseline.txt`，禁止新增空捕获，接入 CI 与 `unit` 门禁；4 个文件里 7 处空捕获补上带包名日志，存量 10 → 3。新增 `lib/core/services/logger/log_sanitizer.dart`，把脱敏从私有实现提取为可测模块，公网 IPv6 与 IPv4 一并掩码，内网、回环、链路本地、唯一本地与组播保留；新增 10 项单元测试。
-- 剩余范围：接入可脱敏的崩溃上报；补 Web 日志持久化；补 URL 查询参数脱敏；统一日志包名。
+- 状态：进行中（空捕获、IP 脱敏与 URL 脱敏已完成；崩溃上报、Web 日志持久化、日志包名待做）。
+- 完成内容：新增 `test/scripts/check_empty_catches.dart` 与 `test/scripts/empty_catch_baseline.txt`，禁止新增空捕获，接入 CI 与 `unit` 门禁；4 个文件里 7 处空捕获补上带包名日志，存量 10 → 3。新增 `lib/core/services/logger/log_sanitizer.dart`，把脱敏从私有实现提取为可测模块：公网 IPv6 与 IPv4 一并掩码，内网、回环、链路本地、唯一本地与组播保留；URL 的账号密码与查询参数值遮蔽，主机与路径保留。累计新增 15 项单元测试。
+- 剩余范围：接入可脱敏的崩溃上报；补 Web 日志持久化；统一日志包名。
 - 验收：线上异常有可定位记录；日志中不出现密钥、完整 IP、查询参数。
 - 风险：隐私政策与合规需要同步更新；剩余 3 处空捕获在 `app_icon.dart`，受在途修改阻塞。
 
