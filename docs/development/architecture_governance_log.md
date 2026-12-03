@@ -5035,3 +5035,48 @@ I-88 等 `ai` 模块的在途改动提交后收掉最后 14 处，让 T-B21 清�
 
 - 错误文案是否接入 `AppLocalizations`。
 - D13：两页证书健康度配色是否统一。
+
+## I-88 人工智能模块两个 Provider 错误文案统一
+
+- 日期：2026-12-04
+- 主题：按 T-B21 的批次继续迁移，本轮处理 `ai` 模块里两个不带在途改动的 Provider。
+- 对应问题：P1-15。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/ai/agents/agents_provider.dart` | 4 处 `_error = error.toString()` 改为 `ErrorMessageUtils.userFacingMessage(error)` |
+| `lib/features/ai/mcp_server_provider.dart` | 5 处同样替换 |
+| `test/scripts/raw_error_strings_baseline.txt` | 删除两行，基线从 14 处降到 5 处 |
+| `docs/development/error_presentation_inventory.md` | 更新存量与分布两张表 |
+
+`ai` 模块还剩 5 处，全部在页面上（`ai_accounts_page`、`ai_agents_page`、`ai_gpu_history_page`、`ai_ollama_models_page`、`mcp_server_detail_page`），这 5 个文件当前都有其他会话的在途改动。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/ai` | 48 项全部通过 |
+| 原始错误文本检查 | 存量 5 处，退出 0 |
+| `test_runner unit` | 退出 0；通过 1387 项、跳过 4 项 |
+
+### 提交
+
+- `608d3988 fix(ai): 两个 Provider 的错误文案统一走用户可读翻译`
+
+### 已知局限
+
+- 剩余 5 处页面改动要等对应文件提交后才能做，本轮未触碰。
+- 用例里断言 `contains('mcp load failed')` 这类文本仍然通过：`userFacingMessage` 会去掉 `Exception: ` 前缀而不改变正文内容，所以断言正文片段的用例不受影响。
+- 本轮只替换文案来源，没有评估各页面里对错误文本的二次加工。
+
+### 下一轮建议
+
+I-89 等 `ai` 的 5 个页面在途改动提交后收掉最后 5 处，T-B21 即清零；在此之前可处理 T-B22 的用例隔离问题。
+
+### 待人类决定
+
+- 错误文案是否接入 `AppLocalizations`。
+- D13：两页证书健康度配色是否统一。

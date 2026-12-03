@@ -36,14 +36,15 @@ final errorMsg = e.toString();   // 不命中，局部变量
 | `lib/features/vm` | 0 | I-85 全部改为 `userFacingMessage`，共 5 处 |
 | `lib/features/websites` | 0 | I-86 全部改为 `userFacingMessage`，共 6 处 |
 | `settings`、`containers`、`group`、`security`、`toolbox` | 0 | I-87 五个模块共 9 处改完 |
-| `lib/features/ai` | 14 处、7 个文件 | 唯一剩下的模块，其中 5 个页面带在途改动 |
+| `lib/features/ai` 的 Provider | 0 | I-88 两个 Provider 共 9 处改完 |
+| `lib/features/ai` 的页面 | 5 处、5 个文件 | 这 5 个页面当前带在途改动，等提交后处理 |
 | `lib/api/v2`、`lib/core` | 不在判定范围 | 这些层次不直接展示给用户 |
 
-剩余 14 处的分布：
+剩余 5 处的分布：
 
 | 模块 | 文件数 | 处数 |
 | --- | --- | --- |
-| `ai` | 7 | 14 |
+| `ai` | 5 | 5 |
 
 ## 迁移一个模块的步骤
 
