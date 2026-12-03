@@ -45,7 +45,7 @@ jobs:
       - name: Run UI Tests
         run: |
           mkdir -p test-results
-          flutter test test/ui --no-pub > test-results/ui-test-output.txt 2>&1
+          dart run test/scripts/test_runner.dart ui > test-results/ui-test-output.txt 2>&1
           TEST_EXIT_CODE=$?
           cat test-results/ui-test-output.txt
           exit $TEST_EXIT_CODE

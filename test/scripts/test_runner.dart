@@ -155,11 +155,17 @@ class TestRunner {
     final uiOk = await runUiTests();
     if (!uiOk) ok = false;
 
-    final integrationOk = await runIntegrationTests(moduleFilter: moduleFilter);
+    final integrationOk = await runIntegrationTests(
+      moduleFilter: moduleFilter,
+    );
     if (!integrationOk) ok = false;
 
     if (ok) {
-      printSuccess('全量测试通过');
+      if (!liveApiEnabled) {
+        printSuccess('全量测试完成: 单元与 UI 通过，集成测试已跳过 (RUN_LIVE_API_TESTS 未开启)');
+      } else {
+        printSuccess('全量测试通过');
+      }
     } else {
       printError('全量测试失败');
     }
@@ -399,11 +405,18 @@ class TestRunner {
     return true;
   }
 
-  static Future<bool> runIntegrationTests({String? moduleFilter}) async {
+  static Future<bool> runIntegrationTests({
+    String? moduleFilter,
+    bool requireLive = false,
+  }) async {
     printHeader('运行集成测试');
     if (!liveApiEnabled) {
       printWarning('未开启真实API测试环境，跳过集成测试');
       printInfo('提示: 设置 RUN_LIVE_API_TESTS=true 以运行真实API测试');
+      if (requireLive) {
+        printError('集成测试命令要求 RUN_LIVE_API_TESTS=true，当前未开启');
+        return false;
+      }
       return true;
     }
 
@@ -546,7 +559,10 @@ ${TestRunner.cyan}环境变量:${TestRunner.reset}
       ok = await TestRunner.runUnitTests(moduleFilter: moduleFilter);
       break;
     case 'integration':
-      ok = await TestRunner.runIntegrationTests(moduleFilter: moduleFilter);
+      ok = await TestRunner.runIntegrationTests(
+        moduleFilter: moduleFilter,
+        requireLive: true,
+      );
       break;
     case 'ui':
       ok = await TestRunner.runUiTests();
