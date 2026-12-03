@@ -98,4 +98,43 @@ void main() {
       expect(LogSanitizer.mask('键: 值'), '键: 值');
     });
   });
+
+  group('URL 凭据与查询参数遮蔽', () {
+    test('账号密码被遮蔽，主机与路径保留', () {
+      expect(
+        LogSanitizer.maskUrl('https://admin:s3cret@panel.example.com:8443/api'),
+        'https://***:***@panel.example.com:8443/api',
+      );
+    });
+
+    test('查询参数值被遮蔽，参数名保留', () {
+      expect(
+        LogSanitizer.maskUrl('http://10.0.0.5:8080/files/download?path=/a&token=abc'),
+        'http://10.0.0.5:8080/files/download?path=***&token=***',
+      );
+    });
+
+    test('凭据与查询同时存在', () {
+      expect(
+        LogSanitizer.maskUrl('https://u:p@host/x?k=v#frag'),
+        'https://***:***@host/x?k=***#frag',
+      );
+    });
+
+    test('没有凭据也没有查询参数时保持原样', () {
+      for (final url in <String>[
+        'https://api.github.com/repos/o/r/releases',
+        'http://192.168.1.2:10086/api/v2/hosts',
+      ]) {
+        expect(LogSanitizer.maskUrl(url), url, reason: url);
+      }
+    });
+
+    test('日志行内的 URL 一并遮蔽', () {
+      expect(
+        LogSanitizer.mask('wgetDownload: url=https://u:p@h/file.tgz, name=x'),
+        'wgetDownload: url=https://***:***@h/file.tgz, name=x',
+      );
+    });
+  });
 }

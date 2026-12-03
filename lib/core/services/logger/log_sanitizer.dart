@@ -1,12 +1,18 @@
 import 'dart:core';
 
-/// 日志脱敏：把公网 IP 替换为固定掩码，保留局域网与回环地址。
+/// 日志脱敏：把公网 IP 替换为固定掩码，保留局域网与回环地址；同时对
+/// 带凭据或查询参数的 URL 做遮蔽。
 ///
 /// 日志写入控制台与文件前都会经过这里。IPv4 与 IPv6 都覆盖，避免只在
 /// IPv4 上生效造成“看起来已脱敏”的误判。
 abstract final class LogSanitizer {
   static final _ipv4Regex = RegExp(
     r'\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b',
+  );
+
+  /// 带 scheme 的 URL，直到空白或常见分隔符为止。
+  static final _urlRegex = RegExp(
+    r'[a-zA-Z][a-zA-Z0-9+.\-]*://[^\s<>"`{}|\\^\[\]]+',
   );
 
   /// IPv6 候选片段：两侧都不能紧邻十六进制字符、冒号或点号，保证
@@ -27,7 +33,10 @@ abstract final class LogSanitizer {
   static const String _ipv6Mask = '****:****:****:****:****:****:****:****';
 
   static String mask(String text) {
-    final mappedMasked = text.replaceAllMapped(_ipv4MappedRegex, (match) {
+    final urlMasked = text.replaceAllMapped(_urlRegex, (match) {
+      return maskUrl(match.group(0)!);
+    });
+    final mappedMasked = urlMasked.replaceAllMapped(_ipv4MappedRegex, (match) {
       final embedded = match.group(1)!;
       return isPrivateIpv4(embedded) ? match.group(0)! : _ipv6Mask;
     });
@@ -68,6 +77,58 @@ abstract final class LogSanitizer {
     if (first == 169 && second == 254) return true;
 
     return false;
+  }
+
+  /// 遮蔽 URL 里的账号密码与查询参数值，保留 scheme、主机与路径，
+  /// 让日志仍然可以看出“请求了哪个接口”。
+  ///
+  /// 没有凭据也没有查询参数的 URL 原样返回。
+  static String maskUrl(String url) {
+    final schemeEnd = url.indexOf('://');
+    if (schemeEnd < 0) {
+      return url;
+    }
+    final authorityStart = schemeEnd + 3;
+    var authorityEnd = url.length;
+    for (final separator in const <String>['/', '?', '#']) {
+      final index = url.indexOf(separator, authorityStart);
+      if (index >= 0 && index < authorityEnd) {
+        authorityEnd = index;
+      }
+    }
+
+    var authority = url.substring(authorityStart, authorityEnd);
+    final atIndex = authority.lastIndexOf('@');
+    if (atIndex >= 0) {
+      authority = '***:***${authority.substring(atIndex)}';
+    }
+
+    var rest = url.substring(authorityEnd);
+    final queryIndex = rest.indexOf('?');
+    if (queryIndex >= 0) {
+      final fragmentIndex = rest.indexOf('#', queryIndex);
+      final query = fragmentIndex >= 0
+          ? rest.substring(queryIndex + 1, fragmentIndex)
+          : rest.substring(queryIndex + 1);
+      final fragment = fragmentIndex >= 0 ? rest.substring(fragmentIndex) : '';
+      rest = '${rest.substring(0, queryIndex)}?${_maskQuery(query)}$fragment';
+    }
+
+    final maskedAuthority = authority;
+    return '${url.substring(0, authorityStart)}$maskedAuthority$rest';
+  }
+
+  static String _maskQuery(String query) {
+    if (query.isEmpty) {
+      return query;
+    }
+    return query.split('&').map((pair) {
+      final equalsIndex = pair.indexOf('=');
+      if (equalsIndex <= 0) {
+        return pair;
+      }
+      return '${pair.substring(0, equalsIndex)}=***';
+    }).join('&');
   }
 
   /// 保留回环、未指定、链路本地与唯一本地地址；其余（含公网单播）都脱敏。
