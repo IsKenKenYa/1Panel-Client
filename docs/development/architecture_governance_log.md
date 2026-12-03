@@ -165,44 +165,65 @@ I-03 做 T-A04（测试门禁诚实化）：把 live 测试未启用时的 `retu
 
 ### 为什么选这个点
 
-I-02 让静态分析门禁能失败。测试门禁还有三个类似问题：显式执行 `integration` 命令时，未开启真实面板环境会直接返回成功；`all` 命令在集成跳过时仍然打印“全量测试通过”；CI 的 UI 任务只跑 `test/ui` 的 6 个文件，而本地 UI 套件实际有 146 个文件。这三种情况都会让人误以为测试覆盖了实际没有覆盖的部分。
+I-02 让静态分析门禁能失败。测试门禁还有三个类似问题：显式执行 `integration` 命令时，未开启真实面板环境会直接返回成功；`all` 命令在集成跳过时仍然打印“全量测试通过”；CI 的 UI 任务只跑 `test/ui` 的 6 个文件，而本地 widget 套件约有 146 个文件。这三种情况都会让人误以为测试覆盖了实际没有覆盖的部分。
 
 ### 实现方式
 
 | 改动 | 作用 |
 | --- | --- |
-| `test_runner.dart` 的 `runIntegrationTests` | 增加 `requireLive` 参数；显式 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时退出 1 |
+| `test_runner.dart` 的 `runIntegrationTests` | 增加 `requireLive` 参数；显式 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时退出 1；匹配到 0 个集成测试时也失败 |
 | `test_runner.dart` 的 `runAllTests` | 集成被跳过时输出“全量测试完成：单元与 UI 通过，集成测试已跳过”，不再写“全量测试通过” |
-| `.github/workflows/flutter-ui-test.yml` | 改为执行 `dart run test/scripts/test_runner.dart ui`，覆盖全部 widget 测试文件 |
+| `test_runner.dart` 的 UI 发现逻辑 | 把 `test/ui` 整目录纳入，补回原先由 CI 执行、但不含 `testWidgets` 的纯 Dart 用例 |
+| `.github/workflows/flutter-ui-test.yml` | 改为执行 `dart run test/scripts/test_runner.dart ui`，并加 30 分钟超时 |
 
 ### 验证结果
 
 | 检查 | 结果 |
 | --- | --- |
 | `dart run test/scripts/test_runner.dart integration`（未设置环境变量） | 退出 1，提示集成测试命令要求 `RUN_LIVE_API_TESTS=true` |
+| `RUN_LIVE_API_TESTS=true ... integration --module=zzz` | 匹配 0 个测试，退出 1，不再把空集合视为通过 |
 | `dart run test/scripts/test_runner.dart all` | 退出 0；结尾输出“单元与 UI 通过，集成测试已跳过” |
-| UI 批量执行 | 146 个 UI/Widget 测试文件，643 项用例全部通过，耗时约 3 分钟 |
+| UI 批量执行 | 147 个 UI/Widget 测试文件，651 项用例全部通过，耗时约 3 分钟 |
 | 工作流 YAML | 8 个工作流解析通过 |
 | 工作区既有改动 | 原有 167 个在途文件未提交、未暂存、未回退；本轮新增的文档改动不计入这组数字 |
+
+### 独立复审
+
+复审发现并处理了三项：
+
+- `test_runner ui` 只按 `testWidgets` 识别文件，会让 `test/ui/routing/ui_target_resolver_test.dart` 掉出所有门禁；已把 `test/ui` 整目录纳入。
+- 集成档匹配 0 个测试时仍返回成功；已改成失败。
+- 文档写“覆盖全部 widget 测试”会高估范围；已改为“本地可运行的 widget 套件，含 `test/ui`，排除 live 集成档”。
+
+复审发现的另两项没有在本轮处理：runner 与测试的 live 开关来源不一致，以及缺密钥早退。前者登记为 T-A04c，后者登记为 T-A04b。
 
 ### 提交
 
 - `9719ff14 test(gate): 集成门禁如实失败并扩大 CI UI 范围`
+- `ba4780dd docs(architecture): 补充 I-03 跨平台 UI 风险`
+- `e0575ad6 test(gate): 保留 test/ui 纯 Dart 用例并拒绝空集成集合`
+
+### 已知局限
+
+- runner 只读进程环境变量，测试从 `.env` 读取；`RUN_LIVE_API_TESTS` 与 `RUN_INTEGRATION_TESTS` 两套开关并存。只设置其中一处时，runner 与测试行为可能不一致。已登记为 T-A04c。
+- 缺密钥时仍有 212 处测试直接 `return`，报告不会显示跳过数量。已登记为 T-A04b。
+- CI UI 任务现在包含 golden 测试；本机 macOS 通过，Ubuntu 上的字体与渲染差异没有验证。
+- 集成测试工作流仍是手动触发，没有凭据检查，不能作为 CI 常驻门禁。
 
 ### 本轮没有做的事
 
-- 没有迁移 `test/api_client` 中 212 处缺密钥早退。缺密钥时这些用例仍会静默通过；已登记为 T-A04b。
-- 没有改变集成测试工作流。它仍是手动触发、需要外部面板与凭据，不能作为 CI 常驻门禁。
+- 没有迁移 `test/api_client` 中 212 处缺密钥早退。
+- 没有改变集成测试工作流。
 - 没有增加覆盖率门禁与 golden 范围扩展。
-- CI UI 任务现在包含 golden 测试；本机 macOS 通过，Ubuntu 上的字体与渲染差异没有验证。
 
 ### 下一轮建议
 
-I-04 做 T-A04b 的第一批试点：选 5 个 `test/api_client` 文件，把“缺密钥直接 return”改成声明层 `skip:`。先验证统一写法，再按文件分批推广。这样可以把剩余 212 处逐步清零，避免一次性大改测试文件。
+I-04 做 T-A04c：统一 live 测试开关与配置来源。让 runner 与测试读取同一份配置，只设置 `.env` 或只设置进程环境变量时行为一致；启用 live 但缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败。这条复审发现的问题优先级高于 T-A04b，因为它会让“启用了 live 但实际仍在跳过”的情况继续存在。
 
 如果希望转入结构治理，可以改做 T-B01（Shell 共享设施上移），但那次改动会触及一百多处 import。
 
 ### 待人类决定
 
 - 212 处缺密钥早退是按文件逐批迁移，还是接受“显式 integration 命令已失败、静默通过只影响单独运行测试文件”的现状。
-- CI UI 任务现在跑 146 个文件、约 3 分钟；是否接受这个时间增长。
+- CI UI 任务现在跑 147 个文件、约 3 分钟；是否接受这个时间增长。
+- `RUN_INTEGRATION_TESTS` 旧开关是保留一个版本做兼容映射，还是直接统一到 `RUN_LIVE_API_TESTS`。

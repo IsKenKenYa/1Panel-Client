@@ -51,8 +51,8 @@
 
 - 对应问题：P0-3。
 - 状态：已完成（本地验证；CI 实跑待确认）。
-- 范围：`test_runner.dart` 的 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时直接失败；`all` 命令在集成跳过时输出明确的“跳过”结果，不再只写“全量测试通过”；CI UI 任务改为执行 `test_runner ui`，覆盖全部 widget 测试，不只 `test/ui` 的 6 个文件。
-- 验收：`dart run test/scripts/test_runner.dart integration` 未设置环境变量时退出 1；`all` 在集成跳过时输出“集成测试已跳过”；CI UI 任务执行完整的 widget 套件。
+- 范围：`test_runner.dart` 的 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时直接失败；`all` 命令在集成跳过时输出明确的“跳过”结果，不再只写“全量测试通过”；CI UI 任务改为执行 `test_runner ui`，覆盖本地可运行的 widget 套件，并保留 `test/ui` 全目录（含纯 Dart 用例），排除 live 集成档。
+- 验收：`dart run test/scripts/test_runner.dart integration` 未设置环境变量时退出 1；`all` 在集成跳过时输出“集成测试已跳过”；CI UI 任务执行 `test/ui` 全目录与其余 widget 套件。
 - 风险：UI 套件批量执行约 3 分钟，CI 时间会明显增加；套件包含 golden 测试，Ubuntu 上的字体与渲染差异尚未验证；集成测试工作流仍是手动且没有凭据，未纳入本轮。
 
 ### T-A04b 缺密钥早退改为测试声明层 skip
@@ -63,10 +63,18 @@
 - 验收：试点文件里没有“缺密钥直接 return”的分支；未配置密钥时报告显示跳过；配置密钥时用例正常执行。
 - 风险：涉及文件多，必须逐文件人工确认，不能批量替换；先做试点再推广。
 
+### T-A04c 统一 live 测试开关与配置来源
+
+- 对应问题：P0-3。
+- 状态：可开始。
+- 范围：`test_runner.dart` 只读进程环境变量，而测试从 `.env` 与 `TestConfigManager` 读取；`RUN_LIVE_API_TESTS` 与 `RUN_INTEGRATION_TESTS` 两套开关并存。目标是统一为一个开关，runner 从同一配置来源读取；启用 live 但缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败；结尾统计并打印跳过数量；集成测试工作流明确手动运行所需的凭据。
+- 验收：只设置 `.env` 或只设置进程环境变量时 runner 与测试行为一致；缺凭据时失败；测试报告打印跳过数量；集成测试工作流不再在缺少凭据时给出绿色结果。
+- 风险：会改动多个测试文件的跳过条件，需先做兼容映射，保留旧开关一个版本并在台账记录退出条件。
+
 ### T-A05 建立覆盖率基线
 
 - 对应问题：P0-3、P1-17。
-- 前置：T-A04。
+- 前置：T-A04a。
 - 范围：`flutter test --coverage` 生成报告；`test/scripts/parse_coverage.dart` 输出按目录的覆盖率；CI 上传报告并设最低阈值。阈值先按当前真实水平设置，避免设定过高。
 - 验收：每次 CI 有覆盖率报告；低于阈值的目录能被列出；阈值调整有记录。
 - 风险：覆盖率不等于质量，需要同时限制“无断言测试”。
