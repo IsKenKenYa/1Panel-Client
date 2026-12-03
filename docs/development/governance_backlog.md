@@ -47,13 +47,21 @@
 - 验收：工作流 YAML 通过解析；两个守卫本地通过；`grep` 确认不再存在 `flutter-version: "3.x"`。
 - 风险：CI 时间增加；尚未在 GitHub Actions 上实际运行验证。
 
-### T-A04 测试门禁诚实化
+### T-A04a 测试门禁状态与 CI UI 范围
 
 - 对应问题：P0-3。
-- 前置：无。
-- 范围：`test/scripts/test_runner.dart` 中 live 测试未启用时的 `return true` 改为明确跳过并输出统计；把 `hasApiKey` 早退改为 `skip:`；集成测试工作流改为可手动也可在发布前自动触发；CI UI 任务运行完整的 widget 测试集合，不只 `test/ui`。
-- 验收：未设置 `RUN_LIVE_API_TESTS` 时，测试报告明确写“跳过 N 项”，不写“全部通过”；缺密钥用例在报告中可见；CI 能运行所有 widget 测试。
-- 风险：改为 `skip:` 后通过率数字下降，需要同步更新台账中的统计口径。
+- 状态：已完成（本地验证；CI 实跑待确认）。
+- 范围：`test_runner.dart` 的 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时直接失败；`all` 命令在集成跳过时输出明确的“跳过”结果，不再只写“全量测试通过”；CI UI 任务改为执行 `test_runner ui`，覆盖全部 widget 测试，不只 `test/ui` 的 6 个文件。
+- 验收：`dart run test/scripts/test_runner.dart integration` 未设置环境变量时退出 1；`all` 在集成跳过时输出“集成测试已跳过”；CI UI 任务执行完整的 widget 套件。
+- 风险：UI 套件按文件逐个运行，CI 时间会明显增加；集成测试工作流仍是手动且没有凭据，未纳入本轮。
+
+### T-A04b 缺密钥早退改为测试声明层 skip
+
+- 对应问题：P0-3。
+- 状态：可开始。
+- 范围：`test/api_client` 中 212 处 `if (!hasApiKey) { ... return; }`。目标是把“缺密钥时静默通过”改成声明层 `skip:`，让测试报告明确显示跳过数量。先选 5 个文件做试点，验证统一写法，再按文件分批迁移。
+- 验收：试点文件里没有“缺密钥直接 return”的分支；未配置密钥时报告显示跳过；配置密钥时用例正常执行。
+- 风险：涉及文件多，必须逐文件人工确认，不能批量替换；先做试点再推广。
 
 ### T-A05 建立覆盖率基线
 
