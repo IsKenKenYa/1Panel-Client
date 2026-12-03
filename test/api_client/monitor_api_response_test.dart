@@ -151,7 +151,8 @@ void main() {
         debugPrint('data项数: ${response.data!.data?.length ?? 0}');
 
         // 打印所有数据项
-        for (final item in response.data!.data ?? []) {
+        for (final MonitorDataItem item
+            in response.data!.data ?? const <MonitorDataItem>[]) {
           debugPrint('\n--- 数据项 ${item.param} ---');
           debugPrint('date数量: ${item.date?.length ?? 0}');
           debugPrint('value数量: ${item.value?.length ?? 0}');
@@ -168,9 +169,7 @@ void main() {
           // 打印最后一个value
           if (item.value != null && item.value!.isNotEmpty) {
             final lastVal = item.value!.last;
-            if (lastVal is Map) {
-              debugPrint('最后一个value keys: ${lastVal.keys.toList()}');
-            }
+            debugPrint('最后一个value keys: ${lastVal.keys.toList()}');
           }
         }
       }

@@ -1,0 +1,7 @@
+# test/api_client 的严格类型检查基线。
+# 从测试层继续启用 strict-casts，存量清零后再评估更高层。
+include: ../../analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true

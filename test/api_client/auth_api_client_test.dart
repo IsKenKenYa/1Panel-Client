@@ -73,10 +73,11 @@ void main() {
       if (isSecureLoginHtml(rawResponse.data)) {
         expect(response.data, isEmpty);
       } else {
+        final data = response.data as Map<String, dynamic>;
         expect(
-          response.data!.containsKey('demo') ||
-              response.data!.containsKey('isDemo') ||
-              response.data!.containsKey('message'),
+          data.containsKey('demo') ||
+              data.containsKey('isDemo') ||
+              data.containsKey('message'),
           isTrue,
         );
       }
@@ -103,10 +104,11 @@ void main() {
       if (isSecureLoginHtml(rawResponse.data)) {
         expect(response.data, isEmpty);
       } else {
+        final data = response.data as Map<String, dynamic>;
         expect(
-          response.data!.containsKey('issafety') ||
-              response.data!.containsKey('isSafety') ||
-              response.data!.containsKey('message'),
+          data.containsKey('issafety') ||
+              data.containsKey('isSafety') ||
+              data.containsKey('message'),
           isTrue,
         );
       }
@@ -153,13 +155,14 @@ void main() {
 
       expect(response.statusCode, equals(200));
       expect(response.data, isNotNull);
+      final data = response.data as Map<String, dynamic>;
       expect(
-        response.data!.containsKey('captcha') ||
-            response.data!.containsKey('needCaptcha') ||
-            response.data!.containsKey('mfa') ||
-            response.data!.containsKey('panelName') ||
-            response.data!.containsKey('title') ||
-            response.data!.containsKey('logo'),
+        data.containsKey('captcha') ||
+            data.containsKey('needCaptcha') ||
+            data.containsKey('mfa') ||
+            data.containsKey('panelName') ||
+            data.containsKey('title') ||
+            data.containsKey('logo'),
         isTrue,
       );
     });

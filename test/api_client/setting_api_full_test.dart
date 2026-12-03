@@ -163,10 +163,11 @@ void main() {
       debugPrint('状态码: ${response.statusCode}');
       debugPrint('数据是否为null: ${response.data == null}');
 
-      if (response.data != null) {
-        debugPrint('版本数量: ${response.data!.length}');
-        if (response.data!.isNotEmpty) {
-          debugPrint('第一个版本: ${response.data!.first}');
+      final releases = response.data;
+      if (releases is List) {
+        debugPrint('版本数量: ${releases.length}');
+        if (releases.isNotEmpty) {
+          debugPrint('第一个版本: ${releases.first}');
         }
       }
       expect(response.statusCode, equals(200));
