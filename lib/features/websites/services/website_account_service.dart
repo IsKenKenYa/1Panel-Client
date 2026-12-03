@@ -1,19 +1,17 @@
 import '../../../api/v2/website_v2.dart';
-import '../../../core/network/api_client_manager.dart';
+import '../../../data/repositories/website_repository.dart';
 
 class WebsiteAccountService {
-  WebsiteAccountService({WebsiteV2Api? api}) : _api = api;
+  WebsiteAccountService({WebsiteRepository? repository})
+      : _repository = repository ?? WebsiteRepository();
 
-  WebsiteV2Api? _api;
+  final WebsiteRepository _repository;
 
   // API has no "get all" endpoint; 50 is a safe upper bound for these low-cardinality lists.
   static const int _defaultPage = 1;
   static const int _defaultPageSize = 50;
 
-  Future<WebsiteV2Api> _ensureApi() async {
-    _api ??= await ApiClientManager.instance.getWebsiteApi();
-    return _api!;
-  }
+  Future<WebsiteV2Api> _ensureApi() => _repository.ensureWebsiteApi();
 
   Future<List<Map<String, dynamic>>> loadDnsAccounts() async {
     final api = await _ensureApi();

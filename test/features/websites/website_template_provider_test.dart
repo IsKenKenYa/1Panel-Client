@@ -5,7 +5,7 @@ import 'package:onepanel_client/features/websites/providers/website_template_pro
 import 'package:onepanel_client/features/websites/services/website_template_service.dart';
 
 class _FakeWebsiteTemplateService extends WebsiteTemplateService {
-  _FakeWebsiteTemplateService() : super(api: null);
+  _FakeWebsiteTemplateService() : super(repository: null);
 
   PageResult<WebsiteTemplateDto> templatePage = PageResult<WebsiteTemplateDto>(
     items: <WebsiteTemplateDto>[

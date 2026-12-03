@@ -29,7 +29,7 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
             'sslID': 99,
           },
         ],
-        super(api: null);
+        super(repository: null);
 
   final List<Map<String, dynamic>> _dnsAccounts;
   final List<Map<String, dynamic>> _acmeAccounts;

@@ -21,7 +21,8 @@ class WebsiteRepository {
   WebsiteGroupV2Api? _groupApi;
   runtime_api.RuntimeV2Api? _runtimeApi;
 
-  Future<WebsiteV2Api> _ensureWebsiteApi() async {
+  /// 网站模块共用的 API 客户端，模板服务与 SSL 账户服务也走这里取。
+  Future<WebsiteV2Api> ensureWebsiteApi() async {
     _websiteApi ??= await ApiClientManager.instance.getWebsiteApi();
     return _websiteApi!;
   }
@@ -44,7 +45,7 @@ class WebsiteRepository {
     int page = 1,
     int pageSize = PagedQuery.listPageSize,
   }) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     return api.getWebsites(
       name: name,
       type: type,
@@ -55,7 +56,7 @@ class WebsiteRepository {
   }
 
   Future<List<WebsiteInfo>> listWebsites() async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     return api.listWebsites();
   }
 
@@ -68,17 +69,17 @@ class WebsiteRepository {
   }
 
   Future<WebsiteInfo> getWebsiteDetail(int id) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     return api.getWebsiteDetail(id);
   }
 
   Future<void> createWebsite(WebsiteCreate request) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.createWebsite(request);
   }
 
   Future<void> updateWebsite(Map<String, dynamic> request) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.updateWebsite(request);
   }
 
@@ -89,17 +90,17 @@ class WebsiteRepository {
   }
 
   Future<void> startWebsite(int id) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.startWebsite(id);
   }
 
   Future<void> stopWebsite(int id) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.stopWebsite(id);
   }
 
   Future<void> restartWebsite(int id) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.restartWebsite(id);
   }
 
@@ -107,12 +108,12 @@ class WebsiteRepository {
     required int websiteId,
     required String action,
   }) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.operateWebsite(id: websiteId, operate: action);
   }
 
   Future<void> deleteWebsite(int id) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.deleteWebsite(id);
   }
 
@@ -129,7 +130,7 @@ class WebsiteRepository {
     required List<int> ids,
     required String operate,
   }) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.batchOperateWebsites(ids: ids, operate: operate);
   }
 
@@ -137,18 +138,18 @@ class WebsiteRepository {
     required List<int> ids,
     required int groupId,
   }) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.batchSetWebsiteGroup(ids: ids, groupId: groupId);
   }
 
 
   Future<void> changeDefaultServer({required int id}) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.changeDefaultServer(id: id);
   }
 
   Future<Map<String, dynamic>> getDefaultHtml(String type) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     return api.getDefaultHtml(type);
   }
 
@@ -156,21 +157,21 @@ class WebsiteRepository {
     required String type,
     required String content,
   }) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     await api.updateDefaultHtml(type: type, content: content);
   }
 
   Future<List<Map<String, dynamic>>> preCheckWebsite(
     Map<String, dynamic> request,
   ) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     return api.preCheckWebsite(request);
   }
 
   Future<List<Map<String, dynamic>>> getWebsiteOptions({
     String type = 'all',
   }) async {
-    final api = await _ensureWebsiteApi();
+    final api = await ensureWebsiteApi();
     return api.getWebsiteOptions({'type': type});
   }
 
@@ -217,7 +218,8 @@ class WebsiteRepository {
       return const <WebsiteGroup>[];
     }
     return items
-        .whereType<Map<String, dynamic>>()
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
         .where((item) {
           final type = item['type'];
           return type == null || type == 'website';

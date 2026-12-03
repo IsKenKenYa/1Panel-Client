@@ -1,17 +1,15 @@
 import '../../../api/v2/website_v2.dart';
-import '../../../core/network/api_client_manager.dart';
 import '../../../data/models/common_models.dart';
 import '../../../data/models/website_template_models.dart';
+import '../../../data/repositories/website_repository.dart';
 
 class WebsiteTemplateService {
-  WebsiteTemplateService({WebsiteV2Api? api}) : _api = api;
+  WebsiteTemplateService({WebsiteRepository? repository})
+      : _repository = repository ?? WebsiteRepository();
 
-  WebsiteV2Api? _api;
+  final WebsiteRepository _repository;
 
-  Future<WebsiteV2Api> _ensureApi() async {
-    _api ??= await ApiClientManager.instance.getWebsiteApi();
-    return _api!;
-  }
+  Future<WebsiteV2Api> _ensureApi() => _repository.ensureWebsiteApi();
 
   Future<PageResult<WebsiteTemplateDto>> searchTemplates({
     String? name,

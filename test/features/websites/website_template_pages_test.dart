@@ -33,7 +33,7 @@ class _FakeCurrentServerController extends CurrentServerController {
 }
 
 class _FakeWebsiteTemplateService extends WebsiteTemplateService {
-  _FakeWebsiteTemplateService() : super(api: null);
+  _FakeWebsiteTemplateService() : super(repository: null);
 
   @override
   Future<PageResult<WebsiteTemplateDto>> searchTemplates({
