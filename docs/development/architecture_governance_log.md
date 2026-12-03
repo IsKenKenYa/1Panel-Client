@@ -4058,3 +4058,59 @@ I-70 处理剩余 4 组里的 `_channelLabel`（两处映射），或评估把�
 - 防火墙 IP、端口、规则三个页签是否合并成一个按类型参数化的组件（IP 与端口页签当前只差类名与少数几行）。
 - D13：两页证书健康度配色是否统一。
 - 其余见 ROI 文档末尾清单。
+
+## I-70 发布通道文案收成唯一实现
+
+- 日期：2026-12-03
+- 主题：把两处相同的发布通道文案映射收进一份实现。
+- 对应问题：重复函数清单里的 `_channelLabel` 分组。
+
+### 两处实现
+
+| 位置 | 用途 |
+| --- | --- |
+| `lib/config/app_router_pages.dart` | 冷启动预览版提示对话框的标题与同意流程里显示当前通道 |
+| `lib/features/settings/feedback_center_page.dart` | 反馈模板里填入当前通道 |
+
+两份实现逐字符相同：都按 `AppReleaseChannelConfig.current` 的五个取值返回 `l10n.releaseChannelPreview`、`releaseChannelAlpha`、`releaseChannelBeta`、`releaseChannelPreRelease`、`releaseChannelRelease`。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/core/config/release_channel_label.dart` | 新增，提供 `releaseChannelLabel(AppLocalizations l10n)` |
+| `lib/config/app_router_pages.dart` | 删除私有方法，两处调用改为共享函数 |
+| `lib/features/settings/feedback_center_page.dart` | 删除私有方法，调用改为共享函数 |
+| `test/scripts/duplicate_function_baseline.txt` | 从 4 条下调为 3 条 |
+| `docs/development/duplicate_function_inventory.md` | 更新剩余分组与「已处理」表 |
+
+映射放在 `lib/core/config` 是因为通道定义在 `release_channel_config.dart`；把文案函数放同目录，改动发布通道时只需看这一处。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/settings test/config` | 49 项全部通过 |
+| 重复函数检查 | 4 个分组降为 3 个，退出 0 |
+| 孤立文件检查 | 7 个已登记、0 个未登记 |
+
+### 提交
+
+- `0e74166b refactor(config): 发布通道文案收成唯一实现`
+
+### 已知局限
+
+- 剩下 3 组都有明确原因：`initialize` 与 `_selectModule` 依赖状态协议与壳结构改造，`loadPhpContainerConfig` 依赖客户端归属决策，本轮无法单独处理。
+- `release_channel_label.dart` 依赖生成的 `AppLocalizations`，因此 `lib/core/config` 现在间接依赖 l10n 产物；同类映射如果继续增加，应当收在 `core/i18n` 下统一管理。
+
+### 下一轮建议
+
+I-71 处理 `_selectModule`：桌面壳三处的模块选择逻辑，可与壳内容页合并一起推进；或先做其他门禁类工作。
+
+### 待人类决定
+
+- D13：两页证书健康度配色是否统一。
+- D11：三条未接线原生通道的处理方式。
+- 防火墙三个页签是否合并成参数化组件。
+- 其余见 ROI 文档末尾清单。
