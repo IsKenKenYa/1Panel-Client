@@ -22,7 +22,7 @@ Future<void> main(List<String> args) async {
   final counts = _countBoundaries(Directory(p.join(root, 'lib')));
   final increased = <String>[];
   final decreased = <String>[];
-  for (final key in const <String>['feature_to_shell', 'core_to_features']) {
+  for (final key in _boundaryKeys) {
     final current = counts[key]!;
     final allowed = baseline[key]!;
     if (current > allowed) {
@@ -44,7 +44,8 @@ Future<void> main(List<String> args) async {
   }
   stdout.writeln(
     '架构边界检查通过: feature_to_shell ${counts['feature_to_shell']}/${baseline['feature_to_shell']}，'
-    'core_to_features ${counts['core_to_features']}/${baseline['core_to_features']}。',
+    'core_to_features ${counts['core_to_features']}/${baseline['core_to_features']}，'
+    'feature_reexport_core ${counts['feature_reexport_core']}/${baseline['feature_reexport_core']}。',
   );
 }
 
@@ -60,8 +61,7 @@ Map<String, int>? _readBaseline(File file) {
       return null;
     }
     final key = parts.first;
-    if (!const <String>{'feature_to_shell', 'core_to_features'}
-        .contains(key)) {
+    if (!_boundaryKeys.contains(key)) {
       return null;
     }
     if (values.containsKey(key)) {
@@ -73,19 +73,27 @@ Map<String, int>? _readBaseline(File file) {
     }
     values[key] = value;
   }
-  if (values.length != 2) {
+  if (values.length != _boundaryKeys.length) {
     return null;
   }
   return values;
 }
 
+const Set<String> _boundaryKeys = <String>{
+  'feature_to_shell',
+  'core_to_features',
+  'feature_reexport_core',
+};
+
 Map<String, int> _countBoundaries(Directory libDir) {
   var featureToShell = 0;
   var coreToFeatures = 0;
+  var featureReexportCore = 0;
   if (!libDir.existsSync()) {
     return <String, int>{
       'feature_to_shell': 0,
       'core_to_features': 0,
+      'feature_reexport_core': 0,
     };
   }
 
@@ -98,6 +106,9 @@ Map<String, int> _countBoundaries(Directory libDir) {
       continue;
     }
     final source = p.normalize(entity.absolute.path);
+    if (p.isWithin(featureRoot, source)) {
+      featureReexportCore += _coreExportsOf(entity).length;
+    }
     final imports = _importsOf(entity);
     for (final import in imports) {
       final target = _resolveImport(root: libDir.parent.absolute.path, source: source, import: import);
@@ -120,7 +131,27 @@ Map<String, int> _countBoundaries(Directory libDir) {
   return <String, int>{
     'feature_to_shell': featureToShell,
     'core_to_features': coreToFeatures,
+    'feature_reexport_core': featureReexportCore,
   };
+}
+
+/// 功能模块直接转发 `lib/core` 的 export 指令。
+///
+/// 功能模块转发 core 会让调用方从功能目录取到 core 的能力，形成隐性耦合，
+/// 也让 core 的调整需要同步改功能目录。需要共享的能力由调用方直接 import core。
+List<String> _coreExportsOf(File file) {
+  final exports = <String>[];
+  for (final line in file.readAsLinesSync()) {
+    final trimmed = line.trimLeft();
+    if (!trimmed.startsWith('export ')) {
+      continue;
+    }
+    if (!trimmed.contains("'package:onepanel_client/core/")) {
+      continue;
+    }
+    exports.add('${file.path}: $trimmed');
+  }
+  return exports;
 }
 
 List<String> _importsOf(File file) {
