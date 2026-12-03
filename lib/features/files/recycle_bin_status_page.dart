@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/file/file_recycle.dart';
 import 'package:onepanel_client/features/files/files_service.dart';
@@ -36,7 +37,7 @@ class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
+      if (mounted) setState(() { _error = ErrorMessageUtils.userFacingMessage(e); _isLoading = false; });
     }
   }
 

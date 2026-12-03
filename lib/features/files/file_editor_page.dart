@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/keyboard_utils.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/features/files/files_service.dart';
@@ -110,7 +111,7 @@ class _FileEditorPageState extends State<FileEditorPage> {
       );
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = ErrorMessageUtils.userFacingMessage(e);
           _isLoading = false;
         });
       }

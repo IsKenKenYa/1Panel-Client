@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/features/files/file_type_icon.dart';
 import 'package:onepanel_client/features/files/files_service.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
@@ -74,7 +75,7 @@ class _FavoritesViewState extends State<FavoritesView> {
           error: e, stackTrace: stackTrace);
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = ErrorMessageUtils.userFacingMessage(e);
           _isLoading = false;
         });
       }

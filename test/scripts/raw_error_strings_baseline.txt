@@ -1,0 +1,33 @@
+# 界面状态里直接存放原始异常文本的存量基线。
+# 每行「文件路径 数量」，只允许下调。
+# 目标写法是 ErrorMessageUtils.userFacingMessage(error)，见 docs/development/error_presentation_inventory.md。
+lib/features/ai/agents/agents_provider.dart 4
+lib/features/ai/mcp_server_provider.dart 5
+lib/features/ai/pages/ai_accounts_page.dart 1
+lib/features/ai/pages/ai_agents_page.dart 1
+lib/features/ai/pages/ai_gpu_history_page.dart 1
+lib/features/ai/pages/ai_ollama_models_page.dart 1
+lib/features/ai/pages/mcp_server_detail_page.dart 1
+lib/features/containers/pages/container_files_page.dart 1
+lib/features/containers/pages/docker_config_page.dart 1
+lib/features/databases/databases_provider.dart 5
+lib/features/databases/pages/database_mongodb_page.dart 1
+lib/features/databases/pages/database_mysql_variables_page.dart 1
+lib/features/databases/pages/database_pg_privileges_page.dart 1
+lib/features/databases/pages/database_redis_persistence_page.dart 1
+lib/features/databases/pages/database_remote_config_page.dart 1
+lib/features/databases/pages/database_slow_log_page.dart 1
+lib/features/group/widgets/group_edit_sheet_widget.dart 2
+lib/features/security/app_lock_controller.dart 1
+lib/features/settings/menu_settings_provider.dart 2
+lib/features/settings/snapshot_page.dart 1
+lib/features/toolbox/pages/toolbox_supervisor_page.dart 1
+lib/features/vm/widgets/vm_instance_dialogs.dart 2
+lib/features/vm/widgets/vm_monitor_dialog.dart 1
+lib/features/vm/widgets/vm_orphan_dialog.dart 2
+lib/features/websites/pages/website_auth_basic_page.dart 1
+lib/features/websites/pages/website_https_page.dart 1
+lib/features/websites/pages/website_load_balancer_page.dart 1
+lib/features/websites/pages/website_log_page.dart 1
+lib/features/websites/pages/website_redirect_page.dart 1
+lib/features/websites/pages/website_resource_page.dart 1
