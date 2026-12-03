@@ -37,20 +37,35 @@ class ToolboxDeviceService {
     );
   }
 
-  Future<void> updateConfig({
-    required String dns,
+  /// 保存设备配置。
+  ///
+  /// 上游一次只接受一个键值对，且键名是全大写开头的固定集合，所以只提交与当前
+  /// 值不同、且非空的项。[current] 为空时由服务自己取一次基础信息。
+  Future<void> saveConfig({
     required String hostname,
+    required String dns,
     required String ntp,
-    required String swap,
+    DeviceBaseInfo? current,
   }) async {
-    await _repository.updateDeviceConf(
-      DeviceConfUpdate(
-        dns: dns,
-        hostname: hostname,
-        ntp: ntp,
-        swap: swap,
-      ),
-    );
+    final base = current ?? await _repository.getDeviceBaseInfo();
+    final changes = <String, String>{
+      if (_isChanged(hostname, base.hostname)) 'Hostname': hostname.trim(),
+      if (_isChanged(dns, base.dns)) 'DNS': dns.trim(),
+      if (_isChanged(ntp, base.ntp)) 'Ntp': ntp.trim(),
+    };
+    for (final entry in changes.entries) {
+      await _repository.updateDeviceConf(
+        DeviceConfUpdate(key: entry.key, value: entry.value),
+      );
+    }
+  }
+
+  bool _isChanged(String value, String? currentValue) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    return trimmed != (currentValue ?? '').trim();
   }
 
   Future<void> updatePassword({

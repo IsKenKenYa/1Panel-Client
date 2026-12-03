@@ -137,18 +137,17 @@ void main() {
       });
 
       test('DeviceConfUpdate应该正确序列化和反序列化', () {
-        final model = DeviceConfUpdate(
-          dns: '8.8.4.4',
-          hostname: 'new-hostname',
-          ntp: 'ntp.new.com',
-          swap: '2G',
-        );
+        const model = DeviceConfUpdate(key: 'Hostname', value: 'new-hostname');
 
         final json = model.toJson();
         final restored = DeviceConfUpdate.fromJson(json);
 
-        expect(restored.hostname, equals(model.hostname));
-        expect(restored.swap, equals(model.swap));
+        expect(json, equals(<String, dynamic>{
+          'key': 'Hostname',
+          'value': 'new-hostname',
+        }));
+        expect(restored.key, equals(model.key));
+        expect(restored.value, equals(model.value));
       });
 
       test('DevicePasswdUpdate应该正确序列化和反序列化', () {

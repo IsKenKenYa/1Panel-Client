@@ -585,40 +585,30 @@ class DeviceBaseInfo extends Equatable {
       ];
 }
 
-/// 设备配置更新请求
+/// 设备配置单项更新请求。
+///
+/// 上游 `/toolbox/device/update/conf` 一次只接收一个键值对，`key` 允许的取值是
+/// `TimeZone`、`DNS`、`Hostname`、`Ntp`、`LocalTime`。交换分区走
+/// `/toolbox/device/update/swap`，需要路径与大小，不走这里。
 class DeviceConfUpdate extends Equatable {
-  final String? dns;
-  final String? hostname;
-  final String? ntp;
-  final String? swap;
+  final String key;
+  final String value;
 
-  const DeviceConfUpdate({
-    this.dns,
-    this.hostname,
-    this.ntp,
-    this.swap,
-  });
+  const DeviceConfUpdate({required this.key, required this.value});
 
   factory DeviceConfUpdate.fromJson(Map<String, dynamic> json) {
     return DeviceConfUpdate(
-      dns: json['dns'] as String?,
-      hostname: json['hostname'] as String?,
-      ntp: json['ntp'] as String?,
-      swap: json['swap'] as String?,
+      key: json['key'] as String? ?? '',
+      value: '${json['value'] ?? ''}',
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'dns': dns,
-      'hostname': hostname,
-      'ntp': ntp,
-      'swap': swap,
-    };
+    return {'key': key, 'value': value};
   }
 
   @override
-  List<Object?> get props => [dns, hostname, ntp, swap];
+  List<Object?> get props => [key, value];
 }
 
 /// 设备密码更新请求

@@ -40,7 +40,7 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | `container_v2` | `pushImage` | `/containers/image/push` | `repoID`、`tagName`、`name` | 8 | 模型字段整体不符 |
 | `container_v2` | `saveImage` | `/containers/image/save` | `tagName`、`path`、`name` | 9 | 模型字段整体不符 |
 | `container_v2` | `tagImage` | `/containers/image/tag` | `sourceID`、`tags` | 9 | 模型字段整体不符 |
-| `toolbox_v2` | `updateDeviceConf` | `/toolbox/device/update/conf` | `key` | 3 | 需补齐字段 |
+| `toolbox_v2` | `updateDeviceConf` | `/toolbox/device/update/conf` | `key` | 3 | 已处理（I-78）：模型改为 `{key, value}`，主机名、DNS、NTP 三项按各自键名逐条提交；交换分区移出该表单 |
 | `toolbox_v2` | `updateDeviceSwap` | `/toolbox/device/update/swap` | `path` | 3 | 需补齐字段 |
 | `toolbox_v2` | `updateFail2ban` | `/toolbox/fail2ban/update` | `key` | 3 | 已处理（I-77）：模型改为 `{key, value}`，服务按变更项逐条提交，启停改走 `operate` |
 | `user_v2` | `login` | `/core/auth/login` | `name`、`language` | 7 | 已核实为旧实现：整个 `user_v2.dart` 在 `lib/` 里没有引用，且它用的 `/users/current` 在上游 Go 路由里不存在（上游只有 `/core/auth/current`） |

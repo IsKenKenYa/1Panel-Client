@@ -8,14 +8,13 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
     final l10n = context.l10n;
     final result =
         await showAdaptiveFormPanel<
-          ({String hostname, String dns, String ntp, String swap})
+          ({String hostname, String dns, String ntp})
         >(context, builder: (_) => _DeviceConfigForm(provider: provider));
     if (result == null || !context.mounted) return;
     final success = await provider.saveConfig(
       hostname: result.hostname,
       dns: result.dns,
       ntp: result.ntp,
-      swap: result.swap,
     );
     if (!context.mounted) return;
     SnackBarUtils.showSuccess(
@@ -149,16 +148,12 @@ class _DeviceConfigFormState extends State<_DeviceConfigForm> {
   late final _ntpController = TextEditingController(
     text: widget.provider.ntp == '-' ? '' : widget.provider.ntp,
   );
-  late final _swapController = TextEditingController(
-    text: widget.provider.swap == '-' ? '' : widget.provider.swap,
-  );
 
   @override
   void dispose() {
     _hostnameController.dispose();
     _dnsController.dispose();
     _ntpController.dispose();
-    _swapController.dispose();
     super.dispose();
   }
 
@@ -185,18 +180,12 @@ class _DeviceConfigFormState extends State<_DeviceConfigForm> {
             controller: _ntpController,
             decoration: InputDecoration(labelText: l10n.toolboxDeviceNtp),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _swapController,
-            decoration: InputDecoration(labelText: l10n.toolboxDeviceSwap),
-          ),
         ],
       ),
       onConfirm: () async => Navigator.of(context).pop((
         hostname: _hostnameController.text,
         dns: _dnsController.text,
         ntp: _ntpController.text,
-        swap: _swapController.text,
       )),
     );
   }

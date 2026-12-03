@@ -5,12 +5,12 @@ import 'package:onepanel_client/data/models/toolbox_models.dart';
 
 class _FakeToolboxDeviceService extends ToolboxDeviceService {
   int loadSnapshotCallCount = 0;
-  int updateConfigCallCount = 0;
+  int saveConfigCallCount = 0;
   int verifyDnsCallCount = 0;
   int updatePasswordCallCount = 0;
   int updateSwapCallCount = 0;
 
-  DeviceConfUpdate? lastConfigUpdate;
+  ({String hostname, String dns, String ntp})? lastSaveRequest;
   String? lastDns;
   String? lastOldPassword;
   String? lastNewPassword;
@@ -42,23 +42,18 @@ class _FakeToolboxDeviceService extends ToolboxDeviceService {
   }
 
   @override
-  Future<void> updateConfig({
-    required String dns,
+  Future<void> saveConfig({
     required String hostname,
+    required String dns,
     required String ntp,
-    required String swap,
+    DeviceBaseInfo? current,
   }) async {
     if (failNextConfig) {
       failNextConfig = false;
       throw Exception('mock device config update failure');
     }
-    updateConfigCallCount += 1;
-    lastConfigUpdate = DeviceConfUpdate(
-      dns: dns,
-      hostname: hostname,
-      ntp: ntp,
-      swap: swap,
-    );
+    saveConfigCallCount += 1;
+    lastSaveRequest = (hostname: hostname, dns: dns, ntp: ntp);
   }
 
   @override
@@ -191,6 +186,28 @@ void main() {
     expect(ok, isTrue);
     expect(service.updateSwapCallCount, 1);
     expect(service.lastSwap, '4096');
+    expect(service.loadSnapshotCallCount, initialLoadCount + 1);
+  });
+
+  test('ToolboxDeviceProvider saveConfig forwards values and refreshes',
+      () async {
+    final service = _FakeToolboxDeviceService();
+    final provider = ToolboxDeviceProvider(service: service);
+
+    await provider.load();
+    final initialLoadCount = service.loadSnapshotCallCount;
+
+    final ok = await provider.saveConfig(
+      hostname: ' edge-host ',
+      dns: '8.8.8.8',
+      ntp: 'ntp.aliyun.com',
+    );
+
+    expect(ok, isTrue);
+    expect(service.saveConfigCallCount, 1);
+    expect(service.lastSaveRequest?.hostname, 'edge-host');
+    expect(service.lastSaveRequest?.dns, '8.8.8.8');
+    expect(service.lastSaveRequest?.ntp, 'ntp.aliyun.com');
     expect(service.loadSnapshotCallCount, initialLoadCount + 1);
   });
 }

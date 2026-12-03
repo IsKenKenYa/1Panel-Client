@@ -72,18 +72,17 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
     required String hostname,
     required String dns,
     required String ntp,
-    required String swap,
   }) async {
     _isSaving = true;
     _error = null;
     notifyListeners();
 
     try {
-      await _service.updateConfig(
+      await _service.saveConfig(
         hostname: hostname.trim(),
         dns: dns.trim(),
         ntp: ntp.trim(),
-        swap: swap.trim(),
+        current: _baseInfo,
       );
       await load(silent: true);
       return true;

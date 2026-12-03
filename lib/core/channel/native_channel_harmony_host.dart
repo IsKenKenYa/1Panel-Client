@@ -246,7 +246,15 @@ class NativeChannelHarmonyHost {
         final snapshot = await ToolboxDeviceService().loadSnapshot();
         return {'base': snapshot.baseInfo.toJson(), 'conf': snapshot.conf, 'users': snapshot.users, 'zones': snapshot.zoneOptions};
       case 'saveNativeDevice':
-        await ToolboxDeviceService().updateConfig(dns: args['dns'] as String, hostname: args['hostname'] as String, ntp: args['ntp'] as String, swap: args['swap'] as String);
+        await ToolboxDeviceService().saveConfig(
+          dns: '${args['dns'] ?? ''}',
+          hostname: '${args['hostname'] ?? ''}',
+          ntp: '${args['ntp'] ?? ''}',
+        );
+        final swap = '${args['swap'] ?? ''}'.trim();
+        if (swap.isNotEmpty) {
+          await ToolboxDeviceService().updateSwap(swap);
+        }
         return true;
       case 'saveNativeDevicePassword':
         await ToolboxDeviceService().updatePassword(oldPassword: args['oldPassword'] as String, newPassword: args['newPassword'] as String);
