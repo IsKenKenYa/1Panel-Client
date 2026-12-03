@@ -1,0 +1,6 @@
+# 架构边界存量基线。
+# feature_to_shell: 非 shell 功能模块 import features/shell 的次数。
+# core_to_features: lib/core import lib/features 的次数。
+# 只允许下调；新增依赖必须先迁移到 shared 或 core，或经评审后调整基线。
+feature_to_shell 154
+core_to_features 148

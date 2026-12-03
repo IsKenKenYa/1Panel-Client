@@ -86,6 +86,7 @@ jobs:
         run: |
           dart run test/scripts/check_flutter_ui_guards.dart
           dart run test/scripts/check_harmony_design_guards.dart
+          dart run test/scripts/check_architecture_boundaries.dart
 
       - name: Analyze Summary
         if: always()

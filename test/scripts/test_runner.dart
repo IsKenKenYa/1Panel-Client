@@ -325,10 +325,16 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_flutter_ui_guards.dart'],
     );
+    printHeader('架构边界检查');
+    final architectureBoundaryExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_architecture_boundaries.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
     if (flutterUiGuardExitCode != 0) failures++;
+    if (architectureBoundaryExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
