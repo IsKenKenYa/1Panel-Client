@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
@@ -324,7 +325,7 @@ class _VmHealthCheckPanelState extends State<_VmHealthCheckPanel> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = error.toString());
+      setState(() => _error = ErrorMessageUtils.userFacingMessage(error));
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -502,7 +503,7 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = error.toString());
+      setState(() => _error = ErrorMessageUtils.userFacingMessage(error));
     } finally {
       if (mounted) {
         setState(() => _loading = false);

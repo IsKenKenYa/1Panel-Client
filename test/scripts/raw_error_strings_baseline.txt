@@ -15,9 +15,6 @@ lib/features/security/app_lock_controller.dart 1
 lib/features/settings/menu_settings_provider.dart 2
 lib/features/settings/snapshot_page.dart 1
 lib/features/toolbox/pages/toolbox_supervisor_page.dart 1
-lib/features/vm/widgets/vm_instance_dialogs.dart 2
-lib/features/vm/widgets/vm_monitor_dialog.dart 1
-lib/features/vm/widgets/vm_orphan_dialog.dart 2
 lib/features/websites/pages/website_auth_basic_page.dart 1
 lib/features/websites/pages/website_https_page.dart 1
 lib/features/websites/pages/website_load_balancer_page.dart 1

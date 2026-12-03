@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/vm_status.dart';
@@ -102,7 +103,7 @@ class _VmMonitorState extends State<VmMonitorView> {
       }
       _timer?.cancel();
       setState(() {
-        _error = error.toString();
+        _error = ErrorMessageUtils.userFacingMessage(error);
         _running = false;
       });
     }
