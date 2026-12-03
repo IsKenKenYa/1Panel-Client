@@ -1,4 +1,3 @@
-import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'toolbox_snapshot_provider.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
@@ -13,8 +12,6 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   static const int _taskPageSize = 20;
   static const int _recordPageSize = 20;
 
-  bool _isMutating = false;
-  String? _error;
   String _taskKeyword = '';
   int _taskPage = 1;
   int _recordPage = 1;
@@ -24,8 +21,6 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   List<ClamBaseInfo> _tasks = const <ClamBaseInfo>[];
   List<ClamLogInfo> _records = const <ClamLogInfo>[];
 
-  bool get isMutating => _isMutating;
-  String? get error => _error ?? loadError;
   String get taskKeyword => _taskKeyword;
   int get taskPage => _taskPage;
   int get recordPage => _recordPage;
@@ -111,13 +106,12 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
       );
       return true;
     } catch (error, stackTrace) {
-      appLogger.eWithPackage(
-        'features.toolbox.providers.toolbox_clam',
-        'save clam file failed',
-        error: error,
+      recordFailure(
+        error,
+        logPackage: 'features.toolbox.providers.toolbox_clam',
+        logMessage: 'save clam file failed',
         stackTrace: stackTrace,
       );
-      _error = ErrorMessageUtils.userFacingMessage(error);
       return false;
     } finally {
       _isSavingFile = false;
@@ -135,7 +129,7 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   }
 
   Future<void> load({bool silent = false}) {
-    _error = null;
+    clearFailure();
     return loadSnapshot(
       fetch: () => _service.loadSnapshot(
         taskPage: _taskPage,
@@ -203,19 +197,19 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   }
 
   Future<bool> createTask(ClamCreate request) {
-    return _runMutation(action: () => _service.createTask(request));
+    return _mutate(() => _service.createTask(request));
   }
 
   Future<bool> updateTask(ClamUpdate request) {
-    return _runMutation(action: () => _service.updateTask(request));
+    return _mutate(() => _service.updateTask(request));
   }
 
   Future<bool> deleteTask(
     int id, {
     bool removeInfected = false,
   }) {
-    return _runMutation(
-      action: () => _service.deleteTasks(
+    return _mutate(
+      () => _service.deleteTasks(
         ids: <int>[id],
         removeInfected: removeInfected,
       ),
@@ -223,44 +217,25 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
   }
 
   Future<bool> handleTask(int id) {
-    return _runMutation(action: () => _service.handleTask(id));
+    return _mutate(() => _service.handleTask(id));
   }
 
   Future<bool> operateService(String operation) {
-    return _runMutation(action: () => _service.operateService(operation));
+    return _mutate(() => _service.operateService(operation));
   }
 
   Future<bool> cleanRecords(int taskId) {
-    return _runMutation(action: () => _service.cleanRecords(taskId));
+    return _mutate(() => _service.cleanRecords(taskId));
   }
 
-  Future<bool> _runMutation({
-    required Future<void> Function() action,
-    bool reload = true,
-  }) async {
-    if (isDisposed) return false;
-    _isMutating = true;
-    _error = null;
-    notifyListeners();
+  @override
+  Future<void> reloadAfterMutation() => load(silent: true);
 
-    try {
-      await action();
-      if (reload) {
-        await load(silent: true);
-      }
-      return true;
-    } catch (error, stackTrace) {
-      appLogger.eWithPackage(
-        'features.toolbox.providers.toolbox_clam',
-        'clam mutation failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      _error = ErrorMessageUtils.userFacingMessage(error);
-      return false;
-    } finally {
-      _isMutating = false;
-      notifyListeners();
-    }
+  Future<bool> _mutate(Future<void> Function() action) {
+    return runMutation(
+      action: action,
+      logPackage: 'features.toolbox.providers.toolbox_clam',
+      logMessage: 'clam mutation failed',
+    );
   }
 }

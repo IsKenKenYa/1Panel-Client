@@ -1,6 +1,4 @@
-import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'toolbox_snapshot_provider.dart';
-import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/toolbox/services/toolbox_fail2ban_service.dart';
 
@@ -12,7 +10,6 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
 
   bool _isSaving = false;
   bool _isOperating = false;
-  String? _error;
   Fail2banBaseInfo _baseInfo = const Fail2banBaseInfo();
   String _configText = '';
   List<Fail2banRecord> _records = const <Fail2banRecord>[];
@@ -20,13 +17,12 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
   bool get isSaving => _isSaving;
   bool get isOperating => _isOperating;
   bool get isBusy => _isSaving || _isOperating;
-  String? get error => _error ?? loadError;
   Fail2banBaseInfo get baseInfo => _baseInfo;
   String get configText => _configText;
   List<Fail2banRecord> get records => _records;
 
   Future<void> load({bool silent = false}) {
-    _error = null;
+    clearFailure();
     return loadSnapshot(
       fetch: _service.loadSnapshot,
       apply: (snapshot) {
@@ -48,7 +44,7 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
   }) async {
     if (isDisposed) return false;
     _isSaving = true;
-    _error = null;
+    clearFailure();
     notifyListeners();
 
     try {
@@ -63,13 +59,12 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
       await load(silent: true);
       return true;
     } catch (error, stackTrace) {
-      appLogger.eWithPackage(
-        'features.toolbox.providers.toolbox_fail2ban',
-        'save fail2ban config failed',
-        error: error,
+      recordFailure(
+        error,
+        logPackage: 'features.toolbox.providers.toolbox_fail2ban',
+        logMessage: 'save fail2ban config failed',
         stackTrace: stackTrace,
       );
-      _error = ErrorMessageUtils.userFacingMessage(error);
       return false;
     } finally {
       _isSaving = false;
@@ -99,7 +94,7 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
   }) async {
     if (isDisposed) return false;
     _isOperating = true;
-    _error = null;
+    clearFailure();
     notifyListeners();
 
     try {
@@ -107,13 +102,12 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
       await load(silent: true);
       return true;
     } catch (error, stackTrace) {
-      appLogger.eWithPackage(
-        'features.toolbox.providers.toolbox_fail2ban',
-        'operate fail2ban sshd failed',
-        error: error,
+      recordFailure(
+        error,
+        logPackage: 'features.toolbox.providers.toolbox_fail2ban',
+        logMessage: 'operate fail2ban sshd failed',
         stackTrace: stackTrace,
       );
-      _error = ErrorMessageUtils.userFacingMessage(error);
       return false;
     } finally {
       _isOperating = false;
@@ -124,7 +118,7 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
   Future<bool> _operate(String operation) async {
     if (isDisposed) return false;
     _isOperating = true;
-    _error = null;
+    clearFailure();
     notifyListeners();
 
     try {
@@ -132,13 +126,12 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
       await load(silent: true);
       return true;
     } catch (error, stackTrace) {
-      appLogger.eWithPackage(
-        'features.toolbox.providers.toolbox_fail2ban',
-        'operate fail2ban failed',
-        error: error,
+      recordFailure(
+        error,
+        logPackage: 'features.toolbox.providers.toolbox_fail2ban',
+        logMessage: 'operate fail2ban failed',
         stackTrace: stackTrace,
       );
-      _error = ErrorMessageUtils.userFacingMessage(error);
       return false;
     } finally {
       _isOperating = false;
