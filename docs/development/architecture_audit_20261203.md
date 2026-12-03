@@ -267,7 +267,8 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 修复状态（2026-12-03，I-03）：`test_runner.dart` 的 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时直接失败，`all` 命令在集成跳过时输出“集成测试已跳过”，不再只写“全量测试通过”；CI UI 任务改为执行本地可运行的 widget 套件，并保留 `test/ui` 全目录。`test/api_client` 中 212 处缺密钥早退尚未迁移（T-A04b）。
 - 修复状态（2026-12-03，I-04）：新增 `test/test_env_config.dart`，runner 与测试共用“进程环境变量 > `.env`”的读取顺序；`RUN_LIVE_API_TESTS` 与旧开关 `RUN_INTEGRATION_TESTS` 任一为真即启用 live 测试；启用 live 但缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败。测试跳过数量统计尚未完成（T-A04e）。
 - 修复状态（2026-12-03，I-06）：`flutter-integration.yml` 改为执行 `test_runner integration`，新增凭据检查步骤，缺少 secrets 时直接失败；测试不再能在没有凭据的手动工作流里静默给出绿色结果。
-- 修复状态（2026-12-03，I-08）：`test_runner` 在 unit、ui、integration 结束时输出“通过 / 跳过 / 失败套件”统计；`unit` 为 1372/4/0，`ui` 为 651/0/0。缺密钥早退仍有 212 处（T-A04b）。
+- 修复状态（2026-12-03，I-08）：`test_runner` 在 unit、ui、integration 结束时输出“通过 / 跳过 / 失败套件”统计；`unit` 为 1372/4/0，`ui` 为 651/0/0。缺密钥早退仍有 200 处（T-A04b）。
+- 修复状态（2026-12-03，I-14）：新增 `TestEnvConfig.skipLiveTests` 与 `skipDestructiveTests`；5 个 `test/api_client` 文件（12 个用例）改为声明层 `skip:`，缺密钥时报告显示跳过，剩余 200 处待迁移。
 
 ### P1
 
