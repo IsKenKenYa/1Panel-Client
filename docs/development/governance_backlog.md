@@ -253,9 +253,10 @@
 
 - 对应问题：P1-9。
 - 前置：无。
-- 范围：`PlatformDownloadService`、`PlatformMediaService`、`PlatformFileService` 逐个核对实现与调用方；补齐非 HarmonyOS 实现，或删除没有真实调用方的接口；MDUI3 下载在 iOS、macOS、Windows、Linux 至少可用。
+- 范围：`PlatformDownloadService`、`PlatformFileService` 逐个核对实现与调用方；补齐非 HarmonyOS 实现，或删除没有真实调用方的接口；MDUI3 下载在 iOS、macOS、Windows、Linux 至少可用。
 - 验收：每个 facade 方法要么有真实实现，要么不存在；界面不再靠捕获 `UnsupportedError` 判断能力。
 - 风险：平台文件保存涉及权限，需要按平台验证。
+- 进展（I-56）：`PlatformMediaService` 无任何调用方且唯一方法恒返回 `false`，已删除；`PlatformDownloadService` 的抽象接口与 `UnsupportedPlatformDownloadService` 尚未处理。
 
 ### T-B14 原生桥接层反向依赖与写通道分文件
 

@@ -3156,3 +3156,53 @@ I-56 可以设计「纯 Dart 改动至少构建一个原生轨道」的触发方
 - 纯 Dart 改动是否要在 PR 阶段触发 iOS 或 macOS 构建（耗时与成本需要评估）。
 - 增加 Web 与 HarmonyOS 构建任务是否可接受。
 - 设计稿目录的归属。
+
+## I-56 删除没有调用方的媒体预览 facade
+
+- 日期：2026-12-03
+- 主题：按删除判定清理一个只有空承诺的平台能力 facade。
+- 对应问题：P1-9 的一部分。
+
+### 删除判定的过程
+
+`lib/core/platform/services/platform_media_service.dart` 里只有三个声明：`PlatformMediaKind` 枚举、`PlatformMediaPreviewRequest` 数据类、`PlatformMediaService` 类，而 `PlatformMediaService` 唯一的方法 `preview` 恒定返回 `false`，注释写着「Stub: returns false until OHOS native preview plugin is integrated」。
+
+核对引用范围：`lib/`、`test/`、`ohos/`、`ios/`、`macos/`、`windows/`、`linux/`、`web/` 全目录搜索这三个名字，除文件自身外没有任何命中。删除这一层不会把复杂度扩散到任何调用方，属于纯粹的存量负担。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/core/platform/services/platform_media_service.dart` | 删除（39 行） |
+| `AGENTS.md` | facade 清单去掉 `PlatformMediaService` |
+| `.kiro/steering/development_workflow.md` | 同上 |
+| `docs/development/cross_platform_ui_governance.md` | 同上 |
+| `docs/development/harmonyos_build_and_sideload.md` | Flutter 侧 facade 清单去掉它 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 文档索引 | 一致 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+| 删除前引用核对 | 全仓零引用（含四个原生轨道目录） |
+
+### 提交
+
+- `56ad0069 refactor(platform): 删除没有调用方的媒体预览 facade`
+
+### 已知局限
+
+- 平台能力 facade 清单里还剩 `PlatformDownloadService` 的抽象接口与 `UnsupportedPlatformDownloadService` 没被任何调用方使用：`transfer_manager_provider` 直接注入 `OhosDownloadService`，接口没有起到「支持或不支持」的判断作用。改成由接口承担判断属于接口形状调整，涉及文件传输页的注入方式，留作待确认事项。
+- 媒体预览能力如果将来要做，需要连同原生实现一起重新设计，本轮只删除了空壳。
+
+### 下一轮建议
+
+I-57 可以处理 `PlatformDownloadService` 的接口形状，把「支持下载」与「不支持下载」的判断收进接口本身；或继续 P1-7 剩余 39 处解包。
+
+### 待人类决定
+
+- `PlatformDownloadService` 抽象接口是否保留（保留则需要让调用方改用接口，删除则 `OhosDownloadService` 直接作具体类型使用）。
+- 媒体预览能力是否在近期规划内。
+- 设计稿目录的归属。
