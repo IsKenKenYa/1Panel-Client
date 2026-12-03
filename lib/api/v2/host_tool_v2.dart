@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/host_tool_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel host tool management API client.
 ///
@@ -19,8 +20,7 @@ class HostToolV2Api {
       ApiConstants.buildApiPath('/hosts/tool/status'),
       data: request.toJson(),
     );
-    final rawData = response.data?['data'] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final rawData = ApiResponseParser.asMap(response.data);
     return Response<HostToolStatusResponse>(
       data: HostToolStatusResponse.fromJson(rawData),
       statusCode: response.statusCode,
@@ -36,8 +36,7 @@ class HostToolV2Api {
       ApiConstants.buildApiPath('/hosts/tool/config/get'),
       data: request.toJson(),
     );
-    final rawData = response.data?['data'] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final rawData = ApiResponseParser.asMap(response.data);
     return Response<HostToolConfigResponse>(
       data: HostToolConfigResponse.fromJson(rawData),
       statusCode: response.statusCode,

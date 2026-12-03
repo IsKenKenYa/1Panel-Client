@@ -488,10 +488,9 @@ class ContainerV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/containers/image/all'),
     );
-    final data = response.data!;
-    final list = data['data'] as List?;
+    final list = ApiResponseParser.asList(response.data);
     return Response(
-      data: list?.map((item) => item as Map<String, dynamic>).toList() ?? [],
+      data: list.map((item) => item as Map<String, dynamic>).toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -852,7 +851,7 @@ class ContainerV2Api {
       ApiConstants.buildApiPath('/containers/compose/env'),
       data: request.toJson(),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<String>>(
       data: rawItems.map((dynamic item) => item.toString()).toList(
             growable: false,

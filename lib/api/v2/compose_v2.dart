@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../data/models/container_models.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/docker_models.dart';
+import 'api_response_parser.dart';
 
 class ComposeV2Api {
   final DioClient _client;
@@ -25,11 +26,8 @@ class ComposeV2Api {
       ApiConstants.buildApiPath('/containers/compose/search'),
       data: request.toJson(),
     );
-    final body = (response.data as Map?)?.cast<String, dynamic>() ??
-        const <String, dynamic>{};
-    final payload = body['data'] is Map<String, dynamic>
-        ? body['data'] as Map<String, dynamic>
-        : body;
+    final payload =
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
     return Response(
       data: PageResult.fromJson(
         payload,
@@ -48,11 +46,8 @@ class ComposeV2Api {
       ApiConstants.buildApiPath('/containers/compose'),
       data: compose.toJson(),
     );
-    final body = (response.data as Map?)?.cast<String, dynamic>() ??
-        const <String, dynamic>{};
-    final payload = body['data'] is Map<String, dynamic>
-        ? body['data'] as Map<String, dynamic>
-        : body;
+    final payload =
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
     return Response(
       data: ComposeProject.fromJson(payload),
       statusCode: response.statusCode,
@@ -128,11 +123,9 @@ class ComposeV2Api {
       ApiConstants.buildApiPath('/containers/compose/env'),
       data: request.toJson(),
     );
-    final data = response.data?['data'];
+    final data = ApiResponseParser.asList(response.data);
     final envs = <String>[];
-    if (data is List) {
-      envs.addAll(data.map((e) => e.toString()));
-    }
+    envs.addAll(data.map((e) => e.toString()));
     return Response(
       data: envs,
       statusCode: response.statusCode,

@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/script_library_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel script library API client.
 ///
@@ -22,8 +23,7 @@ class ScriptLibraryV2Api {
     );
     return Response<PageResult<ScriptLibraryInfo>>(
       data: PageResult<ScriptLibraryInfo>.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) =>
             ScriptLibraryInfo.fromJson(item as Map<String, dynamic>),
       ),

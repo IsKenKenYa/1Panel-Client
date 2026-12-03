@@ -6,6 +6,7 @@ import '../../data/models/common_models.dart';
 import '../../data/models/container_models.dart';
 import '../../data/models/logs_models.dart';
 import '../../data/models/system_log_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel log query API client.
 ///
@@ -24,7 +25,7 @@ class LogsV2Api {
     );
     return Response<PageResult<LoginLogEntry>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => LoginLogEntry.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -42,7 +43,7 @@ class LogsV2Api {
     );
     return Response<PageResult<OperationLogEntry>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) =>
             OperationLogEntry.fromJson(item as Map<String, dynamic>),
       ),
@@ -63,7 +64,7 @@ class LogsV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/logs/system/files'),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<String>>(
       data: rawItems.map((dynamic item) => item.toString()).toList(
             growable: false,
@@ -81,7 +82,7 @@ class LogsV2Api {
     );
     return Response<SystemLogStatus>(
       data: SystemLogStatus.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -94,7 +95,7 @@ class LogsV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/logs/system/services'),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<String>>(
       data: rawItems.map((dynamic item) => item.toString()).toList(
             growable: false,
@@ -115,7 +116,7 @@ class LogsV2Api {
     );
     return Response<SystemLogPage>(
       data: SystemLogPage.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -169,7 +170,7 @@ class LogsV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

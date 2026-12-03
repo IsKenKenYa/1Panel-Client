@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/process_detail_models.dart';
 import '../../data/models/process_models.dart';
+import 'api_response_parser.dart';
 
 class ProcessV2Api {
   ProcessV2Api(this._client);
@@ -23,8 +24,7 @@ class ProcessV2Api {
     );
     return Response<ProcessDetail>(
       data: ProcessDetail.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -36,7 +36,7 @@ class ProcessV2Api {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/process/listening'),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<ListeningProcess>>(
       data: rawItems
           .whereType<Map<String, dynamic>>()

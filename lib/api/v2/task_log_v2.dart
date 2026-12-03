@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../data/models/task_log_models.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/file/file_read_by_line.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel task log API client.
 ///
@@ -33,7 +34,7 @@ class TaskLogV2Api {
     );
     return Response(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => TaskLog.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -50,8 +51,8 @@ class TaskLogV2Api {
       ApiConstants.buildApiPath('/logs/tasks/read'),
       data: request.toJson(),
     );
-    final wrapper = response.data ?? const <String, dynamic>{};
-    final data = wrapper['data'] as Map<String, dynamic>? ?? wrapper;
+    final data =
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
     return Response<FileReadByLineResponse>(
       data: FileReadByLineResponse.fromJson(data),
       statusCode: response.statusCode,
