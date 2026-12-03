@@ -30,6 +30,8 @@
 | `docs/development/architecture_map.md` | 新建 | 2026-12-03 | 架构地图与数据流 | 本次新建，治理后需同步更新 |
 | `docs/development/architecture_audit_20261203.md` | 新建 | 2026-12-03 | 全景与体检报告 | 本次新建 |
 | `docs/development/governance_backlog.md` | 新建 | 2026-12-03 | 治理任务池 | 本次新建 |
+| `docs/development/architecture_governance_log.md` | 新建 | 2026-12-03 | 逐轮迭代记录 | 本次新建 |
+| `docs/development/architecture_governance_roi.md` | 新建 | 2026-12-03 | ROI 排序与执行顺序 | 本次新建 |
 | `docs/development/harmonyos_build_and_sideload.md` | 257 | 2026-11-22 | HarmonyOS 构建与安装 | 现行操作指南 |
 | `docs/development/development_environment_setup.md` | 476 | 2026-11-22 | 开发环境准备 | 现行操作指南 |
 | `docs/development/developer_knowledge_mcp.md` | 61 | 2026-11-22 | 外部知识 MCP 使用 | 现行工具说明 |
