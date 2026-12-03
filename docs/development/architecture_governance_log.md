@@ -387,3 +387,63 @@ I-07 做 T-A04e：统计并打印跳过数量。integration 可以从 `flutter t
 
 - 是否在仓库设置中配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets，让手动集成工作流可实际使用。
 - 跳过数量只需要在日志中可见，还是也要作为 CI 摘要与门禁阈值的一部分。
+
+## I-07 新增架构边界守卫
+
+- 日期：2026-12-03
+- 主题：Enforceable Architecture。把已有的 shell 双向依赖与 core 反向依赖冻结成机器可检查的基线，阻止继续增加。
+- 对应任务：T-A11；对应问题 P1-1、P1-13 的一部分。
+
+### 为什么选这个点
+
+I-01 到 I-06 处理了删除、静态分析、测试配置与测试门禁，但结构治理还没有开始。当前工作区有 167 个在途文件，其中大量是 shell 相关页面与 Provider；此时直接迁移 import 会把本轮改动和别人的未提交修改混在一起。先把边界固化成守卫，既能阻止继续变差，也能为之后的迁移提供可下降的基线。
+
+### 实现方式
+
+| 改动 | 作用 |
+| --- | --- |
+| `test/scripts/check_architecture_boundaries.dart` | 统计“非 shell 功能模块 import `features/shell`”与“`lib/core` import `lib/features`”的边数 |
+| `test/scripts/architecture_boundaries_baseline.txt` | 基线：`feature_to_shell` 154，`core_to_features` 148；只允许下调 |
+| CI Architecture Guards | 增加边界守卫步骤 |
+| `test_runner unit` | 本地 unit 门禁也执行边界守卫 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 当前边界统计 | `feature_to_shell` 154，`core_to_features` 148 |
+| 基线守卫正常路径 | 退出 0 |
+| 把 `feature_to_shell` 基线临时改为 153 | 退出 1，报告增加 1 条 |
+| `test_runner unit` | 退出 0，输出“架构边界检查通过” |
+| 静态分析基线 | 未变化，info 473、warning 32、error 0 |
+| 工作流 YAML | 8 个工作流解析通过 |
+
+### 提交
+
+- `2e4ee35f test(architecture): 新增边界依赖守卫并冻结存量`
+
+### 已知局限
+
+- 守卫只冻结存量，没有消除 154 条 shell 依赖与 148 条 core 反向依赖。
+- 基线同时包含 package import 与相对 import；迁移其中一部分后需要同步下调基线，否则脚本只提示、不强制。
+- 结构迁移被工作区的 167 个在途文件阻塞。必须先由人类确认这些文件如何分组提交或隔离，才能安全地批量修改 import。
+
+### 本轮没有做的事
+
+- 没有迁移任何 `features/shell` 文件。
+- 没有实现测试跳过数量统计。
+- 没有在 GitHub Actions 上实际运行。
+
+### 下一轮建议
+
+两个方向：
+
+1. 先做 T-A04e（测试跳过数量统计）。它只改测试脚本，不受在途修改影响，可以把测试门禁这条线收口。
+2. 等 167 个在途文件分组提交或隔离后，开始 T-B01。边界守卫已经给出 154 与 148 的下降目标，迁移后可以直接看到数字变化。
+
+在途文件处理属于 P0-1，建议优先解决；否则后续所有跨文件结构治理都有混合改动的风险。
+
+### 待人类决定
+
+- 167 个在途文件如何分组提交或隔离；这是开始 T-B01 的前置条件。
+- 边界基线是否接受 154 与 148 作为当前起点，还是要在下一轮集中迁移一部分。
