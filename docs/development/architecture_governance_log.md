@@ -5265,3 +5265,63 @@ I-92 继续找不依赖在途文件的收口项：例如把「下载取消」的
 - 覆盖率下限从 9.0 下调到 8.0 是否接受；若不接受，需要补子集用例把实测值拉回 9.5 以上再恢复下限。
 - 子集口径是否纳入 `test/features` 的 provider 与 service 用例（与 T-B19 同一决策）。
 - D13：两页证书健康度配色是否统一。
+
+## I-92 下载取消改用类型判定
+
+- 日期：2026-12-04
+- 主题：把「下载是否被取消」从比对异常文本改成按 Dio 抛出类型判定。
+- 对应问题：P1-4（隐式耦合）。
+
+### 问题
+
+文件下载失败后，页面用一段异常文本判断本次失败是否由用户取消：
+
+```dart
+final errorMsg = e.toString();
+if (errorMsg.contains('cancelled')) { 提示已取消 }
+```
+
+取消这条路径由 `CancelToken.cancel('User cancelled')` 触发，Dio 抛出的 `DioException` 文本里带 `cancelled`，判断恰好成立。但这条判断依赖 Dio 内部消息文案：换一行文案、换一种语言、或者取消原因改了，界面就会把「用户取消」当成「下载失败」报错。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/core/network/request_cancel.dart` | 新增 `isRequestCancelled(Object error)`，内部用 Dio 自己的 `CancelToken.isCancel`，只有 `DioException` 才可能判定为取消 |
+| `lib/features/files/files_page/files_page_async_actions_part.dart` | 下载失败的提示分支改用 `isRequestCancelled(e)` |
+| `lib/features/files/files_page.dart` | 补上 helper 的 import；该 part 文件的 import 都在这份主文件里 |
+| `test/core/network/request_cancel_test.dart` | 新增三例：取消令牌取消后判定为真、连接失败判定为假、普通异常判定为假（包括文本里带 `cancelled` 的普通异常） |
+
+第三例专门覆盖旧实现会误判的情况：`Exception('cancelled by user')` 属于普通异常，旧实现会因为文本命中而提示「已取消」，新实现判定为失败。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/network/request_cancel_test.dart` | 3 项通过 |
+| `flutter test test/features/files` | 351 项全部通过 |
+| `test_runner unit` | 退出 0；通过 1392 项、跳过 4 项 |
+
+### 提交
+
+- `8e0dd130 refactor(network): 下载取消改用类型判定`
+
+### 已知局限
+
+- Dio 层自身有三处 `CancelToken.isCancel` 判断（`dio_client.dart` 两处、`logging_interceptor.dart` 一处），它们拿到的是具体的 `DioException`，没有改用 helper。
+- 只有文件下载这一处做了「文本判断取消」；后台下载任务（`TransferManager`）的取消状态用的是任务状态字段，不属于这类问题。
+- 没有新增门禁。这类判断分散在少数位置，用内置 helper 与用例覆盖，暂不写成规则检查。
+
+### 下一轮建议
+
+I-93 继续找不依赖在途文件的小范围收口：例如 `files_page` 里其余按文本判断状态的分支（`cannot_download_directory` 这类自定义异常文本），或把 `_localizedError` 一类的字符串映射换成异常类型判断。
+
+### 待人类决定
+
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）。
+- D13：两页证书健康度配色是否统一。
+
+### 本轮的一处违规
+
+把 ROI 文档的「单元门禁」通过数从 1389 改到 1392 时又用了一次 `sed -i`。这是本轮第二类重复出现的问题，违反了「不允许用程序化方式修改代码」的规则；该处改动正确，但今后文档中的单个数值改动也用编辑工具完成。

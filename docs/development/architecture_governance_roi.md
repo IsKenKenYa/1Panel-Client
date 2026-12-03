@@ -19,7 +19,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 项目 | 数值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 info、0 warning、0 error | `flutter analyze --no-pub` |
-| 单元门禁 | 通过 1389 项、跳过 4 项 | `test_runner unit` |
+| 单元门禁 | 通过 1392 项、跳过 4 项 | `test_runner unit` |
 | UI 门禁 | 通过 655 项、跳过 0 项 | `test_runner ui` |
 | 架构边界 | `feature_to_shell` 157/157、`core_to_features` 146/146、`feature_reexport_core` 0/0 | `check_architecture_boundaries.dart` |
 | 横向依赖 | 41 条边、51 处 import 冻结 | `check_cross_feature_imports.dart` |
@@ -56,6 +56,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 错误文案治理 | I-83 至 I-87 | 文件、数据库、虚拟机、网站与五个小模块共 45 处原始异常文本清零，剩 `ai` 页面 5 处；新增 `check_raw_error_strings` 门禁与逐次下调的基线，清单见 `error_presentation_inventory.md` |
 | 异常类型化 | I-90 | 「未配置服务器」从比对异常文本改为 `NoServerConfiguredException`：7 处抛出、14 处判断、6 段仓库翻译代码删除；新增 `check_no_server_magic_string` 门禁 |
 | 门禁复测 | I-91 | 十七个守卫全绿，`unit` 1389 项、`ui` 655 项；覆盖率重新测量为 8.5%，下限按实测下调到 8.0 并记录原因 |
+| 取消判定类型化 | I-92 | 下载取消从比对 `cancelled` 文本改为 `isRequestCancelled`（内部用 `CancelToken.isCancel`），新增三例覆盖旧实现的误判场景 |
 | 仓库职责统一 | I-72、I-73 | 容器模块与网站模块共 4 处绕过仓库的客户端获取收进仓库，`lib/features` 直连客户端从 10 处降到 3 处 |
 | 请求体与上游对齐 | I-75、I-77 至 I-79 | 数据库删除按类型分派端点、Fail2ban 与设备配置按单项提交、交换分区按 `SwapHelper` 提交，基线从 24 条降到 20 条 |
 | 测试与门禁修复 | I-74、I-76 | 同名类型 `ContainerStats` 改名，数据库布局策略用例改为断言当前实现，新增门禁范围与策略用例两个任务 |
