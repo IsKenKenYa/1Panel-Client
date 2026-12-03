@@ -88,3 +88,66 @@ I-02 优先做 CI 门禁修复（T-A02、T-A03）：把 analyze 的退出码修�
 
 - 505 项存量 analyze 告警的处理方式：一次清零，还是建立“数量只降不升”的基线。这个决定直接影响 I-02 的验收标准。
 - `SnapshotV2Api` 的契约测试是否可以用 `SettingV2Api` 的同等用例替代；如果认为没有必要保留这条测试，下一轮可以删除客户端与测试。
+
+## I-02 接管静态分析门禁并固定 CI 工具版本
+
+- 日期：2026-12-03
+- 主题：Enforceable Architecture。让静态分析与架构守卫从“本地可运行”变成“CI 会阻断”。
+- 对应任务：T-A02、T-A03；对应问题 P0-2，以及 P1-12、P1-18 的一部分。
+
+### 为什么选这个点
+
+I-01 证明了守卫与 analyze 是有效的，但 CI 里没有任何一步会真正执行它们：analyze 的输出经过管道，退出码可能被覆盖；守卫只在本地 `test_runner.dart` 内调用。存量 505 项 info/warning 又让直接打开 analyze 门禁会永久变红。这一轮把三者一起处理：错误立即失败、存量按数量上限控制、守卫进入 CI。
+
+### 实现方式
+
+| 改动 | 作用 |
+| --- | --- |
+| `test/scripts/check_analyze_baseline.dart` | 运行 `flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings`；出现 error 立即失败；info/warning 总数超过基线失败；低于基线时提示下调 |
+| `test/scripts/analyze_baseline.txt` | 基线 505 项，只允许下调；出现错误不进入基线 |
+| `.github/workflows/flutter-ci.yml` | analyze 步骤改为执行基线脚本；新增架构守卫步骤 |
+| `test/scripts/test_runner.dart` | 本地 unit 门禁同步执行 analyze 基线检查 |
+| 六个 Flutter 工作流与 Android 发布工作流 | `flutter-version` 固定为 `3.44.9` |
+| macOS、Windows 工作流 | `paths` 加入自身 workflow 文件 |
+| `.gitignore` | 忽略脚本生成的 `analyze-output.txt` |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 当前全仓 analyze | 505 项：473 info、32 warning、0 error |
+| 基线脚本正常路径 | 退出 0，输出“当前 505 项，基线 505 项” |
+| 基线脚本回归路径 | 把基线临时改为 504 后退出 1，并报告“当前 505，基线 504” |
+| Flutter UI 与分层守卫 | 通过，1,096 个 Dart 文件 |
+| HarmonyOS 设计守卫 | 通过，94 个 ArkTS 文件 |
+| `dart run test/scripts/test_runner.dart unit` | 退出 0；日志首段包含静态分析基线检查通过 |
+| 工作流 YAML 解析 | 8 个工作流全部通过 PyYAML 解析 |
+| 版本固定检查 | `grep 'flutter-version: "3.x"' .github/workflows` 无结果 |
+
+### 提交
+
+- `875bd6d0 ci(analysis): 接管静态分析门禁并固定工具版本`
+
+### 已知局限
+
+- 这些改动没有在 GitHub Actions 上实际运行过。本机是 macOS，CI 是 Ubuntu；Flutter 与 analyzer 版本已固定，理论上诊断一致，但仍需推送后跑一次确认。
+- 基线 505 是在包含 164 个在途修改文件的本地工作区测得的。CI 检出的是分支提交状态，诊断数可能不同；如果 CI 数量更低，基线可以下调；如果更高，CI 会失败并暴露基线需要调整。
+- 505 项存量尚未清零。本轮选择“数量只降不升”的棘轮，没有选择一次性清零。
+
+### 本轮没有做的事
+
+- 没有修改测试门禁的 live 测试、缺密钥早退、UI 测试范围。
+- 没有增加“纯 Dart 改动触发原生构建”的任务。
+- 没有处理 HarmonyOS、Web、Linux 的 CI 构建。
+- 没有处理依赖覆盖项。
+
+### 下一轮建议
+
+I-03 做 T-A04（测试门禁诚实化）：把 live 测试未启用时的 `return true` 改成明确跳过并输出统计，把缺密钥早退改成 `skip:`，让 UI 任务运行完整的 widget 测试集合。理由是它和本轮一样属于“让门禁说真话”，改动集中在测试脚本与工作流，风险低于 Shell 解耦。
+
+如果希望开始结构治理，可以改做 I-03 的另一条候选：T-B01（Shell 共享设施上移）。它会改变一百多处 import，建议在 CI 实际跑绿一次之后再开始。
+
+### 待人类决定
+
+- 505 项存量是继续按棘轮逐批下降，还是安排一次集中清理。默认方案已经落在“逐批下降”。
+- 是否需要在 CI 里增加“纯 Dart 改动至少构建一个原生轨道”的任务。这会增加 CI 时间。

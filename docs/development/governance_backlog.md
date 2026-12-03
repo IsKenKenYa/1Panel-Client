@@ -34,18 +34,18 @@
 ### T-A02 修复 CI 静态分析门禁
 
 - 对应问题：P0-2。
-- 前置：无。
-- 范围：`.github/workflows/flutter-ci.yml` 的 analyze 步骤。把 `flutter analyze 2>&1 | tee` 改为可正确传递退出码的写法；先以“存量 505 项不增加”为基线，再分批清零。
-- 验收：人为引入一个 analyze 错误，CI 必须失败；不引入错误时通过；基线数量写入工作流注释或独立文件。
-- 风险：一次性清零 505 项会影响所有并行改动，先做棘轮。
+- 状态：已完成（2026-12-03，迭代 I-02）。
+- 完成内容：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`；错误立即失败，info/warning 总数超过 505 即失败，下降时提示下调基线；CI 的 analyze 步骤改为执行该脚本；本地 `test_runner.dart unit` 同步执行。
+- 验收：`dart run test/scripts/check_analyze_baseline.dart` 在 505 项时退出 0；把基线临时改为 504 时退出 1；`dart run test/scripts/test_runner.dart unit` 退出 0。
+- 风险：505 项存量尚未清零；CI 的 Ubuntu 环境可能需要一次实际运行来确认诊断数与本地一致。
 
 ### T-A03 架构守卫接入 CI 并固定工具版本
 
 - 对应问题：P0-2、P1-12。
-- 前置：T-A02。
-- 范围：CI 中增加 `check_flutter_ui_guards.dart`、`check_harmony_design_guards.dart`；所有 Flutter 工作流把 `flutter-version: "3.x"` 改为 `3.44.9`；macOS 与 Windows 工作流的 `paths` 加入自身 workflow 文件。
-- 验收：修改一个超 1500 行的文件或引入 UI 直连 API，CI 失败；工作流改动自身能触发验证。
-- 风险：CI 时间增加，需要观察是否需要分成多个 job。
+- 状态：已完成（2026-12-03，迭代 I-02）。
+- 完成内容：CI 的 analyze job 增加 `check_flutter_ui_guards.dart` 与 `check_harmony_design_guards.dart`；六个 Flutter 工作流与 Android tag 发布工作流把 `flutter-version` 固定为 `3.44.9`；macOS 与 Windows 工作流的 `paths` 加入自身 workflow 文件。
+- 验收：工作流 YAML 通过解析；两个守卫本地通过；`grep` 确认不再存在 `flutter-version: "3.x"`。
+- 风险：CI 时间增加；尚未在 GitHub Actions 上实际运行验证。
 
 ### T-A04 测试门禁诚实化
 

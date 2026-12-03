@@ -256,6 +256,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`docs/development/modules/阶段总计划.md:111`、`:125`、`:342`；`.github/workflows/flutter-ci.yml:56`；`test/scripts/test_runner.dart:310-315`；`test/scripts/check_flutter_ui_guards.dart`。
 - 影响：1500 行上限、禁止直接弹 SnackBar、禁止 UI 导入 API、禁止裸 `Dio()` 等规则在 CI 中不生效；静态问题可以从 PR 进入主干。
 - 方向：CI 中把 analyze 改成分步判定，启用 `bash -o pipefail` 或检查输出；把两个守卫脚本加入 CI；为 505 项存量问题建立“基线数量只降不升”的棘轮，先阻止新增，再分批清零。
+- 修复状态（2026-12-03，I-02）：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`，用“错误立即失败、info/warning 总数不得超过 505”的方式接管 analyze；CI 的 analyze 步骤改为执行该脚本，并新增架构守卫步骤；本地 `test_runner.dart unit` 也执行同一检查。存量 505 项尚未清零。
 
 #### P0-3 测试门禁给出的“通过”不可信
 
@@ -349,7 +350,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`pubspec.yaml:43-45`、`:103`、`:143`；`pubspec_overrides.yaml`；`.github/workflows/flutter-ci.yml`、`flutter-ui-test.yml`、`flutter-integration.yml` 中的 Flutter 版本。
 - 影响：构建结果不可复现；依赖解析被覆盖规则影响；新人会以为项目使用 Retrofit，实际全部是手写客户端。
 - 方向：删除未使用依赖；测试库归位；把覆盖项集中记录原因与退出条件；CI 固定 Flutter 版本并定期升级。
-- 修复状态（2026-12-03，I-01）：已删除 `retrofit`、`retrofit_generator`、`freezed`、`freezed_annotation`，`mockito` 已移到 `dev_dependencies`；`pub get` 移除了 11 个不再被依赖的包。CI 版本固定、依赖覆盖退出条件尚未处理。
+- 修复状态（2026-12-03，I-01）：已删除 `retrofit`、`retrofit_generator`、`freezed`、`freezed_annotation`，`mockito` 已移到 `dev_dependencies`；`pub get` 移除了 11 个不再被依赖的包。CI 的 Flutter 版本已在 I-02 固定为 3.44.9；依赖覆盖退出条件尚未处理。
 
 #### P1-13 原生桥接层超大且反向依赖业务
 
@@ -392,6 +393,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`.github/workflows/ios-build.yml:7-13`；`macos-build.yml:7-13`；`windows-native-build.yml:7-13`；工作流清单。
 - 影响：跨端编译错误只能在本地或发布时发现；原生轨道改动缺少自动验证；AGENTS 中“修改 workflow 必须把自身加入 paths”的规则没有被执行。
 - 方向：为 Dart 核心变更增加“至少构建一个原生轨道”的任务；补 HarmonyOS HAP 与 Web 静态构建；修正 paths 并加入 workflow 自身。
+- 修复状态（2026-12-03，I-02）：macOS 与 Windows 工作流的 `paths` 已加入自身 workflow 文件；纯 Dart 改动触发原生构建、HarmonyOS 与 Web 构建仍未处理。
 
 #### P1-19 命名与目录结构不统一
 
