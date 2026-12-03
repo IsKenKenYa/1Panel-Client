@@ -135,10 +135,10 @@
 ### T-A10 提交规范与钩子执行
 
 - 对应问题：P2-6。
-- 前置：无。
-- 范围：配置 `core.hooksPath=.githooks`；验证 `commit-msg` 能拦截不符合格式的消息；统一提交正文的中英双语要求与实际模板；在 Agent 操作说明中写入“显式路径 add、不 `git add -A`”。
-- 验收：故意提交一条错误消息会被拦截；正确消息通过；最近 10 条提交符合规范。
-- 风险：钩子只影响本地，需配合 CI 校验。
+- 状态：已完成（2026-12-03，迭代 I-32）。
+- 完成内容：`.githooks/commit-msg` 改为只校验提交头（Conventional Commits + 强制 scope），不再向提交消息注入中英双语块；新增 `test/scripts/check_commit_messages.dart` 复查最近 10 条提交并接入 CI；本仓库已执行 `git config core.hooksPath .githooks`；`AGENTS.md`、`CLAUDE.md` 与 `.kiro/steering/development_workflow.md` 补上双层校验说明。
+- 验收：故意用不合规提交头提交会被钩子拒绝；合规提交头通过；最近 10 条提交全部符合规范。
+- 风险：钩子只影响本地，CI 检查只在最近 10 条范围内。
 
 ### T-A11 架构边界守卫
 

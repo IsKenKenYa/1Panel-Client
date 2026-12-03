@@ -460,6 +460,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`.githooks/`；`git config core.hooksPath`；最近提交样本。
 - 影响：提交历史无法稳定作为变更依据；多 Agent 并行时容易误提交。
 - 方向：安装并验证钩子；把“按模块分组提交、显式路径 add”写入 Agent 操作模板；在 CI 校验提交信息格式。
+- 修复状态（2026-12-03，I-32）：`core.hooksPath` 已设为 `.githooks`；`commit-msg` 改为只校验提交头且不再注入双语块；新增 `test/scripts/check_commit_messages.dart` 接入 CI，默认复查最近 10 条提交；端到端验证不合规提交头被拒绝、合规提交头通过。`git add -A` 禁令已在 `AGENTS.md`「按模块或类别分组提交」中。
 
 ## 6. 目标形态
 

@@ -1800,3 +1800,66 @@ I-32 可以继续 T-C11 的清单生成，或做 T-A10 的提交钩子验证。`
 - 是否把 `lib/data/models` 的在途修改纳入本轮治理，以便继续推进 strict-casts。
 - 是否把 T-C11 的清单生成分成单独任务。
 - 设计稿目录的归属。
+
+## I-32 提交消息改为机器校验
+
+- 日期：2026-12-03
+- 主题：把本地钩子从“改写提交消息”改为“只校验”，并加 CI 兜底。
+- 对应任务：T-A10。
+
+### 发现
+
+`.githooks/commit-msg` 存在但没有安装（`core.hooksPath` 为空），而且它的行为有两个缺陷：
+
+- 会向提交消息追加 CN/EN 双语块，把中文正文原样复制到 “EN-BODY”，等于把正文长度翻倍且没有增加信息。
+- 合成双语块时用 `printf "%s%s"` 拼接含 `\n` 的字符串，写入的是字面 `\n` 两个字符，会把提交消息写坏。
+
+`AGENTS.md` 要求提交正文用中文，与该钩子的双语要求不一致。
+
+### 实现方式
+
+| 改动 | 作用 |
+| --- | --- |
+| `.githooks/commit-msg` | 改为只校验提交头，符合 Conventional Commits 且必须带 `scope`；不再改写消息 |
+| `.githooks/commit-msg` 权限 | 设为可执行；未设可执行时 Git 会静默跳过钩子 |
+| `test/scripts/check_commit_messages.dart` | 校验最近 N 条（默认 10）提交头，供 CI 使用 |
+| `.github/workflows/flutter-ci.yml` | 架构守卫步骤加入提交消息检查 |
+| `AGENTS.md`、`CLAUDE.md`、`.kiro/steering/development_workflow.md` | 说明双层校验与安装命令 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 不合规提交头（钩子） | 退出 1，提示正确格式与允许的 type |
+| 合规提交头（钩子） | 退出 0，且消息文件内容未被改写 |
+| 真实 `git commit` 不合规消息 | 被钩子拒绝，提交未产生 |
+| `dart run test/scripts/check_commit_messages.dart` | 退出 0，最近 10 条提交全部合规 |
+| `core.hooksPath` | `.githooks` |
+| 工作流 YAML | 9 个工作流解析通过 |
+
+### 提交
+
+- `7e4480c0 chore(git): 校验提交消息且不改写正文`
+- `f110d3a5 ci(git): 提交消息检查接入架构守卫`
+- `70a00b25 docs(agents): 说明提交消息的双层校验`
+
+### 已知局限
+
+- 钩子只在本地生效；CI 检查只覆盖最近 10 条。更早的历史提交不做回溯校验。
+- `core.hooksPath` 是本地配置，首次克隆需要手动执行一次。
+- 提交正文的语言与格式没有机器校验，只校验提交头。
+
+### 本轮没有做的事
+
+- 没有回溯校验更早的提交。
+- 没有推进 strict-casts。
+
+### 下一轮建议
+
+I-33 可以继续 T-C11 的清单生成，或回到 `lib/data/models` 的 strict-casts（需要先处理在途修改）。
+
+### 待人类决定
+
+- CI 的提交消息检查条数是否保持 10 条。
+- 是否需要校验提交正文的语言或长度。
+- 设计稿目录的归属。
