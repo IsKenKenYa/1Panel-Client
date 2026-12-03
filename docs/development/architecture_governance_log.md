@@ -2848,3 +2848,70 @@ I-51 可以在 `repos_tab.dart` 提交后把 `deleteRepo` 改成单个 `id`；�
 - `BatchDelete` 模型改名成 `BatchDeleteReq` 是否可接受（会动 8 处调用方）。
 - 是否需要把“请求体对照上游结构体”做成脚本检查。
 - 设计稿目录的归属。
+
+## I-51 请求体字段对照上游 Go 结构体
+
+- 日期：2026-12-03
+- 主题：把 I-50 的手工核对做成脚本，一次扫出全部同类问题，并冻结存量。
+- 对应问题：P1-20 的检查部分。
+
+### 权威来源的判定链
+
+swagger 已被证明不可靠（`/containers/template/del` 的注释写 `BatchDelete`，实际 handler 用 `BatchDeleteReq`），因此直接读 Go 代码：
+
+1. 路由注释 `@Router <路径> [方法]` → 端点；
+2. handler 里的 `var req dto.X` → 请求结构体；
+3. 结构体的 `json` 与 `validate:"required"` 标签 → 字段名与必填要求；
+4. 内嵌结构体（`PageInfo` 等）展开参与比对；
+5. Go 的 `encoding/json` 键名匹配忽略大小写，比对按小写进行。
+
+### 结果
+
+首次跑出 24 条缺少必填字段的方法，其中镜像相关的 5 组（`ImageBuild`、`ImageLoad`、`ImageSave`、`ImageTag`、`ImagePush`）在两个客户端各一份，字段与上游 `dto/image.go` 属于两套定义；`user_v2` 的 `login`/`mfaLogin` 与现有 `LoginRequest` 客户端并存，疑为旧实现；`backup_account_v2` 5 个方法缺少 `type`、`downloadAccountID` 等字段。
+
+覆盖率：986 个客户端方法中完成比对 229 个，跳过 757 个（请求体是列表、字符串、经变量传递，或端点不在上游 Go 代码里），跳过数量如实打印，避免用不可靠结论冒充全面检查。
+
+### 实现方式
+
+| 动作 | 对象 |
+| --- | --- |
+| 新增检查 | `test/scripts/check_api_request_bodies.dart` |
+| 新增基线 | `test/scripts/api_request_body_baseline.txt`，24 行，只允许下调 |
+| 新增清单 | `docs/development/api_request_body_inventory.md`，含逐条字段差、外部调用方数量与五批修复顺序 |
+| 接入门禁 | CI 架构守卫与 `test_runner unit` |
+
+### 开发过程中的两处修正
+
+脚本第一版把方法签名按单行处理，多行签名的方法全部漏掉（覆盖率 0）；第二版按花括号配对跨行读取后正常。第二处是内嵌结构体没有展开，`PageInfo` 提供的 `page`、`pageSize` 被误判为缺失，展开后 `database_v2` 等条目的漏字段数量减少。两处都通过重新跑覆盖率与条目数量确认。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 检查脚本 | 覆盖 229 处、跳过 757 处、基线内待修 24 处，退出 0 |
+| 反向验证 | 基线为空时退出 1 并列出 24 条缺失字段与外部调用方数量 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+| 工作流 YAML | 9 个解析通过 |
+
+### 提交
+
+- `1994d5dc chore(guards): 请求体字段对照上游 Go 结构体`
+
+### 已知局限
+
+- 覆盖率约 23%（229/986），其余形式（列表、字符串、变量传递）没有核对，其中可能存在同类问题。
+- 键名比对忽略大小写，无法发现大小写导致的语义差异。
+- 字段是否必填只按 `required` 标签判断，没有判断字段类型是否匹配（例如把数组写成字符串不会被发现）。
+- 只核对 `lib/api/v2` 下的客户端，`lib/api/github` 与面板适配器里的自定义请求没有覆盖。
+- 24 条待修条目都没有修，只做了冻结与清单。
+
+### 下一轮建议
+
+I-52 可以从第一批开始修镜像相关的 5 组模型，或在确认 `user_v2` 的 `login`/`mfaLogin` 无调用方后直接删除。
+
+### 待人类决定
+
+- 镜像编排页现有表单字段与上游 `dto/image.go` 的对应关系（涉及界面需要调整）。
+- `user_v2` 的 `login`/`mfaLogin` 是否可以删除。
+- 设计稿目录的归属。
