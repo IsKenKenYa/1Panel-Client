@@ -68,7 +68,7 @@ The client adapts 1Panel and DPanel at different depths; the available capabilit
 
 ### 1Panel (Full Adaptation)
 
-1Panel coverage includes **34 modules and 425+ endpoints**.
+1Panel coverage includes **34 modules and 870+ distinct API paths**.
 
 #### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
@@ -191,9 +191,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 The app uses a Dio-based network layer and routes each panel through `PanelRegistry`: 1Panel uses the signed V2 OpenAPI with HMAC-SHA256, while DPanel uses account login and a session token. Both share retries, timeouts, interceptors, and logging.
 
-### 🎯 **API Implementation Status: Production Ready (425+ Endpoints)**
+### 🎯 **API Implementation Status: Production Ready (870+ API Paths)**
 
-After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds:
+After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 1,029 call sites across 870 distinct paths:
 
 #### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
@@ -252,7 +252,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Round 2**: Deep module analysis and gap identification
 - ✅ **Round 3**: Final integrity verification - Production ready status confirmed
 - ✅ **Round 4**: OpenAPI V2 specification analysis with 100% coverage verification
-- ✅ **Current Status**: All 34 API modules implemented with 77 data models
+- ✅ **Current Status**: All 34 API modules implemented with 135 data models
 
 ### Network Features
 
@@ -263,22 +263,22 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **DPanel Session**: Account login, access token, safety entrance cookie, and TOTP verification
 - ✅ **API Path Management**: Automatic `/api/v2` prefix handling for 1Panel endpoints
 - ✅ **Constants Management**: Unified API configuration and path management
-- ✅ **Complete Type Safety**: All 425+ endpoints with strongly-typed models
+- ✅ **Complete Type Safety**: All 870+ distinct API paths with strongly-typed models
 - ✅ **Unified Architecture**: Consistent patterns across all API clients
 - ✅ **Build Integration**: Automated code generation for models and serialization
 - ✅ **Timeout Management**: Configurable timeouts for all operations
 - ✅ **Multi-server Support**: Manage multiple 1Panel and DPanel instances
 - ✅ **Complete V2 API Coverage**: All documented endpoints across 34 V2 API modules
-- ✅ **Strong-Typed Models**: 77 comprehensive data model files with JSON serialization
+- ✅ **Strong-Typed Models**: 135 comprehensive data model files with JSON serialization
 - ✅ **Privacy Protection**: Automatic public IP masking in logs
 
 ### API Integration Status
 
 #### ✅ **Complete Implementation Overview**
-**Total Coverage**: 425+ API endpoints across all functional areas from official 1Panel V2 documentation
+**Total Coverage**: 870+ distinct API paths (1,029 call sites) across all functional areas from official 1Panel V2 documentation
 
 **API Files**: 34 modules with 39 client files and complete implementation
-**Data Models**: 77 comprehensive model files covering all functional areas with JSON serialization
+**Data Models**: 135 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
 #### ✅ **Complete API Implementation (All 34 modules)**
@@ -316,7 +316,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 
 #### 🔧 **Architecture Highlights**
 
-**Complete Data Model Coverage** (77 files):
+**Complete Data Model Coverage** (135 files):
 - `common_models.dart` - Shared models (OperateByID, PageResult, etc.)
 - `ai_models.dart` - AI and Ollama management models
 - `app_models.dart`, `app_config_models.dart`, `app_store_models.dart` - Application management
@@ -465,7 +465,7 @@ lib/
 │       └── app_localizations.dart   # Localizations ✅
 ├── data/               # Data layer
 │   ├── panels/         # Panel adapters and registry (1Panel, DPanel)
-│   └── models/         # Strong-typed data models (77 files)
+│   └── models/         # Strong-typed data models (135 files)
 │       ├── common_models.dart       # Shared models ✅
 │       ├── ai_models.dart           # AI management models ✅
 │       ├── app_models.dart          # Application models ✅
@@ -548,7 +548,7 @@ flutter build appbundle
 
 ### Code Generation
 
-The project uses Retrofit for type-safe API clients. After modifying API definitions, run:
+The project uses Dio for typed API clients. After modifying JSON model definitions, run:
 
 ```bash
 flutter packages pub run build_runner build
@@ -597,7 +597,7 @@ All network requests go through the shared Dio client:
 ### API Integration
 
 1Panel uses the V2 API and DPanel uses its panel API; `PanelRegistry` keeps the two apart:
-- **Type-safe clients** generated by Retrofit
+- **Type-safe clients** implemented with Dio
 - **1Panel authentication**:
   - Signature: `HMAC-SHA256(apiKey, "1panel:" + timestamp)`
   - Automatic timestamp and signature headers (`1Panel-Token`, `1Panel-Timestamp`)
@@ -640,7 +640,7 @@ All network requests go through the shared Dio client:
 ### Code Quality
 
 - **No print statements**: Uses the unified logging system
-- **Type safety**: Retrofit-generated API clients
+- **Type safety**: Dio-based API clients
 - **Error handling**: Comprehensive exception handling
 - **Testing**: Mockito for testing network operations
 - **Code organization**: Clean architecture with clear separation of concerns
