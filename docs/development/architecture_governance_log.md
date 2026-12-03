@@ -1591,3 +1591,58 @@ I-28 继续 T-A07 的最后一批历史文档归档，或处理设计稿目录�
 - 是否继续归档 `platform_matrix_status.md` 与 `native_ui_adaptation_workflow.md`。
 - 全仓覆盖率何时提升为门禁。
 - 设计稿目录的归属。
+
+## I-28 归档流程与需求历史文档
+
+- 日期：2026-12-03
+- 主题：继续归档 `docs/development` 顶层的流程、需求与平台能力记录。
+- 对应任务：T-A07 的第五批。
+
+### 归档文件
+
+| 原路径 | 新路径 |
+| --- | --- |
+| `governance_sync_record.md` | `archive/governance_sync_record.md` |
+| `ui_flow_design.md` | `archive/ui_flow_design.md` |
+| `ui_revamp_notes.md` | `archive/ui_revamp_notes.md` |
+| `windows_interaction_capabilities.md` | `archive/windows_interaction_capabilities.md` |
+| `requirements_analysis.md` | `archive/requirements_analysis.md` |
+
+### 完成内容
+
+- 五份文档顶部加入“仅历史参考”标注。
+- `archive/README.md` 增加五条记录。
+- `documentation_map.md` 的归档清单与待归档清单同步更新。
+- 累计归档文档从 20 份增加到 25 份。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 归档文档顶部标注 | 5 份全部存在 |
+| 归档索引 | 已更新 |
+| 代码门禁 | 本次只改文档，未触发代码门禁 |
+
+### 提交
+
+- `docs(architecture): 归档流程与需求历史文档`（本轮提交）
+
+### 已知局限
+
+- 仍有 `platform_matrix_status.md`、`native_ui_adaptation_workflow.md`、`exception_approval_template.md`、`requirement_tracking_matrix.md` 待归档。
+- 归档文档没有逐份校对内容。
+
+### 本轮没有做的事
+
+- 没有处理最后 4 份历史文档。
+- 没有推进 data 层 strict-casts。
+
+### 下一轮建议
+
+I-29 处理最后 4 份历史文档，把 T-A07 收口。
+
+### 待人类决定
+
+- 是否继续归档最后 4 份历史文档。
+- 全仓覆盖率何时提升为门禁。
+- 设计稿目录的归属。

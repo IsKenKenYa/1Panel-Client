@@ -26,6 +26,11 @@
 | [s2_module_completion_list.md](s2_module_completion_list.md) | `docs/development/s2_module_completion_list.md` | S2 阶段模块完成清单 |
 | [s2_regression_results.md](s2_regression_results.md) | `docs/development/s2_regression_results.md` | S2 阶段回归结果 |
 | [s2_risk_residual_list.md](s2_risk_residual_list.md) | `docs/development/s2_risk_residual_list.md` | S2 阶段风险残留清单 |
+| [governance_sync_record.md](governance_sync_record.md) | `docs/development/governance_sync_record.md` | 旧治理同步记录 |
+| [ui_flow_design.md](ui_flow_design.md) | `docs/development/ui_flow_design.md` | 旧 UI 流程设计 |
+| [ui_revamp_notes.md](ui_revamp_notes.md) | `docs/development/ui_revamp_notes.md` | 旧 UI 改造记录 |
+| [windows_interaction_capabilities.md](windows_interaction_capabilities.md) | `docs/development/windows_interaction_capabilities.md` | 旧 Windows 交互能力记录 |
+| [requirements_analysis.md](requirements_analysis.md) | `docs/development/requirements_analysis.md` | 早期需求分析 |
 
 ## 归档规则
 

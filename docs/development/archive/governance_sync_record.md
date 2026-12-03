@@ -1,5 +1,7 @@
 # 治理同步记录
 
+> 仅历史参考。本文停止维护，当前治理状态见 [治理任务池](../governance_backlog.md) 与 [治理迭代记录](../architecture_governance_log.md)。
+
 本文件记录所有治理文档的更新历史，确保 `AGENTS.md`、`CLAUDE.md` 及配套文档之间的一致性。
 
 ---

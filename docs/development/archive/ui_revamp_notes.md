@@ -1,5 +1,7 @@
 # UI Revamp Notes (UI-first, API-parallel)
 
+> 仅历史参考。本文停止维护，当前设计规范见 [跨平台 UI 治理](../cross_platform_ui_governance.md)。
+
 ## Goal
 - Prioritize UI restructuring and i18n standardization.
 - Keep runtime flows usable even when API clients are under parallel adaptation.

@@ -1,5 +1,7 @@
 # Windows Native UI — Interaction Capabilities
 
+> 仅历史参考。本文停止维护，当前 Windows 架构见 [Windows 原生架构](../windows_native_architecture.md)。
+
 > Last updated: Day 16 milestone
 
 ## Overview

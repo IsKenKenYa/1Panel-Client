@@ -64,14 +64,14 @@
 | `archive/doc_sync_report.md` | 96 | 2026-05-11 | 旧文档同步验证报告 |
 | `archive/dual_track_audit_report.md` | 417 | 2026-05-08 | 双轨审计报告 |
 | `exception_approval_template.md` | 31 | 2026-05-11 | 例外审批模板，未见实际使用记录 |
-| `governance_sync_record.md` | 30 | 2026-08-28 | 治理同步记录 |
+| `archive/governance_sync_record.md` | 30 | 2026-08-28 | 治理同步记录 |
 | `archive/material_you_design_guide.md` | 872 | 2025-09-12 | 早期 M3 设计指南 |
 | `archive/project_roadmap.md` | 431 | 2026-04-02 | 旧路线图：版本 0.5.0-alpha，与当前 0.6.2 脱节 |
 | `archive/regression_report_round1.md` | 未统计 | 2026-05-11 | 回归报告 |
 | `archive/regression_report_round2.md` | 未统计 | 2026-05-11 | 回归报告 |
 | `archive/release_candidate_review.md` | 未统计 | 2026-05-11 | 发布候选评审 |
 | `requirement_tracking_matrix.md` | 未统计 | 2026-04-02 | 旧需求跟踪矩阵 |
-| `requirements_analysis.md` | 361 | 2025-09-12 | 早期需求分析 |
+| `archive/requirements_analysis.md` | 361 | 2025-09-12 | 早期需求分析 |
 | `archive/s2_module_completion_list.md` | 未统计 | 2026-04-02 | S2 阶段模块完成清单 |
 | `archive/s2_regression_results.md` | 未统计 | 2026-04-02 | S2 回归结果 |
 | `archive/s2_risk_residual_list.md` | 未统计 | 2026-04-02 | S2 剩余风险 |
@@ -79,9 +79,9 @@
 | `archive/todo_wip.md` | 未统计 | 2026-04-02 | 旧功能待办；仍写运行时、防火墙待建设，实际已实现 |
 | `ui_api_gap_review.md` | 未统计 | 2026-04-02 | 旧 UI 与接口差异审查 |
 | `archive/ui_design_specification.md` | 1,774 | 2025-09-12 | 早期 UI 设计规范 |
-| `ui_flow_design.md` | 593 | 2026-04-02 | 早期界面流程 |
-| `ui_revamp_notes.md` | 未统计 | 2026-04-02 | 旧界面改造记录 |
-| `windows_interaction_capabilities.md` | 未统计 | 2026-05-08 | Windows 交互能力记录 |
+| `archive/ui_flow_design.md` | 593 | 2026-04-02 | 早期界面流程 |
+| `archive/ui_revamp_notes.md` | 未统计 | 2026-04-02 | 旧界面改造记录 |
+| `archive/windows_interaction_capabilities.md` | 未统计 | 2026-05-08 | Windows 交互能力记录 |
 | `archive/module_planning_index.md` | 386 | 2026-04-02 | 旧模块规划索引：版本 0.5.0-alpha，114 个模型 |
 | `docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` | 425 | 2026-12-03 | 已更新为 3,000+ 用例与 9.9% unit 子集覆盖率基线 |
 
@@ -187,10 +187,18 @@ README、CLAUDE、架构地图、阶段总计划中的模型数、客户端数�
 - `archive/s2_module_completion_list.md`
 - `archive/s2_regression_results.md`
 - `archive/s2_risk_residual_list.md`
+- `archive/governance_sync_record.md`
+- `archive/ui_flow_design.md`
+- `archive/ui_revamp_notes.md`
+- `archive/windows_interaction_capabilities.md`
+- `archive/requirements_analysis.md`
 
 仍待归档：
 
-- 无
+- `platform_matrix_status.md`
+- `native_ui_adaptation_workflow.md`
+- `exception_approval_template.md`
+- `requirement_tracking_matrix.md`
 
 `docs/en/TESTING.md` 与 `docs/zh-CN/TESTING.md` 已更新为当前测试门禁说明，继续作为现行操作指南保留。
 
