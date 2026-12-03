@@ -2445,3 +2445,59 @@ I-44 可以继续 P2-5：把缓存能力集中到 Repository 层，或核对 `Ba
 - 分组缓存是否需要按用户设置保留时长。
 - 其他模块的缓存是统一上移到 Repository，还是逐个删除。
 - 设计稿目录的归属。
+
+## I-44 删除服务基类未使用的缓存与生命周期能力
+
+- 日期：2026-12-03
+- 主题：`BaseComponent` 声称的统一缓存、权限与生命周期，逐个核对后发现没有真实调用方。
+- 对应任务：P2-5 的「删除没有真实调用方的缓存接口」。
+
+### 核查结果
+
+7 个继承 `BaseComponent` 的服务，逐个统计各类能力的调用次数：
+
+| 能力 | 定义位置 | 生产代码调用 | 结论 |
+| --- | --- | --- | --- |
+| `getCache`、`setCache`、`clearCache` | `BaseComponent` | 7 个服务全为 0 | 删除 |
+| `ensurePermission`、`PermissionResolver` 传入 | `BaseComponent` | 0 处传入实现 | 删除 |
+| `init`、`onInit` | `BaseComponent` | 0 处调用，0 处实现 | 删除 |
+| `dispose`、`onDispose`、`isDisposed` | `BaseComponent` | 0 处调用 | 删除 |
+| `clientManager` | `BaseComponent` | 7 个服务共 30 处 | 保留 |
+| `runGuarded` | `BaseComponent` | 7 个服务共 188 处 | 保留 |
+
+缓存与权限的唯一调用方是 `test/core/base_component_test.dart`，也就是这个类自己的测试在验证自己，没有任何业务在用。
+
+### 实现方式
+
+- `BaseComponent` 只保留 `clientManager` 字段与 `runGuarded`。
+- 6 个干净的服务同步去掉 `super.permissionResolver` 参数。
+- 删除 `test/core/base_component_test.dart`（它测的三项能力已不存在）。
+- `runGuarded` 现在只执行动作，保留这一层是为了让七个服务共用同一个进入点，注释里写明后续会一起删除。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 删除行数 | 净减 123 行（137 行删除，14 行新增） |
+| `test_runner unit` | 退出 0；通过 1397 项（上一轮 1400，差额即删除的 3 项过时用例）、跳过 4 项 |
+
+### 提交
+
+- `0822d76d refactor(core): 删除服务基类未使用的缓存与生命周期能力`
+
+### 已知局限
+
+- `lib/features/apps/app_service.dart` 仍在传 `permissionResolver`，该文件有在途改动，本轮没有动它；`BaseComponent` 暂时保留这个参数，等该文件提交后与 `runGuarded` 一起删除。
+- `runGuarded` 目前是直通包装，188 处调用点的去掉留到下一轮。
+- 监控模块的 Hive 本地数据源与各仓库的缓存策略仍未统一。
+
+### 下一轮建议
+
+I-45 在 `app_service.dart` 提交后去掉 `runGuarded` 并删除 `BaseComponent`，让七个服务直接持有 `ApiClientManager`。
+
+### 待人类决定
+
+- `runGuarded` 这一层是否需要保留（若以后要给服务加统一的失效与重试保护）。
+- 各仓库是否需要统一缓存，还是保持现状。
+- 设计稿目录的归属。
