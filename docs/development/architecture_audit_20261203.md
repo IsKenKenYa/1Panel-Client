@@ -429,7 +429,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`docs/OpenSource/1Panel/agent/app/dto/container.go:292-296`；`agent/app/api/v2/container.go:743-757`（DeleteNetwork 绑定 `dto.BatchDelete`）；`agent/app/api/v2/image.go:150-163`；`agent/app/api/v2/image_repo.go:106-112`（`dto.OperateByID`）；`lib/api/v2/container_v2.dart` 的 `removeImage`、`deleteNetwork`、`deleteVolume`、`deleteRepo`；`test/integration/container_e2e_test.dart` 原有兜底路径注释“真实端点期望 `{names: [...]}`”。
 - 影响：镜像、网络、卷删除在真实面板上会因缺少必填 `names` 而校验失败；镜像仓库删除的请求体整体不匹配；测试里的兜底路径把问题掩盖成“偶发失败”。
 - 方向：让 API 客户端按上游 Go 结构体发送请求体，模型层不再用一个 `ids` 结构体承担两种接口定义；删除已经无人调用的旧路径。
-- 修复状态（2026-12-03，I-50）：`ContainerV2Api.removeImage`、`deleteNetwork`、`deleteVolume` 改为接收名称列表并发送 `{names, force}`；容器模块里把镜像标识当作整数解析的 `deleteImage` 改为按名称调用；`container_e2e_test` 的网络清理去掉 `ids` 主路径与兜底路径，只用 `names`。`deleteRepo` 仍需改为单个 `id`，因为调用方 `features/containers/tabs/repos_tab.dart` 有在途改动。`docker_v2.dart` 里的同类方法本来就是 `names` 字段格式，未受影响。
+- 修复状态（2026-12-03，I-50、I-75）：I-50 把容器镜像、网络、卷的删除改为发送 `{names, force}`；容器模块里按整数解析镜像标识的 `deleteImage` 改为按名称调用；`container_e2e_test` 的网络清理去掉 `ids` 主路径与兜底路径。`deleteRepo` 仍需改为单个 `id`，因为调用方 `features/containers/tabs/repos_tab.dart` 有在途改动。I-75 修正数据库删除：`/databases/del` 上游要求 `{id, type, database}`，客户端只发 `{id}`；而且 MySQL 族、PostgreSQL 族与 MongoDB 走三个不同端点。现在由 `DatabaseV2Api.deleteDatabase(DatabaseDeleteRequest)` 按类型转到已有的分类型方法，仓库与服务改为接收 `DatabaseListItem`，原生写通道与集成测试同步更新。
 
 ### P2
 

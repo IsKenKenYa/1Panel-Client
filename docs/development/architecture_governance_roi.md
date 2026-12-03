@@ -29,7 +29,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 孤立文件 | 7 个已登记、0 个未登记 | `check_unreferenced_files.dart` |
 | 空捕获 | 3 处 | `check_empty_catches.dart` |
 | 裸日志调用 | 0 处 | `check_log_packages.dart` |
-| 代码规模 | 33 个功能模块、125 个模型文件、39 个客户端、870 条路径、1,029 处调用 | `check_doc_metrics.dart` |
+| 代码规模 | 33 个功能模块、125 个模型文件、39 个客户端、870 条路径、1,028 处调用 | `check_doc_metrics.dart` |
 | 单元子集覆盖率 | 基线文件下限 9.0%，实测值记录为 9.9%（I-13 时测量，后续删除测试未重新测量） | `coverage_baseline.txt` |
 | 门禁脚本 | 15 个接入 unit 与 CI | `test_runner.dart`、`flutter-ci.yml` |
 
