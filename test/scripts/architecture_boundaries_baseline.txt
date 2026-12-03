@@ -7,6 +7,9 @@
 # 它们 import features/shell 的 4 条依赖（current_server_controller、
 # shell_navigation、shell_drawer_scope、shell_list_bottom_padding）首次被统计，
 # 基线从 154 调整为 158。这 4 条依赖本来就存在，迁移只是让它们可见。
+# 2026-12-03（I-45）：GroupService 从 features/group/services 迁入
+# lib/core/services 后，core 里两处通道不再 import features/group，
+# core_to_features 由 148 降到 146。
 feature_to_shell 158
-core_to_features 148
+core_to_features 146
 feature_reexport_core 0
