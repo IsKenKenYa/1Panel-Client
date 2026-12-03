@@ -7,7 +7,7 @@ import '../../data/models/container_extension_models.dart';
 import 'container_service.dart';
 
 /// 容器统计数据
-class ContainerStats {
+class ContainersOverviewStats {
   final int total;
   final int running;
   final int stopped;
@@ -22,7 +22,7 @@ class ContainerStats {
   final double totalMemoryPercent;
   final int totalMemoryUsageBytes;
 
-  const ContainerStats({
+  const ContainersOverviewStats({
     this.total = 0,
     this.running = 0,
     this.stopped = 0,
@@ -34,7 +34,7 @@ class ContainerStats {
     this.totalMemoryUsageBytes = 0,
   });
 
-  ContainerStats copyWith({
+  ContainersOverviewStats copyWith({
     int? total,
     int? running,
     int? stopped,
@@ -45,7 +45,7 @@ class ContainerStats {
     double? totalMemoryPercent,
     int? totalMemoryUsageBytes,
   }) {
-    return ContainerStats(
+    return ContainersOverviewStats(
       total: total ?? this.total,
       running: running ?? this.running,
       stopped: stopped ?? this.stopped,
@@ -101,7 +101,7 @@ class ContainersData {
   final List<ContainerTemplate> templates;
   final String daemonJson;
   final ContainerStatus? status;
-  final ContainerStats containerStats;
+  final ContainersOverviewStats containerStats;
   final ImageStats imageStats;
   final bool isLoading;
   final String? error;
@@ -114,7 +114,7 @@ class ContainersData {
     this.templates = const [],
     this.daemonJson = '',
     this.status,
-    this.containerStats = const ContainerStats(),
+    this.containerStats = const ContainersOverviewStats(),
     this.imageStats = const ImageStats(),
     this.isLoading = false,
     this.error,
@@ -128,7 +128,7 @@ class ContainersData {
     List<ContainerTemplate>? templates,
     String? daemonJson,
     ContainerStatus? status,
-    ContainerStats? containerStats,
+    ContainersOverviewStats? containerStats,
     ImageStats? imageStats,
     bool? isLoading,
     String? error,
@@ -237,7 +237,7 @@ class ContainersProvider extends ChangeNotifier with SafeChangeNotifier {
     } catch (e) {
       _data = _data.copyWith(
         containers: const [],
-        containerStats: const ContainerStats(),
+        containerStats: const ContainersOverviewStats(),
       );
       _containersState = _containersState.copyWith(
         isLoading: false,
@@ -442,7 +442,7 @@ class ContainersProvider extends ChangeNotifier with SafeChangeNotifier {
         templates: templates,
         daemonJson: daemonJson,
         status: status,
-        containerStats: ContainerStats(
+        containerStats: ContainersOverviewStats(
           total: containers.length,
           running: running,
           stopped: stopped,

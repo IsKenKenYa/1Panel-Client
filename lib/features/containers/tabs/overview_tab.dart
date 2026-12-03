@@ -4,8 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
-import 'package:onepanel_client/data/models/container_models.dart'
-    hide ContainerStats;
+import 'package:onepanel_client/data/models/container_models.dart';
 import '../containers_provider.dart';
 
 class OverviewTab extends StatelessWidget {
@@ -60,7 +59,7 @@ class OverviewTab extends StatelessWidget {
   Widget _buildStatsCard(
     BuildContext context,
     dynamic l10n,
-    ContainerStats stats,
+    ContainersOverviewStats stats,
     ColorScheme colorScheme,
   ) {
     return Card(

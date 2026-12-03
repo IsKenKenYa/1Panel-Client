@@ -3,7 +3,6 @@
 # 处理方案见 docs/development/duplicate_type_inventory.md。
 CommonBackup 2
 CommonRecover 2
-ContainerStats 2
 GroupCreate 2
 GroupSearch 2
 GroupUpdate 2

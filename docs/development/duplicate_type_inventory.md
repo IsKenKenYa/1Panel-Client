@@ -35,7 +35,7 @@ I-49 删除了 `LogLevel` 与 `SSLApply` 各一份无人使用的副本）。另
 | `CommonRecover` | `data/models/common_models.dart` | 1 | `data/models/backup_account_models.dart` | 1 | 同概念重复，B 继承自己的 `CommonBackup` |
 | `RecordSearch` | `data/models/common_models.dart` | 2 | `data/models/backup_account_models.dart` | 1 | 异概念同名，A 是分页搜索基类 |
 | `ContainerComposeLogSearch` | `data/models/docker_models.dart` | 0 | `data/models/container_extension_models.dart` | 0 | 已处理（I-48）：两处均无调用方，已全部删除 |
-| `ContainerStats` | `data/models/container_models.dart` | 6 | `features/containers/containers_provider.dart` | 2 | 异概念同名，A 是单容器指标，B 是汇总卡片数据 |
+| `ContainerStats` | `data/models/container_models.dart` | 6 | `features/containers/containers_provider.dart` | 2 | 已处理（I-74）：异概念同名，A 是单容器指标，B 是汇总卡片数据；B 改名为 `ContainersOverviewStats`，两个页签不再需要 `hide ContainerStats` |
 | `FileType` | `data/models/file/file_create.dart` | 0 | `features/files/file_preview_page.dart` | 0 | 已处理（I-48）：数据层枚举删除，页面里的 `typedef` 别名改用 `PreviewFileType` |
 | `GroupCreate` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复，字段完全一致 |
 | `GroupSearch` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复 |
@@ -72,7 +72,7 @@ I-49 删除了 `LogLevel` 与 `SSLApply` 各一份无人使用的副本）。另
 | 第二批 | `MonitorSetting` 删除 `api/v2/monitor_v2.dart` 内的无调用方定义 | `monitor_v2.dart` 在途改动提交 | 等待 |
 | 第三批 | `GroupCreate`、`GroupSearch`、`GroupUpdate` 合并到 `system_group_models.dart` | `common_models.dart` 在途改动提交 | 等待 |
 | 第四批 | `PageResult` 合并到 `common_models.dart` | `app_models.dart` 与 `app_v2.dart` 在途改动提交 | 等待 |
-| 第五批 | `ContainerStats` 重命名为 `ContainersSummaryStats` | `containers_tab.dart` 在途改动提交 | 等待 |
+| 第五批 | `ContainerStats` 重命名为 `ContainersOverviewStats` | 无需等待 | 已完成（I-74） |
 | 第六批 | `SSLApply` 在 `ssl_detail_models.dart` 里的另一份删除 | 该文件在途改动提交 | 等待 |
 
 ## 守卫
