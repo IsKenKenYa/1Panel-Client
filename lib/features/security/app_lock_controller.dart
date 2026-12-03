@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/security/app_local_auth_service.dart';
 import 'package:onepanel_client/core/security/app_lock_settings_store.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
@@ -61,7 +62,7 @@ class AppLockController extends ChangeNotifier with SafeChangeNotifier {
             error: e,
             stackTrace: stackTrace,
           );
-          _lastError = e.toString();
+          _lastError = ErrorMessageUtils.userFacingMessage(e);
           _sessionUnlocked = false;
         }
 

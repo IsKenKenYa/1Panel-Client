@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 
 class GroupEditSheetWidget extends StatefulWidget {
@@ -126,7 +127,7 @@ class _GroupEditSheetWidgetState extends State<GroupEditSheetWidget> {
       }
       setState(() {
         _submitting = false;
-        _submitError = error.toString();
+        _submitError = ErrorMessageUtils.userFacingMessage(error);
       });
     }
   }
@@ -164,7 +165,7 @@ class _GroupEditSheetWidgetState extends State<GroupEditSheetWidget> {
       }
       setState(() {
         _submitting = false;
-        _submitError = error.toString();
+        _submitError = ErrorMessageUtils.userFacingMessage(error);
       });
     }
   }
