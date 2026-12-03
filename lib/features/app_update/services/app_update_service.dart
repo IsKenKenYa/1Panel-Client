@@ -5,6 +5,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/config/release_channel_config.dart';
+import 'package:onepanel_client/core/network/api_timeout_policy.dart';
 import 'package:onepanel_client/core/network/panel_http_client.dart';
 import 'package:onepanel_client/core/platform/services/platform_update_installer.dart';
 import 'package:onepanel_client/core/utils/semantic_version.dart';
@@ -27,8 +28,8 @@ class AppUpdateService {
               baseUrl: 'https://github.com',
               allowInsecureTls: false,
               logPackage: 'features.app_update',
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(minutes: 10),
+              connectTimeout: ApiTimeoutPolicy.downloadConnect,
+              receiveTimeout: ApiTimeoutPolicy.downloadReceive,
               headers: const <String, dynamic>{
                 'Accept': 'application/octet-stream',
               },

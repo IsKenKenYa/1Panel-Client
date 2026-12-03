@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:onepanel_client/core/network/api_timeout_policy.dart';
 import 'package:onepanel_client/core/network/panel_http_client.dart';
 import 'package:onepanel_client/data/models/app_update_models.dart';
 
@@ -10,8 +11,8 @@ class GithubReleaseApi {
               baseUrl: 'https://api.github.com',
               allowInsecureTls: false,
               logPackage: 'api.github',
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(seconds: 30),
+              connectTimeout: ApiTimeoutPolicy.downloadConnect,
+              receiveTimeout: ApiTimeoutPolicy.externalServiceReceive,
               headers: const <String, dynamic>{
                 'Accept': 'application/vnd.github+json',
                 'X-GitHub-Api-Version': '2022-11-28',

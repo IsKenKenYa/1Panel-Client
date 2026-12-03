@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/vm/vm_models.dart';
 import '../../data/models/vm/vm_resource_models.dart';
@@ -19,14 +20,14 @@ class VMV2Api {
   /// 创建、更新、删除、快照、ISO 导入、存储池等异步操作，服务端返回
   /// taskID 且执行时间较长；对齐上游前端 T_5M 长超时。
   static final Options _asyncOpOptions = Options(
-    receiveTimeout: const Duration(minutes: 5),
-    sendTimeout: const Duration(minutes: 1),
+    receiveTimeout: ApiTimeoutPolicy.asyncTaskReceive,
+    sendTimeout: ApiTimeoutPolicy.asyncTaskSend,
   );
 
   /// 环境探测会检查 KVM、libvirt 与存储目录，未安装依赖的主机上
   /// 需要遍历多个系统路径；全局 8 秒接收超时不足，单独放宽到 2 分钟。
   static final Options _environmentProbeOptions = Options(
-    receiveTimeout: const Duration(minutes: 2),
+    receiveTimeout: ApiTimeoutPolicy.aggregateQueryReceive,
   );
 
   // ==================== 环境 ====================
@@ -79,7 +80,7 @@ class VMV2Api {
       ApiConstants.buildApiPath('/vms/info'),
       data: request.toJson(),
       options: request.checkDisks
-          ? Options(receiveTimeout: const Duration(minutes: 3))
+          ? Options(receiveTimeout: ApiTimeoutPolicy.diskProbeReceive)
           : null,
     ).then((response) => ApiResponseParser.withData(
           response,

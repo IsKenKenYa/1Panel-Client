@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
+import '../network/api_timeout_policy.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../data/models/logs_models.dart';
 import '../../data/models/task_log_models.dart';
@@ -173,7 +174,9 @@ class NativeChannelOperationsReadHandlers {
       final response = await client.post<Map<String, dynamic>>(
         ApiConstants.buildApiPath('/hosts/ssh/search'),
         data: const <String, dynamic>{},
-        options: Options(receiveTimeout: const Duration(minutes: 6)),
+        options: Options(
+          receiveTimeout: ApiTimeoutPolicy.nativeSystemStatusReceive,
+        ),
       );
       return ApiResponseParser.asMap(response.data);
     } catch (e) {

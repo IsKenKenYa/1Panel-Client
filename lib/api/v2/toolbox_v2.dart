@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/toolbox_models.dart';
 import '../../data/models/common_models.dart';
@@ -429,7 +430,7 @@ class ToolboxV2Api {
     final response = await _client.get(
       ApiConstants.buildApiPath('/toolbox/ftp/base'),
       // FTP 状态探测在低配或远端主机上可能超过全局 8 秒接收超时。
-      options: Options(receiveTimeout: const Duration(minutes: 2)),
+      options: Options(receiveTimeout: ApiTimeoutPolicy.aggregateQueryReceive),
     );
     return Response(
       data: FtpBaseInfo.fromJson(

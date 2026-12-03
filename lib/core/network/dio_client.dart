@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../services/logger/logger_service.dart';
 import '../config/api_constants.dart';
 import 'api_envelope.dart';
+import 'api_timeout_policy.dart';
 import 'auth_failure_diagnostics.dart';
 import 'network_exceptions.dart';
 import 'browser_connection_policy.dart';
@@ -42,9 +43,9 @@ class DioClient {
     }
     return BaseOptions(
       baseUrl: baseUrl ?? ApiConstants.defaultBaseUrl,
-      connectTimeout: const Duration(seconds: ApiConstants.connectTimeout),
-      receiveTimeout: const Duration(seconds: ApiConstants.receiveTimeout),
-      sendTimeout: const Duration(seconds: ApiConstants.sendTimeout),
+      connectTimeout: ApiTimeoutPolicy.defaultConnect,
+      receiveTimeout: ApiTimeoutPolicy.defaultReceive,
+      sendTimeout: ApiTimeoutPolicy.defaultSend,
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',

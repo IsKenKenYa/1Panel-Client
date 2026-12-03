@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/model_downloader_models.dart';
 import 'api_response_parser.dart';
@@ -18,8 +19,8 @@ class XpackModelDownloaderV2Api {
   /// 下载与删除在服务端为异步任务或文件操作，耗时较长；
   /// 对齐上游 AI 模块长超时习惯。
   static final Options _asyncOpOptions = Options(
-    receiveTimeout: const Duration(minutes: 5),
-    sendTimeout: const Duration(minutes: 1),
+    receiveTimeout: ApiTimeoutPolicy.asyncTaskReceive,
+    sendTimeout: ApiTimeoutPolicy.asyncTaskSend,
   );
 
   // ==================== 推荐模型 ====================

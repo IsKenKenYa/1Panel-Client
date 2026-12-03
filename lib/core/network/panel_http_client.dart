@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:onepanel_client/core/network/api_timeout_policy.dart';
 import 'package:onepanel_client/core/network/browser_connection_policy.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 
@@ -8,9 +9,12 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 /// 所有非 1Panel 面板适配器（DPanel 及后续面板）统一通过本工具创建 Dio 实例，
 /// 复用 Web 连接策略校验、统一超时、自签名 TLS 配置与网络异常文案转换。
 abstract final class PanelHttpClient {
-  static const Duration defaultConnectTimeout = Duration(seconds: 10);
-  static const Duration defaultReceiveTimeout = Duration(seconds: 15);
-  static const Duration defaultSendTimeout = Duration(seconds: 10);
+  static const Duration defaultConnectTimeout =
+      ApiTimeoutPolicy.externalPanelConnect;
+  static const Duration defaultReceiveTimeout =
+      ApiTimeoutPolicy.externalPanelReceive;
+  static const Duration defaultSendTimeout =
+      ApiTimeoutPolicy.externalPanelSend;
 
   static Dio create({
     required String baseUrl,
