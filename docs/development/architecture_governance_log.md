@@ -4174,3 +4174,58 @@ I-72 转向尚未治理的领域：例如 `lib/data/repositories` 的浅仓库�
 - D11：三条未接线原生通道的处理方式。
 - 防火墙三个页签是否合并成参数化组件。
 - 其余见 ROI 文档末尾清单。
+
+## I-72 容器模块的 API 访问收进仓库
+
+- 日期：2026-12-03
+- 主题：把容器服务里两处直接取客户端改成走仓库，降低绕过仓库的访问数量。
+- 对应问题：P1-5。
+
+### 绕过点
+
+`ContainerService` 里有两处直接调用 `ApiClientManager.instance`：
+
+| 位置 | 用途 |
+| --- | --- |
+| `_ensureComposeApi()` | 列表页统计 Compose 项目数量时取 `ComposeV2Api` |
+| `streamContainerLogs()` | 订阅容器日志流时取 `ContainerLogStreamV2Api` |
+
+仓库 `ContainerRepository` 只有 `ensureApi()` 与 `resetForServerChange()`，取数动作都留在服务里，这正是 P1-5 说的「仓库可以绕过、职责不统一」。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/container_repository.dart` | 新增 `listComposeProjectsPage()` 与 `streamContainerLogs()`；接管 Compose 客户端缓存，`resetForServerChange()` 同时清理容器与 Compose 两个客户端 |
+| `lib/features/containers/container_service.dart` | 删除 `_composeApi` 字段与 `_ensureComposeApi()`；`listComposesPage()` 与 `streamContainerLogs()` 改为调用仓库；去掉两个不再使用的 import |
+
+`streamContainerLogs` 的签名保持不变（`since`、`tail`、`follow`、`timestamps`），页面的调用方式不受影响。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/containers` | 35 项全部通过，含日志流与分页统计用例 |
+| 绕过统计 | `lib/features` 里的 `ApiClientManager.instance.get*` 从 7 处降到 5 处 |
+| 架构边界与横向依赖 | 均未变化，退出 0 |
+
+### 提交
+
+- `1d1f2561 refactor(containers): 容器服务的 API 访问收进仓库`
+
+### 已知局限
+
+- 只处理了容器模块。剩余 5 处在设置页诊断、防火墙服务、文件传输服务与两个网站服务。
+- `ContainerRepository` 仍然很薄：它只负责客户端生命周期与两个取数方法，容器操作的大量调用仍写在服务里（`_ensureApi()` 后直接调用 API）。要把它们全部搬进仓库，属于 T-B03 的整体改造。
+- 仓库没有做错误映射，异常仍由服务的 `runGuarded` 统一处理；这与 T-B03 的目标（仓库负责错误映射）还不一致。
+
+### 下一轮建议
+
+I-73 按同样方式处理网站模块的两个服务（`website_account_service`、`website_template_service`）与文件传输服务。
+
+### 待人类决定
+
+- 容器操作的上百处 API 调用是否要全部搬进 `ContainerRepository`（会让仓库膨胀到上千行，或者按资源类型分成多个仓库）。
+- D13：两页证书健康度配色是否统一。
+- 其余见 ROI 文档末尾清单。

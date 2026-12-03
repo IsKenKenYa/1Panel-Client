@@ -308,9 +308,10 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 #### P1-5 Repository 职责不统一，且可以被绕过
 
 - 现象：36 个仓库中 7 个完全不调用 API；机械统计 364 个方法中 53 个是单行转发；10 个 Service 直接通过 `ApiClientManager` 取客户端，绕过仓库；DPanel 的 Widget 直接调用 `PanelSession`。
-- 证据：`lib/data/repositories/app_repository.dart:14-21`、`container_repository.dart:15-26`；`lib/features/containers/container_service.dart:36`、`:365`；`lib/features/server/panels/dpanel_module_sections.dart:86-116`。
+- 证据：`lib/data/repositories/app_repository.dart:14-21`、`container_repository.dart:15-26`；`lib/features/server/panels/dpanel_module_sections.dart:86-116`。容器模块的两处绕过已在 I-72 收口，其余绕过点见修复状态。
 - 影响：“Repository 是数据单一来源”这条规则名不副实；缓存、解析、错误策略没有统一入口；测试无法只替换数据层。
 - 方向：明确一层职责：Repository 负责取数与数据加工、缓存、错误映射；Service 负责业务编排。禁止 Service 与 Widget 直接获取客户端或会话；对只做转发的仓库，要么合并进 Service，要么补齐真实的数据层能力。
+- 修复状态（2026-12-03，I-72）：容器模块的两处绕过已收口。`ContainerService` 原来直接调用 `ApiClientManager.instance.getComposeApi()` 与 `getContainerLogStreamApi()`，现在改为调用 `ContainerRepository.listComposeProjectsPage()` 与 `streamContainerLogs()`；仓库同时接管 Compose 客户端的缓存与 `resetForServerChange` 清理。`lib/features` 里剩余的 `ApiClientManager.instance.get*` 从 7 处降到 5 处（设置页诊断、防火墙、文件传输、两个网站服务、容器日志流以外的调用）。
 
 #### P1-6 模型层单一来源破裂
 
