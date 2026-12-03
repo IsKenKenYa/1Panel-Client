@@ -384,7 +384,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：静态模式统计；`lib/core/services/logger/log_file_manager_service.dart:33-37`；`logger_service.dart:44-59`；`lib/core/channel/native_channel_write_handlers.dart` 中的裸日志调用。
 - 影响：线上问题只能靠用户描述；错误被吞后界面显示空数据；日志无法按模块过滤。
 - 方向：接入可脱敏的崩溃上报；统一捕获与错误分类规则，禁止空捕获；日志包名与 IPv6、URL 脱敏纳入守卫；Web 日志持久化到 IndexedDB。
-- 修复状态（2026-12-03，I-36）：新增 `test/scripts/check_empty_catches.dart` 与基线文件，禁止新增空捕获并接入 CI 与 `unit` 门禁；4 个干净文件里的 7 处空捕获已补上带包名的日志与容忍原因，存量从 10 降到 3（剩余 3 处在 `app_icon.dart`，该文件正在被另一批改动编辑）。崩溃上报、宽泛捕获、IPv6 脱敏与 Web 日志持久化仍未处理。
+- 修复状态（2026-12-03，I-36、I-37）：新增 `test/scripts/check_empty_catches.dart` 与基线文件，禁止新增空捕获并接入 CI 与 `unit` 门禁；4 个干净文件里的 7 处空捕获已补上带包名的日志与容忍原因，存量从 10 降到 3（剩余 3 处在 `app_icon.dart`，该文件正在被另一批改动编辑）。I-37 把脱敏提取为 `lib/core/services/logger/log_sanitizer.dart`，公网 IPv6 与 IPv4 一并掩码，并补 10 项单元测试。崩溃上报、宽泛捕获、URL 脱敏与 Web 日志持久化仍未处理。
 
 #### P1-16 仓库体积与技能资产的管理方式
 
