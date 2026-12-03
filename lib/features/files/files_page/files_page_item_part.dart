@@ -9,7 +9,7 @@ extension _FilesViewItemActions on _FilesViewState {
     final colorScheme = theme.colorScheme;
     final isFavorite = provider.data.isFavorite(file.path);
     final metadata = <String>[
-      isDir ? l10n.filesTypeDirectory : _formatFileSize(file.size),
+      isDir ? l10n.filesTypeDirectory : formatBytes(file.size),
     ];
     if (file.permission != null && file.permission!.isNotEmpty) {
       metadata.add(file.permission!);
@@ -44,10 +44,10 @@ extension _FilesViewItemActions on _FilesViewState {
           child: Icon(
             isDir
                 ? Icons.folder_outlined
-                : _getFileIcon(file.name),
+                : fileTypeIcon(file.name),
             color: isDir
                 ? colorScheme.onPrimaryContainer
-                : _getFileIconColor(file.name, colorScheme),
+                : fileTypeIconColor(file.name, colorScheme),
             size: 20,
           ),
         ),
@@ -141,10 +141,10 @@ extension _FilesViewItemActions on _FilesViewState {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  isDir ? Icons.folder_outlined : _getFileIcon(file.name),
+                  isDir ? Icons.folder_outlined : fileTypeIcon(file.name),
                   color: isDir
                       ? colorScheme.primary
-                      : _getFileIconColor(file.name, colorScheme),
+                      : fileTypeIconColor(file.name, colorScheme),
                   size: 24,
                 ),
                 const SizedBox(width: 8),

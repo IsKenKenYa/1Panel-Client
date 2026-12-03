@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/features/files/providers/recycle_bin_provider.dart';
@@ -179,7 +180,7 @@ class _RecycleBinViewState extends State<_RecycleBinView> {
   ) {
     final isSelected = provider.selectedIds.contains(file.rName);
     final metadata = <String>[
-      file.isDir ? l10n.filesTypeDirectory : _formatFileSize(file.size),
+      file.isDir ? l10n.filesTypeDirectory : formatBytes(file.size),
     ];
     final deleteTime = _formatDateTime(file.deleteTime);
     if (deleteTime != null) {
@@ -393,15 +394,6 @@ class _RecycleBinViewState extends State<_RecycleBinView> {
         SnackBarUtils.showErrorWithDebugDetails(context, l10n.recycleBinClearFailed, error: e, stackTrace: stackTrace);
       }
     }
-  }
-
-  String _formatFileSize(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
   }
 
   String? _formatDateTime(DateTime? time) {

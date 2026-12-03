@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
+import 'package:onepanel_client/features/files/file_type_icon.dart';
 import 'package:onepanel_client/features/files/files_service.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
@@ -169,10 +170,10 @@ class _FavoritesViewState extends State<FavoritesView> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg)),
       child: ListTile(
         leading: Icon(
-          isDir ? Icons.folder_outlined : _getFileIcon(file.name),
+          isDir ? Icons.folder_outlined : fileTypeIcon(file.name),
           color: isDir
               ? colorScheme.primary
-              : _getFileIconColor(file.name, colorScheme),
+              : fileTypeIconColor(file.name, colorScheme),
           size: 32,
         ),
         title: Row(
@@ -220,95 +221,6 @@ class _FavoritesViewState extends State<FavoritesView> {
         onTap: () => _navigateToFolder(context, file),
       ),
     );
-  }
-
-  IconData _getFileIcon(String fileName) {
-    final ext = fileName.split('.').last.toLowerCase();
-    switch (ext) {
-      case 'pdf':
-        return Icons.picture_as_pdf_outlined;
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-      case 'gif':
-      case 'webp':
-        return Icons.image_outlined;
-      case 'mp4':
-      case 'avi':
-      case 'mkv':
-      case 'mov':
-        return Icons.video_file_outlined;
-      case 'mp3':
-      case 'wav':
-      case 'flac':
-        return Icons.audio_file_outlined;
-      case 'zip':
-      case 'tar':
-      case 'gz':
-      case '7z':
-      case 'rar':
-        return Icons.folder_zip_outlined;
-      case 'dart':
-      case 'js':
-      case 'ts':
-      case 'py':
-      case 'java':
-      case 'swift':
-      case 'kt':
-        return Icons.code_outlined;
-      case 'json':
-      case 'yaml':
-      case 'yml':
-      case 'xml':
-        return Icons.data_object_outlined;
-      case 'md':
-      case 'txt':
-        return Icons.description_outlined;
-      default:
-        return Icons.insert_drive_file_outlined;
-    }
-  }
-
-  Color _getFileIconColor(String fileName, ColorScheme colorScheme) {
-    final ext = fileName.split('.').last.toLowerCase();
-    switch (ext) {
-      case 'pdf':
-        return colorScheme.error;
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-      case 'gif':
-      case 'webp':
-        return colorScheme.primary;
-      case 'mp4':
-      case 'avi':
-      case 'mkv':
-      case 'mov':
-        return colorScheme.tertiary;
-      case 'mp3':
-      case 'wav':
-      case 'flac':
-        return colorScheme.secondary;
-      case 'zip':
-      case 'tar':
-      case 'gz':
-      case '7z':
-      case 'rar':
-        return colorScheme.tertiaryContainer;
-      case 'dart':
-        return colorScheme.primary;
-      case 'js':
-      case 'ts':
-        return colorScheme.secondary;
-      case 'py':
-        return colorScheme.tertiary;
-      case 'json':
-      case 'yaml':
-      case 'yml':
-        return colorScheme.secondaryContainer;
-      default:
-        return colorScheme.onSurfaceVariant;
-    }
   }
 
   void _handleAction(
