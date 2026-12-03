@@ -98,6 +98,7 @@ jobs:
           dart run test/scripts/check_envelope_unwrapping.dart
           dart run test/scripts/check_workflow_triggers.dart
           dart run test/scripts/check_unreferenced_files.dart
+          dart run test/scripts/check_platform_capability_consumers.dart
           dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary

@@ -25,6 +25,7 @@
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |
+| `platform_capability_matrix.md` | 59 | 平台能力开关与界面行为对照 |
 | `swagger_adaptation_status_checklist.md` | 125 | Swagger 适配状态清单 |
 | `windows_native_architecture.md` | 478 | Windows 原生轨道架构设计 |
 

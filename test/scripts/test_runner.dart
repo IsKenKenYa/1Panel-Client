@@ -430,6 +430,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_unreferenced_files.dart'],
     );
+    printHeader('平台能力开关检查');
+    final platformCapabilityExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_platform_capability_consumers.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -446,6 +451,7 @@ class TestRunner {
     if (envelopeUnwrapExitCode != 0) failures++;
     if (workflowTriggerExitCode != 0) failures++;
     if (unreferencedFileExitCode != 0) failures++;
+    if (platformCapabilityExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
