@@ -106,12 +106,11 @@
 ### T-A07 文档状态源收口与归档
 
 - 对应问题：P1-11。
-- 状态：进行中（25 份历史文档已归档；TESTING 文档与 CODE_WIKI 已更新；仍有平台矩阵等 4 份历史文档待归档）。
-- 范围：
-  - 已建立 `docs/development/archive/`，并归档 `archive/todo_wip.md`、`archive/project_roadmap.md`、`archive/module_planning_index.md`、`archive/module-adapter-deep-analysis.md`、`archive/module-feature-planning.md`、`archive/30day_retrospective.md`、`archive/dual_track_audit_report.md`、`archive/doc_sync_report.md`、`archive/release_candidate_review.md`、`archive/regression_report_round1.md`、`archive/regression_report_round2.md`、`archive/api_mapping.md`、`archive/ui_design_specification.md`、`archive/material_you_design_guide.md`、`archive/data_model_design.md`、`archive/s2_route_cleanup_list.md`、`archive/api_coverage.md`、`archive/s2_module_completion_list.md`、`archive/s2_regression_results.md`、`archive/s2_risk_residual_list.md`、`archive/governance_sync_record.md`、`archive/ui_flow_design.md`、`archive/ui_revamp_notes.md`、`archive/windows_interaction_capabilities.md`、`archive/requirements_analysis.md`，顶部均加“仅历史参考”标注。
+- 状态：已完成（2026-12-03，迭代 I-18、I-24、I-25、I-26、I-28、I-29）。
+- 完成内容：
+  - 已建立 `docs/development/archive/`，并归档 36 份历史文档：`todo_wip.md`、`project_roadmap.md`、`module_planning_index.md`、`module-adapter-deep-analysis.md`、`module-feature-planning.md`、`30day_retrospective.md`、`dual_track_audit_report.md`、`doc_sync_report.md`、`release_candidate_review.md`、`regression_report_round1.md`、`regression_report_round2.md`、`api_mapping.md`、`ui_design_specification.md`、`material_you_design_guide.md`、`data_model_design.md`、`s2_route_cleanup_list.md`、`api_coverage.md`、`s2_module_completion_list.md`、`s2_regression_results.md`、`s2_risk_residual_list.md`、`governance_sync_record.md`、`ui_flow_design.md`、`ui_revamp_notes.md`、`windows_interaction_capabilities.md`、`requirements_analysis.md`、`api_adapter_report.md`、`apple_native_split_design.md`、`apple_semantic_alignment_v1.md`、`ci_run_manual.md`、`code_review_process.md`、`exception_approval_template.md`、`native_ui_adaptation_workflow.md`、`panel_infrastructure_handoff.md`、`platform_matrix_status.md`、`requirement_tracking_matrix.md`、`ui_api_gap_review.md`，顶部均加“仅历史参考”标注。
   - `docs/en/TESTING.md` 与 `docs/zh-CN/TESTING.md` 已更新为当前测试门禁说明，继续作为现行文档。
   - `docs/CODE_WIKI.md` 的 MD5 描述已改为 HMAC-SHA256。
-  - 待归档：`platform_matrix_status.md`、`native_ui_adaptation_workflow.md`、`exception_approval_template.md`、`requirement_tracking_matrix.md`。
   - 保留现行文档：`AGENTS.md`、`architecture_map.md`、`architecture_audit_20261203.md`、`governance_backlog.md`、`documentation_map.md`、`阶段总计划.md`、平台构建指南。
 - 验收：`docs/development` 顶层只剩现行文档与 `archive/`；每份归档文档顶部有标注；主索引只指向现行文档。
 - 风险：历史证据仍有引用价值，归档不删除内容。

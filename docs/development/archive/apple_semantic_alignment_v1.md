@@ -1,5 +1,7 @@
 # Apple Semantic Alignment Report v1
 
+> 仅历史参考。本文停止维护，当前跨平台策略见 [跨平台 UI 治理](../cross_platform_ui_governance.md)。
+
 > Date: 2026-05-07
 > Scope: iOS ↔ macOS native track semantic alignment
 

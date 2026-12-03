@@ -1,5 +1,7 @@
 # UI API Gap Review (UI-first parallel mode)
 
+> 仅历史参考。本文停止维护，当前状态见 [阶段总计划](../modules/阶段总计划.md)。
+
 ## Scope
 - Source of truth: `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json`
 - This document only tracks APIs needed by the revamped UI.

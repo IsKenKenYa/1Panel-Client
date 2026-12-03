@@ -1,5 +1,7 @@
 # 原生 UI 批量适配工作流
 
+> 仅历史参考。本文停止维护，当前工作流见 `AGENTS.md` 与 [跨平台 UI 治理](../cross_platform_ui_governance.md)。
+
 > **适用范围**：iOS / macOS / Windows / HarmonyOS 原生 UI 轨道的新模块接入、操作补齐与走查验证。
 > **配套文档**：`AGENTS.md`（硬性规则）、`docs/development/cross_platform_ui_governance.md`（跨平台治理总纲）、`docs/development/modules/阶段总计划.md`（批次台账）。
 >

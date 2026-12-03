@@ -1,5 +1,7 @@
 # CI 运行手册
 
+> 仅历史参考。本文停止维护，当前 CI 以 `.github/workflows/` 与 `AGENTS.md` 为准。
+
 ## CI 工作流概览
 
 本项目包含以下 CI 工作流：

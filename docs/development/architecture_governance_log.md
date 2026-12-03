@@ -1646,3 +1646,56 @@ I-29 处理最后 4 份历史文档，把 T-A07 收口。
 - 是否继续归档最后 4 份历史文档。
 - 全仓覆盖率何时提升为门禁。
 - 设计稿目录的归属。
+
+## I-29 归档最后一批历史文档
+
+- 日期：2026-12-03
+- 主题：归档剩余的 API、平台、流程与需求历史文档，完成 T-A07。
+- 对应任务：T-A07 的最后一批。
+
+### 归档文件
+
+`api_adapter_report.md`、`apple_native_split_design.md`、`apple_semantic_alignment_v1.md`、`ci_run_manual.md`、`code_review_process.md`、`exception_approval_template.md`、`native_ui_adaptation_workflow.md`、`panel_infrastructure_handoff.md`、`platform_matrix_status.md`、`requirement_tracking_matrix.md`、`ui_api_gap_review.md`，全部移入 `docs/development/archive/`。
+
+### 完成内容
+
+- 11 份文档顶部加入“仅历史参考”标注。
+- `archive/README.md` 增加 11 条记录。
+- `documentation_map.md` 的已归档清单更新，待归档清单归零。
+- 累计归档文档从 25 份增加到 36 份。
+- T-A07 状态改为完成。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 归档文档顶部标注 | 11 份全部存在 |
+| 归档索引 | 已更新 |
+| 待归档清单 | 无 |
+| 代码门禁 | 本次只改文档，未触发代码门禁 |
+
+### 提交
+
+- `docs(architecture): 归档最后一批历史文档`（本轮提交）
+
+### 已知局限
+
+- 36 份归档文档只做了路径与标注整理，没有逐份校对内容。
+- `docs/development` 顶层仍有需求记录类文档，是否继续归档需要确认。
+- 数字自动校验（T-C11）仍未实现。
+
+### 本轮没有做的事
+
+- 没有推进 data 层 strict-casts。
+- 没有处理设计稿目录。
+- 没有实现文档数字自动校验。
+
+### 下一轮建议
+
+I-30 可以回到代码治理，优先处理 `lib/data` 的 strict-casts 或结构任务。文档归档这条线已经收口。
+
+### 待人类决定
+
+- 是否把需求记录类文档也归档。
+- 全仓覆盖率何时提升为门禁。
+- 设计稿目录的归属。
