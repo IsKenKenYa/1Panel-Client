@@ -3268,3 +3268,70 @@ I-58 继续核对扫描出的其余候选文件，确认无引用后删除；或
 - 文档里「34 个 V2 API 模块」与「33 个功能模块」两种口径是否要在措辞上明确区分。
 - 媒体预览与用户管理这类已删除能力是否需要重新实现。
 - 设计稿目录的归属。
+
+## I-58 删除十个没有调用方的模型文件
+
+- 日期：2026-12-03
+- 主题：清理模型层里没人 import 的整文件。
+- 对应问题：P1-6 模型层单一来源破裂。
+
+### 发现方式
+
+用 I-57 的临时扫描脚本核对候选，得到一批「文件名不出现在任何其他文件内容里」的模型文件。逐个用 `grep -rn "<文件名>" lib test` 确认零命中：
+
+| 文件 | 行数 | 里是否有生成文件 |
+| --- | --- | --- |
+| `backup_models.dart` | 72 | 无 |
+| `cronjob_models.dart` | 483 | 无 |
+| `license_models.dart` | 50 | 无 |
+| `notify_models.dart` | 50 | 无 |
+| `ldap_models.dart` | 67 | 无 |
+| `recovery_models.dart` | 50 | 无 |
+| `app_store_models.dart` | 77 | 无 |
+| `upgrade_models.dart` | 93 | 无 |
+| `security_models.dart` | 480 | 无 |
+| `file_transfer_models.dart` | 468 | 无 |
+
+合计 1,890 行。`snapshot_models.dart` 不在本次范围：它有 `part 'snapshot_models.g.dart'`，且该文件有在途改动。
+
+这些文件对应的业务能力仍在用，只是数据定义换成了别的文件：备份用 `backup_account_models.dart` 与 `backup_request_models.dart`，计划任务用 `cronjob_list_models.dart`、`cronjob_record_models.dart` 与两个 form 模型。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| 上述 10 个模型文件 | 删除，合计 1,890 行 |
+| `test/scripts/check_doc_metrics.dart` | 模型期望值 135 改为 125 |
+| `README.md` | 5 处模型数字 135 改为 125 |
+| `README.zh.md` | 4 处模型数字 135 改为 125 |
+| `CLAUDE.md` | 模型文件数 135 改为 125 |
+| `docs/development/architecture_map.md` | 数据层一行改为「模型 125 个文件」「模型 33,343 行」 |
+| `docs/development/architecture_audit_20261203.md` | 代码规模表重算：`lib/` Dart 文件 1,084、逻辑行 194,722、功能模块 33 个与 655 个文件、数据模型 125 个文件与 797 个类 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_doc_metrics.dart` | 通过：模型 125、客户端 39、模块 33、路径 870、调用 1,029 |
+| 其余六个守卫 | 全部退出 0 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `98aa72b7 refactor(models): 删除没有调用方的十个模型文件`
+
+### 已知局限
+
+- 删除量基于「文件名零命中」这一机械判定。这类判定对通过字符串拼接或反射获取类型的用法会失效，本仓没有这类用法，判定结果以 import 关系复核确认。
+- 同类候选还有若干功能模块内的 widget 与页面文件（`list_detail_host`、`module_stack_preserver`、`openresty_json_editor`、`openresty_json_view`、`logger_example`、`api_test_page` 与几个 filter sheet），需要逐个核对后处理。
+- 模型层总数从 135 降到 125 后，历史迭代日志里的旧数字保持原样，它们记录的是当时的实测值。
+
+### 下一轮建议
+
+I-59 继续核对剩余候选文件（widget 与页面级），确认无引用后删除；或处理 `PlatformDownloadService` 的接口形状。
+
+### 待人类决定
+
+- 模型文件是否要按业务域分子目录（当前 125 个文件平铺在 `lib/data/models`）。
+- 设计稿目录的归属。
