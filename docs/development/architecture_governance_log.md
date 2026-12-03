@@ -5787,7 +5787,7 @@ I-100 从 T-B24 的界面档开始处理一个文件（`terminal_settings_page.d
 
 ### 提交
 
-- `TBD docs(architecture): 新建架构决策记录并补两项待决策任务`
+- `5532b1a1 docs(architecture): 新建架构决策记录并补两项待决策任务`
 
 ### 已知局限
 
