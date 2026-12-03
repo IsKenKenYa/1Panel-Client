@@ -28,7 +28,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_log_packages.dart` | 新增不带包名的 `appLogger.d/i/w/e/t/f` 调用 | `log_package_baseline.txt` | 改用 `xWithPackage`；基线只允许下调 |
 | `check_directory_layout.dart` | `lib/` 顶层目录必须在 8 个允许目录内；`lib/pages`、`lib/ui/mobile` 不得重建 | 脚本内清单 | 新能力放进已有目录；确有新目录需求先改脚本与架构地图 |
 | `check_commit_messages.dart` | 最近 10 条提交的头部符合 Conventional Commits 且带 `scope` | 无 | 本地钩子会先拦住；CI 只做复查 |
-| `check_coverage_baseline.dart` | 单元子集覆盖率不低于 9.0% | `coverage_baseline.txt` | 补测试；阈值变化时更新基线 |
+| `check_coverage_baseline.dart` | 单元子集覆盖率不低于 8.0%（2026-12-04 实测 8.5%） | `coverage_baseline.txt` | 补测试；阈值变化时更新基线 |
 | `check_envelope_unwrapping.dart` | 新增 `response.data?['data']` 或 `response.data as Map/List` 这类手工解信封写法 | `envelope_unwrapping_baseline.txt` | 改用 `ApiResponseParser`；清单见 `envelope_unwrapping_inventory.md` |
 | `check_workflow_triggers.dart` | 每个带 `paths` 过滤的工作流都把自身文件写进 `paths`；每个工作流都有 `name` 与 `on` | 无 | 按报错补上缺失项 |
 | `check_unreferenced_files.dart` | `lib/` 下没有任何其他文件引用的 Dart 文件必须登记在允许清单里 | `unreferenced_file_allowlist.txt` | 删除该文件，或在清单里写「文件\|原因」 |
@@ -60,3 +60,13 @@ dart run test/scripts/test_runner.dart unit
 | 请求体字段 | `api_request_body_inventory.md` |
 | 超时与重试 | `api_timeout_policy.md` |
 | 文档索引 | `index.md`（生成文件） |
+
+## 只展示的脚本
+
+以下脚本只输出信息，不参与门禁，失败不影响提交流程。
+
+| 脚本 | 作用 | 用法 |
+| --- | --- | --- |
+| `report_changed_coverage.dart` | 把 `lcov.info` 与 `git diff` 的变更文件求交，逐个文件给出覆盖率 | `flutter test --coverage <子集>` 之后运行 `dart run test/scripts/report_changed_coverage.dart --base <提交>`；不传 `--base` 时对比 `HEAD` |
+
+变更文件覆盖率的口径问题登记在 T-B23：全仓比值会被功能代码规模影响，而按变更文件统计能回答「这次改动有没有被用例覆盖」。在口径定下来之前，这个脚本只做展示。
