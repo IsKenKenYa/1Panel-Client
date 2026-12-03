@@ -4649,7 +4649,7 @@ I-80 处理 `lib/features/toolbox` 之外尚未闭环的请求体条目（容器
 
 ### 本轮实际动作
 
-在确认阻塞前已经完成了一次完整的迁移并跑通：3 个文件迁入 `lib/features/shell/widgets/navigation/`，7 个调用方改 import，目录布局脚本把 `lib/widgets` 加入禁止清单并做了反向验证，89 项壳模块用例通过。发现两个调用方带在途改动后，把这些改动全部恢复到迁移前的状态：文件移回 `lib/widgets/navigation/`，import 改回旧路径，脚本与文档段落恢复原样。
+在确认阻塞前已经完成了一次完整的迁移并跑通：3 个文件迁入 `lib/features/shell/widgets/navigation/`，7 个调用方改 import，目录布局脚本把 `lib/widgets` 加入禁止清单并做了反向验证，89 项壳模块用例通过。发现两个调用方带在途改动后，把这些改动全部恢复到迁移前的状态：文件移回 `lib/widgets/navigation/`，import 改回旧路径，脚本与文档相关章节恢复原样。
 
 工作树回到本轮开始时的样子，没有提交任何迁移改动。
 
@@ -4660,4 +4660,60 @@ I-80 处理 `lib/features/toolbox` 之外尚未闭环的请求体条目（容器
 ### 待人类决定
 
 - `lib/widgets/navigation` 的 3 个文件最终归到 `lib/features/shell/widgets/navigation/` 还是 `lib/shared/widgets/navigation/`（前者与调用方一致，后者作为通用组件库更合适）。
+- D13：两页证书健康度配色是否统一。
+
+## I-81 编排模块五个 Provider 共用加载与变更骨架
+
+- 日期：2026-12-04
+- 主题：把编排模块五个 Provider 各自复制的状态流转收进一个基类。
+- 对应问题：P1-2（平行实现）、P1-15（错误文案不统一）。
+
+### 发现过程
+
+重复函数门禁只判逐字符相同的函数体，这五个 Provider 的方法因为字段名与调用不同，没有被它拦下。本轮用一个近似重复扫描脚本（`architecture-review-20261203/near_dup_scan.py`，把字符串字面量、数字与标识符归一后再分组）扫出 78 组近似重复，其中一组横跨 `orchestration/providers/` 的全部 Provider：`buildImage`、`loadImage`、`tagImage`、`createVolume`、`removeVolume`、`createNetwork`、`removeNetwork`、`createCompose` 等方法的函数体完全同构。
+
+每个方法都是同一段：置加载中、清空错误、通知界面 → 执行动作 → 重新加载列表 → 返回 true；失败时把异常转成用户文案、清掉加载中、通知界面、返回 false。
+
+### 顺带发现的不一致
+
+`ComposeTemplateProvider` 用 `e.toString()` 显示错误，其余四个 Provider 用 `ErrorMessageUtils.userFacingMessage(e)`。同一个模块里两种错误文案风格并存，这也是本轮收口的一部分。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/orchestration/providers/orchestration_provider_base.dart` | 新增基类：持有 `isLoading`、`error`，提供 `beginLoad`、`finishLoad`、`setLoadError`、`runLoad`、`runMutation`、`recordError`、`resetStateForServer` |
+| `volume_provider.dart` | 改为继承基类，三个方法改为 `runLoad` 与 `runMutation` 一行调用 |
+| `network_provider.dart` | 同上 |
+| `image_provider.dart` | 同上；`saveImage` 与 `pushImage` 不刷新列表，`searchImages` 用 `recordError` |
+| `compose_template_provider.dart` | 同上；三个写方法原来不改加载态，用 `showLoading: false` 保持原行为 |
+| `compose_provider.dart` | 列表加载带请求序号，保留自己的实现，改用基类的 `beginLoad`、`finishLoad`、`setLoadError`；其余九个方法改为 `runMutation` |
+
+五个 Provider 合计从 384 行减到 241 行（含新增的 96 行基类），去掉的是重复的出错处理与状态翻转。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/orchestration` | 70 项全部通过，含五个 Provider 的加载、变更、失败与服务器切换用例 |
+| 近似重复扫描 | 编排 Provider 那一组消失 |
+
+### 提交
+
+- `bfe4bc9b refactor(orchestration): 五个 Provider 共用加载与变更骨架`
+
+### 已知局限
+
+- 只有编排模块收口。其余模块的 Provider 里仍有同构的加载与变更代码，例如容器、网站、应用；逐个模块迁移才是彻底的做法，但每迁移一个模块都要读一遍该模块的状态语义。
+- 基类把「不显示加载态」的写操作也纳入了，`showLoading` 这个开关是为了保持原行为；将来若统一成一律显示加载态，属于行为改动，需要单独确认。
+- `compose_provider` 的请求序号逻辑仍在 Provider 内，没有进基类，因为只有它需要。
+
+### 下一轮建议
+
+I-82 按同样方式处理容器模块的 Provider，或先把近似重复扫描整理成第二道门禁（按归一后的函数体判定，比现有的逐字符判定更宽）。
+
+### 待人类决定
+
+- 是否把「加载/错误/刷新」这套骨架提升成全局 Provider 基类（会影响 98 个 `ChangeNotifier`），还是按模块各自收口。
 - D13：两页证书健康度配色是否统一。
