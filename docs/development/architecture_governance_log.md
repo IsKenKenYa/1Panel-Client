@@ -6667,3 +6667,58 @@ I-117 处理 `core/script/*` 三个端点：`command_v2`（带在途改动）与
 
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-117 网站客户端删掉没有调用方的 5 个方法
+
+- 日期：2026-12-04
+- 主题：逐个核对网站客户端的 53 个方法，删除 5 个在全仓没有引用的方法。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 问题
+
+`website_v2` 有 53 个公开方法。用「方法名在 `lib/` 与 `test/` 里除本文件外是否出现」逐个核对，得到 5 个零引用方法：
+
+| 方法 | 端点 | 说明 |
+| --- | --- | --- |
+| `operateCustomRewrite` | `/websites/rewrite/custom` | 列表方法 `listCustomRewrite` 仍在用，写入方法没人调用 |
+| `operateCrossSiteAccess` | `/websites/crosssite` | 跨站访问开关没有界面入口 |
+| `execWebsiteComposer` | `/websites/exec/composer` | Composer 执行没有界面入口 |
+| `batchSetSsl` | `/websites/batch/ssl` | 批量证书申请没有入口（单站证书流程走 SSL 模块）|
+| `changeWebsiteGroup` | `/websites/group/change` | 改分组走 `batchSetWebsiteGroup`（在 `/websites/batch/group`），这个方法多余 |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/website_v2.dart` | 删除 5 个方法；顺带删掉已空的「R5 API adaptation」分节标题 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 路径 866 → 862（`/websites/rewrite/custom` 由列表方法保留）、调用 999 → 994 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/websites test/api_client/website_group_api_client_test.dart test/api_client/phase1_api_alignment_test.dart` | 90 项全部通过 |
+| 文档数字检查 | 通过：路径 862、调用 994 |
+| 重复端点检查 | 通过：58 个已知重复（这 5 个端点本来不重复） |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `59af7a92 refactor(websites): 删除网站客户端 5 个没有调用方的方法`
+
+### 已知局限
+
+- 把「方法名全局零出现」当作无调用方判定标准，对通过字符串或反射调用的场景不成立；这 5 个方法随后用 `grep` 与测试双重核对，都确认没有业务入口。
+- 删除后客户端不再覆盖这 5 个上游端点；跨站访问、Composer 执行、批量证书申请、自定义重写写入如果需要界面，要重新实现客户端方法。
+- 其余客户端（`terminal_v2`、`ssl_v2`、`ai_v2`、`app_v2` 等）同样存在零引用方法，但这些文件当前带在途改动，本轮不动。
+
+### 下一轮建议
+
+I-118 用同样的逐个核对方式处理一个干净客户端里的零引用方法（`firewall_v2` 或 `auth_v2`），或等 `setting_v2.dart` 提交后开始 T-B28 第 3 批。
+
+### 待人类决定
+
+- 是否需要「跨站访问」「Composer 执行」「批量证书申请」界面（对应客户端方法已删除）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
