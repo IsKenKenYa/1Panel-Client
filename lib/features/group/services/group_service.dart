@@ -1,21 +1,38 @@
+import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/group_repository.dart';
 
+/// 读取当前面板标识，用于区分不同服务器上的分组数据。
+typedef GroupServerKeyProvider = Future<String?> Function();
+
 class GroupService {
   GroupService({
     GroupRepository? repository,
-  }) : _repository = repository ?? GroupRepository();
+    GroupServerKeyProvider? serverKeyProvider,
+  }) : _repository = repository ?? GroupRepository(),
+       _serverKeyProvider = serverKeyProvider ?? _currentServerKey;
 
   final GroupRepository _repository;
-  final Map<String, List<GroupInfo>> _cache = <String, List<GroupInfo>>{};
+  final GroupServerKeyProvider _serverKeyProvider;
+
+  /// 分组列表属于面板数据，多个模块打开的分组下拉必须看到同一份结果，
+  /// 因此缓存由所有实例共享，并按「服务器标识 + 作用域 + 类型」区分。
+  /// 更换服务器后不会读到上一台服务器的分组。
+  static final Map<String, List<GroupInfo>> _cache =
+      <String, List<GroupInfo>>{};
+
+  static Future<String?> _currentServerKey() async {
+    final config = await ApiConfigManager.getCurrentConfig();
+    return config?.id;
+  }
 
   Future<List<GroupInfo>> listGroups(
     String type, {
     bool forceRefresh = false,
     GroupApiScope scope = GroupApiScope.core,
   }) async {
-    final cacheKey = _cacheKey(type, scope);
+    final cacheKey = await _cacheKey(type, scope);
     if (!forceRefresh && _cache.containsKey(cacheKey)) {
       appLogger.dWithPackage(
         'features.group.services.group',
@@ -81,10 +98,15 @@ class GroupService {
       _cache.removeWhere((String key, _) => key.endsWith(':$type'));
       return;
     }
-    _cache.remove(_cacheKey(type, scope));
+    // 缓存键带服务器标识，改动分组后按「作用域 + 类型」后缀清掉所有服务器的同名条目。
+    final suffix = ':${scope.name}:$type';
+    _cache.removeWhere((String key, _) => key.endsWith(suffix));
   }
 
-  String _cacheKey(String type, GroupApiScope scope) => '${scope.name}:$type';
+  Future<String> _cacheKey(String type, GroupApiScope scope) async {
+    final serverKey = await _serverKeyProvider() ?? 'unknown';
+    return '$serverKey:${scope.name}:$type';
+  }
 
   List<GroupInfo> _normalizeGroups(List<GroupInfo> input) {
     final deduped = <int?, GroupInfo>{};
