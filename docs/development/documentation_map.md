@@ -52,7 +52,7 @@
 | `archive/README.md` | 新建 | 2026-12-03 | 历史文档归档索引 | 本次新建 |
 | `archive/module-adapter-deep-analysis.md` | 14,199 字节 | 2026-11-15 | 旧模块适配深度分析 | 已归档 |
 | `archive/module-feature-planning.md` | 25,362 字节 | 2026-11-15 | 旧模块功能规划 | 已归档 |
-| `30day_retrospective.md` | 298 | 2026-05-11 | 30 天总复盘；自评 100% 完成，但同文档 checklist 有 9 类为 0% |
+| `archive/30day_retrospective.md` | 298 | 2026-05-11 | 30 天总复盘；自评 100% 完成，但同文档 checklist 有 9 类为 0% |
 | `api_adapter_report.md` | 217 | 2026-02-13 | V2 接口适配报告 |
 | `api_coverage.md` | 289 | 2026-04-02 | 旧覆盖度统计：26 个客户端、31 个模型、425 个端点 |
 | `api_mapping.md` | 2,059 | 2025-09-12 | 最早的接口映射表 |
@@ -61,15 +61,15 @@
 | `ci_run_manual.md` | 217 | 2026-05-11 | 旧 CI 运行手册 |
 | `code_review_process.md` | 27 | 2026-02-14 | 旧代码评审流程 |
 | `data_model_design.md` | 1,350 | 2025-09-12 | 早期数据模型设计 |
-| `doc_sync_report.md` | 96 | 2026-05-11 | 旧文档同步验证报告 |
-| `dual_track_audit_report.md` | 417 | 2026-05-08 | 双轨审计报告 |
+| `archive/doc_sync_report.md` | 96 | 2026-05-11 | 旧文档同步验证报告 |
+| `archive/dual_track_audit_report.md` | 417 | 2026-05-08 | 双轨审计报告 |
 | `exception_approval_template.md` | 31 | 2026-05-11 | 例外审批模板，未见实际使用记录 |
 | `governance_sync_record.md` | 30 | 2026-08-28 | 治理同步记录 |
 | `material_you_design_guide.md` | 872 | 2025-09-12 | 早期 M3 设计指南 |
 | `archive/project_roadmap.md` | 431 | 2026-04-02 | 旧路线图：版本 0.5.0-alpha，与当前 0.6.2 脱节 |
-| `regression_report_round1.md` | 未统计 | 2026-05-11 | 回归报告 |
-| `regression_report_round2.md` | 未统计 | 2026-05-11 | 回归报告 |
-| `release_candidate_review.md` | 未统计 | 2026-05-11 | 发布候选评审 |
+| `archive/regression_report_round1.md` | 未统计 | 2026-05-11 | 回归报告 |
+| `archive/regression_report_round2.md` | 未统计 | 2026-05-11 | 回归报告 |
+| `archive/release_candidate_review.md` | 未统计 | 2026-05-11 | 发布候选评审 |
 | `requirement_tracking_matrix.md` | 未统计 | 2026-04-02 | 旧需求跟踪矩阵 |
 | `requirements_analysis.md` | 361 | 2025-09-12 | 早期需求分析 |
 | `s2_module_completion_list.md` | 未统计 | 2026-04-02 | S2 阶段模块完成清单 |
@@ -109,7 +109,7 @@
 | C3 | README 写 425+ 端点，代码中出现 861 个不同路径、1,002 处路径调用 | `README.md:71`、`:194`；`buildApiPath` 统计 |
 | C4 | README 写“Retrofit 生成类型安全客户端”，代码中 Retrofit 使用为 0 | `README.md:551`、`:600`、`:643`；`lib/` 无 `@RestApi` |
 | C5 | CODE_WIKI 写认证使用 MD5，实际是 HMAC-SHA256 | `docs/CODE_WIKI.md` 认证章节；`lib/core/network/onepanel_auth_headers.dart:23` |
-| C6 | 30 天复盘写任务完成率 100%，同文档 checklist 有 9 类 0%、1 类 8.3% | `docs/development/30day_retrospective.md:88-112` |
+| C6 | 30 天复盘写任务完成率 100%，同文档 checklist 有 9 类 0%、1 类 8.3% | `docs/development/archive/30day_retrospective.md:88-112` |
 | C7 | 平台矩阵写 HarmonyOS“占位/未启动”，实际有 116 个 ArkTS 文件、28,066 行原生界面，AGENTS 将其定为一等目标 | `docs/development/platform_matrix_status.md:16`；`AGENTS.md:349` |
 | C8 | 模块规划索引写版本 0.5.0-alpha、114 个模型、1000 行上限，实际 0.6.2、135 个模型、1500 行上限 | `docs/development/archive/module_planning_index.md:12`；`pubspec.yaml:19`；`AGENTS.md:371` |
 | C9 | 旧 API 覆盖文档写 26 个客户端、31 个模型，实际 40 个客户端、135 个模型 | `docs/development/api_coverage.md:8-9` |
@@ -165,17 +165,25 @@ README、CLAUDE、架构地图、阶段总计划中的模型数、客户端数�
 
 ### 5.5 归档清单
 
-建议优先归档以下文档，它们最容易误导当前判断：
+已归档到 `docs/development/archive/`：
 
 - `archive/project_roadmap.md`
 - `archive/todo_wip.md`
 - `archive/module_planning_index.md`
+- `archive/module-adapter-deep-analysis.md`
+- `archive/module-feature-planning.md`
+- `archive/30day_retrospective.md`
+- `archive/dual_track_audit_report.md`
+- `archive/doc_sync_report.md`
+- `archive/release_candidate_review.md`
+- `archive/regression_report_round1.md`
+- `archive/regression_report_round2.md`
+
+仍待归档：
+
 - `api_coverage.md`
 - `api_mapping.md`
-- `30day_retrospective.md`
 - `s2_*.md`
-- `regression_report_round*.md`
-- `release_candidate_review.md`
 - `ui_design_specification.md`
 - `material_you_design_guide.md`
 - `data_model_design.md`

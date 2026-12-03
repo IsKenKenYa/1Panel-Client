@@ -1,5 +1,7 @@
 # 双轨模块审计报告
 
+> 仅历史参考。本文停止维护，当前状态见 [阶段总计划](../modules/阶段总计划.md) 与 [架构体检报告](../architecture_audit_20261203.md)。
+
 > 审计日期：Day 20 里程碑
 > 审计范围：7 个核心模块 × 3 条 UI 轨道（Dart MDUI3 / Apple SwiftUI / Windows WinUI 3）
 

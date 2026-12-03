@@ -1373,3 +1373,62 @@ I-24 可以继续 T-A07 的历史文档归档，或做 T-A09 中 `design/` 与 `
 - 是否把 data 层的 `common_models.dart` 在途修改纳入本轮治理。
 - `lib/features` 的 121 个错误何时开始处理。
 - 设计稿目录的归属。
+
+## I-24 归档六份历史报告
+
+- 日期：2026-12-03
+- 主题：继续把过期历史报告移入 `docs/development/archive/`。
+- 对应任务：T-A07 的第二批。
+
+### 归档文件
+
+| 原路径 | 新路径 |
+| --- | --- |
+| `docs/development/30day_retrospective.md` | `docs/development/archive/30day_retrospective.md` |
+| `docs/development/dual_track_audit_report.md` | `docs/development/archive/dual_track_audit_report.md` |
+| `docs/development/doc_sync_report.md` | `docs/development/archive/doc_sync_report.md` |
+| `docs/development/release_candidate_review.md` | `docs/development/archive/release_candidate_review.md` |
+| `docs/development/regression_report_round1.md` | `docs/development/archive/regression_report_round1.md` |
+| `docs/development/regression_report_round2.md` | `docs/development/archive/regression_report_round2.md` |
+
+### 完成内容
+
+- 六份文档顶部加入“仅历史参考”标注。
+- `archive/README.md` 增加六行归档记录。
+- `documentation_map.md` 的归档清单改为“已归档 / 仍待归档”两组。
+- 更新 `governance_backlog.md` 与 `architecture_audit_20261203.md` 的 T-A07 状态。
+- 累计归档文档从 5 份增加到 11 份。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 归档文档顶部标注 | 6 份全部存在 |
+| 归档索引 | 已更新 |
+| 旧路径引用 | 只在 `archive/README.md` 与原文档内部保留 |
+| 代码门禁 | 本次只改文档，未触发代码门禁 |
+
+### 提交
+
+- `docs(architecture): 归档六份历史报告`（本轮提交）
+
+### 已知局限
+
+- 仍有 `api_coverage.md`、`api_mapping.md`、`s2_*.md`、`ui_design_specification.md`、`material_you_design_guide.md`、`data_model_design.md`、`docs/en/TESTING.md`、`docs/zh-CN/TESTING.md` 待归档。
+- `docs/CODE_WIKI.md` 的 MD5 描述仍未修正。
+
+### 本轮没有做的事
+
+- 没有迁移剩余历史文档。
+- 没有修正 `docs/CODE_WIKI.md`。
+- 没有推进 data 层 strict-casts。
+
+### 下一轮建议
+
+I-25 可以继续 T-A07 的第三批，或处理 `docs/CODE_WIKI.md`。严格类型检查要等 `common_models.dart` 的在途修改处理后再推进。
+
+### 待人类决定
+
+- 是否继续归档 `s2_*.md` 与设计规范类历史文档。
+- `docs/CODE_WIKI.md` 是修正还是直接标注为历史文档。
+- 设计稿目录的归属。

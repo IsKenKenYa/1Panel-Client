@@ -11,6 +11,12 @@
 | [module_planning_index.md](module_planning_index.md) | `docs/development/modules/module_planning_index.md` | 旧模块规划索引，版本与模型数均已过期 |
 | [module-adapter-deep-analysis.md](module-adapter-deep-analysis.md) | 根目录 `module-adapter-deep-analysis.md` | 旧模块适配分析，结论已被后续实现覆盖 |
 | [module-feature-planning.md](module-feature-planning.md) | 根目录 `module-feature-planning.md` | 旧模块功能规划，结论已被阶段总计划覆盖 |
+| [30day_retrospective.md](30day_retrospective.md) | `docs/development/30day_retrospective.md` | 30 天总复盘，完成率与 checklist 自相矛盾 |
+| [dual_track_audit_report.md](dual_track_audit_report.md) | `docs/development/dual_track_audit_report.md` | 双轨模块审计，已被后续实现覆盖 |
+| [doc_sync_report.md](doc_sync_report.md) | `docs/development/doc_sync_report.md` | 旧文档同步验证报告 |
+| [release_candidate_review.md](release_candidate_review.md) | `docs/development/release_candidate_review.md` | 旧发布候选评审 |
+| [regression_report_round1.md](regression_report_round1.md) | `docs/development/regression_report_round1.md` | 旧回归报告 |
+| [regression_report_round2.md](regression_report_round2.md) | `docs/development/regression_report_round2.md` | 旧回归报告 |
 
 ## 归档规则
 

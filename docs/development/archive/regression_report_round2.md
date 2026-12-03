@@ -1,5 +1,7 @@
 # 回归测试报告 - Round 2 (Day 28)
 
+> 仅历史参考。本文停止维护，当前状态见 [阶段总计划](../modules/阶段总计划.md) 与 [架构体检报告](../architecture_audit_20261203.md)。
+
 **日期**: 2026-05-08
 **项目**: Open1PanelApp
 **测试环境**: macOS (Darwin)
