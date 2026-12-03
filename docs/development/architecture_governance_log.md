@@ -6131,3 +6131,63 @@ I-108 把含占位符的文案也纳入比对（按生成器的插值规则还�
 
 - T-B25 状态写法统一方向、T-B26 桌面壳是否合并、T-B24 大文件处理顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-108 删除未被调用的 IPv6 配置入口
+
+- 日期：2026-12-04
+- 主题：删掉一个请求体与上游不符、也没有业务调用方的客户端方法。
+- 对应问题：P1-6（无用接口堆积）、P1-8（请求体与上游不一致）。
+
+### 问题
+
+`ContainerV2Api.updateDockerIpv6Option` 把 `/containers/ipv6option/update` 的请求体写成 `LogOption`（`logMaxSize`、`logMaxFile`），而上游结构体是 `Ipv6Option`（`fixedCidrV6`、`ip6Tables`、`experimental`，其中 `ip6Tables` 必填）。这个错误一直留在请求体基线里。
+
+核查调用方发现：全仓只有 `ContainerService.updateDockerIpv6Option` 一处包装，没有任何业务代码调用它；同一处的 `updateDockerLogOption` 请求体与上游 `LogOption` 一致、保留。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/container_v2.dart` | 删除 `updateDockerIpv6Option` |
+| `lib/features/containers/container_service.dart` | 删除对应服务包装 |
+| `test/scripts/api_request_body_baseline.txt` | 删除该行，基线从 20 条降到 19 条 |
+| `test/scripts/check_doc_metrics.dart` | 期望值随路径与调用数下降：路径 870 → 869、调用 1,028 → 1,027，并同步提示文案 |
+| `README.md`、`README.zh.md`、`CLAUDE.md`、`docs/development/architecture_map.md`、`docs/development/architecture_governance_roi.md` | 同步上述数字；README 两处「生产就绪（870+）」改为 869+ |
+| `docs/development/api_request_body_inventory.md` | 覆盖率数字改为 227 处比对、19 条待修；该行标注已处理 |
+
+### 顺带发现：镜像端点在两个客户端里各有一份
+
+`lib/api/v2/docker_v2.dart` 有 15 个 `/containers` 端点，其中镜像相关 8 个与 `container_v2.dart` 重复，两侧共用同一批请求模型，请求体基线里同一缺陷被记了两次。两侧都有真实调用方（编排模块走 `DockerV2Api`，容器模块走 `ContainerV2Api`），本轮不合并，登记为 T-B27 与决策记录 AD-12。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/containers` | 35 项全部通过 |
+| `flutter test test/api_client/container_v2_alignment_test.dart` | 9 项通过 |
+| `flutter test test/api_client/container_api_client_test.dart` | 1 项通过、19 项跳过（需要真实面板） |
+| 请求体字段检查 | 覆盖 227 处、跳过 757 处、基线内待修 19 处 |
+| 文档数字检查 | 通过：路径 869、调用 1,027 |
+| `test_runner unit` | 退出 0；通过 1393 项、跳过 4 项 |
+
+### 提交
+
+- `0399a0d1 refactor(containers): 删除未被调用的 IPv6 配置入口并同步文档数字`
+- `bad49def docs(architecture): 记录 I-108 请求体基线下调与客户端端点重复`
+
+### 已知局限
+
+- `updateDockerLogOption` 同样没有业务调用方，但它与上游定义一致、属于接口覆盖面，保留未删。
+- 容器镜像 5 个端点的请求体与上游仍不一致（`ImageBuild` 用 `contextDir`、`ImageLoad` 用 `filePath`、`ImagePush` 用 `image/tag/registry` 等），修复要改界面输入，属于产品行为调整，尚未做。
+- 数字变化会同时影响 README、CLAUDE、架构地图与门禁脚本，本轮已同步；以后每次删方法都要跟着改。
+
+### 下一轮建议
+
+I-109 等 `docker_v2.dart` 提交后按 AD-12 处理镜像端点归属；或按 T-B25 决定状态写法后统一 Provider 骨架。
+
+### 待人类决定
+
+- T-B27 镜像端点归属（`container_v2` 或 `docker_v2`）。
+- T-B25 状态写法统一方向、T-B26 桌面壳是否合并、T-B24 大文件处理顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
