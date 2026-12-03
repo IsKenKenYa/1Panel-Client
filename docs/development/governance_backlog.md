@@ -446,11 +446,20 @@
 
 - 对应问题：P1-15。
 - 前置：无。
-- 状态：进行中（文件模块已完成，见 I-83）。
-- 范围：把界面状态字段里的 `e.toString()` 换成 `ErrorMessageUtils.userFacingMessage(error)`。剩余 45 处、29 个文件，按模块推进：`databases` 11 处、`ai` 13 处、`websites` 6 处、`vm` 5 处、`settings` 3 处、`group` 2 处、`containers` 2 处、`security` 1 处、`toolbox` 1 处。
-- 交付（I-83）：文件模块 13 处全部改完；新增 `check_raw_error_strings.dart` 门禁与 45 处基线；清单 `error_presentation_inventory.md` 写明判定范围与迁移步骤。
-- 验收：基线清零，门禁删除或只保留空基线；每个模块错误提示用例覆盖新文案。
+- 状态：进行中（文件、数据库、虚拟机、网站与五个小模块已完成，见 I-83 至 I-87；只剩 `ai` 模块 14 处）。
+- 范围：把界面状态字段里的 `e.toString()` 换成 `ErrorMessageUtils.userFacingMessage(error)`。原始存量 45 处，当前剩 14 处、7 个文件（全部在 `lib/features/ai`），其中 5 个页面带在途改动。
+- 交付（I-83 至 I-87）：文件 13 处、数据库 11 处、虚拟机 5 处、网站 6 处、设置 3 处、分组 2 处、容器 2 处、安全 1 处、工具箱 1 处全部改完；新增 `check_raw_error_strings.dart` 门禁与逐次下调的基线；清单 `error_presentation_inventory.md` 写明判定范围与迁移步骤。
+- 验收：基线清零，门禁保留空基线；每个模块错误提示用例覆盖新文案。
 - 风险：部分用例断言具体错误文本，迁移时需要同步调整；判定只看赋值形态，调用参数里的原始文本仍需人工阅读。
+
+### T-B22 安全验证页用例的并行执行波动
+
+- 对应问题：P1-17。
+- 前置：无。
+- 现象：`test/features/security/security_verification_page_test.dart` 单独运行时 22 项全部通过；与 `test/features/settings` 或 `test/features/toolbox` 一起运行（默认并发）时有 1 项失败；加 `--concurrency=1` 后两者都通过。失败现象与错误文案改动无关，是此前就存在的用例隔离问题。
+- 范围：定位该项用例依赖的共享状态（面板会话、服务器配置缓存或定时器），改成在每个用例内建立与清理，不依赖全局。
+- 验收：该文件与任意其他模块用例并行运行时稳定通过；相关共享状态的使用方式登记在测试规范里。
+- 风险：共享状态可能来自应用代码而非测试本身，改动涉及全局单例时需要行为基线。
 
 ## 任务依赖图
 

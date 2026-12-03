@@ -4980,3 +4980,58 @@ I-87 处理 `settings`、`group`、`containers`、`security`、`toolbox` 这五�
 
 - 错误文案是否接入 `AppLocalizations`。
 - D13：两页证书健康度配色是否统一。
+
+## I-87 五个模块错误文案收口
+
+- 日期：2026-12-04
+- 主题：按 T-B21 的批次一次性收掉 `settings`、`containers`、`group`、`security`、`toolbox` 五个模块的错误文案。
+- 对应问题：P1-15。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `containers/pages/container_files_page.dart`、`containers/pages/docker_config_page.dart` | 各 1 处改为 `ErrorMessageUtils.userFacingMessage(e)` |
+| `group/widgets/group_edit_sheet_widget.dart` | 2 处 |
+| `security/app_lock_controller.dart` | 1 处（`_lastError`） |
+| `settings/menu_settings_provider.dart` | 2 处 |
+| `settings/snapshot_page.dart` | 1 处，原来把 `e.toString()` 作为参数塞进 `l10n.snapshotLoadFailedWithError`，改为传友好文案 |
+| `toolbox/pages/toolbox_supervisor_page.dart` | 1 处 |
+| `test/scripts/raw_error_strings_baseline.txt` | 删除 7 行，基线从 23 处降到 14 处，只剩 `ai` 模块 |
+| `docs/development/error_presentation_inventory.md` | 更新存量与分布两张表 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/containers test/features/settings` | 77 项全部通过 |
+| `flutter test test/features/security` | 22 项全部通过 |
+| `flutter test test/features/group`、`test/features/toolbox` | 全部通过 |
+| 原始错误文本检查 | 存量 14 处，退出 0 |
+| `test_runner unit` | 退出 0；通过 1387 项、跳过 4 项 |
+
+### 发现一个用例隔离问题
+
+把 `security`、`settings`、`toolbox` 多个目录一起跑时，`security_verification_page_test.dart` 里有 1 项失败；单独跑 `security` 22 项全过，加 `--concurrency=1` 再组合跑也全过。这说明失败来自并行执行下的用例隔离问题，与本次文案改动无关：本次只替换了 `_lastError` 的文本来源，该用例不读取这段文本。
+
+已登记为 T-B22，本轮不改。
+
+### 提交
+
+- `a64083a8 fix(features): 五个模块的错误文案统一收口`
+
+### 已知局限
+
+- 剩余 14 处全部在 `lib/features/ai`（7 个文件），其中 5 个页面当前带在途改动，需要等提交后再处理。
+- 与上几轮相同：本轮只替换文案来源，没有评估各页面里对错误文本的二次加工。
+- T-B22 的并行执行波动仍需定位，未纳入任何门禁。
+
+### 下一轮建议
+
+I-88 等 `ai` 模块的在途改动提交后收掉最后 14 处，让 T-B21 清零；在此之前可以处理 T-B22 的用例隔离问题。
+
+### 待人类决定
+
+- 错误文案是否接入 `AppLocalizations`。
+- D13：两页证书健康度配色是否统一。
