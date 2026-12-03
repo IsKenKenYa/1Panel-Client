@@ -1,5 +1,7 @@
 # 模块适配深度分析报告
 
+> 仅历史参考。本文停止维护，当前模块状态见 [阶段总计划](../modules/阶段总计划.md) 与 [架构体检报告](../architecture_audit_20261203.md)。
+
 > **基线**：`docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json`（只读）
 > **客户端**：`lib/api/v2/*.dart` + `lib/data/repositories/`
 > **生成时间**：2026-07-10

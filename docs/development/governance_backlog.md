@@ -126,8 +126,9 @@
 ### T-A09 仓库卫生清理
 
 - 对应问题：P1-16、P2-6。
-- 前置：无。
-- 范围：根目录 55 个 `flutter_*.log` 删除并确认忽略；`module-adapter-deep-analysis.md`、`module-feature-planning.md` 移入 `docs/development/archive/` 或删除；`技术图/` 与 `design/` 明确归属；`.zcode-middle-result/`、`.harmony-probe/` 确认在忽略规则内。
+- 状态：进行中（日志与根目录分析文档已清理；design 与 技术图 的归属待决定）。
+- 完成内容：删除根目录 55 个 `flutter_*.log` 与 `analyze-output.txt`；`module-adapter-deep-analysis.md`、`module-feature-planning.md` 移入 `docs/development/archive/` 并加历史标注；确认 `.zcode-middle-result/` 与 `.harmony-probe/` 已被忽略。
+- 剩余范围：`技术图/` 与 `design/` 明确归属；`git status --ignored` 中仍有其他临时产物需要逐项确认。
 - 验收：根目录只剩项目级文件；本地临时目录不会再生成跟踪文件；`git status --ignored` 中不再出现大量临时产物。
 - 风险：设计稿可能仍在用，移动前询问。
 

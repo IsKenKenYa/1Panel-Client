@@ -50,6 +50,8 @@
 | 文档 | 行数 | 最近提交 | 内容 |
 | --- | --- | --- | --- |
 | `archive/README.md` | 新建 | 2026-12-03 | 历史文档归档索引 | 本次新建 |
+| `archive/module-adapter-deep-analysis.md` | 14,199 字节 | 2026-11-15 | 旧模块适配深度分析 | 已归档 |
+| `archive/module-feature-planning.md` | 25,362 字节 | 2026-11-15 | 旧模块功能规划 | 已归档 |
 | `30day_retrospective.md` | 298 | 2026-05-11 | 30 天总复盘；自评 100% 完成，但同文档 checklist 有 9 类为 0% |
 | `api_adapter_report.md` | 217 | 2026-02-13 | V2 接口适配报告 |
 | `api_coverage.md` | 289 | 2026-04-02 | 旧覆盖度统计：26 个客户端、31 个模型、425 个端点 |

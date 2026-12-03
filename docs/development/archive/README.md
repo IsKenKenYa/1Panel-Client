@@ -9,6 +9,8 @@
 | [todo_wip.md](todo_wip.md) | `docs/development/todo_wip.md` | 旧功能待办，仍写运行时、防火墙待建设，实际已实现 |
 | [project_roadmap.md](project_roadmap.md) | `docs/development/project_roadmap.md` | 旧路线图，版本 0.5.0-alpha 与当前 0.6.2 脱节 |
 | [module_planning_index.md](module_planning_index.md) | `docs/development/modules/module_planning_index.md` | 旧模块规划索引，版本与模型数均已过期 |
+| [module-adapter-deep-analysis.md](module-adapter-deep-analysis.md) | 根目录 `module-adapter-deep-analysis.md` | 旧模块适配分析，结论已被后续实现覆盖 |
+| [module-feature-planning.md](module-feature-planning.md) | 根目录 `module-feature-planning.md` | 旧模块功能规划，结论已被阶段总计划覆盖 |
 
 ## 归档规则
 

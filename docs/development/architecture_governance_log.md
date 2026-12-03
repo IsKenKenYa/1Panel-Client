@@ -1163,3 +1163,56 @@ I-20 继续 T-A07，或做 T-A09 仓库卫生。若要把版本接入 User-Agent
 - User-Agent 是否需要携带版本号。
 - 是否继续归档历史文档。
 - 167 个在途文件的处理方式。
+
+## I-20 仓库根目录卫生清理
+
+- 日期：2026-12-03
+- 主题：删除根目录本地日志，把两份分散的模块分析文档移入归档目录。
+- 对应任务：T-A09 的第一批。
+
+### 完成内容
+
+- 删除根目录 55 个 `flutter_*.log`。
+- 删除根目录 `analyze-output.txt`。
+- `module-adapter-deep-analysis.md` 移入 `docs/development/archive/`。
+- `module-feature-planning.md` 移入 `docs/development/archive/`。
+- 两份归档文档顶部加入“仅历史参考”标注。
+- 更新 `archive/README.md` 与 `documentation_map.md`。
+- 确认 `.zcode-middle-result/` 与 `.harmony-probe/` 已被 `.gitignore` 覆盖。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 根目录 `flutter_*.log` | 0 个 |
+| 根目录 `analyze-output.txt` | 不存在 |
+| 根目录模块分析文档 | 已移入 `docs/development/archive/` |
+| 归档索引 | `archive/README.md` 已更新 |
+| 临时目录忽略 | `.zcode-middle-result/` 与 `.harmony-probe/` 均被忽略 |
+| 代码门禁 | 本次只删本地日志、移动文档，未触发代码门禁 |
+
+### 提交
+
+- `docs(architecture): 清理根目录日志并归档模块分析`（本轮提交）
+
+### 已知局限
+
+- `技术图/` 与 `design/` 仍留在根目录，归属需要人类确认。
+- `.agents` 技能资产 156 MB、`.git` 282 MB 的体积问题没有处理。
+- 55 个日志文件属于未跟踪文件，删除不会出现在 Git 提交里；`git status` 不会显示这部分变化。
+
+### 本轮没有做的事
+
+- 没有处理 `design/` 与 `技术图/`。
+- 没有处理技能资产分发方式。
+- 没有继续归档其余历史文档。
+
+### 下一轮建议
+
+I-21 继续 T-A07 的历史文档归档，或从 T-C01（严格静态检查）与 T-A10（提交钩子）中选一个。
+
+### 待人类决定
+
+- `design/` 与 `技术图/` 是否保留在根目录。
+- 是否继续归档 `30day_retrospective.md`、`s2_*.md` 等文档。
+- 167 个在途文件的处理方式。
