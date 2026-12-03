@@ -410,6 +410,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_duplicate_types.dart'],
     );
+    printHeader('请求体字段检查');
+    final requestBodyExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_api_request_bodies.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -422,6 +427,7 @@ class TestRunner {
     if (directoryLayoutExitCode != 0) failures++;
     if (crossFeatureExitCode != 0) failures++;
     if (duplicateTypeExitCode != 0) failures++;
+    if (requestBodyExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
