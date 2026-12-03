@@ -4520,3 +4520,60 @@ I-78 处理同样属于「批量字段对单项接口」的设备配置（`updat
 - Fail2ban 配置界面是否改成逐项编辑。
 - 交换分区的界面是否补上路径选择与大小输入。
 - D13：两页证书健康度配色是否统一。
+
+## I-78 设备配置按单项提交
+
+- 日期：2026-12-03
+- 主题：修正设备配置更新的请求体，并把交换分区从配置表单里移除。
+- 对应问题：P1-20 的工具箱部分。
+
+### 发现
+
+| 事实 | 证据 |
+| --- | --- |
+| 上游 `/toolbox/device/update/conf` 绑定 `dto.SettingUpdate{key, value}` | `agent/app/api/v2/device.go:110` |
+| `key` 允许的取值是 `TimeZone`、`DNS`、`Hostname`、`Ntp`、`LocalTime` | `agent/app/service/device.go:116` |
+| 交换分区走 `/toolbox/device/update/swap`，结构体为 `SwapHelper{path, size, used, isNew, taskID}` | `agent/app/api/v2/device.go:183`、`agent/app/dto/device.go:25` |
+| 客户端把 `{dns, hostname, ntp, swap}` 一起发到配置端点 | `DeviceConfUpdate` 模型 |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/models/toolbox_models.dart` | `DeviceConfUpdate` 改为 `{key, value}` |
+| `lib/features/toolbox/services/toolbox_device_service.dart` | `updateConfig(...)` 改为 `saveConfig(...)`：主机名、DNS、NTP 三项按 `Hostname`、`DNS`、`Ntp` 逐条提交，只提交与当前值不同的非空项；未传当前值时先取基础信息 |
+| `lib/features/toolbox/providers/toolbox_device_provider.dart` | `saveConfig` 去掉 `swap` 参数，传入已加载的 `_baseInfo` |
+| `lib/features/toolbox/pages/toolbox_device_page_actions_part.dart` | 配置表单删除交换分区的输入框与对应字段；交换分区本来就有单独的编辑入口 |
+| `lib/core/channel/native_channel_harmony_host.dart` | `saveNativeDevice` 分成两步：配置走 `saveConfig`，非空的交换分区值仍走 `updateSwap`，保持原生页面的行为 |
+| `test/api/toolbox_api_test.dart` | 模型用例改为断言 `{key, value}` |
+| `test/features/toolbox/providers/toolbox_device_provider_test.dart` | 假服务改为覆盖 `saveConfig`，新增保存成功用例 |
+| `test/features/toolbox/services/toolbox_device_service_test.dart` | 新增三条例行：按上游键名逐条提交、跳过空值与未变化项、未传当前值时先取基础信息 |
+| `test/scripts/api_request_body_baseline.txt` | 删除 `updateDeviceConf` 一条 |
+| `docs/development/api_request_body_inventory.md` | 该条标记为已处理 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/toolbox` | 28 项全部通过 |
+| 请求体字段检查 | 基线从 22 条降到 21 条，退出 0 |
+
+### 提交
+
+- `42175770 fix(toolbox): 设备配置按单项提交并移出交换分区`
+
+### 已知局限
+
+- `updateDeviceSwap` 仍然发送 `{swap: 数值}`，与上游 `SwapHelper` 不符，这条留在基线与下一轮任务里。
+- 界面的配置表单与 1Panel 前端「每项单独编辑」的交互不同，属于产品决定。
+- Harmony 原生页面仍有交换分区输入框，原生侧没有改动；它调用的 `updateSwap` 目前仍不满足上游请求体，这条与上面同源。
+
+### 下一轮建议
+
+I-79 处理交换分区的请求体：需要路径、大小与任务标识，界面要能选择交换文件路径与填写大小。
+
+### 待人类决定
+
+- 交换分区界面是否补上路径选择与大小输入，以及是否需要展示任务日志。
+- D13：两页证书健康度配色是否统一。
