@@ -283,4 +283,30 @@ class WebsiteConfigRepository {
     final api = await _ensureApi();
     await api.operateWebsiteLog(request);
   }
+
+  /// 网站路径 BasicAuth 列表。
+  Future<List<Map<String, dynamic>>> getPathAuthConfig(
+    Map<String, dynamic> request,
+  ) async {
+    final api = await _ensureApi();
+    return api.getWebsitePathAuthConfig(request);
+  }
+
+  /// 网站反向代理缓存配置。
+  Future<Map<String, dynamic>> getProxyCacheConfig(int websiteId) async {
+    final api = await _ensureApi();
+    return api.getWebsiteProxyCacheConfig(websiteId);
+  }
+
+  /// 网站详情（转发配置与站点信息都从这里取）。
+  Future<WebsiteInfo> getWebsiteDetail(int websiteId) async {
+    final api = await _ensureApi();
+    return api.getWebsiteDetail(websiteId);
+  }
+
+  /// 网站域名列表。
+  Future<List<WebsiteDomain>> getWebsiteDomains(int websiteId) async {
+    final api = await _ensureApi();
+    return api.getWebsiteDomains(websiteId);
+  }
 }
