@@ -34,6 +34,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_unreferenced_files.dart` | `lib/` 下没有任何其他文件引用的 Dart 文件必须登记在允许清单里 | `unreferenced_file_allowlist.txt` | 删除该文件，或在清单里写「文件\|原因」 |
 | `check_platform_capability_consumers.dart` | 平台能力开关必须有生产调用方，并且登记在对照表 | `platform_capability_matrix.md` | 删除该开关，或补上消费方与表格条目 |
 | `check_duplicate_functions.dart` | 逐字符相同的函数体不得增长 | `duplicate_function_baseline.txt` | 提取共享实现；确需成对时登记基线；清单见 `duplicate_function_inventory.md` |
+| `check_raw_error_strings.dart` | 界面状态字段不得直接存放 `e.toString()` 的原始异常文本 | `raw_error_strings_baseline.txt` | 改用 `ErrorMessageUtils.userFacingMessage(error)`；清单见 `error_presentation_inventory.md` |
 
 ## 基线的维护规则
 

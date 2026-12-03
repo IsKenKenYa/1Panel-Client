@@ -442,6 +442,16 @@
 - 验收：`test/features` 下的策略用例在页面实现变化后仍然有效，或者被替换成行为用例。
 - 风险：部分设计决定只能通过源码文本表达（例如断点数值），改写时容易把检查变弱。
 
+### T-B21 错误文案逐模块迁移
+
+- 对应问题：P1-15。
+- 前置：无。
+- 状态：进行中（文件模块已完成，见 I-83）。
+- 范围：把界面状态字段里的 `e.toString()` 换成 `ErrorMessageUtils.userFacingMessage(error)`。剩余 45 处、29 个文件，按模块推进：`databases` 11 处、`ai` 13 处、`websites` 6 处、`vm` 5 处、`settings` 3 处、`group` 2 处、`containers` 2 处、`security` 1 处、`toolbox` 1 处。
+- 交付（I-83）：文件模块 13 处全部改完；新增 `check_raw_error_strings.dart` 门禁与 45 处基线；清单 `error_presentation_inventory.md` 写明判定范围与迁移步骤。
+- 验收：基线清零，门禁删除或只保留空基线；每个模块错误提示用例覆盖新文案。
+- 风险：部分用例断言具体错误文本，迁移时需要同步调整；判定只看赋值形态，调用参数里的原始文本仍需人工阅读。
+
 ## 任务依赖图
 
 ```mermaid
