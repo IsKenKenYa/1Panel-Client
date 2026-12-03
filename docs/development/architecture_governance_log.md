@@ -5803,3 +5803,56 @@ I-101 从 T-B24 的界面档挑选一个文件试做分文件（`terminal_settin
 
 - T-B25 状态写法统一方向、T-B26 桌面壳是否合并、T-B24 处理顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-101 目录下载守卫改用专门异常
+
+- 日期：2026-12-04
+- 主题：把「目录不支持下载」守卫从抛出带编码的普通异常，改成抛出专门异常并给出明确提示。
+- 对应问题：P1-4（隐式耦合）、用户反馈规范（提示要具体）。
+
+### 问题
+
+`FilesProvider.downloadFile` 在收到目录时抛 `Exception('cannot_download_directory')`：
+
+- 异常文本是一条机器编码，仓库里没有任何地方匹配它，属于「抛出去没人认」；
+- 页面只会给出通用的「下载失败」提示，用户看不出原因；
+- 经 `ErrorMessageUtils` 翻译后，这条编码会以原文形式出现在日志与调试详情里。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/files/files_exceptions.dart` | 新增 `DirectoryDownloadNotSupportedException`，`toString` 给出中文说明 |
+| `lib/features/files/providers/files_provider_system_part.dart` | 守卫改为抛专门异常 |
+| `lib/features/files/files_page/files_page_async_actions_part.dart` | 下载失败分支增加类型判断：目录时提示「目录不支持下载」 |
+| `lib/features/files/files_page.dart` | 补 `files_exceptions.dart` 的 import（part 文件共用主文件 import） |
+| `lib/l10n/app_en.arb`、`lib/l10n/app_zh.arb` | 新增 `filesDownloadDirectoryUnsupported`；运行 `flutter gen-l10n` 同步生成文件 |
+| `test/features/files/files_provider_test.dart` | 新增一例：目录下载抛出专门异常，且不会走到存储权限检查 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/files` | 352 项全部通过 |
+| `flutter test test/features/files/files_provider_test.dart` | 11 项通过（含新增用例） |
+| `test_runner unit` | 退出 0；通过 1393 项、跳过 4 项 |
+
+### 提交
+
+- `a344ea27 refactor(files): 目录下载守卫改用专门异常并给出明确提示`
+
+### 已知局限
+
+- 原生侧（`native_channel_harmony_file_transfers.dart`）也调用同一个下载入口，目录异常在那边按通用失败处理，没有单独提示；原生界面是否需要区分，取决于原生侧是否允许对目录发起下载。
+- 只加了中文与英文本地化，其他语言文件如果存在需要同步补键；当前仓库只有这两份 arb。
+- 这条提示属于一次性提示，没有做无障碍与对比度走查（属于界面文案改动，走查由页面级用例覆盖）。
+
+### 下一轮建议
+
+I-102 继续清理「抛出去没人认」的异常编码：`lib/features/files/files_exceptions.dart` 已经建立，可把 `file_exception_test.dart` 对应的其他文件异常也收进同一份；或按 T-B25 的决策结果统一状态写法。
+
+### 待人类决定
+
+- T-B25 状态写法统一方向、T-B26 桌面壳是否合并、T-B24 大文件处理顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
