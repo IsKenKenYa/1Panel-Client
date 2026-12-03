@@ -88,6 +88,7 @@ jobs:
           dart run test/scripts/check_harmony_design_guards.dart
           dart run test/scripts/check_architecture_boundaries.dart
           dart run test/scripts/check_doc_metrics.dart
+          dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary
         if: always()
