@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
 
@@ -38,7 +39,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
           await WebsiteConfigRepository().getWebsiteLoadBalancers(widget.websiteId);
       if (mounted) setState(() { _balancers = result; _isLoading = false; });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
+      if (mounted) setState(() { _error = ErrorMessageUtils.userFacingMessage(e); _isLoading = false; });
     }
   }
 

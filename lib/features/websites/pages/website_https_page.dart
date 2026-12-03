@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/website_ssl_crud_models.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
@@ -54,7 +55,7 @@ class _WebsiteHttpsPageState extends State<WebsiteHttpsPage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = ErrorMessageUtils.userFacingMessage(e);
           _isLoading = false;
         });
       }
