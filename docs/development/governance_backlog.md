@@ -71,13 +71,21 @@
 - 验收：只设置 `.env` 或只设置进程环境变量时 runner 与测试行为一致；缺凭据时退出 1；`unit` 门禁通过。
 - 风险：旧开关继续保留，两个名字仍会让新读者困惑；需要统一文档口径并记录退出条件。
 
-### T-A04d 测试跳过数量统计与集成工作流凭据门禁
+### T-A04d 集成测试工作流凭据门禁
+
+- 对应问题：P0-3。
+- 状态：已完成（本地验证；GitHub Actions 实跑待确认）。
+- 完成内容：`flutter-integration.yml` 改为执行 `test_runner integration`；新增凭据检查步骤，缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` secrets 时直接失败；设置 live 开关与破坏性开关环境变量，并加 30 分钟超时。
+- 验收：工作流 YAML 通过解析；缺凭据的 shell 分支退出 1；runner 的凭据检查在本地用占位 Key 时退出 1。
+- 风险：仓库尚未配置这两个 secrets 时，手动工作流会明确失败；这属于配置缺失提示，可据此补齐 secrets。
+
+### T-A04e 测试跳过数量统计
 
 - 对应问题：P0-3。
 - 状态：可开始。
-- 范围：在 `test_runner` 的 unit、ui、integration 结果中统计并打印实际跳过数量；给手动集成测试工作流增加凭据存在性检查，缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败，不再给出绿色结果。
-- 验收：三类测试结束时都有“通过 / 失败 / 跳过”计数；集成工作流在缺凭据时退出 1；跳过数量可以从日志复核。
-- 风险：跳过数量需要解析 `flutter test` 输出，报告格式变化时要同步调整解析逻辑。
+- 范围：在 `test_runner` 的 unit、ui、integration 结果中统计并打印实际跳过数量。integration 可以从 `flutter test --reporter=expanded` 输出的 `~N` 计数解析；unit 与 ui 的批量模式需要同样处理。
+- 验收：三类测试结束时都有“通过 / 失败 / 跳过”计数；跳过数量可以从日志复核。
+- 风险：需要解析 `flutter test` 输出，报告格式变化时要同步调整解析逻辑。
 
 ### T-A05 建立覆盖率基线
 

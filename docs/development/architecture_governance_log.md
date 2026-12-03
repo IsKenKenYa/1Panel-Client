@@ -334,3 +334,56 @@ I-06 做 T-A04d：统计并打印通过、失败、跳过数量；给手动集�
 ### 待人类决定
 
 - `DockerV2Api` 与 `ContainerV2Api` 的重复端点是合并到 `ContainerV2Api`，还是保留两个模块各自的入口。这个问题涉及 API 客户端组织方式，需要在结构治理批次里拍板。
+
+## I-06 手动集成工作流增加凭据门禁
+
+- 日期：2026-12-03
+- 主题：Enforceable Architecture。让手动集成工作流在缺少凭据时直接失败，不再用跳过的测试给出绿色结果。
+- 对应任务：T-A04d；对应问题 P0-3 的一部分。
+
+### 为什么选这个点
+
+I-04 把 runner 与测试的配置来源统一了，但 `flutter-integration.yml` 仍然直接执行 `flutter test test/api_client test/integration`，没有传入 `PANEL_BASE_URL`、`PANEL_API_KEY` 与 live 开关。工作流可以在所有用例都跳过的情况下显示通过，和使用者以为“集成测试已运行”的预期不一致。
+
+### 实现方式
+
+| 改动 | 作用 |
+| --- | --- |
+| `flutter-integration.yml` 新增 `Require Live Test Credentials` | 从 secrets 读取 `PANEL_BASE_URL` 与 `PANEL_API_KEY`，缺任一项直接退出 1 |
+| `Run Integration Tests` | 改为执行 `test_runner integration`，传入 live 开关与凭据，破坏性开关保持关闭 |
+| 工作流超时 | 增加 30 分钟上限 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 工作流 YAML | 8 个工作流解析通过 |
+| 缺凭据的 shell 分支 | 退出 1，输出“缺少 PANEL_BASE_URL 或 PANEL_API_KEY secrets” |
+| 凭据存在时的 shell 分支 | 退出 0 |
+| runner 缺少 API Key | 退出 1，提示缺少 `PANEL_API_KEY` |
+| 静态分析基线 | 未变化，info 473、warning 32、error 0 |
+
+### 提交
+
+- `1b5cb0af ci(integration): 手动集成工作流增加凭据门禁`
+
+### 已知局限
+
+- 仓库还没有配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets；手动触发时会明确失败，这属于配置缺失提示，可据此补齐 secrets。
+- 没有在 GitHub Actions 上实际运行。
+- 跳过数量统计仍未实现，登记为 T-A04e。
+
+### 本轮没有做的事
+
+- 没有实现 unit、ui、integration 的跳过数量统计。
+- 没有配置 GitHub secrets。
+- 没有进入结构治理。
+
+### 下一轮建议
+
+I-07 做 T-A04e：统计并打印跳过数量。integration 可以从 `flutter test --reporter=expanded` 输出的 `~N` 解析；unit 与 ui 的批量模式需要同样处理。完成后测试门禁这条线收口，再进入 T-B01。
+
+### 待人类决定
+
+- 是否在仓库设置中配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets，让手动集成工作流可实际使用。
+- 跳过数量只需要在日志中可见，还是也要作为 CI 摘要与门禁阈值的一部分。
