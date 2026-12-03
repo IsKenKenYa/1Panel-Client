@@ -227,3 +227,63 @@ I-04 做 T-A04c：统一 live 测试开关与配置来源。让 runner 与测试
 - 212 处缺密钥早退是按文件逐批迁移，还是接受“显式 integration 命令已失败、静默通过只影响单独运行测试文件”的现状。
 - CI UI 任务现在跑 147 个文件、约 3 分钟；是否接受这个时间增长。
 - `RUN_INTEGRATION_TESTS` 旧开关是保留一个版本做兼容映射，还是直接统一到 `RUN_LIVE_API_TESTS`。
+
+## I-04 统一 live 测试配置来源
+
+- 日期：2026-12-03
+- 主题：Single Source of Truth。让 test_runner 与 flutter test 内的测试读取同一份配置，并让“启用 live 但缺少凭据”直接失败。
+- 对应任务：T-A04c；对应问题 P0-3 的一部分。
+
+### 为什么选这个点
+
+I-03 发现 runner 只读进程环境变量，而测试从 `.env` 读取；`RUN_LIVE_API_TESTS` 与 `RUN_INTEGRATION_TESTS` 两套开关并存。按 runner 提示只设置其中一处时，可能出现 runner 认为 live 已开、测试却仍按旧开关跳过，或者反过来。结果是 `integration` 命令仍可能给出绿色结果，实际没有执行真实用例。
+
+### 实现方式
+
+| 改动 | 作用 |
+| --- | --- |
+| 新增 `test/test_env_config.dart` | 统一 `.env` 解析与读取顺序：进程环境变量 > `.env` > 默认值 |
+| `TestConfigManager` | 改用共享解析；`runIntegrationTests` 改为“`RUN_LIVE_API_TESTS` 或 `RUN_INTEGRATION_TESTS` 任一为真” |
+| `TestConfig` 与 `SkipConditions` | 改用共享解析；旧开关同样映射到统一开关 |
+| `test_runner.dart` | live、破坏性、超时、重试都从共享配置读取；启用 live 时校验 `PANEL_BASE_URL` 与 `PANEL_API_KEY` |
+| `.env.example` | 标注 `RUN_INTEGRATION_TESTS` 为旧开关，新配置只使用 `RUN_LIVE_API_TESTS` |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 全部开关显式关闭后执行 `integration` | 退出 1，提示未开启 live 环境 |
+| 启用 live 且 `--module=zzz` | 匹配 0 个测试，退出 1 |
+| 启用 live 但 `PANEL_API_KEY=your_api_key_here` | 退出 1，提示缺少 API Key |
+| `test/scripts/test_runner.dart unit` | 退出 0 |
+| `flutter analyze` 基线 | 通过，info 473、warning 32、error 0 |
+| 关闭开关后运行 `test/integration/ai_api_integration_test.dart` | 20 项全部跳过，退出 0 |
+| 工作区既有改动 | 原有 167 个在途文件未提交、未暂存、未回退 |
+
+### 提交
+
+- `7063d9be test(config): 统一 live 测试配置来源并校验凭据`
+
+### 已知局限
+
+- 本机 `.env` 中 `RUN_INTEGRATION_TESTS=true`；runner 现在会读取它。执行 `all` 时会尝试真实面板测试，验证时必须显式把两个开关都设为 `false`。
+- 跳过数量的统计仍未实现；`test_runner` 只输出“跳过”提示，没有通过与跳过的合计。已登记为 T-A04d。
+- 手动集成测试工作流没有凭据检查，仍可能在缺少配置时给出绿色结果。已并入 T-A04d。
+- 旧开关 `RUN_INTEGRATION_TESTS` 仍被保留，两个名字并存会增加理解成本。
+
+### 本轮没有做的事
+
+- 没有迁移 `test/api_client` 中 212 处缺密钥早退（T-A04b）。
+- 没有实现跳过数量统计与集成工作流凭据门禁（T-A04d）。
+- 没有改变 CI 的集成测试触发方式。
+
+### 下一轮建议
+
+I-05 做 T-A04d：统计并打印通过、失败、跳过数量；给手动集成测试工作流增加凭据存在性检查。完成后，测试门禁这条线可以收口，再进入结构治理 T-B01。
+
+如果希望提前进入结构治理，可以改做 T-B01（Shell 共享设施上移），但那次改动会触及一百多处 import。
+
+### 待人类决定
+
+- 本机 `.env` 已把 `RUN_INTEGRATION_TESTS` 设为 true；是否希望 `all` 默认读取它并执行真实面板测试。若不希望，应统一为 false，需要时只通过进程环境变量临时打开。
+- 是否接受旧开关继续保留一个版本。

@@ -264,7 +264,8 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`test/scripts/test_runner.dart:397-407`；`test/api_client/setting_update_verify_test.dart:26-30`（缺密钥直接返回）；`.github/workflows/flutter-integration.yml:3-4`（只有 `workflow_dispatch`）；`.github/workflows/flutter-ui-test.yml:48`；`coverage/lcov.info` 日期为 2026-02-15。
 - 影响：单元测试数量很多，但真实面板行为、跨层集成、UI 视觉回归都可能在 CI 中完全不被检查；运行门禁的人看到的仍然是绿色。
 - 方向：把测试分成三条明确的门禁：纯单元与组件测试必跑；需要真实面板的测试显式 `skip` 并单独设置凭据任务；覆盖率生成报告并设最低阈值。测试集中缺密钥的 `return` 全部改为 `skip:`，让报告能区分“没跑”和“通过”。
-- 修复状态（2026-12-03，I-03）：`test_runner.dart` 的 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时直接失败，`all` 命令在集成跳过时输出“集成测试已跳过”，不再只写“全量测试通过”；CI UI 任务改为执行本地可运行的 widget 套件，并保留 `test/ui` 全目录。`test/api_client` 中 212 处缺密钥早退尚未迁移（T-A04b）；runner 与测试的 live 开关来源尚未统一（T-A04c）。
+- 修复状态（2026-12-03，I-03）：`test_runner.dart` 的 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时直接失败，`all` 命令在集成跳过时输出“集成测试已跳过”，不再只写“全量测试通过”；CI UI 任务改为执行本地可运行的 widget 套件，并保留 `test/ui` 全目录。`test/api_client` 中 212 处缺密钥早退尚未迁移（T-A04b）。
+- 修复状态（2026-12-03，I-04）：新增 `test/test_env_config.dart`，runner 与测试共用“进程环境变量 > `.env`”的读取顺序；`RUN_LIVE_API_TESTS` 与旧开关 `RUN_INTEGRATION_TESTS` 任一为真即启用 live 测试；启用 live 但缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败。跳过数量统计与集成工作流凭据检查尚未完成（T-A04d）。
 
 ### P1
 

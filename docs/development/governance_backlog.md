@@ -66,10 +66,18 @@
 ### T-A04c 统一 live 测试开关与配置来源
 
 - 对应问题：P0-3。
+- 状态：已完成（本地验证；CI 实跑待确认）。
+- 完成内容：新增 `test/test_env_config.dart`，按“进程环境变量 > `.env` > 默认值”读取；`TestConfigManager`、`TestConfig` 与 `test_runner` 共用这份解析；`RUN_LIVE_API_TESTS` 与旧开关 `RUN_INTEGRATION_TESTS` 任一为真即启用 live 测试；runner 在启用 live 但缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败。
+- 验收：只设置 `.env` 或只设置进程环境变量时 runner 与测试行为一致；缺凭据时退出 1；`unit` 门禁通过。
+- 风险：旧开关继续保留，两个名字仍会让新读者困惑；需要统一文档口径并记录退出条件。
+
+### T-A04d 测试跳过数量统计与集成工作流凭据门禁
+
+- 对应问题：P0-3。
 - 状态：可开始。
-- 范围：`test_runner.dart` 只读进程环境变量，而测试从 `.env` 与 `TestConfigManager` 读取；`RUN_LIVE_API_TESTS` 与 `RUN_INTEGRATION_TESTS` 两套开关并存。目标是统一为一个开关，runner 从同一配置来源读取；启用 live 但缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败；结尾统计并打印跳过数量；集成测试工作流明确手动运行所需的凭据。
-- 验收：只设置 `.env` 或只设置进程环境变量时 runner 与测试行为一致；缺凭据时失败；测试报告打印跳过数量；集成测试工作流不再在缺少凭据时给出绿色结果。
-- 风险：会改动多个测试文件的跳过条件，需先做兼容映射，保留旧开关一个版本并在台账记录退出条件。
+- 范围：在 `test_runner` 的 unit、ui、integration 结果中统计并打印实际跳过数量；给手动集成测试工作流增加凭据存在性检查，缺少 `PANEL_BASE_URL` 或 `PANEL_API_KEY` 时直接失败，不再给出绿色结果。
+- 验收：三类测试结束时都有“通过 / 失败 / 跳过”计数；集成工作流在缺凭据时退出 1；跳过数量可以从日志复核。
+- 风险：跳过数量需要解析 `flutter test` 输出，报告格式变化时要同步调整解析逻辑。
 
 ### T-A05 建立覆盖率基线
 
