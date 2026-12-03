@@ -117,28 +117,4 @@ class HostToolV2Api {
       requestOptions: response.requestOptions,
     );
   }
-
-  /// Set host tool config (POST /hosts/tool/config/set).
-  Future<Response<void>> setToolConfig(HostToolConfigRequest request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/hosts/tool/config/set'),
-      data: request.toJson(),
-    );
-  }
-
-  /// Get supervisor process config file content (POST /hosts/tool/supervisor/process/file/get).
-  Future<Response<String>> getSupervisorProcessFile(
-    HostToolProcessFileRequest request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/hosts/tool/supervisor/process/file/get'),
-      data: request.toJson(),
-    );
-    return Response<String>(
-      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
 }

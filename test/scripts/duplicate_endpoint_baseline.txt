@@ -28,7 +28,6 @@
 /containers/network/del
 /containers/network/search
 /containers/volume
-/containers/volume/del
 /containers/volume/search
 /core/auth/captcha
 /core/auth/login
