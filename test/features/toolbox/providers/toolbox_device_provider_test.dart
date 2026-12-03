@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_provider.dart';
 import 'package:onepanel_client/features/toolbox/services/toolbox_device_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
@@ -116,11 +117,13 @@ void main() {
 
     final invalid = await provider.checkDns('   ');
     expect(invalid, isFalse);
-    expect(provider.error, 'dns-empty');
+    expect(provider.issue, ToolboxDeviceIssue.dnsEmpty);
+    expect(provider.error, isNull);
 
     final ok = await provider.checkDns('4.4.4.4');
     expect(ok, isTrue);
     expect(provider.error, isNull);
+    expect(provider.issue, isNull);
     expect(service.verifyDnsCallCount, 1);
     expect(service.lastDns, '4.4.4.4');
   });
@@ -134,7 +137,7 @@ void main() {
       confirmPassword: '123456',
     );
     expect(empty, isFalse);
-    expect(provider.error, 'password-empty');
+    expect(provider.issue, ToolboxDeviceIssue.passwordEmpty);
 
     final tooShort = await provider.changePassword(
       oldPassword: 'old-pass',
@@ -142,7 +145,7 @@ void main() {
       confirmPassword: '12345',
     );
     expect(tooShort, isFalse);
-    expect(provider.error, 'password-too-short');
+    expect(provider.issue, ToolboxDeviceIssue.passwordTooShort);
 
     final mismatch = await provider.changePassword(
       oldPassword: 'old-pass',
@@ -150,7 +153,7 @@ void main() {
       confirmPassword: '654321',
     );
     expect(mismatch, isFalse);
-    expect(provider.error, 'password-mismatch');
+    expect(provider.issue, ToolboxDeviceIssue.passwordMismatch);
   });
 
   test('ToolboxDeviceProvider changePassword calls service on success',
@@ -181,7 +184,7 @@ void main() {
       isNew: false,
     );
     expect(invalid, isFalse);
-    expect(provider.error, 'swap-path-empty');
+    expect(provider.issue, ToolboxDeviceIssue.swapPathEmpty);
 
     await provider.load();
     final initialLoadCount = service.loadSnapshotCallCount;

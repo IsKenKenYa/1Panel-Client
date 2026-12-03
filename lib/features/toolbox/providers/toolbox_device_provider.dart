@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/toolbox/services/toolbox_device_service.dart';
+import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.dart';
 import 'package:uuid/uuid.dart';
 
 class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
@@ -18,6 +19,7 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
   bool _isUpdatingPassword = false;
   bool _isUpdatingSwap = false;
   String? _error;
+  ToolboxDeviceIssue? _issue;
   DeviceBaseInfo _baseInfo = const DeviceBaseInfo();
   Map<String, dynamic> _conf = const <String, dynamic>{};
   List<String> _users = const <String>[];
@@ -31,6 +33,7 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
   bool get isBusy =>
       _isSaving || _isCheckingDns || _isUpdatingPassword || _isUpdatingSwap;
   String? get error => _error;
+  ToolboxDeviceIssue? get issue => _issue;
   DeviceBaseInfo get baseInfo => _baseInfo;
   Map<String, dynamic> get conf => _conf;
   List<String> get users => _users;
@@ -104,13 +107,15 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<bool> checkDns(String dns) async {
     if (dns.trim().isEmpty) {
-      _error = 'dns-empty';
+      _issue = ToolboxDeviceIssue.dnsEmpty;
+      _error = null;
       notifyListeners();
       return false;
     }
 
     _isCheckingDns = true;
     _error = null;
+    _issue = null;
     notifyListeners();
 
     try {
@@ -144,13 +149,15 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
   }) async {
     final trimmedPath = path.trim();
     if (trimmedPath.isEmpty) {
-      _error = 'swap-path-empty';
+      _issue = ToolboxDeviceIssue.swapPathEmpty;
+      _error = null;
       notifyListeners();
       return false;
     }
 
     _isUpdatingSwap = true;
     _error = null;
+    _issue = null;
     notifyListeners();
 
     try {
@@ -190,25 +197,29 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
     final confirmTrimmed = confirmPassword.trim();
 
     if (oldTrimmed.isEmpty || newTrimmed.isEmpty || confirmTrimmed.isEmpty) {
-      _error = 'password-empty';
+      _issue = ToolboxDeviceIssue.passwordEmpty;
+      _error = null;
       notifyListeners();
       return false;
     }
 
     if (newTrimmed.length < 6) {
-      _error = 'password-too-short';
+      _issue = ToolboxDeviceIssue.passwordTooShort;
+      _error = null;
       notifyListeners();
       return false;
     }
 
     if (newTrimmed != confirmTrimmed) {
-      _error = 'password-mismatch';
+      _issue = ToolboxDeviceIssue.passwordMismatch;
+      _error = null;
       notifyListeners();
       return false;
     }
 
     _isUpdatingPassword = true;
     _error = null;
+    _issue = null;
     notifyListeners();
 
     try {

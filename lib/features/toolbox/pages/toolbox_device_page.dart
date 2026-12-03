@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_provider.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_device_info_widget.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -42,11 +43,11 @@ class _ToolboxDevicePageState extends State<ToolboxDevicePage>
         padding: AppDesignTokens.cardPadding,
         children: [
           if (provider.isLoading) const LinearProgressIndicator(),
-          if (provider.error != null)
+          if (provider.error != null || provider.issue != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                _localizedError(context, provider.error!),
+                _failureMessage(context, provider),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),

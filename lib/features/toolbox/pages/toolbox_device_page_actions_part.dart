@@ -19,9 +19,7 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
     if (!context.mounted) return;
     SnackBarUtils.showSuccess(
       context,
-      success
-          ? l10n.commonSaveSuccess
-          : (provider.error ?? l10n.commonSaveFailed),
+      success ? l10n.commonSaveSuccess : _failureMessage(context, provider),
     );
   }
 
@@ -40,7 +38,7 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
       context,
       success
           ? l10n.toolboxDeviceCheckDnsSuccess
-          : (provider.error == 'dns-empty'
+          : (provider.issue == ToolboxDeviceIssue.dnsEmpty
                 ? l10n.toolboxDeviceDnsRequired
                 : l10n.toolboxDeviceCheckDnsFailed),
     );
@@ -66,10 +64,7 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
             } else {
               SnackBarUtils.showError(
                 context,
-                _localizedError(
-                  context,
-                  provider.error ?? l10n.commonSaveFailed,
-                ),
+                _failureMessage(context, provider),
               );
             }
           }
@@ -103,29 +98,31 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
       } else {
         SnackBarUtils.showError(
           context,
-          _localizedError(context, provider.error ?? l10n.commonSaveFailed),
+          _failureMessage(context, provider),
         );
         return;
       }
     }
   }
 
-  String _localizedError(BuildContext context, String error) {
-    final l10n = context.l10n;
-    switch (error) {
-      case 'dns-empty':
-        return l10n.toolboxDeviceDnsRequired;
-      case 'swap-path-empty':
-        return l10n.commonPath;
-      case 'password-empty':
-        return l10n.authPasswordRequired;
-      case 'password-too-short':
-        return l10n.securitySettingsPasswordPolicy;
-      case 'password-mismatch':
-        return l10n.securitySettingsPasswordMismatch;
-      default:
-        return error;
+  /// 本次失败的展示文案：输入校验失败先取校验原因，其余取错误消息。
+  String _failureMessage(BuildContext context, ToolboxDeviceProvider provider) {
+    final issue = provider.issue;
+    if (issue != null) {
+      return _localizedIssue(context, issue);
     }
+    return provider.error ?? context.l10n.commonSaveFailed;
+  }
+
+  String _localizedIssue(BuildContext context, ToolboxDeviceIssue issue) {
+    final l10n = context.l10n;
+    return switch (issue) {
+      ToolboxDeviceIssue.dnsEmpty => l10n.toolboxDeviceDnsRequired,
+      ToolboxDeviceIssue.swapPathEmpty => l10n.commonPath,
+      ToolboxDeviceIssue.passwordEmpty => l10n.authPasswordRequired,
+      ToolboxDeviceIssue.passwordTooShort => l10n.securitySettingsPasswordPolicy,
+      ToolboxDeviceIssue.passwordMismatch => l10n.securitySettingsPasswordMismatch,
+    };
   }
 }
 
