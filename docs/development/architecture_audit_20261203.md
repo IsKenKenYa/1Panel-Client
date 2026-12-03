@@ -342,7 +342,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`lib/core/platform/services/platform_media_service.dart:22-27`；`lib/features/files/providers/files_provider_system_part.dart:112-121`；`ios/Runner/UI/Modules/Files/FilesView.swift:464`。
 - 影响：被称为“全平台基线”的 MDUI3 在多个平台缺基础能力；用户被迫切到原生轨道；接口存在但不可用，调用方无法提前判断。
 - 方向：要么补齐非 HarmonyOS 实现，要么删除未使用接口；能力判断统一由 `PlatformCapabilities` 回答，界面据此隐藏或提示，不再靠捕获异常。
-- 修复状态（2026-12-03，I-56）：`PlatformMediaService` 在整个仓库（`lib/`、`test/`、四个原生轨道）里没有任何引用，唯一方法恒返回 `false`，已连同 `PlatformMediaPreviewRequest`、`PlatformMediaKind` 一并删除；`AGENTS.md`、`.kiro/steering/development_workflow.md`、`cross_platform_ui_governance.md`、`harmonyos_build_and_sideload.md` 的 facade 清单同步去掉它。`PlatformDownloadService` 的抽象接口与 `UnsupportedPlatformDownloadService` 目前没有被任何调用方使用（调用方直接注入 `OhosDownloadService`），是否改成由接口承担「支持或不支持」的判断留待人类决定。
+- 修复状态（2026-12-03，I-56、I-61）：`PlatformMediaService` 在整个仓库（`lib/`、`test/`、四个原生轨道）里没有任何引用，唯一方法恒返回 `false`，已连同 `PlatformMediaPreviewRequest`、`PlatformMediaKind` 一并删除；`AGENTS.md`、`.kiro/steering/development_workflow.md`、`cross_platform_ui_governance.md`、`harmonyos_build_and_sideload.md` 的 facade 清单同步去掉它。I-61 删除了 `PlatformDownloadService` 抽象接口与 `UnsupportedPlatformDownloadService`：只有一个真实实现（`OhosDownloadService`），调用方 `TransferManagerProvider` 直接注入具体类型，接口没有承担「支持或不支持」的判断；任务数据定义改为 `lib/core/platform/services/platform_download_task.dart`，facade 清单里的下载能力名称换成 `OhosDownloadService`。MDUI3 在 iOS、macOS、Windows、Linux 的下载能力仍缺失，`isDownloadSupported` 仍由 `PlatformCapabilities` 回答。
 
 #### P1-10 模块元数据分散，新增模块的变更范围过大
 

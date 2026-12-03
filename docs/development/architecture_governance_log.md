@@ -3469,3 +3469,65 @@ I-61 处理 `PlatformDownloadService` 的接口形状，让「支持或不支持
 - `app_store_page.dart` 与 `api_test_page.dart` 是否保留为调试入口。
 - `onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance` 三条原生通道是接线还是两侧一起删除。
 - 设计稿目录的归属。
+
+## I-61 删除没有第二个实现的下载服务接口
+
+- 日期：2026-12-03
+- 主题：按删除判定处理平台下载能力的抽象层。
+- 对应问题：P1-9 平台的下载部分。
+
+### 判断过程
+
+`lib/core/platform/services/platform_download_service.dart` 里有三类声明：任务数据定义 `PlatformDownloadTask`、抽象接口 `PlatformDownloadService`、以及 `UnsupportedPlatformDownloadService`。
+
+核对实现的实际情况：
+
+| 事实 | 证据 |
+| --- | --- |
+| 只有一个真实实现 | `OhosDownloadService implements PlatformDownloadService` |
+| 调用方不用接口 | `TransferManagerProvider` 的构造参数是具体类型 `OhosDownloadService?` |
+| 兜底实现无人构造 | 全仓没有 `UnsupportedPlatformDownloadService` 的实例化 |
+| Android 走另一条路径 | 同一 provider 里用 `flutter_downloader` 的 `DownloadTask`，与接口无关 |
+
+接口没有承担「支持或不支持」的判断，能力判断由 `PlatformCapabilities.supportsNativeDownloader` 回答。按删除判定：删掉这层抽象后复杂度消失，只有一个实现的分支不需要为将来的平台预先付出接口成本。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/core/platform/services/platform_download_service.dart` | 删除（93 行） |
+| `lib/core/platform/services/platform_download_task.dart` | 新增，只保留任务数据定义 |
+| `lib/core/platform/services/ohos_download_service.dart` | 改为直接引用任务定义，去掉 `implements PlatformDownloadService` 与 7 处 `@override` |
+| `lib/features/files/providers/transfer_manager_provider.dart` | import 改为任务定义文件 |
+| `AGENTS.md`、`.kiro/steering/development_workflow.md`、`cross_platform_ui_governance.md`、`harmonyos_build_and_sideload.md` | facade 清单里的下载能力名称换成 `OhosDownloadService` |
+| `docs/development/governance_backlog.md`、`architecture_audit_20261203.md` | T-B13 与 P1-9 补上本次进展 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/platform test/features/files` | 372 项全部通过 |
+| `test_runner unit` | 退出 0；通过 1378 项、跳过 4 项 |
+| 全仓引用核对 | `PlatformDownloadService` 与 `platform_download_service.dart` 已无命中 |
+
+### 提交
+
+- `3b5dbcd6 refactor(platform): 删除没有第二个实现的下载服务接口`
+- `0a538cbe docs(platform): 同步下载 facade 名称`
+
+### 已知局限
+
+- iOS、macOS、Windows、Linux 的 MDUI3 下载能力仍然缺失，本次只清理抽象层，没有补实现；`isDownloadSupported` 仍为 false，界面据此提示不支持。
+- 将来出现第二个平台实现时，应由具体实现与调用方共同决定是否重新引入接口，届时接口形状要包含进度推送（当前只有 OHOS 实现通过 EventChannel 推送进度）。
+- `docs/development/fixes/ohos_secure_storage_compat.md` 里「`PlatformDownloadService` + ArkTS bridge」的规划字样属于历史记录，保留原样。
+
+### 下一轮建议
+
+I-62 处理 `lib/data/repositories` 里只做转发的浅仓库，或继续 39 处手工解信封。
+
+### 待人类决定
+
+- iOS、macOS、Windows、Linux 的下载能力是否要补齐（涉及各平台下载目录权限与进度展示）。
+- 三条未接线原生通道（`onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance`）的处理方式。
+- 设计稿目录的归属。
