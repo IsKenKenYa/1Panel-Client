@@ -184,19 +184,14 @@ void main() {
       });
 
       test('Fail2banUpdate应该正确序列化和反序列化', () {
-        final model = Fail2banUpdate(
-          bantime: '7200',
-          findtime: '300',
-          isEnable: false,
-          maxretry: '3',
-          port: '2222',
-        );
+        const model = Fail2banUpdate(key: 'bantime', value: '7200');
 
         final json = model.toJson();
         final restored = Fail2banUpdate.fromJson(json);
 
-        expect(restored.bantime, equals(model.bantime));
-        expect(restored.isEnable, equals(model.isEnable));
+        expect(json, equals(<String, dynamic>{'key': 'bantime', 'value': '7200'}));
+        expect(restored.key, equals(model.key));
+        expect(restored.value, equals(model.value));
       });
 
       test('Fail2banSearch应该正确序列化和反序列化', () {

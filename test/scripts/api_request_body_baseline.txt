@@ -11,11 +11,9 @@ container_v2|saveImage -> /containers/image/save
 container_v2|tagImage -> /containers/image/tag
 toolbox_v2|updateDeviceConf -> /toolbox/device/update/conf
 toolbox_v2|updateDeviceSwap -> /toolbox/device/update/swap
-toolbox_v2|updateFail2ban -> /toolbox/fail2ban/update
 user_v2|login -> /core/auth/login
 user_v2|mfaLogin -> /core/auth/mfalogin
 ai_v2|verifyAgentAccount -> /ai/accounts/verify
-database_v2|deleteDatabase -> /databases/del
 backup_account_v2|backupSystemData -> /backups/backup
 backup_account_v2|recoverSystemData -> /backups/recover
 backup_account_v2|recoverSystemDataFromUpload -> /backups/recover/byupload

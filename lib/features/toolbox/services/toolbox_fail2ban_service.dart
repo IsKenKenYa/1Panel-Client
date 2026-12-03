@@ -33,8 +33,39 @@ class ToolboxFail2banService {
     );
   }
 
-  Future<void> updateConfig(Fail2banUpdate request) async {
-    await _repository.updateFail2ban(request);
+  /// 保存 Fail2ban 配置。
+  ///
+  /// 上游一次只接受一个键值对，所以只提交与当前值不同的项；启用与停用另走
+  /// `operate`。[current] 为空时由服务自己取一次基础信息。
+  Future<void> saveConfig({
+    required String bantime,
+    required String findtime,
+    required String maxretry,
+    required String port,
+    required bool isEnable,
+    Fail2banBaseInfo? current,
+  }) async {
+    final base = current ?? await _repository.getFail2banBaseInfo();
+    final changes = <String, String>{
+      if (_isChanged(bantime, base.bantime)) 'bantime': bantime.trim(),
+      if (_isChanged(findtime, base.findtime)) 'findtime': findtime.trim(),
+      if (_isChanged(maxretry, base.maxretry)) 'maxretry': maxretry.trim(),
+      if (_isChanged(port, base.port)) 'port': port.trim(),
+    };
+    for (final entry in changes.entries) {
+      await _repository.updateFail2ban(
+        Fail2banUpdate(key: entry.key, value: entry.value),
+      );
+    }
+    final wasEnabled = base.isEnable ?? false;
+    if (isEnable != wasEnabled) {
+      await operate(isEnable ? 'enable' : 'disable');
+    }
+  }
+
+  bool _isChanged(String value, String? currentValue) {
+    final trimmed = value.trim();
+    return trimmed.isNotEmpty && trimmed != (currentValue ?? '').trim();
   }
 
   Future<void> operate(String operation) {

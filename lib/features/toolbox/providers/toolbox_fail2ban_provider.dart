@@ -52,14 +52,13 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
     notifyListeners();
 
     try {
-      await _service.updateConfig(
-        Fail2banUpdate(
-          bantime: bantime.trim(),
-          findtime: findtime.trim(),
-          maxretry: maxretry.trim(),
-          port: port.trim(),
-          isEnable: isEnable,
-        ),
+      await _service.saveConfig(
+        bantime: bantime.trim(),
+        findtime: findtime.trim(),
+        maxretry: maxretry.trim(),
+        port: port.trim(),
+        isEnable: isEnable,
+        current: _baseInfo,
       );
       await load(silent: true);
       return true;

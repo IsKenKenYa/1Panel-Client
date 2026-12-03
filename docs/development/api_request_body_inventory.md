@@ -42,11 +42,11 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | `container_v2` | `tagImage` | `/containers/image/tag` | `sourceID`、`tags` | 9 | 模型字段整体不符 |
 | `toolbox_v2` | `updateDeviceConf` | `/toolbox/device/update/conf` | `key` | 3 | 需补齐字段 |
 | `toolbox_v2` | `updateDeviceSwap` | `/toolbox/device/update/swap` | `path` | 3 | 需补齐字段 |
-| `toolbox_v2` | `updateFail2ban` | `/toolbox/fail2ban/update` | `key` | 3 | 需补齐字段 |
+| `toolbox_v2` | `updateFail2ban` | `/toolbox/fail2ban/update` | `key` | 3 | 已处理（I-77）：模型改为 `{key, value}`，服务按变更项逐条提交，启停改走 `operate` |
 | `user_v2` | `login` | `/core/auth/login` | `name`、`language` | 7 | 已核实为旧实现：整个 `user_v2.dart` 在 `lib/` 里没有引用，且它用的 `/users/current` 在上游 Go 路由里不存在（上游只有 `/core/auth/current`） |
 | `user_v2` | `mfaLogin` | `/core/auth/mfalogin` | `sessionId`、`code` | 7 | 同上 |
 | `ai_v2` | `verifyAgentAccount` | `/ai/accounts/verify` | `apiType` | 1 | 需补齐字段 |
-| `database_v2` | `deleteDatabase` | `/databases/del` | `type`、`database` | 9 | 需补齐字段 |
+| `database_v2` | `deleteDatabase` | `/databases/del` | `type`、`database` | 9 | 已处理（I-75）：改为按类型分派到三个删除端点，请求体带 `id`、`type`、`database` |
 | `backup_account_v2` | `backupSystemData` | `/backups/backup` | `type` | 2 | 需补齐字段 |
 | `backup_account_v2` | `recoverSystemData` | `/backups/recover` | `downloadAccountID`、`type` | 2 | 需补齐字段 |
 | `backup_account_v2` | `recoverSystemDataFromUpload` | `/backups/recover/byupload` | `downloadAccountID`、`type` | 1 | 需补齐字段 |

@@ -696,44 +696,30 @@ class Fail2banBaseInfo extends Equatable {
       [bantime, findtime, isEnable, maxretry, port, version];
 }
 
-/// Fail2ban更新请求
+/// Fail2ban 单项配置更新请求。
+///
+/// 上游 `/toolbox/fail2ban/update` 一次只接收一个键值对，`key` 允许的取值是
+/// `port`、`bantime`、`findtime`、`maxretry`、`banaction`、`logpath`。启用与停用
+/// 走 `/toolbox/fail2ban/operate`，不在这里传。
 class Fail2banUpdate extends Equatable {
-  final String? bantime;
-  final String? findtime;
-  final bool? isEnable;
-  final String? maxretry;
-  final String? port;
+  final String key;
+  final String value;
 
-  const Fail2banUpdate({
-    this.bantime,
-    this.findtime,
-    this.isEnable,
-    this.maxretry,
-    this.port,
-  });
+  const Fail2banUpdate({required this.key, required this.value});
 
   factory Fail2banUpdate.fromJson(Map<String, dynamic> json) {
     return Fail2banUpdate(
-      bantime: json['bantime'] as String?,
-      findtime: json['findtime'] as String?,
-      isEnable: json['isEnable'] as bool?,
-      maxretry: json['maxretry'] as String?,
-      port: json['port'] as String?,
+      key: json['key'] as String? ?? '',
+      value: '${json['value'] ?? ''}',
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'bantime': bantime,
-      'findtime': findtime,
-      'isEnable': isEnable,
-      'maxretry': maxretry,
-      'port': port,
-    };
+    return {'key': key, 'value': value};
   }
 
   @override
-  List<Object?> get props => [bantime, findtime, isEnable, maxretry, port];
+  List<Object?> get props => [key, value];
 }
 
 /// Fail2ban SSHD操作请求

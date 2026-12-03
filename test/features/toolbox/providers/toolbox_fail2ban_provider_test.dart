@@ -5,14 +5,15 @@ import 'package:onepanel_client/features/toolbox/services/toolbox_fail2ban_servi
 
 class _FakeToolboxFail2banService extends ToolboxFail2banService {
   int loadSnapshotCallCount = 0;
-  int updateConfigCallCount = 0;
+  int saveConfigCallCount = 0;
   int operateCallCount = 0;
   int operateSshdCallCount = 0;
 
   String? lastOperate;
   String? lastSshdOperate;
   List<String>? lastSshdIps;
-  Fail2banUpdate? lastUpdateRequest;
+  ({String bantime, String findtime, String maxretry, String port, bool isEnable})?
+      lastSaveRequest;
 
   bool failNextUpdate = false;
   bool failNextOperate = false;
@@ -36,13 +37,26 @@ class _FakeToolboxFail2banService extends ToolboxFail2banService {
   }
 
   @override
-  Future<void> updateConfig(Fail2banUpdate request) async {
+  Future<void> saveConfig({
+    required String bantime,
+    required String findtime,
+    required String maxretry,
+    required String port,
+    required bool isEnable,
+    Fail2banBaseInfo? current,
+  }) async {
     if (failNextUpdate) {
       failNextUpdate = false;
       throw Exception('mock fail2ban update failure');
     }
-    updateConfigCallCount += 1;
-    lastUpdateRequest = request;
+    saveConfigCallCount += 1;
+    lastSaveRequest = (
+      bantime: bantime,
+      findtime: findtime,
+      maxretry: maxretry,
+      port: port,
+      isEnable: isEnable,
+    );
   }
 
   @override
@@ -130,6 +144,6 @@ void main() {
 
     expect(ok, isFalse);
     expect(provider.error, contains('mock fail2ban update failure'));
-    expect(service.updateConfigCallCount, 0);
+    expect(service.saveConfigCallCount, 0);
   });
 }

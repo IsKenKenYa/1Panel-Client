@@ -292,7 +292,13 @@ class NativeChannelHarmonyHost {
         final snapshot = await ToolboxFail2banService().loadSnapshot();
         return {'base': snapshot.baseInfo.toJson(), 'config': snapshot.configText, 'records': snapshot.records.map((record) => record.toJson()).toList()};
       case 'saveNativeFail2ban':
-        await ToolboxFail2banService().updateConfig(Fail2banUpdate.fromJson(args));
+        await ToolboxFail2banService().saveConfig(
+          bantime: '${args['bantime'] ?? ''}',
+          findtime: '${args['findtime'] ?? ''}',
+          maxretry: '${args['maxretry'] ?? ''}',
+          port: '${args['port'] ?? ''}',
+          isEnable: args['isEnable'] == true,
+        );
         return true;
       case 'operateNativeFail2ban':
         await ToolboxFail2banService().operate(args['operation'] as String);
