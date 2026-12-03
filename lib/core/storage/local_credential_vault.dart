@@ -94,7 +94,9 @@ class LocalCredentialVault {
       if (await temp.exists()) {
         try {
           await temp.delete();
-        } catch (_) {}
+        } catch (error) {
+          appLogger.w('清理临时凭据文件失败，文件可能已被删除: $error');
+        }
       }
       rethrow;
     }

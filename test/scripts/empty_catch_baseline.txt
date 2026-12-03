@@ -1,0 +1,4 @@
+# 空捕获存量基线。
+# 每行「路径 数量」，只允许下降。
+# 修复一处后同步下调或删除对应行，不要上调。
+lib/features/apps/widgets/app_icon.dart 3

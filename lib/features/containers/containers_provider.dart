@@ -382,7 +382,12 @@ class ContainersProvider extends ChangeNotifier with SafeChangeNotifier {
         composeRunning = composePage.items
             .where((c) => c.status?.toLowerCase() == 'running')
             .length;
-      } catch (_) {}
+      } catch (error) {
+        appLogger.dWithPackage(
+          'features.containers',
+          '汇总编排统计失败，保持默认值: $error',
+        );
+      }
 
       double totalCpu = 0.0, totalMemPct = 0.0;
       int totalMemBytes = 0;
@@ -393,7 +398,12 @@ class ContainersProvider extends ChangeNotifier with SafeChangeNotifier {
           totalMemPct += s.memoryPercent;
           totalMemBytes += s.memoryUsage;
         }
-      } catch (_) {}
+      } catch (error) {
+        appLogger.dWithPackage(
+          'features.containers',
+          '汇总容器资源统计失败，保持默认值: $error',
+        );
+      }
 
       try {
         daemonJson = await _service!.getDaemonJson();

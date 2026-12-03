@@ -831,12 +831,22 @@ class PanelAccountSecurityProvider extends ChangeNotifier
       if (pendingAuth != null) {
         try {
           await pendingAuth;
-        } catch (_) {}
+        } catch (error) {
+          appLogger.dWithPackage(
+            'features.security.panel_account_security',
+            '注销时忽略在途认证错误: $error',
+          );
+        }
       }
       if (pendingOps != null) {
         try {
           await pendingOps;
-        } catch (_) {}
+        } catch (error) {
+          appLogger.dWithPackage(
+            'features.security.panel_account_security',
+            '注销时忽略在途操作错误: $error',
+          );
+        }
       }
       remoteRevoked = await _sessionClient.logout();
     } finally {
@@ -892,12 +902,21 @@ class PanelAccountSecurityProvider extends ChangeNotifier
   ) async {
     try {
       await pendingAuth;
-    } catch (_) {
+    } catch (error) {
       // 销毁时忽略在途认证错误，确保随后的服务端注销执行。
+      appLogger.dWithPackage(
+        'features.security.panel_account_security',
+        '销毁时忽略在途认证错误: $error',
+      );
     }
     try {
       await pendingOps;
-    } catch (_) {}
+    } catch (error) {
+      appLogger.dWithPackage(
+        'features.security.panel_account_security',
+        '销毁时忽略在途操作错误: $error',
+      );
+    }
     try {
       await _sessionClient.logout();
     } finally {
