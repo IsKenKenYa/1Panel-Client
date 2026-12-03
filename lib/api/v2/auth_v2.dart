@@ -252,54 +252,6 @@ class AuthV2Api {
     );
   }
 
-  Future<Response<PasskeyBeginResponse?>> passkeyBeginLogin({
-    String? entranceCode,
-  }) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/auth/passkey/begin'),
-      options: _withEntranceCode(entranceCode),
-    );
-    final data = _extractDataMap(response.data);
-    return Response<PasskeyBeginResponse?>(
-      data: data == null ? null : PasskeyBeginResponse.fromJson(data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
-  Future<Response<Map<String, dynamic>>> passkeyFinishLogin({
-    required Map<String, dynamic> credential,
-    required String sessionId,
-    String? entranceCode,
-  }) async {
-    final headers = <String, dynamic>{
-      'Passkey-Session': sessionId,
-      if (entranceCode != null && entranceCode.trim().isNotEmpty)
-        'EntranceCode': entranceCode.trim(),
-    };
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/auth/passkey/finish'),
-      data: credential,
-      options: Options(headers: headers),
-    );
-    return Response<Map<String, dynamic>>(
-      data: _extractDataMap(response.data, fallbackToRootMap: true) ??
-          const <String, dynamic>{},
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
   /// 获取登录设置
   ///
   /// 获取系统登录相关设置信息
@@ -321,23 +273,6 @@ class AuthV2Api {
   }
 
   // ==================== New auth endpoints (R5 API adaptation) ====================
-
-  /// Get welcome page content.
-  Future<Response<String>> getWelcome() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/core/auth/welcome'),
-    );
-    return Response<String>(
-      data: _extractStringData(response.data) ?? '',
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
 
   /// Load current user info.
   Future<Response<Map<String, dynamic>>> getCurrentUser() async {
@@ -446,45 +381,6 @@ class AuthV2Api {
       throw const FormatException('面板未返回 API 密钥');
     }
     return ApiResponseParser.withData(response, key);
-  }
-
-  /// Update API config.
-  Future<Response<Map<String, dynamic>>> updateApiConfig(
-      Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/auth/api/update'),
-      data: request,
-      options: DioClient.sensitiveOptions,
-    );
-    return Response<Map<String, dynamic>>(
-      data: _extractDataMap(response.data) ?? const <String, dynamic>{},
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
-  /// Reset expired password.
-  Future<Response<Map<String, dynamic>>> resetExpiredPassword(
-      Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/auth/expired/reset'),
-      data: request,
-    );
-    return Response<Map<String, dynamic>>(
-      data: _extractDataMap(response.data) ?? const <String, dynamic>{},
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
   }
 
   /// List passkeys (auth-scoped endpoint).

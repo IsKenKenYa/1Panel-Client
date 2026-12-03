@@ -60,24 +60,6 @@ class FirewallV2Api {
     );
   }
 
-  Future<Response> startFirewall() async {
-    return await operateFirewall(
-      const FirewallOperation(operation: 'start'),
-    );
-  }
-
-  Future<Response> stopFirewall() async {
-    return await operateFirewall(
-      const FirewallOperation(operation: 'stop'),
-    );
-  }
-
-  Future<Response> restartFirewall() async {
-    return await operateFirewall(
-      const FirewallOperation(operation: 'restart'),
-    );
-  }
-
   Future<Response<void>> operatePort(Map<String, dynamic> payload) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/hosts/firewall/port'),
