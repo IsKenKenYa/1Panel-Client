@@ -8,8 +8,6 @@
 /backups/del
 /backups/options
 /backups/search/files
-/containers/clean/log
-/containers/compose/clean/log
 /containers/daemonjson/file
 /containers/files/content
 /containers/files/del
@@ -26,11 +24,9 @@
 /containers/image/save
 /containers/image/search
 /containers/image/tag
-/containers/logoption/update
 /containers/network
 /containers/network/del
 /containers/network/search
-/containers/search/log
 /containers/volume
 /containers/volume/del
 /containers/volume/search
@@ -53,7 +49,6 @@
 /core/settings/upgrade/notes
 /core/settings/upgrade/releases
 /cronjobs/group/update
-/cronjobs/records/log
 /cronjobs/script/options
 /dashboard/base/os
 /files/user/group

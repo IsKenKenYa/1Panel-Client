@@ -3,14 +3,14 @@ import 'package:dio/dio.dart';
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
-import '../../data/models/container_models.dart';
 import '../../data/models/logs_models.dart';
 import '../../data/models/system_log_models.dart';
 import 'api_response_parser.dart';
 
-/// 1Panel log query API client.
+/// 1Panel 日志查询客户端。
 ///
-/// Covers login/operation logs, system log files, container/compose logs, and cronjob record logs.
+/// 覆盖登录日志、操作日志、系统日志文件与系统日志读取。容器日志、编排日志与定时
+/// 任务记录日志由各自的客户端负责，这里不再重复实现。
 class LogsV2Api {
   LogsV2Api(this._client);
 
@@ -118,59 +118,6 @@ class LogsV2Api {
       data: SystemLogPage.fromJson(
         ApiResponseParser.asMap(response.data),
       ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  Future<Response<dynamic>> searchContainerLogs({
-    required String container,
-    String? since,
-    bool? follow,
-    String? tail,
-  }) {
-    final queryParams = <String, dynamic>{'container': container};
-    if (since != null) queryParams['since'] = since;
-    if (follow != null) queryParams['follow'] = follow.toString();
-    if (tail != null) queryParams['tail'] = tail;
-    return _client.get<dynamic>(
-      ApiConstants.buildApiPath('/containers/search/log'),
-      queryParameters: queryParams,
-      options: Options(responseType: ResponseType.plain),
-    );
-  }
-
-  Future<Response<void>> cleanContainerLogs(OperationWithName request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/containers/clean/log'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<void>> cleanComposeLogs(
-    ContainerComposeLogCleanRequest request,
-  ) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/containers/compose/clean/log'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<void>> updateContainerLogOptions(LogOption request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/containers/logoption/update'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<String>> getCronjobRecordLog(OperateByID request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/cronjobs/records/log'),
-      data: request.toJson(),
-    );
-    return Response<String>(
-      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
