@@ -7,10 +7,8 @@ ContainerStats 2
 GroupCreate 2
 GroupSearch 2
 GroupUpdate 2
-LogLevel 2
 MonitorSetting 2
 PageResult 2
 RecordSearch 2
-SSLApply 2
 SettingUpdate 2
 SystemInfo 2
