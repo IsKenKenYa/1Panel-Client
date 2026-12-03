@@ -34,16 +34,16 @@
 ### T-A02 修复 CI 静态分析门禁
 
 - 对应问题：P0-2。
-- 状态：已完成（2026-12-03，迭代 I-02）。
-- 完成内容：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`；错误立即失败，info/warning 总数超过 505 即失败，下降时提示下调基线；CI 的 analyze 步骤改为执行该脚本；本地 `test_runner.dart unit` 同步执行。
-- 验收：`dart run test/scripts/check_analyze_baseline.dart` 在 505 项时退出 0；把基线临时改为 504 时退出 1；`dart run test/scripts/test_runner.dart unit` 退出 0。
-- 风险：505 项存量尚未清零；CI 的 Ubuntu 环境可能需要一次实际运行来确认诊断数与本地一致。
+- 状态：已完成（本地验证；GitHub Actions 实跑待确认）。
+- 完成内容：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`；错误立即失败，info 与 warning 分别对照 473 与 32 的基线，任一超限即失败，下降时提示下调基线；CI 的 analyze 步骤改为执行该脚本；增加“基线不允许上调”的对比步骤。
+- 验收：基线脚本正常时退出 0；info 基线临时改为 472 时退出 1；全仓 analyze 当前为 473 info、32 warning、0 error。
+- 风险：505 项存量尚未清零；CI 的 Ubuntu 环境需要一次实际运行来确认诊断数与本地一致；本地仍可直接改大基线文件。
 
 ### T-A03 架构守卫接入 CI 并固定工具版本
 
 - 对应问题：P0-2、P1-12。
-- 状态：已完成（2026-12-03，迭代 I-02）。
-- 完成内容：CI 的 analyze job 增加 `check_flutter_ui_guards.dart` 与 `check_harmony_design_guards.dart`；六个 Flutter 工作流与 Android tag 发布工作流把 `flutter-version` 固定为 `3.44.9`；macOS 与 Windows 工作流的 `paths` 加入自身 workflow 文件。
+- 状态：已完成（本地验证；GitHub Actions 实跑待确认）。
+- 完成内容：CI 的 analyze job 增加 `check_flutter_ui_guards.dart` 与 `check_harmony_design_guards.dart`；5 个 Flutter 工作流与 Android 发布工作流把 `flutter-version` 固定为 `3.44.9`，共 6 个文件、7 处；macOS 与 Windows 工作流的 `paths` 加入自身 workflow 文件。
 - 验收：工作流 YAML 通过解析；两个守卫本地通过；`grep` 确认不再存在 `flutter-version: "3.x"`。
 - 风险：CI 时间增加；尚未在 GitHub Actions 上实际运行验证。
 
