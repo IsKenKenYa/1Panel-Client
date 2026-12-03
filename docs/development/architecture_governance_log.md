@@ -6610,3 +6610,60 @@ I-116 处理 `website_v2` 与 `system_group_v2` 共用的 `/websites/batch/group
 
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-116 分组客户端删掉越界端点
+
+- 日期：2026-12-04
+- 主题：删除 `system_group_v2` 里属于定时任务、文件、网站模块的 3 个端点。
+- 对应问题：P1-2（平行实现）、P1-5（模块边界）。
+
+### 问题
+
+`system_group_v2` 除了分组端点，还写了三个别的模块的端点，且都没有业务调用方：
+
+| 方法 | 端点 | 更合适的归属 | 该侧现状 |
+| --- | --- | --- | --- |
+| `updateCronjobGroup` | `/cronjobs/group/update` | `cronjob_v2` | 已有同名强类型方法（带 `id` 与 `groupID` 参数） |
+| `getFileUserGroup` | `/files/user/group` | `file_v2` | 已有 `getUserGroup` 返回 `FileUserGroupResponse` |
+| `updateWebsiteBatchGroup` | `/websites/batch/group` | `website_v2` | 已有 `batchSetWebsiteGroup`，网站仓库在用 |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/system_group_v2.dart` | 删除 3 个方法，客户端只剩 core 分组 4 个端点与 agent 分组 4 个端点；文件从 119 行降到 82 行 |
+| `test/scripts/duplicate_endpoint_baseline.txt` | 删除 3 条，重复端点从 61 降到 58 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 调用数 1,002 → 999（路径数不变，端点仍在各自客户端） |
+| `docs/development/duplicate_endpoint_inventory.md` | 状态改为 58 个；「已处理」表补一行 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/api_client/{group_api_client,website_group_api_client,phase1_api_alignment}... test/features/group test/features/websites` | 70 项全部通过 |
+| 重复端点检查 | 通过：58 个已知重复 |
+| 文档数字检查 | 通过：路径 866、调用 999 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 一次误报
+
+第一次运行测试时把目录写成 `test/features/groups`，实际目录名是 `test/features/group`，命令报「目录不存在」，看起来像失败。改成正确路径后全部通过。
+
+### 提交
+
+- `a5eed1d9 refactor(groups): 删除分组客户端里属于其他模块的 3 个端点`
+
+### 已知局限
+
+- `cronjob_v2.updateCronjobGroup` 本身也没有业务调用方，属于同批待治理项；该文件当前带在途改动，本轮不动。
+- 分组客户端现在只剩分组端点，职责收窄完成；文件里 agent 与 core 两套端点是否继续保留在同一客户端，取决于 AD-13。
+
+### 下一轮建议
+
+I-117 处理 `core/script/*` 三个端点：`command_v2`（带在途改动）与 `script_library_v2` 各写一份，等 `command_v2.dart` 提交后按调用方归口。
+
+### 待人类决定
+
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
