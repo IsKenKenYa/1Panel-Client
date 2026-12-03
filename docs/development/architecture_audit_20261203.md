@@ -326,7 +326,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`lib/core/network/api_envelope.dart`；`lib/api/v2/api_response_parser.dart`；`lib/api/v2/ai_v2.dart:15`；`lib/api/v2/compose_v2.dart`；`lib/core/network/panel_session_client.dart:515`；`lib/data/panels/dpanel_adapter.dart:629`。
 - 影响：成功码、空数据、根映射回退的语义在各处不同；新端点只能靠复制既有写法，缺陷会继续扩散。
 - 方向：完成当前工作区已经开始的迁移，删除所有私有解包；解析失败显式抛出；用接口约定测试固定“信封、空数据、根映射、HTML 回退”四种场景。
-- 修复状态（2026-12-03，I-53）：新增 `test/scripts/check_envelope_unwrapping.dart` 与基线，只统计 `response.data?['data']` 与 `response.data as Map/List` 两种手工写法（列表元素断言不计入）。本轮迁移 37 处，总量从 88 处降到 56 处；`runtime_v2`、`logs_v2`、`compose_v2`、`task_log_v2`、`process_v2`、`script_library_v2` 已清零，剩余集中在 `backup_account_v2`、`command_v2`、`container_v2`、`cronjob_v2`、`ssh_v2` 等有在途改动的文件与几个私有提取方法里。清单见 `docs/development/envelope_unwrapping_inventory.md`。
+- 修复状态（2026-12-03，I-53、I-54）：新增 `test/scripts/check_envelope_unwrapping.dart` 与基线，只统计 `response.data?['data']` 与 `response.data as Map/List` 两种手工写法（列表元素断言不计入）。两轮合计迁移 54 处，总量从 88 处降到 40 处；`runtime_v2`、`logs_v2`、`compose_v2`、`task_log_v2`、`process_v2`、`script_library_v2`、`container_v2`、`firewall_v2`、`disk_management_v2`、`host_tool_v2`、`system_group_v2` 已清零，`firewall_v2` 的 `_extractMapPayload` 与纯转发的 `_unwrapMap` 两个私有方法已删除。剩余 40 处集中在 `backup_account_v2`、`command_v2`、`cronjob_v2`、`ssh_v2`、`file_v2`、`ssl_v2`、`monitor_v2`、`docker_v2` 等有在途改动的文件与 `task_log_v2` 的 1 处标量取值。清单见 `docs/development/envelope_unwrapping_inventory.md`。
 
 #### P1-8 超时与重试策略分裂
 

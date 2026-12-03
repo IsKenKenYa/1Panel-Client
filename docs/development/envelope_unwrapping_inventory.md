@@ -32,13 +32,15 @@
 | `logs_v2.dart` | 7 | 0 |
 | `compose_v2.dart` | 3 | 0 |
 | `task_log_v2.dart` | 3 | 0 |
-| `host_tool_v2.dart` | 2 | 3 |
+| `host_tool_v2.dart` | 5 | 0 |
 | `process_v2.dart` | 2 | 0 |
 | `script_library_v2.dart` | 2 | 0 |
-| `disk_management_v2.dart` | 2 | 3 |
-| `container_v2.dart` | 2 | 7 |
+| `disk_management_v2.dart` | 5 | 0 |
+| `container_v2.dart` | 9 | 0 |
+| `firewall_v2.dart` | 4 | 0 |
+| `system_group_v2.dart` | 1 | 0 |
 
-合计迁移 37 处，手工解信封总量从 88 处降到 56 处。`alert_v2`、`xpack_model_downloader_v2`、`website_v2`、`toolbox_v2`、`host_v2`、`vm_v2`、`database_v2` 原本已经走统一入口，本轮未改。
+合计迁移 54 处（I-53 的 37 处加 I-54 的 17 处），手工解信封总量从 88 处降到 40 处。`alert_v2`、`xpack_model_downloader_v2`、`website_v2`、`toolbox_v2`、`host_v2`、`vm_v2`、`database_v2` 原本已经走统一入口，未改。
 
 迁移时按语义分成三类写法：
 
@@ -54,18 +56,15 @@
 | --- | --- | --- |
 | `backup_account_v2.dart` | 11 | 有在途改动 |
 | `command_v2.dart` | 8 | 有在途改动 |
-| `container_v2.dart` | 7 | 部分为提取工具方法内部的重复判断 |
 | `cronjob_v2.dart` | 6 | 有在途改动 |
 | `ssh_v2.dart` | 6 | 有在途改动 |
-| `disk_management_v2.dart` | 3 | 剩余部分在私有提取方法内 |
 | `file_v2.dart` | 3 | 有在途改动 |
-| `host_tool_v2.dart` | 3 | 剩余部分在私有提取方法内 |
-| `firewall_v2.dart` | 2 | 私有 `_extractMapPayload`、`_unwrapMap` |
 | `ssl_v2.dart` | 2 | 有在途改动 |
 | `monitor_v2.dart` | 2 | 有在途改动 |
-| `system_group_v2.dart` | 1 | — |
 | `task_log_v2.dart` | 1 | 剩余为标量文本取值 |
-| `docker_v2.dart` | 1 | — |
+| `docker_v2.dart` | 1 | 有在途改动 |
+
+九个文件里八个有在途改动，只剩 `task_log_v2` 的 1 处标量文本取值可以随时处理。等这些文件提交后再降。
 
 ## 一个行为差异
 
