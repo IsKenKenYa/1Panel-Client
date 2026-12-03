@@ -864,3 +864,67 @@ I-15 继续 T-A04b，按文件分批迁移 10 到 20 个文件。优先选择只
 - T-A04b 每批迁移多少个文件。
 - 服务器不可用等动态跳过是否也要改成声明层，还是保留运行时判断。
 - 167 个在途文件的处理方式。
+
+## I-15 第二批缺密钥早退迁移
+
+- 日期：2026-12-03
+- 主题：继续把 `test/api_client` 的静默早退改为声明层 `skip:`，每批控制规模并逐文件核对。
+- 对应任务：T-A04b 的第二批。
+
+### 本批文件
+
+| 文件 | 早退数 | 处理 |
+| --- | --- | --- |
+| `release_notes_test.dart` | 1 | liveSkip |
+| `backup_account_api_client_test.dart` | 2 | liveSkip |
+| `snapshot_api_test.dart` | 2 | liveSkip 与 destructiveSkip |
+| `ai_api_client_test.dart` | 3 | liveSkip |
+| `settings_final_test.dart` | 3 | liveSkip |
+| `snapshot_param_test.dart` | 3 | liveSkip 与 destructiveSkip |
+| `setting_correct_type_test.dart` | 4 | liveSkip 与 destructiveSkip |
+| `setting_endpoints_compare_test.dart` | 4 | liveSkip 与 destructiveSkip |
+| `setting_update_detailed_test.dart` | 4 | destructiveSkip ?? liveSkip |
+| `settings_update_deep_test.dart` | 4 | destructiveSkip ?? liveSkip |
+
+合计删除 30 处早退，19 个用例使用 liveSkip，11 个写操作用例使用 destructiveSkip 与 liveSkip 的组合。
+
+### 智能体协作与复审
+
+本批由子代理 `skip-batch-2` 完成首轮修改，主代理复审了 diff、运行了 analyze 与 10 个文件的门禁，并修正了一处为消除未使用变量而添加的多余日志。修正后 `backup_account_api_client_test.dart` 中未使用的 `hasApiKey` 已删除，不再保留只为通过分析的写法。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 关闭开关后运行 10 个文件 | 退出 0；通过 4 项、跳过 30 项 |
+| `test_runner unit` | 退出 0，通过 1372 项、跳过 4 项、失败套件 0 个 |
+| 本批早退残留 | 0 处 |
+| 全仓 `test/api_client` 早退总数 | 从 200 降到 170 |
+| 动态跳过 | `release_notes_test.dart` 的服务器不可用、`ai_api_client_test.dart` 的 404 条件跳过保留 |
+
+### 提交
+
+- `73c02eea test(api): 第二批缺密钥早退改为声明层 skip`
+
+### 已知局限
+
+- 剩余 170 处分布在 19 个文件里，继续按文件分批迁移。
+- 写操作用例的 destructive 判定依赖人工分类；本批把快照创建、快照删除、设置更新、终端设置更新等按写操作处理。
+- 动态跳过仍保留在测试体里，报告中的跳过数量只统计声明层 skip。
+
+### 本轮没有做的事
+
+- 没有迁移剩余 170 处。
+- 没有把动态跳过改成声明层。
+- 没有处理 167 个在途文件。
+
+### 下一轮建议
+
+I-16 继续第三批，选择剩余文件中早退数较少的 10 个。优先处理只读文件，写操作文件单独标注 destructive 条件。
+
+### 待人类决定
+
+- 是否按每批 10 个文件继续。
+- `settings_update_deep_test.dart` 从 async main 改为同步 main 是否接受；这一改动只用于在声明期同步计算 skip。
+- 167 个在途文件的处理方式。
