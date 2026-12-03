@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
-import 'package:onepanel_client/api/v2/snapshot_v2.dart';
+import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/api/v2/ssh_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
 import 'package:onepanel_client/api/v2/update_v2.dart';
@@ -99,9 +99,9 @@ void main() {
       expect(requestBody?['type'], isNotNull);
     });
 
-    test('SnapshotV2Api recreate should send OperateByID payload', () async {
-      final api = SnapshotV2Api(client);
-      await api.recreateSnapshot();
+    test('SettingV2Api recreate should send OperateByID payload', () async {
+      final api = SettingV2Api(client);
+      await api.recreateSnapshot(const SnapshotRecreate(id: 1));
 
       expect(requestMethod, 'POST');
       expect(requestPath, '/api/v2/settings/snapshot/recreate');
