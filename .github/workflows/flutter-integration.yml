@@ -7,6 +7,7 @@ jobs:
   integration-test:
     name: Integration Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,5 +34,22 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
+      - name: Require Live Test Credentials
+        env:
+          PANEL_BASE_URL: ${{ secrets.PANEL_BASE_URL }}
+          PANEL_API_KEY: ${{ secrets.PANEL_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PANEL_BASE_URL:-}" ] || [ -z "${PANEL_API_KEY:-}" ]; then
+            echo "缺少 PANEL_BASE_URL 或 PANEL_API_KEY secrets，不能把集成测试当成已运行。"
+            exit 1
+          fi
+
       - name: Run Integration Tests
-        run: flutter test test/api_client test/integration --no-pub
+        env:
+          RUN_LIVE_API_TESTS: "true"
+          RUN_INTEGRATION_TESTS: "false"
+          RUN_DESTRUCTIVE_TESTS: "false"
+          PANEL_BASE_URL: ${{ secrets.PANEL_BASE_URL }}
+          PANEL_API_KEY: ${{ secrets.PANEL_API_KEY }}
+        run: dart run test/scripts/test_runner.dart integration
