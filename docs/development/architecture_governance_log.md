@@ -6722,3 +6722,58 @@ I-118 用同样的逐个核对方式处理一个干净客户端里的零引用�
 - 是否需要「跨站访问」「Composer 执行」「批量证书申请」界面（对应客户端方法已删除）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-118 认证与防火墙客户端删掉没有调用方的方法
+
+- 日期：2026-12-04
+- 主题：继续逐个核对客户端方法，删除认证客户端 5 个与防火墙客户端 3 个零引用方法。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 问题
+
+| 客户端 | 方法 | 端点 | 判定 |
+| --- | --- | --- | --- |
+| `auth_v2` | `getWelcome` | `/core/auth/welcome` | 欢迎页内容没有界面使用 |
+| `auth_v2` | `updateApiConfig` | `/core/auth/api/update` | API 密钥只做了生成，没有修订入口 |
+| `auth_v2` | `resetExpiredPassword` | `/core/auth/expired/reset` | 密码过期重置流程未实现 |
+| `auth_v2` | `passkeyBeginLogin`、`passkeyFinishLogin` | `/core/auth/passkey/begin`、`/passkey/finish` | Passkey 只接了注册与管理，登录未接线；`PasskeyService.authenticateCredential` 同样没有调用方 |
+| `firewall_v2` | `startFirewall`、`stopFirewall`、`restartFirewall` | 无（转发到 `operateFirewall`） | 三个只把固定 operation 包一层的方法，没有调用方；实际启停走 `operateFirewall(FirewallOperation)` |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/auth_v2.dart` | 删除 5 个方法 |
+| `lib/api/v2/firewall_v2.dart` | 删除 3 个包装方法 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 路径 862 → 857、调用 994 → 989（防火墙三个包装方法本身不含 `buildApiPath`，只减认证侧 5 条） |
+| `docs/development/architecture_decisions.md` | 新增 AD-14：未接线的登录与安全流程，待决策 |
+| `docs/development/governance_backlog.md` | 新增 T-B29 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/api_client/{auth_api_client,auth_v2_alignment}... test/features/security test/features/firewall` | 64 项通过、5 项跳过（需要真实面板） |
+| 文档数字检查 | 通过：路径 857、调用 989 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `fd9ebd4f refactor(auth): 删除认证与防火墙客户端没有调用方的方法`
+
+### 已知局限
+
+- Passkey 登录与密码过期重置删除后，配套的 `PasskeyService.authenticateCredential` 也成了孤立方法；是否补流程记录在 AD-14 与 T-B29，本轮不动服务层。
+- `firewall_v2` 的启停是否应该保留便捷包装，取决于界面是否要用；目前界面走 `operateFirewall`，包装没有价值。
+- 其余客户端（`terminal_v2`、`ssl_v2`、`ai_v2`、`app_v2`、`files`、`setting_v2` 等）仍有零引用方法，都因为文件带在途改动而未处理。
+
+### 下一轮建议
+
+I-119 继续核对干净客户端（`vm_v2`、`xpack_model_downloader_v2`、`alert_v2`、`compose_v2`）的零引用方法。
+
+### 待人类决定
+
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14/T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。

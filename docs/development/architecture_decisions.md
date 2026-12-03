@@ -112,8 +112,15 @@
 - 背景：I-110 扫描发现 79 个端点出现在两个及以上客户端里。原因是多方面的：有历史遗留（`user_v2` 与 `auth_v2`）、有聚合型客户端（`setting_v2` 里写了 SSL、监控、SSH、终端、升级的端点）、也有端点本身跨模块（容器文件、编排与容器）。
 - 候选：严格按模块划分，一个端点只属于一个客户端，聚合层通过 Service/Repository 组合多个客户端；或保持少量聚合客户端，但在文件头写明它代为封装的模块清单。
 - 影响：严格划分要改调用方，涉及服务层与仓库层的取客户端方式；保持聚合则要接受同一端点多处出现，门槛是不新增重复。
-- 现状：已新增 `check_duplicate_endpoints` 把重复数量冻结在 79 个，只允许下调。
+- 现状：已新增 `check_duplicate_endpoints` 把重复数量冻结在 79 个，只允许下调；到 I-117 已降到 58 个。
 - 状态：待决策（T-B28）。
+
+### AD-14 未接线的登录与安全流程客户端方法
+
+- 背景：I-118 逐个核对客户端方法时，认证客户端里 5 个方法没有调用方：`getWelcome`（欢迎页）、`updateApiConfig`（API 密钥配置修订）、`resetExpiredPassword`（密码过期重置）、`passkeyBeginLogin` 与 `passkeyFinishLogin`（Passkey 登录两步）。配套的 `PasskeyService.authenticateCredential` 也没有调用方。这些方法按「删除优先」原则已删除。
+- 候选：需要这些流程时重新实现客户端方法并接线（Passkey 登录、密码过期强制重置、API 密钥修订）；或确认产品不做，保持删除状态。
+- 影响：删除只移除了客户端外壳，上游端点仍在 `docs/OpenSource/1Panel` 的 Swagger 里，重新实现的工作量集中在界面与状态接线。
+- 状态：待决策（T-B29）。
 
 ---
 
