@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/platform/services/ohos_channel_names.dart';
-import 'package:onepanel_client/core/platform/services/platform_download_service.dart';
+import 'package:onepanel_client/core/platform/services/platform_download_task.dart';
 import 'package:onepanel_client/core/platform/services/platform_file_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/services/app_preferences_service.dart';
@@ -23,7 +23,7 @@ class OhosDownloadProgress {
   });
 }
 
-class OhosDownloadService implements PlatformDownloadService {
+class OhosDownloadService {
   OhosDownloadService({
     required this.methodChannel,
     required this.eventChannel,
@@ -85,7 +85,6 @@ class OhosDownloadService implements PlatformDownloadService {
     );
   }
 
-  @override
   Future<String?> enqueue({
     required String url,
     required String savedDir,
@@ -101,21 +100,18 @@ class OhosDownloadService implements PlatformDownloadService {
     });
   }
 
-  @override
   Future<void> pause(String taskId) async {
     await methodChannel.invokeMethod<void>('pause', <String, Object?>{
       'taskId': taskId,
     });
   }
 
-  @override
   Future<void> resume(String taskId) async {
     await methodChannel.invokeMethod<void>('resume', <String, Object?>{
       'taskId': taskId,
     });
   }
 
-  @override
   Future<void> cancel(String taskId) async {
     await methodChannel.invokeMethod<void>('cancel', <String, Object?>{
       'taskId': taskId,
@@ -123,7 +119,6 @@ class OhosDownloadService implements PlatformDownloadService {
     _latestProgress.remove(taskId);
   }
 
-  @override
   Future<void> delete(String taskId) async {
     await methodChannel.invokeMethod<void>('delete', <String, Object?>{
       'taskId': taskId,
@@ -131,7 +126,6 @@ class OhosDownloadService implements PlatformDownloadService {
     _latestProgress.remove(taskId);
   }
 
-  @override
   Future<List<PlatformDownloadTask>> listTasks() async {
     final raw = await methodChannel.invokeListMethod<Map>('listTasks');
     return raw!.map((map) {
@@ -146,7 +140,6 @@ class OhosDownloadService implements PlatformDownloadService {
     }).toList();
   }
 
-  @override
   Future<String?> retryWithFreshAuth({
     required PlatformDownloadTask task,
     required Map<String, String> headers,
