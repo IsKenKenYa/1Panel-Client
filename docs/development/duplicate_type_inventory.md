@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | **同概念重复** | 两个定义描述同一份数据结构，字段略有出入 | 保留字段更完整、调用方更多的定义，删除另一份并迁移调用方 |
 | **异概念同名** | 两个定义语义不同却被取了同一个名字 | 改名，让名字反映各自语义 |
-| **死定义** | 两个定义都没有外部调用方，只在各自文件内部使用 | 先确认业务是否需要，再决定合并或删除 |
+| **无调用方定义** | 两个定义都没有外部调用方，只在各自文件内部使用 | 先确认业务是否需要，再决定合并或删除 |
 | **条件导入** | stub 与 web 实现共用同一类型名 | 保留，属于设计如此 |
 | **文件私有** | 以下划线开头的私有类型 | 保留，作用域仅限文件 |
 
@@ -32,18 +32,18 @@
 | `CommonBackup` | `data/models/common_models.dart` | 1 | `data/models/backup_account_models.dart` | 1 | 同概念重复，字段不同 |
 | `CommonRecover` | `data/models/common_models.dart` | 1 | `data/models/backup_account_models.dart` | 1 | 同概念重复，B 继承自己的 `CommonBackup` |
 | `RecordSearch` | `data/models/common_models.dart` | 2 | `data/models/backup_account_models.dart` | 1 | 异概念同名，A 是分页搜索基类 |
-| `ContainerComposeLogSearch` | `data/models/docker_models.dart` | 0 | `data/models/container_extension_models.dart` | 0 | 死定义，字段不同 |
+| `ContainerComposeLogSearch` | `data/models/docker_models.dart` | 0 | `data/models/container_extension_models.dart` | 0 | 无调用方定义，字段不同 |
 | `ContainerStats` | `data/models/container_models.dart` | 6 | `features/containers/containers_provider.dart` | 2 | 异概念同名，A 是单容器指标，B 是汇总卡片数据 |
-| `FileType` | `data/models/file/file_create.dart` | 0 | `features/files/file_preview_page.dart` | 0 | 死定义，语义待核对 |
+| `FileType` | `data/models/file/file_create.dart` | 0 | `features/files/file_preview_page.dart` | 0 | 无调用方定义，语义待核对 |
 | `GroupCreate` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复，字段完全一致 |
 | `GroupSearch` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复 |
 | `GroupUpdate` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复 |
-| `LogLevel` | `data/models/logs_models.dart` | 0 | `shared/widgets/log_viewer/log_parser.dart` | 0 | 死定义，语义待核对 |
+| `LogLevel` | `data/models/logs_models.dart` | 0 | `shared/widgets/log_viewer/log_parser.dart` | 0 | 无调用方定义，语义待核对 |
 | `MonitorSetting` | `data/models/monitoring_runtime_models.dart` | 4 | `api/v2/monitor_v2.dart` | 0 | 同概念重复，B 无外部调用方 |
 | `PageResult` | `data/models/common_models.dart` | 64 | `data/models/app_models.dart` | 2 | 同概念重复，A 带 `Equatable` |
-| `SSLApply` | `data/models/ssl_detail_models.dart` | 0 | `data/models/website_models.dart` | 0 | 死定义 |
-| `SSLCertificateInfo` | `data/models/ssl_models.dart` | 0 | `data/models/website_aux_models.dart` | 0 | 死定义 |
-| `SecurityConfig` | `data/models/monitoring_models.dart` | 0 | `data/models/security_models.dart` | 0 | 死定义 |
+| `SSLApply` | `data/models/ssl_detail_models.dart` | 0 | `data/models/website_models.dart` | 0 | 无调用方定义 |
+| `SSLCertificateInfo` | `data/models/ssl_models.dart` | 0 | `data/models/website_aux_models.dart` | 0 | 无调用方定义 |
+| `SecurityConfig` | `data/models/monitoring_models.dart` | 0 | `data/models/security_models.dart` | 0 | 无调用方定义 |
 | `SettingUpdate` | `data/models/setting_models.dart` | 3 | `api/v2/setting_v2.dart` | 1 | 同概念重复，B 是接口内的私有请求体 |
 | `SystemInfo` | `data/models/common_models.dart` | 4 | `data/models/setting_models.dart` | 1 | 异概念同名，A 是主机信息，B 是面板构建信息 |
 
@@ -70,7 +70,7 @@
 | 第二批 | `GroupCreate`、`GroupSearch`、`GroupUpdate` 合并到 `system_group_models.dart` | `common_models.dart` 在途改动提交 | 等待 |
 | 第三批 | `PageResult` 合并到 `common_models.dart` | `app_models.dart` 与 `app_v2.dart` 在途改动提交 | 等待 |
 | 第四批 | `ContainerStats` 重命名为 `ContainersSummaryStats` | `containers_tab.dart` 在途改动提交 | 等待 |
-| 第五批 | 死定义逐个核对业务后合并或删除 | 需要逐条确认上游接口定义 | 待核对 |
+| 第五批 | 无调用方定义逐个核对业务后合并或删除 | 需要逐条确认上游接口定义 | 待核对 |
 
 ## 守卫
 

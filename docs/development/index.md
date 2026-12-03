@@ -8,8 +8,8 @@
 | 文档 | 行数 | 标题 |
 | --- | --- | --- |
 | `api_timeout_policy.md` | 110 | 接口超时策略 |
-| `architecture_audit_20261203.md` | 670 | KenPanel 项目全景与架构体检报告 |
-| `architecture_governance_log.md` | 2627 | 架构治理迭代记录 |
+| `architecture_audit_20261203.md` | 671 | KenPanel 项目全景与架构体检报告 |
+| `architecture_governance_log.md` | 2688 | 架构治理迭代记录 |
 | `architecture_governance_roi.md` | 104 | 架构治理 ROI 排序（2026-12-03） |
 | `architecture_map.md` | 366 | KenPanel 架构地图与数据流 |
 | `cross_feature_dependencies.md` | 88 | 功能模块之间的横向依赖 |

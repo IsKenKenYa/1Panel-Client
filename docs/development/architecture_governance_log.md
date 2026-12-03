@@ -2625,3 +2625,64 @@ I-47 可以在分组选择组件的 5 个引用页面提交后完成第二批迁
 - 容器与编排是否合并（D2）。
 - 应用锁是否迁到 `lib/core/services`。
 - 设计稿目录的归属。
+
+## I-47 同名类型清单与守卫
+
+- 日期：2026-12-03
+- 主题：把「同一个类名存在两份定义」逐条查清并冻结，先阻止新增。
+- 对应任务：P1-6 模型层单一来源。
+
+### 统计结果
+
+扫描 `lib/` 的非生成代码（排除 `*.g.dart`、`*.freezed.dart`），公开顶层类型的同名情况共 17 个名字、34 处定义。另有 5 个条件导入对（`Browser*` 的 stub 与 web 实现）与 4 个文件私有类型，属于设计如此，登记为允许。
+
+17 个名字按语义分成四类：
+
+| 判定 | 数量 | 例子 |
+| --- | --- | --- |
+| 同概念重复 | 8 | `PageResult`、`GroupCreate`、`GroupUpdate`、`GroupSearch`、`CommonBackup`、`CommonRecover`、`MonitorSetting`、`SettingUpdate` |
+| 异概念同名 | 3 | `ContainerStats`、`SystemInfo`、`RecordSearch` |
+| 无调用方定义 | 6 | `ContainerComposeLogSearch`、`FileType`、`LogLevel`、`SSLApply`、`SSLCertificateInfo`、`SecurityConfig` |
+
+`PageResult` 的两份差异最明显：`common_models` 的版本带 `Equatable`，被 64 个文件使用；`app_models` 的版本用 `JsonKey` 默认值，只有 2 个文件使用。
+
+### 实现方式
+
+| 动作 | 对象 |
+| --- | --- |
+| 新增守卫 | `test/scripts/check_duplicate_types.dart` |
+| 新增基线 | `test/scripts/duplicate_type_baseline.txt`，17 行，只允许下调 |
+| 新增清单 | `docs/development/duplicate_type_inventory.md`，含判定、外部调用方数量与五批处理顺序 |
+| 接入门禁 | CI 架构守卫与 `test_runner unit` |
+
+守卫把 `dart.library.*` 条件导入的 stub 与 web 实现列入允许清单；文件私有类型（下划线开头）与生成文件不参与统计。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 守卫正向 | 退出 0：17 个名字、34 处定义 |
+| 守卫反向 | 在两个新文件里各写一个 `ProbeExtra` 类后退出 1，列出两个定义位置，随后删除探针 |
+| 清单与基线一致性 | 基线 17 行与文档表格 17 行一一对应 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `71761ccb chore(guards): 冻结同名公开类型`
+
+### 已知局限
+
+- 守卫只比较类型名，不比较字段结构；字段漂移需要人工判断。
+- 无调用方定义只统计外部调用方，文件内部的用法没有进一步核对，业务是否需要得逐条查上游接口。
+- 合并与改名全部等在前途文件提交之后，本轮没有改动任何模型代码。
+
+### 下一轮建议
+
+I-48 可以在 `monitor_v2.dart` 提交后删除 `MonitorSetting` 的无调用方定义，减少一处同名；或处理无调用方定义里字段最简单的两条。
+
+### 待人类决定
+
+- 6 个无调用方定义是删除还是保留（需要确认上游接口是否仍在使用这些请求体）。
+- `ContainerStats` 的汇总版本改名成 `ContainersSummaryStats` 是否可接受。
+- 设计稿目录的归属。
