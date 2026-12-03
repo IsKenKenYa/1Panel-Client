@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../api_client_test_base.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/dashboard_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
@@ -17,14 +18,16 @@ import 'package:onepanel_client/core/network/dio_client.dart';
 /// - updateQuickChange
 /// - systemRestart
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   late DashboardV2Api api;
   bool hasApiKey = false;
 
   setUpAll(() async {
     await TestEnvironment.initialize();
-    hasApiKey = TestEnvironment.apiKey.isNotEmpty &&
-        TestEnvironment.apiKey != 'your_api_key_here';
+    hasApiKey = TestEnvironment.canRunIntegrationTests;
 
     if (hasApiKey) {
       client = DioClient(
@@ -41,24 +44,16 @@ void main() {
       debugPrint('Dashboard API 补充测试 - 配置信息');
       debugPrint('========================================');
       debugPrint('服务器地址: ${TestEnvironment.baseUrl}');
-      debugPrint('API密钥: ${hasApiKey ? "已配置" : "未配置"}');
+      debugPrint('API密钥: ${TestEnvironment.apiKey.isNotEmpty ? "已配置" : "未配置"}');
       debugPrint('========================================\n');
 
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-      }
       expect(hasApiKey, equals(TestEnvironment.canRunIntegrationTests));
     });
   });
 
   // ==================== Top进程模块测试 ====================
   group('getTopCPUProcesses - 获取CPU占用Top进程', () {
-    test('应该成功获取CPU占用Top进程列表', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('应该成功获取CPU占用Top进程列表', skip: liveSkip, () async {
       final response = await api.getTopCPUProcesses();
 
       expect(response.statusCode, equals(200));
@@ -80,9 +75,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('响应时间应该小于3秒', () async {
-      if (!hasApiKey) return;
-
+    test('响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getTopCPUProcesses');
       timer.start();
       await api.getTopCPUProcesses();
@@ -93,12 +86,7 @@ void main() {
   });
 
   group('getTopMemoryProcesses - 获取内存占用Top进程', () {
-    test('应该成功获取内存占用Top进程列表', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('应该成功获取内存占用Top进程列表', skip: liveSkip, () async {
       final response = await api.getTopMemoryProcesses();
 
       expect(response.statusCode, equals(200));
@@ -120,9 +108,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('响应时间应该小于3秒', () async {
-      if (!hasApiKey) return;
-
+    test('响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getTopMemoryProcesses');
       timer.start();
       await api.getTopMemoryProcesses();
@@ -134,12 +120,7 @@ void main() {
 
   // ==================== 应用启动器模块测试 ====================
   group('getAppLauncher - 获取应用启动器列表', () {
-    test('应该成功获取应用启动器列表', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('应该成功获取应用启动器列表', skip: liveSkip, () async {
       final response = await api.getAppLauncher();
 
       expect(response.statusCode, equals(200));
@@ -157,9 +138,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('响应时间应该小于3秒', () async {
-      if (!hasApiKey) return;
-
+    test('响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getAppLauncher');
       timer.start();
       await api.getAppLauncher();
@@ -170,12 +149,7 @@ void main() {
   });
 
   group('getAppLauncherOption - 获取应用启动器选项', () {
-    test('应该成功获取应用启动器选项', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('应该成功获取应用启动器选项', skip: liveSkip, () async {
       final response = await api.getAppLauncherOption(
         request: {'type': 'all'},
       );
@@ -188,9 +162,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('空参数请求应该正常处理', () async {
-      if (!hasApiKey) return;
-
+    test('空参数请求应该正常处理', skip: liveSkip, () async {
       try {
         final response = await api.getAppLauncherOption();
         expect(response.statusCode, anyOf(equals(200), equals(204)));
@@ -202,12 +174,8 @@ void main() {
   });
 
   group('updateAppLauncherShow - 更新应用启动器展示', () {
-    test('应该成功更新应用启动器展示状态', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('应该成功更新应用启动器展示状态', skip: destructiveSkip ?? liveSkip,
+        () async {
       // 注意: 此测试会修改数据，仅在测试环境执行
       // 不同环境可能返回成功或业务拒绝，两者都视为接口可达。
       try {
@@ -230,12 +198,7 @@ void main() {
 
   // ==================== 快捷跳转模块测试 ====================
   group('getQuickOption - 获取快捷跳转选项', () {
-    test('应该成功获取快捷跳转选项列表', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('应该成功获取快捷跳转选项列表', skip: liveSkip, () async {
       final response = await api.getQuickOption();
 
       expect(response.statusCode, equals(200));
@@ -253,9 +216,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('响应时间应该小于3秒', () async {
-      if (!hasApiKey) return;
-
+    test('响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getQuickOption');
       timer.start();
       await api.getQuickOption();
@@ -266,12 +227,7 @@ void main() {
   });
 
   group('updateQuickChange - 更新快捷跳转配置', () {
-    test('应该成功更新快捷跳转配置', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('应该成功更新快捷跳转配置', skip: destructiveSkip ?? liveSkip, () async {
       // 注意: 此测试会修改数据，仅在测试环境执行
       // 不同环境可能返回成功或业务拒绝，两者都视为接口可达。
       try {
@@ -294,12 +250,8 @@ void main() {
 
   // ==================== 系统操作模块测试 ====================
   group('systemRestart - 系统重启/关机操作', () {
-    test('系统重启操作 - 应该返回成功或权限错误', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('系统重启操作 - 应该返回成功或权限错误', skip: destructiveSkip ?? liveSkip,
+        () async {
       // 注意: 此测试仅验证API可达性，不实际执行重启
       // 实际环境中应使用mock或跳过此测试
       try {
@@ -317,12 +269,8 @@ void main() {
       }
     });
 
-    test('系统关机操作 - 应该返回成功或权限错误', () async {
-      if (!hasApiKey) {
-        debugPrint('警告: 跳过测试 - API密钥未配置');
-        return;
-      }
-
+    test('系统关机操作 - 应该返回成功或权限错误', skip: destructiveSkip ?? liveSkip,
+        () async {
       // 注意: 此测试仅验证API可达性，不实际执行关机
       try {
         final response = await api.systemRestart('shutdown');
@@ -339,9 +287,7 @@ void main() {
       }
     });
 
-    test('无效操作参数应该返回错误', () async {
-      if (!hasApiKey) return;
-
+    test('无效操作参数应该返回错误', skip: destructiveSkip ?? liveSkip, () async {
       try {
         await api.systemRestart('invalid_operation');
         fail('应该抛出异常');
@@ -354,9 +300,7 @@ void main() {
 
   // ==================== 边界条件测试 ====================
   group('边界条件测试', () {
-    test('getDashboardBase - 自定义ioOption参数', () async {
-      if (!hasApiKey) return;
-
+    test('getDashboardBase - 自定义ioOption参数', skip: liveSkip, () async {
       final response = await api.getDashboardBase(
         ioOption: 'custom',
         netOption: 'default',
@@ -366,9 +310,7 @@ void main() {
       debugPrint('自定义ioOption参数测试成功');
     });
 
-    test('getDashboardBase - 自定义netOption参数', () async {
-      if (!hasApiKey) return;
-
+    test('getDashboardBase - 自定义netOption参数', skip: liveSkip, () async {
       final response = await api.getDashboardBase(
         ioOption: 'default',
         netOption: 'custom',
@@ -378,9 +320,7 @@ void main() {
       debugPrint('自定义netOption参数测试成功');
     });
 
-    test('getCurrentMetrics - 自定义参数组合', () async {
-      if (!hasApiKey) return;
-
+    test('getCurrentMetrics - 自定义参数组合', skip: liveSkip, () async {
       final response = await api.getCurrentMetrics(
         ioOption: 'custom',
         netOption: 'custom',
@@ -393,9 +333,7 @@ void main() {
 
   // ==================== 并发请求测试 ====================
   group('并发请求测试', () {
-    test('同时请求多个端点应该全部成功', () async {
-      if (!hasApiKey) return;
-
+    test('同时请求多个端点应该全部成功', skip: liveSkip, () async {
       final results = await Future.wait([
         api.getOperatingSystemInfo(),
         api.getDashboardBase(),
@@ -414,9 +352,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('高频请求应该稳定响应', () async {
-      if (!hasApiKey) return;
-
+    test('高频请求应该稳定响应', skip: liveSkip, () async {
       final stopwatch = Stopwatch()..start();
       const requestCount = 5;
 

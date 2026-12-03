@@ -2,12 +2,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import '../api_client_test_base.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   late FileV2Api api;
   bool hasApiKey = false;
@@ -42,16 +46,10 @@ void main() {
   });
 
   group('文件搜索 API 测试', () {
-    test('POST /files/search - 搜索根目录文件', () async {
+    test('POST /files/search - 搜索根目录文件', skip: liveSkip, () async {
       final testName = 'POST /files/search - 搜索根目录文件';
       final timer = TestPerformanceTimer(testName);
       timer.start();
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -112,13 +110,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/search - 搜索指定目录', () async {
+    test('POST /files/search - 搜索指定目录', skip: liveSkip, () async {
       final testName = 'POST /files/search - 搜索指定目录';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -152,13 +145,8 @@ void main() {
   });
 
   group('文件检查 API 测试', () {
-    test('POST /files/check - 检查文件是否存在', () async {
+    test('POST /files/check - 检查文件是否存在', skip: liveSkip, () async {
       final testName = 'POST /files/check - 检查文件是否存在';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -187,13 +175,8 @@ void main() {
   });
 
   group('文件树 API 测试', () {
-    test('POST /files/tree - 获取文件树', () async {
+    test('POST /files/tree - 获取文件树', skip: liveSkip, () async {
       final testName = 'POST /files/tree - 获取文件树';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -234,13 +217,8 @@ void main() {
   });
 
   group('文件大小 API 测试', () {
-    test('POST /files/size - 获取文件大小', () async {
+    test('POST /files/size - 获取文件大小', skip: liveSkip, () async {
       final testName = 'POST /files/size - 获取文件大小';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -271,13 +249,8 @@ void main() {
   });
 
   group('回收站 API 测试', () {
-    test('GET /files/recycle/status - 获取回收站状态', () async {
+    test('GET /files/recycle/status - 获取回收站状态', skip: liveSkip, () async {
       final testName = 'GET /files/recycle/status - 获取回收站状态';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -298,13 +271,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/recycle/search - 搜索回收站', () async {
+    test('POST /files/recycle/search - 搜索回收站', skip: liveSkip, () async {
       final testName = 'POST /files/recycle/search - 搜索回收站';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -331,13 +299,8 @@ void main() {
   });
 
   group('收藏 API 测试', () {
-    test('POST /files/favorite/search - 搜索收藏文件', () async {
+    test('POST /files/favorite/search - 搜索收藏文件', skip: liveSkip, () async {
       final testName = 'POST /files/favorite/search - 搜索收藏文件';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -364,13 +327,8 @@ void main() {
   });
 
   group('文件内容 API 测试', () {
-    test('GET /files/content - 获取文件内容', () async {
+    test('GET /files/content - 获取文件内容', skip: liveSkip, () async {
       final testName = 'GET /files/content - 获取文件内容';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -400,13 +358,8 @@ void main() {
   });
 
   group('原始响应数据测试', () {
-    test('获取原始响应数据用于调试', () async {
+    test('获取原始响应数据用于调试', skip: liveSkip, () async {
       final testName = '获取原始响应数据用于调试';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -446,13 +399,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('使用expand参数获取文件列表', () async {
+    test('使用expand参数获取文件列表', skip: liveSkip, () async {
       final testName = '使用expand参数获取文件列表';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -524,13 +472,9 @@ void main() {
   });
 
   group('文件操作 API 测试', () {
-    test('POST /files - 创建文件夹', () async {
+    test('POST /files - 创建文件夹', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files - 创建文件夹';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -564,13 +508,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/rename - 重命名文件', () async {
+    test('POST /files/rename - 重命名文件', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files/rename - 重命名文件';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -606,13 +546,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/move - 移动文件', () async {
+    test('POST /files/move - 移动文件', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files/move - 移动文件';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -654,13 +590,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/del - 删除文件', () async {
+    test('POST /files/del - 删除文件', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files/del - 删除文件';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -690,13 +622,9 @@ void main() {
   });
 
   group('压缩解压 API 测试', () {
-    test('POST /files/compress - 压缩文件', () async {
+    test('POST /files/compress - 压缩文件', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files/compress - 压缩文件';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -752,16 +680,10 @@ void main() {
   });
 
   group('文件预览 API 测试', () {
-    test('POST /files/preview - 预览文件内容', () async {
+    test('POST /files/preview - 预览文件内容', skip: liveSkip, () async {
       final testName = 'POST /files/preview - 预览文件内容';
       final timer = TestPerformanceTimer(testName);
       timer.start();
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -802,13 +724,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/preview - 预览指定行范围', () async {
+    test('POST /files/preview - 预览指定行范围',
+        skip: destructiveSkip ?? liveSkip, () async {
       final testName = 'POST /files/preview - 预览指定行范围';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -854,16 +772,10 @@ void main() {
   });
 
   group('权限管理 API 测试', () {
-    test('POST /files/user/group - 获取用户组列表', () async {
+    test('POST /files/user/group - 获取用户组列表', skip: liveSkip, () async {
       final testName = 'POST /files/user/group - 获取用户组列表';
       final timer = TestPerformanceTimer(testName);
       timer.start();
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -918,13 +830,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/mode - 修改文件权限(chmod)', () async {
+    test('POST /files/mode - 修改文件权限(chmod)',
+        skip: destructiveSkip ?? liveSkip, () async {
       final testName = 'POST /files/mode - 修改文件权限(chmod)';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -962,13 +870,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/owner - 修改文件所有者(chown)', () async {
+    test('POST /files/owner - 修改文件所有者(chown)',
+        skip: destructiveSkip ?? liveSkip, () async {
       final testName = 'POST /files/owner - 修改文件所有者(chown)';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -1026,13 +930,9 @@ void main() {
   });
 
   group('回收站恢复 API 测试', () {
-    test('POST /files/recycle/reduce - 恢复回收站文件', () async {
+    test('POST /files/recycle/reduce - 恢复回收站文件',
+        skip: destructiveSkip ?? liveSkip, () async {
       final testName = 'POST /files/recycle/reduce - 恢复回收站文件';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -1116,13 +1016,9 @@ void main() {
   });
 
   group('wget 远程下载 API 测试', () {
-    test('POST /files/wget - 下载远程文件', () async {
+    test('POST /files/wget - 下载远程文件', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files/wget - 下载远程文件';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -1133,13 +1029,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/wget - 下载小文件测试', () async {
+    test('POST /files/wget - 下载小文件测试', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files/wget - 下载小文件测试';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -1152,13 +1044,8 @@ void main() {
   });
 
   group('文件高级功能 API 测试', () {
-    test('POST /files/upload/search - 上传历史', () async {
+    test('POST /files/upload/search - 上传历史', skip: liveSkip, () async {
       final testName = 'POST /files/upload/search - 上传历史';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -1187,13 +1074,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/mount - 获取挂载信息', () async {
+    test('POST /files/mount - 获取挂载信息', skip: liveSkip, () async {
       final testName = 'POST /files/mount - 获取挂载信息';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');
@@ -1228,13 +1110,9 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /files/link/create - 创建链接', () async {
+    test('POST /files/link/create - 创建链接', skip: destructiveSkip ?? liveSkip,
+        () async {
       final testName = 'POST /files/link/create - 创建链接';
-
-      if (!hasApiKey) {
-        resultCollector.addSkipped(testName, 'API密钥未配置');
-        return;
-      }
 
       debugPrint('\n========================================');
       debugPrint('测试: $testName');

@@ -2,20 +2,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../api_client_test_base.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/dashboard_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/monitoring_models.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late DashboardV2Api api;
   bool hasApiKey = false;
 
   setUpAll(() async {
     await TestEnvironment.initialize();
-    hasApiKey = TestEnvironment.apiKey.isNotEmpty &&
-        TestEnvironment.apiKey != 'your_api_key_here';
+    hasApiKey = TestEnvironment.canRunIntegrationTests;
 
     if (hasApiKey) {
       client = DioClient(
@@ -32,22 +34,14 @@ void main() {
       debugPrint('测试配置信息');
       debugPrint('========================================');
       debugPrint('服务器地址: ${TestEnvironment.baseUrl}');
-      debugPrint('API密钥: ${hasApiKey ? "已配置" : "未配置"}');
+      debugPrint('API密钥: ${TestEnvironment.apiKey.isNotEmpty ? "已配置" : "未配置"}');
       debugPrint('========================================\n');
 
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-      }
       expect(hasApiKey, equals(TestEnvironment.canRunIntegrationTests));
     });
 
     group('getOperatingSystemInfo - 获取操作系统信息', () {
-      test('应该成功获取操作系统信息', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取操作系统信息', skip: liveSkip, () async {
         final response = await api.getOperatingSystemInfo();
 
         expect(response.statusCode, equals(200));
@@ -72,12 +66,7 @@ void main() {
     });
 
     group('getDashboardBase - 获取仪表板基础指标', () {
-      test('应该成功获取基础指标（默认参数）', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取基础指标（默认参数）', skip: liveSkip, () async {
         final response = await api.getDashboardBase();
 
         expect(response.statusCode, equals(200));
@@ -110,12 +99,7 @@ void main() {
         debugPrint('========================================\n');
       });
 
-      test('应该成功获取基础指标（自定义参数）', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取基础指标（自定义参数）', skip: liveSkip, () async {
         final response = await api.getDashboardBase(
           ioOption: 'default',
           netOption: 'default',
@@ -128,12 +112,7 @@ void main() {
     });
 
     group('getCurrentMetrics - 获取当前指标', () {
-      test('应该成功获取当前系统指标', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取当前系统指标', skip: liveSkip, () async {
         final response = await api.getCurrentMetrics();
 
         expect(response.statusCode, equals(200));
@@ -155,12 +134,7 @@ void main() {
     });
 
     group('getCurrentNode - 获取当前节点信息', () {
-      test('应该成功获取节点信息', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取节点信息', skip: liveSkip, () async {
         final response = await api.getCurrentNode();
 
         expect(response.statusCode, equals(200));
@@ -181,12 +155,7 @@ void main() {
   });
 
   group('Dashboard API性能测试', () {
-    test('getOperatingSystemInfo响应时间应该小于3秒', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getOperatingSystemInfo响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getOperatingSystemInfo');
       timer.start();
       await api.getOperatingSystemInfo();
@@ -195,12 +164,7 @@ void main() {
       expect(timer.duration.inMilliseconds, lessThan(3000));
     });
 
-    test('getDashboardBase响应时间应该小于3秒', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getDashboardBase响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getDashboardBase');
       timer.start();
       await api.getDashboardBase();
@@ -209,12 +173,7 @@ void main() {
       expect(timer.duration.inMilliseconds, lessThan(3000));
     });
 
-    test('getCurrentMetrics响应时间应该小于3秒', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getCurrentMetrics响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getCurrentMetrics');
       timer.start();
       await api.getCurrentMetrics();

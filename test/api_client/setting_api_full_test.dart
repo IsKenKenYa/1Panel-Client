@@ -3,12 +3,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import '../test_helper.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late SettingV2Api api;
   bool hasApiKey = false;
@@ -28,12 +31,7 @@ void main() {
   });
 
   group('系统设置API响应测试', () {
-    test('getSystemSettings - 获取系统设置', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getSystemSettings - 获取系统设置', skip: liveSkip, () async {
       final response = await api.getSystemSettings();
 
       debugPrint('\n========================================');
@@ -60,12 +58,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('getTerminalSettings - 获取终端设置', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getTerminalSettings - 获取终端设置', skip: liveSkip, () async {
       final response = await api.getTerminalSettings();
 
       debugPrint('\n========================================');
@@ -88,12 +81,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('getNetworkInterfaces - 获取网络接口列表', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getNetworkInterfaces - 获取网络接口列表', skip: liveSkip, () async {
       final response = await api.getNetworkInterfaces();
 
       debugPrint('\n========================================');
@@ -113,12 +101,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('getSSLInfo - 获取SSL信息', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getSSLInfo - 获取SSL信息', skip: liveSkip, () async {
       try {
         final response = await api.getSSLInfo();
 
@@ -140,12 +123,7 @@ void main() {
       }
     });
 
-    test('getUpgradeInfo - 获取升级信息', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getUpgradeInfo - 获取升级信息', skip: liveSkip, () async {
       try {
         final response = await api.getUpgradeInfo();
 
@@ -167,12 +145,7 @@ void main() {
       }
     });
 
-    test('getUpgradeReleases - 获取升级版本列表', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getUpgradeReleases - 获取升级版本列表', skip: liveSkip, () async {
       final Response<dynamic> response;
       try {
         response = await api.getUpgradeReleases();
@@ -200,12 +173,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('searchSnapshots - 搜索快照', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('searchSnapshots - 搜索快照', skip: liveSkip, () async {
       try {
         final response =
             await api.searchSnapshots(SnapshotSearch(page: 1, pageSize: 10));
@@ -228,12 +196,7 @@ void main() {
       }
     });
 
-    test('getAuthSetting - 获取认证设置', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getAuthSetting - 获取认证设置', skip: liveSkip, () async {
       try {
         final response = await api.getAuthSetting();
 
@@ -255,12 +218,7 @@ void main() {
       }
     });
 
-    test('getSSHConnection - 获取SSH连接信息', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getSSHConnection - 获取SSH连接信息', skip: liveSkip, () async {
       try {
         final response = await api.getSSHConnection();
 
@@ -284,12 +242,7 @@ void main() {
   });
 
   group('API性能测试', () {
-    test('性能基准测试', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('性能基准测试', skip: liveSkip, () async {
       final stopwatch = Stopwatch()..start();
 
       try {
