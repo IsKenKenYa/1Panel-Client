@@ -1,8 +1,9 @@
 import 'dart:io';
 
 Future<void> main(List<String> args) async {
+  final repoRoot = _findRepoRoot();
   final baselinePath = _argumentValue(args, '--baseline-file') ??
-      'test/scripts/analyze_baseline.txt';
+      '${repoRoot.path}/test/scripts/analyze_baseline.txt';
   final baselineFile = File(baselinePath);
   if (!baselineFile.existsSync()) {
     stderr.writeln('静态分析基线文件不存在: $baselinePath');
@@ -17,7 +18,7 @@ Future<void> main(List<String> args) async {
     return;
   }
 
-  final flutter = Platform.isWindows ? 'flutter.bat' : 'flutter';
+  final flutter = _flutterCommand();
   ProcessResult result;
   try {
     result = await Process.run(
@@ -37,40 +38,74 @@ Future<void> main(List<String> args) async {
   }
 
   final output = '${result.stdout}${result.stderr}';
-  File('analyze-output.txt').writeAsStringSync(output);
+  File('${repoRoot.path}/analyze-output.txt').writeAsStringSync(output);
 
   if (result.exitCode != 0) {
     stdout.write(output);
     stderr.writeln(
-      '静态分析发现错误，退出码 ${result.exitCode}；本次基线只允许 info/warning 存量，错误必须立即修复。',
+      '静态分析发现错误，退出码 ${result.exitCode}；error 必须立即修复。',
     );
     exitCode = 1;
     return;
   }
 
-  final count = _parseIssueCount(output);
-  if (count == null) {
+  final counts = _parseDiagnosticCounts(output);
+  if (counts == null) {
     stdout.write(output);
-    stderr.writeln('无法从 flutter analyze 输出中读取问题总数。');
+    stderr.writeln('无法从 flutter analyze 输出中读取诊断数量。');
     exitCode = 2;
     return;
   }
 
-  if (count > baseline) {
+  final increased = <String>[];
+  final decreased = <String>[];
+  for (final level in const <String>['info', 'warning', 'error']) {
+    final current = counts[level]!;
+    final allowed = baseline[level]!;
+    if (current > allowed) {
+      increased.add('$level $current > $allowed');
+    } else if (current < allowed) {
+      decreased.add('$level $current < $allowed');
+    }
+  }
+
+  if (increased.isNotEmpty) {
     stdout.write(output);
-    stderr.writeln(
-      '静态分析问题数增加: 当前 $count，基线 $baseline。请修复新增问题，或经评审后下调基线。',
-    );
+    stderr.writeln('静态分析问题数增加: ${increased.join('，')}。请修复新增问题。');
     exitCode = 1;
     return;
   }
 
-  if (count < baseline) {
-    stdout.writeln(
-      '静态分析问题数下降: 当前 $count，基线 $baseline。建议把基线下调为 $count。',
-    );
+  if (decreased.isNotEmpty) {
+    stdout.writeln('静态分析问题数下降: ${decreased.join('，')}。建议下调对应基线。');
   }
-  stdout.writeln('静态分析基线检查通过: 当前 $count 项，基线 $baseline 项。');
+  stdout.writeln(
+    '静态分析基线检查通过: info ${counts['info']}/${baseline['info']}，'
+    'warning ${counts['warning']}/${baseline['warning']}，'
+    'error ${counts['error']}/${baseline['error']}。',
+  );
+}
+
+Directory _findRepoRoot() {
+  var directory = Directory.current;
+  while (true) {
+    if (File('${directory.path}/pubspec.yaml').existsSync()) {
+      return directory;
+    }
+    final parent = directory.parent;
+    if (parent.path == directory.path) {
+      return Directory.current;
+    }
+    directory = parent;
+  }
+}
+
+String _flutterCommand() {
+  final configured = Platform.environment['FLUTTER_BIN']?.trim();
+  if (configured != null && configured.isNotEmpty) {
+    return configured;
+  }
+  return Platform.isWindows ? 'flutter.bat' : 'flutter';
 }
 
 String? _argumentValue(List<String> args, String name) {
@@ -86,25 +121,52 @@ String? _argumentValue(List<String> args, String name) {
   return null;
 }
 
-int? _readBaseline(File file) {
+Map<String, int>? _readBaseline(File file) {
+  final values = <String, int>{};
   for (final line in file.readAsLinesSync()) {
     final trimmed = line.trim();
     if (trimmed.isEmpty || trimmed.startsWith('#')) {
       continue;
     }
-    return int.tryParse(trimmed);
+    final parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length != 2) {
+      return null;
+    }
+    final level = parts.first;
+    if (!const <String>{'info', 'warning', 'error'}.contains(level)) {
+      return null;
+    }
+    if (values.containsKey(level)) {
+      return null;
+    }
+    final value = int.tryParse(parts.last);
+    if (value == null || value < 0) {
+      return null;
+    }
+    values[level] = value;
   }
-  return null;
-}
-
-int? _parseIssueCount(String output) {
-  if (output.contains('No issues found')) {
-    return 0;
-  }
-  final matches = RegExp(r'(\d+) issues? found\.').allMatches(output);
-  if (matches.isEmpty) {
+  if (values.keys.toSet().length != 3) {
     return null;
   }
-  final match = matches.last;
-  return int.parse(match.group(1)!);
+  return values;
+}
+
+Map<String, int>? _parseDiagnosticCounts(String output) {
+  final counts = <String, int>{'info': 0, 'warning': 0, 'error': 0};
+  final pattern = RegExp(
+    r'^\s*(info|warning|error)\s*•',
+    multiLine: true,
+  );
+  final matches = pattern.allMatches(output);
+  if (matches.isEmpty) {
+    if (output.contains('No issues found')) {
+      return counts;
+    }
+    return null;
+  }
+  for (final match in matches) {
+    final level = match.group(1)!;
+    counts[level] = counts[level]! + 1;
+  }
+  return counts;
 }
