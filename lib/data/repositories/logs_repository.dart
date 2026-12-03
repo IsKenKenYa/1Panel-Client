@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/data/models/logs_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 import 'package:onepanel_client/data/models/system_log_models.dart';
 
 class LogsRepository {
@@ -32,11 +33,7 @@ class LogsRepository {
   ) async {
     final api = await _ensureLogsApi();
     final response = await api.searchOperationLogs(request);
-    return response.data ??
-        const PageResult<OperationLogEntry>(
-          items: <OperationLogEntry>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<OperationLogEntry>();
   }
 
   Future<PageResult<LoginLogEntry>> searchLoginLogs(
@@ -44,8 +41,7 @@ class LogsRepository {
   ) async {
     final api = await _ensureLogsApi();
     final response = await api.searchLoginLogs(request);
-    return response.data ??
-        const PageResult<LoginLogEntry>(items: <LoginLogEntry>[], total: 0);
+    return response.data ?? emptyPageResult<LoginLogEntry>();
   }
 
   Future<List<String>> loadSystemLogFiles() async {

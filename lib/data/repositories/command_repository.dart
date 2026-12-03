@@ -3,6 +3,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/command_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class CommandRepository {
   CommandRepository({
@@ -27,11 +28,7 @@ class CommandRepository {
     );
     final api = await _ensureApi();
     final response = await api.searchCommands(request);
-    return response.data ??
-        const PageResult<CommandInfo>(
-          items: <CommandInfo>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<CommandInfo>();
   }
 
   Future<List<CommandInfo>> listCommands({String type = 'command'}) async {

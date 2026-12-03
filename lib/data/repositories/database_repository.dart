@@ -8,6 +8,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/data/models/database_option_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class DatabaseRepository {
   DatabaseRepository({ApiClientManager? clientManager, ApiConfig? config})
@@ -134,12 +135,7 @@ class DatabaseRepository {
     switch (scope) {
       case DatabaseScope.mysql:
         if (targetDatabase == null || targetDatabase.isEmpty) {
-          return const PageResult<DatabaseListItem>(
-            items: <DatabaseListItem>[],
-            total: 0,
-            page: 1,
-            pageSize: 20,
-          );
+          return emptyPageResult<DatabaseListItem>();
         }
         final response = await api.searchMysqlDatabases(
           DatabaseSearch(
@@ -160,12 +156,7 @@ class DatabaseRepository {
         );
       case DatabaseScope.postgresql:
         if (targetDatabase == null || targetDatabase.isEmpty) {
-          return const PageResult<DatabaseListItem>(
-            items: <DatabaseListItem>[],
-            total: 0,
-            page: 1,
-            pageSize: 20,
-          );
+          return emptyPageResult<DatabaseListItem>();
         }
         final response = await api.searchPostgresqlDatabases(
           DatabaseSearch(
@@ -201,12 +192,7 @@ class DatabaseRepository {
         );
       case DatabaseScope.mongodb:
         if (targetDatabase == null || targetDatabase.isEmpty) {
-          return const PageResult<DatabaseListItem>(
-            items: <DatabaseListItem>[],
-            total: 0,
-            page: 1,
-            pageSize: 20,
-          );
+          return emptyPageResult<DatabaseListItem>();
         }
         final response = await api.searchMongodbDatabases(
           DatabaseSearch(

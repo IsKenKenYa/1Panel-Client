@@ -2,6 +2,7 @@ import 'package:onepanel_client/api/v2/script_library_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/script_run_ws_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 import 'package:onepanel_client/data/models/script_library_models.dart';
 
 class ScriptLibraryRepository {
@@ -26,11 +27,7 @@ class ScriptLibraryRepository {
   ) async {
     final api = await _ensureApi();
     final response = await api.searchScripts(request);
-    return response.data ??
-        const PageResult<ScriptLibraryInfo>(
-          items: <ScriptLibraryInfo>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<ScriptLibraryInfo>();
   }
 
   Future<void> syncScripts(String taskId) async {

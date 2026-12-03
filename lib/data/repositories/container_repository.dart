@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class ContainerRepository {
   ContainerRepository({
@@ -34,7 +35,7 @@ class ContainerRepository {
   }) async {
     final api = await _ensureComposeApi();
     final response = await api.listComposes(page: page, pageSize: pageSize);
-    return response.data ?? PageResult<ComposeProject>(items: [], total: 0);
+    return response.data ?? emptyPageResult<ComposeProject>();
   }
 
   /// 订阅容器日志流。服务端以 SSE 帧推送，取消经取消令牌传到网络层。

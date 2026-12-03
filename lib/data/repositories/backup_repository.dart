@@ -6,6 +6,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
 import 'package:onepanel_client/data/models/backup_request_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class BackupRepository {
   BackupRepository({
@@ -33,11 +34,7 @@ class BackupRepository {
   ) async {
     final api = await _ensureBackupApi();
     final response = await api.searchBackupAccounts(request);
-    return response.data ??
-        const PageResult<BackupAccountInfo>(
-          items: <BackupAccountInfo>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<BackupAccountInfo>();
   }
 
   Future<List<BackupOption>> getOptions() async {
@@ -121,18 +118,14 @@ class BackupRepository {
   ) async {
     final api = await _ensureBackupApi();
     final response = await api.searchBackupRecords(request);
-    return response.data ??
-        const PageResult<BackupRecord>(items: <BackupRecord>[], total: 0);
-  }
+    return response.data ?? emptyPageResult<BackupRecord>();  }
 
   Future<PageResult<BackupRecord>> searchRecordsByCronjob(
     BackupRecordByCronjobQuery request,
   ) async {
     final api = await _ensureBackupApi();
     final response = await api.searchBackupRecordsByCronjob(request);
-    return response.data ??
-        const PageResult<BackupRecord>(items: <BackupRecord>[], total: 0);
-  }
+    return response.data ?? emptyPageResult<BackupRecord>();  }
 
   Future<List<RecordFileSize>> loadRecordSizes(
     BackupRecordSizeQuery request,

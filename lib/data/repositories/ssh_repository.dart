@@ -5,6 +5,7 @@ import 'package:onepanel_client/api/v2/ssh_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/process_ws_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 import 'package:onepanel_client/data/models/process_models.dart';
 import 'package:onepanel_client/data/models/ssh_cert_models.dart';
 import 'package:onepanel_client/data/models/ssh_log_models.dart';
@@ -66,8 +67,7 @@ class SSHRepository {
       SshCertSearchRequest request) async {
     final api = await _ensureApi();
     final response = await api.searchSshCerts(request);
-    return response.data ??
-        const PageResult<SshCertInfo>(items: <SshCertInfo>[], total: 0);
+    return response.data ?? emptyPageResult<SshCertInfo>();
   }
 
   Future<void> createCert(SshCertOperate request) async {
@@ -94,8 +94,7 @@ class SSHRepository {
       SshLogSearchRequest request) async {
     final api = await _ensureApi();
     final response = await api.searchSshLogs(request);
-    return response.data ??
-        const PageResult<SshLogEntry>(items: <SshLogEntry>[], total: 0);
+    return response.data ?? emptyPageResult<SshLogEntry>();
   }
 
   Future<String> exportLogs(SshLogSearchRequest request) async {

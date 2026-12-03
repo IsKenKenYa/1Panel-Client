@@ -6,6 +6,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class OrchestrationRepository {
   OrchestrationRepository({ApiClientManager? clientManager})
@@ -128,7 +129,7 @@ class OrchestrationRepository {
   ) async {
     final api = await _getDockerApi();
     final response = await api.searchImages(request);
-    return response.data ?? const PageResult(items: [], total: 0);
+    return response.data ?? emptyPageResult<Map<String, dynamic>>();
   }
 
   Future<List<DockerNetwork>> loadNetworks() async {

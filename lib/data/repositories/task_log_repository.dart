@@ -2,6 +2,7 @@ import 'package:onepanel_client/api/v2/task_log_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/file/file_read_by_line.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 import 'package:onepanel_client/data/models/task_log_models.dart';
 
 class TaskLogRepository {
@@ -21,8 +22,7 @@ class TaskLogRepository {
   Future<PageResult<TaskLog>> searchTaskLogs(TaskLogSearch request) async {
     final api = await _ensureApi();
     final response = await api.searchTaskLogs(request);
-    return response.data ??
-        const PageResult<TaskLog>(items: <TaskLog>[], total: 0);
+    return response.data ?? emptyPageResult<TaskLog>();
   }
 
   Future<int> loadExecutingTaskCount() async {

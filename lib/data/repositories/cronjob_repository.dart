@@ -4,6 +4,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/cronjob_form_request_models.dart';
 import 'package:onepanel_client/data/models/cronjob_list_models.dart';
 import 'package:onepanel_client/data/models/cronjob_record_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/core/services/group_service.dart';
 
@@ -33,8 +34,7 @@ class CronjobRepository {
   ) async {
     final api = await _ensureApi();
     final response = await api.searchCronjobs(request);
-    return response.data ??
-        const PageResult<CronjobSummary>(items: <CronjobSummary>[], total: 0);
+    return response.data ?? emptyPageResult<CronjobSummary>();
   }
 
   /// Searches cronjobs and enriches each item with a [nextHandlePreview]
@@ -110,11 +110,7 @@ class CronjobRepository {
   ) async {
     final api = await _ensureApi();
     final response = await api.searchCronjobRecords(request);
-    return response.data ??
-        const PageResult<CronjobRecordInfo>(
-          items: <CronjobRecordInfo>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<CronjobRecordInfo>();
   }
 
   Future<String> loadRecordLog(int id) async {

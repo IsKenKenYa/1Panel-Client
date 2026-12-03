@@ -7,6 +7,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/host_asset_models.dart';
 import 'package:onepanel_client/data/models/host_models.dart';
 import 'package:onepanel_client/data/models/host_tree_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class HostAssetRepository {
   HostAssetRepository({
@@ -47,11 +48,7 @@ class HostAssetRepository {
     );
     final api = await _ensureApi();
     final response = await api.searchHostAssets(request);
-    return response.data ??
-        const PageResult<HostInfo>(
-          items: <HostInfo>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<HostInfo>();
   }
 
   Future<HostInfo> getHostById(int id) async {
