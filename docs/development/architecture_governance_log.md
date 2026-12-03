@@ -4458,3 +4458,65 @@ I-77 处理 T-B19 的门禁范围，或者继续 P1-20 的请求体批次（工�
 - T-B19：顶层用例并入 `unit`，还是单独建 `features` 目标。
 - 工具箱三个设备方法的请求体修正要先确定界面的字段来源。
 - D13：两页证书健康度配色是否统一。
+
+## I-77 Fail2ban 配置按单项提交
+
+- 日期：2026-12-03
+- 主题：修正 Fail2ban 配置更新的请求体，把批量字段改成上游要求的单项键值对。
+- 对应问题：P1-20 的工具箱部分。
+
+### 发现
+
+| 事实 | 证据 |
+| --- | --- |
+| 上游 `/toolbox/fail2ban/update` 绑定 `dto.Fail2BanUpdate{key, value}` | `agent/app/api/v2/fail2ban.go:102` |
+| `key` 允许的取值是 `port`、`bantime`、`findtime`、`maxretry`、`banaction`、`logpath` | `agent/app/dto/fail2ban.go:22` |
+| 启用与停用走 `/toolbox/fail2ban/operate` | 1Panel 前端各设置抽屉一次只提交一个键值对 |
+| 客户端一次发 5 个字段，其中 `isEnable` 不在允许集合内 | `Fail2banUpdate` 模型与 `toolbox_fail2ban_provider.dart` |
+
+原来的请求体既缺少 `key`，又把不属于更新接口的 `isEnable` 一起发出，真实面板会校验失败。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/models/toolbox_models.dart` | `Fail2banUpdate` 改为 `{key, value}`，`toJson` 与 `fromJson` 同步 |
+| `lib/features/toolbox/services/toolbox_fail2ban_service.dart` | `updateConfig(Fail2banUpdate)` 改为 `saveConfig(...)`：只提交与当前值不同的非空项，逐条发送；启用状态变化时调用 `operate('enable'/'disable')`；未传当前值时先取一次基础信息 |
+| `lib/features/toolbox/providers/toolbox_fail2ban_provider.dart` | 调用新的 `saveConfig`，传入已加载的 `_baseInfo`，省掉一次基础信息请求 |
+| `lib/core/channel/native_channel_harmony_host.dart` | `saveNativeFail2ban` 解析原生参数后走同一个 `saveConfig` |
+| `test/api/toolbox_api_test.dart` | 模型用例改为断言 `{key, value}` |
+| `test/features/toolbox/providers/toolbox_fail2ban_provider_test.dart` | 假服务改为覆盖 `saveConfig`，断言调用计数 |
+| `test/features/toolbox/services/toolbox_fail2ban_service_test.dart` | 新增三条例行：只提交变更项、启用状态变化调 `operate`、未传当前值先取基础信息 |
+| `test/scripts/api_request_body_baseline.txt` | 删除 `updateFail2ban` 与 `database_v2|deleteDatabase` 两条 |
+| `docs/development/api_request_body_inventory.md` | 两条标记为已处理 |
+
+Harmony 原生页面的参数形状没有变化，仍然传 `bantime`、`findtime`、`maxretry`、`port`、`isEnable`，由 Dart 侧转成逐项更新与启停操作。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/toolbox` | 24 项全部通过 |
+| `flutter test test/api/toolbox_api_test.dart` | 通过 |
+| 请求体字段检查 | 基线从 24 条降到 22 条，退出 0 |
+
+### 提交
+
+- `a91e8569 fix(toolbox): Fail2ban 配置改为按单项提交`
+
+### 已知局限
+
+- 界面仍然是四个输入框加一个启用开关一起保存，与 1Panel 前端「每项一个抽屉」的交互不同。改动交互属于产品决定。
+- 空值的项被跳过，用户清空某个字段不会把它改成空；这与上游校验规则相关，需要产品确认清空语义。
+- `banaction` 与 `logpath` 两个上游允许的键，界面没有入口。
+
+### 下一轮建议
+
+I-78 处理同样属于「批量字段对单项接口」的设备配置（`updateDeviceConf`）与交换分区（`updateDeviceSwap`）。设备配置可按 `Hostname`、`DNS`、`Ntp` 三个键逐条提交；交换分区需要路径与大小，界面要改。
+
+### 待人类决定
+
+- Fail2ban 配置界面是否改成逐项编辑。
+- 交换分区的界面是否补上路径选择与大小输入。
+- D13：两页证书健康度配色是否统一。
