@@ -91,6 +91,7 @@ jobs:
           dart run test/scripts/generate_doc_index.dart --check
           dart run test/scripts/check_empty_catches.dart
           dart run test/scripts/check_log_packages.dart
+          dart run test/scripts/check_directory_layout.dart
           dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary

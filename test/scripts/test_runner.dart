@@ -395,6 +395,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_log_packages.dart'],
     );
+    printHeader('目录布局检查');
+    final directoryLayoutExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_directory_layout.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -404,6 +409,7 @@ class TestRunner {
     if (docIndexExitCode != 0) failures++;
     if (emptyCatchExitCode != 0) failures++;
     if (logPackageExitCode != 0) failures++;
+    if (directoryLayoutExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
