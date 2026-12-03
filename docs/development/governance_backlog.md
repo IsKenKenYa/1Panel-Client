@@ -570,6 +570,26 @@
 - 验收：每个端点要么有界面入口，要么在台账标注「不做」。
 - 风险：容器日志下载与模版批量创建涉及文件写入与批量提交，需要先定义交互。记录见 `architecture_decisions.md` 的 AD-15。
 
+### T-B31 原生通道分层治理（26 处直接取用）
+
+- 对应问题：P1-4（跨层访问）、P1-2（平行实现）。
+- 前置：无。
+- 状态：进行中（I-120 已迁移 5 处，新增门禁冻结存量）。
+- 现象：`test/scripts/check_channel_direct_api.dart` 报告 `lib/core/channel` 下 9 个文件共 26 处直接取 API 客户端：
+
+| 文件 | 处数 |
+| --- | --- |
+| `native_channel_write_handlers.dart` | 7 |
+| `native_channel_read_containers.dart` | 5 |
+| `native_channel_container_deep_handlers.dart` | 3 |
+| `native_channel_harmony_databases.dart` | 3 |
+| `native_channel_apps.dart`、`native_channel_harmony_host.dart`、`native_channel_database_deep_handlers.dart` | 各 2 |
+| `native_channel_read_website.dart`、`native_channel_read_automation.dart` | 各 1 |
+
+- 处理方式：按模块逐批把通道里的直接取用换成服务或仓库方法；仓库缺少对应方法时先在仓库补方法。I-120 已把数据库删除与网站重定向、真实 IP 三组迁到仓库。
+- 验收：基线清零，通道层不再出现 `ApiClientManager.instance.get*Api`。
+- 风险：通道层大量 handler 用辅助函数集中取客户端（例如 `_websiteApi()`），迁移要顺带调整调用方；仓库方法的参数形状与通道 payload 不完全一致时需要在仓库做转换。
+
 ## 任务依赖图
 
 ```mermaid

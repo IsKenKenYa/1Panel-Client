@@ -6847,3 +6847,65 @@ I-120 继续核对干净客户端的零引用方法（`runtime_v2`、`vm_v2`、`
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-120 原生通道的数据库删除与网站配置改走仓库
+
+- 日期：2026-12-04
+- 主题：把原生通道里 5 处直接取客户端的调用改走仓库，并新增门禁冻结其余存量。
+- 对应问题：P1-4（跨层访问）、P1-2（平行实现）。
+
+### 问题
+
+按分层规则，原生通道应走「服务/仓库 → API」。实际有 9 个通道文件共 26 处直接取 API 客户端。其中三组调用对应的仓库方法早已存在却没有调用方，属于「通道绕开仓库、仓库方法闲置」的双向浪费：
+
+| 通道调用 | 现在改走 | 仓库方法 |
+| --- | --- | --- |
+| `ApiClientManager.instance.getDatabaseApi()` 后按类型删库与依赖检查（`native_channel_harmony_databases.dart`） | `DatabaseRepository.checkDeleteDatabase` 与 `deleteDatabase` | 新补 `checkDeleteDatabase`，删除闲置的 `deleteMongodb`、`checkDeleteMongodb` |
+| `updateWebsiteRedirectConfig` 直接调用（`native_channel_write_handlers.dart`） | `WebsiteConfigRepository.updateRedirectRules` | 已有，签名从 `(websiteId, request)` 收成 `(request)` |
+| `updateWebsiteRealIpConfig` 直接调用（`native_channel_write_handlers.dart`） | `WebsiteConfigRepository.updateRealIpConfig` | 已有 |
+| `getWebsiteRealIpConfig` 直接调用（`native_channel_read_website.dart`） | `WebsiteConfigRepository.getRealIpConfig` | 已有 |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/database_repository.dart` | 新增 `checkDeleteDatabase`（按 scope 分派到 mysql、pg、mongodb 三个检查端点）；删除 `deleteMongodb`、`checkDeleteMongodb` |
+| `lib/data/repositories/website_config_repository.dart` | `updateRedirectRules` 去掉没用到的 `websiteId` 参数 |
+| `lib/core/channel/native_channel_harmony_databases.dart` | 删除改为 `DatabaseRepository` 的检查加执行，去掉直接取客户端 |
+| `lib/core/channel/native_channel_write_handlers.dart` | 重定向与真实 IP 两处改走仓库 |
+| `lib/core/channel/native_channel_read_website.dart` | 真实 IP 读取改走仓库 |
+| `test/scripts/check_channel_direct_api.dart`、`channel_direct_api_baseline.txt` | 新增门禁，按文件冻结 26 处直接取用，只允许下调 |
+| `test/scripts/test_runner.dart`、`.github/workflows/flutter-ci.yml`、`guard_reference.md` | 接入第 23 个脚本 |
+| `docs/development/governance_backlog.md` | 新增 T-B31，列出 26 处的文件分布与迁移方式 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/databases test/features/websites test/core/channel` | 391 项全部通过 |
+| 原生通道分层检查 | 通过：当前 26 处（迁移后从 31 处降到 26 处） |
+| 文档数字检查 | 通过：路径 850、调用 979（迁移不改变端点数量） |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项；第 23 个门禁输出「当前 26 处」 |
+
+### 提交
+
+- `1ce4bc55 refactor(channel): 原生通道的数据库删除与网站配置改走仓库`
+- `172f214e test(guards): 新增原生通道分层检查并冻结 26 处直接取用`
+
+### 已知局限
+
+- 门禁的正则只认 `ApiClientManager.instance.get…Api(` 这一种写法；通过辅助函数（如 `_websiteApi()`）间接取用时，每个辅助函数只算 1 处，实际调用面更大。
+- 迁移后 `native_channel_write_handlers.dart` 仍有 7 处直接取用，`native_channel_read_containers.dart` 5 处，按 T-B31 的模块分批继续。
+- 数据库删除的依赖检查现在统一走 `DatabaseRepository.checkDeleteDatabase`，但它的返回约定是「依赖项名称列表」，与原先按 `Map` 解析的写法不同；原生侧展示依赖项时要用新结构。
+
+### 下一轮建议
+
+I-121 继续 T-B31：迁移 `native_channel_read_containers.dart` 的 5 处与 `native_channel_container_deep_handlers.dart` 的 3 处，容器模块已有仓库与方法可复用。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
