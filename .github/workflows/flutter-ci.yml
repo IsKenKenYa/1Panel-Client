@@ -104,6 +104,7 @@ jobs:
           dart run test/scripts/check_no_server_magic_string.dart
           dart run test/scripts/check_machine_coded_exceptions.dart
           dart run test/scripts/check_l10n_key_parity.dart
+          dart run test/scripts/check_l10n_generated_sync.dart
           dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary

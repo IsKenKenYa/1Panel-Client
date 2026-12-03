@@ -460,6 +460,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_l10n_key_parity.dart'],
     );
+    printHeader('本地化生成文件同步检查');
+    final l10nGeneratedSyncExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_l10n_generated_sync.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -482,6 +487,7 @@ class TestRunner {
     if (noServerMagicExitCode != 0) failures++;
     if (machineCodedExceptionExitCode != 0) failures++;
     if (l10nKeyParityExitCode != 0) failures++;
+    if (l10nGeneratedSyncExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');

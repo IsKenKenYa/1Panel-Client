@@ -24,7 +24,7 @@
 | `envelope_unwrapping_inventory.md` | 83 | 信封解包清单 |
 | `error_presentation_inventory.md` | 64 | 错误文案呈现清单 |
 | `governance_backlog.md` | 573 | 治理任务池 |
-| `guard_reference.md` | 77 | 门禁脚本参考 |
+| `guard_reference.md` | 78 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |

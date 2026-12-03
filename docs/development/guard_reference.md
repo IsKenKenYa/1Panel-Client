@@ -38,6 +38,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_no_server_magic_string.dart` | `lib/` 里不得再出现「未配置服务器」的历史异常文本 | 无（要求 0 处） | 改用 `NoServerConfiguredException` 并按类型判断 |
 | `check_machine_coded_exceptions.dart` | `Exception`/`StateError`/`ArgumentError` 的文本不得只由小写字母、数字与下划线组成（机器编码） | 无（要求 0 处） | 改用专门异常类型；需要文本时写完整中文说明 |
 | `check_l10n_key_parity.dart` | 两份 ARB 的键集合与占位符必须一致；英文 ARB 的 `@键.placeholders` 声明必须与正文参数对应 | 无（要求 0 处差异） | 补齐缺失的键或参数并重新生成；当前各 4,379 个键 |
+| `check_l10n_generated_sync.dart` | ARB 里的每个键都必须在三份生成文件里出现对应成员 | 无（要求 0 处缺失） | 运行 `flutter gen-l10n` 重新生成后再提交 |
 
 ## 基线的维护规则
 
