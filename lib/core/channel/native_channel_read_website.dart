@@ -2,6 +2,7 @@ import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../api/v2/website_v2.dart';
+import '../../data/repositories/website_config_repository.dart';
 import '../services/logger/logger_service.dart';
 
 /// B1 网站配置中心读通道使用的网站 V2 API（按需构造）。
@@ -166,7 +167,7 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return <String, dynamic>{};
       }
-      return await (await _websiteApi()).getWebsiteRealIpConfig(id);
+      return await WebsiteConfigRepository().getRealIpConfig(id);
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'Failed to get website real ip for native: $e');
       return <String, dynamic>{};

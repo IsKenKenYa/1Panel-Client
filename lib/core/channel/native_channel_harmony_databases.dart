@@ -208,33 +208,12 @@ class HarmonyDatabaseHandlers {
       return DatabasesService(repository: DatabaseRepository(config: config))
           .unbindRemoteDatabase(item.id!);
     }
-    final api = await ApiClientManager.instance.getDatabaseApi();
-    final request = {
-      'id': item.id!,
-      'type': item.engine,
-      'database': item.lookupName,
-    };
-    final dependencies = switch (item.scope) {
-      DatabaseScope.mysql => (await api.deleteMysqlDatabaseCheck(request)).data,
-      DatabaseScope.postgresql =>
-        (await api.deletePostgresqlDatabaseCheck(request)).data,
-      DatabaseScope.mongodb =>
-        (await api.deleteMongodbDatabaseCheck(request)).data,
-      _ => throw ArgumentError.value(item.scope, 'scope'),
-    };
-    if (dependencies != null && dependencies.isNotEmpty) {
-      return dependencies.map((entry) => (entry as Map)['name'] as String).toList();
+    final repository = DatabaseRepository();
+    final dependencies = await repository.checkDeleteDatabase(item);
+    if (dependencies.isNotEmpty) {
+      return dependencies;
     }
-    switch (item.scope) {
-      case DatabaseScope.mysql:
-        await api.deleteMysqlDatabase(request);
-      case DatabaseScope.postgresql:
-        await api.deletePostgresqlDatabase(request);
-      case DatabaseScope.mongodb:
-        await api.deleteMongodbDatabase(request);
-      default:
-        throw ArgumentError.value(item.scope, 'scope');
-    }
+    await repository.deleteDatabase(item);
     return [];
   }
 

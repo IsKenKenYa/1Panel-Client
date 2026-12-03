@@ -58,6 +58,7 @@ import '../../features/websites/services/websites_service.dart';
 import '../../data/models/website_models.dart';
 import '../../data/models/website_ssl_crud_models.dart';
 import '../../data/repositories/website_repository.dart';
+import '../../data/repositories/website_config_repository.dart';
 import '../../core/config/api_config.dart';
 import '../../core/config/debug_seed_config.dart';
 import 'package:flutter/foundation.dart';
@@ -448,7 +449,7 @@ class NativeChannelWriteHandlers {
       if (name.isEmpty) {
         return {'success': false, 'error': 'name is required'};
       }
-      await (await _websiteApi()).updateWebsiteRedirectConfig({
+      await WebsiteConfigRepository().updateRedirectRules({
         'websiteID': websiteID,
         'operate': operate,
         'enable': arguments['enable'] ?? false,
@@ -671,7 +672,7 @@ class NativeChannelWriteHandlers {
       if (open && ipHeader == 'other' && ipOther.isEmpty) {
         return {'success': false, 'error': 'ipOther is required'};
       }
-      await (await _websiteApi()).updateWebsiteRealIpConfig({
+      await WebsiteConfigRepository().updateRealIpConfig({
         'websiteID': websiteID,
         'open': open,
         'ipFrom': ipFrom.isEmpty ? '127.0.0.1' : ipFrom,

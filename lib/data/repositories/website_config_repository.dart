@@ -204,9 +204,8 @@ class WebsiteConfigRepository {
     return api.getWebsiteRedirectConfig({'websiteId': websiteId});
   }
 
-  /// Update redirect rules for a website.
-  Future<void> updateRedirectRules(
-      int websiteId, Map<String, dynamic> request) async {
+  /// 更新重定向规则。请求体自带 `websiteID`，与上游 `/websites/redirect/update` 一致。
+  Future<void> updateRedirectRules(Map<String, dynamic> request) async {
     final api = await _ensureApi();
     await api.updateWebsiteRedirectConfig(request);
   }

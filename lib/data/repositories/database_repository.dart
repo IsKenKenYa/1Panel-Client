@@ -548,24 +548,32 @@ class DatabaseRepository {
     }
   }
 
-  Future<void> deleteMongodb(DatabaseListItem item) async {
+  /// 删除前检查依赖对象。按数据库类型走各自的检查端点，返回依赖项名称。
+  ///
+  /// 原生通道的删除流程也走这里，数据库删除的检查与执行只有一个实现。
+  Future<List<String>> checkDeleteDatabase(DatabaseListItem item) async {
+    final id = item.id;
+    if (id == null) {
+      throw ArgumentError('删除数据库需要条目带有 id');
+    }
     final api = await _getApi();
-    await api.deleteMongodbDatabase({
-      'id': item.id!,
+    final request = <String, dynamic>{
+      'id': id,
       'type': item.engine,
       'database': item.lookupName,
-    });
-  }
-
-  Future<List<Map<String, dynamic>>> checkDeleteMongodb(
-      DatabaseListItem item) async {
-    final api = await _getApi();
-    final response = await api.deleteMongodbDatabaseCheck({
-      'id': item.id!,
-      'type': item.engine,
-      'database': item.lookupName,
-    });
-    return response.data ?? const <Map<String, dynamic>>[];
+    };
+    final raw = switch (item.scope) {
+      DatabaseScope.mysql => (await api.deleteMysqlDatabaseCheck(request)).data,
+      DatabaseScope.postgresql =>
+        (await api.deletePostgresqlDatabaseCheck(request)).data,
+      DatabaseScope.mongodb => (await api.deleteMongodbDatabaseCheck(request)).data,
+      _ => const <Map<String, dynamic>>[],
+    };
+    return (raw ?? const <dynamic>[])
+        .whereType<Map>()
+        .map((entry) => '${entry['name'] ?? ''}')
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
   }
 
   Future<void> changeMongodbRootPassword(
