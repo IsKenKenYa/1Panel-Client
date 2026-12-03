@@ -12,7 +12,7 @@ import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/cronjob_form_repository.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_form_args.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_form_draft.dart';
-import 'package:onepanel_client/features/group/services/group_service.dart';
+import 'package:onepanel_client/core/services/group_service.dart';
 
 class CronjobFormService {
   CronjobFormService({

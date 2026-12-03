@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/group_repository.dart';
-import 'package:onepanel_client/features/group/services/group_service.dart';
+import 'package:onepanel_client/core/services/group_service.dart';
 
 class GroupCenterProvider extends ChangeNotifier with SafeChangeNotifier {
   GroupCenterProvider({GroupService? service})

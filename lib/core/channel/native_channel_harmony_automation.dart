@@ -21,7 +21,7 @@ import '../../features/backups/services/backup_recover_service.dart';
 import '../../features/commands/services/command_service.dart';
 import '../../features/cronjobs/services/cronjob_form_service.dart';
 import '../../features/cronjobs/models/cronjob_form_draft.dart';
-import '../../features/group/services/group_service.dart';
+import '../services/group_service.dart';
 import '../../features/logs/services/logs_service.dart';
 import '../../features/script_library/services/script_library_service.dart';
 import '../platform/services/platform_file_service.dart';

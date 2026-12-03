@@ -24,7 +24,7 @@ import '../../data/models/mcp_models.dart';
 import '../../features/apps/app_service.dart';
 import '../../features/commands/services/command_service.dart';
 import '../../features/script_library/services/script_library_service.dart';
-import '../../features/group/services/group_service.dart';
+import '../services/group_service.dart';
 import '../../features/backups/services/backup_record_service.dart';
 import '../../data/repositories/backup_repository.dart';
 import '../../features/containers/container_service.dart';

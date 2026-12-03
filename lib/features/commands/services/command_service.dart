@@ -8,7 +8,7 @@ import 'package:onepanel_client/data/models/command_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/command_repository.dart';
-import 'package:onepanel_client/features/group/services/group_service.dart';
+import 'package:onepanel_client/core/services/group_service.dart';
 
 class CommandService {
   CommandService({

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/features/group/providers/group_options_provider.dart';
-import 'package:onepanel_client/features/group/services/group_service.dart';
+import 'package:onepanel_client/core/services/group_service.dart';
 import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';

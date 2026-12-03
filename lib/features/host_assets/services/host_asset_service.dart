@@ -5,7 +5,7 @@ import 'package:onepanel_client/data/models/host_models.dart';
 import 'package:onepanel_client/data/models/host_tree_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/host_asset_repository.dart';
-import 'package:onepanel_client/features/group/services/group_service.dart';
+import 'package:onepanel_client/core/services/group_service.dart';
 
 class HostAssetService {
   HostAssetService({

@@ -5,7 +5,7 @@ import 'package:onepanel_client/data/models/cronjob_form_request_models.dart';
 import 'package:onepanel_client/data/models/cronjob_list_models.dart';
 import 'package:onepanel_client/data/models/cronjob_record_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
-import 'package:onepanel_client/features/group/services/group_service.dart';
+import 'package:onepanel_client/core/services/group_service.dart';
 
 class CronjobRepository {
   CronjobRepository({
