@@ -1324,3 +1324,52 @@ I-23 把 `strict-casts` 推进到 `lib/data`（29 个错误），然后再评估
 - 是否继续推进 data 层。
 - `lib/features` 的 121 个错误是否等 167 个在途文件处理后再开始。
 - 设计稿目录的归属。
+
+## I-23 在 test/api_client 启用 strict-casts
+
+- 日期：2026-12-03
+- 主题：把严格类型检查推进到测试层的 API 客户端测试。
+- 对应任务：T-C01 的第三层。
+
+### 实现方式
+
+- 新增 `test/api_client/analysis_options.yaml`，继承根配置并启用 `strict-casts`。
+- 修正 `auth_api_client_test.dart` 中 11 处动态 `containsKey` 条件。
+- 修正 `monitor_api_response_test.dart` 中监控数据项的显式类型与多余类型判断。
+- 修正 `setting_api_full_test.dart` 中动态列表的长度与首项访问。
+- 共处理 16 处错误，并清理 1 个由修正引入的多余类型判断。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 关闭开关后运行 3 个修改文件 | 21 项跳过，未发出网络请求 |
+| `test_runner unit` | 退出 0；通过 1372 项、跳过 4 项 |
+| test/api_client strict-casts 错误 | 从 16 降到 0 |
+| 剩余 strict-casts 错误 | 150 个（features 121、data 29） |
+
+### 提交
+
+- `195928e5 chore(analysis): 在 test/api_client 启用 strict-casts`
+
+### 已知局限
+
+- `lib/data` 的 29 个错误中，28 个在 `ai_models.dart`、1 个在 `common_models.dart`；`common_models.dart` 处于在途修改，暂时不能安全启用 data 层严格检查。
+- `lib/features` 的 121 个错误需要干净工作区。
+- 没有启用 `strict-inference` 与 `strict-raw-types`。
+
+### 本轮没有做的事
+
+- 没有推进 data 与 features。
+- 没有处理设计稿目录。
+
+### 下一轮建议
+
+I-24 可以继续 T-A07 的历史文档归档，或做 T-A09 中 `design/` 与 `技术图/` 的归属确认。严格类型检查要等 `common_models.dart` 与 features 的在途修改处理后再推进。
+
+### 待人类决定
+
+- 是否把 data 层的 `common_models.dart` 在途修改纳入本轮治理。
+- `lib/features` 的 121 个错误何时开始处理。
+- 设计稿目录的归属。
