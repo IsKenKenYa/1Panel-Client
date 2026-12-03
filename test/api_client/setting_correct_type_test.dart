@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -22,12 +26,8 @@ void main() {
   });
 
   group('1Panel设置编辑 - 正确参数类型测试', () {
-    test('1. 终端设置更新 - fontSize使用字符串', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('1. 终端设置更新 - fontSize使用字符串',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -63,12 +63,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('2. 绑定地址更新 - 包含Ipv6参数', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('2. 绑定地址更新 - 包含Ipv6参数',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -100,12 +96,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('4. 快照列表 - 正确分页参数', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('4. 快照列表 - 正确分页参数', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -146,12 +137,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('5. 系统升级版本列表', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('5. 系统升级版本列表', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

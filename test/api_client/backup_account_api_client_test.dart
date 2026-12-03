@@ -3,25 +3,21 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/api/v2/backup_account_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late BackupAccountV2Api api;
-  bool hasApiKey = false;
 
   setUpAll(() async {
     await TestEnvironment.initialize();
-    hasApiKey = TestEnvironment.apiKey.isNotEmpty;
     final client = DioClient();
     api = BackupAccountV2Api(client);
   });
 
   group('BackupAccountV2Api 集成测试', () {
-    test('getBackupClient - 获取指定类型的客户端', () async {
-      if (!hasApiKey) {
-        debugPrint('跳过测试: 未配置API密钥');
-        return;
-      }
-
+    test('getBackupClient - 获取指定类型的客户端', skip: liveSkip, () async {
       try {
         final response = await api.getBackupClient('S3');
         expect(response.statusCode, equals(200));
@@ -31,10 +27,8 @@ void main() {
       }
     });
 
-    test('getBuckets - 获取桶列表 (不抛异常即为正常通信)', () async {
-      if (!hasApiKey) {
-        return;
-      }
+    test('getBuckets - 获取桶列表 (不抛异常即为正常通信)', skip: liveSkip,
+        () async {
       try {
         // BackupOperate的伪造数据, 可能报错，但验证接口联通即可
         // 此处只做基本验证

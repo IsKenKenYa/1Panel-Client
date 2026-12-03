@@ -3,10 +3,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import '../test_helper.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -24,12 +27,8 @@ void main() {
   });
 
   group('Release Notes API测试', () {
-    test('POST /core/settings/upgrade/notes - 获取版本说明', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('POST /core/settings/upgrade/notes - 获取版本说明',
+        skip: liveSkip, () async {
       final dio = client.dio;
 
       // 先获取版本列表

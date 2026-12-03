@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 Map<String, dynamic> _snapshotSearchPayload() => const <String, dynamic>{
@@ -12,6 +13,9 @@ Map<String, dynamic> _snapshotSearchPayload() => const <String, dynamic>{
     };
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -29,12 +33,7 @@ void main() {
   });
 
   group('快照API测试', () {
-    test('GET /settings/snapshot/search - 获取快照列表', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('GET /settings/snapshot/search - 获取快照列表', skip: liveSkip, () async {
       final dio = client.dio;
       final response = await dio.post(
         '/api/v2/settings/snapshot/search',
@@ -54,12 +53,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /settings/snapshot - 创建快照', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('POST /settings/snapshot - 创建快照',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
