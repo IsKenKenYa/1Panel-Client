@@ -29,4 +29,10 @@ class SettingRepository {
   void resetForServerChange() {
     _api = null;
   }
+
+  /// 读取网站目录（应用商店创建网站时的默认路径也来自这里）。
+  Future<String?> getWebsiteDir() async {
+    final api = await ensureApi();
+    return (await api.getWebsiteDir()).data;
+  }
 }

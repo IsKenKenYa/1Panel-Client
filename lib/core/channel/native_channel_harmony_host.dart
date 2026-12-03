@@ -13,6 +13,7 @@ import '../../data/models/ssh_cert_models.dart';
 import '../../data/models/ssh_log_models.dart';
 import '../../data/models/ssh_session_models.dart';
 import '../../data/models/toolbox_models.dart';
+import '../../data/repositories/host_asset_repository.dart';
 import '../../features/firewall/firewall_v2_service.dart';
 import '../../features/host_assets/services/host_asset_service.dart';
 import '../../features/processes/services/process_service.dart';
@@ -27,7 +28,6 @@ import '../../features/toolbox/services/toolbox_fail2ban_service.dart';
 import '../../features/toolbox/services/toolbox_ftp_service.dart';
 import '../../features/toolbox/services/toolbox_host_tool_service.dart';
 import '../config/api_config.dart';
-import '../network/api_client_manager.dart';
 import '../network/network_exceptions.dart';
 import '../platform/services/platform_file_service.dart';
 import 'native_firewall_payloads.dart';
@@ -370,11 +370,13 @@ class NativeChannelHarmonyHost {
         await ToolboxHostToolService().clearProcessFile(name: args['name'] as String, file: args['file'] as String);
         return true;
       case 'getNativeHostDiagnostics':
-        final api = await ApiClientManager.instance.getHostApi();
-        return {'summary': (await api.getDiagnosticsSummary()).data, 'goroutines': (await api.getDiagnosticsGoroutines()).data};
+        final repository = HostAssetRepository();
+        return {
+          'summary': await repository.getDiagnosticsSummary(),
+          'goroutines': await repository.getDiagnosticsGoroutines(),
+        };
       case 'captureNativeHostProfile':
-        await (await ApiClientManager.instance.getHostApi())
-            .createRuntimeProfile(
+        await HostAssetRepository().createRuntimeProfile(
           type: args['type'] as String,
           duration: args['duration'] as int?,
         );

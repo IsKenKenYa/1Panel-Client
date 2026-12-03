@@ -3,8 +3,9 @@ import 'dart:typed_data';
 
 import '../../core/config/api_config.dart';
 import '../../data/models/app_models.dart';
+import '../../data/repositories/database_repository.dart';
+import '../../data/repositories/setting_repository.dart';
 import '../../features/apps/app_service.dart';
-import '../network/api_client_manager.dart';
 import '../services/cache/app_icon_cache.dart';
 import '../services/logger/logger_service.dart';
 
@@ -141,11 +142,11 @@ class NativeChannelApps {
             .map((entry) => entry.toJson())
             .toList();
       case 'loadAppDatabaseFormats':
-        final databaseApi = await ApiClientManager.instance.getDatabaseApi();
-        return (await databaseApi.loadFormatCollations(args['database'] as String)).data;
+        return DatabaseRepository().loadFormatCollations(
+          args['database'] as String,
+        );
       case 'loadAppWebsiteDir':
-        final settingApi = await ApiClientManager.instance.getSettingApi();
-        return (await settingApi.getWebsiteDir()).data;
+        return SettingRepository().getWebsiteDir();
       case 'getAppConnInfo':
         return service.getAppConnInfo(
           args['name'] as String,

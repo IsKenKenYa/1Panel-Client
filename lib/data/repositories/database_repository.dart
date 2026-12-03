@@ -548,6 +548,15 @@ class DatabaseRepository {
     }
   }
 
+  /// 读取格式与排序规则选项（应用商店的数据库格式下拉也走这里）。
+  Future<List<Map<String, dynamic>>> loadFormatCollations(
+    String database,
+  ) async {
+    final api = await _getApi();
+    final response = await api.loadFormatCollations(database);
+    return response.data ?? const <Map<String, dynamic>>[];
+  }
+
   /// 删除前检查依赖对象。按数据库类型走各自的检查端点，返回依赖项名称。
   ///
   /// 原生通道的删除流程也走这里，数据库删除的检查与执行只有一个实现。
