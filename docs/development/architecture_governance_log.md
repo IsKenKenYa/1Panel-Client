@@ -984,3 +984,64 @@ I-17 做第四批，把剩余 9 个文件一次迁移完，其中两个大文件
 - 快照载入端点按只读还是写操作处理。
 - 是否接受 `file_api_client_test.dart` 使用 `canRunIntegrationTests` 作为配置依据。
 - 167 个在途文件的处理方式。
+
+## I-17 收口缺密钥早退迁移
+
+- 日期：2026-12-03
+- 主题：完成最后 9 个 `test/api_client` 文件的声明层 `skip:` 迁移，T-A04b 收口。
+- 对应任务：T-A04b 的第四批。
+
+### 本批文件
+
+`setting_edit_detailed_test.dart`、`setting_update_test.dart`、`vm_alert_live_contract_test.dart`、`dashboard_api_client_test.dart`、`setting_api_full_test.dart`、`app_api_test.dart`、`container_api_client_test.dart`、`dashboard_api_supplement_test.dart`、`file_api_test.dart`。
+
+### 实现方式
+
+- 9 个文件删除全部 `if (!hasApiKey)` 与 `if (!hasApiKey || ...)` 早退。
+- 只读测试使用 `skip: liveSkip`，写操作使用 `skip: destructiveSkip ?? liveSkip`。
+- 保留服务器不可用、测试数据缺失、`addSkipped` 等动态跳过。
+- 2 个配置验证测试不 skip，继续执行配置断言。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 关闭开关后运行 9 个文件 | 退出 0；通过 4 项、跳过 139 项 |
+| 网络请求 | 日志中 `NET:core.network` 出现 0 次 |
+| `test_runner unit` | 退出 0；通过 1372 项、跳过 4 项 |
+| `test/api_client` 的 `!hasApiKey` 早退 | 0 处 |
+| 累计迁移文件 | 34 个 |
+
+### 提交
+
+- `4a4cea0e test(api): 收口缺密钥早退迁移`
+
+### 智能体协作
+
+本批由子代理 `skip-batch-4` 完成首轮修改。主代理复审了 diff，重新运行 analyze、9 个目标文件与 unit 门禁。子代理报告中的早退总数包含组合条件，主代理按实际 `!hasApiKey` 计数确认收口为 0。
+
+### 已知局限
+
+- 配置验证测试的 `hasApiKey` 取值方式不一致：`container_api_client_test.dart` 保持“密钥已配置”语义，`dashboard_api_client_test.dart` 与 `dashboard_api_supplement_test.dart` 使用 `canRunIntegrationTests`。
+- 写操作分类依赖人工判断；`app_api_test.dart` 的 sync 与 installed sync 被归为写操作。
+- `test/debug/monitor_data_debug.dart` 还有 1 处同类守卫，不在 T-A04b 范围。
+- 服务器不可用、测试数据缺失等动态跳过仍然存在，报告中的跳过数量只统计声明层 skip。
+
+### 本轮没有做的事
+
+- 没有处理 `test/debug` 的守卫。
+- 没有统一配置验证测试的 `hasApiKey` 口径。
+- 没有进入结构治理。
+
+### 下一轮建议
+
+T-A04b 已收口。下一轮可以从 T-C01（严格静态检查）、T-A07（文档状态源收口）或 T-A09（仓库卫生）中选择一个不受在途文件影响的任务。
+
+如果 T-A01 已解决，直接进入 T-B12 或 T-B08。
+
+### 待人类决定
+
+- 是否统一配置验证测试的 `hasApiKey` 口径。
+- 是否清理 `test/debug` 的同类守卫。
+- 167 个在途文件的处理方式。

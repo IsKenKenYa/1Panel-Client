@@ -58,11 +58,10 @@
 ### T-A04b 缺密钥早退改为测试声明层 skip
 
 - 对应问题：P0-3。
-- 状态：进行中（已完成 25 个文件、96 处；剩余 116 处）。
-- 完成内容：新增 `TestEnvConfig.skipLiveTests` 与 `skipDestructiveTests`；25 个 `test/api_client` 文件已改为声明层 `skip:`，删除 96 处缺密钥早退。
-- 剩余范围：`test/api_client` 中还有 116 处 `if (!hasApiKey) { ... return; }`，集中在 9 个文件里。
-- 验收：已迁移文件里没有“缺密钥直接 return”的分支；未配置密钥时报告显示跳过；配置密钥时用例正常执行。
-- 风险：涉及文件多，必须逐文件人工确认，不能批量替换；不同文件的跳过条件不完全相同，有的还需要破坏性开关。
+- 状态：已完成（2026-12-03，迭代 I-14、I-15、I-16、I-17）。
+- 完成内容：新增 `TestEnvConfig.skipLiveTests` 与 `skipDestructiveTests`；`test/api_client` 的 34 个文件全部改为声明层 `skip:`，`if (!hasApiKey)` 与 `if (!hasApiKey || ...)` 早退均为 0。
+- 验收：关闭 live 与破坏性开关后，迁移文件通过 4 项、跳过 139 项；日志中 `NET:core.network` 出现 0 次；`unit` 门禁通过。
+- 风险：写操作分类依赖人工判断；服务器不可用、测试数据缺失等动态跳过仍保留在测试体里；`test/debug` 目录还有 1 处同类守卫，不在本任务范围。
 
 ### T-A04c 统一 live 测试开关与配置来源
 
