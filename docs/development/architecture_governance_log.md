@@ -6373,3 +6373,66 @@ I-112 继续处理 T-B28 的聚合型客户端：先把 `logs_v2` 里属于容�
 - 置顶 Compose 项目是否要恢复为功能（端点目前无入口）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-112 日志客户端收窄到本模块端点
+
+- 日期：2026-12-04
+- 主题：删掉日志客户端里属于容器与定时任务的 5 个端点。
+- 对应问题：P1-2（平行实现）、P1-5（模块边界）。
+
+### 问题
+
+`logs_v2` 里有 5 个端点与容器、编排、定时任务客户端重复，且都没有业务调用方，只被路由用例引用：
+
+| 方法 | 端点 | 同端点另一处 |
+| --- | --- | --- |
+| `searchContainerLogs` | `/containers/search/log` | `container_log_stream_v2` |
+| `cleanContainerLogs` | `/containers/clean/log` | `container_v2` |
+| `cleanComposeLogs` | `/containers/compose/clean/log` | `compose_v2` |
+| `updateContainerLogOptions` | `/containers/logoption/update` | `container_v2` |
+| `getCronjobRecordLog` | `/cronjobs/records/log` | `cronjob_v2` |
+
+`LogsRepository` 只用到登录日志、操作日志、系统日志文件、系统日志读取、运行服务与清理日志六个方法，上述五个端点从来没进入业务路径。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/logs_v2.dart` | 删除 5 个方法；`container_models.dart` 成为无用 import，一并删除；类注释改为「覆盖登录、操作、系统日志文件与系统日志读取」 |
+| `test/api_client/logs_v2_alignment_test.dart` | 文件里只有这 5 个用例，全部随方法删除；整个文件不再有内容，删除 |
+| `test/scripts/duplicate_endpoint_baseline.txt` | 删除 5 行，重复端点从 73 降到 68 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 调用数 1,017 → 1,012（路径数不变，端点在另一侧仍在） |
+| `docs/development/duplicate_endpoint_inventory.md` | 状态改为 68 个、涉及 17 个文件；删除 `logs_v2` 聚合行；「已处理」表补一行 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/logs test/api_client/logs_endpoints_v2_test.dart test/api_client/logs_api_test.dart` | 38 项全部通过 |
+| 重复端点检查 | 通过：68 个已知重复 |
+| 文档数字检查 | 通过：路径 868、调用 1,012 |
+| `test_runner unit` | 退出 0；通过 1381 项、跳过 4 项（比上轮少 5 项，是删除的路由用例） |
+
+### 提交
+
+- `d0d8cfe2 refactor(logs): 日志客户端收窄到本模块端点`
+- `edd02c1b refactor(logs): 日志客户端收窄并同步文档数字`
+
+第一次提交时 `git add` 里写了已删除的测试文件路径，命令报错并中断，只有 `git rm` 暂存的删除进了提交；第二次提交补上其余 8 个文件。两次提交合起来才是完整改动。
+
+### 已知局限
+
+- 容器日志的「搜索日志流」现在只有 `container_log_stream_v2` 一处实现，但它与容器详情页里走的 SSE 流是否完全等价，本轮没有核对。
+- `container_v2` 的 `/containers/clean/log` 与 `/containers/logoption/update`、`compose_v2` 的 `/containers/compose/clean/log`、`cronjob_v2` 的 `/cronjobs/records/log` 目前的业务调用方情况尚未逐个核对，可能也属于无用接口。
+- 日志模块的「容器日志」入口是否需要，取决于产品是否需要统一的日志中心；本轮只做了删除，没有补入口。
+
+### 下一轮建议
+
+I-113 逐个核对刚提到的四个端点是否有业务调用方，能删则删；或按 T-B28 第 1 批等 `user_v2.dart` 提交后删除旧认证实现（可一次减少 5 个重复）。
+
+### 待人类决定
+
+- 是否需要统一的「日志中心」入口（当前容器日志在容器模块、系统日志在日志模块）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
