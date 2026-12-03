@@ -5563,3 +5563,9 @@ I-97 继续处理干净文件里的近似重复：`lib/data/repositories` 里 `s
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
 - 三套桌面壳页面是否合并。
 - D13：两页证书健康度配色是否统一。
+
+### 补记：一处提交遗留的空行
+
+`a0f92b4c` 提交里 `firewall_rule_tab_selection.dart` 末尾多出一个空行，`git diff --check f926b2ee..HEAD` 因此报「new blank line at EOF」。空行在 `6698f418` 里已经去掉，但提交历史不改写，所以按整个区间检查仍会看到这一条；按工作树检查（`git diff --check`）是干净的。
+
+- `6698f418 style(firewall): 去掉文件末尾多余空行`
