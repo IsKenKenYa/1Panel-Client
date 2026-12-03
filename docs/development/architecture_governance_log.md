@@ -3732,3 +3732,66 @@ I-65 继续 T-B05 的剩余 39 处手工解信封，或处理孤立文件清单�
 - D11：三条未接线原生通道的处理方式。
 - `app_store_page.dart` 与 `api_test_page.dart` 是否保留为调试入口。
 - 其余六条见 `architecture_governance_roi.md` 末尾清单。
+
+## I-65 文件类型图标与容量格式化收成唯一实现
+
+- 日期：2026-12-03
+- 主题：把文件模块里三份重复的扩展名映射与两份重复的容量格式化收成一处。
+- 对应问题：P1-2 的延伸（同一语义多套实现）。
+
+### 发现方式
+
+用仓库里已有的函数体相同度脚本 `architecture-review-20261203/dup_funcs.py` 扫描 `lib/`，剔除 `initState`、`dispose`、`toJson` 这类框架固定结构后，文件模块里有三处真实重复：
+
+| 函数 | 重复位置 |
+| --- | --- |
+| `_getFileIcon` | `files_page_item_helpers_part.dart` 与 `favorites_page.dart`，两份逐字符相同 |
+| `_getFileIconColor` | 同上 |
+| `_formatFileSize` | `files_page_item_helpers_part.dart` 与 `recycle_bin_page.dart`，两份逐字符相同 |
+
+`_formatFileSize` 同时与 `lib/core/utils/format_utils.dart` 的 `formatBytes` 重复，后者是仓库约定的容量格式化入口。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/files/file_type_icon.dart` | 新增，提供 `fileTypeIcon(String)` 与 `fileTypeIconColor(String, ColorScheme)` |
+| `lib/features/files/files_page/files_page_item_helpers_part.dart` | 删除 `_getFileIcon`、`_getFileIconColor`、`_formatFileSize` 三个方法 |
+| `lib/features/files/files_page/files_page_item_part.dart` | 三处调用改为 `fileTypeIcon`、`fileTypeIconColor`、`formatBytes` |
+| `lib/features/files/files_page.dart` | 补 `format_utils.dart` 与 `file_type_icon.dart` 的 import |
+| `lib/features/files/favorites_page.dart` | 删除两份映射，调用改为共享函数，补 import |
+| `lib/features/files/recycle_bin_page.dart` | 删除 `_formatFileSize`，调用改为 `formatBytes`，补 import |
+
+### 一处用户可见的文本变化
+
+`formatBytes` 与旧的 `_formatFileSize` 在大于等于 10 个单位时不同：旧函数固定保留一位小数（`15.0 KB`），`formatBytes` 从 10 起省略小数（`15 KB`），低于 10 时仍保留一位（`1.5 KB`）。这是向仓库统一格式化入口靠拢的结果，文件列表与回收站的容量文本会出现这种差异。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/files` | 351 项全部通过 |
+| `test_runner unit` | 退出 0；通过 1378 项、跳过 4 项 |
+| 重复扫描 | 三处重复函数不再出现在报告中 |
+| 残留检索 | `lib/` 里已无 `_getFileIcon` 与 `_formatFileSize` |
+
+### 提交
+
+- `0f3e0c96 refactor(files): 文件类型图标与容量格式化收成唯一实现`
+
+### 已知局限
+
+- 扫描脚本只能发现「函数体逐字符相同」的重复，语义相同但写法不同的重复（例如不同缩进的等价 switch）不会进入报告。
+- 报告里剩下的重复多为框架结构（`initState`、`dispose`）与两个 API 客户端之间的图片方法，后者需要先解决 `container_v2` 与 `docker_v2` 的客户端归属。
+- 只处理了文件模块，`_localizedHealthLabel`、`_openAdvanced`、`_channelLabel`、`updateHttpsConfig` 等重复仍在。
+
+### 下一轮建议
+
+I-66 处理 `_localizedHealthLabel` 与 `_openAdvanced` 这两组网站模块内的重复，或把重复函数扫描接入门禁。
+
+### 待人类决定
+
+- 是否接受容量文本从 `15.0 KB` 变为 `15 KB` 这类统一化差异。
+- D11：三条未接线原生通道的处理方式。
+- 其余见 ROI 文档末尾清单。
