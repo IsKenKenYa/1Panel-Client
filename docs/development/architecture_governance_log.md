@@ -7063,7 +7063,7 @@ I-123 继续 T-B31：处理 `native_channel_apps.dart`（2 处）与 `native_cha
 
 ### 已知局限
 
-- `SettingRepository` 现在只有一个业务方法，其余设置相关调用仍由 `SettingsService` 直接取客户端；后续要按设置模块成批收进仓库，而不是零散补方法。
+- `SettingRepository` 现在只有一个业务方法，其余设置相关调用仍由 `SettingsService` 直接取客户端；后续按设置模块成批收进仓库，避免零散补方法。
 - 剩余 14 处：`native_channel_write_handlers.dart` 7 处、`native_channel_harmony_databases.dart` 3 处、`native_channel_database_deep_handlers.dart` 2 处、`native_channel_read_automation.dart` 与 `native_channel_read_website.dart` 各 1 处。
 - `native_channel_database_deep_handlers.dart` 的两处写在带测试注入工厂的辅助函数里，迁移要保留注入能力，属于单独一轮。
 
