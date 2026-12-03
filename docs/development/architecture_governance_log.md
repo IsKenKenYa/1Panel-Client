@@ -2787,3 +2787,64 @@ I-50 可以转到其他方向：`lib/widgets` 的 3 个文件迁移仍在等两�
 - `ByteSizeFormat` 的 9 种格式是否收敛。
 - `ContainerStats` 汇总版本改名是否可接受。
 - 设计稿目录的归属。
+
+## I-50 容器删除接口改按上游 names 字段发送
+
+- 日期：2026-12-03
+- 主题：按上游 Go 结构体核对请求体，修正容器镜像、网络、卷删除的载荷。
+- 对应问题：P1-20（本轮新增）。
+
+### 发现方式
+
+用函数体相同度扫描发现 `container_v2.dart`（976 行）与 `docker_v2.dart`（194 行）有一批同名同体的方法。顺着这条线对照上游 Go 代码与 swagger，得到三个事实：
+
+| 端点 | 上游请求体 | 客户端实际发送 | 结果 |
+| --- | --- | --- | --- |
+| `/containers/image/remove` | `dto.BatchDelete{names, force}` | `{"ids": [...]}` | 缺必填 `names`，校验失败 |
+| `/containers/network/del` | `dto.BatchDelete{names, force}` | `{"ids": [...]}` | 同上 |
+| `/containers/volume/del` | `dto.BatchDelete{names, force}` | `{"ids": [...]}` | 同上 |
+| `/containers/repo/del` | `dto.OperateByID{id}` | `{"ids": [...]}` | 结构完全不匹配 |
+| `/containers/template/del` | `dto.BatchDeleteReq{ids}` | `{"ids": [...]}` | 正确（swagger 注释写的是 BatchDelete，Go 代码用的是 BatchDeleteReq，注释与实现不一致） |
+
+上游 `dto.BatchDelete` 的定义：`Names []string` 带 `validate:"required"`，另有 `Force` 与 `TaskID`，没有 `ids` 字段。集成测试里的兜底路径注释已经写明“真实端点期望 `{names: [...]}`”，只是把问题当作偶发失败处理了。
+
+### 实现方式
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/container_v2.dart` | `removeImage`、`deleteNetwork`、`deleteVolume` 改为接收 `List<String> names`，载荷为 `{'names': names, 'force': force}`；`removeImage` 返回类型由 `ContainerPruneReport` 改回 `Response<void>`，与上游“只返回成功”一致 |
+| `lib/features/containers/container_service.dart` | `removeImage(int imageId)` 改为 `removeImage(String imageName)` |
+| `lib/features/containers/containers_provider.dart` | `deleteImage` 去掉“把镜像标识解析成整数、失败就报无效 ID”的分支，直接按名称调用 |
+| `test/features/containers/providers/containers_provider_behavior_test.dart` | 原用例断言“非数字 ID 被拒绝”，改为断言“按名称调用服务一次” |
+| `test/integration/container_e2e_test.dart` | 网络清理删掉提取数字 ID 的主路径与 `names` 兜底路径，直接调用 `deleteNetwork([网络名])` |
+
+`docker_v2.dart` 里的同名方法本来就是 `names` 字段格式，本轮不动。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `test/features/containers` 与 `test/api_client` | 520 项通过、240 项跳过（`test/api_client/ssh_api_client_test.dart` 有 1 项依赖真实面板的用例在本机超时，与本次改动无关，官方门禁不包含该目录的直跑） |
+| 定向用例 | `containers_provider_behavior_test.dart` 11 项通过 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `db63ad8e`：`fix(containers)` 修正容器删除接口发送的请求体字段
+
+### 已知局限
+
+- `/containers/repo/del` 仍然发送 `ids`，调用方 `features/containers/tabs/repos_tab.dart` 有在途改动，签名改为单个 `id` 需要等该文件提交。
+- `BatchDelete` 模型（只有 `ids`）仍被备份记录删除等 `dto.BatchDeleteReq` 端点使用，模型名与上游结构体名不一致，容易继续误用；改名需要动在途的 `common_models.dart`。
+- 只核对了容器相关的删除端点，其他模块的请求体没有逐条对照上游结构体。
+
+### 下一轮建议
+
+I-51 可以在 `repos_tab.dart` 提交后把 `deleteRepo` 改成单个 `id`；或把 `BatchDelete` 改名为 `BatchDeleteReq`，与 `docs/OpenSource` 的结构体名一致。
+
+### 待人类决定
+
+- `BatchDelete` 模型改名成 `BatchDeleteReq` 是否可接受（会动 8 处调用方）。
+- 是否需要把“请求体对照上游结构体”做成脚本检查。
+- 设计稿目录的归属。

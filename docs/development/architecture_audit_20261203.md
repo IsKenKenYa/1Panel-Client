@@ -420,6 +420,14 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 方向：定义一份模块模板，迁移一个模块就统一一个；保留的公共目录必须在架构地图中写明职责，空的或只剩个位数文件的目录应合并。
 - 修复状态（2026-12-03，I-41）：`lib/pages` 已删除：设置页 3 个文件迁入 `lib/features/settings/`，服务器配置页与服务器选择页这 2 个 13 行的薄转发页没有任何调用方，直接删除。`lib/ui/mobile`（只有 `.gitkeep`）删除。新增 `test/scripts/check_directory_layout.dart`，规定 `lib/` 顶层 8 个允许目录，并把 `lib/widgets` 作为待迁移项列出。`lib/widgets`（3 个文件）与 `lib/config` 的归属仍待处理。
 
+#### P1-20 容器删除类请求体与上游定义不一致
+
+- 现象：`lib/data/models/common_models.dart` 的 `BatchDelete` 只有 `ids`（整数列表），被当作容器镜像、网络、卷的删除请求体使用；上游 `dto.BatchDelete` 的字段是 `names`（字符串列表，`validate:"required"`）与 `force`、`taskID`，`ids` 字段不存在。`/containers/repo/del` 用的是 `dto.OperateByID`（`id` 为单个整数），客户端却发 `ids` 数组。
+- 证据：`docs/OpenSource/1Panel/agent/app/dto/container.go:292-296`；`agent/app/api/v2/container.go:743-757`（DeleteNetwork 绑定 `dto.BatchDelete`）；`agent/app/api/v2/image.go:150-163`；`agent/app/api/v2/image_repo.go:106-112`（`dto.OperateByID`）；`lib/api/v2/container_v2.dart` 的 `removeImage`、`deleteNetwork`、`deleteVolume`、`deleteRepo`；`test/integration/container_e2e_test.dart` 原有兜底路径注释“真实端点期望 `{names: [...]}`”。
+- 影响：镜像、网络、卷删除在真实面板上会因缺少必填 `names` 而校验失败；镜像仓库删除的请求体整体不匹配；测试里的兜底路径把问题掩盖成“偶发失败”。
+- 方向：让 API 客户端按上游 Go 结构体发送请求体，模型层不再用一个 `ids` 结构体承担两种接口定义；删除已经无人调用的旧路径。
+- 修复状态（2026-12-03，I-50）：`ContainerV2Api.removeImage`、`deleteNetwork`、`deleteVolume` 改为接收名称列表并发送 `{names, force}`；容器模块里把镜像标识当作整数解析的 `deleteImage` 改为按名称调用；`container_e2e_test` 的网络清理去掉 `ids` 主路径与兜底路径，只用 `names`。`deleteRepo` 仍需改为单个 `id`，因为调用方 `features/containers/tabs/repos_tab.dart` 有在途改动。`docker_v2.dart` 里的同类方法本来就是 `names` 字段格式，未受影响。
+
 ### P2
 
 #### P2-1 客户端身份与版本常量过期
