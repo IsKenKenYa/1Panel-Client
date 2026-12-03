@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart' as common;
 import '../../data/models/system_group_models.dart' as group_models;
+import 'api_response_parser.dart';
 
 class SystemGroupV2Api {
   SystemGroupV2Api(this._client);
@@ -93,7 +94,7 @@ class SystemGroupV2Api {
   Response<List<group_models.GroupInfo>> _toGroupListResponse(
     Response<Map<String, dynamic>> response,
   ) {
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     final groups = rawItems
         .whereType<Map<String, dynamic>>()
         .map(group_models.GroupInfo.fromJson)

@@ -32,7 +32,7 @@ class DiskManagementV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -45,7 +45,7 @@ class DiskManagementV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -58,7 +58,7 @@ class DiskManagementV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

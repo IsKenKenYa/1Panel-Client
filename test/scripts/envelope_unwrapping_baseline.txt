@@ -3,15 +3,10 @@
 # 统一入口见 lib/api/v2/api_response_parser.dart，规则见 docs/development/envelope_unwrapping_inventory.md。
 lib/api/v2/backup_account_v2.dart 11
 lib/api/v2/command_v2.dart 8
-lib/api/v2/container_v2.dart 7
 lib/api/v2/cronjob_v2.dart 6
 lib/api/v2/ssh_v2.dart 6
-lib/api/v2/disk_management_v2.dart 3
 lib/api/v2/file_v2.dart 3
-lib/api/v2/host_tool_v2.dart 3
-lib/api/v2/firewall_v2.dart 2
 lib/api/v2/ssl_v2.dart 2
 lib/api/v2/monitor_v2.dart 2
-lib/api/v2/system_group_v2.dart 1
 lib/api/v2/task_log_v2.dart 1
 lib/api/v2/docker_v2.dart 1

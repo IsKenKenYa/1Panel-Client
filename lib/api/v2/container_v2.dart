@@ -185,7 +185,7 @@ class ContainerV2Api {
       ApiConstants.buildApiPath('/containers/users'),
       data: request.toJson(),
     );
-    final data = response.data?['data'];
+    final data = ApiResponseParser.unwrap(response.data);
     final users = <String>[];
     if (data is List) {
       users.addAll(data.map((item) => item.toString()));
@@ -320,7 +320,7 @@ class ContainerV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -395,7 +395,7 @@ class ContainerV2Api {
       ApiConstants.buildApiPath('/containers/files/size'),
       data: request.toJson(),
     );
-    final data = response.data?['data'];
+    final data = ApiResponseParser.unwrap(response.data);
     final size = (data is num) ? data.toInt() : 0;
     return Response(
       data: size,
@@ -504,7 +504,7 @@ class ContainerV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -720,7 +720,7 @@ class ContainerV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: response.data?['data'],
+      data: ApiResponseParser.unwrap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -903,7 +903,7 @@ class ContainerV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/runtimes/php/container/$id'),
     );
-    final rawData = response.data?['data'];
+    final rawData = ApiResponseParser.unwrap(response.data);
     final config = switch (rawData) {
       Map<String, dynamic> map => PHPContainerConfig.fromJson(map),
       _ => PHPContainerConfig(id: id),
@@ -944,7 +944,7 @@ class ContainerV2Api {
       ApiConstants.buildApiPath('/containers/daemonjson/file'),
     );
     return Response(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

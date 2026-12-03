@@ -6,6 +6,7 @@ import '../../core/network/interceptors/retry_interceptor.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/firewall_models.dart';
 import '../../data/models/firewall_v2_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel host firewall API client.
 ///
@@ -15,18 +16,6 @@ class FirewallV2Api {
 
   final DioClient _client;
 
-  // Server may return either `{data: {…}}` or `{…}` directly; normalize both.
-  Map<String, dynamic> _extractMapPayload(dynamic raw) {
-    if (raw is Map<String, dynamic>) {
-      final nested = raw['data'];
-      if (nested is Map<String, dynamic>) {
-        return nested;
-      }
-      return raw;
-    }
-    return const <String, dynamic>{};
-  }
-
   Future<Response<FirewallBaseInfo>> loadFirewallBaseInfo({
     String tab = 'base',
   }) async {
@@ -35,7 +24,9 @@ class FirewallV2Api {
       data: {'name': tab},
     );
     return Response(
-      data: FirewallBaseInfo.fromJson(_extractMapPayload(response.data)),
+      data: FirewallBaseInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -49,7 +40,8 @@ class FirewallV2Api {
       ApiConstants.buildApiPath('/hosts/firewall/search'),
       data: request.toJson(),
     );
-    final payload = _extractMapPayload(response.data);
+    final payload =
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
     return Response(
       data: PageResult.fromJson(
         payload,
@@ -139,7 +131,7 @@ class FirewallV2Api {
     );
     return Response(
       data: FirewallFilterChainStatus.fromJson(
-        _extractMapPayload(response.data),
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -154,7 +146,8 @@ class FirewallV2Api {
       ApiConstants.buildApiPath('/hosts/firewall/filter/rule/search'),
       data: request.toJson(),
     );
-    final payload = _extractMapPayload(response.data);
+    final payload =
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
     return Response(
       data: PageResult.fromJson(
         payload,
@@ -203,17 +196,12 @@ class FirewallV2Api {
 
   // ==================== Unified firewall v2 (1Panel v2.5.1) ====================
 
-  Map<String, dynamic> _unwrapMap(dynamic raw) {
-    final payload = _extractMapPayload(raw);
-    return payload;
-  }
-
   Future<Response<Map<String, dynamic>>> loadFirewallV2Settings() async {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/hosts/firewall/settings'),
     );
     return Response<Map<String, dynamic>>(
-      data: _unwrapMap(response.data),
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -267,7 +255,7 @@ class FirewallV2Api {
       queryParameters: <String, dynamic>{'subsystem': subsystem},
     );
     return Response<Map<String, dynamic>>(
-      data: _unwrapMap(response.data),
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -281,7 +269,7 @@ class FirewallV2Api {
       data: request.toJson(),
     );
     return Response<Map<String, dynamic>>(
-      data: _unwrapMap(response.data),
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -295,7 +283,7 @@ class FirewallV2Api {
       data: request.toJson(),
       options: Options(extra: {RetryInterceptor.disableRetryKey: true}),
     );
-    final payload = _unwrapMap(response.data);
+    final payload = ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
     final taskId = payload['taskID'];
     if (payload['queued'] != true || taskId is! String || taskId.isEmpty) {
       throw const FormatException(
@@ -312,7 +300,7 @@ class FirewallV2Api {
       data: request.toJson(),
       options: Options(extra: {RetryInterceptor.disableRetryKey: true}),
     );
-    return _unwrapMap(response.data);
+    return ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
   }
 
   Future<Response<void>> updateFirewallV2Rule(
@@ -345,7 +333,7 @@ class FirewallV2Api {
       ApiConstants.buildApiPath('/hosts/firewall/rules/native/detail'),
       data: request.toJson(),
     );
-    final raw = response.data is Map ? response.data['data'] : response.data;
+    final raw = ApiResponseParser.unwrap(response.data);
     return Response<String>(
       data: raw?.toString() ?? '',
       statusCode: response.statusCode,
@@ -359,7 +347,7 @@ class FirewallV2Api {
       ApiConstants.buildApiPath('/hosts/firewall/forward/base'),
     );
     return Response<Map<String, dynamic>>(
-      data: _unwrapMap(response.data),
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -389,7 +377,7 @@ class FirewallV2Api {
       data: request.toJson(),
     );
     return Response<Map<String, dynamic>>(
-      data: _unwrapMap(response.data),
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -401,7 +389,7 @@ class FirewallV2Api {
       ApiConstants.buildApiPath('/hosts/firewall/docker/ports'),
     );
     return Response<Map<String, dynamic>>(
-      data: _unwrapMap(response.data),
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -412,7 +400,7 @@ class FirewallV2Api {
     final response = await _client.get(
       ApiConstants.buildApiPath('/hosts/firewall/docker/endpoints'),
     );
-    final raw = response.data is Map ? response.data['data'] : response.data;
+    final raw = ApiResponseParser.unwrap(response.data);
     return Response<List<dynamic>>(
       data: raw is List ? List<dynamic>.from(raw) : const <dynamic>[],
       statusCode: response.statusCode,

@@ -65,7 +65,7 @@ class HostToolV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/tool/supervisor/process'),
     );
-    final rawData = response.data?['data'];
+    final rawData = ApiResponseParser.unwrap(response.data);
     final List<HostToolProcessConfig> items;
     if (rawData is List<dynamic>) {
       items = rawData
@@ -111,7 +111,7 @@ class HostToolV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -135,7 +135,7 @@ class HostToolV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
