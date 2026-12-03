@@ -40,10 +40,8 @@ dependencies:
   http: ^1.6.0
   pool: ^1.5.2
   sse_parser: ^0.1.0  # 纯 Dart 的 SSE 帧解析，保留 event/data/id 并把取消传回上游
-  retrofit: ^4.9.2  # Type-safe HTTP client (Updated from 4.1.0)
   json_annotation: ^4.10.0  # JSON serialization (Updated from 4.8.1)
-  freezed_annotation: ^3.0.6  # Immutable model annotations (architecture review ⑮)
-  crypto: ^3.0.7  # Cryptographic functions for MD5 hash generation (Updated from 3.0.3)
+  crypto: ^3.0.7  # Cryptographic functions for HMAC-SHA256 request signing (Updated from 3.0.3)
   
   # State Management
   provider: ^6.1.1  # State management (Latest stable)
@@ -99,8 +97,6 @@ dependencies:
       path: packages/syncfusion_flutter_pdfviewer
   audioplayers: ^6.1.0  # Audio playback
   
-  # Testing
-  mockito: ^5.6.3  # Mock objects for testing (Updated from 5.4.3)
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   connectivity_plus: ^7.0.0
@@ -144,9 +140,8 @@ dev_dependencies:
   
   # Code Generation
   build_runner: ^2.11.1  # Build runner for code generation (Updated from 2.4.8)
-  retrofit_generator: ^10.2.3  # Generator for retrofit (Updated from 7.0.0)
   json_serializable: ^6.12.0  # Generator for json_annotation (Updated from 6.7.1)
-  freezed: ^3.0.6  # Generator for freezed_annotation (architecture review ⑮)
+  mockito: ^5.6.3  # Mock objects for testing (Updated from 5.4.3)
   mocktail: ^1.0.4
 
 # For information on the generic Dart part of this file, see the
