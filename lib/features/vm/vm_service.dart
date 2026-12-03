@@ -14,7 +14,6 @@ class VMService extends BaseComponent {
     VMRepository? repository,
     VMV2Api? api,
     super.clientManager,
-    super.permissionResolver,
   }) : _repository = repository ??
             VMRepository(
               clientManager: clientManager,

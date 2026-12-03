@@ -16,7 +16,6 @@ class ContainerService extends BaseComponent {
     ContainerRepository? repository,
     ContainerV2Api? api,
     super.clientManager,
-    super.permissionResolver,
   }) : _repository = repository ??
             ContainerRepository(
               clientManager: clientManager,

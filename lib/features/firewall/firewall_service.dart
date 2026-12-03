@@ -59,7 +59,6 @@ class FirewallService extends BaseComponent
     implements FirewallServiceInterface {
   FirewallService({
     super.clientManager,
-    super.permissionResolver,
     FirewallRepository? repository,
   }) : _repository = repository ?? const FirewallRepository();
 

@@ -1,104 +1,25 @@
 import '../network/api_client_manager.dart';
 
+/// 权限解析入口。当前没有服务传入实现，等 `app_service.dart` 的在途改动提交后
+/// 与本参数一起删除。
 typedef PermissionResolver = Future<bool> Function(String permission);
 
+/// 业务服务的公共入口：持有当前连接的 API 客户端管理器，并给所有对外方法
+/// 一个统一的调用位置。
+///
+/// 历史版本还提供内存缓存、权限校验与生命周期钩子。核查后发现三者都没有
+/// 调用方：缓存只在它自己的测试里被使用，权限解析没有任何服务传入实现，
+/// `init`、`dispose` 也没有服务实现或调用。这些能力已删除，避免后续开发
+/// 误以为存在统一的缓存与权限机制。
 class BaseComponent {
   BaseComponent({
     ApiClientManager? clientManager,
     PermissionResolver? permissionResolver,
-    Duration? defaultCacheTtl,
-  })  : _clientManager = clientManager ?? ApiClientManager.instance,
-        _permissionResolver = permissionResolver,
-        _defaultCacheTtl = defaultCacheTtl ?? const Duration(minutes: 5);
+  }) : clientManager = clientManager ?? ApiClientManager.instance;
 
-  final ApiClientManager _clientManager;
-  final PermissionResolver? _permissionResolver;
-  final Duration _defaultCacheTtl;
-  final Map<String, _CacheEntry<dynamic>> _cache = {};
+  final ApiClientManager clientManager;
 
-  bool _initialized = false;
-  bool _disposed = false;
-
-  ApiClientManager get clientManager => _clientManager;
-  bool get isDisposed => _disposed;
-
-  Future<void> init() async {
-    if (_initialized || _disposed) {
-      return;
-    }
-    _initialized = true;
-    await onInit();
-  }
-
-  Future<void> onInit() async {}
-
-  void dispose() {
-    if (_disposed) {
-      return;
-    }
-    _disposed = true;
-    _cache.clear();
-    onDispose();
-  }
-
-  void onDispose() {}
-
-  T? getCache<T>(String key, {Duration? ttl}) {
-    final entry = _cache[key];
-    if (entry == null) {
-      return null;
-    }
-    final maxAge = ttl ?? _defaultCacheTtl;
-    if (DateTime.now().difference(entry.timestamp) > maxAge) {
-      _cache.remove(key);
-      return null;
-    }
-    return entry.value as T?;
-  }
-
-  void setCache<T>(String key, T value) {
-    _cache[key] = _CacheEntry<T>(value);
-  }
-
-  void clearCache({String? key}) {
-    if (key == null) {
-      _cache.clear();
-      return;
-    }
-    _cache.remove(key);
-  }
-
-  Future<void> ensurePermission(String permission) async {
-    final resolver = _permissionResolver;
-    if (resolver == null) {
-      return;
-    }
-    final allowed = await resolver(permission);
-    if (!allowed) {
-      throw Exception('权限不足');
-    }
-  }
-
-  Future<T> runGuarded<T>(
-    Future<T> Function() action, {
-    String? permission,
-  }) async {
-    if (_disposed) {
-      throw StateError('组件已释放');
-    }
-    if (!_initialized) {
-      await init();
-    }
-    if (permission != null) {
-      await ensurePermission(permission);
-    }
-    return action();
-  }
-}
-
-class _CacheEntry<T> {
-  _CacheEntry(this.value) : timestamp = DateTime.now();
-
-  final T value;
-  final DateTime timestamp;
+  /// 统一的调用外壳。当前只负责执行动作，保留这一层是为了让七个服务共用
+  /// 同一个进入点；等这些服务的调用点迁移完成后，这一层会一起删除。
+  Future<T> runGuarded<T>(Future<T> Function() action) => action();
 }

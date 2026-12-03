@@ -15,7 +15,6 @@ class ModelDownloaderService extends BaseComponent {
     ModelDownloaderRepository? repository,
     XpackModelDownloaderV2Api? api,
     super.clientManager,
-    super.permissionResolver,
   }) : _repository = repository ??
             ModelDownloaderRepository(
               clientManager: clientManager,

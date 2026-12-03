@@ -17,7 +17,6 @@ import '../../data/models/monitor_models.dart';
 class MonitoringService extends BaseComponent {
   MonitoringService({
     super.clientManager,
-    super.permissionResolver,
   })  : _server = null,
         _requireSettings = false;
 

@@ -14,7 +14,6 @@ class AlertService extends BaseComponent {
     AlertRepository? repository,
     AlertV2Api? api,
     super.clientManager,
-    super.permissionResolver,
   }) : _repository = repository ??
             AlertRepository(
               clientManager: clientManager,
