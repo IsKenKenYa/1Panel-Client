@@ -928,3 +928,59 @@ I-16 继续第三批，选择剩余文件中早退数较少的 10 个。优先�
 - 是否按每批 10 个文件继续。
 - `settings_update_deep_test.dart` 从 async main 改为同步 main 是否接受；这一改动只用于在声明期同步计算 skip。
 - 167 个在途文件的处理方式。
+
+## I-16 第三批缺密钥早退迁移
+
+- 日期：2026-12-03
+- 主题：第三批 10 个文件迁移，累计完成 25 个文件、96 处。
+- 对应任务：T-A04b 的第三批。
+
+### 本批文件
+
+`settings_update_fixed_test.dart`、`snapshot_operations_test.dart`、`auth_api_client_test.dart`、`file_api_client_test.dart`、`setting_request_format_test.dart`、`dashboard_api_response_test.dart`、`monitor_api_response_test.dart`、`setting_edit_capability_test.dart`、`setting_update_verify_test.dart`、`panel_snapshot_test.dart`。
+
+合计删除 54 处早退。声明层 skip 共 55 条（其中 1 条是配置验证测试的补充），31 条只读测试使用 `liveSkip`，24 条写操作测试使用 `destructiveSkip ?? liveSkip`。
+
+### 智能体协作与复审
+
+本批由子代理 `skip-batch-3` 完成首轮修改。主代理复审后发现两处需要修正：
+
+- `file_api_client_test.dart` 的「配置验证」原本被加上 `skip: liveSkip`，用来隐藏真实 `.env` 密钥与关闭 live 开关时的断言冲突。已改为 `hasApiKey = TestEnvironment.canRunIntegrationTests`，配置验证重新执行并通过。
+- `panel_snapshot_test.dart` 的「快照载入」按 GET 只读处理，归入 `liveSkip`；这一分类已记录为待确认项。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 关闭开关后运行 10 个文件 | 退出 0；通过 3 项、跳过 54 项 |
+| 网络请求 | 日志中 `NET:core.network` 出现 0 次 |
+| `test_runner unit` | 退出 0；通过 1372 项、跳过 4 项、失败套件 0 个 |
+| 本批早退残留 | 0 处 |
+| 全仓 `test/api_client` 早退 | 从 170 降到 116 |
+
+### 提交
+
+- `1036fff6 test(api): 第三批缺密钥早退改为声明层 skip`
+
+### 已知局限
+
+- 剩余 116 处集中在 9 个文件，其中 `file_api_test.dart` 有 27 处、`dashboard_api_supplement_test.dart` 有 21 处。
+- `file_api_client_test.dart` 的 `hasApiKey` 改为 `canRunIntegrationTests`，与其它文件的取值方式不同；后续如果要统一，需要单独评审。
+- 快照载入是否属于写操作仍需确认。
+
+### 本轮没有做的事
+
+- 没有迁移剩余 116 处。
+- 没有统一所有测试文件的 `hasApiKey` 计算方式。
+- 没有处理 167 个在途文件。
+
+### 下一轮建议
+
+I-17 做第四批，把剩余 9 个文件一次迁移完，其中两个大文件单独核对。完成后 T-A04b 可以收口。
+
+### 待人类决定
+
+- 快照载入端点按只读还是写操作处理。
+- 是否接受 `file_api_client_test.dart` 使用 `canRunIntegrationTests` 作为配置依据。
+- 167 个在途文件的处理方式。
