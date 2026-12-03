@@ -4414,3 +4414,47 @@ I-76 处理 `database_layout_policy_test.dart` 的源码文本断言，改成断
 ### 数字变化
 
 修正数据库删除后，`buildApiPath` 的调用次数从 1,029 降到 1,028：原来 `deleteDatabase` 里有一处 `buildApiPath('/databases/del')`，改为按类型转到已有的分类型方法后，这一处不再需要。README、README.zh、CLAUDE 与 `check_doc_metrics.dart` 的期望值、ROI 文档的当前基线同步下调。
+
+## I-76 数据库布局策略用例改为断言当前实现
+
+- 日期：2026-12-03
+- 主题：修正 I-75 发现的失败用例，把断言对象从已经消失的旧实现换成当前实现。
+- 对应问题：P1-17。
+
+### 失败原因
+
+`test/features/databases/database_layout_policy_test.dart` 读取 `lib/features/databases/databases_page.dart` 的源码，断言里面有 `GridView.builder(` 与 `crossAxisCount: columns`。提交 `207b8156` 把这两个页面换成共享列表组件后，源码改成按宽度计算列数的 `Row` 排布，这两段文本不复存在，用例一直失败。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `test/features/databases/database_layout_policy_test.dart` | 断言改为当前实现：`final columns = switch (constraints.maxWidth)`、`>= 1360 => 3`、`>= 820 => 2`、`AdaptiveWidthContainer(`；详情页的 `final isWide = constraints.maxWidth >= 1080;` 与 `child: Row(` 保留；`_RedisStatusGrid` 与 `_InfoTile(` 保留 |
+| `docs/development/governance_backlog.md` | 新增 T-B19（门禁用例发现范围）与 T-B20（策略用例的断言对象） |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter test test/features/databases` | 36 项全部通过（原来有 1 项失败） |
+| 单跑 `database_layout_policy_test.dart` | 通过 |
+| `flutter analyze --no-pub` | `No issues found!` |
+
+### 提交
+
+- `0741ccac test(databases): 布局策略用例改为断言当前实现`
+
+### 已知局限
+
+- 这个用例仍然通过读取源码文本来断言，页面再换一次实现就会再次失效。真正的解法是把断言换成渲染结果检查，需要先解决门禁用例发现范围的问题（T-B19），否则改了也不会被执行。
+- 本轮没有把 `test/features` 顶层的用例并入任何门禁，门禁时长的影响需要人类确认。
+
+### 下一轮建议
+
+I-77 处理 T-B19 的门禁范围，或者继续 P1-20 的请求体批次（工具箱的设备配置、Swap、Fail2ban 三个方法）。
+
+### 待人类决定
+
+- T-B19：顶层用例并入 `unit`，还是单独建 `features` 目标。
+- 工具箱三个设备方法的请求体修正要先确定界面的字段来源。
+- D13：两页证书健康度配色是否统一。

@@ -424,6 +424,24 @@
 - 验收：新增的重复函数在提交前就会被拦下；清单条目在重复消失后提醒移除。
 - 风险：判定只覆盖逐字符相同的函数体，语义相同但写法不同的重复仍需人工发现，门禁不能宣称覆盖全部重复。
 
+### T-B19 门禁用例的发现范围
+
+- 对应问题：P1-17。
+- 前置：无。
+- 状态：待决策。
+- 现象：`unit` 门禁只发现 `test/features/**/providers` 与 `test/features/**/services` 两个子目录的用例（`test/scripts/test_runner.dart` 的 `_discoverFeatureUnitDirs`），`test/features/<模块>/` 顶层的 provider、页面与策略用例都不执行。`test/features/databases/database_layout_policy_test.dart` 因为页面换成共享列表组件而失败（见 I-75、I-76），长期为红，没有任何门禁报出。
+- 范围：二选一。把顶层用例并入 `unit`，会显著增加门禁时长；为顶层用例单独建一个 `features` 目标，需要同步 CI 与文档。两个方向都要在 `test_runner` 与 CI 里保持一致。
+- 验收：`test/features` 下的用例都有门禁在执行，失败会在 CI 里报出；门禁时长与现有基线相比有记录。
+- 风险：并入 `unit` 会让本地门禁从约 4 分钟涨到十几分钟；单独目标容易在 CI 里被漏挂。
+
+### T-B20 策略用例的断言对象
+
+- 对应问题：P1-17。
+- 前置：T-B19。
+- 范围：`database_layout_policy_test.dart` 这类用例通过读取源文件、断言文本片段来保护设计决定，重构一次就失效。逐个检查 `test/features` 下所有 `*_policy_test.dart`，把断言改成对渲染结果或对外行为的检查；无法改成行为断言的用例，明确写出它保护的设计决定并缩短断言范围。
+- 验收：`test/features` 下的策略用例在页面实现变化后仍然有效，或者被替换成行为用例。
+- 风险：部分设计决定只能通过源码文本表达（例如断点数值），改写时容易把检查变弱。
+
 ## 任务依赖图
 
 ```mermaid
