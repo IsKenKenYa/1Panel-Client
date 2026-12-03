@@ -68,8 +68,7 @@ void main() async {
   if (isAndroid) {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
-  final isDesktopHost =
-      !kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux);
+  final isDesktopHost = capabilities.isDesktopHost;
 
   // Windows native mode requires a WinUI3 host process; if it's absent or the
   // bootstrap launcher explicitly requests MD3, fall back to Flutter rendering.

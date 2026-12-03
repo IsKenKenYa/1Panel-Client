@@ -59,8 +59,6 @@ class PlatformCapabilitiesSnapshot {
         targetPlatform == TargetPlatform.iOS;
   }
 
-  bool get supportsSecureStorage => !isWeb;
-
   bool get supportsBackgroundDownloader =>
       !isWeb && targetPlatform == TargetPlatform.android && !isOhos;
 
@@ -74,30 +72,6 @@ class PlatformCapabilitiesSnapshot {
   bool get supportsNativeFileSave => !isWeb && isOhos;
 
   bool get supportsNativeDownloader => !isWeb && isOhos;
-
-  bool get supportsNativeLogExport => !isWeb && isOhos;
-
-  bool get supportsNativeMediaPreview => !isWeb && isOhos;
-
-  bool get supportsPasskeys {
-    if (isWeb) {
-      return true;
-    }
-    switch (targetPlatform) {
-      case TargetPlatform.android:
-        return !isOhos;
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-      case TargetPlatform.windows:
-        return true;
-      case TargetPlatform.linux:
-      case TargetPlatform.fuchsia:
-      // Flutter-OH adds TargetPlatform.ohos, while official Flutter does not.
-      // ignore: unreachable_switch_default
-      default:
-        return false;
-    }
-  }
 }
 
 class PlatformCapabilities {
