@@ -68,5 +68,8 @@ dart run test/scripts/test_runner.dart unit
 | 脚本 | 作用 | 用法 |
 | --- | --- | --- |
 | `report_changed_coverage.dart` | 把 `lcov.info` 与 `git diff` 的变更文件求交，逐个文件给出覆盖率 | `flutter test --coverage <子集>` 之后运行 `dart run test/scripts/report_changed_coverage.dart --base <提交>`；不传 `--base` 时对比 `HEAD` |
+| `report_large_files.dart` | 列出超过推荐行数阈值的文件（界面 800 行、逻辑 500 行），并单独列出超过 1500 行强制上限的文件 | `dart run test/scripts/report_large_files.dart --limit 25`；统计口径为非空非注释行 |
 
 变更文件覆盖率的口径问题登记在 T-B23：全仓比值会被功能代码规模影响，而按变更文件统计能回答「这次改动有没有被用例覆盖」。在口径定下来之前，这个脚本只做展示。
+
+大文件的规模治理范围与顺序登记在 T-B24；强制上限本身由 `check_flutter_ui_guards.dart` 阻断，推荐阈值只做展示。

@@ -5685,3 +5685,60 @@ I-99 处理 `lib/features/vm/widgets` 里五个十行弹层包装函数的重复
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
 - 三套桌面壳页面是否合并。
 - D13：两页证书健康度配色是否统一。
+
+## I-99 大文件规模清单与治理任务
+
+- 日期：2026-12-04
+- 主题：把「推荐行数阈值以上有哪些文件」变成可重复执行的清单，并登记治理任务。
+- 对应问题：P1-9（文件规模）。
+
+### 背景
+
+仓库规范给的是两级推荐阈值（逻辑文件 500 行、界面文件 800 行）与 1500 行强制上限。强制上限由 `check_flutter_ui_guards.dart` 阻断，推荐阈值没有机器检查，也没有清单，所以「哪些文件该分」一直靠记忆。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `test/scripts/report_large_files.dart` | 新增展示脚本：遍历 `lib/` 下的 Dart 文件，按非空非注释行统计（跳过 `*.g.dart`、`*.freezed.dart`、`lib/l10n/generated`），分三档输出超过 1500、界面超过 800、逻辑超过 500 的文件 |
+| `docs/development/guard_reference.md` | 「只展示的脚本」表增加一行 |
+| `docs/development/governance_backlog.md` | 新增 T-B24，写明优先候选文件与处理顺序 |
+
+### 实测结果（1080 个 Dart 文件）
+
+| 分档 | 数量 | 代表 |
+| --- | --- | --- |
+| 超过 1500 行强制上限 | 1 | `lib/core/channel/native_channel_write_handlers.dart`（3959 行，唯一登记在 `_legacyOversizedFiles` 的豁免项） |
+| 界面文件超过 800 行 | 4 | `terminal_settings_page.dart` 926、`transfer_manager_page.dart` 890、`terminal_page.dart` 870、`installed_app_detail_page.dart` 868 |
+| 逻辑文件超过 500 行 | 51 | `app_route_entries.dart` 1447、`ai_v2.dart` 1066、`toolbox_models.dart` 1061、`setting_models.dart` 936、`file_v2.dart` 924、`panel_account_security_provider.dart` 892 |
+
+上限档与界面档的文件全部列在 T-B24 的候选表里；逻辑档只列前六，剩余项按脚本输出随时可查。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `dart analyze test/scripts/report_large_files.dart` | `No issues found!` |
+| `dart run test/scripts/report_large_files.dart --limit 25` | 正常输出上表数据 |
+| 文档语言检查（禁用词扫描） | 通过 |
+| `test_runner unit` | 退出 0；通过 1393 项、跳过 4 项 |
+
+### 提交
+
+- `0641e12b test(tools): 新增大文件规模清单脚本`
+
+### 已知局限
+
+- 统计口径为「非空非注释行」，与本仓库其他口径一致，但没有把 `part` 文件与主文件的行数合并计算；`native_channel_write_handlers.dart` 的实际职责还分散在若干 part 文件里。
+- 脚本只给清单，不含自动分文件建议。
+- 没有接入 CI，避免在分文件工作尚未排期时制造噪音。
+
+### 下一轮建议
+
+I-100 从 T-B24 的界面档开始处理一个文件（`terminal_settings_page.dart` 926 行），或者先做一次 `test_runner ui` 复测（上次在 I-91）。
+
+### 待人类决定
+
+- T-B24 的处理顺序是否按「先界面页、后状态层、最后原生通道」执行。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+- 三套桌面壳页面是否合并。

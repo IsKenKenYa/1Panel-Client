@@ -175,7 +175,7 @@
 - 范围：选 3 个代表模块（`containers`、`settings`、`website_ssl`）先定职责：Repository 负责取数、解析、缓存、错误映射；Service 负责业务编排。禁止 Service 直接 `ApiClientManager.instance`，禁止 Widget 直接 `PanelSession`。对只做转发的仓库，合并进 Service 或补齐真实能力。
 - 交付（I-72）：`ContainerRepository` 接管 Compose 项目分页查询与容器日志流，`ContainerService` 不再直接取客户端；仓库负责 Compose 客户端的缓存与服务器切换时的清理。
 - 交付（I-73）：`WebsiteAccountService` 与 `WebsiteTemplateService` 改为注入 `WebsiteRepository`，共用公开的 `ensureWebsiteApi()`，不再各自缓存客户端。
-- 剩余：`settings` 与 `file_transfer` 三处直接取客户端属于「按用户填写的配置取客户端」，与仓库持有的当前服务器客户端不是同一语义，需要先定规则再迁移。
+- 剩余：`settings` 与 `file_transfer` 三处直接取客户端属于「按用户填写的配置取客户端」，与仓库持有的当前服务器客户端属于两种语义，需要先定规则再迁移。
 - 验收：3 个模块内不存在绕过仓库的 API 获取；仓库有明确职责说明；测试可以只替换仓库。
 - 风险：不同模块现状差异大，先定规则再迁移，避免一刀切。
 
@@ -473,6 +473,30 @@
 - 范围：口径定下来之后，把展示脚本接成提交前检查；保留全仓比值作为长期趋势指标。
 - 验收：提交前能看到本次改动文件的覆盖率；全仓比值不再承担保护职责。
 - 风险：改动文件的覆盖率在重构期可能很低（移动代码、删除代码），需要一个合理的豁免规则，否则会频繁失败；覆盖率采集目前只覆盖单元子集，界面改动基本查不到。
+
+### T-B24 大文件分文件治理（推荐阈值以上）
+
+- 对应问题：P1-9（文件规模）。
+- 前置：无。
+- 状态：待决策（先定治理范围与顺序）。
+- 现象（I-99 实测，`dart run test/scripts/report_large_files.dart`）：1080 个 Dart 文件里，超过 1500 行强制上限 1 个、界面文件超过 800 行推荐阈值 4 个、逻辑文件超过 500 行推荐阈值 51 个。
+- 优先候选：
+
+| 文件 | 非空非注释行 | 现状 |
+| --- | --- | --- |
+| `lib/core/channel/native_channel_write_handlers.dart` | 3959 | 强制上限的唯一豁免项，登记在 `check_flutter_ui_guards.dart` 的 `_legacyOversizedFiles` |
+| `lib/config/app_route_entries.dart` | 1447 | 路由表，属于配置文件 |
+| `lib/features/security/panel_account_security_provider.dart` | 892 | 状态层，业务逻辑集中 |
+| `lib/features/websites/pages/website_ssl_accounts_actions_part.dart` | 859 | 界面动作 part |
+| `lib/features/containers/containers_provider.dart` | 790 | 状态层 |
+| `lib/features/settings/terminal_settings_page.dart` | 926 | 界面页（超过 800） |
+| `lib/features/files/transfer_manager_page.dart` | 890 | 界面页（超过 800） |
+| `lib/features/terminal/terminal_page.dart` | 870 | 界面页（超过 800） |
+| `lib/features/apps/installed_app_detail_page.dart` | 868 | 界面页（超过 800） |
+
+- 范围：按「先界面页、后状态层、最后原生通道」的顺序分批分文件；每批只处理一个文件，处理完当批门禁全绿再继续。
+- 验收：推荐阈值以上的文件数量下降，`_legacyOversizedFiles` 豁免项清空。
+- 风险：原生通道文件被大量原生侧调用方依赖，分文件时要保持通道方法名与参数不变；界面页分文件涉及布局，需要有页面用例兜底。
 
 ## 任务依赖图
 
