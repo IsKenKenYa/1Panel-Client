@@ -241,8 +241,10 @@
 ### T-B12 超时与重试策略表
 
 - 对应问题：P1-8。
-- 前置：T-B05。
-- 范围：建立一份超时表，按接口类别给出默认值；14 处端点级覆盖逐条记录原因；重试策略区分幂等与非幂等，写操作只对明确幂等端点重试；删除未使用的 `maxRetryAttempts` 或接入。
+- 状态：进行中（超时表与策略模块已完成，11 处覆盖已迁移；6 处覆盖受在途修改阻塞；重试策略已核对）。
+- 完成内容：新增 `lib/core/network/api_timeout_policy.dart` 与 `docs/development/api_timeout_policy.md`，按等待原因给出 11 组命名常量；`dio_client`、`panel_http_client`、`vm_v2`、`toolbox_v2`、`xpack_model_downloader_v2`、`container_log_stream_v2`、`native_channel_read_operations`、`app_update_service`、`github_release_api` 共 11 处覆盖改为引用常量，数值不变。
+- 重试核对：`retry_interceptor` 已限定只有无请求体的 `GET`/`HEAD`、非流式、单次重试、尊重 `Retry-After`；写操作默认不重试，需要时用 `disableRetryKey` 显式关闭。
+- 剩余范围：`app_v2`（2 处）、`setting_v2`（1 处）、`update_v2`（1 处）、`ssh_v2`（2 处）仍是字面量，这些文件正在被另一批改动编辑，等那些改动提交后迁移。目标常量与当前字面量已登记在策略文档的「待迁移」表。
 - 验收：新增端点不再各自写超时；例外集中可查；重试行为有测试覆盖。
 - 风险：放宽或收紧超时会影响真实面板体验，需要真机验证。
 
@@ -361,7 +363,7 @@
 - 完成内容：新增 `test/scripts/check_doc_metrics.dart`，校验模型数 135、客户端 39、模块 34、API 路径 870、调用 1,029；接入 CI 架构守卫与 `unit` 门禁。
 - 剩余范围：API 覆盖清单、模型清单、模块清单、文档索引的自动生成；文档同步检查改为内容键校验。
 - 验收：数字类声明无法手写漂移；文档索引自动更新；CI 能阻止过期数字。
-- 风险：当前守卫使用硬编码期望值，代码统计变化时需要同步修改脚本与文档。
+- 风险：当前守卫使用固定期望值，代码统计变化时需要同步修改脚本与文档。
 
 ### T-C12 模块与端点清单核对
 
