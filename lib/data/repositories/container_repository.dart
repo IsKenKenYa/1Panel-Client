@@ -51,6 +51,39 @@ class ContainerRepository {
     return response.data;
   }
 
+  /// 容器镜像列表（原始映射，供原生通道整形）。
+  Future<List<Map<String, dynamic>>> listContainerImages() async {
+    final api = await ensureApi();
+    final response = await api.getAllImages();
+    return response.data ?? const <Map<String, dynamic>>[];
+  }
+
+  /// 容器网络列表（分页）。
+  Future<PageResult<Map<String, dynamic>>> searchContainerNetworks({
+    int page = 1,
+    int pageSize = 50,
+    String? info,
+  }) async {
+    final api = await ensureApi();
+    final response = await api.searchNetworks(
+      SearchWithPage(page: page, pageSize: pageSize, info: info),
+    );
+    return response.data ?? emptyPageResult<Map<String, dynamic>>();
+  }
+
+  /// 容器存储卷列表（分页）。
+  Future<PageResult<Map<String, dynamic>>> searchContainerVolumes({
+    int page = 1,
+    int pageSize = 50,
+    String? info,
+  }) async {
+    final api = await ensureApi();
+    final response = await api.searchVolumes(
+      SearchWithPage(page: page, pageSize: pageSize, info: info),
+    );
+    return response.data ?? emptyPageResult<Map<String, dynamic>>();
+  }
+
   /// 订阅容器日志流。服务端以 SSE 帧推送，取消经取消令牌传到网络层。
   Stream<String> streamContainerLogs(
     String containerName, {
