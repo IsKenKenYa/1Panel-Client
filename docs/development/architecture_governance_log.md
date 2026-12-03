@@ -6554,3 +6554,59 @@ I-115 开始 T-B28 第 3 批：把 `file_v2` 里属于容器、系统日志、�
 - AD-13 客户端划分原则（决定网站分组客户端是否保留）。
 - T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-115 进程客户端删掉 supervisor 空壳方法
+
+- 日期：2026-12-04
+- 主题：删除 `process_v2` 里 6 个返回 `Response<void>`、没有调用方的 supervisor 方法。
+- 对应问题：P1-2（平行实现）、P1-3（浅层转发）。
+
+### 问题
+
+supervisor 进程管理在三个客户端里各有实现：
+
+| 客户端 | 端点 | 返回类型 | 业务调用方 |
+| --- | --- | --- | --- |
+| `host_tool_v2` | `/hosts/tool/supervisor/process`、`/hosts/tool/supervisor/process/file` | `List<HostToolProcessConfig>` | host_tool 相关服务 |
+| `runtime_v2` | `/runtimes/supervisor/process/{id}`、`/runtimes/supervisor/process` | `List<SupervisorProcessInfo>` | `RuntimeRepository` |
+| `process_v2` | 上面两组端点各写一份，另有 `$runtimeName` 变体 | `Response<void>` | 无 |
+
+`process_v2` 那一份连返回类型都是 `void`，拿到响应也无法使用，属于只占位不承担读取的写法。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/process_v2.dart` | 删除 6 个 supervisor 方法（宿主机 3 个、运行时 3 个），保留 `stopProcess`、`getProcessByPid`、`getListeningProcesses` 三个实际在用方法；文件从 98 行降到 32 行 |
+| `test/scripts/duplicate_endpoint_baseline.txt` | 删除 4 条，重复端点从 65 降到 61 |
+| `test/scripts/check_doc_metrics.dart`、`README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 路径 867 → 866、调用 1,008 → 1,002 |
+| `docs/development/duplicate_endpoint_inventory.md` | 状态改为 61 个；删除 `process_v2` 那一行；「已处理」表补一行 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/api_client/process_api_client_test.dart test/features/processes test/features/runtimes` | 48 项全部通过 |
+| 重复端点检查 | 通过：61 个已知重复 |
+| 文档数字检查 | 通过：路径 866、调用 1,002 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `9aca69e5 refactor(processes): 删除进程客户端里 6 个返回 void 的 supervisor 空壳方法`
+
+### 已知局限
+
+- 宿主机侧的 supervisor 配置在界面上是否有入口，本轮没有核对；删除的是客户端空壳方法，`host_tool_v2` 的强类型方法仍在。
+- `process_v2` 现在只剩三个方法，是否与 `processes` 模块的职责相符（例如 `getListeningProcesses` 属于端口监听）留待模块边界梳理。
+- 路径数下降到 866 的原因是 `process_v2` 里的 `$runtimeName` 写法与 `runtime_v2` 的 `$id` 写法被计为不同路径，删掉前者后少一条。
+
+### 下一轮建议
+
+I-116 处理 `website_v2` 与 `system_group_v2` 共用的 `/websites/batch/group`，或等 `file_v2.dart` 提交后做 T-B28 第 3 批的文件端点归口。
+
+### 待人类决定
+
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。

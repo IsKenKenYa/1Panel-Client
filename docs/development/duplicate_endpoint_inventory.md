@@ -8,7 +8,7 @@
 
 扫描 `lib/api/v2/*.dart`，提取每个 `buildApiPath('…')` 的路径。同一个路径出现在两个及以上客户端文件里，计为一条重复端点。基线只允许下调，新出现的重复会被门禁拦下。
 
-当前状态：**65 个端点重复**，涉及 16 个客户端文件。按原因分四类。I-111 删除编排相关的 6 个重复端点（79 → 73），I-112 删除日志客户端的 5 个跨模块端点（73 → 68），I-114 删除分组客户端的 3 个重复端点（68 → 65）。
+当前状态：**61 个端点重复**，涉及 16 个客户端文件。按原因分四类。I-111 删除编排相关的 6 个重复端点（79 → 73），I-112 删除日志客户端的 5 个跨模块端点（73 → 68），I-114 删除分组客户端的 3 个重复端点（68 → 65），I-115 删除进程客户端的 4 个 supervisor 重复端点（65 → 61）。
 
 ## 一、历史遗留的重复实现
 
@@ -25,7 +25,6 @@
 | --- | --- | --- |
 | `setting_v2` | `/core/settings/ssl/*`、`/hosts/monitor/setting*`、`/settings/ssh/*`、`/core/settings/terminal/*`、`/core/settings/upgrade*`、`/core/settings/apps/store/*`、`/dashboard/base/os`、`/backups/del`、`/backups/options` | 分别归 `ssl_v2`、`monitor_v2`、`ssh_v2`、`terminal_v2`、`update_v2`、`app_v2`、`dashboard_v2`、`backup_account_v2` |
 | `file_v2` | `/containers/files/*`、`/containers/daemonjson/file`、`/logs/system/files`、`/backups/search/files`、`/files/user/group` | 容器内文件归 `container_v2`，系统日志文件归 `logs_v2`，备份目录搜索归 `backup_account_v2` |
-| `process_v2` 与 `runtime_v2`、`host_tool_v2` | `/runtimes/supervisor/process*`、`/hosts/tool/supervisor/process*` | supervisor 进程管理在两处实现，归属需要确认 |
 
 这一类要改调用方，工作量比第一类大，按模块分批处理。
 
@@ -67,6 +66,7 @@
 | I-111 | `/containers/compose`、`/containers/compose/search`、`/containers/compose/operate`、`/containers/compose/env`、`/containers/compose/update`、`/containers/compose/test` | 容器客户端一侧删除，端点归 `compose_v2`；容器模块的「新建 Compose」改由仓库取编排客户端；`/containers/compose/pin` 没有调用方，一并删除 |
 | I-112 | `/containers/clean/log`、`/containers/compose/clean/log`、`/containers/logoption/update`、`/containers/search/log`、`/cronjobs/records/log` | 日志客户端里这 5 个方法没有业务调用方（只有路由用例），删除后端点归各自的容器与定时任务客户端 |
 | I-114 | `/groups`、`/groups/del`、`/groups/update` | 网站分组客户端里这 3 个方法只做转发、没有调用方，删除后端点归 `SystemGroupV2Api` 的 agent 分组方法；同时删除 `SystemGroupV2Api` 里 4 个只转发的别名方法，并在两处客户端注释说明 `/groups/search` 的相同路径用法 |
+| I-115 | `/hosts/tool/supervisor/process`、`/hosts/tool/supervisor/process/file`、`/runtimes/supervisor/process`、`/runtimes/supervisor/process/file` | 进程客户端里这 4 个端点的方法返回 `Response<void>`、没有调用方，删除后宿主机版本归 `host_tool_v2`、运行时版本归 `runtime_v2`，两边都有强类型返回 |
 
 ## 维护规则
 
