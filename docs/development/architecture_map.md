@@ -153,6 +153,16 @@ sequenceDiagram
 
 请求失败会在 `DioClient` 内被转换成自定义异常：`EndpointNotFoundException`、`AuthException`、`ServerException`、`NetworkConnectionException` 等，统一继承 `NetworkException`。UI 不应直接看到 `DioException`；`ErrorMessageUtils` 负责把异常翻译成可展示文案。
 
+跨层的条件判断一律用异常类型，不比对异常文本：
+
+| 条件 | 异常类型 | 抛出位置 |
+| --- | --- | --- |
+| 没有选中服务器 | `NoServerConfiguredException`（继承 `NetworkConnectionException`） | `ApiClientManager` 等取客户端的位置 |
+| 用户取消请求 | `isRequestCancelled(error)`（内部用 `CancelToken.isCancel`） | 由下载入口判断 |
+| 目录不可下载 | `DirectoryDownloadNotSupportedException` | `FilesProvider.downloadFile` |
+
+这三条各有门禁兜底（`check_no_server_magic_string`、`check_machine_coded_exceptions`），历史文本为 0 处。
+
 ### 3.3 状态与服务器切换
 
 ```mermaid
@@ -184,6 +194,14 @@ flowchart TD
 | 页面瞬时状态 | `StatefulWidget` 的 `setState` | 页面生命周期 | 全仓 606 处 `setState` |
 
 这套结构能工作，但状态所有权没有单一清单：同一模块的 Provider 可能在路由表、模块注册表、页面内部各创建一次，作用域不同。`WebsiteTemplateProvider` 在路由表出现 4 次创建就是典型例子。
+
+Provider 内部的读取与变更流程有三种写法并存，选择依据记录在 `architecture_decisions.md` 的 AD-04 与 AD-07：
+
+| 写法 | 使用模块 | 说明 |
+| --- | --- | --- |
+| `AsyncStateNotifier` 混入 | 运行时、SSH、网站、日志等 | 只提供状态位与错误文案，流程由各 Provider 自己写 |
+| 模块内基类 | 编排（`OrchestrationProviderBase`）、工具箱（`ToolboxSnapshotProvider`） | 把「置忙、记错、成功后重新读取」收进一份，两个基类形状不同，不合并 |
+| 自建骨架 | 设置、数据库、AI、文件等 | 尚未迁移，推广方向待决策（T-B25） |
 
 ## 4. 多面板适配
 
@@ -324,16 +342,21 @@ flowchart LR
 
 | 概念 | 权威位置 | 现状 |
 | --- | --- | --- |
-| 接口信封 | `lib/core/network/api_envelope.dart` | 唯一成功码与 HTML 回退判定；但仍有 5 套解包写法 |
-| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 被 1,002 处调用；路径字符串本身分散在 40 个客户端 |
+| 接口信封 | `lib/core/network/api_envelope.dart` | 唯一成功码与 HTML 回退判定；统一解包入口在 `lib/api/v2/api_response_parser.dart`，仍有 39 处手工解信封，登记在 `envelope_unwrapping_baseline.txt` |
+| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 1,028 处调用；路径字符串本身分散在 39 个客户端 |
 | 路由 | `lib/config/app_route_constants.dart` + `RouteRegistry` | 141 个常量，注册表集中；仍有 2 处字符串字面量路由 |
 | 模块标识 | `features/shell/models/client_module.dart` | 9 个壳内模块的枚举唯一，但展示元数据与面板能力也混在这个文件 |
 | 主题与设计令牌 | `lib/core/theme/app_theme.dart`、`app_design_tokens.dart` | 单一主题入口；页面中仍有直接写颜色的 18 个文件 |
-| 国际化 | `lib/l10n/app_en.arb`、`app_zh.arb` | 各 4,377 个键，两侧键集合一致；生成文件已提交 |
+| 国际化 | `lib/l10n/app_en.arb`、`app_zh.arb` | 各 4,379 个键，两侧键集合一致（2026-12-04 复核）；生成文件已提交 |
 | 日志 | `lib/core/services/logger/logger_service.dart` | `appLogger` 统一入口；`print` 与 `debugPrint` 为 0 |
 | 平台能力 | `lib/core/platform/platform_capabilities.dart` | 能力查询集中；下载、媒体预览等 facade 仍只有单一平台实现 |
 | 面板适配 | `lib/data/panels/panel_adapter.dart` | 接口很薄；具体会话实现各自独立 |
-| 错误文案 | `lib/core/utils/error_message_utils.dart` | 统一翻译入口；Provider 仍大量保存 `String` 错误 |
+| 错误文案 | `lib/core/utils/error_message_utils.dart` | 界面状态字段只剩 `ai` 模块 5 处未迁移，登记在 `raw_error_strings_baseline.txt` |
+| 空分页结果 | `lib/data/repositories/page_result_fallbacks.dart` | `emptyPageResult<T>()` 统一默认页信息；仓库层与服务层 36 处已迁移 |
+| 跨层条件异常 | `lib/core/network/network_exceptions.dart`、`lib/core/network/request_cancel.dart`、`lib/features/files/files_exceptions.dart` | 未配置服务器、请求取消、目录不可下载三类条件按类型判断，文本 0 处 |
+| 界面校验结果 | `lib/features/toolbox/providers/toolbox_device_issue.dart` | 工具箱设备页五类校验用枚举，页面穷尽 `switch` |
+| 门禁清单 | `test/scripts/` 与 `guard_reference.md` | 18 个脚本接入 `unit` 与 CI，基线只允许下调 |
+| 架构决策 | `docs/development/architecture_decisions.md` | 已定 6 条、待决策 5 条、已放弃 2 条 |
 | 提示与状态组件 | `lib/shared/widgets/operations/*`、`snackbar_utils.dart` | 使用面较广；仍有页面自建空态与报错条 |
 
 ## 8. 构建与发布轮廓
@@ -361,7 +384,8 @@ flowchart LR
 5. `lib/core/network/dio_client.dart` 与 `api_envelope.dart`：看请求与响应的统一处理。
 6. `lib/core/channel/native_channel_manager.dart`：看原生界面如何请求 Dart。
 7. `lib/data/panels/`：看第二个面板如何接入。
-8. `test/scripts/test_runner.dart` 与 `test/scripts/check_flutter_ui_guards.dart`：看门禁到底检查什么。
+8. `test/scripts/test_runner.dart` 与 `docs/development/guard_reference.md`：看门禁到底检查什么、基线怎么维护。
+9. `docs/development/architecture_decisions.md`：看已经定下的架构选择，以及哪些还在等决定。
 
 ## 10. 架构图维护约定
 

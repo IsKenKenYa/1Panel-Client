@@ -455,6 +455,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_machine_coded_exceptions.dart'],
     );
+    printHeader('本地化键集合检查');
+    final l10nKeyParityExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_l10n_key_parity.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -476,6 +481,7 @@ class TestRunner {
     if (rawErrorStringExitCode != 0) failures++;
     if (noServerMagicExitCode != 0) failures++;
     if (machineCodedExceptionExitCode != 0) failures++;
+    if (l10nKeyParityExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
