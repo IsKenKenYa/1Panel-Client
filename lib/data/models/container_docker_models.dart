@@ -628,32 +628,6 @@ class DockerOperation extends Equatable {
   List<Object?> get props => [operation];
 }
 
-/// Docker日志/IPv6配置选项
-class LogOption extends Equatable {
-  final String? logMaxFile;
-  final String? logMaxSize;
-
-  const LogOption({
-    this.logMaxFile,
-    this.logMaxSize,
-  });
-
-  Map<String, dynamic> toJson() => {
-        if (logMaxFile != null) 'logMaxFile': logMaxFile,
-        if (logMaxSize != null) 'logMaxSize': logMaxSize,
-      };
-
-  factory LogOption.fromJson(Map<String, dynamic> json) {
-    return LogOption(
-      logMaxFile: json['logMaxFile'] as String?,
-      logMaxSize: json['logMaxSize'] as String?,
-    );
-  }
-
-  @override
-  List<Object?> get props => [logMaxFile, logMaxSize];
-}
-
 /// Daemon配置更新（通过文件内容）
 class DaemonJsonUpdateByFile extends Equatable {
   final String file;

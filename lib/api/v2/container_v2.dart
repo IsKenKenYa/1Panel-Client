@@ -231,14 +231,6 @@ class ContainerV2Api {
     );
   }
 
-  /// 更新Docker日志配置
-  Future<Response<void>> updateDockerLogOption(LogOption request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/logoption/update'),
-      data: request.toJson(),
-    );
-  }
-
   /// 升级容器
   Future<Response<void>> upgradeContainer(ContainerUpgrade request) async {
     return await _client.post<void>(
