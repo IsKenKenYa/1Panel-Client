@@ -8,7 +8,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/core/services/native_host_launcher.dart';
 import 'package:onepanel_client/core/theme/ui_render_mode.dart';
-import 'package:onepanel_client/pages/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 void main() {

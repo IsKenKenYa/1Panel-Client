@@ -14,7 +14,7 @@ import 'package:onepanel_client/features/security/app_lock_controller.dart';
 import 'package:onepanel_client/features/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/settings/mainland_sdk_disclosure_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/pages/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/settings_page.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

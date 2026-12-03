@@ -11,7 +11,7 @@ import 'package:onepanel_client/features/shell/controllers/current_server_contro
 import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/features/shell/shell_navigation.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/pages/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/settings_page.dart';
 import 'package:onepanel_client/ui/desktop/macos/app/macos_shell_content_page.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -11,7 +11,7 @@ import 'package:onepanel_client/features/logs/providers/system_logs_provider.dar
 import 'package:onepanel_client/features/logs/providers/task_logs_provider.dart';
 import 'package:onepanel_client/features/logs/services/logs_service.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/pages/settings/api_test_page.dart';
+import 'package:onepanel_client/features/settings/api_test_page.dart';
 import 'package:provider/provider.dart';
 
 import 'ui_overflow_test_utils.dart';

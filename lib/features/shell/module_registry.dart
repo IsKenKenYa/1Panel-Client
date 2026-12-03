@@ -20,7 +20,7 @@ import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/vm_page.dart';
 import 'package:onepanel_client/features/websites/websites_page.dart';
-import 'package:onepanel_client/pages/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/settings_page.dart';
 
 /// Describes how a [ClientModule] is built and opened.
 ///

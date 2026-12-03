@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/pages/settings/api_test_page.dart';
+import 'package:onepanel_client/features/settings/api_test_page.dart';
 
 import 'ui_overflow_test_utils.dart';
 
