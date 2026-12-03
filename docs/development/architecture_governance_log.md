@@ -3335,3 +3335,62 @@ I-59 继续核对剩余候选文件（widget 与页面级），确认无引用�
 
 - 模型文件是否要按业务域分子目录（当前 125 个文件平铺在 `lib/data/models`）。
 - 设计稿目录的归属。
+
+## I-59 删除十个没有调用方的界面组件
+
+- 日期：2026-12-03
+- 主题：把扫描出的功能模块内无引用组件清理掉。
+- 对应问题：P1-2 的延伸（界面层残留无引用实现）。
+
+### 删除清单
+
+逐个用 `grep -rl "<文件名>" lib test ohos ios macos windows linux web` 核对，除文件自身外零命中：
+
+| 文件 | 行数 |
+| --- | --- |
+| `lib/ui/tablet/widgets/list_detail_host.dart` | 39 |
+| `lib/ui/desktop/common/widgets/module_stack_preserver.dart` | 82 |
+| `lib/core/services/logger/logger_example.dart` | 125 |
+| `lib/features/openresty/widgets/openresty_json_editor.dart` | 89 |
+| `lib/features/openresty/widgets/openresty_json_view.dart` | 24 |
+| `lib/features/processes/widgets/process_filter_sheet_widget.dart` | 135 |
+| `lib/features/script_library/widgets/script_run_output_sheet_widget.dart` | 79 |
+| `lib/features/ssh/widgets/ssh_session_filter_sheet_widget.dart` | 86 |
+| `lib/features/commands/widgets/command_import_preview_sheet_widget.dart` | 124 |
+| `lib/features/backups/widgets/backup_files_sheet_widget.dart` | 41 |
+
+合计 824 行，全部为无引用的界面组件或示例代码。`logger_example.dart` 属于放在 `lib/` 里的示例，日志用法在 `CLAUDE.md` 与 `AGENTS.md` 已有说明，示例文件不承担权威职责。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| 上述 10 个文件 | 删除 |
+| `docs/development/architecture_audit_20261203.md` | 代码规模表重算：Dart 文件 1,074、逻辑行 194,013、功能模块文件 648 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_doc_metrics.dart` | 通过：模型 125、客户端 39、模块 33、路径 870、调用 1,029 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `9fcaf69d refactor(ui): 删除十个没有调用方的可见组件`
+
+### 已知局限
+
+- 同一批候选里还有四类需要判断，暂不处理：`api_exception_handler.dart` 与 `windows_shell_bridge.dart` 只剩测试引用，删除要连同测试一起决定；`api_test_page.dart` 与 `app_store_page.dart` 有界面测试与金图测试引用，可能是留作调试入口的页面；`macos_shell_channel.dart` 对应的原生侧 `ChannelManager.swift` 仍注册 `onepanel/macos_shell` 通道，两侧都处于未启用状态，删除范围要覆盖原生侧，属于跨轨道改动。
+- 本次删除只涉及界面组件，不改变任何业务行为；如果将来需要这些交互，可按现有组件库重建。
+
+### 下一轮建议
+
+I-60 处理只剩测试引用的 `api_exception_handler` 与 `windows_shell_bridge`，判断这两个抽象是否值得保留；或处理 `PlatformDownloadService` 的接口形状。
+
+### 待人类决定
+
+- `api_test_page.dart` 与 `app_store_page.dart` 是否保留为调试入口。
+- `onepanel/macos_shell` 与 `onepanel/windows_bridge` 两条未启用的原生通道是否连同 Dart 客户端一起删除。
+- 设计稿目录的归属。
