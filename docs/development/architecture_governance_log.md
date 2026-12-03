@@ -5325,3 +5325,62 @@ I-93 继续找不依赖在途文件的小范围收口：例如 `files_page` 里�
 ### 本轮的一处违规
 
 把 ROI 文档的「单元门禁」通过数从 1389 改到 1392 时又用了一次 `sed -i`。这是本轮第二类重复出现的问题，违反了「不允许用程序化方式修改代码」的规则；该处改动正确，但今后文档中的单个数值改动也用编辑工具完成。
+
+## I-93 工具箱设备页校验失败改用类型枚举
+
+- 日期：2026-12-04
+- 主题：把设备页的输入校验失败原因从字符串编码改成枚举。
+- 对应问题：P1-4（隐式耦合）。
+
+### 问题
+
+Provider 校验不通过时把原因编码成字符串塞进 `error` 字段：
+
+| 编码 | 含义 | 页面显示 |
+| --- | --- | --- |
+| `'dns-empty'` | DNS 输入为空 | `l10n.toolboxDeviceDnsRequired` |
+| `'swap-path-empty'` | 交换分区路径为空 | `l10n.commonPath` |
+| `'password-empty'` | 密码输入为空 | `l10n.authPasswordRequired` |
+| `'password-too-short'` | 新密码过短 | `l10n.securitySettingsPasswordPolicy` |
+| `'password-mismatch'` | 两次输入不一致 | `l10n.securitySettingsPasswordMismatch` |
+
+页面用 `switch (error)` 比对字面量把编码翻成文案，并且把 `error` 字段当成两种语义共用：一边是校验失败编码，一边是接口失败的用户可读消息。页面在「DNS 校验结果」这条提示里还单独写了 `provider.error == 'dns-empty'` 的判断。改一个字、加一种校验、或者让接口错误恰好等于某个编码，界面就会显示错乱。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `providers/toolbox_device_issue.dart` | 新增 `ToolboxDeviceIssue` 枚举（五种校验原因） |
+| `providers/toolbox_device_provider.dart` | 新增 `issue` 字段与 `String? get issue`；五处校验分支设置枚举并清空 `error`；进入请求前同时清空两者 |
+| `pages/toolbox_device_page_actions_part.dart` | `_localizedError(String)` 换成 `_localizedIssue(ToolboxDeviceIssue)` 与 `_failureMessage(context, provider)`；DNS 校验结果判断改用 `provider.issue == ToolboxDeviceIssue.dnsEmpty` |
+| `pages/toolbox_device_page.dart` | 页内错误条改由 `_failureMessage` 取值，显示条件改为 `error` 或 `issue` 任一存在；补枚举 import |
+| `test/features/toolbox/providers/toolbox_device_provider_test.dart` | 五处断言从字符串改成枚举；补「成功路径清空 issue」的断言 |
+
+页面与 Provider 之间的传递对象从字符串变成枚举，新增校验原因时编译器会提示页面遗漏分支。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/toolbox` | 28 项全部通过 |
+| `test_runner unit` | 退出 0；通过 1392 项、跳过 4 项 |
+
+### 提交
+
+- `aa3a4faa refactor(toolbox): 设备页校验失败改用类型枚举`
+
+### 已知局限
+
+- 页面没有独立的组件用例覆盖「枚举到文案」的映射；改由枚举的穷尽 `switch` 与 Provider 用例兜底。
+- 仓库里还有其他模块用字符串做界面状态判断（例如 `files_page` 里的目录下载），本轮只处理设备页。
+- `error` 字段仍然是接口失败的用户可读消息字符串，没有改成异常对象。
+
+### 下一轮建议
+
+I-94 继续找同类字符串状态判断：例如 `files` 模块的目录下载提示、`ai` 模块的下载状态分支，或把 `ToolboxSnapshotProvider` 的变更方法也纳入统一的变更脚手架。
+
+### 待人类决定
+
+- 是否把 Provider 基类的采用范围扩大到全部模块（此前登记为待决策）。
+- D13：两页证书健康度配色是否统一。
