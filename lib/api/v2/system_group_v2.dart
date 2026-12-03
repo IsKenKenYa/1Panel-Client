@@ -42,6 +42,9 @@ class SystemGroupV2Api {
     );
   }
 
+  /// Agent 分组方法对应上游 `/groups`、`/groups/search`、`/groups/update`、
+  /// `/groups/del`。网站模块的分组列表也走 `/groups/search`，由
+  /// `WebsiteGroupV2Api` 传 `type: website` 的原始映射，两边请求模型不同。
   Future<Response<void>> createAgentGroup(group_models.GroupCreate request) {
     return _client.post<void>(
       ApiConstants.buildApiPath('/groups'),
@@ -71,24 +74,6 @@ class SystemGroupV2Api {
       ApiConstants.buildApiPath('/groups/del'),
       data: request.toJson(),
     );
-  }
-
-  Future<Response<void>> createGroup(group_models.GroupCreate request) {
-    return createCoreGroup(request);
-  }
-
-  Future<Response<List<group_models.GroupInfo>>> searchGroups(
-    group_models.GroupSearch request,
-  ) {
-    return searchCoreGroups(request);
-  }
-
-  Future<Response<void>> updateGroup(group_models.GroupUpdate request) {
-    return updateCoreGroup(request);
-  }
-
-  Future<Response<void>> deleteGroup(common.OperateByID request) {
-    return deleteCoreGroup(request);
   }
 
   Response<List<group_models.GroupInfo>> _toGroupListResponse(

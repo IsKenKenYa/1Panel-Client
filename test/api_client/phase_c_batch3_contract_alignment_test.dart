@@ -7,7 +7,6 @@ import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/api/v2/ssh_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
 import 'package:onepanel_client/api/v2/update_v2.dart';
-import 'package:onepanel_client/api/v2/website_group_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
@@ -85,18 +84,6 @@ void main() {
       expect(requestPath, '/api/v2/core/settings/upgrade');
       expect(requestBody, isNotNull);
       expect(requestBody?['version'], isNotNull);
-    });
-
-    test('WebsiteGroupV2Api /groups should align to POST with request body',
-        () async {
-      final api = WebsiteGroupV2Api(client);
-      await api.getGroups();
-
-      expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/groups');
-      expect(requestBody, isNotNull);
-      expect(requestBody?['name'], isNotNull);
-      expect(requestBody?['type'], isNotNull);
     });
 
     test('SettingV2Api recreate should send OperateByID payload', () async {

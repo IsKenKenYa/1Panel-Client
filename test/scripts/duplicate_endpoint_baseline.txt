@@ -52,10 +52,7 @@
 /cronjobs/script/options
 /dashboard/base/os
 /files/user/group
-/groups
-/groups/del
 /groups/search
-/groups/update
 /hosts/monitor/setting
 /hosts/monitor/setting/update
 /hosts/tool/supervisor/process
