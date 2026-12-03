@@ -7077,3 +7077,53 @@ I-124 处理 `native_channel_write_handlers.dart` 的 7 处：先按网站配置
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-124 网站读通道改走配置仓库
+
+- 日期：2026-12-04
+- 主题：网站读通道整体改走 `WebsiteConfigRepository`，删除按需构造客户端的辅助函数。
+- 对应问题：P1-4（跨层访问）。
+
+### 问题
+
+`native_channel_read_website.dart` 顶部有一个 `_websiteApi()` 辅助函数，12 个处理函数通过它直接取网站客户端；另有反向代理列表与网站日志两处用裸路径请求。仓库里多数方法其实已经覆盖对应端点，通道仍然绕开仓库。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/website_config_repository.dart` | 新增 `getPathAuthConfig`、`getProxyCacheConfig`、`getWebsiteDetail`、`getWebsiteDomains` |
+| `lib/core/channel/native_channel_read_website.dart` | 12 处改走仓库方法（HTTPS、重定向、伪静态、CORS、防盗链、BasicAuth、路径鉴权、代理缓存、转发详情、负载均衡、域名、日志）；删除 `_websiteApi()` 辅助与 `website_v2` import；反向代理列表保留裸请求（上游返回数组而客户端方法按映射解析，登记为待修） |
+| `test/scripts/channel_direct_api_baseline.txt` | 该文件一行删除，直接取用从 14 处降到 13 处 |
+| `check_doc_metrics.dart`、README、CLAUDE、架构地图、ROI | 调用数 973 → 972（日志处理的裸路径请求消失，端点仍在 `website_v2`） |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/channel test/features/websites` | 355 项全部通过 |
+| 原生通道分层检查 | 通过：当前 13 处 |
+| 文档数字检查 | 通过：路径 850、调用 972 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `a4883954 refactor(channel): 网站读通道改走配置仓库并删除客户端辅助`
+
+### 已知局限
+
+- 反向代理列表仍用裸路径：`website_v2.getWebsiteProxy` 把数组当成映射解析，仓库 `getProxy` 因此拿不到内容。要修需要改客户端方法返回类型并同步 `WebsiteConfigService.loadProxy` 与仓库调用方，属于单独一轮。
+- 网站日志改为仓库 `loadWebsiteLog` 后，通道手工映射四个字段；`WebsiteLogContent` 没有 `toJson`，后续可以补模型方法让映射更简单。
+- 通道层现在不再有网站客户端辅助函数，写通道（`native_channel_write_handlers.dart`）仍有 7 处直接取用，按 T-B31 继续。
+
+### 下一轮建议
+
+I-125 处理 `native_channel_write_handlers.dart` 的 7 处：按缓存、防盗链、BasicAuth、路径鉴权、负载均衡、转发与域名分批改走 `WebsiteConfigRepository`，同时处理反向代理返回类型问题。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
