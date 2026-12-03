@@ -28,7 +28,7 @@ Future<void> main(List<String> args) async {
         '--no-fatal-infos',
         '--no-fatal-warnings',
       ],
-      runInShell: false,
+      runInShell: Platform.isWindows,
     );
   } on ProcessException catch (error) {
     stderr.writeln('无法执行 flutter analyze: ${error.message}');
