@@ -129,6 +129,7 @@ I-01 证明了守卫与 analyze 是有效的，但 CI 里没有任何一步会�
 
 - `875bd6d0 ci(analysis): 接管静态分析门禁并固定工具版本`
 - `5ce68a49 ci(analysis): 兼容 Windows 执行 flutter.bat`
+- `93390098 ci(analysis): 按严重度设基线并拦截上调`
 
 ### 已知局限
 
