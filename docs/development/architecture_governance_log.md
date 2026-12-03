@@ -5506,3 +5506,60 @@ I-96 继续找不依赖在途文件的收口项；本轮验证发现 `lib/ui/des
 - 是否把变更文件覆盖率纳入提交前检查（T-B23）。
 - 三套桌面壳页面是否合并成一套带平台样式参数的壳（差异包括顶栏跨侧栏与右侧两种布局、Windows 的嵌入路由横幅、macOS 的触屏浮动按钮）。
 - D13：两页证书健康度配色是否统一。
+
+## I-96 防火墙三个规则页签的重复交互并入共享逻辑
+
+- 日期：2026-12-04
+- 主题：把 IP、端口、规则三个页签里逐字重复的「拉取列表」与「批量改策略」搬进既有共享 mixin。
+- 对应问题：P1-2（平行实现）。
+
+### 问题
+
+三个页签（`firewall_ip_tab.dart`、`firewall_port_tab.dart`、`firewall_rules_tab.dart`）各写了一份 `_loadRules` 与 `_toggleSelected`：
+
+| 方法 | 三份的共同点 | 唯一差异 |
+| --- | --- | --- |
+| `_loadRules`（14 行） | `mounted` 判断、取关键字与策略筛选、调用 `provider.load`、清空选择 | 读取的 Provider 类型 |
+| `_toggleSelected`（14 行） | 无选择即返回、逐条比较策略、跳过已符合项、`toggleStrategy`、清空选择 | Provider 类型 |
+
+三个 Provider 都继承 `FirewallRuleListProvider`，`toggleStrategy` 在这个基类上，所以重复的两段逻辑可以各收敛成一份，页签只传 Provider 与筛选条件。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `widgets/firewall_rule_tab_selection.dart` | 新增 `reloadRules(load)`：销毁判断、执行拉取、清空选择；新增 `toggleSelectedStrategy(provider, strategy)`：参数类型改为 `FirewallRuleListProvider` |
+| `firewall_ip_tab.dart` | `_loadRules` 改为调用 `reloadRules`，删除本地 `_toggleSelected`，调用点改用 `toggleSelectedStrategy` |
+| `firewall_port_tab.dart` | 同上 |
+| `firewall_rules_tab.dart` | 同上 |
+
+净减少 38 行。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/firewall` | 36 项全部通过（含三个页签的批量改策略用例） |
+| `test_runner unit` | 退出 0；通过 1392 项、跳过 4 项 |
+| 重复函数检查 | 仍为 2 个已知分组，没有新增 |
+
+### 提交
+
+- `a0f92b4c refactor(firewall): 三个规则页签的拉取与批量改策略并入共享逻辑`
+
+### 已知局限
+
+- 三个页签的「批量删除」在确认弹窗文案与提交内容上仍有差异（IP 与端口按条提交、规则走批量接口），没有合并。
+- 三个页签的列表渲染分支差异较大，本轮没有触碰。
+- 页面主体 `firewall_page.dart` 与 `firewall_v2_page.dart` 在途改动仍未提交，本轮没有改动它们。
+
+### 下一轮建议
+
+I-97 继续处理干净文件里的近似重复：`lib/data/repositories` 里 `search*` 方法的空结果与分页写法（4 个仓库 8 处），或 `lib/features/vm/widgets` 里五个十行的弹层包装函数。
+
+### 待人类决定
+
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+- 三套桌面壳页面是否合并。
+- D13：两页证书健康度配色是否统一。
