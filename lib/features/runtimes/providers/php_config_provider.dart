@@ -3,13 +3,14 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/services/php_runtime_service.dart';
+import 'runtime_manage_args_provider.dart';
 
 part 'php_config_provider_deep.dart';
 part 'php_config_provider_deep_save.dart';
 
-class PhpConfigProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
+class PhpConfigProvider extends ChangeNotifier
+    with SafeChangeNotifier, AsyncStateNotifier, RuntimeManageArgsProvider {
   PhpConfigProvider({
     PhpRuntimeService? service,
   }) : _service = service ?? PhpRuntimeService();
@@ -18,10 +19,7 @@ class PhpConfigProvider extends ChangeNotifier with SafeChangeNotifier, AsyncSta
   static const String phpFileType = 'php';
   static const String fpmFileType = 'fpm';
 
-  int? _runtimeId;
-  String _runtimeName = '';
-  PHPConfig _config = const PHPConfig();
-  List<FpmStatusItem> _fpmStatus = const <FpmStatusItem>[];
+  PHPConfig _config = const PHPConfig();  List<FpmStatusItem> _fpmStatus = const <FpmStatusItem>[];
   PHPFpmConfig _fpmConfig = const PHPFpmConfig(id: 0);
   PHPContainerConfig _containerConfig = const PHPContainerConfig(id: 0);
   String _phpFilePath = '';
@@ -39,7 +37,6 @@ class PhpConfigProvider extends ChangeNotifier with SafeChangeNotifier, AsyncSta
   String _maxExecutionTime = '';
   String _disableFunctions = '';
 
-  String get runtimeName => _runtimeName;
   PHPConfig get config => _config;
   List<FpmStatusItem> get fpmStatus => _fpmStatus;
   PHPFpmConfig get fpmConfig => _fpmConfig;
@@ -56,12 +53,6 @@ class PhpConfigProvider extends ChangeNotifier with SafeChangeNotifier, AsyncSta
   String get uploadMaxSize => _uploadMaxSize;
   String get maxExecutionTime => _maxExecutionTime;
   String get disableFunctions => _disableFunctions;
-
-  Future<void> initialize(RuntimeManageArgs args) async {
-    _runtimeId = args.runtimeId;
-    _runtimeName = args.runtimeName ?? '';
-    await load();
-  }
 
   void updateUploadMaxSize(String value) {
     _uploadMaxSize = value;
@@ -170,8 +161,9 @@ class PhpConfigProvider extends ChangeNotifier with SafeChangeNotifier, AsyncSta
 
   /// Loads all six PHP config layers in parallel: basic config, FPM status,
   /// FPM config, container config, and raw php.ini / fpm.conf file contents.
+  @override
   Future<void> load() async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null) {
       setError('runtime.detail.loadFailed');
       return;
@@ -226,7 +218,7 @@ class PhpConfigProvider extends ChangeNotifier with SafeChangeNotifier, AsyncSta
   }
 
   Future<bool> save() async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null) {
       return false;
     }

@@ -4,18 +4,17 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/services/php_runtime_service.dart';
+import 'runtime_manage_args_provider.dart';
 
-class PhpExtensionsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
+class PhpExtensionsProvider extends ChangeNotifier
+    with SafeChangeNotifier, AsyncStateNotifier, RuntimeManageArgsProvider {
   PhpExtensionsProvider({
     PhpRuntimeService? service,
   }) : _service = service ?? PhpRuntimeService();
 
   final PhpRuntimeService _service;
 
-  int? _runtimeId;
-  String _runtimeName = '';
   String _keyword = '';
   PHPExtensionsRes _extensions = const PHPExtensionsRes();
   PageResult<PHPExtensionRecord> _extensionRecords =
@@ -25,7 +24,6 @@ class PhpExtensionsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   );
   bool _isOperating = false;
 
-  String get runtimeName => _runtimeName;
   String get keyword => _keyword;
   PHPExtensionsRes get extensions => _extensions;
   List<PHPExtensionRecord> get extensionRecords => _extensionRecords.items;
@@ -42,19 +40,14 @@ class PhpExtensionsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
     }).toList(growable: false);
   }
 
-  Future<void> initialize(RuntimeManageArgs args) async {
-    _runtimeId = args.runtimeId;
-    _runtimeName = args.runtimeName ?? '';
-    await load();
-  }
-
   void updateKeyword(String value) {
     _keyword = value;
     notifyListeners();
   }
 
+  @override
   Future<void> load() async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null) {
       setError('runtime.detail.loadFailed');
       return;
@@ -175,7 +168,7 @@ class PhpExtensionsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   }
 
   Future<bool> toggleExtension(PHPExtensionSupport item) async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null || item.name.trim().isEmpty) {
       return false;
     }

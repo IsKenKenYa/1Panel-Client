@@ -12,15 +12,14 @@
 
 这项检查只覆盖逐字符相同的函数体。语义相同但写法不同的重复发现不了，因此它的作用是防止重复继续增长，不能当作「已无重复」的证明。
 
-## 现有 3 组
+## 现有 2 组
 
 | 函数 | 组内文件数 | 出现位置 | 判定 |
 | --- | --- | --- | --- |
-| `initialize` | 3 | 运行态三个 PHP Provider（扩展、配置、Supervisor） | 初始化流程相同，适合模板方法或共享基类 |
 | `_selectModule` | 3 | 桌面壳三处（通用壳、macOS 内容页、Windows 内容页） | 壳内容页合并（T-B10）时一并处理 |
 | `loadPhpContainerConfig` | 2 | `container_v2` 与 `runtime_v2` | 两个客户端之间的同名方法，归属问题未定 |
 
-基线文件记录 3 条，合计 8 处实现。
+基线文件记录 2 条，合计 5 处实现。
 
 ## 不纳入的类别
 
@@ -35,7 +34,6 @@
 
 | 优先级 | 组 | 处理方式 |
 | --- | --- | --- |
-| 中 | `initialize` | 运行态三个 PHP Provider 抽公共初始化流程，依赖状态协议统一 |
 | 中 | `_selectModule` | 与壳内容页合并（T-B10）一起处理 |
 | 待决策 | `loadPhpContainerConfig` | 依赖 `container_v2` 与 `docker_v2` 的客户归属 |
 
@@ -47,6 +45,7 @@
 | I-66 | `_localizedHealthLabel` | 网站模块收进 `certificate_health_label.dart` |
 | I-69 | `_onStrategyChanged`、`_toggleSelectionMode` | 防火墙三个页签收进 `FirewallRuleTabSelectionMixin` |
 | I-70 | `_channelLabel` | 发布通道文案收进 `core/config/release_channel_label.dart` |
+| I-71 | `initialize` | 运行态三个 PHP Provider 收进 `RuntimeManageArgsProvider` |
 
 ## 维护规则
 

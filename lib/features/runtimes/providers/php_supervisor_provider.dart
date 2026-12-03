@@ -3,18 +3,17 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/services/php_runtime_service.dart';
+import 'runtime_manage_args_provider.dart';
 
-class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
+class PhpSupervisorProvider extends ChangeNotifier
+    with SafeChangeNotifier, AsyncStateNotifier, RuntimeManageArgsProvider {
   PhpSupervisorProvider({
     PhpRuntimeService? service,
   }) : _service = service ?? PhpRuntimeService();
 
   final PhpRuntimeService _service;
 
-  int? _runtimeId;
-  String _runtimeName = '';
   List<SupervisorProcessInfo> _items = const <SupervisorProcessInfo>[];
   bool _isOperating = false;
   bool _isFileLoading = false;
@@ -24,7 +23,6 @@ class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   String _activeFileContent = '';
   String? _fileErrorMessage;
 
-  String get runtimeName => _runtimeName;
   List<SupervisorProcessInfo> get items => _items;
   bool get isOperating => _isOperating;
   bool get isFileLoading => _isFileLoading;
@@ -36,14 +34,9 @@ class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   bool get hasActiveFile =>
       _activeProcessName.isNotEmpty && _activeFileName.isNotEmpty;
 
-  Future<void> initialize(RuntimeManageArgs args) async {
-    _runtimeId = args.runtimeId;
-    _runtimeName = args.runtimeName ?? '';
-    await load();
-  }
-
+  @override
   Future<void> load() async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null) {
       setError('runtime.detail.loadFailed');
       return;
@@ -96,7 +89,7 @@ class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
     required String processName,
     required String operation,
   }) async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null || processName.trim().isEmpty) {
       return false;
     }
@@ -136,7 +129,7 @@ class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
     required String numprocs,
     required String environment,
   }) async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     final normalizedName = name.trim();
     final normalizedCommand = command.trim();
     if (runtimeId == null ||
@@ -190,7 +183,7 @@ class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   }
 
   Future<bool> refreshActiveFile() async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null || !hasActiveFile) {
       return false;
     }
@@ -222,7 +215,7 @@ class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   }
 
   Future<bool> saveActiveConfig(String content) async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null || !hasActiveFile || _activeFileName != 'config') {
       return false;
     }
@@ -255,7 +248,7 @@ class PhpSupervisorProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   }
 
   Future<bool> clearActiveLog() async {
-    final runtimeId = _runtimeId;
+    final runtimeId = this.runtimeId;
     if (runtimeId == null ||
         !hasActiveFile ||
         (_activeFileName != 'out.log' && _activeFileName != 'err.log')) {
