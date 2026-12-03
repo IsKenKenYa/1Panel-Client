@@ -415,6 +415,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_api_request_bodies.dart'],
     );
+    printHeader('信封解包检查');
+    final envelopeUnwrapExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_envelope_unwrapping.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -428,6 +433,7 @@ class TestRunner {
     if (crossFeatureExitCode != 0) failures++;
     if (duplicateTypeExitCode != 0) failures++;
     if (requestBodyExitCode != 0) failures++;
+    if (envelopeUnwrapExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
