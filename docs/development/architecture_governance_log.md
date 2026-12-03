@@ -2744,3 +2744,46 @@ I-49 可以在 `monitor_v2.dart` 提交后删除 `MonitorSetting` 的第二份�
 - `LogLevel` 两份是否属于同一概念（业务日志级别与日志查看器解析级别）。
 - `ContainerStats` 汇总版本改名成 `ContainersSummaryStats` 是否可接受。
 - 设计稿目录的归属。
+
+## I-49 删除日志级别与证书申请的无调用方副本
+
+- 日期：2026-12-03
+- 主题：把 I-48 剩下的两组同名类型逐条核对，能删的那一份删掉。
+- 对应任务：P1-6 模型层单一来源的第三批。
+
+### 核对结果
+
+| 类型名 | 文件 A 的情况 | 文件 B 的情况 | 处理 |
+| --- | --- | --- | --- |
+| `LogLevel` | `logs_models.dart`：只有声明、构造与 `fromString`，文件内没有其他用法，全仓无外部调用方 | `log_parser.dart`：文件内 18 处使用，是日志查看器正在使用的解析级别 | 删除 A，保留 B |
+| `SSLApply` | `ssl_detail_models.dart`：只有声明、构造与 `fromJson`、`toJson`，全仓无外部调用方 | `website_models.dart`：同样是只有自身方法的空壳 | 两份都没有调用方，先删 B；A 所在文件有在途改动，等提交后再删 |
+
+`LogLevel` 两份的语义确实不同：一份是业务日志级别（含 `value` 与中文 `displayName`，供服务端筛选使用），一份是日志查看器的解析级别（`error`、`warn`、`info`、`debug`、`trace`、`unknown`）。删除的是无人使用的那一份，保留正在使用的那一份。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 同名类型守卫 | 由「13 个名字、26 处定义」降到「11 个名字、22 处定义」，基线同步删除 2 行 |
+| 定向测试 | `test/data`、`test/features/logs`、`test/features/websites` 共 102 项通过、1 项跳过 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `230641a1 refactor(models): 删除日志级别与证书申请的无调用方副本`
+
+### 已知局限
+
+- `ssl_detail_models.dart` 里的 `SSLApply` 副本仍在，该文件有在途改动。
+- 剩余 11 组同名类型都属于「两份都有调用方」的情形，处理方式涉及合并或改名，全部依赖在途文件提交。
+
+### 下一轮建议
+
+I-50 可以转到其他方向：`lib/widgets` 的 3 个文件迁移仍在等两个在途文件；也可以处理 `ByteSizeFormat` 的 9 种格式是否有调用方。
+
+### 待人类决定
+
+- `ByteSizeFormat` 的 9 种格式是否收敛。
+- `ContainerStats` 汇总版本改名是否可接受。
+- 设计稿目录的归属。

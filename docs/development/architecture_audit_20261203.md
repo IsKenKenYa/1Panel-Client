@@ -318,7 +318,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：跨文件重名类统计；`lib/data/models/common_models.dart:88`、`:540`；`lib/data/models/app_models.dart:936`；`lib/data/models/setting_models.dart:68`、`:176`；`lib/api/v2/setting_v2.dart:884`；`lib/features/containers/containers_provider.dart:10`。
 - 影响：字段漂移；同一响应在不同入口解析成不同对象；修一个兼容问题要改多处。
 - 方向：每个业务概念只保留一份模型；API 客户端不再定义模型；先选一个模块（建议设置或容器）完成迁移，再复制到其他模块。
-- 修复状态（2026-12-03，I-47、I-48）：I-47 新增 `test/scripts/check_duplicate_types.dart` 与 `test/scripts/duplicate_type_baseline.txt`，冻结同名公开类型，新增同名类型直接失败；条件导入的 5 个 stub/web 类型与文件私有类型登记为允许；新增 `docs/development/duplicate_type_inventory.md`，逐条给出字段差异、外部调用方数量与判定。I-48 删除了 4 组确认无调用方的同名定义：`ContainerComposeLogSearch`（两处）、`FileType`（数据层枚举删除，页面里的 `typedef` 别名改用 `PreviewFileType`）、`SSLCertificateInfo`（两处）、`SecurityConfig`（两处），共删除 479 行，同名类型从 17 个名字 34 处定义降到 13 个名字 26 处定义。其余合并与改名等在途的 `common_models.dart`、`app_models.dart`、`monitor_v2.dart`、`containers_tab.dart` 提交后再做。
+- 修复状态（2026-12-03，I-47、I-48、I-49）：I-47 新增 `test/scripts/check_duplicate_types.dart` 与基线文件，冻结同名公开类型，新增同名类型直接失败；条件导入的 5 个 stub/web 类型与文件私有类型登记为允许；新增 `docs/development/duplicate_type_inventory.md`，逐条给出字段差异、外部调用方数量与判定。I-48 删除了 4 组确认无调用方的同名定义：`ContainerComposeLogSearch`（两处）、`FileType`（数据层枚举删除，页面里的 `typedef` 别名改用 `PreviewFileType`）、`SSLCertificateInfo`（两处）、`SecurityConfig`（两处），共删除 479 行。I-49 删除了 `logs_models.dart` 的 `LogLevel`（日志查看器那份仍在使用）与 `website_models.dart` 的 `SSLApply`，同名类型从 17 个名字 34 处定义降到 11 个名字 22 处定义。其余合并与改名等在途的 `common_models.dart`、`app_models.dart`、`monitor_v2.dart`、`ssl_detail_models.dart`、`containers_tab.dart` 提交后再做。
 
 #### P1-7 响应信封解包迁移只做了一半
 

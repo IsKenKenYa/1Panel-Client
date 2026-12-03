@@ -10,9 +10,10 @@
 `class`、`enum`、`mixin`、`typedef` 声明。同一名字出现在两个及以上文件即计入，
 以下划线开头的文件私有类型不计入。
 
-当前结果：**13 个名字、26 处定义**（I-47 时为 17 个名字、34 处定义；I-48 删除了
-`ContainerComposeLogSearch`、`FileType`、`SSLCertificateInfo`、`SecurityConfig` 四组）。
-另有 5 个条件导入对与 4 个文件私有类型，分别处理见后两节。
+当前结果：**11 个名字、22 处定义**（I-47 时为 17 个名字、34 处定义；I-48 删除了
+`ContainerComposeLogSearch`、`FileType`、`SSLCertificateInfo`、`SecurityConfig` 四组；
+I-49 删除了 `LogLevel` 与 `SSLApply` 各一份无人使用的副本）。另有 5 个条件导入对与
+4 个文件私有类型，分别处理见后两节。
 
 ## 判定分类
 
@@ -39,10 +40,10 @@
 | `GroupCreate` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复，字段完全一致 |
 | `GroupSearch` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复 |
 | `GroupUpdate` | `data/models/common_models.dart` | 1 | `data/models/system_group_models.dart` | 2 | 同概念重复 |
-| `LogLevel` | `data/models/logs_models.dart` | 0 | `shared/widgets/log_viewer/log_parser.dart` | 0 | 无调用方定义，语义待核对 |
+| `LogLevel` | `data/models/logs_models.dart` | 0 | `shared/widgets/log_viewer/log_parser.dart` | 0 | 已处理（I-49）：数据层那份删除，日志查看器那份保留（文件内大量使用） |
 | `MonitorSetting` | `data/models/monitoring_runtime_models.dart` | 4 | `api/v2/monitor_v2.dart` | 0 | 同概念重复，B 无外部调用方 |
 | `PageResult` | `data/models/common_models.dart` | 64 | `data/models/app_models.dart` | 2 | 同概念重复，A 带 `Equatable` |
-| `SSLApply` | `data/models/ssl_detail_models.dart` | 0 | `data/models/website_models.dart` | 0 | 无调用方定义 |
+| `SSLApply` | `data/models/ssl_detail_models.dart` | 0 | `data/models/website_models.dart` | 0 | 已处理（I-49）一半：`website_models.dart` 那份删除；`ssl_detail_models.dart` 有在途改动，另一份等该文件提交后再删 |
 | `SSLCertificateInfo` | `data/models/ssl_models.dart` | 0 | `data/models/website_aux_models.dart` | 0 | 已处理（I-48）：两处均无调用方，已全部删除 |
 | `SecurityConfig` | `data/models/monitoring_models.dart` | 0 | `data/models/security_models.dart` | 0 | 已处理（I-48）：两处均无调用方，已全部删除 |
 | `SettingUpdate` | `data/models/setting_models.dart` | 3 | `api/v2/setting_v2.dart` | 1 | 同概念重复，B 是接口内的私有请求体 |
@@ -72,7 +73,7 @@
 | 第三批 | `GroupCreate`、`GroupSearch`、`GroupUpdate` 合并到 `system_group_models.dart` | `common_models.dart` 在途改动提交 | 等待 |
 | 第四批 | `PageResult` 合并到 `common_models.dart` | `app_models.dart` 与 `app_v2.dart` 在途改动提交 | 等待 |
 | 第五批 | `ContainerStats` 重命名为 `ContainersSummaryStats` | `containers_tab.dart` 在途改动提交 | 等待 |
-| 第六批 | `SSLApply`、`LogLevel` 核对业务后合并或删除 | 需要逐条确认上游接口定义 | 待核对 |
+| 第六批 | `SSLApply` 在 `ssl_detail_models.dart` 里的另一份删除 | 该文件在途改动提交 | 等待 |
 
 ## 守卫
 
