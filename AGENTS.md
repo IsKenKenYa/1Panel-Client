@@ -461,6 +461,7 @@ python3 check_module_client_coverage.py --all                # 检查客户端�
 - 提交信息遵循 Conventional Commits：`feat(scope): ...`、`fix(scope): ...`、`refactor(scope): ...`、`docs(scope): ...`、`test(scope): ...`、`chore(scope): ...`。
 - `scope` 填写单个模块名或改动类别，例如 `containers`、`files`、`settings`、`theme`、`test`、`docs`、`ci`。禁止省略 `scope`，禁止在 `scope` 里写多个类别。
 - 提交消息正文使用中文描述改动内容，术语与 identifier 保持英文原名；一条消息只描述一组同类改动。
+- 提交头由两层校验兜底：本地 `core.hooksPath=.githooks` 的 `commit-msg` 钩子拒绝不合规的提交头且不改写正文；CI 运行 `dart run test/scripts/check_commit_messages.dart` 复查最近 10 条提交。首次克隆后执行一次 `git config core.hooksPath .githooks` 安装钩子。
 
 ### 按模块或类别分组提交（强制）
 

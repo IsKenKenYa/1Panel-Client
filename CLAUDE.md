@@ -43,7 +43,7 @@ Flutter 版本：官方 `3.44.9`；HarmonyOS 构建使用独立的 Flutter-OH `3
 
 - 默认在当前分支直接修改与提交，新建分支必须得到用户明确同意；详见 `AGENTS.md`「分支、发布与 CI」。
 - Android tag 发布产物按 ABI 分离为 `kenpanel-*` 安装包，发布正文由 `scripts/render_release_notes.py` 生成，详见 `AGENTS.md`「分支、发布与 CI」。
-- 提交消息遵循 Conventional Commits 且必须包含 `scope`，一次任务涉及多个模块时按模块或类别分别提交。
+- 提交消息遵循 Conventional Commits 且必须包含 `scope`，一次任务涉及多个模块时按模块或类别分别提交；提交头由本地 `commit-msg` 钩子与 `test/scripts/check_commit_messages.dart` 双重校验。
 - 每次改动完成后自动执行完整测试闭环并迭代到门禁全部通过，详见 `AGENTS.md`「每次改动后的全自动测试闭环（强制）」。
 
 ## 技能与 MCP
