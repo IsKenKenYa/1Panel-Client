@@ -19,7 +19,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 项目 | 数值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 info、0 warning、0 error | `flutter analyze --no-pub` |
-| 单元门禁 | 通过 1392 项、跳过 4 项 | `test_runner unit` |
+| 单元门禁 | 通过 1393 项、跳过 4 项 | `test_runner unit` |
 | UI 门禁 | 通过 655 项、跳过 0 项 | `test_runner ui` |
 | 架构边界 | `feature_to_shell` 157/157、`core_to_features` 146/146、`feature_reexport_core` 0/0 | `check_architecture_boundaries.dart` |
 | 横向依赖 | 41 条边、51 处 import 冻结 | `check_cross_feature_imports.dart` |
@@ -61,7 +61,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 面板骨架归一 | I-94 | 工具箱五个面板 Provider 的读取与变更脚手架收进 `ToolboxSnapshotProvider`：重复的 25 行变更骨架从五份减到一份，净减 32 行 |
 | 变更覆盖率可见 | I-95 | 新增 `report_changed_coverage` 展示脚本：197 个变更文件里 70 个有覆盖、120 个零覆盖、7 个无数据；脚本不入门禁，为 T-B23 的口径决策提供依据 |
 | 页签交互归一 | I-96 | 防火墙三个规则页签的 `_loadRules` 与 `_toggleSelected` 各 14 行重复收敛进共享 mixin，净减 38 行；页签只传 Provider 与筛选条件 |
-| 空分页归一 | I-97 | 仓库层 20 处空分页写法收敛为 `emptyPageResult<T>()`，12 个文件净减 27 行；默认分页语义只有一处定义 |
+| 空分页归一 | I-97 至 I-98 | 仓库层 20 处加服务与 Provider 16 处空分页写法收敛为 `emptyPageResult<T>()`，合计净减 49 行；默认分页语义只有一处定义，另有新增用例覆盖默认页信息 |
 | 仓库职责统一 | I-72、I-73 | 容器模块与网站模块共 4 处绕过仓库的客户端获取收进仓库，`lib/features` 直连客户端从 10 处降到 3 处 |
 | 请求体与上游对齐 | I-75、I-77 至 I-79 | 数据库删除按类型分派端点、Fail2ban 与设备配置按单项提交、交换分区按 `SwapHelper` 提交，基线从 24 条降到 20 条 |
 | 测试与门禁修复 | I-74、I-76 | 同名类型 `ContainerStats` 改名，数据库布局策略用例改为断言当前实现，新增门禁范围与策略用例两个任务 |

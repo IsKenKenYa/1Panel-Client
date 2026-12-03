@@ -5626,3 +5626,62 @@ I-98 按模块继续收掉 `lib/features` 里的空分页写法，先挑文件�
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
 - 三套桌面壳页面是否合并。
 - D13：两页证书健康度配色是否统一。
+
+## I-98 服务与 Provider 的空分页结果改用统一函数
+
+- 日期：2026-12-04
+- 主题：延续 I-97，把 `lib/features` 里能改的空分页写法也收口到同一个函数。
+- 对应问题：P1-2（平行实现）。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/alert/alert_service.dart` | 3 处 |
+| `lib/features/vm/vm_service.dart` | 1 处 |
+| `lib/features/ai/agents/agents_repository.dart` | 2 处 |
+| `lib/features/ai/model_downloader_service.dart` | 4 处 |
+| `lib/features/orchestration/providers/image_provider.dart` | 1 处（失败时返回空结果） |
+| `lib/features/runtimes/providers/php_extensions_provider.dart` | 3 处（字段初始值与两处失败分支） |
+| `lib/features/websites/providers/website_template_provider.dart` | 2 处（字段初始值） |
+| `test/api/common_models_test.dart` | 新增一例：兜底函数给出 `total` 0、`page` 1、`pageSize` 20、`totalPages` 1 |
+
+合计 16 处，净减少 22 行。
+
+三类没有改：
+
+| 位置 | 原因 |
+| --- | --- |
+| `databases_provider.dart`、`database_backup_provider.dart` 的构造参数默认值 | 可选参数默认值必须是常量表达式，函数调用不能做默认值 |
+| `files/services/file_browser_service.dart` | 兜底对象是 `FileSearchResponse`，与 `PageResult` 属于两个类型 |
+| `ai/providers/model_downloader_provider.dart` | 文件带在途改动，等提交后再处理 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/{alert,vm,ai,orchestration,runtimes,websites}` | 281 项全部通过 |
+| `flutter test test/api/common_models_test.dart` | 32 项通过（含新增用例） |
+| `test_runner unit` | 退出 0；通过 1393 项、跳过 4 项 |
+
+### 提交
+
+- `5f6cfc0e refactor(features): 服务与 Provider 的空分页结果改用统一函数`
+- `20a62a88 test(data): 覆盖空分页兜底函数的默认页信息`
+
+### 已知局限
+
+- 辅助函数放在 `lib/data/repositories/` 下，服务层与 Provider 引用它属于「上层引下层」，方向正确，但名字听起来像仓库专用；后续若要跨层复用更多默认值，可以再考虑换到 `lib/data/models/`（那会把模型文件计数从 125 改成 126，需要同步文档数字）。
+- 还有一处 `model_downloader_provider.dart` 等着随在途改动一起处理。
+- 默认参数值那边的写法只能保持原样。
+
+### 下一轮建议
+
+I-99 处理 `lib/features/vm/widgets` 里五个十行弹层包装函数的重复，或先做一次 `test_runner ui` 复测（上次复测在 I-91）。
+
+### 待人类决定
+
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+- 三套桌面壳页面是否合并。
+- D13：两页证书健康度配色是否统一。
