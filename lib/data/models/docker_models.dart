@@ -216,4 +216,3 @@ class ComposeTemplate extends Equatable {
   List<Object?> get props =>
       [id, name, content, description, createTime, updateTime];
 }
-
