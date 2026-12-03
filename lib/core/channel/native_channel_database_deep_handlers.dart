@@ -66,7 +66,7 @@ class NativeChannelDatabaseDeepHandlers {
           .loadDatabaseBaseInfo(type: type, name: name)
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get database base info for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get database base info for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -86,7 +86,7 @@ class NativeChannelDatabaseDeepHandlers {
           .then((r) => r.data ?? '');
       return <String, dynamic>{'content': content};
     } catch (e) {
-      appLogger.e('Failed to get database conf file for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get database conf file for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -104,7 +104,7 @@ class NativeChannelDatabaseDeepHandlers {
           .loadMysqlVariables(type: type, name: name)
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get mysql variables for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get mysql variables for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -122,7 +122,7 @@ class NativeChannelDatabaseDeepHandlers {
           .loadMysqlStatus(type: type, name: name)
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get mysql status for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get mysql status for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -140,7 +140,7 @@ class NativeChannelDatabaseDeepHandlers {
           .loadRedisConf(type: type, name: name)
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get redis conf for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get redis conf for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -158,7 +158,7 @@ class NativeChannelDatabaseDeepHandlers {
           .loadRedisStatus(type: type, name: name)
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get redis status for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get redis status for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -176,7 +176,7 @@ class NativeChannelDatabaseDeepHandlers {
           .loadRedisPersistenceConf(type: type, name: name)
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get redis persistence conf for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get redis persistence conf for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -195,7 +195,7 @@ class NativeChannelDatabaseDeepHandlers {
           .then((r) => r.data ?? false);
       return <String, dynamic>{'remoteAccess': remoteAccess};
     } catch (e) {
-      appLogger.e('Failed to get database remote access for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get database remote access for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -212,7 +212,7 @@ class NativeChannelDatabaseDeepHandlers {
           .searchDatabaseUsers(database)
           .then((r) => r.data ?? const <Map<String, dynamic>>[]);
     } catch (e) {
-      appLogger.e('Failed to get database users for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get database users for native: $e');
       return <dynamic>[];
     }
   }
@@ -229,7 +229,7 @@ class NativeChannelDatabaseDeepHandlers {
           .searchDatabaseGrants(database)
           .then((r) => r.data ?? const <Map<String, dynamic>>[]);
     } catch (e) {
-      appLogger.e('Failed to get database grants for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get database grants for native: $e');
       return <dynamic>[];
     }
   }
@@ -263,7 +263,7 @@ class NativeChannelDatabaseDeepHandlers {
         'totalPages': items?.totalPages ?? 0,
       };
     } catch (e) {
-      appLogger.e('Failed to get database backups for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get database backups for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -287,7 +287,7 @@ class NativeChannelDatabaseDeepHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateDatabaseConfFile failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateDatabaseConfFile failed: $e');
       return _err(e);
     }
   }
@@ -316,7 +316,7 @@ class NativeChannelDatabaseDeepHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateMysqlVariables failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateMysqlVariables failed: $e');
       return _err(e);
     }
   }
@@ -353,7 +353,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateRedisConf failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateRedisConf failed: $e');
       return _err(e);
     }
   }
@@ -386,7 +386,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateRedisPersistence failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateRedisPersistence failed: $e');
       return _err(e);
     }
   }
@@ -412,7 +412,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('changeRedisPassword failed: $e');
+      appLogger.eWithPackage('core.channel', 'changeRedisPassword failed: $e');
       return _err(e);
     }
   }
@@ -444,7 +444,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateDatabaseAccess failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateDatabaseAccess failed: $e');
       return _err(e);
     }
   }
@@ -480,7 +480,7 @@ class NativeChannelDatabaseDeepHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateDatabaseUserPassword failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateDatabaseUserPassword failed: $e');
       return _err(e);
     }
   }
@@ -514,7 +514,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('createDatabaseUser failed: $e');
+      appLogger.eWithPackage('core.channel', 'createDatabaseUser failed: $e');
       return _err(e);
     }
   }
@@ -541,7 +541,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('deleteDatabaseUser failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteDatabaseUser failed: $e');
       return _err(e);
     }
   }
@@ -577,7 +577,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateDatabaseUser failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateDatabaseUser failed: $e');
       return _err(e);
     }
   }
@@ -606,7 +606,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('grantDatabaseUser failed: $e');
+      appLogger.eWithPackage('core.channel', 'grantDatabaseUser failed: $e');
       return _err(e);
     }
   }
@@ -635,7 +635,7 @@ class NativeChannelDatabaseDeepHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('revokeDatabaseGrant failed: $e');
+      appLogger.eWithPackage('core.channel', 'revokeDatabaseGrant failed: $e');
       return _err(e);
     }
   }

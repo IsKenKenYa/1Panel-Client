@@ -73,7 +73,7 @@ class NativeChannelCoreHandlers {
     if (locale.languageCode == 'zh') {
       arbPath = 'lib/l10n/app_zh.arb';
     }
-    appLogger.d('translations served for locale ${locale.languageCode}');
+    appLogger.dWithPackage('core.channel', 'translations served for locale ${locale.languageCode}');
     try {
       final jsonString = await rootBundle.loadString(arbPath);
       final Map<String, dynamic> translations =
@@ -81,7 +81,7 @@ class NativeChannelCoreHandlers {
       translations.removeWhere((key, value) => key.startsWith('@'));
       return translations;
     } catch (e) {
-      appLogger.e('Failed to load translations: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to load translations: $e');
       return {};
     }
   }

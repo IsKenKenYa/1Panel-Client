@@ -45,7 +45,7 @@ class NativeChannelDataReadHandlers {
       );
       return ApiResponseParser.asMap(response.data);
     } catch (e) {
-      appLogger.e('Failed to get file content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get file content for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -64,7 +64,7 @@ class NativeChannelDataReadHandlers {
       );
       return ApiResponseParser.asList(response.data, nestedItemsKey: 'items');
     } catch (e) {
-      appLogger.e('Failed to get favorites for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get favorites for native: $e');
       return [];
     }
   }
@@ -92,9 +92,9 @@ class NativeChannelDataReadHandlers {
       };
     } catch (e) {
       if (e.toString().contains('No API config available')) {
-        appLogger.i('Native dashboard polling skipped: No active server configured.');
+        appLogger.iWithPackage('core.channel', 'Native dashboard polling skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get dashboard for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get dashboard for native: $e');
       }
       return <String, dynamic>{};
     }
@@ -128,9 +128,9 @@ class NativeChannelDataReadHandlers {
         }
       } catch (e) {
         if (e.toString().contains('No API config available')) {
-          appLogger.i('getDatabases scope=$scope skipped: No active server configured.');
+          appLogger.iWithPackage('core.channel', 'getDatabases scope=$scope skipped: No active server configured.');
         } else {
-          appLogger.w('getDatabases scope=$scope failed: $e');
+          appLogger.wWithPackage('core.channel', 'getDatabases scope=$scope failed: $e');
         }
       }
     }
@@ -170,9 +170,9 @@ class NativeChannelDataReadHandlers {
       };
     } catch (e) {
       if (e.toString().contains('No API config available')) {
-        appLogger.i('getDeviceSnapshot skipped: No active server configured.');
+        appLogger.iWithPackage('core.channel', 'getDeviceSnapshot skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get device snapshot for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get device snapshot for native: $e');
       }
       return <String, dynamic>{};
     }

@@ -126,12 +126,12 @@ class NativeChannelModelMonitorReadHandlers {
     try {
       networks = await service.getNetworkOptions();
     } catch (e) {
-      appLogger.w('getMonitoringOptions networks failed: $e');
+      appLogger.wWithPackage('core.channel', 'getMonitoringOptions networks failed: $e');
     }
     try {
       ios = await service.getIOOptions();
     } catch (e) {
-      appLogger.w('getMonitoringOptions io failed: $e');
+      appLogger.wWithPackage('core.channel', 'getMonitoringOptions io failed: $e');
     }
     return monitoringOptionsPayload(networks: networks, ios: ios);
   }

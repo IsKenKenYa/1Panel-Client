@@ -19,7 +19,7 @@ void applyDebugSemanticsIfRequested() {
   const requested = bool.fromEnvironment('ONEPANEL_FORCE_SEMANTICS');
   if (!requested) return;
   _debugSemanticsHandle ??= WidgetsBinding.instance.ensureSemantics();
-  appLogger.i('debug semantics enabled for UI automation');
+  appLogger.iWithPackage('core.config', 'debug semantics enabled for UI automation');
 }
 
 /// 调试走查用的服务器种子配置入口。
@@ -44,7 +44,7 @@ Future<void> applyDebugSeedConfig() async {
       name: envName ?? (defineName.isEmpty ? null : defineName),
     );
   } else {
-    appLogger.d('1Panel seed config skipped: no environment seed values');
+    appLogger.dWithPackage('core.config', '1Panel seed config skipped: no environment seed values');
   }
 
   const defineDpanelUrl = String.fromEnvironment('DPANEL_SEED_SERVER_URL');
@@ -104,7 +104,7 @@ Future<void> applyDPanelSeedConfig({
   );
   const repository = ServerRepository();
   await repository.saveConfig(config);
-  appLogger.i('DPanel seed config applied');
+  appLogger.iWithPackage('core.config', 'DPanel seed config applied');
 }
 
 /// 将种子服务器写入正式配置存储并设为当前服务器。
@@ -135,5 +135,5 @@ Future<void> applySeedConfig({
   const repository = ServerRepository();
   await repository.saveConfig(config);
   await repository.setCurrent(config.id);
-  appLogger.i('seed config applied');
+  appLogger.iWithPackage('core.config', 'seed config applied');
 }

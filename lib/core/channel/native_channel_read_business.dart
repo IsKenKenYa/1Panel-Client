@@ -52,7 +52,7 @@ class NativeChannelBusinessReadHandlers {
         if (catalogName.isEmpty) catalogName = catalog.name ?? '';
         appId ??= catalog.id;
       } catch (e) {
-        appLogger.w('getAppInstallInfo: catalog lookup for $appKey failed: $e');
+        appLogger.wWithPackage('core.channel', 'getAppInstallInfo: catalog lookup for $appKey failed: $e');
       }
     }
     return {
@@ -259,7 +259,8 @@ class NativeChannelBusinessReadHandlers {
     final groups = await repository.listWebsiteGroups();
     final runtimes = await repository.listPhpRuntimes();
     final parents = await repository.listParentWebsites();
-    appLogger.d(
+    appLogger.dWithPackage(
+      'core.channel',
       'website create options: groups=${groups.length} '
       'runtimes=${runtimes.length} parents=${parents.length}',
     );

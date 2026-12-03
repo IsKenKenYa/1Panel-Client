@@ -144,7 +144,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('useTestStorageNamespace failed: $e');
+      appLogger.eWithPackage('core.channel', 'useTestStorageNamespace failed: $e');
       return _err(e);
     }
   }
@@ -163,7 +163,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('seedDebugConfig failed: $e');
+      appLogger.eWithPackage('core.channel', 'seedDebugConfig failed: $e');
       return _err(e);
     }
   }
@@ -177,7 +177,7 @@ class NativeChannelWriteHandlers {
       await repository.saveConfig(config);
       return {'success': true, 'id': id};
     } catch (e) {
-      appLogger.e('addServer failed: $e');
+      appLogger.eWithPackage('core.channel', 'addServer failed: $e');
       return _err(e);
     }
   }
@@ -190,7 +190,7 @@ class NativeChannelWriteHandlers {
       await repository.setCurrent(id);
       return _ok();
     } catch (e) {
-      appLogger.e('connectServer failed: $e');
+      appLogger.eWithPackage('core.channel', 'connectServer failed: $e');
       return _err(e);
     }
   }
@@ -203,7 +203,7 @@ class NativeChannelWriteHandlers {
       await repository.removeConfig(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteServer failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteServer failed: $e');
       return _err(e);
     }
   }
@@ -221,7 +221,7 @@ class NativeChannelWriteHandlers {
       await const ServerRepository().updateConfig(updated, expected: existing);
       return _ok();
     } catch (e) {
-      appLogger.e('updateServer failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateServer failed: $e');
       return _err(e);
     }
   }
@@ -242,7 +242,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('toggleWebsiteStatus failed: $e');
+      appLogger.eWithPackage('core.channel', 'toggleWebsiteStatus failed: $e');
       return _err(e);
     }
   }
@@ -255,7 +255,7 @@ class NativeChannelWriteHandlers {
       await service.deleteWebsite(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteWebsite failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteWebsite failed: $e');
       return _err(e);
     }
   }
@@ -299,7 +299,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteHttpsConfig failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteHttpsConfig failed: $e');
       return _err(e);
     }
   }
@@ -375,7 +375,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteProxy failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteProxy failed: $e');
       return _err(e);
     }
   }
@@ -393,7 +393,7 @@ class NativeChannelWriteHandlers {
           .deleteWebsiteProxy({'id': id, 'name': name});
       return _ok();
     } catch (e) {
-      appLogger.e('deleteWebsiteProxy failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteWebsiteProxy failed: $e');
       return _err(e);
     }
   }
@@ -418,7 +418,7 @@ class NativeChannelWriteHandlers {
           .updateWebsiteProxyStatus({'id': id, 'name': name, 'status': status});
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteProxyStatus failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteProxyStatus failed: $e');
       return _err(e);
     }
   }
@@ -466,7 +466,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteRedirect failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteRedirect failed: $e');
       return _err(e);
     }
   }
@@ -491,7 +491,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteRewrite failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteRewrite failed: $e');
       return _err(e);
     }
   }
@@ -518,7 +518,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteCors failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteCors failed: $e');
       return _err(e);
     }
   }
@@ -554,7 +554,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteLeech failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteLeech failed: $e');
       return _err(e);
     }
   }
@@ -588,7 +588,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteAuth failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteAuth failed: $e');
       return _err(e);
     }
   }
@@ -625,7 +625,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteProxyCache failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteProxyCache failed: $e');
       return _err(e);
     }
   }
@@ -642,7 +642,7 @@ class NativeChannelWriteHandlers {
           .clearWebsiteProxyCache({'websiteID': websiteID});
       return _ok();
     } catch (e) {
-      appLogger.e('clearWebsiteProxyCache failed: $e');
+      appLogger.eWithPackage('core.channel', 'clearWebsiteProxyCache failed: $e');
       return _err(e);
     }
   }
@@ -679,7 +679,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteRealIP failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteRealIP failed: $e');
       return _err(e);
     }
   }
@@ -712,7 +712,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteStream failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteStream failed: $e');
       return _err(e);
     }
   }
@@ -745,7 +745,7 @@ class NativeChannelWriteHandlers {
           .deleteWebsiteLoadBalancer({'websiteID': websiteID, 'name': name});
       return _ok();
     } catch (e) {
-      appLogger.e('deleteWebsiteLoadBalancer failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteWebsiteLoadBalancer failed: $e');
       return _err(e);
     }
   }
@@ -775,7 +775,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsiteLoadBalancerFile failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsiteLoadBalancerFile failed: $e');
       return _err(e);
     }
   }
@@ -822,7 +822,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('submitWebsiteLoadBalancer failed: $e');
+      appLogger.eWithPackage('core.channel', 'submitWebsiteLoadBalancer failed: $e');
       return _err(e);
     }
   }
@@ -911,7 +911,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateWebsitePathAuth failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateWebsitePathAuth failed: $e');
       return _err(e);
     }
   }
@@ -939,7 +939,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('addWebsiteDomains failed: $e');
+      appLogger.eWithPackage('core.channel', 'addWebsiteDomains failed: $e');
       return _err(e);
     }
   }
@@ -955,7 +955,7 @@ class NativeChannelWriteHandlers {
       await (await _websiteApi()).deleteWebsiteDomain(id: id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteWebsiteDomain failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteWebsiteDomain failed: $e');
       return _err(e);
     }
   }
@@ -976,7 +976,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('toggleContainerState failed: $e');
+      appLogger.eWithPackage('core.channel', 'toggleContainerState failed: $e');
       return _err(e);
     }
   }
@@ -990,7 +990,7 @@ class NativeChannelWriteHandlers {
       await service.restartContainer(id);
       return _ok();
     } catch (e) {
-      appLogger.e('restartContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'restartContainer failed: $e');
       return _err(e);
     }
   }
@@ -1005,7 +1005,7 @@ class NativeChannelWriteHandlers {
       await ContainerService().killContainer(id);
       return _ok();
     } catch (e) {
-      appLogger.e('killContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'killContainer failed: $e');
       return _err(e);
     }
   }
@@ -1020,7 +1020,7 @@ class NativeChannelWriteHandlers {
       await ContainerService().pauseContainer(id);
       return _ok();
     } catch (e) {
-      appLogger.e('pauseContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'pauseContainer failed: $e');
       return _err(e);
     }
   }
@@ -1035,7 +1035,7 @@ class NativeChannelWriteHandlers {
       await ContainerService().unpauseContainer(id);
       return _ok();
     } catch (e) {
-      appLogger.e('unpauseContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'unpauseContainer failed: $e');
       return _err(e);
     }
   }
@@ -1047,7 +1047,7 @@ class NativeChannelWriteHandlers {
       await ContainerService().startContainer(id);
       return _ok();
     } catch (e) {
-      appLogger.e('startContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'startContainer failed: $e');
       return _err(e);
     }
   }
@@ -1059,7 +1059,7 @@ class NativeChannelWriteHandlers {
       await ContainerService().stopContainer(id);
       return _ok();
     } catch (e) {
-      appLogger.e('stopContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'stopContainer failed: $e');
       return _err(e);
     }
   }
@@ -1131,7 +1131,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'createContainer failed: $e');
       return _err(e);
     }
   }
@@ -1171,7 +1171,7 @@ class NativeChannelWriteHandlers {
       );
       return {'success': true, 'taskId': taskID};
     } catch (e) {
-      appLogger.e('buildContainerImage failed: $e');
+      appLogger.eWithPackage('core.channel', 'buildContainerImage failed: $e');
       return _err(e);
     }
   }
@@ -1209,7 +1209,7 @@ class NativeChannelWriteHandlers {
       );
       return {'success': true, 'taskId': taskID};
     } catch (e) {
-      appLogger.e('pushContainerImage failed: $e');
+      appLogger.eWithPackage('core.channel', 'pushContainerImage failed: $e');
       return _err(e);
     }
   }
@@ -1233,7 +1233,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createContainerRepo failed: $e');
+      appLogger.eWithPackage('core.channel', 'createContainerRepo failed: $e');
       return _err(e);
     }
   }
@@ -1253,7 +1253,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteContainerRepo failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteContainerRepo failed: $e');
       return _err(e);
     }
   }
@@ -1276,7 +1276,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createContainerTemplate failed: $e');
+      appLogger.eWithPackage('core.channel', 'createContainerTemplate failed: $e');
       return _err(e);
     }
   }
@@ -1298,7 +1298,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteContainerTemplate failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteContainerTemplate failed: $e');
       return _err(e);
     }
   }
@@ -1315,7 +1315,7 @@ class NativeChannelWriteHandlers {
           .stopProcess(ProcessStopRequest(pid: pid));
       return _ok();
     } catch (e) {
-      appLogger.e('stopListeningProcess failed: $e');
+      appLogger.eWithPackage('core.channel', 'stopListeningProcess failed: $e');
       return _err(e);
     }
   }
@@ -1329,7 +1329,7 @@ class NativeChannelWriteHandlers {
       await service.removeContainer(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteContainer failed: $e');
       return _err(e);
     }
   }
@@ -1352,7 +1352,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteContainerImage failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteContainerImage failed: $e');
       return _err(e);
     }
   }
@@ -1376,7 +1376,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('pullContainerImage failed: $e');
+      appLogger.eWithPackage('core.channel', 'pullContainerImage failed: $e');
       return _err(e);
     }
   }
@@ -1399,7 +1399,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteContainerNetwork failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteContainerNetwork failed: $e');
       return _err(e);
     }
   }
@@ -1428,7 +1428,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createContainerNetwork failed: $e');
+      appLogger.eWithPackage('core.channel', 'createContainerNetwork failed: $e');
       return _err(e);
     }
   }
@@ -1451,7 +1451,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteContainerVolume failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteContainerVolume failed: $e');
       return _err(e);
     }
   }
@@ -1474,7 +1474,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createContainerVolume failed: $e');
+      appLogger.eWithPackage('core.channel', 'createContainerVolume failed: $e');
       return _err(e);
     }
   }
@@ -1489,7 +1489,7 @@ class NativeChannelWriteHandlers {
       await service.operateApp(installId, 'start');
       return _ok();
     } catch (e) {
-      appLogger.e('startApp failed: $e');
+      appLogger.eWithPackage('core.channel', 'startApp failed: $e');
       return _err(e);
     }
   }
@@ -1502,7 +1502,7 @@ class NativeChannelWriteHandlers {
       await service.operateApp(installId, 'stop');
       return _ok();
     } catch (e) {
-      appLogger.e('stopApp failed: $e');
+      appLogger.eWithPackage('core.channel', 'stopApp failed: $e');
       return _err(e);
     }
   }
@@ -1515,7 +1515,7 @@ class NativeChannelWriteHandlers {
       await service.operateApp(installId, 'restart');
       return _ok();
     } catch (e) {
-      appLogger.e('restartApp failed: $e');
+      appLogger.eWithPackage('core.channel', 'restartApp failed: $e');
       return _err(e);
     }
   }
@@ -1528,7 +1528,7 @@ class NativeChannelWriteHandlers {
       await service.updateApp(installId);
       return _ok();
     } catch (e) {
-      appLogger.e('updateApp failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateApp failed: $e');
       return _err(e);
     }
   }
@@ -1541,7 +1541,7 @@ class NativeChannelWriteHandlers {
       await service.uninstallApp(installId);
       return _ok();
     } catch (e) {
-      appLogger.e('uninstallApp failed: $e');
+      appLogger.eWithPackage('core.channel', 'uninstallApp failed: $e');
       return _err(e);
     }
   }
@@ -1635,7 +1635,7 @@ class NativeChannelWriteHandlers {
       ));
       return {'success': true, 'appId': info.id ?? 0};
     } catch (e) {
-      appLogger.e('installApp failed: $e');
+      appLogger.eWithPackage('core.channel', 'installApp failed: $e');
       return _err(e);
     }
   }
@@ -1651,7 +1651,7 @@ class NativeChannelWriteHandlers {
       await service.deleteFiles([path], isDir: isDir);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteFile failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteFile failed: $e');
       return _err(e);
     }
   }
@@ -1664,7 +1664,7 @@ class NativeChannelWriteHandlers {
       await service.createDirectory(path);
       return _ok();
     } catch (e) {
-      appLogger.e('createFolder failed: $e');
+      appLogger.eWithPackage('core.channel', 'createFolder failed: $e');
       return _err(e);
     }
   }
@@ -1678,7 +1678,7 @@ class NativeChannelWriteHandlers {
       await service.renameFile(oldPath, newPath);
       return _ok();
     } catch (e) {
-      appLogger.e('renameFile failed: $e');
+      appLogger.eWithPackage('core.channel', 'renameFile failed: $e');
       return _err(e);
     }
   }
@@ -1706,7 +1706,7 @@ class NativeChannelWriteHandlers {
       }
       return {'success': true, 'count': paths.length};
     } catch (e) {
-      appLogger.e('uploadFilesFromDevice failed: $e');
+      appLogger.eWithPackage('core.channel', 'uploadFilesFromDevice failed: $e');
       return _err(e);
     }
   }
@@ -1746,7 +1746,7 @@ class NativeChannelWriteHandlers {
       }
       return {'success': true, 'count': localPaths.length};
     } catch (e) {
-      appLogger.e('uploadFilesToContainer failed: $e');
+      appLogger.eWithPackage('core.channel', 'uploadFilesToContainer failed: $e');
       return _err(e);
     }
   }
@@ -1769,7 +1769,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteContainerFiles failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteContainerFiles failed: $e');
       return _err(e);
     }
   }
@@ -1802,7 +1802,7 @@ class NativeChannelWriteHandlers {
         'privateFallbackUsed': outcome.privateFallbackUsed,
       };
     } catch (e) {
-      appLogger.e('downloadFileToDevice failed: $e');
+      appLogger.eWithPackage('core.channel', 'downloadFileToDevice failed: $e');
       return _err(e);
     }
   }
@@ -1819,7 +1819,7 @@ class NativeChannelWriteHandlers {
       await FileBrowserService().createFile(path);
       return _ok();
     } catch (e) {
-      appLogger.e('createFileHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'createFileHandler failed: $e');
       return _err(e);
     }
   }
@@ -1838,7 +1838,7 @@ class NativeChannelWriteHandlers {
       await FileBrowserService().renameFile(oldName, newName);
       return _ok();
     } catch (e) {
-      appLogger.e('renameFileHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'renameFileHandler failed: $e');
       return _err(e);
     }
   }
@@ -1864,7 +1864,7 @@ class NativeChannelWriteHandlers {
       ));
       return _ok();
     } catch (e) {
-      appLogger.e('moveFilesHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'moveFilesHandler failed: $e');
       return _err(e);
     }
   }
@@ -1895,7 +1895,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('compressFilesHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'compressFilesHandler failed: $e');
       return _err(e);
     }
   }
@@ -1915,7 +1915,7 @@ class NativeChannelWriteHandlers {
       await FileBrowserService().extractFile(path: path, dst: dst, type: type);
       return _ok();
     } catch (e) {
-      appLogger.e('decompressFileHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'decompressFileHandler failed: $e');
       return _err(e);
     }
   }
@@ -1934,7 +1934,7 @@ class NativeChannelWriteHandlers {
       await FileBrowserService().changeFileMode(path, mode);
       return _ok();
     } catch (e) {
-      appLogger.e('changeFileModeHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'changeFileModeHandler failed: $e');
       return _err(e);
     }
   }
@@ -1954,7 +1954,7 @@ class NativeChannelWriteHandlers {
       await FileBrowserService().changeFileOwner(path, user, group);
       return _ok();
     } catch (e) {
-      appLogger.e('changeFileOwnerHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'changeFileOwnerHandler failed: $e');
       return _err(e);
     }
   }
@@ -1973,7 +1973,7 @@ class NativeChannelWriteHandlers {
       await FileBrowserService().updateFileContent(path, content);
       return _ok();
     } catch (e) {
-      appLogger.e('saveFileContentHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'saveFileContentHandler failed: $e');
       return _err(e);
     }
   }
@@ -1989,7 +1989,7 @@ class NativeChannelWriteHandlers {
       await FileBrowserService().favoriteFile(path);
       return _ok();
     } catch (e) {
-      appLogger.e('addFavoriteHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'addFavoriteHandler failed: $e');
       return _err(e);
     }
   }
@@ -2012,7 +2012,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('removeFavoriteHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'removeFavoriteHandler failed: $e');
       return _err(e);
     }
   }
@@ -2033,7 +2033,7 @@ class NativeChannelWriteHandlers {
           .wgetDownload(FileWgetRequest(url: url, path: path, name: name));
       return _ok();
     } catch (e) {
-      appLogger.e('wgetDownloadHandler failed: $e');
+      appLogger.eWithPackage('core.channel', 'wgetDownloadHandler failed: $e');
       return _err(e);
     }
   }
@@ -2051,7 +2051,7 @@ class NativeChannelWriteHandlers {
       await service.updateStatus(CronjobStatusUpdate(id: id, status: newStatus));
       return _ok();
     } catch (e) {
-      appLogger.e('toggleCronJobStatus failed: $e');
+      appLogger.eWithPackage('core.channel', 'toggleCronJobStatus failed: $e');
       return _err(e);
     }
   }
@@ -2082,7 +2082,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('restoreBackup failed: $e');
+      appLogger.eWithPackage('core.channel', 'restoreBackup failed: $e');
       return _err(e);
     }
   }
@@ -2095,7 +2095,7 @@ class NativeChannelWriteHandlers {
       await service.deleteById(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteCronJob failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteCronJob failed: $e');
       return _err(e);
     }
   }
@@ -2121,7 +2121,7 @@ class NativeChannelWriteHandlers {
       await CronjobFormRepository().createCronjob(request);
       return _ok();
     } catch (e) {
-      appLogger.e('createCronJob failed: $e');
+      appLogger.eWithPackage('core.channel', 'createCronJob failed: $e');
       return _err(e);
     }
   }
@@ -2171,7 +2171,7 @@ class NativeChannelWriteHandlers {
       await CronjobFormRepository().updateCronjob(request);
       return _ok();
     } catch (e) {
-      appLogger.e('updateCronJob failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateCronJob failed: $e');
       return _err(e);
     }
   }
@@ -2187,7 +2187,7 @@ class NativeChannelWriteHandlers {
       await CronjobRepository().handleOnce(id);
       return _ok();
     } catch (e) {
-      appLogger.e('handleCronJobOnce failed: $e');
+      appLogger.eWithPackage('core.channel', 'handleCronJobOnce failed: $e');
       return _err(e);
     }
   }
@@ -2207,7 +2207,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createAIModel failed: $e');
+      appLogger.eWithPackage('core.channel', 'createAIModel failed: $e');
       return _err(e);
     }
   }
@@ -2225,7 +2225,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('recreateAIModel failed: $e');
+      appLogger.eWithPackage('core.channel', 'recreateAIModel failed: $e');
       return _err(e);
     }
   }
@@ -2244,7 +2244,7 @@ class NativeChannelWriteHandlers {
       await SSHService().operate(operation);
       return _ok();
     } catch (e) {
-      appLogger.e('operateSsh failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateSsh failed: $e');
       return _err(e);
     }
   }
@@ -2259,7 +2259,7 @@ class NativeChannelWriteHandlers {
       await SSHService().saveRawConfig(value);
       return _ok();
     } catch (e) {
-      appLogger.e('saveSshConfig failed: $e');
+      appLogger.eWithPackage('core.channel', 'saveSshConfig failed: $e');
       return _err(e);
     }
   }
@@ -2277,7 +2277,7 @@ class NativeChannelWriteHandlers {
       await ToolboxDeviceService().verifyDns('form', dns);
       return _ok();
     } catch (e) {
-      appLogger.e('verifyToolboxDns failed: $e');
+      appLogger.eWithPackage('core.channel', 'verifyToolboxDns failed: $e');
       return _err(e);
     }
   }
@@ -2295,7 +2295,7 @@ class NativeChannelWriteHandlers {
       await OpenRestyService().updateConfigSource(content);
       return _ok();
     } catch (e) {
-      appLogger.e('updateOpenrestyConfig failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateOpenrestyConfig failed: $e');
       return _err(e);
     }
   }
@@ -2317,7 +2317,7 @@ class NativeChannelWriteHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get commands for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get commands for native: $e');
       return [];
     }
   }
@@ -2340,7 +2340,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createCommand failed: $e');
+      appLogger.eWithPackage('core.channel', 'createCommand failed: $e');
       return _err(e);
     }
   }
@@ -2355,7 +2355,7 @@ class NativeChannelWriteHandlers {
       await CommandService().deleteCommands([id]);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteCommand failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteCommand failed: $e');
       return _err(e);
     }
   }
@@ -2369,7 +2369,7 @@ class NativeChannelWriteHandlers {
           .map((g) => {'id': g.id, 'name': g.name})
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get groups for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get groups for native: $e');
       return [];
     }
   }
@@ -2402,7 +2402,7 @@ class NativeChannelWriteHandlers {
         'candidates': hits.map((x) => x.id ?? 0).toList(),
       };
     } catch (e) {
-      appLogger.e('getOllamaContext failed: $e');
+      appLogger.eWithPackage('core.channel', 'getOllamaContext failed: $e');
       return {'found': false};
     }
   }
@@ -2430,7 +2430,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('bindAIDomain failed: $e');
+      appLogger.eWithPackage('core.channel', 'bindAIDomain failed: $e');
       return _err(e);
     }
   }
@@ -2485,7 +2485,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('composeOperate failed: $e');
+      appLogger.eWithPackage('core.channel', 'composeOperate failed: $e');
       return _err(e);
     }
   }
@@ -2498,9 +2498,9 @@ class NativeChannelWriteHandlers {
       return await PanelSslService().getSslInfo();
     } catch (e) {
       if (e.toString().contains('No API config available')) {
-        appLogger.i('getPanelSslInfo skipped: No active server configured.');
+        appLogger.iWithPackage('core.channel', 'getPanelSslInfo skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get panel ssl info for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get panel ssl info for native: $e');
       }
       return <String, dynamic>{};
     }
@@ -2522,7 +2522,7 @@ class NativeChannelWriteHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get website certificates for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website certificates for native: $e');
       return [];
     }
   }
@@ -2563,7 +2563,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createCompose failed: $e');
+      appLogger.eWithPackage('core.channel', 'createCompose failed: $e');
       return _err(e);
     }
   }
@@ -2590,7 +2590,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateCompose failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateCompose failed: $e');
       return _err(e);
     }
   }
@@ -2613,7 +2613,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('testCompose failed: $e');
+      appLogger.eWithPackage('core.channel', 'testCompose failed: $e');
       return _err(e);
     }
   }
@@ -2631,7 +2631,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('cleanComposeLog failed: $e');
+      appLogger.eWithPackage('core.channel', 'cleanComposeLog failed: $e');
       return _err(e);
     }
   }
@@ -2656,7 +2656,7 @@ class NativeChannelWriteHandlers {
       });
       return _ok();
     } catch (e) {
-      appLogger.e('updateOpenrestyHttps failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateOpenrestyHttps failed: $e');
       return _err(e);
     }
   }
@@ -2682,7 +2682,7 @@ class NativeChannelWriteHandlers {
       await ScriptLibraryService().deleteScripts(ids);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteScripts failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteScripts failed: $e');
       return _err(e);
     }
   }
@@ -2710,7 +2710,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('uploadCertificate failed: $e');
+      appLogger.eWithPackage('core.channel', 'uploadCertificate failed: $e');
       return _err(e);
     }
   }
@@ -2728,7 +2728,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('applyCertificate failed: $e');
+      appLogger.eWithPackage('core.channel', 'applyCertificate failed: $e');
       return _err(e);
     }
   }
@@ -2744,7 +2744,7 @@ class NativeChannelWriteHandlers {
       await WebsiteCertificateService().deleteCertificate(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteWebsiteCertificate failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteWebsiteCertificate failed: $e');
       return _err(e);
     }
   }
@@ -2765,7 +2765,7 @@ class NativeChannelWriteHandlers {
       await service.deleteRecord(record);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteBackup failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteBackup failed: $e');
       return _err(e);
     }
   }
@@ -2784,7 +2784,7 @@ class NativeChannelWriteHandlers {
       await BackupRepository().createAccount(request);
       return _ok();
     } catch (e) {
-      appLogger.e('createBackupAccount failed: $e');
+      appLogger.eWithPackage('core.channel', 'createBackupAccount failed: $e');
       return _err(e);
     }
   }
@@ -2804,7 +2804,7 @@ class NativeChannelWriteHandlers {
       await BackupRepository().updateAccount(request);
       return _ok();
     } catch (e) {
-      appLogger.e('updateBackupAccount failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateBackupAccount failed: $e');
       return _err(e);
     }
   }
@@ -2828,7 +2828,7 @@ class NativeChannelWriteHandlers {
       await BackupRepository().deleteAccount(target);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteBackupAccount failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteBackupAccount failed: $e');
       return _err(e);
     }
   }
@@ -2847,7 +2847,7 @@ class NativeChannelWriteHandlers {
         'message': result.msg ?? '',
       };
     } catch (e) {
-      appLogger.e('checkBackupAccount failed: $e');
+      appLogger.eWithPackage('core.channel', 'checkBackupAccount failed: $e');
       return _err(e);
     }
   }
@@ -2905,7 +2905,7 @@ class NativeChannelWriteHandlers {
         'privateFallbackUsed': result.privateFallbackUsed,
       };
     } catch (e) {
-      appLogger.e('downloadBackupRecord failed: $e');
+      appLogger.eWithPackage('core.channel', 'downloadBackupRecord failed: $e');
       return _err(e);
     }
   }
@@ -2920,7 +2920,7 @@ class NativeChannelWriteHandlers {
       await repository.deleteOllamaModel(ids: [id]);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteAIModel failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteAIModel failed: $e');
       return _err(e);
     }
   }
@@ -2958,7 +2958,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('addFirewallRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'addFirewallRule failed: $e');
       return _err(e);
     }
   }
@@ -2996,7 +2996,7 @@ class NativeChannelWriteHandlers {
       await service.deleteRules(request, expectedServerId: serverId);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteFirewallRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteFirewallRule failed: $e');
       return _err(e);
     }
   }
@@ -3009,7 +3009,7 @@ class NativeChannelWriteHandlers {
       await FilePreviewCacheManager().clearAllCache();
       return _ok();
     } catch (e) {
-      appLogger.e('clearCache failed: $e');
+      appLogger.eWithPackage('core.channel', 'clearCache failed: $e');
       return _err(e);
     }
   }
@@ -3047,7 +3047,7 @@ class NativeChannelWriteHandlers {
           return {'success': false, 'error': 'Unknown setting key: $key'};
       }
     } catch (e) {
-      appLogger.e('updateSetting failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateSetting failed: $e');
       return _err(e);
     }
   }
@@ -3114,7 +3114,7 @@ class NativeChannelWriteHandlers {
           }
         }
       } catch (e) {
-        appLogger.w('createWebsite: discover openresty install failed: $e');
+        appLogger.wWithPackage('core.channel', 'createWebsite: discover openresty install failed: $e');
       }
       await WebsiteRepository().createWebsite(
         WebsiteCreate(
@@ -3136,7 +3136,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createWebsite failed: $e');
+      appLogger.eWithPackage('core.channel', 'createWebsite failed: $e');
       return _err(e);
     }
   }
@@ -3205,7 +3205,7 @@ class NativeChannelWriteHandlers {
             }
           }
         } catch (e) {
-          appLogger.w('createDatabase: discover mysql install failed: $e');
+          appLogger.wWithPackage('core.channel', 'createDatabase: discover mysql install failed: $e');
         }
         if (createInput.targetDatabase == null ||
             createInput.targetDatabase!.isEmpty) {
@@ -3219,7 +3219,7 @@ class NativeChannelWriteHandlers {
       await DatabasesService().submitForm(createInput);
       return _ok();
     } catch (e) {
-      appLogger.e('createDatabase failed: $e');
+      appLogger.eWithPackage('core.channel', 'createDatabase failed: $e');
       return _err(e);
     }
   }
@@ -3234,7 +3234,7 @@ class NativeChannelWriteHandlers {
       await DatabasesService().deleteDatabase(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteDatabase failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteDatabase failed: $e');
       return _err(e);
     }
   }
@@ -3270,7 +3270,7 @@ class NativeChannelWriteHandlers {
       await DatabasesService().updateDescription(item, description);
       return _ok();
     } catch (e) {
-      appLogger.e('updateDatabaseDescription failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateDatabaseDescription failed: $e');
       return _err(e);
     }
   }
@@ -3287,7 +3287,7 @@ class NativeChannelWriteHandlers {
       await DatabasesService().changePassword(item, password);
       return _ok();
     } catch (e) {
-      appLogger.e('changeDatabasePassword failed: $e');
+      appLogger.eWithPackage('core.channel', 'changeDatabasePassword failed: $e');
       return _err(e);
     }
   }
@@ -3330,7 +3330,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createAgentAccountNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'createAgentAccountNative failed: $e');
       return _err(e);
     }
   }
@@ -3368,7 +3368,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateAgentAccountNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateAgentAccountNative failed: $e');
       return _err(e);
     }
   }
@@ -3385,7 +3385,7 @@ class NativeChannelWriteHandlers {
           .deleteAgentAccount(AgentAccountDeleteReq(id: id));
       return _ok();
     } catch (e) {
-      appLogger.e('deleteAgentAccountNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteAgentAccountNative failed: $e');
       return _err(e);
     }
   }
@@ -3420,7 +3420,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('discoverAgentModels failed: $e');
+      appLogger.eWithPackage('core.channel', 'discoverAgentModels failed: $e');
       return _err(e);
     }
   }
@@ -3469,7 +3469,7 @@ class NativeChannelWriteHandlers {
       ));
       return _ok();
     } catch (e) {
-      appLogger.e('createMcpServerNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'createMcpServerNative failed: $e');
       return _err(e);
     }
   }
@@ -3486,7 +3486,7 @@ class NativeChannelWriteHandlers {
           .deleteMcpServer(McpServerDelete(id: id));
       return _ok();
     } catch (e) {
-      appLogger.e('deleteMcpServerNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteMcpServerNative failed: $e');
       return _err(e);
     }
   }
@@ -3510,7 +3510,7 @@ class NativeChannelWriteHandlers {
           .operateMcpServer(McpServerOperate(id: id, operate: operate));
       return _ok();
     } catch (e) {
-      appLogger.e('operateMcpServerNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateMcpServerNative failed: $e');
       return _err(e);
     }
   }
@@ -3537,7 +3537,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('testMcpConnection failed: $e');
+      appLogger.eWithPackage('core.channel', 'testMcpConnection failed: $e');
       return _err(e);
     }
   }
@@ -3559,7 +3559,7 @@ class NativeChannelWriteHandlers {
           .syncMcpServerStatus(<String, dynamic>{'ids': ids});
       return _ok();
     } catch (e) {
-      appLogger.e('syncMcpStatus failed: $e');
+      appLogger.eWithPackage('core.channel', 'syncMcpStatus failed: $e');
       return _err(e);
     }
   }
@@ -3612,7 +3612,7 @@ class NativeChannelWriteHandlers {
       ));
       return _ok();
     } catch (e) {
-      appLogger.e('createAgentNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'createAgentNative failed: $e');
       return _err(e);
     }
   }
@@ -3633,7 +3633,7 @@ class NativeChannelWriteHandlers {
       ));
       return _ok();
     } catch (e) {
-      appLogger.e('deleteAgentNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteAgentNative failed: $e');
       return _err(e);
     }
   }
@@ -3652,7 +3652,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('loadOllamaModelNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'loadOllamaModelNative failed: $e');
       return _err(e);
     }
   }
@@ -3671,7 +3671,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('closeOllamaModelNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'closeOllamaModelNative failed: $e');
       return _err(e);
     }
   }
@@ -3683,7 +3683,7 @@ class NativeChannelWriteHandlers {
       await AIRepository().syncOllamaModels();
       return _ok();
     } catch (e) {
-      appLogger.e('syncOllamaModelsNative failed: $e');
+      appLogger.eWithPackage('core.channel', 'syncOllamaModelsNative failed: $e');
       return _err(e);
     }
   }
@@ -3697,7 +3697,7 @@ class NativeChannelWriteHandlers {
       await VMService().enableEnvironment();
       return _ok();
     } catch (e) {
-      appLogger.e('enableVmEnvironment failed: $e');
+      appLogger.eWithPackage('core.channel', 'enableVmEnvironment failed: $e');
       return _err(e);
     }
   }
@@ -3708,7 +3708,7 @@ class NativeChannelWriteHandlers {
       await VMService().syncVMs();
       return _ok();
     } catch (e) {
-      appLogger.e('syncVms failed: $e');
+      appLogger.eWithPackage('core.channel', 'syncVms failed: $e');
       return _err(e);
     }
   }
@@ -3735,7 +3735,7 @@ class NativeChannelWriteHandlers {
       await VMService().operateVM(name, operate);
       return _ok();
     } catch (e) {
-      appLogger.e('operateVm failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateVm failed: $e');
       return _err(e);
     }
   }
@@ -3761,7 +3761,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createVmSnapshot failed: $e');
+      appLogger.eWithPackage('core.channel', 'createVmSnapshot failed: $e');
       return _err(e);
     }
   }
@@ -3783,7 +3783,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('recoverVmSnapshot failed: $e');
+      appLogger.eWithPackage('core.channel', 'recoverVmSnapshot failed: $e');
       return _err(e);
     }
   }
@@ -3805,7 +3805,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteVmSnapshot failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteVmSnapshot failed: $e');
       return _err(e);
     }
   }
@@ -3832,7 +3832,7 @@ class NativeChannelWriteHandlers {
       ));
       return _ok();
     } catch (e) {
-      appLogger.e('createAlertRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'createAlertRule failed: $e');
       return _err(e);
     }
   }
@@ -3859,7 +3859,7 @@ class NativeChannelWriteHandlers {
       ));
       return _ok();
     } catch (e) {
-      appLogger.e('updateAlertRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateAlertRule failed: $e');
       return _err(e);
     }
   }
@@ -3874,7 +3874,7 @@ class NativeChannelWriteHandlers {
       await AlertService().deleteAlert(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteAlertRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteAlertRule failed: $e');
       return _err(e);
     }
   }
@@ -3890,7 +3890,7 @@ class NativeChannelWriteHandlers {
       await AlertService().updateAlertStatus(id, enable ? 'Enable' : 'Disable');
       return _ok();
     } catch (e) {
-      appLogger.e('toggleAlertRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'toggleAlertRule failed: $e');
       return _err(e);
     }
   }
@@ -3901,7 +3901,7 @@ class NativeChannelWriteHandlers {
       await AlertService().cleanLogs();
       return _ok();
     } catch (e) {
-      appLogger.e('cleanAlertLogs failed: $e');
+      appLogger.eWithPackage('core.channel', 'cleanAlertLogs failed: $e');
       return _err(e);
     }
   }
@@ -3933,7 +3933,7 @@ class NativeChannelWriteHandlers {
       ));
       return _ok();
     } catch (e) {
-      appLogger.e('saveAlertChannel failed: $e');
+      appLogger.eWithPackage('core.channel', 'saveAlertChannel failed: $e');
       return _err(e);
     }
   }
@@ -3949,7 +3949,7 @@ class NativeChannelWriteHandlers {
       await AlertService().deleteConfig(id);
       return _ok();
     } catch (e) {
-      appLogger.e('deleteAlertChannel failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteAlertChannel failed: $e');
       return _err(e);
     }
   }
@@ -3966,7 +3966,7 @@ class NativeChannelWriteHandlers {
       await AlertService().updateConfigStatus(id, enable ? 'Enable' : 'Disable');
       return _ok();
     } catch (e) {
-      appLogger.e('toggleAlertChannel failed: $e');
+      appLogger.eWithPackage('core.channel', 'toggleAlertChannel failed: $e');
       return _err(e);
     }
   }
@@ -3985,7 +3985,7 @@ class NativeChannelWriteHandlers {
       final result = await AlertService().testConfig(request);
       return alertConfigTestResultPayload(result);
     } catch (e) {
-      appLogger.e('testAlertChannel failed: $e');
+      appLogger.eWithPackage('core.channel', 'testAlertChannel failed: $e');
       return _err(e);
     }
   }
@@ -4043,7 +4043,7 @@ class NativeChannelWriteHandlers {
       await ModelDownloaderService().syncFeatured();
       return _ok();
     } catch (e) {
-      appLogger.e('syncModelDownloaderFeatured failed: $e');
+      appLogger.eWithPackage('core.channel', 'syncModelDownloaderFeatured failed: $e');
       return _err(e);
     }
   }
@@ -4056,7 +4056,7 @@ class NativeChannelWriteHandlers {
       await ModelDownloaderService().updateFeaturedSyncStatus(enabled);
       return _ok();
     } catch (e) {
-      appLogger.e('setModelDownloaderFeaturedSync failed: $e');
+      appLogger.eWithPackage('core.channel', 'setModelDownloaderFeaturedSync failed: $e');
       return _err(e);
     }
   }
@@ -4088,7 +4088,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('downloadModel failed: $e');
+      appLogger.eWithPackage('core.channel', 'downloadModel failed: $e');
       return _err(e);
     }
   }
@@ -4107,7 +4107,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('cancelModelTask failed: $e');
+      appLogger.eWithPackage('core.channel', 'cancelModelTask failed: $e');
       return _err(e);
     }
   }
@@ -4123,7 +4123,7 @@ class NativeChannelWriteHandlers {
       await ModelDownloaderService().retryTask(id);
       return _ok();
     } catch (e) {
-      appLogger.e('retryModelTask failed: $e');
+      appLogger.eWithPackage('core.channel', 'retryModelTask failed: $e');
       return _err(e);
     }
   }
@@ -4142,7 +4142,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('removeModelTask failed: $e');
+      appLogger.eWithPackage('core.channel', 'removeModelTask failed: $e');
       return _err(e);
     }
   }
@@ -4163,7 +4163,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteLocalModel failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteLocalModel failed: $e');
       return _err(e);
     }
   }
@@ -4195,7 +4195,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateModelDownloaderSettings failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateModelDownloaderSettings failed: $e');
       return _err(e);
     }
   }
@@ -4235,7 +4235,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('updateMonitoringSettings failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateMonitoringSettings failed: $e');
       return _err(e);
     }
   }
@@ -4253,7 +4253,7 @@ class NativeChannelWriteHandlers {
       }
       return _ok();
     } catch (e) {
-      appLogger.e('cleanMonitoringData failed: $e');
+      appLogger.eWithPackage('core.channel', 'cleanMonitoringData failed: $e');
       return _err(e);
     }
   }
@@ -4279,7 +4279,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('operateFirewall failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateFirewall failed: $e');
       return _err(e);
     }
   }
@@ -4293,7 +4293,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateFirewallPortRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateFirewallPortRule failed: $e');
       return _err(e);
     }
   }
@@ -4307,7 +4307,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateFirewallIpRule failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateFirewallIpRule failed: $e');
       return _err(e);
     }
   }
@@ -4322,7 +4322,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateFirewallRuleDescription failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateFirewallRuleDescription failed: $e');
       return _err(e);
     }
   }
@@ -4347,7 +4347,7 @@ class NativeChannelWriteHandlers {
       await RuntimeService().operateRuntime(id, operation);
       return _ok();
     } catch (e) {
-      appLogger.e('operateRuntime failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateRuntime failed: $e');
       return _err(e);
     }
   }
@@ -4370,7 +4370,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('enableFirewallForward failed: $e');
+      appLogger.eWithPackage('core.channel', 'enableFirewallForward failed: $e');
       return _err(e);
     }
   }
@@ -4395,7 +4395,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('operateFirewallForwardRules failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateFirewallForwardRules failed: $e');
       return _err(e);
     }
   }
@@ -4425,7 +4425,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('operateFirewallDockerGuard failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateFirewallDockerGuard failed: $e');
       return _err(e);
     }
   }
@@ -4453,7 +4453,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('upsertFirewallDockerPolicies failed: $e');
+      appLogger.eWithPackage('core.channel', 'upsertFirewallDockerPolicies failed: $e');
       return _err(e);
     }
   }
@@ -4475,7 +4475,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteFirewallDockerPolicies failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteFirewallDockerPolicies failed: $e');
       return _err(e);
     }
   }
@@ -4490,7 +4490,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateFirewallIPv6 failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateFirewallIPv6 failed: $e');
       return _err(e);
     }
   }
@@ -4517,7 +4517,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('operateFirewallBackend failed: $e');
+      appLogger.eWithPackage('core.channel', 'operateFirewallBackend failed: $e');
       return _err(e);
     }
   }
@@ -4532,7 +4532,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('createFirewallWhitelist failed: $e');
+      appLogger.eWithPackage('core.channel', 'createFirewallWhitelist failed: $e');
       return _err(e);
     }
   }
@@ -4549,7 +4549,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('updateFirewallWhitelist failed: $e');
+      appLogger.eWithPackage('core.channel', 'updateFirewallWhitelist failed: $e');
       return _err(e);
     }
   }
@@ -4563,7 +4563,7 @@ class NativeChannelWriteHandlers {
       );
       return _ok();
     } catch (e) {
-      appLogger.e('deleteFirewallWhitelist failed: $e');
+      appLogger.eWithPackage('core.channel', 'deleteFirewallWhitelist failed: $e');
       return _err(e);
     }
   }

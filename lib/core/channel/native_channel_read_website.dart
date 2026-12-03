@@ -26,7 +26,7 @@ class NativeChannelWebsiteReadHandlers {
       final config = await (await _websiteApi()).getWebsiteHttps(id);
       return config.toJson();
     } catch (e) {
-      appLogger.e('Failed to get website https config for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website https config for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -48,7 +48,7 @@ class NativeChannelWebsiteReadHandlers {
       );
       return ApiResponseParser.asList(response.data);
     } catch (e) {
-      appLogger.e('Failed to get website proxies for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website proxies for native: $e');
       return [];
     }
   }
@@ -63,7 +63,7 @@ class NativeChannelWebsiteReadHandlers {
       return await (await _websiteApi())
           .getWebsiteRedirectConfig({'websiteID': websiteID});
     } catch (e) {
-      appLogger.e('Failed to get website redirects for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website redirects for native: $e');
       return [];
     }
   }
@@ -80,7 +80,7 @@ class NativeChannelWebsiteReadHandlers {
       return await (await _websiteApi())
           .getWebsiteRewrite(websiteId: websiteID, name: name);
     } catch (e) {
-      appLogger.e('Failed to get website rewrite for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website rewrite for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -94,7 +94,7 @@ class NativeChannelWebsiteReadHandlers {
       }
       return await (await _websiteApi()).getWebsiteCorsConfig(id);
     } catch (e) {
-      appLogger.e('Failed to get website cors for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website cors for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -109,7 +109,7 @@ class NativeChannelWebsiteReadHandlers {
       return await (await _websiteApi())
           .getWebsiteLeechConfig({'websiteID': websiteID});
     } catch (e) {
-      appLogger.e('Failed to get website leech for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website leech for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -125,7 +125,7 @@ class NativeChannelWebsiteReadHandlers {
       return await (await _websiteApi())
           .getWebsiteAuthConfig({'websiteID': websiteID});
     } catch (e) {
-      appLogger.e('Failed to get website auths for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website auths for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -140,7 +140,7 @@ class NativeChannelWebsiteReadHandlers {
       return await (await _websiteApi())
           .getWebsitePathAuthConfig({'websiteID': websiteID});
     } catch (e) {
-      appLogger.e('Failed to get website path auths for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website path auths for native: $e');
       return [];
     }
   }
@@ -154,7 +154,7 @@ class NativeChannelWebsiteReadHandlers {
       }
       return await (await _websiteApi()).getWebsiteProxyCacheConfig(id);
     } catch (e) {
-      appLogger.e('Failed to get website proxy cache for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website proxy cache for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -168,7 +168,7 @@ class NativeChannelWebsiteReadHandlers {
       }
       return await (await _websiteApi()).getWebsiteRealIpConfig(id);
     } catch (e) {
-      appLogger.e('Failed to get website real ip for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website real ip for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -189,7 +189,7 @@ class NativeChannelWebsiteReadHandlers {
         'servers': info.servers.map((server) => server.toJson()).toList(),
       };
     } catch (e) {
-      appLogger.e('Failed to get website stream for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website stream for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -211,7 +211,7 @@ class NativeChannelWebsiteReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get website load balancers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website load balancers for native: $e');
       return [];
     }
   }
@@ -226,7 +226,7 @@ class NativeChannelWebsiteReadHandlers {
       final domains = await (await _websiteApi()).getWebsiteDomains(id);
       return domains.map((d) => d.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get website domains for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website domains for native: $e');
       return [];
     }
   }
@@ -255,7 +255,7 @@ class NativeChannelWebsiteReadHandlers {
       );
       return ApiResponseParser.asMap(response.data);
     } catch (e) {
-      appLogger.e('Failed to get website logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website logs for native: $e');
       return <String, dynamic>{};
     }
   }

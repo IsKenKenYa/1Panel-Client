@@ -95,7 +95,7 @@ class LocalCredentialVault {
         try {
           await temp.delete();
         } catch (error) {
-          appLogger.w('清理临时凭据文件失败，文件可能已被删除: $error');
+          appLogger.wWithPackage('core.storage', '清理临时凭据文件失败，文件可能已被删除: $error');
         }
       }
       rethrow;
@@ -110,12 +110,13 @@ class LocalCredentialVault {
     try {
       final result = await Process.run('chmod', ['600', file.path]);
       if (result.exitCode != 0) {
-        appLogger.w(
+        appLogger.wWithPackage(
+          'core.storage',
           'chmod 600 failed for credential file: ${result.stderr}',
         );
       }
     } on ProcessException catch (error) {
-      appLogger.w('chmod unavailable for credential file: $error');
+      appLogger.wWithPackage('core.storage', 'chmod unavailable for credential file: $error');
     }
   }
 }

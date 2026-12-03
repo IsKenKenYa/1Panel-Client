@@ -26,7 +26,7 @@ class NativeChannelAIReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get AI models for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get AI models for native: $e');
       return [];
     }
   }
@@ -37,7 +37,7 @@ class NativeChannelAIReadHandlers {
       final gpus = await AIRepository().loadGpuInfo();
       return gpus.map((g) => g.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get gpu load for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get gpu load for native: $e');
       return [];
     }
   }
@@ -48,7 +48,7 @@ class NativeChannelAIReadHandlers {
     try {
       return await AIRepository().getGpuOptions();
     } catch (e) {
-      appLogger.e('Failed to get gpu options for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get gpu options for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -84,7 +84,7 @@ class NativeChannelAIReadHandlers {
         'endTime': endTime,
       });
     } catch (e) {
-      appLogger.e('Failed to search gpu history for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to search gpu history for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -109,7 +109,7 @@ class NativeChannelAIReadHandlers {
         'totalPages': page.totalPages,
       };
     } catch (e) {
-      appLogger.e('Failed to get agent accounts for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent accounts for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -131,7 +131,7 @@ class NativeChannelAIReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get agent providers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent providers for native: $e');
       return [];
     }
   }
@@ -148,7 +148,7 @@ class NativeChannelAIReadHandlers {
           .data!;
       return models.map((m) => m.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get agent account models for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent account models for native: $e');
       return [];
     }
   }
@@ -169,7 +169,7 @@ class NativeChannelAIReadHandlers {
                   ?.toJson() ??
           <String, dynamic>{};
     } catch (e) {
-      appLogger.e('Failed to get mcp servers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get mcp servers for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -185,7 +185,7 @@ class NativeChannelAIReadHandlers {
           .getMcpServerDetail(<String, dynamic>{'id': id})
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get mcp server detail for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get mcp server detail for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -208,7 +208,7 @@ class NativeChannelAIReadHandlers {
         'totalPages': page.totalPages,
       };
     } catch (e) {
-      appLogger.e('Failed to page agents for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to page agents for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -226,7 +226,7 @@ class NativeChannelAIReadHandlers {
               ?.toJson() ??
           <String, dynamic>{};
     } catch (e) {
-      appLogger.e('Failed to get agent overview for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent overview for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -241,7 +241,7 @@ class NativeChannelAIReadHandlers {
       return (await AIRepository().getBindDomain(appInstallID: appInstallID))
           .toJson();
     } catch (e) {
-      appLogger.e('Failed to get AI bind domain for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get AI bind domain for native: $e');
       return <String, dynamic>{};
     }
   }

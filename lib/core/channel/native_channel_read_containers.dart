@@ -236,7 +236,7 @@ class NativeChannelContainerReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get listening processes for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get listening processes for native: $e');
       return [];
     }
   }
@@ -250,7 +250,7 @@ class NativeChannelContainerReadHandlers {
           .map((repo) => repo.toJson())
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get container repos for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container repos for native: $e');
       return [];
     }
   }
@@ -264,7 +264,7 @@ class NativeChannelContainerReadHandlers {
           .map((template) => template.toJson())
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get container templates for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container templates for native: $e');
       return [];
     }
   }
@@ -285,7 +285,7 @@ class NativeChannelContainerReadHandlers {
           .map((file) => file.toJson())
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get container files for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container files for native: $e');
       return [];
     }
   }
@@ -304,7 +304,7 @@ class NativeChannelContainerReadHandlers {
       );
       return response.data?.toJson() ?? <String, dynamic>{};
     } catch (e) {
-      appLogger.e('Failed to get container file content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container file content for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -336,7 +336,7 @@ class NativeChannelContainerReadHandlers {
       final data = response.data?['data'];
       return data is String ? data : '';
     } catch (e) {
-      appLogger.e('Failed to get compose content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get compose content for native: $e');
       return '';
     }
   }
@@ -366,7 +366,7 @@ class NativeChannelContainerReadHandlers {
         };
       }).toList();
     } catch (e) {
-      appLogger.e('Failed to get compose containers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get compose containers for native: $e');
       return [];
     }
   }
@@ -401,7 +401,7 @@ class NativeChannelContainerReadHandlers {
       }
       return buffer.toString();
     } catch (e) {
-      appLogger.e('Failed to get compose logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get compose logs for native: $e');
       return '';
     }
   }
@@ -426,9 +426,9 @@ class NativeChannelContainerReadHandlers {
           .toList();
     } catch (e) {
       if (e.toString().contains('No API config available')) {
-        appLogger.i('getComposes skipped: No active server configured.');
+        appLogger.iWithPackage('core.channel', 'getComposes skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get composes for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get composes for native: $e');
       }
       return [];
     }

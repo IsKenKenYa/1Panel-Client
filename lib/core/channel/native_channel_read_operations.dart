@@ -44,7 +44,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get operation logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get operation logs for native: $e');
       return [];
     }
   }
@@ -68,7 +68,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get login logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get login logs for native: $e');
       return [];
     }
   }
@@ -78,7 +78,7 @@ class NativeChannelOperationsReadHandlers {
     try {
       return await LogsService().loadSystemLogFiles();
     } catch (e) {
-      appLogger.e('Failed to get system log files for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get system log files for native: $e');
       return <String>[];
     }
   }
@@ -96,7 +96,7 @@ class NativeChannelOperationsReadHandlers {
       );
       return {'lines': response.lines, 'totalLines': response.totalLines};
     } catch (e) {
-      appLogger.e('Failed to get system log content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get system log content for native: $e');
       return {'lines': <String>[], 'totalLines': 0};
     }
   }
@@ -130,7 +130,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get task logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get task logs for native: $e');
       return [];
     }
   }
@@ -158,7 +158,7 @@ class NativeChannelOperationsReadHandlers {
         'end': response.end,
       };
     } catch (e) {
-      appLogger.e('Failed to get task log content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get task log content for native: $e');
       return {'lines': <String>[], 'taskStatus': ''};
     }
   }
@@ -180,7 +180,7 @@ class NativeChannelOperationsReadHandlers {
       );
       return ApiResponseParser.asMap(response.data);
     } catch (e) {
-      appLogger.e('Failed to get ssh info for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get ssh info for native: $e');
       return <String, dynamic>{'loadFailed': true};
     }
   }
@@ -190,7 +190,7 @@ class NativeChannelOperationsReadHandlers {
     try {
       return await SSHService().loadRawConfig();
     } catch (e) {
-      appLogger.e('Failed to get ssh config for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get ssh config for native: $e');
       return '';
     }
   }
@@ -209,9 +209,9 @@ class NativeChannelOperationsReadHandlers {
       };
     } catch (e) {
       if (e.toString().contains('No API config available')) {
-        appLogger.i('getOpenrestySnapshot skipped: No active server configured.');
+        appLogger.iWithPackage('core.channel', 'getOpenrestySnapshot skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get openresty snapshot for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get openresty snapshot for native: $e');
       }
       return <String, dynamic>{};
     }
@@ -226,10 +226,10 @@ class NativeChannelOperationsReadHandlers {
       return {'enabled': info.isNotEmpty, ...info};
     } catch (e) {
       if (e.toString().contains('No API config available')) {
-        appLogger.i('getPanelSslInfo skipped: No active server configured.');
+        appLogger.iWithPackage('core.channel', 'getPanelSslInfo skipped: No active server configured.');
         return <String, dynamic>{};
       }
-      appLogger.e('Failed to get panel ssl info for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get panel ssl info for native: $e');
       return null;
     }
   }
@@ -259,7 +259,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get website certificates for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website certificates for native: $e');
       return [];
     }
   }
@@ -293,9 +293,9 @@ class NativeChannelOperationsReadHandlers {
       return result;
     } catch (e) {
       if (e.toString().contains('No API config available')) {
-        appLogger.i('getScripts skipped: No active server configured.');
+        appLogger.iWithPackage('core.channel', 'getScripts skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get scripts for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get scripts for native: $e');
       }
       return [];
     }

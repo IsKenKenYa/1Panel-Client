@@ -30,7 +30,7 @@ class NativeChannelAutomationReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get cronjobs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get cronjobs for native: $e');
       return [];
     }
   }
@@ -135,7 +135,7 @@ class NativeChannelAutomationReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get backups for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get backups for native: $e');
       return [];
     }
   }
@@ -156,7 +156,7 @@ class NativeChannelAutomationReadHandlers {
         'total': page.total,
       };
     } catch (e) {
-      appLogger.e('Failed to get backup accounts for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get backup accounts for native: $e');
       return <String, dynamic>{'items': <dynamic>[], 'total': 0};
     }
   }
@@ -179,7 +179,7 @@ class NativeChannelAutomationReadHandlers {
         'localDir': localDir,
       };
     } catch (e) {
-      appLogger.e('Failed to get backup account options for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get backup account options for native: $e');
       return <String, dynamic>{'types': <dynamic>[]};
     }
   }
