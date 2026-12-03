@@ -19,7 +19,7 @@ class TaskLogV2Api {
       ApiConstants.buildApiPath('/logs/tasks/executing/count'),
     );
     return Response(
-      data: response.data?['data'] as int? ?? 0,
+      data: (ApiResponseParser.unwrap(response.data) as int?) ?? 0,
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
