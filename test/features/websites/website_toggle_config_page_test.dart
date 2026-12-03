@@ -8,12 +8,10 @@ class _FakeWebsiteConfigRepository extends WebsiteConfigRepository {
   _FakeWebsiteConfigRepository({
     this.enable = true,
     this.failLoad = false,
-    this.failUpdate = false,
   });
 
   bool enable;
   final bool failLoad;
-  final bool failUpdate;
   int loadCalls = 0;
   final List<Map<String, dynamic>> updates = <Map<String, dynamic>>[];
 
@@ -37,18 +35,12 @@ class _FakeWebsiteConfigRepository extends WebsiteConfigRepository {
 
   @override
   Future<void> updateCorsConfig(Map<String, dynamic> request) async {
-    if (failUpdate) {
-      throw Exception('cors update failed');
-    }
     updates.add(request);
     enable = request['enable'] as bool;
   }
 
   @override
   Future<void> updateLeechConfig(Map<String, dynamic> request) async {
-    if (failUpdate) {
-      throw Exception('leech update failed');
-    }
     updates.add(request);
     enable = request['enable'] as bool;
   }
@@ -119,7 +111,7 @@ void main() {
 
     final localizations = AppLocalizations.of(
       tester.element(find.byType(SwitchListTile)),
-    )!;
+    );
     expect(
       find.text('blog.example - ${localizations.websiteLeechTitle}'),
       findsOneWidget,
