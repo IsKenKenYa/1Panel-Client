@@ -4,6 +4,4 @@
 _selectModule 3
 _channelLabel 2
 initialize 3
-_onStrategyChanged 3
-_toggleSelectionMode 3
 loadPhpContainerConfig 2

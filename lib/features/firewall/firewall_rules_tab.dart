@@ -6,7 +6,6 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/shared/state/selection_controller.dart';
 import 'package:onepanel_client/shared/widgets/app_card.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
 
@@ -14,6 +13,7 @@ import '../../data/models/firewall_models.dart';
 
 import 'firewall_rule_form_page.dart';
 import 'providers/firewall_rule_list_provider.dart';
+import 'widgets/firewall_rule_tab_selection.dart';
 import 'widgets/firewall_rule_list_controls_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
@@ -34,18 +34,15 @@ class FirewallRulesTab extends StatefulWidget {
   State<FirewallRulesTab> createState() => _FirewallRulesTabState();
 }
 
-class _FirewallRulesTabState extends State<FirewallRulesTab> {
+class _FirewallRulesTabState extends State<FirewallRulesTab>
+    with FirewallRuleTabSelectionMixin {
   bool _initialized = false;
   final TextEditingController _searchController = TextEditingController();
-  final SelectionController<FirewallRule> _selection =
-      SelectionController<FirewallRule>();
-  String _strategyFilter = 'all';
-  bool _selectionMode = false;
 
   @override
   void initState() {
     super.initState();
-    _selection.addListener(_onSelectionChanged);
+    selection.addListener(_onSelectionChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _initialized) {
         return;
@@ -61,8 +58,8 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
 
   @override
   void dispose() {
-    _selection.removeListener(_onSelectionChanged);
-    _selection.dispose();
+    selection.removeListener(_onSelectionChanged);
+    selection.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -149,13 +146,13 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
                   ],
                   FirewallRuleListControls(
                     searchController: _searchController,
-                    strategyFilter: _strategyFilter,
-                    isSelectionMode: _selectionMode,
-                    selectedCount: _selection.selectedCount,
+                    strategyFilter: strategyFilter,
+                    isSelectionMode: selectionMode,
+                    selectedCount: selection.selectedCount,
                     isMutating: provider.isMutating,
                     onSearch: _loadRules,
-                    onStrategyChanged: _onStrategyChanged,
-                    onToggleSelectionMode: _toggleSelectionMode,
+                    onStrategyChanged: onStrategyChanged,
+                    onToggleSelectionMode: toggleSelectionMode,
                     onCreate: () async {
                       final created = await openRouteRespectingShell<Object?>(
                         context,
@@ -185,19 +182,19 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
               );
           }
           final rule = provider.items[index - 1];
-          final selected = _selection.isSelected(rule);
+          final selected = selection.isSelected(rule);
           return AppCard(
             title: _ruleTitle(rule),
-            leading: _selectionMode && rule.supportsLegacyChanges
+            leading: selectionMode && rule.supportsLegacyChanges
                 ? Checkbox(
                     value: selected,
                     onChanged: provider.isMutating
                         ? null
-                        : (_) => _selection.toggle(rule),
+                        : (_) => selection.toggle(rule),
                   )
                 : null,
             subtitle: _ruleSubtitle(rule),
-            trailing: (_selectionMode && provider.supportsLegacyChanges) ||
+            trailing: (selectionMode && provider.supportsLegacyChanges) ||
                     !rule.canDelete
                 ? null
                 : FirewallRuleActionMenu(
@@ -212,8 +209,8 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
                       value,
                     ),
                   ),
-            onTap: _selectionMode && rule.supportsLegacyChanges
-                ? () => _selection.toggle(rule)
+            onTap: selectionMode && rule.supportsLegacyChanges
+                ? () => selection.toggle(rule)
                 : null,
             child: _ruleDetail(rule),
           );
@@ -232,20 +229,16 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
       search: _searchController.text.trim().isEmpty
           ? null
           : _searchController.text.trim(),
-      strategy: _strategyFilter == 'all' ? null : _strategyFilter,
+      strategy: strategyFilter == 'all' ? null : strategyFilter,
     );
     if (!mounted) {
       return;
     }
-    _selection.clear();
+    selection.clear();
   }
 
-  Future<void> _onStrategyChanged(String value) async {
-    setState(() {
-      _strategyFilter = value;
-    });
-    await _loadRules();
-  }
+  @override
+  Future<void> reloadForStrategy() => _loadRules();
 
   Future<void> _onFilterChainChanged(String chain) async {
     final provider = context.read<FirewallRulesProvider>();
@@ -253,7 +246,7 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
     if (!mounted) {
       return;
     }
-    _selection.clear();
+    selection.clear();
   }
 
   Future<void> _toggleFilterChainBinding(
@@ -262,22 +255,12 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
     await provider.toggleFilterChainBinding(!provider.isFilterChainBound);
   }
 
-  void _toggleSelectionMode() {
-    setState(() {
-      _selectionMode = !_selectionMode;
-      if (!_selectionMode) {
-        _selection.clear();
-      }
-    });
-  }
-
-
   Future<void> _deleteSelected(FirewallRulesProvider provider) async {
-    if (!_selection.hasSelection) {
+    if (!selection.hasSelection) {
       return;
     }
     final l10n = context.l10n;
-    final selected = _selection.toList();
+    final selected = selection.toList();
     await showAppFormDialog(
       context,
       title: l10n.firewallOperationConfirmTitle,
@@ -293,7 +276,7 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
           await provider.deleteRules(portRules);
         }
         if (mounted) {
-          _selection.clear();
+          selection.clear();
         }
       },
     );
@@ -303,10 +286,10 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
     FirewallRulesProvider provider,
     String strategy,
   ) async {
-    if (!_selection.hasSelection) {
+    if (!selection.hasSelection) {
       return;
     }
-    for (final rule in _selection.toList()) {
+    for (final rule in selection.toList()) {
       final current = (rule.strategy ?? '').toLowerCase();
       if (current == strategy) {
         continue;
@@ -316,7 +299,7 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
     if (!mounted) {
       return;
     }
-    _selection.clear();
+    selection.clear();
   }
 
   bool _isAddressRule(FirewallRule rule) {
@@ -381,7 +364,7 @@ class _FirewallRulesTabState extends State<FirewallRulesTab> {
         break;
     }
     if (mounted) {
-      _selection.clear();
+      selection.clear();
     }
   }
 
