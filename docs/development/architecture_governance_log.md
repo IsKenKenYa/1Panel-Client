@@ -1750,3 +1750,53 @@ I-31 可以回到代码治理，处理 `lib/data` 的 strict-casts，或把 T-C1
 - 文档守卫是否接受固定期望值。
 - 是否把 T-C11 的清单生成分成单独任务。
 - 设计稿目录的归属。
+
+## I-31 扩展 strict-casts 到仓库、面板与脚本
+
+- 日期：2026-12-03
+- 主题：在不受在途修改影响的数据层子目录与脚本目录启用 `strict-casts`。
+- 对应任务：T-C01 的第四层。
+
+### 背景
+
+`lib/data` 里有 29 个 strict-casts 错误，全部集中在 `lib/data/models` 的两个文件，而这两个文件都处于 167 个在途修改中。`lib/data/repositories` 与 `lib/data/panels` 没有同类错误，也没有在途修改，可以先行启用。
+
+### 实现方式
+
+- 新增 `lib/data/repositories/analysis_options.yaml`、`lib/data/panels/analysis_options.yaml`、`test/scripts/analysis_options.yaml`。
+- 三处都继承根配置并启用 `strict-casts`。
+- 前两处位于 `lib/data/` 下，相对路径需要上溯三级；首次写错为两级，被 analyze 的 `include_file_not_found` 立即拦下并修正。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| strict-casts 生效探查 | 在 `lib/data/repositories` 临时写入 int 方法返回 dynamic 的探针，analyze 报 `return_of_invalid_type`，确认配置生效，随后删除探针 |
+| `test_runner unit` | 退出 0；通过 1372 项、跳过 4 项 |
+| 新增 strict-casts 目录 | 六处：`lib/core`、`lib/shared`、`lib/data/repositories`、`lib/data/panels`、`test/api_client`、`test/scripts` |
+
+### 提交
+
+- `37fce19d chore(analysis): 扩展 strict-casts 到仓库、面板与脚本目录`
+
+### 已知局限
+
+- `lib/data/models` 的 29 个错误仍无法推进，`ai_models.dart` 与 `common_models.dart` 都在在途修改里。
+- `lib/features` 的 121 个错误需要干净工作区。
+- 没有启用 `strict-inference` 与 `strict-raw-types`。
+
+### 本轮没有做的事
+
+- 没有处理 `lib/data/models` 与 `lib/features`。
+- 没有实现 T-C11 的清单生成。
+
+### 下一轮建议
+
+I-32 可以继续 T-C11 的清单生成，或做 T-A10 的提交钩子验证。`strict-casts` 要等 `lib/data/models` 与 features 的在途修改处理后再推进。
+
+### 待人类决定
+
+- 是否把 `lib/data/models` 的在途修改纳入本轮治理，以便继续推进 strict-casts。
+- 是否把 T-C11 的清单生成分成单独任务。
+- 设计稿目录的归属。
