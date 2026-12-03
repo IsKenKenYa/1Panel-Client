@@ -1,80 +1,43 @@
-import 'package:flutter/foundation.dart';
-import 'package:onepanel_client/core/utils/error_message_utils.dart';
-import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
+import '../../../data/models/container_docker_models.dart';
 import '../../../data/models/docker_models.dart';
-import '../../../data/models/container_models.dart';
 import '../services/orchestration_service.dart';
+import 'orchestration_provider_base.dart';
 
-class VolumeProvider extends ChangeNotifier with SafeChangeNotifier {
+class VolumeProvider extends OrchestrationProviderBase {
   VolumeProvider({OrchestrationService? service})
       : _service = service ?? OrchestrationService();
 
   final OrchestrationService _service;
 
   List<DockerVolume> _volumes = [];
-  bool _isLoading = false;
-  String? _error;
 
   List<DockerVolume> get volumes => _volumes;
-  bool get isLoading => _isLoading;
-  String? get error => _error;
 
   Future<void> onServerChanged({bool reload = false}) async {
     _volumes = [];
-    _isLoading = false;
-    _error = null;
-    notifyListeners();
+    resetStateForServer();
     if (reload) {
       await loadVolumes();
     }
   }
 
-  Future<void> loadVolumes() async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
+  Future<void> loadVolumes() {
+    return runLoad(() async {
       _volumes = await _service.loadVolumes();
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    });
   }
 
-  Future<bool> createVolume(VolumeCreate request) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      await _service.createVolume(request);
-      await loadVolumes();
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
+  Future<bool> createVolume(VolumeCreate request) {
+    return runMutation(
+      action: () => _service.createVolume(request),
+      reload: loadVolumes,
+    );
   }
 
-  Future<bool> removeVolume(String volumeName) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      await _service.removeVolume(volumeName);
-      await loadVolumes();
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
+  Future<bool> removeVolume(String volumeName) {
+    return runMutation(
+      action: () => _service.removeVolume(volumeName),
+      reload: loadVolumes,
+    );
   }
 }

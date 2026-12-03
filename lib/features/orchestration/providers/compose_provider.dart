@@ -1,41 +1,35 @@
-import 'package:flutter/foundation.dart';
-import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/data/models/container_models.dart';
+import 'package:onepanel_client/data/models/docker_models.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
-import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
-import '../../../data/models/docker_models.dart';
-import '../../../data/models/container_models.dart';
 import '../services/orchestration_service.dart';
+import 'orchestration_provider_base.dart';
 
-class ComposeProvider extends ChangeNotifier with SafeChangeNotifier {
+class ComposeProvider extends OrchestrationProviderBase {
   ComposeProvider({OrchestrationService? service})
       : _service = service ?? OrchestrationService();
 
   final OrchestrationService _service;
 
   List<ComposeProject> _composes = [];
-  bool _isLoading = false;
-  String? _error;
   int _loadRequestId = 0;
 
   List<ComposeProject> get composes => _composes;
-  bool get isLoading => _isLoading;
-  String? get error => _error;
 
   Future<void> onServerChanged({bool reload = false}) async {
     _composes = [];
-    _isLoading = false;
-    _error = null;
-    notifyListeners();
+    resetStateForServer();
     if (reload) {
       await loadComposes();
     }
   }
 
-  Future<void> loadComposes({int page = 1, int pageSize = PagedQuery.defaultPageSize}) async {
+  /// 列表加载带请求序号，慢返回的旧请求不能覆盖新请求的结果。
+  Future<void> loadComposes({
+    int page = 1,
+    int pageSize = PagedQuery.defaultPageSize,
+  }) async {
     final requestId = ++_loadRequestId;
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
+    beginLoad();
 
     try {
       final loaded =
@@ -48,49 +42,38 @@ class ComposeProvider extends ChangeNotifier with SafeChangeNotifier {
       if (requestId != _loadRequestId) {
         return;
       }
-      _error = ErrorMessageUtils.userFacingMessage(e);
+      setLoadError(e);
     } finally {
       if (requestId == _loadRequestId) {
-        _isLoading = false;
-        notifyListeners();
+        finishLoad();
       }
     }
   }
 
-  Future<bool> createCompose(ContainerComposeCreate compose) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      await _service.createCompose(compose);
-      await loadComposes();
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
+  Future<bool> createCompose(ContainerComposeCreate compose) {
+    return runMutation(
+      action: () => _service.createCompose(compose),
+      reload: loadComposes,
+    );
   }
 
-  Future<bool> upCompose(ComposeProject compose) async {
+  Future<bool> upCompose(ComposeProject compose) {
     return _operateCompose(compose, _service.upCompose);
   }
 
-  Future<bool> downCompose(ComposeProject compose) async {
+  Future<bool> downCompose(ComposeProject compose) {
     return _operateCompose(compose, _service.downCompose);
   }
 
-  Future<bool> startCompose(ComposeProject compose) async {
+  Future<bool> startCompose(ComposeProject compose) {
     return _operateCompose(compose, _service.startCompose);
   }
 
-  Future<bool> stopCompose(ComposeProject compose) async {
+  Future<bool> stopCompose(ComposeProject compose) {
     return _operateCompose(compose, _service.stopCompose);
   }
 
-  Future<bool> restartCompose(ComposeProject compose) async {
+  Future<bool> restartCompose(ComposeProject compose) {
     return _operateCompose(compose, _service.restartCompose);
   }
 
@@ -98,74 +81,43 @@ class ComposeProvider extends ChangeNotifier with SafeChangeNotifier {
     ComposeProject compose, {
     bool force = false,
     bool withFile = false,
-  }) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      await _service.deleteCompose(compose, force: force, withFile: withFile);
-      await loadComposes();
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
+  }) {
+    return runMutation(
+      action: () =>
+          _service.deleteCompose(compose, force: force, withFile: withFile),
+      reload: loadComposes,
+    );
   }
 
   Future<bool> _operateCompose(
     ComposeProject compose,
     Future<void> Function(ComposeProject compose) operation,
-  ) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      await operation(compose);
-      await loadComposes();
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
+  ) {
+    return runMutation(
+      action: () => operation(compose),
+      reload: loadComposes,
+    );
   }
 
-  Future<bool> updateCompose(ContainerComposeUpdateRequest request) async {
-    try {
-      await _service.updateCompose(request);
-      await loadComposes();
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      notifyListeners();
-      return false;
-    }
+  Future<bool> updateCompose(ContainerComposeUpdateRequest request) {
+    return runMutation(
+      action: () => _service.updateCompose(request),
+      reload: loadComposes,
+      showLoading: false,
+    );
   }
 
-  Future<bool> testCompose(ContainerComposeCreate request) async {
-    try {
-      await _service.testCompose(request);
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      notifyListeners();
-      return false;
-    }
+  Future<bool> testCompose(ContainerComposeCreate request) {
+    return runMutation(
+      action: () => _service.testCompose(request),
+      showLoading: false,
+    );
   }
 
-  Future<bool> cleanComposeLog(ContainerComposeLogCleanRequest request) async {
-    try {
-      await _service.cleanComposeLog(request);
-      return true;
-    } catch (e) {
-      _error = ErrorMessageUtils.userFacingMessage(e);
-      notifyListeners();
-      return false;
-    }
+  Future<bool> cleanComposeLog(ContainerComposeLogCleanRequest request) {
+    return runMutation(
+      action: () => _service.cleanComposeLog(request),
+      showLoading: false,
+    );
   }
 }
