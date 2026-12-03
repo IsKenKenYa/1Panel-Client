@@ -1,0 +1,70 @@
+# 重复端点清单
+
+> 记录日期：2026-12-04（迭代 I-110）
+> 守卫：`test/scripts/check_duplicate_endpoints.dart`，基线 `test/scripts/duplicate_endpoint_baseline.txt`
+> 复现命令：`dart run test/scripts/check_duplicate_endpoints.dart`
+
+## 判定口径
+
+扫描 `lib/api/v2/*.dart`，提取每个 `buildApiPath('…')` 的路径。同一个路径出现在两个及以上客户端文件里，计为一条重复端点。基线只允许下调，新出现的重复会被门禁拦下。
+
+当前状态：**79 个端点重复**，涉及 18 个客户端文件。按原因分四类。
+
+## 一、历史遗留的重复实现
+
+| 端点 | 客户端 | 说明 |
+| --- | --- | --- |
+| `/core/auth/captcha`、`/core/auth/login`、`/core/auth/logout`、`/core/auth/mfalogin` | `auth_v2` 与 `user_v2` | `user_v2` 是旧认证实现，在 `lib/` 里没有引用，等待删除（受在途改动阻塞） |
+| `/core/auth/setting` | `auth_v2`、`setting_v2`、`user_v2` | 三处各写一份，随 `user_v2` 删除减为两处 |
+
+这一类应当直接删除旧实现，不做兼容。
+
+## 二、聚合型客户端多写了别的模块的端点
+
+| 客户端 | 多写的端点 | 更合适的归属 |
+| --- | --- | --- |
+| `setting_v2` | `/core/settings/ssl/*`、`/hosts/monitor/setting*`、`/settings/ssh/*`、`/core/settings/terminal/*`、`/core/settings/upgrade*`、`/core/settings/apps/store/*`、`/dashboard/base/os`、`/backups/del`、`/backups/options` | 分别归 `ssl_v2`、`monitor_v2`、`ssh_v2`、`terminal_v2`、`update_v2`、`app_v2`、`dashboard_v2`、`backup_account_v2` |
+| `logs_v2` | `/containers/clean/log`、`/containers/compose/clean/log`、`/containers/logoption/update`、`/containers/search/log`、`/cronjobs/records/log` | 容器日志归 `container_v2` 或 `container_log_stream_v2`，定时任务记录归 `cronjob_v2` |
+| `file_v2` | `/containers/files/*`、`/containers/daemonjson/file`、`/logs/system/files`、`/backups/search/files`、`/files/user/group` | 容器内文件归 `container_v2`，系统日志文件归 `logs_v2`，备份目录搜索归 `backup_account_v2` |
+| `system_group_v2` 与 `website_group_v2` | `/groups`、`/groups/del`、`/groups/search`、`/groups/update` | 两套分组接口看似同路径，实际按 `type` 区分；需要确认后合并或明确注释差异 |
+| `process_v2` 与 `runtime_v2`、`host_tool_v2` | `/runtimes/supervisor/process*`、`/hosts/tool/supervisor/process*` | supervisor 进程管理在两处实现，归属需要确认 |
+
+这一类要改调用方，工作量比第一类大，按模块分批处理。
+
+## 三、跨模块复用的端点
+
+| 端点组 | 客户端 | 说明 |
+| --- | --- | --- |
+| `/containers/compose*`（7 个） | `compose_v2` 与 `container_v2` | 编排与容器都写了一份，容器侧有调用方 |
+| `/containers/image*`（9 个） | `container_v2` 与 `docker_v2` | 两端都有调用方，归属见 T-B27 |
+| `/containers/network*`、`/containers/volume*`（6 个） | `container_v2` 与 `docker_v2` | 同上 |
+| `/core/script/*`（3 个） | `command_v2` 与 `script_library_v2` | 命令库与脚本库共享脚本端点 |
+| `/cronjobs/script/options` | `command_v2` 与 `cronjob_v2` | 定时任务里的脚本选择 |
+| `/alert/cronjob/list` | `alert_v2` 与 `cronjob_v2` | 告警里的定时任务列表 |
+| `/toolbox/fail2ban/operate/sshd` | `ssh_v2` 与 `toolbox_v2` | Fail2ban 操作 SSH 服务 |
+| `/websites/batch/group` | `system_group_v2` 与 `website_v2` | 网站分组批处理 |
+| `/ai/gpu/*` | `ai_v2` 与 `monitor_v2` | GPU 选项与监控 |
+| `/ai/agents/channel/pairing/approve` | `ai_v2` 与 `app_v2` | 渠道配对 |
+
+这一类要判断是「端点本身跨模块」还是「写错了客户端」，前者保留并加注释，后者删除。
+
+## 四、同名不同语义
+
+`/groups`、`/groups/del`、`/groups/search`、`/groups/update` 在 `system_group_v2` 与 `website_group_v2` 里各有一份，路径相同但传入的 `type` 不同（系统分组与网站分组）。这类重复只在路径层面一致，合并会混淆语义，处理方式是在两处客户端加注释说明差异，并从基线里移除（属于「已说明的多套实现」）。
+
+## 处理顺序
+
+| 顺序 | 类别 | 预计减少 |
+| --- | --- | --- |
+| 1 | 历史遗留（等 `user_v2` 删除） | 5 个 |
+| 2 | 同名不同语义（加注释后从基线移除） | 4 个 |
+| 3 | 聚合型客户端（按模块分批改调用方） | 约 40 个 |
+| 4 | 跨模块复用（逐条判断保留或删除） | 剩余 |
+
+处理思路与归属决策记录在 `architecture_decisions.md` 的 AD-13，任务登记为 T-B28。
+
+## 维护规则
+
+1. 基线只允许下调；数量下降时脚本会打印可下调项。
+2. 新增重复必须失败：要么改到唯一客户端，要么在基线与本清单里登记并写清原因。
+3. 登记前先确认两条路径确实指向同一个上游端点；路径相同但语义不同的，应加注释并单独登记。
