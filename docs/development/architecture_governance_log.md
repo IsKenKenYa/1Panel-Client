@@ -5384,3 +5384,65 @@ I-94 继续找同类字符串状态判断：例如 `files` 模块的目录下载
 
 - 是否把 Provider 基类的采用范围扩大到全部模块（此前登记为待决策）。
 - D13：两页证书健康度配色是否统一。
+
+## I-94 工具箱五个面板 Provider 并入统一骨架
+
+- 日期：2026-12-04
+- 主题：把工具箱面板类 Provider 的读取与变更脚手架收进一个基类。
+- 对应问题：P1-2（平行实现）。
+
+### 问题
+
+工具箱有五个面板 Provider（磁盘、FTP、病毒扫描、防火墙 fail2ban、主机工具），读取与变更写法各自重复：
+
+| Provider | 重复内容 |
+| --- | --- |
+| 磁盘 | 自带 `_isMutating`、`_error`、`isMutating`、`error` 与 25 行 `_runMutation` |
+| FTP | 自带整套读取骨架（`_isLoading`、`_error`、`load`）与 25 行 `_runMutation` |
+| 病毒扫描 | 继承基类但保留 `_isMutating`、`_error` 与 25 行 `_runMutation` |
+| fail2ban | 继承基类但保留 `_error`，三处失败分支各写一遍「记日志再翻译文案」 |
+| 主机工具 | 自带 `_isMutating`、`_error` 与 25 行 `_runMutation` |
+
+同一个语义重复五份：进入请求置忙、失败写日志并翻译成用户可读文案、成功后重新读取数据。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `providers/toolbox_snapshot_provider.dart` | 基类统一提供 `isMutating`、`error`（变更失败优先于读取失败）、`loadError`、`runMutation`、`recordFailure`、`clearFailure` 与 `reloadAfterMutation` 钩子；`loadSnapshot` 增加失败文案参数并在读取开始时清除变更失败文案 |
+| `providers/toolbox_disk_provider.dart` | 删除本地忙标志、错误字段与 `_runMutation`，改走基类；`reloadAfterMutation` 重新读取 |
+| `providers/toolbox_ftp_provider.dart` | 读取改用基类 `loadSnapshot`，删除本地读取骨架与 `_runMutation`；保留 `_isSyncing` 与 `syncUsers`（界面用它区分同步与普通变更） |
+| `providers/toolbox_clam_provider.dart` | 删除本地忙标志、错误字段与 `_runMutation`；保存配置文件与六类变更都走基类 |
+| `providers/toolbox_fail2ban_provider.dart` | 删除本地错误字段；三处失败分支改用 `recordFailure`，保留 `isSaving`、`isOperating` 两个忙标志（界面分别控制两个进度指示器） |
+| `providers/toolbox_host_tool_provider.dart` | 删除本地忙标志、错误字段与 `_runMutation`；读取进程文件失败也走 `recordFailure` |
+
+净减少 32 行，重复的脚手架从五份收敛到一份。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/toolbox` | 28 项全部通过 |
+| `test_runner unit` | 退出 0；通过 1392 项、跳过 4 项 |
+| 重复函数检查 | 仍为 2 个已知分组，没有新增 |
+
+### 提交
+
+- `14eb034e refactor(toolbox): 五个面板 Provider 并入统一读取与变更骨架`
+
+### 已知局限
+
+- fail2ban 与 FTP 保留了各自的额外忙标志（`isSaving`/`isOperating`、`isSyncing`），因为界面用它们区分不同进度指示器；这部分没有合并。
+- 设备 Provider 不在基类上（它有五类输入校验与多条独立提交路径），本轮没有迁移。
+- 其他模块（网站、容器、应用）的 Provider 仍有各自的变更脚手架，属于后续迭代。
+- 这轮没有新增用例覆盖基类本身；行为由五个 Provider 的既有用例与页面冒烟用例支撑。
+
+### 下一轮建议
+
+I-95 把同样的读取与变更骨架推广到有一致写法的其他模块（先看网站与应用），或者在工具箱内补一组基类行为用例（置忙、失败文案、重新读取）。
+
+### 待人类决定
+
+- Provider 基类的采用范围是否扩展到全部模块。
+- D13：两页证书健康度配色是否统一。
