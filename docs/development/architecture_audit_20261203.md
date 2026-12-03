@@ -422,6 +422,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`lib/core/config/api_constants.dart:11`、`:24-26`。
 - 影响：面板侧日志里的客户端版本不可信；调试开关无法按构建类型变化。
 - 方向：从 `package_info_plus` 与构建注入读取版本与品牌；删除恒真调试常量。
+- 修复状态（2026-12-03，I-19）：删除未使用的 `apiVersion`、`isDebugMode`、`maxRetryAttempts`、`retryDelay`、`appName`、`appVersion`；`userAgent` 从 `1Panel-Flutter-App/1.0.0` 改为 `KenPanel`。版本号注入仍未实现，当前 User-Agent 不携带版本。
 
 #### P2-2 国际化规模大且仍有漂移
 

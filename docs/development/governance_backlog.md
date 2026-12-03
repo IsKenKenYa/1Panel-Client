@@ -99,7 +99,7 @@
 
 - 对应问题：P1-2、P1-12、P2-3。
 - 状态：已完成（2026-12-03，迭代 I-01）。
-- 完成内容：删除 `lib/features/shell/platform/platform_adaptive_shell_page.dart`、`lib/core/i18n/app_localizations.dart`、`ApiPaths`；删除 `retrofit`、`retrofit_generator`、`freezed`、`freezed_annotation`；`mockito` 移至 `dev_dependencies`。
+- 完成内容：删除 `lib/features/shell/platform/platform_adaptive_shell_page.dart`、`lib/core/i18n/app_localizations.dart`、`ApiPaths`；删除 `retrofit`、`retrofit_generator`、`freezed`、`freezed_annotation`；`mockito` 移至 `dev_dependencies`。I-19 删除 `ApiConstants` 中未使用的 `apiVersion`、`isDebugMode`、`maxRetryAttempts`、`retryDelay`、`appName`、`appVersion`，并把 `userAgent` 改为 `KenPanel`。
 - 保留项：`SnapshotV2Api` 已于 I-05 迁移唯一测试并删除；T-A06 全部完成。
 - 验收：引用为零；`flutter analyze --no-pub lib` 无问题；两个守卫通过；定向测试 111 项通过、1 项跳过；`pub get` 移除 11 个不再被依赖的包。
 

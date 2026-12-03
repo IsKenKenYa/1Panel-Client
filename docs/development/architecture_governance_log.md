@@ -1104,3 +1104,62 @@ I-19 继续 T-A07，把其余明显过期且没有活跃引用的历史文档分
 - 是否继续把 `30day_retrospective.md`、`s2_*.md` 等历史文档移入归档。
 - `design/` 与 `技术图/` 的归属是否保留在根目录。
 - 167 个在途文件的处理方式。
+
+## I-19 清理过期配置常量
+
+- 日期：2026-12-03
+- 主题：删除 `ApiConstants` 中未使用且会误导的常量，修正 User-Agent 品牌。
+- 对应问题：P2-1、T-A06 的残留清理。
+
+### 发现
+
+`lib/core/config/api_constants.dart` 里有 6 个没有任何引用的常量：
+
+- `apiVersion`
+- `isDebugMode`，恒为 `true`
+- `maxRetryAttempts`
+- `retryDelay`
+- `appName = '1Panel Flutter App'`
+- `appVersion = '1.0.0'`
+
+`userAgent` 仍是 `1Panel-Flutter-App/1.0.0`，而实际版本是 `0.6.2+1`、品牌是 KenPanel。
+
+### 实现方式
+
+- 删除上述 6 个未使用常量。
+- `userAgent` 改为 `KenPanel`，不再携带过期版本号。
+- 保留 `apiPrefix`、超时、默认地址与认证头常量。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| 引用检查 | 删除的常量在 `lib` 与 `test` 中引用为 0 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 定向测试 | `dio_client_test.dart` 与 `auth_interceptor_test.dart` 共 44 项通过 |
+| `test_runner unit` | 退出 0；通过 1372 项、跳过 4 项 |
+
+### 提交
+
+- `9a28147d refactor(config): 删除过期常量并修正 User-Agent`
+
+### 已知局限
+
+- User-Agent 现在只有品牌，没有版本号；要携带版本需要把 `package_info_plus` 的版本注入到网络层，这属于后续任务。
+- `defaultBaseUrl` 仍是 `http://localhost:10086`，没有按平台或环境变化。
+
+### 本轮没有做的事
+
+- 没有把版本号接入 User-Agent。
+- 没有继续归档历史文档。
+- 没有处理在途文件。
+
+### 下一轮建议
+
+I-20 继续 T-A07，或做 T-A09 仓库卫生。若要把版本接入 User-Agent，需要单独设计启动期身份注入，不能再用一个固定常量。
+
+### 待人类决定
+
+- User-Agent 是否需要携带版本号。
+- 是否继续归档历史文档。
+- 167 个在途文件的处理方式。
