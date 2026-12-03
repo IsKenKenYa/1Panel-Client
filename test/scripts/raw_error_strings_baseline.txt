@@ -10,13 +10,6 @@ lib/features/ai/pages/ai_ollama_models_page.dart 1
 lib/features/ai/pages/mcp_server_detail_page.dart 1
 lib/features/containers/pages/container_files_page.dart 1
 lib/features/containers/pages/docker_config_page.dart 1
-lib/features/databases/databases_provider.dart 5
-lib/features/databases/pages/database_mongodb_page.dart 1
-lib/features/databases/pages/database_mysql_variables_page.dart 1
-lib/features/databases/pages/database_pg_privileges_page.dart 1
-lib/features/databases/pages/database_redis_persistence_page.dart 1
-lib/features/databases/pages/database_remote_config_page.dart 1
-lib/features/databases/pages/database_slow_log_page.dart 1
 lib/features/group/widgets/group_edit_sheet_widget.dart 2
 lib/features/security/app_lock_controller.dart 1
 lib/features/settings/menu_settings_provider.dart 2

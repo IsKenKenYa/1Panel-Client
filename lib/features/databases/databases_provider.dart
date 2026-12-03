@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/features/databases/databases_service.dart';
@@ -265,7 +266,7 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
     try {
       _detail = await _service.loadDetail(item);
     } catch (e) {
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -331,7 +332,7 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
       await action();
       return true;
     } catch (e) {
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       return false;
     } finally {
       _isSubmitting = false;
@@ -375,7 +376,7 @@ class DatabaseFormProvider extends ChangeNotifier with SafeChangeNotifier {
       if (isDisposed) return;
     } catch (e) {
       if (isDisposed) return;
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       _errorMessages = _friendlyErrorMessages(_error!);
     } finally {
       if (!isDisposed) {
@@ -397,7 +398,7 @@ class DatabaseFormProvider extends ChangeNotifier with SafeChangeNotifier {
       return true;
     } catch (e) {
       if (isDisposed) return false;
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       _errorMessages = _friendlyErrorMessages(_error!);
       return false;
     } finally {
@@ -418,7 +419,7 @@ class DatabaseFormProvider extends ChangeNotifier with SafeChangeNotifier {
       return await _service.testRemoteConnection(input);
     } catch (e) {
       if (isDisposed) return false;
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       _errorMessages = _friendlyErrorMessages(_error!);
       return false;
     } finally {
