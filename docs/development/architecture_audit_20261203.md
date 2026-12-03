@@ -256,7 +256,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`docs/development/modules/阶段总计划.md:111`、`:125`、`:342`；`.github/workflows/flutter-ci.yml:56`；`test/scripts/test_runner.dart:310-315`；`test/scripts/check_flutter_ui_guards.dart`。
 - 影响：1500 行上限、禁止直接弹 SnackBar、禁止 UI 导入 API、禁止裸 `Dio()` 等规则在 CI 中不生效；静态问题可以从 PR 进入主干。
 - 方向：CI 中把 analyze 改成分步判定，启用 `bash -o pipefail` 或检查输出；把两个守卫脚本加入 CI；为 505 项存量问题建立“基线数量只降不升”的棘轮，先阻止新增，再分批清零。
-- 修复状态（2026-12-03，I-02、I-09、I-10）：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`，用“error、warning、info 均不得超过基线”的方式接管 analyze；CI 的 analyze 步骤改为执行该脚本，并新增架构守卫步骤与“基线不允许上调”的对比步骤。I-09 清理 32 项 warning，I-10 清理 473 项 info；基线现在为 0/0/0，`flutter analyze --no-pub` 直接退出 0。本地验证通过，GitHub Actions 实跑待确认。
+- 修复状态（2026-12-03，I-02、I-09、I-10、I-21）：新增 `test/scripts/check_analyze_baseline.dart` 与 `test/scripts/analyze_baseline.txt`，用“error、warning、info 均不得超过基线”的方式接管 analyze；CI 的 analyze 步骤改为执行该脚本，并新增架构守卫步骤与“基线不允许上调”的对比步骤。I-09 清理 32 项 warning，I-10 清理 473 项 info；基线现在为 0/0/0，`flutter analyze --no-pub` 直接退出 0。I-21 在 `lib/core` 启用 `strict-casts` 并清零 4 处类型转换错误。本地验证通过，GitHub Actions 实跑待确认。
 
 #### P0-3 测试门禁给出的“通过”不可信
 

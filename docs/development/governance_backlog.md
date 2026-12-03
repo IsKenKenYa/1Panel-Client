@@ -275,10 +275,12 @@
 ### T-C01 严格静态检查
 
 - 对应问题：P0-2、P1-19。
-- 前置：T-A02、T-A03。
-- 范围：开启 `strict-casts`、`strict-inference`、`strict-raw-types`；逐步增加 `unawaited_futures`、`always_declare_return_types`、`avoid_catches_without_on_clauses` 等规则；先以 `info` 级别观察，再提升为错误。
+- 状态：进行中（core 层已启用 strict-casts 并清零；其余目录待推进）。
+- 完成内容：新增 `lib/core/analysis_options.yaml`，在 core 层启用 `strict-casts`；修正 4 处类型转换错误，当前 `flutter analyze --no-pub` 为 0 issue。
+- 存量测量：根层启用 strict-casts 时共有 174 个错误，其中 `lib/features` 121 个、`lib/data` 29 个、`test/api_client` 16 个、`lib/shared` 4 个、`lib/core` 4 个；core 的 4 个已在 I-21 清零。
+- 剩余范围：按目录推进 data、shared、features 与 test/api_client；之后再评估 `strict-inference` 与 `strict-raw-types`。
 - 验收：新增代码无法引入裸 `dynamic` 与宽泛捕获；存量按目录逐步清零。
-- 风险：严格规则会产生大量告警，需要按目录分批推进。
+- 风险：严格规则会产生大量告警，需要按目录分批推进；`lib/features` 存量最大，必须先有干净工作区。
 
 ### T-C02 设计令牌与间距守卫
 

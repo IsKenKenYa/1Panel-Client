@@ -1216,3 +1216,64 @@ I-21 继续 T-A07 的历史文档归档，或从 T-C01（严格静态检查）�
 - `design/` 与 `技术图/` 是否保留在根目录。
 - 是否继续归档 `30day_retrospective.md`、`s2_*.md` 等文档。
 - 167 个在途文件的处理方式。
+
+## I-21 在 core 层启用 strict-casts
+
+- 日期：2026-12-03
+- 主题：从 core 层开始收紧类型转换检查，先清零该目录存量。
+- 对应任务：T-C01 的第一层。
+
+### 测量
+
+在根层临时启用 `strict-casts` 时共有 174 个错误：
+
+| 目录 | 错误数 |
+| --- | --- |
+| `lib/features` | 121 |
+| `lib/data` | 29 |
+| `test/api_client` | 16 |
+| `lib/shared` | 4 |
+| `lib/core` | 4 |
+
+本轮先处理 `lib/core` 的 4 个。
+
+### 实现方式
+
+- 新增 `lib/core/analysis_options.yaml`，继承根配置并启用 `strict-casts`。
+- 修正 `native_channel_read_core.dart` 的 JSON 解码显式转换。
+- 修正 `native_channel_write_handlers.dart` 的动态 Map 展开与动态条件。
+- 修正 `hive_storage_service.dart` 的泛型返回值显式转换。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `test_runner unit` | 退出 0；通过 1372 项、跳过 4 项 |
+| core strict-casts 错误 | 从 4 降到 0 |
+
+### 提交
+
+- `23afe110 chore(analysis): 在 core 层启用 strict-casts`
+
+### 已知局限
+
+- 只有 `lib/core` 启用了 strict-casts；`lib/data`、`lib/shared`、`lib/features` 与 `test/api_client` 仍有 170 个存量错误。
+- 没有启用 `strict-inference` 与 `strict-raw-types`。
+- `lib/features` 存量最大，且大量文件处于在途修改，暂时不能推进。
+
+### 本轮没有做的事
+
+- 没有扩展 strict-casts 到其他目录。
+- 没有处理其余 170 个错误。
+- 没有处理 `design/` 与 `技术图/`。
+
+### 下一轮建议
+
+I-22 可以继续把 `strict-casts` 推进到 `lib/shared`（4 个错误）或 `lib/data`（29 个错误）。这两处不涉及大量在途文件，适合继续推进。
+
+### 待人类决定
+
+- 是否按 core → shared → data → features 的顺序推进。
+- `lib/features` 的 121 个错误要等 167 个在途文件处理后再开始。
+- 设计稿目录的归属。
