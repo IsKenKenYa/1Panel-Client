@@ -4114,3 +4114,63 @@ I-71 处理 `_selectModule`：桌面壳三处的模块选择逻辑，可与壳�
 - D11：三条未接线原生通道的处理方式。
 - 防火墙三个页签是否合并成参数化组件。
 - 其余见 ROI 文档末尾清单。
+
+## I-71 三个 PHP 详情 Provider 共用初始化流程
+
+- 日期：2026-12-03
+- 主题：扩展、配置、Supervisor 三个运行态 Provider 的共同初始化收进一个 mixin。
+- 对应问题：重复函数清单里的 `initialize` 分组。
+
+### 三处相同实现
+
+三个 Provider 的 `initialize(RuntimeManageArgs args)` 逐字符相同：
+
+```dart
+_runtimeId = args.runtimeId;
+_runtimeName = args.runtimeName ?? '';
+await load();
+```
+
+同时各自维护 `_runtimeId`、`_runtimeName` 两个字段与 `runtimeName` 取值方法，三者写法一致。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/features/runtimes/providers/runtime_manage_args_provider.dart` | 新增 `RuntimeManageArgsProvider`：持有 `runtimeId`、`runtimeName`，提供 `initialize`，声明 `load()` 钩子 |
+| `php_extensions_provider.dart` | 改用 mixin，删除两个字段、`runtimeName` 取值与 `initialize`，`load()` 加 `@override` |
+| `php_config_provider.dart` | 同上；`php_config_provider_deep_save.dart` 里的 `provider._runtimeId` 改为 `provider.runtimeId` |
+| `php_supervisor_provider.dart` | 同上 |
+| `test/scripts/duplicate_function_baseline.txt` | 从 3 条下调为 2 条 |
+| `docs/development/duplicate_function_inventory.md` | 更新剩余分组与「已处理」表 |
+
+字段与方法改名为 `runtimeId`、`runtimeName` 之后，原来在方法内部写 `final runtimeId = _runtimeId;` 提取局部变量的地方改为 `final runtimeId = this.runtimeId;`，避免局部变量与字段同名带来的歧义。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/runtimes` | 36 项全部通过，含三个 Provider 各自的 `initialize` 用例 |
+| 重复函数检查 | 3 个分组降为 2 个，退出 0 |
+
+### 提交
+
+- `14321a13 refactor(runtimes): 三个 PHP 详情 Provider 共用初始化流程`
+
+### 已知局限
+
+- 三个 Provider 的 `load()` 内部仍有相似结构（取 runtimeId、判空报错、加载、设置状态），但取的数据来源与状态字段各不相同，没有继续合并。
+- 剩余 2 组分别依赖壳结构改造（`_selectModule`）与客户端归属决策（`loadPhpContainerConfig`），本轮不动。
+- `initialize` 的签名进入了 mixin 的公开接口，将来若某个运行态页面需要不同的初始化参数，需要重新设计这个 mixin 的形状。
+
+### 下一轮建议
+
+I-72 转向尚未治理的领域：例如 `lib/data/repositories` 的浅仓库（P1-5），或请求体缺字段的第三批（备份 5 条）。
+
+### 待人类决定
+
+- D13：两页证书健康度配色是否统一。
+- D11：三条未接线原生通道的处理方式。
+- 防火墙三个页签是否合并成参数化组件。
+- 其余见 ROI 文档末尾清单。
