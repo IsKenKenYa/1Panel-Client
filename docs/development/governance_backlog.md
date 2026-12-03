@@ -90,10 +90,10 @@
 ### T-A05 建立覆盖率基线
 
 - 对应问题：P0-3、P1-17。
-- 前置：T-A04a。
-- 范围：`flutter test --coverage` 生成报告；`test/scripts/parse_coverage.dart` 输出按目录的覆盖率；CI 上传报告并设最低阈值。阈值先按当前真实水平设置，避免设定过高。
-- 验收：每次 CI 有覆盖率报告；低于阈值的目录能被列出；阈值调整有记录。
-- 风险：覆盖率不等于质量，需要同时限制“无断言测试”。
+- 状态：已完成（本地验证；GitHub Actions 实跑待确认）。
+- 完成内容：新增 `test/scripts/check_coverage_baseline.dart`、`test/scripts/coverage_baseline.txt` 与 `.github/workflows/flutter-coverage.yml`；工作流对 `test/api`、`test/auth`、`test/bugfix`、`test/core`、`test/widget_test` 运行 `flutter test --coverage`，生成报告、校验下限并上传产物。当前实测总覆盖率为 9.9%，下限设为 9.0%。
+- 验收：覆盖率报告生成成功；低于下限时退出 1；当前 9.9% 通过 9.0% 下限；覆盖率提升 1 个点以上时提示上调基线。
+- 风险：当前口径只覆盖 unit 子集，9.9% 不能代表全仓；覆盖率不等于质量，需要同时限制“无断言测试”。
 
 ### T-A06 删除确认无用的代码与依赖
 

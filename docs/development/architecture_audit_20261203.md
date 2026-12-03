@@ -393,6 +393,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`test/api_client/`；`test/widget_test/settings_logs_golden_test.dart`；`test/widget_test/goldens/`；`test/ui` 覆盖率门禁文件。
 - 影响：测试数量增长快，但关键交互、视觉一致性、接口约定行为的保护弱；生成文件进入版本控制会放大评审体积。
 - 方向：API 测试必须断言请求与响应；golden 覆盖关键页面与主题；mocks 改为构建时生成或不提交；覆盖率门禁按目录设阈值。
+- 修复状态（2026-12-03，I-13）：新增 `flutter-coverage.yml`，对 unit 子集生成覆盖率报告并校验 9.0% 下限；当前实测 9.9%。全仓覆盖率暂时不能作为门禁，`test/features/databases/database_layout_policy_test.dart` 因在途修改处于失败状态，且完整测试集包含 10 个未门控的 live 用例。
 
 #### P1-18 CI 平台门禁覆盖不足
 
