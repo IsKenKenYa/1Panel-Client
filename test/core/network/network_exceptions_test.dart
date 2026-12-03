@@ -149,4 +149,20 @@ void main() {
       }
     });
   });
+
+  group('NoServerConfiguredException', () {
+    test('未配置服务器时抛出的异常可被按类型识别', () {
+      const e = NoServerConfiguredException();
+      expect(e, isA<NetworkConnectionException>());
+      expect(e.message, '未配置服务器连接');
+      expect(() => throw e, throwsA(isA<NoServerConfiguredException>()));
+    });
+
+    test('与一般连接异常区分开', () {
+      expect(
+        const NetworkConnectionException('timeout'),
+        isNot(isA<NoServerConfiguredException>()),
+      );
+    });
+  });
 }

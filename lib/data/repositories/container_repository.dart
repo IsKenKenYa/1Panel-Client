@@ -16,16 +16,10 @@ class ContainerRepository {
   ContainerV2Api? _api;
   ComposeV2Api? _composeApi;
 
+  /// 取容器客户端。未配置服务器时 [ApiClientManager] 抛出
+  /// [NoServerConfiguredException]，调用方按类型处理即可。
   Future<ContainerV2Api> ensureApi() async {
-    try {
-      _api ??= await _clientManager.getContainerApi();
-      return _api!;
-    } catch (e) {
-      if (e is StateError && e.message == 'No API config available') {
-        throw const NetworkConnectionException('未配置服务器连接');
-      }
-      rethrow;
-    }
+    return _api ??= await _clientManager.getContainerApi();
   }
 
   /// Compose 项目管理接口与容器操作分属两个 API 模块，这里单独缓存客户端。

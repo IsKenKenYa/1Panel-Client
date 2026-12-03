@@ -1,7 +1,6 @@
 import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/api/v2/xpack_model_downloader_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
-import 'package:onepanel_client/core/network/network_exceptions.dart';
 
 /// 模型下载器仓库。
 ///
@@ -21,27 +20,11 @@ class ModelDownloaderRepository {
   SettingV2Api? _settingApi;
 
   Future<XpackModelDownloaderV2Api> ensureApi() async {
-    try {
-      _api ??= await _clientManager.getXpackModelDownloaderApi();
-      return _api!;
-    } catch (e) {
-      if (e is StateError && e.message == 'No API config available') {
-        throw const NetworkConnectionException('未配置服务器连接');
-      }
-      rethrow;
-    }
+    return _api ??= await _clientManager.getXpackModelDownloaderApi();
   }
 
   Future<SettingV2Api> ensureSettingApi() async {
-    try {
-      _settingApi ??= await _clientManager.getSettingApi();
-      return _settingApi!;
-    } catch (e) {
-      if (e is StateError && e.message == 'No API config available') {
-        throw const NetworkConnectionException('未配置服务器连接');
-      }
-      rethrow;
-    }
+    return _settingApi ??= await _clientManager.getSettingApi();
   }
 
   void resetForServerChange() {

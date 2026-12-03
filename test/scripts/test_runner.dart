@@ -445,6 +445,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_raw_error_strings.dart'],
     );
+    printHeader('未配置服务器异常文本检查');
+    final noServerMagicExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_no_server_magic_string.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -464,6 +469,7 @@ class TestRunner {
     if (platformCapabilityExitCode != 0) failures++;
     if (duplicateFunctionExitCode != 0) failures++;
     if (rawErrorStringExitCode != 0) failures++;
+    if (noServerMagicExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');

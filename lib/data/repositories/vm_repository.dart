@@ -12,16 +12,10 @@ class VMRepository {
   final ApiClientManager _clientManager;
   VMV2Api? _api;
 
+  /// 取虚拟机客户端。未配置服务器时 [ApiClientManager] 抛出
+  /// [NoServerConfiguredException]，调用方按类型处理即可。
   Future<VMV2Api> ensureApi() async {
-    try {
-      _api ??= await _clientManager.getVMApi();
-      return _api!;
-    } catch (e) {
-      if (e is StateError && e.message == 'No API config available') {
-        throw const NetworkConnectionException('未配置服务器连接');
-      }
-      rethrow;
-    }
+    return _api ??= await _clientManager.getVMApi();
   }
 
   void resetForServerChange() {

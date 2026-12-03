@@ -1,5 +1,6 @@
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
+import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/host_tree_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
@@ -80,7 +81,7 @@ class TerminalWorkbenchService {
   }) async {
     final config = await ApiConfigManager.getCurrentConfig();
     if (config == null) {
-      throw StateError('No API config available');
+      throw const NoServerConfiguredException();
     }
     return WebSocketTerminalTransport(
       config: config,

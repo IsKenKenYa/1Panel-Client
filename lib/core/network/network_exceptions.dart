@@ -24,6 +24,15 @@ class NetworkConnectionException extends NetworkException {
   });
 }
 
+/// 当前没有可用服务器连接。
+///
+/// 取客户端或会话时如果还没有配置服务器就抛出这一种异常，调用方按类型判断即
+/// 可，不需要再比对异常文本。抛出位置集中在 `ApiClientManager` 等取客户端的地
+/// 方，判断位置集中在仓库与原生通道的错误处理。
+class NoServerConfiguredException extends NetworkConnectionException {
+  const NoServerConfiguredException() : super('未配置服务器连接');
+}
+
 /// HTTP错误异常
 class HttpException extends NetworkException {
   const HttpException(

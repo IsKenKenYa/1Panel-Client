@@ -4,6 +4,7 @@ import '../config/api_config.dart';
 import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
 import '../network/api_timeout_policy.dart';
+import '../network/network_exceptions.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../data/models/logs_models.dart';
 import '../../data/models/task_log_models.dart';
@@ -208,7 +209,7 @@ class NativeChannelOperationsReadHandlers {
         'configContent': snapshot.configContent,
       };
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
+      if (e is NoServerConfiguredException) {
         appLogger.iWithPackage('core.channel', 'getOpenrestySnapshot skipped: No active server configured.');
       } else {
         appLogger.eWithPackage('core.channel', 'Failed to get openresty snapshot for native: $e');
@@ -225,7 +226,7 @@ class NativeChannelOperationsReadHandlers {
       final info = await PanelSslService().getSslInfo();
       return {'enabled': info.isNotEmpty, ...info};
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
+      if (e is NoServerConfiguredException) {
         appLogger.iWithPackage('core.channel', 'getPanelSslInfo skipped: No active server configured.');
         return <String, dynamic>{};
       }
@@ -292,7 +293,7 @@ class NativeChannelOperationsReadHandlers {
           .toList();
       return result;
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
+      if (e is NoServerConfiguredException) {
         appLogger.iWithPackage('core.channel', 'getScripts skipped: No active server configured.');
       } else {
         appLogger.eWithPackage('core.channel', 'Failed to get scripts for native: $e');

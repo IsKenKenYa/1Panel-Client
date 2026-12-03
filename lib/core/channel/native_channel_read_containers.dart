@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
+import '../network/network_exceptions.dart';
 import '../utils/error_message_utils.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../data/models/container_models.dart';
@@ -425,7 +426,7 @@ class NativeChannelContainerReadHandlers {
               })
           .toList();
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
+      if (e is NoServerConfiguredException) {
         appLogger.iWithPackage('core.channel', 'getComposes skipped: No active server configured.');
       } else {
         appLogger.eWithPackage('core.channel', 'Failed to get composes for native: $e');

@@ -7,6 +7,7 @@ import '../../features/terminal/models/terminal_runtime_models.dart';
 import '../../features/terminal/services/terminal_transport.dart';
 import '../../features/terminal/services/ws_terminal_transport.dart';
 import '../config/api_config.dart';
+import '../network/network_exceptions.dart';
 
 /// 原生容器终端会话桥。
 ///
@@ -66,7 +67,7 @@ class NativeTerminalBridge {
     }
     final config = await ApiConfigManager.getCurrentConfig();
     if (config == null) {
-      throw StateError('No API config available');
+      throw const NoServerConfiguredException();
     }
     config.requireOnePanel();
     final sessionId =

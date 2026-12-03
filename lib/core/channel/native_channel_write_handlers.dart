@@ -73,6 +73,7 @@ import '../../features/backups/services/backup_recover_service.dart';
 import '../config/api_constants.dart';
 import 'native_server_config.dart';
 import '../network/api_client_manager.dart';
+import '../network/network_exceptions.dart';
 import '../services/cache/file_preview_cache_manager.dart';
 import '../services/logger/logger_service.dart';
 import 'dart:ui' show Locale;
@@ -2497,7 +2498,7 @@ class NativeChannelWriteHandlers {
     try {
       return await PanelSslService().getSslInfo();
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
+      if (e is NoServerConfiguredException) {
         appLogger.iWithPackage('core.channel', 'getPanelSslInfo skipped: No active server configured.');
       } else {
         appLogger.eWithPackage('core.channel', 'Failed to get panel ssl info for native: $e');

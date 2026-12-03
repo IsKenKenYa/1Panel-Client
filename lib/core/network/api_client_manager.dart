@@ -36,6 +36,7 @@ import '../../api/v2/ai_v2.dart';
 import '../../api/v2/health_v2.dart';
 import '../config/api_config.dart';
 import 'dio_client.dart';
+import 'network_exceptions.dart';
 
 class ApiClientManager {
   ApiClientManager._internal();
@@ -51,7 +52,7 @@ class ApiClientManager {
   Future<ApiConfig> _getCurrentConfig() async {
     final config = await ApiConfigManager.getCurrentConfig();
     if (config == null) {
-      throw StateError('No API config available');
+      throw const NoServerConfiguredException();
     }
     return config;
   }

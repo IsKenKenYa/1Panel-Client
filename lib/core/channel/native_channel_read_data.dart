@@ -1,6 +1,7 @@
 import '../config/api_config.dart';
 import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
+import '../network/network_exceptions.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../data/models/database_models.dart';
 import '../../data/repositories/database_repository.dart';
@@ -91,7 +92,7 @@ class NativeChannelDataReadHandlers {
         'panelVersion': s?.panelVersion ?? '',
       };
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
+      if (e is NoServerConfiguredException) {
         appLogger.iWithPackage('core.channel', 'Native dashboard polling skipped: No active server configured.');
       } else {
         appLogger.eWithPackage('core.channel', 'Failed to get dashboard for native: $e');
@@ -127,7 +128,7 @@ class NativeChannelDataReadHandlers {
           });
         }
       } catch (e) {
-        if (e.toString().contains('No API config available')) {
+        if (e is NoServerConfiguredException) {
           appLogger.iWithPackage('core.channel', 'getDatabases scope=$scope skipped: No active server configured.');
         } else {
           appLogger.wWithPackage('core.channel', 'getDatabases scope=$scope failed: $e');
@@ -169,7 +170,7 @@ class NativeChannelDataReadHandlers {
         'users': snapshot.users,
       };
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
+      if (e is NoServerConfiguredException) {
         appLogger.iWithPackage('core.channel', 'getDeviceSnapshot skipped: No active server configured.');
       } else {
         appLogger.eWithPackage('core.channel', 'Failed to get device snapshot for native: $e');

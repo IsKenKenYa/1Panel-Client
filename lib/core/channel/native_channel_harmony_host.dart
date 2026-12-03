@@ -28,6 +28,7 @@ import '../../features/toolbox/services/toolbox_ftp_service.dart';
 import '../../features/toolbox/services/toolbox_host_tool_service.dart';
 import '../config/api_config.dart';
 import '../network/api_client_manager.dart';
+import '../network/network_exceptions.dart';
 import '../platform/services/platform_file_service.dart';
 import 'native_firewall_payloads.dart';
 
@@ -40,7 +41,7 @@ class NativeChannelHarmonyHost {
     switch (method) {
       case 'getNativeHostFirewallInventory':
         final config = await ApiConfigManager.getCurrentConfig();
-        if (config == null) throw StateError('No API config available');
+        if (config == null) throw const NoServerConfiguredException();
         final result = await FirewallV2Service().searchRuleInventory(
           page: args['page'] as int? ?? 1,
           pageSize: args['pageSize'] as int? ?? 20,
@@ -448,7 +449,7 @@ class NativeChannelHarmonyHost {
 
   static Future<String> _openTerminal(Map<String, dynamic> args) async {
     final config = await ApiConfigManager.getCurrentConfig();
-    if (config == null) throw StateError('No API config available');
+    if (config == null) throw const NoServerConfiguredException();
     final hostId = args['hostId'] as int?;
     final intent = hostId == null ? const TerminalLaunchIntent.localHost() : TerminalLaunchIntent.savedHost(hostId: hostId);
     final transport = WebSocketTerminalTransport(config: config, intent: intent, columns: 80, rows: 24);

@@ -26,18 +26,11 @@ class DashboardRepository {
   }
 
   Future<DashboardV2Api> _openApi() async {
-    try {
-      final server = _server;
-      return _api = server == null
-          ? await ApiClientManager.instance.getDashboardApi()
-          : DashboardV2Api(
-              await ApiClientManager.instance.getClientForServer(server));
-    } catch (e) {
-      if (e is StateError && e.message == 'No API config available') {
-        throw const NetworkConnectionException('未配置服务器连接');
-      }
-      rethrow;
-    }
+    final server = _server;
+    return _api = server == null
+        ? await ApiClientManager.instance.getDashboardApi()
+        : DashboardV2Api(
+            await ApiClientManager.instance.getClientForServer(server));
   }
 
   Future<Map<String, dynamic>> getDashboardBase() async {

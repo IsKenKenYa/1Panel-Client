@@ -1,5 +1,6 @@
 import '../../core/services/base_component.dart';
 import '../../core/config/api_config.dart';
+import '../../core/network/network_exceptions.dart';
 import '../../api/v2/firewall_v2.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/firewall_models.dart';
@@ -68,7 +69,7 @@ class FirewallService extends BaseComponent
 
   Future<ApiConfig> _requireSelectedConfig([String? expectedServerId]) async {
     final config = await ApiConfigManager.getCurrentConfig();
-    if (config == null) throw StateError('No API config available');
+    if (config == null) throw const NoServerConfiguredException();
     if (expectedServerId != null && config.id != expectedServerId) {
       throw StateError(
           'The selected server changed. Reload the firewall rules.');
