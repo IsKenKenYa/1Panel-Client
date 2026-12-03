@@ -435,6 +435,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_platform_capability_consumers.dart'],
     );
+    printHeader('重复函数检查');
+    final duplicateFunctionExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_duplicate_functions.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -452,6 +457,7 @@ class TestRunner {
     if (workflowTriggerExitCode != 0) failures++;
     if (unreferencedFileExitCode != 0) failures++;
     if (platformCapabilityExitCode != 0) failures++;
+    if (duplicateFunctionExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
