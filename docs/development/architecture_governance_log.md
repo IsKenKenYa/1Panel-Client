@@ -3586,7 +3586,7 @@ I-62 处理 `lib/data/repositories` 里只做转发的浅仓库，或继续 39 �
 
 ### 提交
 
-- `6e88f6cc docs(architecture): 刷新 ROI 排序与当前基线`
+- `bac51f89 docs(architecture): 刷新 ROI 排序与当前基线`
 
 ### 已知局限
 
