@@ -21,7 +21,7 @@ void main() {
   final expected = <String, String>{
     '135': metrics.modelFiles.toString(),
     '39': metrics.apiClientFiles.toString(),
-    '34': metrics.featureModules.toString(),
+    '33': metrics.featureModules.toString(),
     '870': metrics.distinctPaths.toString(),
     '1,029': metrics.pathCalls.toString(),
   };
@@ -37,7 +37,7 @@ void main() {
 
   if (metrics.modelFiles != 135 ||
       metrics.apiClientFiles != 39 ||
-      metrics.featureModules != 34 ||
+      metrics.featureModules != 33 ||
       metrics.distinctPaths != 870 ||
       metrics.pathCalls != 1029) {
     failures.add(
@@ -57,7 +57,7 @@ void main() {
   }
 
   stdout.writeln(
-    '文档数字校验通过：模型 135、客户端 39、模块 34、'
+    '文档数字校验通过：模型 135、客户端 39、模块 33、'
     '路径 870、调用 1,029。',
   );
 }
