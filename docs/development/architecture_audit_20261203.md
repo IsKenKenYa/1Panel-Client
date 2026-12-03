@@ -281,7 +281,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：跨功能 import 统计；`lib/features/shell/module_registry.dart`；`lib/features/shell/widgets/server_aware_page_scaffold.dart`。
 - 影响：模块无法独立阅读与测试；新增模块会复制对 shell 的依赖；一次共享页面骨架改动会影响 57 个页面。
 - 方向：把服务器上下文、页面骨架、列表底部留白、路由跳转工具上移到 `lib/core` 或 `lib/shared`；shell 只保留“组合与导航”职责，保持单向依赖。
-- 修复状态（2026-12-03，I-07）：已加入架构边界守卫，`feature_to_shell` 存量 154 条与 `core_to_features` 存量 148 条被冻结，只允许下降；实际迁移尚未开始，因为 167 个在途修改文件里包含大量相关 import 文件，改动会混入他人的未提交修改。
+- 修复状态（2026-12-03，I-07、I-45）：已加入架构边界守卫，`feature_to_shell` 与 `core_to_features` 存量被冻结，只允许下降；实际迁移尚未开始，因为 167 个在途修改文件里包含大量相关 import 文件，改动会混入他人的未提交修改。I-45 先把被 4 个功能模块与 2 个核心通道共用的 `GroupService` 从 `features/group/services` 迁到 `lib/core/services`，`core_to_features` 由 148 降到 146。
 
 #### P1-2 同一职责存在多套表现层实现
 

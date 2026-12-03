@@ -2501,3 +2501,64 @@ I-45 在 `app_service.dart` 提交后去掉 `runGuarded` 并删除 `BaseComponen
 - `runGuarded` 这一层是否需要保留（若以后要给服务加统一的失效与重试保护）。
 - 各仓库是否需要统一缓存，还是保持现状。
 - 设计稿目录的归属。
+
+## I-45 分组服务上移到核心层
+
+- 日期：2026-12-03
+- 主题：把被多个功能模块共用的业务服务从功能目录移到核心服务目录，并把一条核心反向依赖消掉。
+- 对应任务：P1-1 的依赖方向上移。
+
+### 问题
+
+`GroupService` 位于 `lib/features/group/services/`，但有 4 个功能模块与 2 个核心通道在用：
+
+| 使用方 | 层 |
+| --- | --- |
+| `command_service.dart` | 功能模块 |
+| `cronjob_form_service.dart`、`cronjob_repository.dart` | 功能模块与数据层 |
+| `host_asset_service.dart` | 功能模块 |
+| `script_library_service.dart` | 功能模块 |
+| `native_channel_write_handlers.dart` | 核心通道 |
+| `native_channel_harmony_automation.dart` | 核心通道 |
+
+后果有两个：功能模块之间互相 import 对方目录；核心层为了用一个业务服务，反过来 import `lib/features`，贡献了 `core_to_features` 的 2 个计数。
+
+### 实现方式
+
+- `git mv lib/features/group/services/group_service.dart lib/core/services/group_service.dart`，保留 Git 历史。
+- 12 处 import 改为 `package:onepanel_client/core/services/group_service.dart`；两个核心通道用相对路径 `../services/group_service.dart`。
+- 测试同步迁到 `test/core/services/group_service_test.dart`，与源码目录保持一致。
+- 空目录 `lib/features/group/services` 与 `test/features/group/services` 删除。
+- 架构边界基线 `core_to_features` 由 148 下调到 146。
+- 架构地图的业务层一行补充 `lib/core/services` 的职责说明。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 旧路径引用 | `features/group/services` 在 `lib` 与 `test` 中出现 0 次 |
+| 架构边界守卫 | `feature_to_shell 158/158`、`core_to_features 146/146`、`feature_reexport_core 0/0` |
+| `test/core/services/group_service_test.dart` 与 `test/features/group` | 14 项通过 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+
+### 提交
+
+- `f6e33b0e refactor(core): 分组服务上移到核心层`
+- `1f0a229a chore(guards): 下调架构边界基线到 146`
+
+### 已知局限
+
+- `GroupService` 迁入 `core/services` 后，核心服务目录里同时存在基础设施服务（缓存、日志、启动）与业务服务（分组），目录内部没有再分两层。
+- `features/group/widgets/group_selector_sheet_widget.dart` 仍被 4 个模块的页面引用，那 5 个页面有在途改动，本轮没有动。
+- 只处理了这一个被多模块共用的业务服务，没有批量扫描其他同类情况。
+
+### 下一轮建议
+
+I-46 可以批量扫描「被两个以上功能模块 import 的功能目录文件」，整理成清单后逐个上移；或等在途页面提交后迁移分组选择组件。
+
+### 待人类决定
+
+- `lib/core/services` 是否要按「基础设施服务」与「共用业务服务」分成两个子目录。
+- 分组选择组件归到 `shared/widgets` 还是留在 group 模块。
+- 设计稿目录的归属。
