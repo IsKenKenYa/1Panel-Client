@@ -53,7 +53,7 @@
 - 状态：已完成（本地验证；CI 实跑待确认）。
 - 范围：`test_runner.dart` 的 `integration` 命令在未设置 `RUN_LIVE_API_TESTS` 时直接失败；`all` 命令在集成跳过时输出明确的“跳过”结果，不再只写“全量测试通过”；CI UI 任务改为执行 `test_runner ui`，覆盖全部 widget 测试，不只 `test/ui` 的 6 个文件。
 - 验收：`dart run test/scripts/test_runner.dart integration` 未设置环境变量时退出 1；`all` 在集成跳过时输出“集成测试已跳过”；CI UI 任务执行完整的 widget 套件。
-- 风险：UI 套件按文件逐个运行，CI 时间会明显增加；集成测试工作流仍是手动且没有凭据，未纳入本轮。
+- 风险：UI 套件批量执行约 3 分钟，CI 时间会明显增加；套件包含 golden 测试，Ubuntu 上的字体与渲染差异尚未验证；集成测试工作流仍是手动且没有凭据，未纳入本轮。
 
 ### T-A04b 缺密钥早退改为测试声明层 skip
 
