@@ -425,6 +425,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_workflow_triggers.dart'],
     );
+    printHeader('孤立文件检查');
+    final unreferencedFileExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_unreferenced_files.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -440,6 +445,7 @@ class TestRunner {
     if (requestBodyExitCode != 0) failures++;
     if (envelopeUnwrapExitCode != 0) failures++;
     if (workflowTriggerExitCode != 0) failures++;
+    if (unreferencedFileExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
