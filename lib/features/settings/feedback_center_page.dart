@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:onepanel_client/core/config/release_channel_config.dart';
+import 'package:onepanel_client/core/config/release_channel_label.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/platform/services/platform_diagnostics_service.dart';
@@ -129,7 +130,7 @@ ${l10n.settingsFeedbackTemplateLogs}
 - 
 
 ${l10n.settingsFeedbackTemplateEnvironment}
-- channel: ${_channelLabel(l10n)}
+- channel: ${releaseChannelLabel(l10n)}
 - app: KenPanel
 
 ---
@@ -244,18 +245,4 @@ $platformTemplate
     );
   }
 
-  String _channelLabel(AppLocalizations l10n) {
-    switch (AppReleaseChannelConfig.current) {
-      case AppReleaseChannel.preview:
-        return l10n.releaseChannelPreview;
-      case AppReleaseChannel.alpha:
-        return l10n.releaseChannelAlpha;
-      case AppReleaseChannel.beta:
-        return l10n.releaseChannelBeta;
-      case AppReleaseChannel.preRelease:
-        return l10n.releaseChannelPreRelease;
-      case AppReleaseChannel.release:
-        return l10n.releaseChannelRelease;
-    }
-  }
 }

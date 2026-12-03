@@ -8,6 +8,7 @@ import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/channel/harmony_entry_presentation.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/config/release_channel_config.dart';
+import 'package:onepanel_client/core/config/release_channel_label.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
@@ -202,7 +203,7 @@ class _SplashPageState extends State<SplashPage> {
     final l10n = context.l10n;
     final nativeChoice = await _chooseNative(
       'warning',
-      title: l10n.testingWarningDialogTitle(_channelLabel(l10n)),
+      title: l10n.testingWarningDialogTitle(releaseChannelLabel(l10n)),
       requireConsent: requireConsent,
     );
     if (!mounted) return false;
@@ -229,7 +230,7 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<bool> _showTestingWarningDialog({required bool requireConsent}) async {
     final l10n = context.l10n;
-    final channelLabel = _channelLabel(l10n);
+    final channelLabel = releaseChannelLabel(l10n);
     var agreed = !requireConsent;
 
     final result = await showAppDialog<bool>(
@@ -286,21 +287,6 @@ class _SplashPageState extends State<SplashPage> {
     );
 
     return result ?? false;
-  }
-
-  String _channelLabel(AppLocalizations l10n) {
-    switch (AppReleaseChannelConfig.current) {
-      case AppReleaseChannel.preview:
-        return l10n.releaseChannelPreview;
-      case AppReleaseChannel.alpha:
-        return l10n.releaseChannelAlpha;
-      case AppReleaseChannel.beta:
-        return l10n.releaseChannelBeta;
-      case AppReleaseChannel.preRelease:
-        return l10n.releaseChannelPreRelease;
-      case AppReleaseChannel.release:
-        return l10n.releaseChannelRelease;
-    }
   }
 
   @override
