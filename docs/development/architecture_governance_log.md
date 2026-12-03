@@ -2200,3 +2200,61 @@ I-40 可以做 Web 日志持久化，或处理 653 处未指定异常类型的�
 - 通道日志是否要按业务域细分包名。
 - 是否需要为日志行宽增加格式检查。
 - 设计稿目录的归属。
+
+## I-40 Web 日志持久化到 IndexedDB
+
+- 日期：2026-12-03
+- 主题：浏览器刷新后不再丢日志。
+- 对应任务：T-C08 的 Web 日志部分。
+
+### 问题
+
+Web 端把日志留在内存的 `ListQueue` 里，上限 2,000 行，刷新页面即清空。用户遇到问题时刷新一次就失去现场，导出的日志里也没有更早的记录。
+
+### 实现方式
+
+| 文件 | 作用 |
+| --- | --- |
+| `lib/core/services/logger/web_log_buffer.dart` | 纯 Dart 缓冲，按行数与字符数双重上限裁剪；至少保留最新一行 |
+| `lib/core/services/logger/web_log_store.dart` | 条件导出入口 |
+| `lib/core/services/logger/web/web_log_store_stub.dart` | 非 Web 平台的占位实现，调用时抛出明确错误 |
+| `lib/core/services/logger/web/web_log_store_web.dart` | 用 Hive 的 `onepanel_web_logs` box 保存整份行列表，底层是 IndexedDB |
+| `log_file_manager_service.dart` | 内存缓冲改用 `WebLogBuffer`；写入按 2 秒节流；读取前先恢复历史 |
+| `logger_service.dart` | `init()` 阶段调用 `restoreBrowserLogs()` |
+
+几个具体取舍：
+
+- 恢复时机放在 `init()` 且内部只执行一次，`readAllLogs()` 与 `tailCurrentLog()` 也会先调用恢复，保证界面一打开就有历史。
+- 恢复时把持久化的历史排在当前内存行之前，同一次会话中新产生的日志不会被覆盖。
+- 写入失败不在日志里再记一条（会递归回到写入路径），改为记录 `browserFlushFailure`，读取日志时在首行提示“浏览器日志持久化失败：原因”。
+- 整份行列表写入采用 2 秒节流，避免每行一次 IndexedDB 往返。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter build web --release --no-pub` | 退出 0，`✓ Built build/web`，Web 专用文件参与编译 |
+| `web_log_buffer_test.dart` | 10 项通过：行数上限、字符上限、单行超长保留、读取、替换、清空、只读视图、参数校验 |
+| `test_runner unit` | 退出 0；通过 1397 项（上一轮 1387）、跳过 4 项 |
+
+### 提交
+
+- `df33f03a feat(logging): Web 日志持久化到 IndexedDB`
+
+### 已知局限
+
+- IndexedDB 写入路径没有浏览器端自动化测试，只验证了编译、缓冲逻辑与全量单元门禁；真实刷新行为的真机验证待做。
+- 持久化只保存行文本，不保存文件分片、级别过滤与导出格式。
+- 浏览器配额耗尽时会退化为仅内存缓冲，界面首行提示失败原因。
+- 恢复后内存缓冲上限仍是 2,000 行与 512 KB，更早的持久化内容会被裁掉。
+
+### 下一轮建议
+
+I-41 可以处理崩溃上报的接入边界，或统计 653 处宽泛捕获的分布并给出分批迁移顺序。
+
+### 待人类决定
+
+- 崩溃上报服务选型（是否允许第三方服务、是否需要自建）。
+- Web 日志持久化的保留天数与配额上限。
+- 设计稿目录的归属。
