@@ -252,7 +252,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Round 2**: Deep module analysis and gap identification
 - ✅ **Round 3**: Final integrity verification - Production ready status confirmed
 - ✅ **Round 4**: OpenAPI V2 specification analysis with 100% coverage verification
-- ✅ **Current Status**: All 34 API modules implemented with 135 data models
+- ✅ **Current Status**: All 34 API modules implemented with 125 data models
 
 ### Network Features
 
@@ -269,7 +269,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Timeout Management**: Configurable timeouts for all operations
 - ✅ **Multi-server Support**: Manage multiple 1Panel and DPanel instances
 - ✅ **Complete V2 API Coverage**: All documented endpoints across 34 V2 API modules
-- ✅ **Strong-Typed Models**: 135 comprehensive data model files with JSON serialization
+- ✅ **Strong-Typed Models**: 125 comprehensive data model files with JSON serialization
 - ✅ **Privacy Protection**: Automatic public IP masking in logs
 
 ### API Integration Status
@@ -278,7 +278,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 **Total Coverage**: 870+ distinct API paths (1,029 call sites) across all functional areas from official 1Panel V2 documentation
 
 **API Files**: 34 modules with 39 client files and complete implementation
-**Data Models**: 135 comprehensive model files covering all functional areas with JSON serialization
+**Data Models**: 125 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
 #### ✅ **Complete API Implementation (All 34 modules)**
@@ -316,7 +316,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 
 #### 🔧 **Architecture Highlights**
 
-**Complete Data Model Coverage** (135 files):
+**Complete Data Model Coverage** (125 files):
 - `common_models.dart` - Shared models (OperateByID, PageResult, etc.)
 - `ai_models.dart` - AI and Ollama management models
 - `app_models.dart`, `app_config_models.dart`, `app_store_models.dart` - Application management
@@ -465,7 +465,7 @@ lib/
 │       └── app_localizations.dart   # Localizations ✅
 ├── data/               # Data layer
 │   ├── panels/         # Panel adapters and registry (1Panel, DPanel)
-│   └── models/         # Strong-typed data models (135 files)
+│   └── models/         # Strong-typed data models (125 files)
 │       ├── common_models.dart       # Shared models ✅
 │       ├── ai_models.dart           # AI management models ✅
 │       ├── app_models.dart          # Application models ✅
@@ -480,7 +480,7 @@ lib/
 │       ├── logs_models.dart         # Logging system models ✅
 │       ├── system_group_models.dart # System group models ✅
 │       └── ... (64 other model files) # Complete model coverage
-├── features/           # 34 feature modules
+├── features/           # 33 feature modules
 │   ├── ai/             # AI management (Ollama, MCP servers, agents)
 │   ├── apps/           # App store management
 │   ├── auth/           # Authentication
