@@ -6191,3 +6191,61 @@ I-109 等 `docker_v2.dart` 提交后按 AD-12 处理镜像端点归属；或按 
 - T-B27 镜像端点归属（`container_v2` 或 `docker_v2`）。
 - T-B25 状态写法统一方向、T-B26 桌面壳是否合并、T-B24 大文件处理顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-109 容器客户端里的 PHP 容器配置方法归口
+
+- 日期：2026-12-04
+- 主题：删掉 `container_v2` 里两个与 `runtime_v2` 重复、且没有调用方的 PHP 容器配置方法。
+- 对应问题：P1-2（平行实现）、P1-5（模块边界）。
+
+### 问题
+
+`check_duplicate_functions` 一直把 `loadPhpContainerConfig` 记为「两个客户端之间的同名方法，归属未定」。核查后确认：
+
+| 方法 | 端点 | 实际调用方 |
+| --- | --- | --- |
+| `container_v2.loadPhpContainerConfig` | `/runtimes/php/container/{id}` | 无 |
+| `container_v2.updatePhpContainerConfig` | `/runtimes/php/container/update` | 无 |
+| `runtime_v2.loadPhpContainerConfig` | 同上 | `RuntimeRepository` |
+| `runtime_v2.updatePhpContainerConfig` | 同上 | `RuntimeRepository` |
+
+运行时模块的仓库层只认 `RuntimeV2Api`，容器客户端一侧的两个方法是历史遗留，请求路径还写在运行时的命名空间下。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/api/v2/container_v2.dart` | 删除两个方法；`runtime_models.dart` 成为无用 import，一并删除 |
+| `test/api_client/container_v2_alignment_test.dart` | 两个路由用例改用 `RuntimeV2Api`，断言路径与请求体不变 |
+| `test/scripts/duplicate_function_baseline.txt` | 删除 `loadPhpContainerConfig 2` 行，基线从 2 组降到 1 组 |
+| `docs/development/duplicate_function_inventory.md` | 该组移入「已处理」，待办表删除对应行，计数改为 1 组 3 处 |
+| `test/scripts/check_doc_metrics.dart` | 调用数期望值 1,027 → 1,025（路径数不变，两个端点仍在 `runtime_v2`） |
+| `README.md`、`README.zh.md`、`CLAUDE.md`、`architecture_map.md`、`architecture_governance_roi.md` | 同步 1,025 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/api_client/container_v2_alignment_test.dart` | 9 项通过 |
+| 重复函数检查 | 通过：1 个已知分组 |
+| 文档数字检查 | 通过：模型 125、客户端 39、模块 33、路径 869、调用 1,025 |
+| `test_runner unit` | 退出 0；通过 1393 项、跳过 4 项 |
+
+### 提交
+
+- `c58c0c56 refactor(containers): 删除容器客户端里的 PHP 容器配置重复方法与调用计数`
+
+### 已知局限
+
+- 只清理了这一组；`container_v2` 与 `docker_v2` 的镜像端点重复仍在（T-B27 待决策），本轮不动。
+- 两次跑 `unit` 都因为文档索引未同步而失败，都是「改了文档立刻要重建索引」同一个原因；已成为固定动作。
+
+### 下一轮建议
+
+I-110 等 `docker_v2.dart` 提交后按 AD-12 合并镜像端点；或清理 `user_v2.dart`（等提交后删除该旧实现文件）。
+
+### 待人类决定
+
+- T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件处理顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
