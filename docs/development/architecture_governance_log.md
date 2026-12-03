@@ -2326,3 +2326,61 @@ I-42 可以在那两个在途文件提交后完成 `lib/widgets` 迁移，或处
 - `lib/config`（路由）是否整体迁入 `lib/core/routing`。
 - `lib/widgets/navigation` 的 3 个文件归到 `shared/widgets` 还是 `features/shell`。
 - 设计稿目录的归属。
+
+## I-42 指标语义色收进 core，删除格式化转发
+
+- 日期：2026-12-03
+- 主题：把被三个功能模块共用的表现层辅助函数放回 core，并删掉一层只做转发的出口。
+- 对应任务：P1-2 的表现层重复实现部分。
+
+### 问题
+
+`lib/features/server/widgets/server_bento_metrics.dart` 承担了三件不该由它承担的事：
+
+| 内容 | 问题 |
+| --- | --- |
+| `export 'package:onepanel_client/core/utils/format_utils.dart'` | 功能目录的 widget 文件转发 core 的格式化能力，调用方从功能目录取 core 能力 |
+| `String formatCompactBytes(int bytes) => formatBytes(bytes)` | 只剩转发的别名，4 处调用 |
+| `metricHealthColor`、`accessibleMetricTextColor` | 定义在服务器模块的 widget 文件里，却被 dashboard 与 containers 的卡片调用 |
+
+后两项让 dashboard 与 containers 为了一个颜色函数去 import 服务器模块的 widget 文件，形成跨功能模块的隐性耦合。
+
+### 实现方式
+
+- 新增 `lib/core/theme/metric_colors.dart`，放 `metricHealthColor` 与 `accessibleMetricTextColor`。
+- `server_bento_metrics.dart` 删除转发 export 与 `formatCompactBytes` 别名，文件内 4 处改为直接调用 `formatBytes`。
+- 6 个消费方改为直接 import core：`server_card.dart`、`server_detail_header_card.dart`、`disk_partitions_card.dart`、`resource_card.dart`、`network_speed_card.dart`、`container_card.dart`、`container_inline_summary_card.dart`。
+- `check_architecture_boundaries.dart` 增加第三类计数 `feature_reexport_core`：功能模块转发 `lib/core` 的 export 指令，基线 0。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 遗留引用 | `formatCompactBytes` 0 处；功能模块转发 core 的 export 0 处 |
+| 架构边界守卫 | `feature_to_shell 158/158`、`core_to_features 148/148`、`feature_reexport_core 0/0` |
+| 守卫反向验证 | 在 `server_metric_badges.dart` 临时追加一条 core export 后退出 1，随后删除该行 |
+| `test/features/server` | 45 项通过 |
+| `test_runner unit` | 退出 0；通过 1397 项、跳过 4 项 |
+| `test_runner ui` | 退出 0；通过 651 项、跳过 0 项 |
+
+### 提交
+
+- `1802d522 refactor(theme): 指标语义色收进 core 且删除格式化转发`
+- `f1fa937e chore(guards): 禁止功能模块转发 core 能力`
+
+### 已知局限
+
+- 只处理了这一组被多模块共用的辅助函数，其他功能模块内部的辅助函数没有做同类扫描。
+- `feature_reexport_core` 只检查 `export`，功能模块内部逐条转发调用的包装函数不在检查范围。
+- `formatBytes` 的 9 种 `ByteSizeFormat` 是否都有调用方没有核对。
+
+### 下一轮建议
+
+I-43 可以扫描功能模块里被其他模块 import 的内部辅助函数，继续把共用能力上移；或处理 `lib/widgets` 的剩余迁移。
+
+### 待人类决定
+
+- 功能模块之间直接互相 import 是否也要纳入边界守卫（目前只冻结了与 shell、core 的关系）。
+- `ByteSizeFormat` 的 9 种格式是否收敛为 3 到 4 种。
+- 设计稿目录的归属。

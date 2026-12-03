@@ -143,10 +143,10 @@
 ### T-A11 架构边界守卫
 
 - 对应问题：P1-1、P1-13。
-- 状态：已完成（2026-12-03，迭代 I-07）。
-- 完成内容：新增 `test/scripts/check_architecture_boundaries.dart` 与基线文件，统计“非 shell 功能模块 import `features/shell`”与“`lib/core` import `lib/features`”的边数；基线为 154 与 148，只允许下调；脚本接入 CI 与本地 `unit` 门禁。
-- 验收：正常时退出 0；把 `feature_to_shell` 基线临时改为 153 时退出 1；`unit` 门禁通过。
-- 风险：守卫只冻结存量，没有消除 154 与 148 条现有依赖；真正迁移需要改动大量 import，必须等工作区干净后再做。
+- 状态：已完成（2026-12-03，迭代 I-07；I-42 增加第三类计数）。
+- 完成内容：新增 `test/scripts/check_architecture_boundaries.dart` 与基线文件，统计“非 shell 功能模块 import `features/shell`”、“`lib/core` import `lib/features`”与“功能模块转发 `lib/core` 的 export”三类边数；基线分别为 158、148、0，只允许下调；脚本接入 CI 与本地 `unit` 门禁。
+- 验收：正常时退出 0；基线临时下调时退出 1；在功能模块追加一条 `export 'package:onepanel_client/core/...'` 时 `feature_reexport_core` 由 0 变 1 并退出 1；`unit` 门禁通过。
+- 风险：守卫只冻结存量，没有消除 158 与 148 条现有依赖；真正迁移需要改动大量 import，必须等工作区干净后再做。
 
 ## 阶段 B：收敛核心结构
 

@@ -289,6 +289,7 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 - 证据：`lib/features/shell/platform/platform_adaptive_shell_page.dart:26`；`lib/ui/desktop/macos/app/macos_shell_content_page.dart`；`lib/ui/desktop/windows/app/windows_shell_content_page.dart`；`lib/features/shell/app_shell_page.dart:106-115`。
 - 影响：同一交互要改多处；无引用实现会误导后续开发者；平板行为与桌面行为容易分叉。
 - 方向：先删除无引用实现；再把 macOS 与 Windows 的内容页抽成公共基类，只保留平台差异；平板分支合并成一套导航决策。
+- 修复状态（2026-12-03，I-02、I-42）：I-02 已删除无引用的 `PlatformAdaptiveShellPage`。I-42 处理表现层辅助函数的多套实现：删除 `server_bento_metrics.dart` 对 `formatBytes`/`formatCompactUptime` 的转发 export，删除只剩转发的 `formatCompactBytes` 别名；把被 dashboard、containers、server 三个模块共用的 `metricHealthColor` 与 `accessibleMetricTextColor` 从服务器模块的 widget 文件迁到 `lib/core/theme/metric_colors.dart`；消费方改为直接 import core。壳内容页合并与平板分支合并仍未开始。
 
 #### P1-3 页面与 Provider 的作用域不一致
 
