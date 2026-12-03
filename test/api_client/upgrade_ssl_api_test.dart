@@ -3,10 +3,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import '../test_helper.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final skipReason = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -24,12 +27,8 @@ void main() {
   });
 
   group('Upgrade API响应测试', () {
-    test('GET /core/settings/upgrade - 获取升级信息', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('GET /core/settings/upgrade - 获取升级信息',
+        skip: skipReason, () async {
       final dio = client.dio;
       final response = await dio.get('/api/v2/core/settings/upgrade');
 
@@ -48,12 +47,8 @@ void main() {
     });
 
     test('GET /core/settings/upgrade/releases - 获取版本列表',
+        skip: skipReason,
         timeout: const Timeout(Duration(minutes: 3)), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
       final dio = client.dio;
       final Response<dynamic> response;
       try {
@@ -83,12 +78,8 @@ void main() {
   });
 
   group('SSL API响应测试', () {
-    test('GET /core/settings/ssl/info - 获取SSL信息', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('GET /core/settings/ssl/info - 获取SSL信息',
+        skip: skipReason, () async {
       final dio = client.dio;
       final response = await dio.get('/api/v2/core/settings/ssl/info');
 

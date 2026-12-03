@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final skipReason = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late SettingV2Api api;
   bool hasApiKey = false;
@@ -25,12 +28,8 @@ void main() {
   });
 
   group('Setting API响应数据测试', () {
-    test('getSystemSettings - 打印完整响应数据', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getSystemSettings - 打印完整响应数据',
+        skip: skipReason, () async {
       // 首先打印原始响应
       final dio = client.dio;
       final rawResponse = await dio.post('/api/v2/core/settings/search');
@@ -76,12 +75,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('getTerminalSettings - 打印完整响应数据', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getTerminalSettings - 打印完整响应数据',
+        skip: skipReason, () async {
       final response = await api.getTerminalSettings();
 
       debugPrint('\n========================================');
@@ -98,12 +93,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('getNetworkInterfaces - 打印完整响应数据', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getNetworkInterfaces - 打印完整响应数据',
+        skip: skipReason, () async {
       final response = await api.getNetworkInterfaces();
 
       debugPrint('\n========================================');
@@ -120,12 +111,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('getInterfaceSettings - 打印完整响应数据', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getInterfaceSettings - 打印完整响应数据',
+        skip: skipReason, () async {
       // 首先打印原始响应
       final dio = client.dio;
       final rawResponse = await dio.get('/api/v2/core/settings/interface');

@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final skipReason = TestEnvConfig.skipDestructiveTests(dotEnv) ??
+      TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -23,12 +27,7 @@ void main() {
 
   group('快照创建API测试', () {
     test('POST /settings/snapshot - 使用正确格式创建快照',
-        skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+        skip: skipReason, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

@@ -2,12 +2,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 
 /// 测试 /files/download API 是否支持 Range 头
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final skipReason = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late FileV2Api api;
   bool hasApiKey = false;
@@ -50,12 +53,7 @@ void main() {
       );
     });
 
-    test('获取测试文件列表', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取测试文件列表', skip: skipReason, () async {
       // 尝试多个目录查找文件
       final pathsToTry = ['/', '/home', '/root', '/var', '/tmp', '/opt'];
       List<FileInfo>? files;
@@ -108,12 +106,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('测试 Range 头请求 - 前1024字节', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('测试 Range 头请求 - 前1024字节',
+        skip: skipReason, () async {
       // 尝试多个目录查找文件
       final pathsToTry = ['/', '/home', '/root', '/var', '/tmp', '/opt'];
       FileInfo? testFile;
@@ -202,12 +196,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('测试 Range 头请求 - 从文件末尾开始（416 场景）', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('测试 Range 头请求 - 从文件末尾开始（416 场景）',
+        skip: skipReason, () async {
       // 尝试多个目录查找文件
       final pathsToTry = ['/', '/home', '/root', '/var', '/tmp', '/opt'];
       FileInfo? testFile;

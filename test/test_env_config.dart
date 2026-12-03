@@ -97,4 +97,19 @@ class TestEnvConfig {
     }
     return null;
   }
+
+  /// 声明层 skip 统一入口：live 开关未开或凭据缺失时返回原因。
+  static String? skipLiveTests(Map<String, String> dotEnv) {
+    if (!liveTestsEnabled(dotEnv)) {
+      return 'Live API tests disabled (set RUN_LIVE_API_TESTS=true)';
+    }
+    return missingLiveCredentials(dotEnv);
+  }
+
+  /// 破坏性测试未开启时返回原因。
+  static String? skipDestructiveTests(Map<String, String> dotEnv) {
+    return readBool('RUN_DESTRUCTIVE_TESTS', dotEnv)
+        ? null
+        : 'Destructive tests disabled (set RUN_DESTRUCTIVE_TESTS=true)';
+  }
 }
