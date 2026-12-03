@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/monitor_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late MonitorV2Api api;
   bool hasApiKey = false;
@@ -25,12 +28,7 @@ void main() {
   });
 
   group('Monitor API真实响应测试', () {
-    test('搜索监控数据(param=all) - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('搜索监控数据(param=all) - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: POST /hosts/monitor/search (param=all)');
       debugPrint('========================================');
@@ -87,12 +85,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('搜索监控数据(param=base) - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('搜索监控数据(param=base) - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: POST /hosts/monitor/search (param=base)');
       debugPrint('========================================');
@@ -135,12 +128,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('搜索监控数据(param=cpu) - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('搜索监控数据(param=cpu) - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: POST /hosts/monitor/search (param=cpu)');
       debugPrint('========================================');
@@ -189,12 +177,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('搜索监控数据(param=memory) - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('搜索监控数据(param=memory) - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: POST /hosts/monitor/search (param=memory)');
       debugPrint('========================================');
@@ -236,12 +219,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('搜索监控数据(param=io) - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('搜索监控数据(param=io) - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: POST /hosts/monitor/search (param=io)');
       debugPrint('========================================');
@@ -283,12 +261,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('获取监控设置 - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取监控设置 - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: GET /hosts/monitor/setting');
       debugPrint('========================================');

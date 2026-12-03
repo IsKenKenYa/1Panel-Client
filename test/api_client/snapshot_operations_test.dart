@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -22,12 +26,7 @@ void main() {
   });
 
   group('快照操作API测试', () {
-    test('POST /settings/snapshot/search - 搜索快照', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('POST /settings/snapshot/search - 搜索快照', skip: liveSkip, () async {
       final dio = client.dio;
       final response =
           await dio.post('/api/v2/settings/snapshot/search', data: {
@@ -48,12 +47,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /settings/snapshot/recover - 恢复快照', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('POST /settings/snapshot/recover - 恢复快照',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       final searchResponse =
@@ -93,12 +88,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /settings/snapshot/rollback - 回滚快照', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('POST /settings/snapshot/rollback - 回滚快照',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       final searchResponse =
@@ -138,12 +129,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('POST /settings/snapshot/description/update - 更新快照描述', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('POST /settings/snapshot/description/update - 更新快照描述',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       final searchResponse =

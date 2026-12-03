@@ -2,19 +2,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../api_client_test_base.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late FileV2Api api;
   bool hasApiKey = false;
 
   setUpAll(() async {
     await TestEnvironment.initialize();
-    hasApiKey = TestEnvironment.apiKey.isNotEmpty &&
-        TestEnvironment.apiKey != 'your_api_key_here';
+    hasApiKey = TestEnvironment.canRunIntegrationTests;
 
     if (hasApiKey) {
       client = DioClient(
@@ -38,12 +40,7 @@ void main() {
     });
 
     group('getFiles - 获取文件列表', () {
-      test('应该成功获取根目录文件列表', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取根目录文件列表', skip: liveSkip, () async {
         final request = FileSearch(path: '/');
         final response = await api.getFiles(request);
 
@@ -68,12 +65,7 @@ void main() {
         debugPrint('========================================\n');
       });
 
-      test('应该成功获取指定目录文件列表', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取指定目录文件列表', skip: liveSkip, () async {
         final request = FileSearch(path: '/opt');
         final response = await api.getFiles(request);
 
@@ -86,12 +78,7 @@ void main() {
     });
 
     group('getFileTree - 获取文件树', () {
-      test('应该成功获取文件树结构', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取文件树结构', skip: liveSkip, () async {
         final request = FileTreeRequest(path: '/');
         final response = await api.getFileTree(request);
 
@@ -105,12 +92,7 @@ void main() {
     });
 
     group('getRecycleBinStatus - 获取回收站状态', () {
-      test('应该成功获取回收站状态', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取回收站状态', skip: liveSkip, () async {
         final response = await api.getRecycleBinStatus();
 
         expect(response.statusCode, equals(200));
@@ -128,12 +110,7 @@ void main() {
   });
 
   group('File API性能测试', () {
-    test('getFiles响应时间应该小于3秒', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getFiles响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getFiles');
       timer.start();
       await api.getFiles(FileSearch(path: '/'));
