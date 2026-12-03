@@ -82,8 +82,7 @@ String _buildIndex(Directory docsRoot) {
     ..writeln()
     ..writeln('归档文档共 ${archived.documentCount} 份，清单与归档原因见 '
         '[`archive/README.md`](archive/README.md)。')
-    ..writeln('归档文档仅作历史参考，不作为当前事实来源。')
-    ..writeln();
+    ..writeln('归档文档仅作历史参考，不作为当前事实来源。');
 
   return buffer.toString();
 }
