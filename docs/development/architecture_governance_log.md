@@ -6966,3 +6966,58 @@ I-122 继续 T-B31：处理 `native_channel_container_deep_handlers.dart` 的 3 
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-122 容器表单与镜像操作改走仓库
+
+- 日期：2026-12-04
+- 主题：把容器深写通道里的表单读写与镜像操作收进仓库，并让 `ContainerOperate` 支持字段透传。
+- 对应问题：P1-4（跨层访问）、P1-3（浅层实现）。
+
+### 问题
+
+`native_channel_container_deep_handlers.dart` 有 6 处直接数据访问：表单读取与创建用 `getCurrentClient()` 加裸路径，更新用裸路径，镜像打标签、保存、加载用 `getContainerApi()`。另外 `getComposeContent` 与 `ContainerOperate` 之间还卡着一个模型缺口：原生表单会带模型没有单独定义的字段，直接走类型化模型会在读取与提交之间丢字段。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/models/container_models.dart` | `ContainerOperate` 新增 `extra` 透传字段：`fromJson` 把未建模的键收进 `extra`，`toJson` 先铺开 `extra` 再写已知字段（已知字段优先）；`InspectReq` 补可选的 `detail` |
+| `lib/api/v2/container_v2.dart` | 新增 `getContainerForm`（读取 `/containers/info` 并返回 `ContainerOperate`） |
+| `lib/data/repositories/container_repository.dart` | 新增 `loadContainerForm`、`createContainerFromForm`、`updateContainerFromForm`、`tagImage`、`saveImage`、`loadImage`、`inspectContainerContent` |
+| `lib/core/channel/native_channel_container_deep_handlers.dart` | 表单读写与三个镜像操作改走仓库，删掉裸路径与直接取客户端 |
+| `lib/core/channel/native_channel_read_containers.dart` | Compose 内容读取改用 `inspectContainerContent` |
+| `test/data/models/container_operate_extra_test.dart` | 新增两个用例：未建模字段读提交往返保持原样、已知字段不被透传值覆盖 |
+| `test/scripts/channel_direct_api_baseline.txt` | 删除该文件一行，直接取用从 21 处降到 18 处 |
+| `check_doc_metrics.dart`、README、CLAUDE、架构地图、ROI | 调用数 976 → 973 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/channel test/features/containers test/api_client/runtime_v2_alignment_test.dart` | 330 项全部通过 |
+| `flutter test test/data/models/container_operate_extra_test.dart` | 2 项通过 |
+| 原生通道分层检查 | 通过：当前 18 处 |
+| 文档数字检查 | 通过：路径 850、调用 973 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `a448d426 refactor(containers): 容器表单与镜像操作改走仓库并支持字段透传`
+
+### 已知局限
+
+- 字段透传让 `ContainerOperate` 携带未建模字段，等值比较里 `extra` 用 Map 引用比较，两个内容相同的对象可能不相等；该模型用于请求构造，目前没有依赖它的等值判断。
+- 透传只对「已知键之外」的字段生效；如果上游新增字段与已知键重名但类型不同，`fromJson` 会按已知类型转换并可能抛错。
+- `native_channel_write_handlers.dart` 仍有 7 处直接取用、`native_channel_apps.dart` 2 处等，按 T-B31 继续。
+
+### 下一轮建议
+
+I-123 继续 T-B31：处理 `native_channel_apps.dart`（2 处）与 `native_channel_harmony_host.dart`（2 处），再到 `native_channel_write_handlers.dart` 的 7 处。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
