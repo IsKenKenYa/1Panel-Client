@@ -158,16 +158,14 @@ void main() {
     });
 
     test('rethrows DioException', () async {
-      try {
-        await ApiExceptionHandler.safeApiCallOrThrow(
+      await expectLater(
+        ApiExceptionHandler.safeApiCallOrThrow(
           () async => throw DioException(
             requestOptions: RequestOptions(path: '/test'),
           ),
-        );
-        fail('Expected DioException to be thrown');
-      } on DioException catch (_) {
-        // Expected
-      }
+        ),
+        throwsA(isA<DioException>()),
+      );
     });
 
     test('uses custom logContext', () async {

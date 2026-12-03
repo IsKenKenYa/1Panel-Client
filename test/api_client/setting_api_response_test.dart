@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
-import 'package:onepanel_client/data/models/setting_models.dart';
 
 void main() {
   late DioClient client;

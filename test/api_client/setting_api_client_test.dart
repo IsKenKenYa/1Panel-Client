@@ -44,9 +44,10 @@ Future<Response<dynamic>> _rawGet(DioClient client, String path) {
 }
 
 String _integrationSkipReason() =>
-    TestEnvironment.skipIntegration() ??
-    TestEnvironment.skipNoApiKey() ??
-    'Integration tests unavailable';
+    _optionalIntegrationSkipReason() ?? 'Integration tests unavailable';
+
+String? _optionalIntegrationSkipReason() =>
+    TestEnvironment.skipIntegration() ?? TestEnvironment.skipNoApiKey();
 
 bool _isSecureLoginHtml(dynamic payload) {
   return payload is String &&
@@ -308,7 +309,7 @@ void main() {
         // 安全红线：generateApiKey 会真实轮换面板 API Key，一旦被服务器接受，
         // .env 中的 PANEL_API_KEY 将立即失效并导致所有后续集成测试失败。
         // 因此本测试在任何模式下都只做说明性验证，绝不发送真实修改请求。
-        final skipReason = _integrationSkipReason() ??
+        final skipReason = _optionalIntegrationSkipReason() ??
             TestEnvironment.skipDestructive();
         if (skipReason != null) {
           appLogger.wWithPackage(_pkg, '跳过测试: $skipReason');

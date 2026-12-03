@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/websites/pages/website_ssl_accounts_page.dart';
 import 'package:onepanel_client/features/websites/providers/website_ssl_accounts_provider.dart';
 import 'package:onepanel_client/features/websites/services/website_account_service.dart';
-import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 class _FakeWebsiteAccountService extends WebsiteAccountService {

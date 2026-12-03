@@ -99,37 +99,37 @@ void main() {
     group('validateStatus', () {
       test('accepts 200', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(200), isTrue);
+        expect(client.dio.options.validateStatus(200), isTrue);
       });
 
       test('accepts 201', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(201), isTrue);
+        expect(client.dio.options.validateStatus(201), isTrue);
       });
 
       test('accepts 299', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(299), isTrue);
+        expect(client.dio.options.validateStatus(299), isTrue);
       });
 
       test('rejects 300', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(300), isFalse);
+        expect(client.dio.options.validateStatus(300), isFalse);
       });
 
       test('rejects 400', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(400), isFalse);
+        expect(client.dio.options.validateStatus(400), isFalse);
       });
 
       test('rejects 500', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(500), isFalse);
+        expect(client.dio.options.validateStatus(500), isFalse);
       });
 
       test('rejects null', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(null), isFalse);
+        expect(client.dio.options.validateStatus(null), isFalse);
       });
     });
 

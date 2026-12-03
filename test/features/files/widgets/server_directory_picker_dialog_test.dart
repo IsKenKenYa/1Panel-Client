@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
-import 'package:onepanel_client/features/files/files_service.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/server_directory_picker_dialog.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
