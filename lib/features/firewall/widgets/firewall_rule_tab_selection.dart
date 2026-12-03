@@ -9,8 +9,7 @@ import 'package:onepanel_client/shared/state/selection_controller.dart';
 /// 三个页签（IP、端口、规则）用的是同一套交互：策略筛选改变后重新拉取列表，
 /// 选择模式下可以多选并批量操作。这份逻辑放在这里，页签只需要实现
 /// [reloadForStrategy] 说明自己的数据来源。
-mixin FirewallRuleTabSelectionMixin<T extends StatefulWidget>
-    on State<T> {
+mixin FirewallRuleTabSelectionMixin<T extends StatefulWidget> on State<T> {
   final SelectionController<FirewallRule> selection =
       SelectionController<FirewallRule>();
 
@@ -39,7 +38,7 @@ mixin FirewallRuleTabSelectionMixin<T extends StatefulWidget>
 
   /// 拉取列表并在成功后清空选择。
   ///
-  /// 列表内容变了，之前的选择就失效；页面被销毁时也不再清空。
+  /// 列表内容变了，之前的选择就会失效；页面销毁之后不再清空。
   @protected
   Future<void> reloadRules(Future<void> Function() load) async {
     if (!mounted) {
@@ -52,7 +51,7 @@ mixin FirewallRuleTabSelectionMixin<T extends StatefulWidget>
     selection.clear();
   }
 
-  /// 把选中的规则批量改成目标策略，已符合目标策略的规则跳过。
+  /// 把选中的规则批量改成目标策略，已经是目标策略的规则跳过。
   @protected
   Future<void> toggleSelectedStrategy(
     FirewallRuleListProvider provider,
@@ -74,4 +73,3 @@ mixin FirewallRuleTabSelectionMixin<T extends StatefulWidget>
     selection.clear();
   }
 }
-
