@@ -6,11 +6,6 @@ class ApiConstants {
   // 默认服务器配置
   static const String defaultBaseUrl = 'http://localhost:10086';
 
-  // 网络配置
-  static const int connectTimeout = 8; // 秒
-  static const int receiveTimeout = 8; // 秒
-  static const int sendTimeout = 8; // 秒
-
   // 应用信息
   static const String userAgent = 'KenPanel';
 

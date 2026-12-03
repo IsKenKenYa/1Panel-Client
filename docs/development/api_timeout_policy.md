@@ -6,15 +6,19 @@
 
 ## 默认值
 
-1Panel 接口的默认超时由 `ApiConstants` 提供，适用于绝大多数增删改查接口。
+默认超时由 `ApiTimeoutPolicy` 定义，适用于绝大多数增删改查接口。
 
-| 项目 | 值 | 来源 |
+| 项目 | 值 | 常量 |
 | --- | --- | --- |
-| 连接超时 | 8 秒 | `ApiConstants.connectTimeout` |
-| 接收超时 | 8 秒 | `ApiConstants.receiveTimeout` |
-| 发送超时 | 8 秒 | `ApiConstants.sendTimeout` |
+| 连接超时 | 8 秒 | `ApiTimeoutPolicy.defaultConnect` |
+| 接收超时 | 8 秒 | `ApiTimeoutPolicy.defaultReceive` |
+| 发送超时 | 8 秒 | `ApiTimeoutPolicy.defaultSend` |
+
+面板常规接口在局域网内通常几十毫秒返回，8 秒足够覆盖慢主机与首次连接；超过这个时间基本可以判定为网络或服务异常。
 
 非 1Panel 面板（DPanel 及后续）通过 `PanelHttpClient` 创建客户端，默认值不同：连接 10 秒、接收 15 秒、发送 10 秒。
+
+WebSocket 与流式响应复用同一组默认常量：`onepanel_websocket_connector` 用 `defaultConnect` 建连，`process_ws_client` 与容器日志流用 `defaultReceive` 作为等待上限。
 
 ## 为什么要分类
 
@@ -58,6 +62,10 @@
 | `lib/core/channel/native_channel_read_operations.dart` | `getSshInfo` | `nativeSystemStatusReceive` |
 | `lib/features/app_update/services/app_update_service.dart` | 应用更新下载 | `downloadConnect`、`downloadReceive` |
 | `lib/api/github/github_release_api.dart` | GitHub 发行信息与下载 | `downloadConnect`、`externalServiceReceive` |
+| `lib/core/network/onepanel_websocket_connector.dart` | WebSocket 建连 | `defaultConnect` |
+| `lib/core/network/process_ws_client.dart` | 进程会话等待响应 | `defaultReceive` |
+| `lib/api/v2/container_log_stream_v2.dart` | 等待面板返回日志响应 | `defaultReceive` |
+| `test/core/network/dio_client_test.dart` | 默认超时断言 | `defaultConnect`、`defaultReceive`、`defaultSend` |
 
 ## 待迁移的端点级覆盖
 
@@ -100,4 +108,3 @@
 
 - `lib/core/channel/native_channel_harmony_host.dart` 中两处 `Future.timeout(30 秒)`。
 - `lib/core/network/session_poller.dart` 的轮询间隔。
-- `lib/core/network/process_ws_client.dart` 与 `onepanel_websocket_connector.dart` 的 WebSocket 超时（已复用 `ApiConstants`）。

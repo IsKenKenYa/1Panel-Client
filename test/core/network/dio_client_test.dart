@@ -4,6 +4,7 @@ import 'dart:io' hide HttpException;
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_constants.dart';
+import 'package:onepanel_client/core/network/api_timeout_policy.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 
@@ -23,19 +24,19 @@ void main() {
       test('sets connect timeout', () {
         final client = DioClient();
         expect(client.dio.options.connectTimeout,
-            Duration(seconds: ApiConstants.connectTimeout));
+            ApiTimeoutPolicy.defaultConnect);
       });
 
       test('sets receive timeout', () {
         final client = DioClient();
         expect(client.dio.options.receiveTimeout,
-            Duration(seconds: ApiConstants.receiveTimeout));
+            ApiTimeoutPolicy.defaultReceive);
       });
 
       test('sets send timeout', () {
         final client = DioClient();
         expect(client.dio.options.sendTimeout,
-            Duration(seconds: ApiConstants.sendTimeout));
+            ApiTimeoutPolicy.defaultSend);
       });
 
       test('sets response type to json', () {

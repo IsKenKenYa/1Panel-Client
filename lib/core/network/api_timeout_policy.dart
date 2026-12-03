@@ -1,19 +1,17 @@
-import '../config/api_constants.dart';
-
 /// 端点级超时策略的单一来源。
 ///
-/// 默认值来自 `ApiConstants`：连接、接收、发送都是 8 秒，适用于绝大多数
-/// 面板 CRUD 接口。下表按“为什么需要等待”分组，覆盖那些默认值不够用的端点。
+/// 默认值是连接、接收、发送各 8 秒，适用于绝大多数面板增删改查接口。
+/// 下表按“为什么需要等待”分组，覆盖那些默认值不够用的端点。
 /// 新增端点时优先复用已有分组；确实需要新分组时在这里追加并写明原因，
 /// 不要在调用处就地写 `Duration` 字面量。
 ///
 /// 完整对照表见 `docs/development/api_timeout_policy.md`。
 abstract final class ApiTimeoutPolicy {
-  /// 默认接收超时，等于全局值。用于给调用方一个不需要导入 `ApiConstants`
-  /// 的等价入口。
-  static const Duration defaultConnect = Duration(seconds: ApiConstants.connectTimeout);
-  static const Duration defaultReceive = Duration(seconds: ApiConstants.receiveTimeout);
-  static const Duration defaultSend = Duration(seconds: ApiConstants.sendTimeout);
+  /// 默认超时。面板常规接口在局域网内通常几十毫秒返回，8 秒足够覆盖
+  /// 慢主机与首次连接；超过这个时间基本可以判定为网络或服务异常。
+  static const Duration defaultConnect = Duration(seconds: 8);
+  static const Duration defaultReceive = Duration(seconds: 8);
+  static const Duration defaultSend = Duration(seconds: 8);
 
   /// 外部服务等待：面板把请求跳转到第三方 CDN 或外部接口，响应时间不受面板控制。
   ///

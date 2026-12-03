@@ -61,7 +61,7 @@ class ContainerLogStreamV2Api {
           ),
         );
         final response = await opening.timeout(
-          const Duration(seconds: ApiConstants.receiveTimeout),
+          ApiTimeoutPolicy.defaultReceive,
           onTimeout: () {
             cancelToken.cancel();
             throw TimeoutException('等待面板返回日志响应超时');
