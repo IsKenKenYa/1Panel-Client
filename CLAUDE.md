@@ -19,7 +19,7 @@ Flutter Web 复用 Dart 业务核心与 MDUI3，通过 Cloudflare 分发静态�
 - Shell 架构：自适应壳 + 模块切换 + 服务器感知导航
 - HarmonyOS 平台适配（ArkUI 原生主页面、API26 沉浸光感、Flutter 混合宿主和平台桥接；复用 Dart 业务核心。官方 Flutter 3.44.9 与 Flutter-OH 3.44.9+ohos-1.0.0 双轨，环境准备见 `docs/development/harmonyos_build_and_sideload.md`）
 - 统一消息提示系统（SnackBarUtils，替换 272 处内联调用）
-- 34 个功能模块完整覆盖
+- 1Panel V2 的 34 个 API 模块完整覆盖，应用侧功能模块目录 33 个
 
 ## 开发命令
 

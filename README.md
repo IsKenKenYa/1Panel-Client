@@ -57,7 +57,7 @@
 
 | Panel | Status | Coverage |
 | --- | --- | --- |
-| 1Panel | Full | Complete V2 API coverage: dashboard, containers, files, websites, apps, databases, AI, firewall, backups, cronjobs, and 34 modules in total |
+| 1Panel | Full | Complete V2 API coverage: dashboard, containers, files, websites, apps, databases, AI, firewall, backups, cronjobs, and 34 V2 API modules in total |
 | DPanel | Basic | Panel overview and container workspace: containers, images, networks, volumes, compose |
 
 Panel adapters are registered under `lib/data/panels/`; adding a panel means implementing `PanelAdapter` and registering it in the `PanelRegistry`. Confirm that the panel exposes the endpoints required by the client before connecting.
@@ -68,7 +68,7 @@ The client adapts 1Panel and DPanel at different depths; the available capabilit
 
 ### 1Panel (Full Adaptation)
 
-1Panel coverage includes **34 modules and 870+ distinct API paths**.
+1Panel coverage includes **34 V2 API modules and 870+ distinct API paths**.
 
 #### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
@@ -277,11 +277,11 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 #### ✅ **Complete Implementation Overview**
 **Total Coverage**: 870+ distinct API paths (1,029 call sites) across all functional areas from official 1Panel V2 documentation
 
-**API Files**: 34 modules with 39 client files and complete implementation
+**API Files**: 34 V2 API modules with 39 client files and complete implementation
 **Data Models**: 125 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
-#### ✅ **Complete API Implementation (All 34 modules)**
+#### ✅ **Complete API Implementation (All 34 V2 API modules)**
 - **AI Management**: Complete Ollama model integration and GPU monitoring
 - **Application Management**: Full app store integration and lifecycle management
 - **Authentication**: Login, logout, and session management
@@ -408,7 +408,7 @@ HarmonyOS environment setup and the Flutter SIG version line are documented in `
 
 ```
 lib/
-├── api/v2/              # Type-safe API clients (1Panel V2 APIs) - 34 modules
+├── api/v2/              # Type-safe API clients (1Panel V2 APIs) - 34 V2 API modules
 │   ├── ai_v2.dart       # AI management API ✅
 │   ├── app_v2.dart      # Application management API ✅
 │   ├── auth_v2.dart     # Authentication API ✅

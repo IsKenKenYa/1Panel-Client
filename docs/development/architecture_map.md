@@ -274,6 +274,13 @@ flowchart LR
 
 ## 6. 模块地图
 
+本文出现两种「模块」，含义不同，读文档时按下面的定义区分：
+
+| 说法 | 含义 | 权威来源 |
+| --- | --- | --- |
+| 功能模块 | `lib/features` 下的一级目录，共 33 个 | `check_doc_metrics.dart` 的目录统计 |
+| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 34 个，对应 `lib/api/v2` 下的 39 个客户端文件 | `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json` 的分组 |
+
 33 个功能模块全部位于 `lib/features`，按业务归属可以分成四组：
 
 | 分组 | 模块 |
@@ -287,7 +294,7 @@ flowchart LR
 
 模块规模前六：`websites` 11,291 行、`files` 10,911 行、`ai` 7,498 行、`containers` 6,539 行、`settings` 6,417 行、`runtimes` 5,929 行。
 
-`lib/` 顶层只允许 8 个目录：`api`、`config`、`core`、`data`、`features`、`l10n`、`shared`、`ui`。历史遗留的 `lib/pages`（5 个文件）已在 I-41 迁入所属模块并删除，`lib/ui/mobile`（只有 `.gitkeep`）同时删除。`lib/widgets` 仍在，按 T-B01 分批迁入 `shared/widgets` 或所属模块，迁移完成前由 `test/scripts/check_directory_layout.dart` 作为待迁移项列出。顶层目录清单调整需要同步修改该脚本与本段。
+`lib/` 顶层允许 8 个目录：`api`、`config`、`core`、`data`、`features`、`l10n`、`shared`、`ui`。历史遗留的 `lib/pages`（5 个文件）已在 I-41 迁入所属模块并删除，`lib/ui/mobile`（只有 `.gitkeep`）同时删除。`lib/widgets` 仍在（3 个文件），按 T-B01 分批迁入 `shared/widgets` 或所属模块，迁移完成前由 `test/scripts/check_directory_layout.dart` 作为待迁移项列出。顶层目录清单调整需要同步修改该脚本与本段。
 
 模块内部目录没有统一模板，共出现五种形态：
 

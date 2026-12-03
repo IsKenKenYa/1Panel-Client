@@ -595,6 +595,8 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 | D8 | Web 轨道是否继续作为一等目标 | 继续则要补 CI、日志持久化与浏览器兼容测试；否则应缩减投入并在文档中说明 |
 | D9 | 版本号策略 | 客户端语义化版本，还是与 1Panel 版本同步；当前是客户端语义化版本 |
 | D10 | 文档归档与删除权限 | 是否允许把过期路线图、复盘、旧审计报告移入归档目录并从主索引移除 |
+| D11 | 三条未接线原生通道的处理 | `onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance` 的原生侧已有处理器、Dart 侧无调用方：接线到界面，或两侧一起删除 |
+| D12 | 文档里两种模块口径的措辞 | 「34 个 V2 API 模块」与「33 个功能模块目录」是否需要长期维持两种说法，或改为统一术语 |
 
 ## 9. 术语表
 
@@ -610,6 +612,8 @@ Android 通过 tag 触发，按 ABI 产出三个 APK，并校验 CHANGELOG 版�
 | Dio / DioClient | Dio 是 HTTP 客户端库；DioClient 是项目对 Dio 的封装，统一签名、重试、日志与异常 |
 | 拦截器 | Dio 在请求前后插入的处理环节，本项目有认证、业务码、重试、日志四个 |
 | API 客户端 | `lib/api/v2` 下按模块编写的手写类，每个方法对应一个面板接口 |
+| 功能模块 | `lib/features` 下的一级目录，共 33 个，每个目录是一个业务能力的代码集合 |
+| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 34 个，一个功能模块可能用到多个 V2 API 模块 |
 | 信封 | 1Panel 响应外层的 `{code, message, data}` 结构 |
 | PanelAdapter / PanelSession | 多面板适配接口。Adapter 创建会话，Session 提供该面板的能力 |
 | MDUI3 / M3E | Material Design 3 与 Material 3 Expressive，本项目 Flutter 界面的设计基线 |
