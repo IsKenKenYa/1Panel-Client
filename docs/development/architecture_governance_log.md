@@ -5569,3 +5569,60 @@ I-97 继续处理干净文件里的近似重复：`lib/data/repositories` 里 `s
 `a0f92b4c` 提交里 `firewall_rule_tab_selection.dart` 末尾多出一个空行，`git diff --check f926b2ee..HEAD` 因此报「new blank line at EOF」。空行在 `6698f418` 里已经去掉，但提交历史不改写，所以按整个区间检查仍会看到这一条；按工作树检查（`git diff --check`）是干净的。
 
 - `6698f418 style(firewall): 去掉文件末尾多余空行`
+
+## I-97 仓库层空分页结果收敛为一处
+
+- 日期：2026-12-04
+- 主题：把仓库层 20 处「空分页结果」的写法收进一个函数。
+- 对应问题：P1-2（平行实现）。
+
+### 问题
+
+仓库层在上游没有返回分页数据、或者还没有选中目标对象时，各自写一份空结果：
+
+```dart
+return response.data ?? const PageResult<X>(items: <X>[], total: 0);
+```
+
+实际写法有五种变体：单行、多行、显式写 `page: 1, pageSize: 20`、`items: []`、泛型省略。分布在 12 个仓库文件、共 20 处。默认分页语义一旦调整（例如默认页大小从 20 改成别的值），要挨个找。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/page_result_fallbacks.dart` | 新增 `emptyPageResult<T>()`：统一 `items: const <Never>[]`、`total: 0`、`page: 1`、`pageSize: 20`、`totalPages: 1` |
+| 12 个仓库文件 | 20 处空结果写法改为 `emptyPageResult<X>()`，补 import |
+
+净减少 27 行。
+
+第一版把辅助函数放在 `lib/data/models/` 下，结果把「模型文件数」从 125 涨到 126，触发了文档数字检查；辅助函数的唯一调用方是仓库层，移到 `lib/data/repositories/` 后计数与语义都对上。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/api` | 167 项全部通过 |
+| `flutter test test/core/services`、`backups`、`cronjobs`、`ssh`、`script_library`、`runtimes` | 209 项全部通过 |
+| 文档数字检查 | 通过（模型 125、客户端 39、模块 33、路径 870、调用 1,028） |
+| `test_runner unit` | 退出 0；通过 1392 项、跳过 4 项 |
+
+### 提交
+
+- `7e757b4f refactor(data): 仓库层空分页结果收敛为一处`
+
+### 已知局限
+
+- `lib/features` 里还有若干处同样的空结果写法（数据库页、告警服务、虚拟机服务、编排页等），其中部分文件带在途改动，本轮只处理仓库层。
+- `api_response_parser.dart` 内部也有空结果兜底，属于解析层语义，没有并入。
+- 这个函数只是统一默认值，没有校验上游返回的 `total` 与 `items` 长度是否一致。
+
+### 下一轮建议
+
+I-98 按模块继续收掉 `lib/features` 里的空分页写法，先挑文件全部干净的两个模块；或处理 `lib/features/vm/widgets` 里五个十行弹层包装函数的重复。
+
+### 待人类决定
+
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+- 三套桌面壳页面是否合并。
+- D13：两页证书健康度配色是否统一。
