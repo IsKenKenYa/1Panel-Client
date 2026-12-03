@@ -33,6 +33,7 @@
 | `docs/development/governance_backlog.md` | 新建 | 2026-12-03 | 治理任务池 | 本次新建 |
 | `docs/development/architecture_governance_log.md` | 新建 | 2026-12-03 | 逐轮迭代记录 | 本次新建 |
 | `docs/development/architecture_governance_roi.md` | 新建 | 2026-12-03 | ROI 排序与执行顺序 | 本次新建 |
+| `docs/development/architecture_decisions.md` | 新建 | 2026-12-04 | 已定与待决策的架构选择 | I-100 新建 |
 | `docs/development/harmonyos_build_and_sideload.md` | 257 | 2026-11-22 | HarmonyOS 构建与安装 | 现行操作指南 |
 | `docs/development/development_environment_setup.md` | 476 | 2026-11-22 | 开发环境准备 | 现行操作指南 |
 | `docs/development/developer_knowledge_mcp.md` | 61 | 2026-11-22 | 外部知识 MCP 使用 | 现行工具说明 |
@@ -220,6 +221,7 @@ README、CLAUDE、架构地图、阶段总计划中的模型数、客户端数�
 | `architecture_map.md` | 分层、模块、UI 轨道、登记点发生变化时 | 完成对应治理批次的人 |
 | `architecture_audit_20261203.md` | 每完成一个阶段后更新“现状”与“问题状态”，保留历史判断 | 项目负责人 |
 | `governance_backlog.md` | 任务领取、完成、依赖变化时 | 领取任务的人 |
+| `architecture_decisions.md` | 决策确立、推翻或新增待决策项时 | 做决定的人 |
 | `documentation_map.md` | 文档归档、新建、状态变化时 | 文档维护者 |
 
 如果这四份文档也开始过期，说明治理没有形成闭环。它们应当保持简短，随治理进度更新。

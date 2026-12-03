@@ -498,6 +498,28 @@
 - 验收：推荐阈值以上的文件数量下降，`_legacyOversizedFiles` 豁免项清空。
 - 风险：原生通道文件被大量原生侧调用方依赖，分文件时要保持通道方法名与参数不变；界面页分文件涉及布局，需要有页面用例兜底。
 
+### T-B25 Provider 基类的推广范围
+
+- 对应问题：P1-1（状态写法并存）、P1-2（平行实现）。
+- 前置：无。
+- 状态：待决策。
+- 现象：仓库里并存三种状态写法：模块内基类（`OrchestrationProviderBase`、`ToolboxSnapshotProvider`）、`AsyncStateNotifier` 混入（运行时、SSH、网站）、各模块自建骨架（设置、数据库、AI、文件）。
+- 候选：全部模块统一到 `AsyncStateNotifier` 加公共变更辅助；或保持模块内基类、新模块沿用它；或建全局基类。
+- 影响：统一会触及数十个 Provider 与页面读取方式；保持现状则同类骨架仍有三种写法。记录见 `architecture_decisions.md` 的 AD-07。
+- 验收：同一类状态写法在一个模块内只有一种；新模块新建 Provider 时不需要从旧模块复制骨架。
+- 风险：全局基类会强迫语义不同的读取流程共用参数，属于为了形式统一而合并语义不同的概念。
+
+### T-B26 桌面壳三套页面是否合并
+
+- 对应问题：P1-2（平行实现）、P1-9（文件规模）。
+- 前置：无。
+- 状态：待决策。
+- 现象：`lib/ui/desktop/common/app/desktop_shell_page.dart`（164 行）、`macos/app/macos_shell_content_page.dart`（184 行）、`windows/app/windows_shell_content_page.dart`（220 行）约八成重叠；差异包括顶栏跨侧栏与右侧两种布局、Windows 的嵌入路由横幅、macOS 的触屏浮动按钮与快捷键修饰键。
+- 候选：合并成一套带平台样式参数的壳；或保持三套，只抽公共状态与构建片段。
+- 影响：合并涉及产品可见的界面差异，需要逐平台核对；抽公共片段改动小但收益有限。记录见 `architecture_decisions.md` 的 AD-09。
+- 验收：三套页面共享同一份模块切换与路由状态逻辑。
+- 风险：合并后平台差异靠参数表达，参数会逐渐增多，反而降低可读性。
+
 ## 任务依赖图
 
 ```mermaid
