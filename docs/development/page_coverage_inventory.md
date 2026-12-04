@@ -9,7 +9,7 @@
 
 | 平台 | 页面数 | 有用例 | 缺用例 |
 | --- | ---: | ---: | ---: |
-| Dart（`lib/features` 与 `lib/ui`） | 163 | 152 | 11 |
+| Dart（`lib/features` 与 `lib/ui`） | 163 | 163 | 0 |
 | iOS（`ios/Runner/UI`） | 41 | 1 | 40 |
 | macOS（`macos/Runner/UI`） | 35 | 1 | 34 |
 | Windows（`windows/runner/native_host`） | 23 | 0 | 23 |
@@ -19,15 +19,20 @@
 
 ## 2. Dart 页面缺口分布
 
-缺用例 11 个，集中在：
+Dart 页面缺口已归零：163 个页面各有至少一条 widget 用例。
 
-| 模块 | 缺用例页面数 | 代表页面 |
-| --- | ---: | --- |
-| `runtimes` | 5 | `php_config_page.dart`、`node_modules_page.dart` |
-| `settings` | 3 | `feedback_center_page.dart`、`upgrade_page.dart` |
-| 其余 3 个模块 | 3 | `openresty_source_editor_page.dart`、`system_log_entries_page.dart`、`host_diagnostics_page.dart` |
+| 批次 | 补齐页面数 |
+| --- | ---: |
+| 容器 | 6 |
+| 编排 | 4 |
+| 数据库 | 7 |
+| AI | 6 |
+| 文件 | 10 |
+| 工具箱 | 5 |
+| 网站 | 14 |
+| 运行时、设置与三个单页模块 | 11 |
 
-容器的 6 个页面在 I-154 补齐，编排的 4 个页面在 I-155 补齐，数据库的 7 个页面在 I-156 补齐，AI 的 6 个页面在 I-157 补齐，文件的 10 个页面在 I-158 补齐，工具箱的 5 个页面在 I-159 补齐，网站的 14 个页面在 I-160 补齐；缺口从 73 个降到 11 个。
+Dart 页面从 73 个缺口逐步补到 0；原生页面仍未覆盖，见第 3 节。
 
 ## 3. 原生页面缺口
 
@@ -42,7 +47,7 @@
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| Dart 页面：每页一个 widget 用例 | 152/163 | 11 |
+| Dart 页面：每页一个 widget 用例 | 163/163 | 0 |
 | iOS 页面 | 1/41 | 40 |
 | macOS 页面 | 1/35 | 34 |
 | Windows 页面 | 0/23 | 23 |
