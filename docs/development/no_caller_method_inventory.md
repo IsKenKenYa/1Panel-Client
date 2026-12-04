@@ -3,7 +3,7 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 63 个，`ai_v2` 占 29 个。`ai_v2` 已完成分类，`database_v2` 与 `file_v2` 已删除「同一路径的重复方法」，其余客户端在后续批次逐批分类。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 55 个，`ai_v2` 占 29 个。`ai_v2` 已完成分类；`database_v2`、`file_v2`、`monitor_v2`、`ssl_v2` 已删除重复或浅层方法。
 
 ## 1. 按客户端分布
 
@@ -12,8 +12,8 @@
 | `ai_v2.dart` | 29 |
 | `database_v2.dart` | 7 |
 | `file_v2.dart` | 4 |
-| `monitor_v2.dart` | 5 |
-| `ssl_v2.dart`、`command_v2.dart`、`backup_account_v2.dart` | 各 4 |
+| `ssl_v2.dart` | 2 |
+| `command_v2.dart`、`backup_account_v2.dart` | 各 4 |
 | `app_v2.dart`、`ssh_v2.dart`、`host_v2.dart`、`dashboard_v2.dart`、`cronjob_v2.dart` | 各 1 |
 
 ## 2. `ai_v2` 分类
@@ -62,3 +62,15 @@
 | `database_v2` | `getDatabaseTypes` | 无请求（直接返回枚举） | `DatabaseType.values` |
 
 `database_v2` 剩下的 7 个方法都是独立能力（账户密码保存、授权概览、三类删除前置检查、Redis 命令行安装），路径各只有一份，登记为 T-B46；`file_v2` 剩下的 4 个是解压、分片下载、回收站压缩、日志转换与分享检查，登记为 T-B47。
+
+## 6. `monitor_v2` 与 `ssl_v2` 处理记录（I-180）
+
+| 客户端 | 处理 | 方法 | 依据 |
+| --- | --- | --- | --- |
+| `monitor_v2` | 删除 | `searchGPU` | 与同文件的 `searchGpuRaw` 访问同一路径，后者有调用方 |
+| `monitor_v2` | 删除 | `getAllMetrics`、`getBaseMetrics`、`getIOMetrics`、`getNetworkMetrics` | 四个方法都只把参数转给 `search`，属于浅层转发 |
+| `ssl_v2` | 删除 | `importSslCertificate` | 上游前端没有调用方，证书导入走上传与推送 |
+| `ssl_v2` | 删除 | `reloadSystemSsl` | 上游前端没有调用方 |
+| `ssl_v2` | 保留 | `uploadSSLFile`、`pushSslCertificate` | 上游前端有调用，应用侧缺界面入口，登记 T-B48 |
+
+`monitor_v2` 的无调用方方法清零，`ssl_v2` 剩 2 个待接界面。

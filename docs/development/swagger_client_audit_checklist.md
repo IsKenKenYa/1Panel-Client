@@ -65,7 +65,7 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 63 | 需要在后续批次接到界面或删除；`setting_v2` 已清零，`database_v2` 与 `file_v2` 的重复方法已在 I-179 删除 |
+| 无调用方方法 | 55 | 需要在后续批次接到界面或删除；`setting_v2` 与 `monitor_v2` 已清零 |
 
 ## 4. `setting_v2` 抽查记录
 

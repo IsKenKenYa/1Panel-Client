@@ -30,7 +30,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 孤立文件 | 7 个已登记、0 个未登记 | `check_unreferenced_files.dart` |
 | 空捕获 | 3 处 | `check_empty_catches.dart` |
 | 裸日志调用 | 0 处 | `check_log_packages.dart` |
-| 代码规模 | 33 个功能模块、125 个模型文件、38 个客户端、857 条路径、960 处调用 | `check_doc_metrics.dart` |
+| 代码规模 | 33 个功能模块、125 个模型文件、38 个客户端、855 条路径、957 处调用 | `check_doc_metrics.dart` |
 | 行覆盖率 | 已退出门禁（I-143）；需要时手动 `flutter test --coverage` 后用 `report_changed_coverage.dart` 查看 | `flutter-coverage.yml` 已删除 |
 | 接口覆盖 | 808/810（99.8%），剩余 2 条在排除清单里有理由 | `report_api_coverage.dart --strict` |
 | 页面覆盖 | Dart 163/163（缺口 0）；原生页面不在本门禁内 | `report_page_coverage.dart --strict` |
