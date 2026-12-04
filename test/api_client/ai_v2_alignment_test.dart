@@ -328,5 +328,42 @@ void main() {
         'streaming': true,
       });
     });
+
+    test('unwraps data map and sends empty body for counts/detail/test routes',
+        () async {
+      final api = AIV2Api(client);
+
+      responseBuilder = () => <String, dynamic>{
+            'code': 200,
+            'data': <String, dynamic>{'openai': 2},
+          };
+      final countsResp = await api.getAccountCounts();
+      expect(requestPath, '/api/v2/ai/accounts/counts');
+      expect(requestBody, <String, dynamic>{});
+      expect(countsResp.data, <String, dynamic>{'openai': 2});
+
+      responseBuilder = () => <String, dynamic>{
+            'code': 200,
+            'data': <String, dynamic>{
+              'name': '1panel-mcp',
+              'status': 'running',
+              'url': 'https://mcp.example.com',
+              'transport': 'sse',
+            },
+          };
+      final detailResp = await api.getMcpServerDetail(<String, dynamic>{'id': 3});
+      expect(requestPath, '/api/v2/ai/mcp/server/detail');
+      expect(detailResp.data?['name'], '1panel-mcp');
+      expect(detailResp.data?['status'], 'running');
+
+      responseBuilder = () => <String, dynamic>{
+            'code': 200,
+            'data': <String, dynamic>{'success': true},
+          };
+      final testResp =
+          await api.testMcpServerConnection(<String, dynamic>{'id': 3});
+      expect(requestPath, '/api/v2/ai/mcp/server/connection/test');
+      expect(testResp.data?['success'], isTrue);
+    });
   });
 }

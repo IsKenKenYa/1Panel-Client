@@ -266,5 +266,44 @@ void main() {
       expect(requestPath, '/api/v2/xpack/model/downloader/tasks/retry');
       expect(requestBody?['id'], 4);
     });
+
+    test('featured/search tolerates null maps and lists from 1Panel Go backend',
+        () async {
+      responseBuilder = () => <String, dynamic>{
+            'code': 200,
+            'message': '',
+            'data': <String, dynamic>{
+              'total': 1,
+              'families': null,
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'key': 'qwen-qwen3-6-35b-a3b',
+                  'repoID': 'Qwen/Qwen3.6-35B-A3B',
+                  'family': 'Qwen',
+                  'architecture': 'MoE',
+                  'backboneParams': '35B',
+                  'activeParams': '3B',
+                  'engram': 'N/A',
+                  'weightGB': 67,
+                  'sources': null,
+                  'sourceModelIds': null,
+                  'description': null,
+                  'sort': 10,
+                },
+              ],
+            },
+          };
+
+      final api = XpackModelDownloaderV2Api(client);
+      final response = await api.searchFeaturedModels(
+        const FeaturedModelSearch(page: 1, pageSize: 20),
+      );
+
+      expect(response.data?.items, hasLength(1));
+      expect(response.data?.items.single.sourceModelIds, isEmpty);
+      expect(response.data?.items.single.description, isEmpty);
+      expect(response.data?.items.single.sources, isEmpty);
+      expect(response.data?.families, isEmpty);
+    });
   });
 }

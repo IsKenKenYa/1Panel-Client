@@ -3,11 +3,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/app_v2.dart';
+import 'package:onepanel_client/api/v2/cronjob_v2.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
+import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
+import 'package:onepanel_client/api/v2/update_v2.dart';
+import 'package:onepanel_client/api/v2/user_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
-import 'package:onepanel_client/data/models/file/file_tree.dart';
+import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
+import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/repositories/toolbox_repository.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_clam_provider.dart';
 import 'package:onepanel_client/features/toolbox/services/toolbox_clam_service.dart';
@@ -130,10 +135,105 @@ void main() {
             ..headers.contentType = ContentType('image', 'png')
             ..add([0x89, 0x50, 0x4E, 0x47]);
           break;
+        case '/api/v2/apps/tags':
+          writeJson({
+            'code': 200,
+            'data': [
+              {'id': 1, 'key': 'website', 'name': '建站', 'sort': 1},
+            ],
+          });
+          break;
+        case '/api/v2/apps/installed/list':
+          writeJson({
+            'code': 200,
+            'data': [],
+          });
+          break;
         case '/api/v2/files/share/download':
           req.response
             ..statusCode = HttpStatus.ok
             ..add([1, 2, 3]);
+          break;
+        case '/api/v2/files/check':
+          writeJson({
+            'code': 200,
+            'data': {
+              'path': '/opt/demo.txt',
+              'exists': true,
+              'readable': true,
+              'writable': false,
+              'isDir': false,
+              'isFile': true,
+              'size': 42,
+            },
+          });
+          break;
+        case '/api/v2/files/size':
+          writeJson({
+            'code': 200,
+            'data': {'path': '/opt', 'size': 2048, 'dirCount': 3, 'fileCount': 9},
+          });
+          break;
+        case '/api/v2/files/depth/size':
+          writeJson({
+            'code': 200,
+            'data': {
+              'sizes': {'/opt': 1024},
+              'totalSize': 1024,
+            },
+          });
+          break;
+        case '/api/v2/files/batch/check':
+          writeJson({
+            'code': 200,
+            'data': {
+              'results': {
+                '/opt/a': {'exists': true, 'isFile': true},
+              },
+            },
+          });
+          break;
+        case '/api/v2/files/ai-search':
+          writeJson({
+            'code': 200,
+            'data': {'mode': 'grep', 'hits': []},
+          });
+          break;
+        case '/api/v2/core/settings/search/base':
+          writeJson({
+            'code': 200,
+            'data': {'panelName': '1Panel', 'port': '9999'},
+          });
+          break;
+        case '/api/v2/backups/options':
+          writeJson({
+            'code': 200,
+            'data': [
+              {'id': 1, 'type': 'LOCAL', 'name': 'localhost'},
+            ],
+          });
+          break;
+        case '/api/v2/alert/cronjob/list':
+          writeJson({
+            'code': 200,
+            'data': [
+              {'id': 7, 'name': 'nightly'},
+            ],
+          });
+          break;
+        case '/api/v2/core/settings/upgrade/releases':
+          writeJson({
+            'code': 200,
+            'data': [
+              {'version': 'v2.5.1'},
+            ],
+          });
+          break;
+        case '/api/v2/users/current':
+          writeJson({
+            'code': 200,
+            'data': {'id': 1, 'username': 'admin', 'role': 'admin'},
+          });
           break;
         default:
           req.response.statusCode = HttpStatus.notFound;
@@ -235,5 +335,56 @@ void main() {
     expect(capturedRequests['/api/v2/files/decompress/stop']?['body'], {
       'taskID': 'task-2',
     });
+  });
+
+  test('FileV2Api / SettingV2Api / CronjobV2Api / UpdateV2Api / UserV2Api 统一解包 {code, data} 信封且容忍 VM 空列表', () async {
+    final fileApi = FileV2Api(client);
+    final checked = await fileApi.checkFile(const FileCheck(path: '/opt/demo.txt'));
+    expect(checked.data?.exists, isTrue);
+    expect(checked.data?.isFile, isTrue);
+
+    final sized = await fileApi.getFileSize(const FileSizeRequest(path: '/opt'));
+    expect(sized.data?.totalSize, 2048);
+    expect(sized.data?.directoryCount, 3);
+
+    final depthSized = await fileApi.getDepthSize(
+      const FileDepthSizeRequest(paths: ['/opt']),
+    );
+    expect(depthSized.data?.totalSize, 1024);
+
+    final batchChecked = await fileApi.batchCheckFiles(
+      const FileBatchCheckRequest(paths: ['/opt/a']),
+    );
+    expect(batchChecked.data?.results['/opt/a']?.exists, isTrue);
+
+    final aiSearch = await fileApi.aiSearchFiles({'path': '/opt'});
+    expect(aiSearch.data?['mode'], 'grep');
+
+    final settingApi = SettingV2Api(client);
+    final baseSettings = await settingApi.searchBaseSettings();
+    expect(baseSettings.data?['panelName'], '1Panel');
+
+    final backupOptions = await settingApi.getBackupAccountOptions();
+    expect(backupOptions.data?.single['name'], 'localhost');
+
+    final cronjobs = await CronjobV2Api(client).getAlertCronjobList();
+    expect((cronjobs.data?.single as Map)['id'], 7);
+
+    final releases = await UpdateV2Api(client).getUpgradeReleases();
+    expect(releases.data?.single['version'], 'v2.5.1');
+
+    final user = await UserV2Api(client).getCurrentUser();
+    expect(user.data?.username, 'admin');
+
+    final tags = await AppV2Api(client).getAppTags();
+    expect((tags.data?.single as Map)['key'], 'website');
+    expect(await AppV2Api(client).getInstalledApps(), isEmpty);
+
+    final vmPage = VMSearchResult.fromJson({
+      'items': null,
+      'total': 0,
+      'limit': 0,
+    });
+    expect(vmPage.items, isEmpty);
   });
 }

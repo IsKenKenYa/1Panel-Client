@@ -53,47 +53,53 @@ Future<Response<Map<String, dynamic>>> _rawPost(
   // Dio 对 null body 的 POST 会发送 null 字面量，gin binding 解析 400；
   // 默认空 JSON 对齐真实客户端行为。
   dynamic data = const <String, dynamic>{},
+  Options? options,
 }) {
   return client.post<Map<String, dynamic>>(
     ApiConstants.buildApiPath(path),
     data: data,
+    options: options,
   );
 }
 
-void main() {
+Future<void> main() async {
   // 注意：真服务器集成测试禁止 TestWidgetsFlutterBinding（会劫持 HttpClient，
   // 所有请求返回假 400）。TestEnvironment.initialize() 仅读取 .env，无需绑定层。
-  late DioClient client;
-  late SshV2Api api;
-  bool canRun = false;
-
-  setUpAll(() async {
-    await TestEnvironment.initialize();
-    final apiKey = TestEnvironment.config.getString('PANEL_API_KEY');
-    canRun = apiKey.isNotEmpty && apiKey != 'your_api_key_here';
-    if (canRun) {
-      client = DioClient(
-        baseUrl: TestEnvironment.baseUrl,
-        apiKey: apiKey,
-      );
-      api = SshV2Api(client);
-    }
-  });
+  await TestEnvironment.initialize();
+  final apiKey = TestEnvironment.config.getString('PANEL_API_KEY');
+  final canRun = apiKey.isNotEmpty && apiKey != 'your_api_key_here';
+  late final DioClient client;
+  late final SshV2Api api;
+  if (canRun) {
+    client = DioClient(
+      baseUrl: TestEnvironment.baseUrl,
+      apiKey: apiKey,
+    );
+    api = SshV2Api(client);
+  }
 
   group('SSH API客户端测试', () {
-    test('POST /hosts/ssh/search 应该成功', () async {
-      if (!canRun) return;
-      final raw = await _rawPost(client, '/hosts/ssh/search');
-      _logSection(
-        '✅ Raw /hosts/ssh/search',
-        method: 'POST',
-        path: '/hosts/ssh/search',
-        response: raw.data,
-      );
-      final parsed = await api.getSshInfo();
-      _logSection('✅ Parsed /hosts/ssh/search', response: parsed.data);
-      expect(parsed.data, isNotNull);
-    });
+    test(
+      'POST /hosts/ssh/search 应该成功',
+      timeout: const Timeout(Duration(minutes: 2)),
+      () async {
+        if (!canRun) return;
+        final raw = await _rawPost(
+          client,
+          '/hosts/ssh/search',
+          options: Options(receiveTimeout: const Duration(seconds: 40)),
+        );
+        _logSection(
+          '✅ Raw /hosts/ssh/search',
+          method: 'POST',
+          path: '/hosts/ssh/search',
+          response: raw.data,
+        );
+        final parsed = await api.getSshInfo();
+        _logSection('✅ Parsed /hosts/ssh/search', response: parsed.data);
+        expect(parsed.data, isNotNull);
+      },
+    );
 
     test('POST /hosts/ssh/update 应支持安全更新',
         skip: TestEnvironment.skipDestructive(), () async {
