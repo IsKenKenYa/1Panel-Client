@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/auth_v2.dart';
+import 'package:onepanel_client/api/v2/backup_account_v2.dart';
 import 'package:onepanel_client/api/v2/command_v2.dart';
 import 'package:onepanel_client/api/v2/container_v2.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
@@ -217,8 +218,8 @@ void main() {
 
     group('Setting - backup/MFA/reset/SSH endpoints', () {
       test('deleteBackupAccount aligns POST /backups/del', () async {
-        final api = SettingV2Api(client);
-        await api.deleteBackupAccount(const BackupAccountDelete(id: 42));
+        final api = BackupAccountV2Api(client);
+        await api.deleteBackupAccount(const OperateByID(id: 42));
 
         expect(requestMethod, 'POST');
         expect(requestPath, '/api/v2/backups/del');

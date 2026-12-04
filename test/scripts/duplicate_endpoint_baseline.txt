@@ -5,7 +5,6 @@
 /ai/gpu/options
 /ai/gpu/search
 /alert/cronjob/list
-/backups/del
 /backups/options
 /backups/search/files
 /containers/daemonjson/file
@@ -34,7 +33,6 @@
 /core/settings/upgrade/notes
 /core/settings/upgrade/releases
 /cronjobs/script/options
-/dashboard/base/os
 /groups/search
 /hosts/monitor/setting
 /hosts/monitor/setting/update

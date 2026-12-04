@@ -83,23 +83,6 @@ class SettingV2Api {
     }
   }
 
-  /// 获取系统信息
-  ///
-  /// 获取系统基本信息
-  /// @return 系统信息
-  Future<Response<SystemInfo>> getSystemInfo() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/dashboard/base/os'),
-    );
-    final data = ApiResponseParser.asMapOrNull(response.data);
-    return Response(
-      data: data != null ? SystemInfo.fromJson(data) : null,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// 获取终端设置
   ///
   /// 获取终端设置信息
@@ -482,8 +465,7 @@ class SettingV2Api {
 
   /// 获取备份账户选项
   ///
-  /// 获取可用的备份账户列表
-  /// @return 备份账户列表
+  /// 备份账户的选项由备份模块提供；这里保留聚合读取，供设置页与原生通道共用。
   Future<Response<List<Map<String, dynamic>>>> getBackupAccountOptions() async {
     final response = await _client.get(
       ApiConstants.buildApiPath('/backups/options'),
@@ -500,19 +482,6 @@ class SettingV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 删除备份账户
-  ///
-  /// 删除指定的备份账户
-  /// @param request 删除请求
-  /// @return 删除结果
-  Future<Response<void>> deleteBackupAccount(
-      BackupAccountDelete request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/backups/del'),
-      data: request.toJson(),
     );
   }
 
@@ -1151,14 +1120,6 @@ class SnapshotSearch {
         'orderBy': orderBy,
         'order': order,
       };
-}
-
-class BackupAccountDelete {
-  final int id;
-
-  const BackupAccountDelete({required this.id});
-
-  Map<String, dynamic> toJson() => {'id': id};
 }
 
 // ==================== SSH请求模型 ====================
