@@ -77,6 +77,13 @@ class ComposeProvider extends OrchestrationProviderBase {
     return _operateCompose(compose, _service.restartCompose);
   }
 
+  Future<bool> pinCompose(ComposeProject compose, {required bool pinned}) {
+    return runMutation(
+      action: () => _service.pinCompose(compose.name, pinned: pinned),
+      reload: loadComposes,
+    );
+  }
+
   Future<bool> deleteCompose(
     ComposeProject compose, {
     bool force = false,

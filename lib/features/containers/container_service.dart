@@ -504,6 +504,29 @@ class ContainerService extends BaseComponent {
     return runGuarded(() => ContainerRepository().loadResourceLimit());
   }
 
+  /// 搜索镜像仓库。
+  Future<PageResult<ContainerRepo>> searchRepos({
+    String? keyword,
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    return runGuarded(
+      () => ContainerRepository().searchContainerRepos(
+        SearchWithPage(
+          info: keyword,
+          excludeAppStore: false,
+          page: page,
+          pageSize: pageSize,
+        ),
+      ),
+    );
+  }
+
+  /// 查询镜像仓库状态。
+  Future<Map<String, dynamic>> checkRepoStatus(int id) {
+    return runGuarded(() => ContainerRepository().loadRepoStatus(id));
+  }
+
   Future<ContainerStatus> getContainerStatus() {
     return runGuarded(() async {
       final api = await _ensureApi();

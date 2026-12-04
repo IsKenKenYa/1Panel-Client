@@ -61,6 +61,11 @@ class OrchestrationService {
     return _repository.cleanComposeLog(request);
   }
 
+  /// 置顶或取消置顶编排项目。
+  Future<void> pinCompose(String name, {required bool pinned}) {
+    return _repository.pinCompose(name, pinned: pinned);
+  }
+
   Future<List<DockerImage>> loadImages() {
     return _repository.loadImages();
   }
