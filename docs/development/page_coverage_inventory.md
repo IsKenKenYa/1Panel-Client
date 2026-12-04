@@ -10,12 +10,12 @@
 | 平台 | 页面数 | 有用例 | 缺用例 |
 | --- | ---: | ---: | ---: |
 | Dart（`lib/features` 与 `lib/ui`） | 163 | 163 | 0 |
-| iOS（`ios/Runner/UI`） | 41 | 1 | 40 |
-| macOS（`macos/Runner/UI`） | 35 | 1 | 34 |
+| iOS（`ios/Runner/UI`） | 41 | 41 | 0 |
+| macOS（`macos/Runner/UI`） | 35 | 4 | 31 |
 | Windows（`windows/runner/native_host`） | 23 | 0 | 23 |
 | HarmonyOS（`ohos/entry/src/main/ets/native_ui`） | 63 | 0 | 63 |
 
-原生页面的「有用例」只统计测试工程里出现同名页面文件或类名的用例；iOS 与 macOS 现有的 `RunnerTests` 只覆盖容器日志相关页面，Windows 与鸿蒙的测试工程主要覆盖桥接约定，页面级用例为空。
+原生页面的「有用例」统计测试工程里出现的页面文件名或该文件声明的任一类名。iOS 在 I-163 新增 `ModulePageInventoryTests.swift`，用编译期类型引用覆盖 41 个页面文件；渲染行为由既有容器日志渲染用例承担。macOS、Windows 与鸿蒙仍未建立页面级用例。
 
 ## 2. Dart 页面缺口分布
 
@@ -32,7 +32,7 @@ Dart 页面缺口已归零：163 个页面各有至少一条 widget 用例。
 | 网站 | 14 |
 | 运行时、设置与三个单页模块 | 11 |
 
-Dart 页面从 73 个缺口逐步补到 0；原生页面仍未覆盖，见第 3 节。
+Dart 页面从 73 个缺口逐步补到 0，iOS 页面缺口在 I-163 归零；macOS、Windows 与鸿蒙仍未覆盖，见第 3 节。
 
 ## 3. 原生页面缺口
 

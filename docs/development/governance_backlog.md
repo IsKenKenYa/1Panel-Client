@@ -697,3 +697,13 @@ flowchart TD
 | T-B07 序列化统一 | D4 |
 | T-A02 存量告警处理方式 | D5 |
 | 原生轨道覆盖范围相关任务 | D1 |
+
+### T-B38 iOS 与 macOS 测试目标无法编译
+
+- 对应问题：`xcodebuild build-for-testing` 报 `Unable to resolve module dependency: 'Runner'`，RunnerTests 目标无法编译，原生用例（含 I-163 的 iOS 页面清单用例）在本机无法运行。
+- 前置：无。
+- 状态：待领取（I-163 登记）。
+- 现象：宿主应用构建成功，测试目标在模块解析阶段失败；CI 现有命令只跑 `build`，不编译测试目标，因此问题长期未暴露。
+- 处理方式：核对 RunnerTests 的 `TEST_HOST`、模块名与 `@testable import` 配置，修复后把 `build-for-testing` 接入 iOS 与 macOS 工作流。
+- 验收：`xcodebuild build-for-testing` 通过；iOS 页面清单用例至少运行一次并输出通过记录。
+- 风险：苹果平台测试运行依赖模拟器运行环境，修复与验证需要在本机 macOS 完成；macOS 侧同一问题需要一并复核。
