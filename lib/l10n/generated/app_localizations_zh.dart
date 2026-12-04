@@ -8799,6 +8799,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentsModelConfigNoModels => '该账户没有可用模型';
 
   @override
+  String get aiAccountModelsTitle => '账户模型';
+
+  @override
+  String get aiAccountModelsEmpty => '该账户没有模型';
+
+  @override
+  String get aiAccountModelsAdd => '新增模型';
+
+  @override
+  String get aiAccountModelsEdit => '编辑模型';
+
+  @override
+  String get aiAccountModelsDeleteConfirm => '从账户中移除这个模型？';
+
+  @override
+  String get aiAccountModelFieldId => '模型 ID';
+
+  @override
+  String get aiAccountModelFieldName => '显示名称';
+
+  @override
+  String get aiAccountModelFieldRequired => '不能为空';
+
+  @override
+  String get aiAccountModelFieldContextWindow => '上下文窗口';
+
+  @override
+  String get aiAccountModelFieldMaxTokens => '最大 token';
+
+  @override
+  String get aiAccountModelFieldInput => '输入类型（逗号分隔）';
+
+  @override
+  String get aiAccountModelFieldReasoning => '推理模式';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

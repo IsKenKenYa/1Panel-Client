@@ -5,6 +5,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/features/ai/ai_repository.dart';
+import 'package:onepanel_client/features/ai/pages/ai_account_models_page.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// AI model accounts management page.
@@ -116,10 +117,28 @@ class _AiAccountsPageState extends State<AiAccountsPage> {
                     'Type: ${account['type'] ?? 'N/A'} · '
                     'Models: ${account['modelCount'] ?? 0}',
                   ),
-                  trailing: IconButton(
-                    icon: Icon(Icons.delete_outline, color: scheme.error),
-                    tooltip: l10n.commonDelete,
-                    onPressed: () => _deleteAccount(account['id'] as int),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.memory_outlined),
+                        tooltip: l10n.aiAccountModelsTitle,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => AiAccountModelsPage(
+                              accountId: account['id'] as int,
+                              accountName:
+                                  account['name']?.toString() ?? '',
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.delete_outline, color: scheme.error),
+                        tooltip: l10n.commonDelete,
+                        onPressed: () => _deleteAccount(account['id'] as int),
+                      ),
+                    ],
                   ),
                 );
               },

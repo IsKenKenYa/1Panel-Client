@@ -83,6 +83,40 @@ class AgentsRepository {
     );
   }
 
+  Future<List<AgentAccountModel>> listAgentAccountModels(int accountId) async {
+    final api = await _getApi();
+    final response =
+        await api.getAgentAccountModels(AgentAccountModelReq(accountId: accountId));
+    return response.data ?? const <AgentAccountModel>[];
+  }
+
+  Future<void> createAgentAccountModel(
+    int accountId,
+    AgentAccountModel model,
+  ) async {
+    final api = await _getApi();
+    await api.createAgentAccountModel(
+      AgentAccountModelCreateReq(accountId: accountId, model: model),
+    );
+  }
+
+  Future<void> updateAgentAccountModel(
+    int accountId,
+    AgentAccountModel model,
+  ) async {
+    final api = await _getApi();
+    await api.updateAgentAccountModel(
+      AgentAccountModelUpdateReq(accountId: accountId, model: model),
+    );
+  }
+
+  Future<void> deleteAgentAccountModel(int accountId, int recordId) async {
+    final api = await _getApi();
+    await api.deleteAgentAccountModel(
+      AgentAccountModelDeleteReq(accountId: accountId, recordId: recordId),
+    );
+  }
+
   Future<AgentOverview> getAgentOverview(int agentId) async {
     final api = await _getApi();
     final response = await api.getAgentOverview(AgentOverviewReq(agentId: agentId));

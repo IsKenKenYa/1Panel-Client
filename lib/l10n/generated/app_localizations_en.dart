@@ -9042,6 +9042,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentsModelConfigNoModels => 'This account has no models';
 
   @override
+  String get aiAccountModelsTitle => 'Account models';
+
+  @override
+  String get aiAccountModelsEmpty => 'No models in this account';
+
+  @override
+  String get aiAccountModelsAdd => 'Add model';
+
+  @override
+  String get aiAccountModelsEdit => 'Edit model';
+
+  @override
+  String get aiAccountModelsDeleteConfirm =>
+      'Remove this model from the account?';
+
+  @override
+  String get aiAccountModelFieldId => 'Model ID';
+
+  @override
+  String get aiAccountModelFieldName => 'Display name';
+
+  @override
+  String get aiAccountModelFieldRequired => 'Required';
+
+  @override
+  String get aiAccountModelFieldContextWindow => 'Context window';
+
+  @override
+  String get aiAccountModelFieldMaxTokens => 'Max tokens';
+
+  @override
+  String get aiAccountModelFieldInput => 'Input types (comma separated)';
+
+  @override
+  String get aiAccountModelFieldReasoning => 'Reasoning';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

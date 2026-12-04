@@ -17059,6 +17059,78 @@ abstract class AppLocalizations {
   /// **'This account has no models'**
   String get aiAgentsModelConfigNoModels;
 
+  /// No description provided for @aiAccountModelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account models'**
+  String get aiAccountModelsTitle;
+
+  /// No description provided for @aiAccountModelsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No models in this account'**
+  String get aiAccountModelsEmpty;
+
+  /// No description provided for @aiAccountModelsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add model'**
+  String get aiAccountModelsAdd;
+
+  /// No description provided for @aiAccountModelsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit model'**
+  String get aiAccountModelsEdit;
+
+  /// No description provided for @aiAccountModelsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this model from the account?'**
+  String get aiAccountModelsDeleteConfirm;
+
+  /// No description provided for @aiAccountModelFieldId.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ID'**
+  String get aiAccountModelFieldId;
+
+  /// No description provided for @aiAccountModelFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get aiAccountModelFieldName;
+
+  /// No description provided for @aiAccountModelFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get aiAccountModelFieldRequired;
+
+  /// No description provided for @aiAccountModelFieldContextWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Context window'**
+  String get aiAccountModelFieldContextWindow;
+
+  /// No description provided for @aiAccountModelFieldMaxTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Max tokens'**
+  String get aiAccountModelFieldMaxTokens;
+
+  /// No description provided for @aiAccountModelFieldInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input types (comma separated)'**
+  String get aiAccountModelFieldInput;
+
+  /// No description provided for @aiAccountModelFieldReasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning'**
+  String get aiAccountModelFieldReasoning;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

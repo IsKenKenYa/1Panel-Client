@@ -50,4 +50,47 @@ extension AgentsProviderAccountActions on AgentsProvider {
       return false;
     }
   }
+
+  Future<List<AgentAccountModel>> fetchAccountModels(int accountId) {
+    return _repository.listAgentAccountModels(accountId);
+  }
+
+  Future<bool> createAccountModel(int accountId, AgentAccountModel model) async {
+    try {
+      await _repository.createAgentAccountModel(accountId, model);
+      await _loadAccounts();
+      _emitChange();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'create account model failed');
+      _emitChange();
+      return false;
+    }
+  }
+
+  Future<bool> updateAccountModel(int accountId, AgentAccountModel model) async {
+    try {
+      await _repository.updateAgentAccountModel(accountId, model);
+      await _loadAccounts();
+      _emitChange();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'update account model failed');
+      _emitChange();
+      return false;
+    }
+  }
+
+  Future<bool> deleteAccountModel(int accountId, int recordId) async {
+    try {
+      await _repository.deleteAgentAccountModel(accountId, recordId);
+      await _loadAccounts();
+      _emitChange();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'delete account model failed');
+      _emitChange();
+      return false;
+    }
+  }
 }
