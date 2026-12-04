@@ -94,8 +94,12 @@ class FilesService {
     await _browser.renameFile(oldPath, newPath);
   }
 
-  Future<void> moveFiles(List<String> paths, String targetPath) async {
-    await _browser.moveFiles(paths, targetPath);
+  Future<void> moveFiles(
+    List<String> paths,
+    String targetPath, {
+    String? type,
+  }) async {
+    await _browser.moveFiles(paths, targetPath, type: type);
   }
 
   Future<void> copyFiles(List<String> paths, String targetPath,

@@ -17,6 +17,7 @@ import 'cronjob_operate_payload.dart';
 
 import '../../features/ai/ai_repository.dart';
 import '../../api/v2/file_v2.dart';
+import '../../data/models/file/file_wget.dart';
 import '../../data/models/ai/agent_account_models.dart';
 import '../../data/models/ai/agent_core_models.dart';
 import '../../data/models/mcp_models.dart';
@@ -45,9 +46,8 @@ import '../../data/models/vm/vm_resource_models.dart';
 import '../../data/models/app_models.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/container_models.dart';
-import '../../data/models/file_models.dart';
-import '../../data/models/process_models.dart';
 import '../../features/files/services/file_browser_service.dart';
+import '../../data/repositories/process_repository.dart';
 import '../../features/firewall/firewall_service.dart';
 import '../../api/v2/firewall_v2.dart';
 import '../../data/models/firewall_v2_models.dart';
@@ -82,7 +82,7 @@ import 'dart:ui' show Locale;
 Map<String, dynamic> _ok() => {'success': true};
 Map<String, dynamic> _err(Object e) => {'success': false, 'error': e.toString()};
 
-/// B2 文件管理深度写通道使用的文件 V2 API（按需构造）。
+/// 文件管理深度写通道使用的文件 V2 API（按需构造）。
 Future<FileV2Api> _fileApi() => ApiClientManager.instance.getFileApi();
 
 /// 所有 Native Channel 写操作 handlers 的集中实现。
@@ -1220,7 +1220,7 @@ class NativeChannelWriteHandlers {
       if (name.isEmpty || downloadUrl.isEmpty) {
         return {'success': false, 'error': 'name and downloadUrl are required'};
       }
-      await (await ApiClientManager.instance.getContainerApi()).createRepo(
+      await ContainerService().createRepo(
         ContainerRepoOperate(
           name: name,
           downloadUrl: downloadUrl,
@@ -1264,7 +1264,7 @@ class NativeChannelWriteHandlers {
       if (name.isEmpty || content.trim().isEmpty) {
         return {'success': false, 'error': 'name and content are required'};
       }
-      await (await ApiClientManager.instance.getContainerApi()).createTemplate(
+      await ContainerService().createTemplate(
         ContainerTemplateOperate(
           name: name,
           description: arguments['description'] as String? ?? '',
@@ -1308,8 +1308,7 @@ class NativeChannelWriteHandlers {
       if (pid == null) {
         return {'success': false, 'error': 'pid is required'};
       }
-      await (await ApiClientManager.instance.getProcessApi())
-          .stopProcess(ProcessStopRequest(pid: pid));
+      await ProcessRepository().stopProcess(pid);
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'stopListeningProcess failed: $e');
@@ -1854,11 +1853,11 @@ class NativeChannelWriteHandlers {
       if (oldPaths.isEmpty || newPath.isEmpty) {
         return {'success': false, 'error': 'oldPaths and newPath are required'};
       }
-      await (await _fileApi()).moveFiles(FileMove(
-        paths: oldPaths,
-        targetPath: newPath,
+      await FileBrowserService().moveFiles(
+        oldPaths,
+        newPath,
         type: arguments['type'] as String?,
-      ));
+      );
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'moveFilesHandler failed: $e');
@@ -2026,8 +2025,9 @@ class NativeChannelWriteHandlers {
       if (url.isEmpty || path.isEmpty || name.isEmpty) {
         return {'success': false, 'error': 'url, path and name are required'};
       }
-      await (await _fileApi())
-          .wgetDownload(FileWgetRequest(url: url, path: path, name: name));
+      await (await _fileApi()).wgetDownload(
+        FileWgetRequest(url: url, path: path, name: name),
+      );
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'wgetDownloadHandler failed: $e');

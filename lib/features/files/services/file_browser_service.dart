@@ -98,10 +98,14 @@ class FileBrowserService {
     await api.renameFile(FileRename(oldPath: oldPath, newPath: newPath));
   }
 
-  Future<void> moveFiles(List<String> paths, String targetPath) async {
+  Future<void> moveFiles(
+    List<String> paths,
+    String targetPath, {
+    String? type,
+  }) async {
     final api = await _repository.getApi();
     await api.moveFiles(
-      FileMove(paths: paths, targetPath: targetPath, type: 'cut'),
+      FileMove(paths: paths, targetPath: targetPath, type: type ?? 'cut'),
     );
   }
 
