@@ -165,6 +165,12 @@ class _OrchestrationPageState extends State<OrchestrationPage>
               bottom: TabBar(
                 controller: _tabController,
                 isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                indicatorPadding: const EdgeInsets.symmetric(
+                  horizontal: 3,
+                  vertical: 6,
+                ),
                 tabs: [
                   Tab(text: l10n.orchestrationCompose),
                   Tab(text: l10n.orchestrationImages),

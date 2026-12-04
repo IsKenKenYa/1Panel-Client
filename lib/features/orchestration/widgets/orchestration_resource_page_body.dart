@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
-import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
+import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 typedef OrchestrationResourceLoader = Future<void> Function();
 
@@ -49,9 +50,18 @@ class OrchestrationResourcePageBody<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final bottomPad = shellListBottomPadding(context);
 
     if (isLoading && items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return AdaptiveWidthContainer(
+        maxWidth: spec.contentMaxWidth,
+        child: AppSkeletonList(
+          itemCount: 4,
+          linesPerCard: 3,
+          padding: spec.pagePadding + bottomPad,
+        ),
+      );
     }
 
     if (error != null && items.isEmpty) {
@@ -62,42 +72,88 @@ class OrchestrationResourcePageBody<T> extends StatelessWidget {
     }
 
     if (items.isEmpty) {
-      return Center(child: Text(emptyMessage ?? l10n.commonEmpty));
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: spec.pagePadding + bottomPad,
+          children: [
+            const SizedBox(height: AppDesignTokens.spacingXl),
+            ModuleEmptyStateWidget(
+              icon: Icons.inbox_outlined,
+              title: emptyMessage ?? l10n.commonEmpty,
+            ),
+          ],
+        ),
+      );
     }
 
-    final resolveKey = itemKey ?? (T item) => orchestrationListItemKey(item as Object);
+    final resolveKey =
+        itemKey ?? (T item) => orchestrationListItemKey(item as Object);
     final displayItems = _dedupeByKey(items, resolveKey);
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        RefreshIndicator(
-          onRefresh: onRefresh,
-          child: ListView.builder(
-            padding: AppDesignTokens.cardPadding,
-            itemCount: displayItems.length + (isLoading ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (isLoading && index == 0) {
-                return const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: LinearProgressIndicator(minHeight: 2),
-                );
-              }
-              final itemIndex = isLoading ? index - 1 : index;
-              final item = displayItems[itemIndex];
-              return KeyedSubtree(
-                key: ValueKey(resolveKey(item)),
-                child: itemBuilder(item),
+    return PartialErrorToastListener(
+      errorMessage: error,
+      hasCachedData: displayItems.isNotEmpty,
+      onRetry: () => onRefresh(),
+      child: RefreshIndicator(
+        onRefresh: onRefresh,
+        child: AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 760 ? 2 : 1;
+              final rowCount = (displayItems.length + columns - 1) ~/ columns;
+              final headerCount = isLoading ? 1 : 0;
+              const gap = AppDesignTokens.spacingMd;
+
+              return ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: spec.pagePadding + bottomPad,
+                itemCount: rowCount + headerCount,
+                itemBuilder: (context, index) {
+                  if (isLoading && index == 0) {
+                    return const Padding(
+                      padding: EdgeInsets.only(bottom: AppDesignTokens.spacingMd),
+                      child: LinearProgressIndicator(minHeight: 2),
+                    );
+                  }
+                  final rowIndex = index - headerCount;
+                  final start = rowIndex * columns;
+                  if (columns == 1) {
+                    final item = displayItems[start];
+                    return KeyedSubtree(
+                      key: ValueKey(resolveKey(item)),
+                      child: itemBuilder(item),
+                    );
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: gap),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var col = 0; col < columns; col++) ...[
+                          if (col > 0) const SizedBox(width: gap),
+                          Expanded(
+                            child: start + col < displayItems.length
+                                ? KeyedSubtree(
+                                    key: ValueKey(
+                                      resolveKey(displayItems[start + col]),
+                                    ),
+                                    child: itemBuilder(displayItems[start + col]),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                },
               );
             },
           ),
         ),
-        PartialErrorToastListener(
-          errorMessage: error,
-          hasCachedData: displayItems.isNotEmpty,
-          onRetry: () => onRefresh(),
-        ),
-      ],
+      ),
     );
   }
 }
