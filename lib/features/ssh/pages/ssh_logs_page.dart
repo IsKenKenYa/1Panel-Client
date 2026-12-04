@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:flutter/services.dart';
@@ -61,63 +62,75 @@ class _SshLogsPageState extends State<SshLogsPage> {
               tooltip: l10n.commonRefresh,
             ),
           ],
-          body: Column(
-            children: <Widget>[
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: SshSectionNavWidget(currentRoute: '/ssh/logs'),
-              ),
-              Padding(
-                padding: AppDesignTokens.cardPadding,
-                child: Column(
-                  children: <Widget>[
-                    ModuleSearchField(
-                      controller: _searchController,
-                      onChanged: provider.updateKeyword,
-                      onSubmitted: (_) => provider.load(),
-                      hintText: l10n.sshLogsSearchHint,
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: <Widget>[
-                        _statusChip(
-                            provider, SshLogStatus.all, l10n.sshLogsStatusAll),
-                        _statusChip(provider, SshLogStatus.success,
-                            l10n.sshLogsStatusSuccess),
-                        _statusChip(provider, SshLogStatus.failed,
-                            l10n.sshLogsStatusFailed),
-                      ],
-                    ),
-                  ],
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: SshSectionNavWidget(currentRoute: '/ssh/logs'),
                 ),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: provider.errorMessage,
-                  onRetry: provider.load,
-                  emptyTitle: l10n.sshLogsEmptyTitle,
-                  emptyDescription: l10n.sshLogsEmptyDescription,
-                  child: RefreshIndicator(
-                    onRefresh: provider.load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.items[index];
-                        return SshLogCardWidget(
-                          item: item,
-                          onCopy: () => _copyItem(item),
-                        );
-                      },
+                Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    children: <Widget>[
+                      ModuleSearchField(
+                        controller: _searchController,
+                        onChanged: provider.updateKeyword,
+                        onSubmitted: (_) => provider.load(),
+                        hintText: l10n.sshLogsSearchHint,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: <Widget>[
+                          _statusChip(
+                            provider,
+                            SshLogStatus.all,
+                            l10n.sshLogsStatusAll,
+                          ),
+                          _statusChip(
+                            provider,
+                            SshLogStatus.success,
+                            l10n.sshLogsStatusSuccess,
+                          ),
+                          _statusChip(
+                            provider,
+                            SshLogStatus.failed,
+                            l10n.sshLogsStatusFailed,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: provider.errorMessage,
+                    onRetry: provider.load,
+                    emptyTitle: l10n.sshLogsEmptyTitle,
+                    emptyDescription: l10n.sshLogsEmptyDescription,
+                    child: RefreshIndicator(
+                      onRefresh: provider.load,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: provider.items.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final item = provider.items[index];
+                          return SshLogCardWidget(
+                            item: item,
+                            onCopy: () => _copyItem(item),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

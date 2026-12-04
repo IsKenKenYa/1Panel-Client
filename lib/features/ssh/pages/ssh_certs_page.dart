@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/ssh_cert_models.dart';
@@ -58,41 +59,44 @@ class _SshCertsPageState extends State<SshCertsPage> {
             icon: const Icon(Icons.add_outlined),
             label: Text(l10n.commonCreate),
           ),
-          body: Column(
-            children: <Widget>[
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: SshSectionNavWidget(currentRoute: '/ssh/certs'),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: provider.errorMessage,
-                  onRetry: provider.load,
-                  emptyTitle: l10n.sshCertsEmptyTitle,
-                  emptyDescription: l10n.sshCertsEmptyDescription,
-                  emptyActionLabel: l10n.commonCreate,
-                  onEmptyAction: _openCreateSheet,
-                  child: RefreshIndicator(
-                    onRefresh: provider.load,
-                    child: ListView.separated(
-                      padding: AppDesignTokens.cardPadding,
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.items[index];
-                        return SshCertCardWidget(
-                          item: item,
-                          onEdit: () => _openEditSheet(item),
-                          onDelete: () => _deleteCert(item),
-                        );
-                      },
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: SshSectionNavWidget(currentRoute: '/ssh/certs'),
+                ),
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: provider.errorMessage,
+                    onRetry: provider.load,
+                    emptyTitle: l10n.sshCertsEmptyTitle,
+                    emptyDescription: l10n.sshCertsEmptyDescription,
+                    emptyActionLabel: l10n.commonCreate,
+                    onEmptyAction: _openCreateSheet,
+                    child: RefreshIndicator(
+                      onRefresh: provider.load,
+                      child: ListView.separated(
+                        padding: AppDesignTokens.scrollPagePadding(context),
+                        itemCount: provider.items.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final item = provider.items[index];
+                          return SshCertCardWidget(
+                            item: item,
+                            onEdit: () => _openEditSheet(item),
+                            onDelete: () => _deleteCert(item),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

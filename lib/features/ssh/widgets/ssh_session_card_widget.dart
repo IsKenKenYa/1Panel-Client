@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/ssh_session_models.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 class SshSessionCardWidget extends StatelessWidget {
   const SshSessionCardWidget({
@@ -16,25 +17,50 @@ class SshSessionCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(item.username, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text('${l10n.sshSessionsTerminalLabel}: ${item.terminal}'),
-            Text('${l10n.sshSessionsHostLabel}: ${item.host}'),
-            Text('${l10n.sshSessionsLoginTimeLabel}: ${item.loginTime}'),
-            Text('PID: ${item.pid}'),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: onDisconnect,
-              child: Text(l10n.commonStop),
-            ),
-          ],
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      leading: const SectionEntryIconBadge(
+        icon: Icons.terminal_rounded,
+        color: AppDesignTokens.success,
+      ),
+      title: item.username,
+      subtitle: StatusLabelWidget(
+        label: 'PID ${item.pid}',
+        color: scheme.onSecondaryContainer,
+        backgroundColor: scheme.secondaryContainer,
+        radius: AppDesignTokens.radiusSm,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      ),
+      trailing: OutlinedButton(
+        onPressed: onDisconnect,
+        style: OutlinedButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          foregroundColor: scheme.error,
         ),
+        child: Text(l10n.commonStop),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          LabelValueRow(
+            label: l10n.sshSessionsTerminalLabel,
+            value: item.terminal,
+            labelWidth: 88,
+            padding: const EdgeInsets.only(bottom: AppDesignTokens.spacingXs),
+          ),
+          LabelValueRow(
+            label: l10n.sshSessionsHostLabel,
+            value: item.host,
+            labelWidth: 88,
+            padding: const EdgeInsets.only(bottom: AppDesignTokens.spacingXs),
+          ),
+          LabelValueRow(
+            label: l10n.sshSessionsLoginTimeLabel,
+            value: item.loginTime,
+            labelWidth: 88,
+            padding: EdgeInsets.zero,
+          ),
+        ],
       ),
     );
   }
