@@ -187,6 +187,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get websitesSetGroupAction => 'Set Group';
 
   @override
+  String get websitesSetHttpsAction => 'Set HTTPS';
+
+  @override
   String get websitesLifecycleCreateTitle => 'Create Website';
 
   @override

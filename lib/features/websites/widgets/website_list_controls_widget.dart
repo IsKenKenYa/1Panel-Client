@@ -22,6 +22,7 @@ class WebsitesListControls extends StatelessWidget {
     required this.onBatchRestart,
     required this.onBatchDelete,
     required this.onBatchSetGroup,
+    required this.onBatchSetHttps,
   });
 
   final TextEditingController searchController;
@@ -39,6 +40,7 @@ class WebsitesListControls extends StatelessWidget {
   final Future<void> Function() onBatchRestart;
   final Future<void> Function() onBatchDelete;
   final Future<void> Function() onBatchSetGroup;
+  final Future<void> Function() onBatchSetHttps;
 
   @override
   Widget build(BuildContext context) {
@@ -160,6 +162,10 @@ class WebsitesListControls extends StatelessWidget {
                 TextButton(
                   onPressed: onBatchSetGroup,
                   child: Text(l10n.websitesSetGroupAction),
+                ),
+                TextButton(
+                  onPressed: onBatchSetHttps,
+                  child: Text(l10n.websitesSetHttpsAction),
                 ),
                 TextButton(
                   onPressed: onBatchDelete,

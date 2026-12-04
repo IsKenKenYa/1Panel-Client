@@ -186,6 +186,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get websitesSetGroupAction => '设置分组';
 
   @override
+  String get websitesSetHttpsAction => '设置 HTTPS';
+
+  @override
   String get websitesLifecycleCreateTitle => '创建网站';
 
   @override

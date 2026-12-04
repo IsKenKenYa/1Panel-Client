@@ -59,6 +59,10 @@
   "websitesSelectionEnable": "Select",
   "websitesSelectionDisable": "Cancel selection",
   "websitesSetGroupAction": "Set Group",
+  "websitesSetHttpsAction": "Set HTTPS",
+  "@websitesSetHttpsAction": {
+    "description": "Batch action that sets HTTPS for selected websites"
+  },
   "websitesLifecycleCreateTitle": "Create Website",
   "websitesLifecycleEditTitle": "Edit Website",
   "websitesLifecycleTypeLabel": "Website type",

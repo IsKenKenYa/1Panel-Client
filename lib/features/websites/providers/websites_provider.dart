@@ -181,6 +181,22 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
     return _operate(() => _repository.batchSetGroup(ids: ids, groupId: groupId));
   }
 
+  Future<bool> batchSetHttps({
+    required List<int> ids,
+    int? sslId,
+    bool enable = true,
+    String httpConfig = 'HTTPToHTTPS',
+  }) {
+    return _operate(
+      () => _repository.batchSetHttps(
+        ids: ids,
+        sslId: sslId,
+        enable: enable,
+        httpConfig: httpConfig,
+      ),
+    );
+  }
+
   Future<void> refresh() => loadWebsites(
         query: _data.query,
         type: _data.typeFilter,

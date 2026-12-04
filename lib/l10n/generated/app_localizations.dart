@@ -452,6 +452,12 @@ abstract class AppLocalizations {
   /// **'Set Group'**
   String get websitesSetGroupAction;
 
+  /// Batch action that sets HTTPS for selected websites
+  ///
+  /// In en, this message translates to:
+  /// **'Set HTTPS'**
+  String get websitesSetHttpsAction;
+
   /// No description provided for @websitesLifecycleCreateTitle.
   ///
   /// In en, this message translates to:

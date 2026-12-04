@@ -799,3 +799,66 @@ class WebsiteExecuteComposer extends Equatable {
         extCommand,
       ];
 }
+
+/// 批量设置 HTTPS。上游 `request.BatchWebsiteHttps` 的常用字段。
+class WebsiteBatchHttps extends Equatable {
+  final List<int> ids;
+  final String taskID;
+  final bool enable;
+  final String type;
+  final int? websiteSSLId;
+  final String httpConfig;
+  final bool hsts;
+  final bool hstsIncludeSubDomains;
+  final String algorithm;
+  final List<String> sslProtocol;
+
+  const WebsiteBatchHttps({
+    required this.ids,
+    required this.taskID,
+    required this.enable,
+    this.type = 'existed',
+    this.websiteSSLId,
+    this.httpConfig = 'HTTPToHTTPS',
+    this.hsts = true,
+    this.hstsIncludeSubDomains = false,
+    this.algorithm = _defaultAlgorithm,
+    this.sslProtocol = const <String>['TLSv1.3', 'TLSv1.2'],
+  });
+
+  static const String _defaultAlgorithm =
+      'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:'
+      'ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:'
+      'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:'
+      'DHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:'
+      '!aNULL:!eNULL:!EXPORT:!DSS:!DES:!RC4:!3DES:!MD5:!PSK';
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'ids': ids,
+      'taskID': taskID,
+      'enable': enable,
+      'type': type,
+      if (websiteSSLId != null) 'websiteSSLId': websiteSSLId,
+      'httpConfig': httpConfig,
+      'hsts': hsts,
+      'hstsIncludeSubDomains': hstsIncludeSubDomains,
+      'algorithm': algorithm,
+      'SSLProtocol': sslProtocol,
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[
+        ids,
+        taskID,
+        enable,
+        type,
+        websiteSSLId,
+        httpConfig,
+        hsts,
+        hstsIncludeSubDomains,
+        algorithm,
+        sslProtocol,
+      ];
+}

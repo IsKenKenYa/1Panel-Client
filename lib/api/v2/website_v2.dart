@@ -443,6 +443,14 @@ class WebsiteV2Api {
     );
   }
 
+  /// 批量设置 HTTPS。
+  Future<void> batchSetHttps(WebsiteBatchHttps request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/batch/ssl'),
+      data: request.toJson(),
+    );
+  }
+
   Future<Map<String, dynamic>> getWebsiteProxy({required int id}) async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/proxies'),

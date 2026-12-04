@@ -142,6 +142,25 @@ class WebsiteRepository {
     await api.batchSetWebsiteGroup(ids: ids, groupId: groupId);
   }
 
+  /// 批量设置 HTTPS。
+  Future<void> batchSetHttps({
+    required List<int> ids,
+    int? sslId,
+    bool enable = true,
+    String httpConfig = 'HTTPToHTTPS',
+  }) async {
+    final api = await ensureWebsiteApi();
+    await api.batchSetHttps(
+      WebsiteBatchHttps(
+        ids: ids,
+        taskID: DateTime.now().millisecondsSinceEpoch.toString(),
+        enable: enable,
+        websiteSSLId: sslId,
+        httpConfig: httpConfig,
+      ),
+    );
+  }
+
 
   Future<void> changeDefaultServer({required int id}) async {
     final api = await ensureWebsiteApi();

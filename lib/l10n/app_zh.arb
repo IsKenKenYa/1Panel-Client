@@ -59,6 +59,7 @@
   "websitesSelectionEnable": "选择",
   "websitesSelectionDisable": "取消选择",
   "websitesSetGroupAction": "设置分组",
+  "websitesSetHttpsAction": "设置 HTTPS",
   "websitesLifecycleCreateTitle": "创建网站",
   "websitesLifecycleEditTitle": "编辑网站",
   "websitesLifecycleTypeLabel": "网站类型",
