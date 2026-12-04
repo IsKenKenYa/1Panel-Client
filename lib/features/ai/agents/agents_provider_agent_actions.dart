@@ -101,6 +101,31 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
+  Future<bool> updateAgentModelConfig({
+    required int agentId,
+    required int accountId,
+    required String model,
+  }) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.updateAgentModelConfig(
+        agentId: agentId,
+        accountId: accountId,
+        model: model,
+      );
+      await _loadAgents();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'update agent model config failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,

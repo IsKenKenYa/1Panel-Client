@@ -68,6 +68,21 @@ class AgentsRepository {
     await api.resetAgentToken(AgentTokenResetReq(id: id));
   }
 
+  Future<void> updateAgentModelConfig({
+    required int agentId,
+    required int accountId,
+    required String model,
+  }) async {
+    final api = await _getApi();
+    await api.updateAgentModelConfig(
+      AgentModelConfigUpdateReq(
+        agentId: agentId,
+        accountId: accountId,
+        model: model,
+      ),
+    );
+  }
+
   Future<AgentOverview> getAgentOverview(int agentId) async {
     final api = await _getApi();
     final response = await api.getAgentOverview(AgentOverviewReq(agentId: agentId));

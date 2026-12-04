@@ -3,6 +3,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
 import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
@@ -82,6 +83,79 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
     }
   }
 
+  Future<void> _configureModel(int agentId) async {
+    final l10n = context.l10n;
+    final provider = context.read<AgentsProvider>();
+    final accounts = provider.accounts;
+    if (accounts.isEmpty) {
+      SnackBarUtils.showError(context, l10n.aiAgentsModelConfigNoAccounts);
+      return;
+    }
+    final account = await showAppSelectionDialog<AgentAccountItem>(
+      context,
+      title: l10n.aiAgentsModelConfigAccount,
+      builder: (dialogContext) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final account in accounts)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(dialogContext).pop(account),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(account.name),
+                  Text(
+                    account.providerName,
+                    style: Theme.of(dialogContext).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (account == null || !mounted) return;
+    if (account.models.isEmpty) {
+      SnackBarUtils.showError(context, l10n.aiAgentsModelConfigNoModels);
+      return;
+    }
+    final modelId = await showAppSelectionDialog<String>(
+      context,
+      title: l10n.aiAgentsModelConfigModel,
+      builder: (dialogContext) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final model in account.models)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(dialogContext).pop(model.id),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(model.name),
+                  Text(
+                    model.id,
+                    style: Theme.of(dialogContext).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (modelId == null || !mounted) return;
+    final ok = await provider.updateAgentModelConfig(
+      agentId: agentId,
+      accountId: account.id,
+      model: modelId,
+    );
+    if (!mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -134,6 +208,13 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          IconButton(
+                            icon: const Icon(Icons.tune_outlined),
+                            tooltip: l10n.aiAgentsModelConfig,
+                            onPressed: agent.id == null
+                                ? null
+                                : () => _configureModel(agent.id!),
+                          ),
                           IconButton(
                             icon: const Icon(Icons.key_outlined),
                             tooltip: l10n.aiAgentsResetToken,

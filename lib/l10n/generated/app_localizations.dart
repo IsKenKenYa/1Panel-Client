@@ -17029,6 +17029,36 @@ abstract class AppLocalizations {
   /// **'The existing token will stop working immediately. Continue?'**
   String get aiAgentsResetTokenConfirmMessage;
 
+  /// No description provided for @aiAgentsModelConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Model config'**
+  String get aiAgentsModelConfig;
+
+  /// No description provided for @aiAgentsModelConfigAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose AI account'**
+  String get aiAgentsModelConfigAccount;
+
+  /// No description provided for @aiAgentsModelConfigModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose model'**
+  String get aiAgentsModelConfigModel;
+
+  /// No description provided for @aiAgentsModelConfigNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI accounts available'**
+  String get aiAgentsModelConfigNoAccounts;
+
+  /// No description provided for @aiAgentsModelConfigNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no models'**
+  String get aiAgentsModelConfigNoModels;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

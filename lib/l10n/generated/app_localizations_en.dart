@@ -9027,6 +9027,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'The existing token will stop working immediately. Continue?';
 
   @override
+  String get aiAgentsModelConfig => 'Model config';
+
+  @override
+  String get aiAgentsModelConfigAccount => 'Choose AI account';
+
+  @override
+  String get aiAgentsModelConfigModel => 'Choose model';
+
+  @override
+  String get aiAgentsModelConfigNoAccounts => 'No AI accounts available';
+
+  @override
+  String get aiAgentsModelConfigNoModels => 'This account has no models';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

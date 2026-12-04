@@ -8784,6 +8784,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentsResetTokenConfirmMessage => '现有令牌会立即失效，确认继续？';
 
   @override
+  String get aiAgentsModelConfig => '模型配置';
+
+  @override
+  String get aiAgentsModelConfigAccount => '选择 AI 账户';
+
+  @override
+  String get aiAgentsModelConfigModel => '选择模型';
+
+  @override
+  String get aiAgentsModelConfigNoAccounts => '没有可用的 AI 账户';
+
+  @override
+  String get aiAgentsModelConfigNoModels => '该账户没有可用模型';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override
