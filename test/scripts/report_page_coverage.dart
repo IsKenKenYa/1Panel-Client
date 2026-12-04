@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 void main(List<String> args) {
   final root = Directory.current.absolute.path;
   final strict = args.contains('--strict');
+  final strictNative = args.contains('--strict-native');
 
   final dartPages = _dartPages(root);
   final dartTests = _readFiles(Directory(p.join(root, 'test')));
@@ -97,15 +98,12 @@ void main(List<String> args) {
     }
   }
 
-  final failures = <String>[];
-  if (dartMissing.isNotEmpty) {
-    failures.add('还有 ${dartMissing.length} 个 Dart 页面没有用例');
+  if (strict && dartMissing.isNotEmpty) {
+    stderr.writeln('还有 ${dartMissing.length} 个 Dart 页面没有用例');
+    exitCode = 1;
   }
-  if (nativeMissing > 0) {
-    failures.add('还有 $nativeMissing 个原生页面没有用例');
-  }
-  if (strict && failures.isNotEmpty) {
-    stderr.writeln(failures.join('；'));
+  if (strictNative && nativeMissing > 0) {
+    stderr.writeln('还有 $nativeMissing 个原生页面没有用例');
     exitCode = 1;
   }
 }

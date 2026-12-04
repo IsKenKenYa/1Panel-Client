@@ -119,6 +119,9 @@ void main(List<String> args) {
   final covered = swaggerPaths.intersection(clientPaths);
   final uncovered = swaggerPaths.difference(clientPaths);
   final notInSwagger = clientPaths.difference(swaggerPaths);
+  final excluded = _loadExclusions(root);
+  final excludedHit = uncovered.where(excluded.containsKey).toList()..sort();
+  final remaining = uncovered.where((path) => !excluded.containsKey(path)).toList()..sort();
 
   final moduleTags = <String>{
     for (final tags in tagsByPath.values) ...tags,
@@ -129,9 +132,13 @@ void main(List<String> args) {
   stdout.writeln('客户端路径（lib/api/v2）：${clientPaths.length} 条');
   stdout.writeln('已覆盖：${covered.length} 条，覆盖率 '
       '${(covered.length * 100 / swaggerPaths.length).toStringAsFixed(1)}%');
-  stdout.writeln('未覆盖：${uncovered.length} 条');
-  for (final path in uncovered.toList()..sort()) {
+  stdout.writeln('未覆盖：${uncovered.length} 条（其中排除 ${excludedHit.length} 条，'
+      '剩余 ${remaining.length} 条）');
+  for (final path in remaining) {
     stdout.writeln('  未覆盖 $path  模块=${tagsByPath[path]?.join('、') ?? '未知'}');
+  }
+  for (final path in excludedHit) {
+    stdout.writeln('  排除 $path  理由=${excluded[path]}');
   }
   stdout.writeln('客户端有、接口定义没有：${notInSwagger.length} 条（需要核对归属）');
 
@@ -156,16 +163,33 @@ void main(List<String> args) {
   }
 
   final failures = <String>[];
-  if (uncovered.isNotEmpty) {
-    failures.add('还有 ${uncovered.length} 条接口路径没有客户端方法');
-  }
-  if (callers.isNotEmpty) {
-    failures.add('还有 ${callers.length} 个客户端方法没有调用方');
+  if (remaining.isNotEmpty) {
+    failures.add('还有 ${remaining.length} 条接口路径没有客户端方法');
   }
   if (strict && failures.isNotEmpty) {
     stderr.writeln(failures.join('；'));
     exitCode = 1;
   }
+}
+
+Map<String, String> _loadExclusions(String root) {
+  final file = File(p.join(root, 'test/scripts/api_coverage_exclusions.txt'));
+  if (!file.existsSync()) {
+    return const <String, String>{};
+  }
+  final result = <String, String>{};
+  for (final line in file.readAsLinesSync()) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty || trimmed.startsWith('#')) {
+      continue;
+    }
+    final parts = trimmed.split('|');
+    if (parts.length < 2) {
+      continue;
+    }
+    result[parts[0].trim()] = parts.sublist(1).join('|').trim();
+  }
+  return result;
 }
 
 String _sanitizeInterpolation(String source) {

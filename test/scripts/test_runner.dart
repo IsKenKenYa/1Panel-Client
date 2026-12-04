@@ -480,6 +480,16 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/check_l10n_generated_text.dart'],
     );
+    printHeader('接口覆盖检查');
+    final apiCoverageExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/report_api_coverage.dart', '--strict'],
+    );
+    printHeader('页面覆盖检查');
+    final pageCoverageExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/report_page_coverage.dart', '--strict'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -506,6 +516,8 @@ class TestRunner {
     if (l10nKeyParityExitCode != 0) failures++;
     if (l10nGeneratedSyncExitCode != 0) failures++;
     if (l10nGeneratedTextExitCode != 0) failures++;
+    if (apiCoverageExitCode != 0) failures++;
+    if (pageCoverageExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');
