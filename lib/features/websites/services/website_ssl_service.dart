@@ -75,8 +75,4 @@ class WebsiteSslService {
   Future<String?> downloadCertificate(int id) async {
     return _repository.downloadCertificate(id);
   }
-
-  Future<List<Map<String, dynamic>>> fetchSslOptions() async {
-    return _repository.getSslOptions();
-  }
 }

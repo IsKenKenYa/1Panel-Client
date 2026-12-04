@@ -141,31 +141,6 @@ class AlertService extends BaseComponent {
     });
   }
 
-  Future<PageResult<AlertConfigInfo>> searchConfigs({
-    int page = 1,
-    int pageSize = 20,
-  }) {
-    return runGuarded(() async {
-      final response = await (await _ensureApi()).searchAlertConfigs(
-        AlertConfigPageReq(
-          page: page,
-          pageSize: pageSize,
-          excludeTypes: hiddenConfigTypes,
-        ),
-      );
-      final result = response.data ?? emptyPageResult<AlertConfigInfo>();
-      return PageResult<AlertConfigInfo>(
-        items: result.items
-            .where((item) => !hiddenConfigTypes.contains(item.type))
-            .toList(growable: false),
-        total: result.total,
-        page: result.page,
-        pageSize: result.pageSize,
-        totalPages: result.totalPages,
-      );
-    });
-  }
-
   Future<void> deleteConfig(int id) {
     return runGuarded(() async {
       await (await _ensureApi()).deleteAlertConfig(OperateByID(id: id));

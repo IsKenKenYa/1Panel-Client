@@ -410,12 +410,6 @@ class FileTransferService {
       await randomAccessFile.close();
     }
   }
-
-  /// 通知服务端放弃一次分片上传并清理临时分片。
-  Future<void> cancelChunkedUpload(String uploadID) async {
-    final api = await _repository.getApi();
-    await api.stopChunkUpload(uploadID);
-  }
 }
 
 class _UploadCancelled implements Exception {

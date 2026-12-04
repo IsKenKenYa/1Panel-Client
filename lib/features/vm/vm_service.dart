@@ -3,7 +3,6 @@ import '../../core/services/base_component.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/vm/vm_models.dart';
 import '../../data/models/vm/vm_resource_models.dart';
-import '../../data/repositories/page_result_fallbacks.dart';
 import '../../data/repositories/vm_repository.dart';
 
 /// 虚拟机业务服务。
@@ -282,15 +281,6 @@ class VMService extends BaseComponent {
     return runGuarded(() async {
       final response = await (await _ensureApi()).listVMIso();
       return response.data ?? const <VMIsoItem>[];
-    });
-  }
-
-  Future<PageResult<VMIsoItem>> searchIso({String? info, int page = 1, int pageSize = 20}) {
-    return runGuarded(() async {
-      final response = await (await _ensureApi()).searchVMIso(
-        SearchWithPage(info: info, page: page, pageSize: pageSize),
-      );
-      return response.data ?? emptyPageResult<VMIsoItem>();
     });
   }
 

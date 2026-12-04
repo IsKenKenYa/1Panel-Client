@@ -308,22 +308,6 @@ class VMV2Api {
     );
   }
 
-  /// 分页查询 ISO。
-  Future<Response<PageResult<VMIsoItem>>> searchVMIso(
-      SearchWithPage request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/vms/iso/search'),
-      data: request.toJson(),
-    );
-    return ApiResponseParser.withData(
-      response,
-      PageResult.fromJson(
-        ApiResponseParser.asMap(response.data),
-        (dynamic item) => VMIsoItem.fromJson(item as Map<String, dynamic>),
-      ),
-    );
-  }
-
   /// 新建 ISO 记录（异步任务）。
   Future<Response<void>> createVMIso(VMIsoCreate request) async {
     return await _client.post<void>(
