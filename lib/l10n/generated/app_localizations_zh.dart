@@ -13226,6 +13226,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get panelSessionSignInAction => '登录面板账号';
 
   @override
+  String get panelSessionPasskeyLogin => '使用通行密钥登录';
+
+  @override
   String get panelSessionSignOutAction => '结束会话';
 
   @override

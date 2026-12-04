@@ -87,6 +87,12 @@ class PanelAccountSecurityProvider extends ChangeNotifier
   bool get isBusy => _isBusy;
   bool get needsCaptcha => _needsCaptcha;
   bool get passkeySetting => _passkeySetting;
+
+  /// 当前服务器与设备是否都支持通行密钥登录。
+  bool get passkeyLoginAvailable =>
+      _passkeySetting &&
+      _passkeyAvailability.isSupported &&
+      _passkeyService.hasRelyingPartyAssociation(server.url);
   String? get panelLanguage => _panelLanguage;
   CaptchaData? get captcha => _captcha;
   String? get mfaPendingSessionId => _mfaPendingSessionId;
@@ -319,6 +325,54 @@ class PanelAccountSecurityProvider extends ChangeNotifier
       return false;
     } finally {
       _pendingAuthFuture = null;
+      if (epoch == _sessionEpoch && !isDisposed) {
+        _isAuthenticating = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// 用通行密钥登录面板会话。
+  Future<bool> signInWithPasskey() async {
+    if (!isSessionLoginSupported || !passkeyLoginAvailable) return false;
+    if (_pendingSignOutFuture != null) {
+      await _pendingSignOutFuture;
+    }
+    if (isDisposed || !isUntrustedTransportConfirmed) return false;
+    _isAuthenticating = true;
+    _loginError = null;
+    _loginErrorKey = null;
+    final epoch = _sessionEpoch;
+    notifyListeners();
+    try {
+      final begin = await _sessionClient.beginPasskeyLogin();
+      if (epoch != _sessionEpoch || isDisposed) return false;
+      final credential = await _passkeyService.authenticateCredential(
+        Map<String, dynamic>.from(begin.publicKey as Map),
+      );
+      if (epoch != _sessionEpoch || isDisposed) return false;
+      final result = await _sessionClient.finishPasskeyLogin(
+        sessionId: begin.sessionId!,
+        credential: credential,
+      );
+      if (epoch != _sessionEpoch || isDisposed) return false;
+      if (result.authenticated) {
+        return await _hydrateAuthenticatedSession(epoch);
+      }
+      _loginError = '登录失败';
+      _loginErrorKey = 'ErrSessionLoginFailed';
+      return false;
+    } catch (error, stackTrace) {
+      if (epoch != _sessionEpoch || isDisposed) return false;
+      appLogger.wWithPackage(
+        'features.security.panel_account_security',
+        'passkey login failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _setLoginError(error);
+      return false;
+    } finally {
       if (epoch == _sessionEpoch && !isDisposed) {
         _isAuthenticating = false;
         notifyListeners();

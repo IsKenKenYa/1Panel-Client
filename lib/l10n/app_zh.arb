@@ -5232,6 +5232,7 @@
     }
   },
   "panelSessionSignInAction": "登录面板账号",
+  "panelSessionPasskeyLogin": "使用通行密钥登录",
   "panelSessionSignOutAction": "结束会话",
   "panelSessionAuthTitle": "1Panel 会话验证",
   "panelSessionCaptchaLabel": "图形验证码结果",

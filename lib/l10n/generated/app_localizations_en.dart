@@ -13636,6 +13636,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelSessionSignInAction => 'Sign in';
 
   @override
+  String get panelSessionPasskeyLogin => 'Sign in with passkey';
+
+  @override
   String get panelSessionSignOutAction => 'End session';
 
   @override

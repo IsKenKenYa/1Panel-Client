@@ -5557,6 +5557,10 @@
     }
   },
   "panelSessionSignInAction": "Sign in",
+  "panelSessionPasskeyLogin": "Sign in with passkey",
+  "@panelSessionPasskeyLogin": {
+    "description": "Button that signs in with a passkey"
+  },
   "panelSessionSignOutAction": "End session",
   "panelSessionAuthTitle": "1Panel session login",
   "panelSessionCaptchaLabel": "Verification answer",

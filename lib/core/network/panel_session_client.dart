@@ -277,6 +277,56 @@ class PanelSessionClient {
     return _parseLoginResult(data);
   }
 
+  /// 发起通行密钥登录，返回会话编号与挑战。
+  Future<PasskeyBeginResponse> beginPasskeyLogin() async {
+    final data = await _requestMap(
+      'POST',
+      '/core/auth/passkey/begin',
+      options: DioClient.sensitiveOptions,
+    );
+    final parsed = PasskeyBeginResponse.fromJson(data);
+    if ((parsed.sessionId ?? '').isEmpty || parsed.publicKey is! Map) {
+      throw const FormatException('Invalid Passkey login challenge');
+    }
+    return parsed;
+  }
+
+  /// 完成通行密钥登录，返回登录结果。
+  Future<PanelSessionLoginResult> finishPasskeyLogin({
+    required String sessionId,
+    required Map<String, dynamic> credential,
+  }) async {
+    final data = await _requestMap(
+      'POST',
+      '/core/auth/passkey/finish',
+      data: credential,
+      options: DioClient.sensitiveOptions.copyWith(
+        headers: <String, dynamic>{'Passkey-Session': sessionId},
+      ),
+    );
+    return _parseLoginResult(data);
+  }
+
+  /// 更新 API 接口配置。
+  Future<void> updateApiConfig(Map<String, dynamic> config) async {
+    await _requestData(
+      'POST',
+      '/core/auth/api/update',
+      data: config,
+      options: DioClient.sensitiveOptions,
+    );
+  }
+
+  /// 密码到期后重置。
+  Future<void> resetExpiredPassword(Map<String, dynamic> request) async {
+    await _requestData(
+      'POST',
+      '/core/auth/expired/reset',
+      data: request,
+      options: DioClient.sensitiveOptions,
+    );
+  }
+
   Future<PanelCurrentUserInfo> getCurrentUser() async {
     final data = await _requestMap(
       'GET',

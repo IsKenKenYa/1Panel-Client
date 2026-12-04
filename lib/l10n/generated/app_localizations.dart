@@ -25717,6 +25717,12 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get panelSessionSignInAction;
 
+  /// Button that signs in with a passkey
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with passkey'**
+  String get panelSessionPasskeyLogin;
+
   /// No description provided for @panelSessionSignOutAction.
   ///
   /// In en, this message translates to:
