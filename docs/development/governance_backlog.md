@@ -607,6 +607,26 @@
 - 验收：两个入口可用；`check_flutter_ui_guards` 通过；至少一条 widget 用例覆盖提交成功与失败提示。
 - 风险：密码到期状态需要先确认登录返回里哪个字段表示到期；实现前用真实面板或前端调用链路核对。
 
+### T-B34 网站批五个功能入口
+
+- 对应问题：`/websites/batch/ssl`、`/websites/crosssite`、`/websites/exec/composer`、`/websites/group/change`、`/websites/rewrite/custom` 没有客户端与界面。
+- 前置：无。
+- 状态：待领取（I-148 登记）。
+- 现象：这五个能力分散在批量操作、站点配置与分组管理里，上游前端分别位于 `views/website/website/batch-op/https.vue`、站点配置的跨站访问与 Composer 面板、`config/basic/rewrite`。
+- 处理方式：先定界面归属（批量 HTTPS 放网站列表批量操作；跨站访问与 Composer 放站点配置页；分组迁移放分组管理页；自定义伪静态放伪静态配置页），再补请求模型与服务方法，最后接界面。
+- 验收：五个入口可用；`check_flutter_ui_guards` 通过；每个入口至少一条 widget 用例。
+- 风险：批量 HTTPS 与证书选择耦合，需要先确认证书选择组件复用位置；分组迁移需要先确认分组名是否允许重命名。
+
+### T-B35 通知渠道管理页与告警配置搜索
+
+- 对应问题：`/alert/config/search` 没有客户端方法，通知渠道目前只在告警规则表单里作为选项读取。
+- 前置：无。
+- 状态：待领取（I-148 登记）。
+- 现象：上游前端有通知渠道管理页（增删改查与分页搜索），本仓只有渠道列表读取，供规则表单选择。
+- 处理方式：新增通知渠道管理页与路由，列表走 `/alert/config/search`，增删改走已有的 `/alert/config/update` 与 `/alert/config/del`。
+- 验收：渠道页可搜索、可增删改；至少一条 widget 用例；覆盖脚本从 7 条缺口降到 6 条。
+- 风险：渠道类型较多，新增渠道表单需要按类型区分字段，先确认哪些类型在本期做。
+
 ## 任务依赖图
 
 ```mermaid
