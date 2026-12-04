@@ -185,6 +185,27 @@ class SettingsService {
     });
   }
 
+  Future<Map<String, dynamic>?> getTerminalAiSetting() async {
+    final apiClient = await _getApi();
+    final response = await apiClient.searchTerminalAi();
+    return response.data;
+  }
+
+  Future<void> updateTerminalAiSetting({
+    required bool enable,
+    String? accountId,
+    String? prefix,
+    String? riskCommands,
+  }) async {
+    final apiClient = await _getApi();
+    await apiClient.updateTerminalAi(<String, dynamic>{
+      'aiStatus': enable ? 'Enable' : 'Disable',
+      if (accountId != null) 'aiAccountId': accountId,
+      if (prefix != null) 'aiPrefix': prefix,
+      if (riskCommands != null) 'aiRiskCommands': riskCommands,
+    });
+  }
+
   Future<List<Map<String, dynamic>>?> getBackupAccountOptions() async {
     final apiClient = await _getApi();
     final response = await apiClient.getBackupAccountOptions();

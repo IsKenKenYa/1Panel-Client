@@ -3815,6 +3815,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a whole number in the allowed range';
 
   @override
+  String get terminalSettingsAiTitle => 'AI Assistant';
+
+  @override
+  String get terminalSettingsAiEnable => 'Enable AI assistant';
+
+  @override
+  String get terminalSettingsAiAccount => 'AI account';
+
+  @override
+  String get terminalSettingsAiAccountField => 'AI account ID';
+
+  @override
+  String get terminalSettingsAiPrefix => 'Command prefix';
+
+  @override
+  String get terminalSettingsAiPrefixField => 'Prefix added before AI commands';
+
+  @override
+  String get terminalSettingsAiRiskCommands => 'Risk commands';
+
+  @override
+  String get terminalSettingsAiRiskCommandsField =>
+      'Commands that require confirmation';
+
+  @override
   String get panelSettingsInterface => 'Interface Settings';
 
   @override

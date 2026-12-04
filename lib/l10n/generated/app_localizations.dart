@@ -7118,6 +7118,54 @@ abstract class AppLocalizations {
   /// **'Enter a whole number in the allowed range'**
   String get fileHistorySettingsInvalidNumber;
 
+  /// No description provided for @terminalSettingsAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Assistant'**
+  String get terminalSettingsAiTitle;
+
+  /// No description provided for @terminalSettingsAiEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable AI assistant'**
+  String get terminalSettingsAiEnable;
+
+  /// No description provided for @terminalSettingsAiAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account'**
+  String get terminalSettingsAiAccount;
+
+  /// No description provided for @terminalSettingsAiAccountField.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account ID'**
+  String get terminalSettingsAiAccountField;
+
+  /// No description provided for @terminalSettingsAiPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Command prefix'**
+  String get terminalSettingsAiPrefix;
+
+  /// No description provided for @terminalSettingsAiPrefixField.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix added before AI commands'**
+  String get terminalSettingsAiPrefixField;
+
+  /// No description provided for @terminalSettingsAiRiskCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk commands'**
+  String get terminalSettingsAiRiskCommands;
+
+  /// No description provided for @terminalSettingsAiRiskCommandsField.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands that require confirmation'**
+  String get terminalSettingsAiRiskCommandsField;
+
   /// No description provided for @panelSettingsInterface.
   ///
   /// In en, this message translates to:

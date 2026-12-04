@@ -192,6 +192,54 @@ class SettingsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  bool _terminalAiEnabled = false;
+  String? _terminalAiAccountId;
+  String? _terminalAiPrefix;
+  String? _terminalAiRiskCommands;
+
+  bool get terminalAiEnabled => _terminalAiEnabled;
+  String? get terminalAiAccountId => _terminalAiAccountId;
+  String? get terminalAiPrefix => _terminalAiPrefix;
+  String? get terminalAiRiskCommands => _terminalAiRiskCommands;
+
+  Future<bool> loadTerminalAiSetting() async {
+    try {
+      final setting = await _service.getTerminalAiSetting();
+      if (isDisposed) return false;
+      _terminalAiEnabled =
+          setting?['aiStatus']?.toString().toLowerCase() == 'enable';
+      _terminalAiAccountId = setting?['aiAccountId']?.toString();
+      _terminalAiPrefix = setting?['aiPrefix']?.toString();
+      _terminalAiRiskCommands = setting?['aiRiskCommands']?.toString();
+      notifyListeners();
+      return true;
+    } catch (e, stackTrace) {
+      _setError('加载终端 AI 设置', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  Future<bool> updateTerminalAiSetting({
+    required bool enable,
+    String? accountId,
+    String? prefix,
+    String? riskCommands,
+  }) async {
+    try {
+      await _service.updateTerminalAiSetting(
+        enable: enable,
+        accountId: accountId,
+        prefix: prefix,
+        riskCommands: riskCommands,
+      );
+      await loadTerminalAiSetting();
+      return true;
+    } catch (e, stackTrace) {
+      _setError('更新终端 AI 设置', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
   Future<bool> loadNetworkInterfaces() async {
     try {
       final interfaces = await _service.getNetworkInterfaces();

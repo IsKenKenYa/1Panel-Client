@@ -3670,6 +3670,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileHistorySettingsInvalidNumber => '请输入范围内的整数';
 
   @override
+  String get terminalSettingsAiTitle => 'AI 助手';
+
+  @override
+  String get terminalSettingsAiEnable => '启用 AI 助手';
+
+  @override
+  String get terminalSettingsAiAccount => 'AI 账户';
+
+  @override
+  String get terminalSettingsAiAccountField => 'AI 账户 ID';
+
+  @override
+  String get terminalSettingsAiPrefix => '命令前缀';
+
+  @override
+  String get terminalSettingsAiPrefixField => 'AI 命令前追加的前缀';
+
+  @override
+  String get terminalSettingsAiRiskCommands => '风险命令';
+
+  @override
+  String get terminalSettingsAiRiskCommandsField => '需要确认的命令';
+
+  @override
   String get panelSettingsInterface => '界面设置';
 
   @override

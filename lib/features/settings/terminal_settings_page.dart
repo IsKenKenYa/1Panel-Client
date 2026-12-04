@@ -57,6 +57,7 @@ class _TerminalSettingsPageState extends State<TerminalSettingsPage> {
 
   Future<bool> _load() async {
     if (!await _provider.loadTerminalSettings() || !mounted) return false;
+    await _provider.loadTerminalAiSetting();
     return _provider.loadSSHConnection();
   }
 
@@ -205,6 +206,77 @@ class _TerminalSettingsPageState extends State<TerminalSettingsPage> {
                         onSave: (color) => provider.updateTerminalSettings(
                           foregroundColor: _toHex(color),
                         ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDesignTokens.spacingMd),
+                SectionCard(
+                  title: l10n.terminalSettingsAiTitle,
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      SwitchListTile.adaptive(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignTokens.spacingLg,
+                        ),
+                        secondary: const Icon(Icons.auto_awesome_outlined),
+                        title: Text(l10n.terminalSettingsAiEnable),
+                        value: provider.terminalAiEnabled,
+                        onChanged: (value) async {
+                          final success = await provider.updateTerminalAiSetting(
+                            enable: value,
+                            accountId: provider.terminalAiAccountId,
+                            prefix: provider.terminalAiPrefix,
+                            riskCommands: provider.terminalAiRiskCommands,
+                          );
+                          if (!context.mounted) return;
+                          if (success) {
+                            SnackBarUtils.showSuccess(
+                              context,
+                              l10n.commonSaveSuccess,
+                            );
+                          } else {
+                            SnackBarUtils.showError(
+                              context,
+                              l10n.commonSaveFailed,
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                SectionEntryList(
+                  items: [
+                    SectionEntryItem(
+                      icon: Icons.account_circle_outlined,
+                      title: l10n.terminalSettingsAiAccount,
+                      subtitle: provider.terminalAiAccountId ?? '-',
+                      onTap: () => _editTerminalAiField(
+                        context,
+                        provider,
+                        field: _TerminalAiField.account,
+                      ),
+                    ),
+                    SectionEntryItem(
+                      icon: Icons.text_fields_outlined,
+                      title: l10n.terminalSettingsAiPrefix,
+                      subtitle: provider.terminalAiPrefix ?? '-',
+                      onTap: () => _editTerminalAiField(
+                        context,
+                        provider,
+                        field: _TerminalAiField.prefix,
+                      ),
+                    ),
+                    SectionEntryItem(
+                      icon: Icons.warning_amber_outlined,
+                      title: l10n.terminalSettingsAiRiskCommands,
+                      subtitle: provider.terminalAiRiskCommands ?? '-',
+                      onTap: () => _editTerminalAiField(
+                        context,
+                        provider,
+                        field: _TerminalAiField.riskCommands,
                       ),
                     ),
                   ],
@@ -658,7 +730,77 @@ class _TerminalSettingsPageState extends State<TerminalSettingsPage> {
       SnackBarUtils.showError(context, l10n.commonSaveFailed);
     }
   }
+
+  Future<void> _editTerminalAiField(
+    BuildContext context,
+    SettingsProvider provider, {
+    required _TerminalAiField field,
+  }) async {
+    final l10n = context.l10n;
+    switch (field) {
+      case _TerminalAiField.account:
+        final value = await showAppTextInputDialog(
+          context,
+          title: l10n.terminalSettingsAiAccount,
+          labelText: l10n.terminalSettingsAiAccountField,
+          initialValue: provider.terminalAiAccountId ?? '',
+          allowEmpty: true,
+          keyboardType: TextInputType.number,
+        );
+        if (value == null || !context.mounted) return;
+        _applyTerminalAi(
+          context,
+          provider,
+          accountId: value.trim().isEmpty ? null : value.trim(),
+        );
+      case _TerminalAiField.prefix:
+        final value = await showAppTextInputDialog(
+          context,
+          title: l10n.terminalSettingsAiPrefix,
+          labelText: l10n.terminalSettingsAiPrefixField,
+          initialValue: provider.terminalAiPrefix ?? '',
+          allowEmpty: true,
+        );
+        if (value == null || !context.mounted) return;
+        _applyTerminalAi(context, provider, prefix: value.trim());
+      case _TerminalAiField.riskCommands:
+        final value = await showAppTextInputDialog(
+          context,
+          title: l10n.terminalSettingsAiRiskCommands,
+          labelText: l10n.terminalSettingsAiRiskCommandsField,
+          initialValue: provider.terminalAiRiskCommands ?? '',
+          allowEmpty: true,
+          maxLines: 4,
+        );
+        if (value == null || !context.mounted) return;
+        _applyTerminalAi(context, provider, riskCommands: value.trim());
+    }
+  }
+
+  Future<void> _applyTerminalAi(
+    BuildContext context,
+    SettingsProvider provider, {
+    String? accountId,
+    String? prefix,
+    String? riskCommands,
+  }) async {
+    final l10n = context.l10n;
+    final success = await provider.updateTerminalAiSetting(
+      enable: provider.terminalAiEnabled,
+      accountId: accountId ?? provider.terminalAiAccountId,
+      prefix: prefix ?? provider.terminalAiPrefix,
+      riskCommands: riskCommands ?? provider.terminalAiRiskCommands,
+    );
+    if (!context.mounted) return;
+    if (success) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
+    }
+  }
 }
+
+enum _TerminalAiField { account, prefix, riskCommands }
 
 Future<void> showTerminalConnectionDialog(
   BuildContext context,
