@@ -30,7 +30,7 @@
 
 ### 2.2 容器与编排批
 
-本批 8 条路径已在 I-144 恢复客户端与仓库方法：`/containers/compose/pin`、`/containers/daemonjson/update`、`/containers/ipv6option/update`、`/containers/logoption/update`、`/containers/limit`、`/containers/repo/search`、`/containers/repo/status`、`/containers/template/batch`。其中 daemonjson、ipv6option、logoption、limit 四条已接到 Docker 配置页的高级菜单；compose 固定、仓库搜索与状态、模版批量四条界面入口在 I-145 补。
+本批 8 条路径已在 I-144 恢复客户端与仓库方法：`/containers/compose/pin`、`/containers/daemonjson/update`、`/containers/ipv6option/update`、`/containers/logoption/update`、`/containers/limit`、`/containers/repo/search`、`/containers/repo/status`、`/containers/template/batch`。其中 daemonjson、ipv6option、logoption、limit、repo/search、repo/status 六条已接到 Docker 配置页的高级菜单，compose 固定已接到编排卡片菜单；模版批量的界面入口登记为 T-B32（跨服务器导入）。
 
 ### 2.3 通行密钥与认证批
 
