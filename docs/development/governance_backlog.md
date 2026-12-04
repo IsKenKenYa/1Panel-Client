@@ -717,3 +717,13 @@ flowchart TD
 - 处理方式：首次推送后查看 Windows 工作流结果；失败时按报错修 C# 用例或项目引用，不降级为注释式登记。
 - 验收：Windows 工作流的 `dotnet test` 步骤通过，并把结果日期写进页面覆盖清单。
 - 风险：Windows 工作流只在 `dev-v2` 分支触发，验证时机取决于合并节奏。
+
+### T-B40 鸿蒙 ohosTest 缺少可执行验证环境
+
+- 对应问题：I-167 新增的 `PageInventory.test.ets` 需要 Flutter-OH 与 DevEco 环境执行 `ohosTest`，本机没有这两套工具，CI 也没有鸿蒙工作流。
+- 前置：安装 Flutter-OH 与 DevEco Studio，配置 `DEVECO_SDK_HOME`，或新增鸿蒙 CI 工作流。
+- 状态：待验证（I-167 登记）。
+- 现象：页面清单用例已登记在 `List.test.ets`，本机只能验证清单与目录一致，无法执行 ArkTS 用例。
+- 处理方式：按 `docs/development/harmonyos_build_and_sideload.md` 准备环境后执行 `hvigorw test`；或在 CI 增加鸿蒙测试步骤。
+- 验收：`ohosTest` 至少运行一次并输出通过记录，结果日期写进页面覆盖清单。
+- 风险：鸿蒙工具链版本与 Flutter-OH 必须匹配 3.44.9+ohos-1.0.0，环境准备耗时较长。

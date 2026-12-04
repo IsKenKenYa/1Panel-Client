@@ -34,7 +34,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 行覆盖率 | 已退出门禁（I-143）；需要时手动 `flutter test --coverage` 后用 `report_changed_coverage.dart` 查看 | `flutter-coverage.yml` 已删除 |
 | 接口覆盖 | 808/810（99.8%），剩余 2 条在排除清单里有理由 | `report_api_coverage.dart --strict` |
 | 页面覆盖 | Dart 163/163（缺口 0）；原生页面不在本门禁内 | `report_page_coverage.dart --strict` |
-| 门禁脚本 | 25 个接入 unit；CI 的 `flutter-ci.yml` 与 unit 用同一批命令 | `test_runner.dart`、`flutter-ci.yml` |
+| 门禁脚本 | 26 个接入 unit；CI 的 `flutter-ci.yml` 与 unit 用同一批命令 | `test_runner.dart`、`flutter-ci.yml` |
 
 ## 已完成的迭代（按主题归并）
 

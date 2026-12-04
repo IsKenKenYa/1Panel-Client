@@ -13,9 +13,9 @@
 | iOS（`ios/Runner/UI`） | 41 | 41 | 0 |
 | macOS（`macos/Runner/UI`） | 35 | 35 | 0 |
 | Windows（`windows/runner/native_host`） | 23 | 23 | 0 |
-| HarmonyOS（`ohos/entry/src/main/ets/native_ui`） | 63 | 0 | 63 |
+| HarmonyOS（`ohos/entry/src/main/ets/native_ui`） | 63 | 63 | 0 |
 
-原生页面的「有用例」统计测试工程里出现的页面文件名或该文件声明的任一类名。iOS 在 I-163、macOS 在 I-165、Windows 在 I-166 各新增 `ModulePageInventoryTests`，用编译期类型引用覆盖页面文件；渲染与交互行为由既有容器日志用例和桥接约定用例承担。鸿蒙仍未建立页面级用例。
+原生页面的「有用例」统计测试工程里出现的页面文件名或该文件声明的任一类名。iOS、macOS 与 Windows 在 I-163 至 I-166 各新增 `ModulePageInventoryTests`，用编译期类型引用覆盖页面文件；鸿蒙在 I-167 新增 `PageInventory.test.ets`，页面名清单由 `check_harmony_page_inventory.dart` 与本机目录对齐。
 
 ## 2. Dart 页面缺口分布
 
@@ -32,7 +32,7 @@ Dart 页面缺口已归零：163 个页面各有至少一条 widget 用例。
 | 网站 | 14 |
 | 运行时、设置与三个单页模块 | 11 |
 
-Dart 页面从 73 个缺口逐步补到 0，iOS、macOS 与 Windows 页面缺口在 I-163、I-165、I-166 归零；鸿蒙仍未覆盖，见第 3 节。
+Dart 页面从 73 个缺口逐步补到 0；iOS、macOS、Windows 与鸿蒙的页面清单用例在 I-163 至 I-167 建立，缺口全部归零。
 
 ## 3. 原生页面缺口
 
@@ -48,17 +48,17 @@ Dart 页面从 73 个缺口逐步补到 0，iOS、macOS 与 Windows 页面缺口
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
 | Dart 页面：每页一个 widget 用例 | 163/163 | 0 |
-| iOS 页面 | 1/41 | 40 |
-| macOS 页面 | 1/35 | 34 |
-| Windows 页面 | 0/23 | 23 |
-| 鸿蒙页面 | 0/63 | 63 |
+| iOS 页面 | 41/41 | 0 |
+| macOS 页面 | 35/35 | 0 |
+| Windows 页面 | 23/23 | 0 |
+| 鸿蒙页面 | 63/63 | 0 |
 
 ## 5. 执行顺序
 
 1. Dart 页面按模块补齐，每个模块一个批次，与端点恢复批次合并成同一轮闭环。
 2. Windows 页面用例在最容易跑的本机环境补齐（dotnet test）。
 3. iOS 与 macOS 页面用例同批，跑两个 xcodebuild 测试。
-4. 鸿蒙页面用例在本机无法运行时，用例与命令写进文档与 CI 配置，本地记为未验证原因。
+4. 鸿蒙页面清单用例由 `PageInventory.test.ets` 与 `check_harmony_page_inventory.dart` 共同承担；本机没有 Flutter-OH 时，清单门禁在本机执行，用例运行记为未验证。
 
 ## 6. 复跑
 
