@@ -9079,6 +9079,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAccountModelFieldReasoning => 'Reasoning';
 
   @override
+  String get aiAgentChannelsTitle => 'Agent channels';
+
+  @override
+  String get aiAgentChannelsFeishu => 'Feishu';
+
+  @override
+  String get aiAgentChannelsTelegram => 'Telegram';
+
+  @override
+  String get aiAgentChannelsEnabled => 'Enabled';
+
+  @override
+  String get aiAgentChannelsDisabled => 'Disabled';
+
+  @override
+  String get aiAgentChannelsDmPolicy => 'DM policy';
+
+  @override
+  String get aiAgentChannelsBotName => 'Bot name';
+
+  @override
+  String get aiAgentChannelsAppId => 'App ID';
+
+  @override
+  String get aiAgentChannelsAppSecret => 'App secret';
+
+  @override
+  String get aiAgentChannelsBotToken => 'Bot token';
+
+  @override
+  String get aiAgentChannelsProxy => 'Proxy';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

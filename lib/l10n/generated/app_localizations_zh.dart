@@ -8835,6 +8835,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAccountModelFieldReasoning => '推理模式';
 
   @override
+  String get aiAgentChannelsTitle => '智能体渠道';
+
+  @override
+  String get aiAgentChannelsFeishu => '飞书';
+
+  @override
+  String get aiAgentChannelsTelegram => 'Telegram';
+
+  @override
+  String get aiAgentChannelsEnabled => '已启用';
+
+  @override
+  String get aiAgentChannelsDisabled => '未启用';
+
+  @override
+  String get aiAgentChannelsDmPolicy => '私聊策略';
+
+  @override
+  String get aiAgentChannelsBotName => '机器人名称';
+
+  @override
+  String get aiAgentChannelsAppId => '应用 ID';
+
+  @override
+  String get aiAgentChannelsAppSecret => '应用密钥';
+
+  @override
+  String get aiAgentChannelsBotToken => '机器人令牌';
+
+  @override
+  String get aiAgentChannelsProxy => '代理地址';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

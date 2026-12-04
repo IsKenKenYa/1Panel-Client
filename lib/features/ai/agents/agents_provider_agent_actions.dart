@@ -126,6 +126,49 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
+  Future<AgentFeishuConfig> fetchFeishuConfig(int agentId) {
+    return _repository.getFeishuConfig(agentId);
+  }
+
+  Future<AgentTelegramConfig> fetchTelegramConfig(int agentId) {
+    return _repository.getTelegramConfig(agentId);
+  }
+
+  Future<bool> updateFeishuConfig(AgentFeishuConfigUpdateReq request) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.updateFeishuConfig(request);
+      await refreshSelectedAgent();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'update feishu config failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<bool> updateTelegramConfig(
+      AgentTelegramConfigUpdateReq request) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.updateTelegramConfig(request);
+      await refreshSelectedAgent();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'update telegram config failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,

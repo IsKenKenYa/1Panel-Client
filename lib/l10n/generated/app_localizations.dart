@@ -17131,6 +17131,72 @@ abstract class AppLocalizations {
   /// **'Reasoning'**
   String get aiAccountModelFieldReasoning;
 
+  /// No description provided for @aiAgentChannelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent channels'**
+  String get aiAgentChannelsTitle;
+
+  /// No description provided for @aiAgentChannelsFeishu.
+  ///
+  /// In en, this message translates to:
+  /// **'Feishu'**
+  String get aiAgentChannelsFeishu;
+
+  /// No description provided for @aiAgentChannelsTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get aiAgentChannelsTelegram;
+
+  /// No description provided for @aiAgentChannelsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get aiAgentChannelsEnabled;
+
+  /// No description provided for @aiAgentChannelsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get aiAgentChannelsDisabled;
+
+  /// No description provided for @aiAgentChannelsDmPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'DM policy'**
+  String get aiAgentChannelsDmPolicy;
+
+  /// No description provided for @aiAgentChannelsBotName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot name'**
+  String get aiAgentChannelsBotName;
+
+  /// No description provided for @aiAgentChannelsAppId.
+  ///
+  /// In en, this message translates to:
+  /// **'App ID'**
+  String get aiAgentChannelsAppId;
+
+  /// No description provided for @aiAgentChannelsAppSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'App secret'**
+  String get aiAgentChannelsAppSecret;
+
+  /// No description provided for @aiAgentChannelsBotToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot token'**
+  String get aiAgentChannelsBotToken;
+
+  /// No description provided for @aiAgentChannelsProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get aiAgentChannelsProxy;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

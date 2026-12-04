@@ -235,6 +235,16 @@ class AgentsRepository {
     return response.data ?? const AgentTelegramConfig();
   }
 
+  Future<void> updateFeishuConfig(AgentFeishuConfigUpdateReq request) async {
+    final api = await _getApi();
+    await api.updateAgentFeishuConfig(request);
+  }
+
+  Future<void> updateTelegramConfig(AgentTelegramConfigUpdateReq request) async {
+    final api = await _getApi();
+    await api.updateAgentTelegramConfig(request);
+  }
+
   Future<AgentDiscordConfig> getDiscordConfig(int agentId) async {
     final api = await _getApi();
     final response =
