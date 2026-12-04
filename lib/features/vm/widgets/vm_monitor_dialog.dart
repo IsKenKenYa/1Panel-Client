@@ -287,10 +287,3 @@ class _MonitorRow extends StatelessWidget {
     return '${bytesPerSecond.toStringAsFixed(0)} B/s';
   }
 }
-
-/// 供弹层读取实时统计的扩展：经 Provider 取数，避免弹层直连 API。
-extension VmStatsReader on BuildContext {
-  Future<VMStats> readVmStats(String name) {
-    return Provider.of<VmProvider>(this, listen: false).getStats(name);
-  }
-}

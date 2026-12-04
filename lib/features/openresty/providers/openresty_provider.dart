@@ -207,14 +207,6 @@ class OpenRestyProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Map<String, dynamic> _decodeJsonObject(String value) {
-    final decoded = jsonDecode(value);
-    if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('JSON must be an object');
-    }
-    return decoded;
-  }
-
   String _prettyJson(Object? value) {
     if (value == null) {
       return '';

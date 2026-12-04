@@ -69,11 +69,6 @@ class AppLockController extends ChangeNotifier with SafeChangeNotifier {
         notifyListeners();
       });
 
-  Future<void> refreshAvailability() async {
-    _availability = await _localAuthService.checkAvailability();
-    notifyListeners();
-  }
-
   Future<bool> enableWithVerification({required String reason}) async {
     if (_settings.enabled) {
       return true;

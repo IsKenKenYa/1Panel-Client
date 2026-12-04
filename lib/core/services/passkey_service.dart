@@ -229,14 +229,6 @@ class PasskeyService {
     return response.toJson();
   }
 
-  Future<Map<String, dynamic>> authenticateCredential(
-    Map<String, dynamic> publicKey,
-  ) async {
-    final request = AuthenticateRequestType.fromJson(publicKey);
-    final response = await _authenticator.authenticate(request);
-    return response.toJson();
-  }
-
   String toUserMessage(Object error) {
     if (error is PasskeyAuthCancelledException) {
       return '已取消 Passkey 验证';

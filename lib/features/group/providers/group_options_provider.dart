@@ -63,11 +63,6 @@ class GroupOptionsProvider extends ChangeNotifier with SafeChangeNotifier, Async
     }
   }
 
-  void selectGroup(int? id) {
-    _selectedGroupId = id;
-    notifyListeners();
-  }
-
   Future<void> createGroup(String name) async {
     final type = _requireType();
     await _runMutation(() async {

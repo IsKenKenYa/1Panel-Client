@@ -228,22 +228,6 @@ class TerminalWorkbenchProvider extends ChangeNotifier
     return openSession(const TerminalLaunchIntent.localHost());
   }
 
-  Future<TerminalRuntimeSession?> openContainerSession({
-    required String containerId,
-    required String containerName,
-    String command = '/bin/sh',
-    String user = 'root',
-  }) {
-    return openSession(
-      TerminalLaunchIntent.containerExec(
-        containerId: containerId,
-        containerName: containerName,
-        command: command,
-        user: user,
-      ),
-    );
-  }
-
   void selectSession(String sessionKey) {
     _activeSessionKey = sessionKey;
     notifyListeners();

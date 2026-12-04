@@ -69,10 +69,6 @@ class TerminalAppearance {
     return value;
   }
 
-  static double resolveLetterSpacing(TerminalInfo? info) {
-    return double.tryParse(info?.letterSpacing ?? '') ?? 0;
-  }
-
   static List<String> _parseFontFamilies(String? raw) {
     if (raw == null || raw.trim().isEmpty) {
       return _defaultFontFallback;

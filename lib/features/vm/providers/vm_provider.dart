@@ -231,13 +231,6 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
   }
 
   /// 获取面板网页端 VNC 控制台地址。
-  Future<String> consoleUrl({
-    required String name,
-    required String baseUrl,
-  }) async {
-    return _service.buildConsoleUrl(name: name, baseUrl: baseUrl);
-  }
-
   Future<void> operate(String name, String operation) async {
     await _mutate(() async {
       await _service.operateVM(name, operation);

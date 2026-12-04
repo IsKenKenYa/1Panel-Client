@@ -72,10 +72,6 @@ class TerminalRuntimeSession {
     }
   }
 
-  void writeBanner(String message) {
-    terminal.write('$message\r\n');
-  }
-
   Future<void> sendCommand(String command) async {
     final normalized = command.endsWith('\n') ? command : '$command\n';
     await _transport?.sendInput(normalized);

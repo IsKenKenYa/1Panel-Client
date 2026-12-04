@@ -48,12 +48,7 @@ class FileSaveService {
   factory FileSaveService() => _instance;
   FileSaveService._internal();
 
-  PlatformFileService _platformFileService = PlatformFileService();
-
-  @visibleForTesting
-  void setPlatformFileServiceForTest(PlatformFileService service) {
-    _platformFileService = service;
-  }
+  final PlatformFileService _platformFileService = PlatformFileService();
 
   Future<FileSaveResult> saveFile({
     required String fileName,
@@ -107,25 +102,6 @@ class FileSaveService {
     }
 
     await _platformFileService.openFile(filePath);
-  }
-
-  /// Open a [FileSaveResult] through the most appropriate native opener.
-  /// Routes content:// URIs to the OHOS picker-aware openUri path and
-  /// filesystem paths to the standard file open flow.
-  Future<bool> openSaveResult(FileSaveResult result) async {
-    if (!result.success || result.filePath == null || result.filePath!.isEmpty) {
-      return false;
-    }
-    // We re-derive a SaveOutcome from FileSaveResult fields. The mapping
-    // is loss-free: the display name and kind are preserved on the result.
-    final outcome = SaveOutcome(
-      uri: result.filePath!,
-      displayName: result.displayName ?? '',
-      kind: result.kind,
-      category: result.category,
-      privateFallbackUsed: result.privateFallbackUsed,
-    );
-    return _platformFileService.openSaveOutcome(outcome);
   }
 
   Future<void> openFileLocation(String filePath) async {
