@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_channel_enterprise_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_model_pool_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
@@ -111,6 +112,32 @@ class _FakeAgentsRepository extends AgentsRepository {
       AgentTelegramConfigUpdateReq request) async {
     if (failReset) throw StateError('update telegram failed');
     lastTelegramEnabled = request.enabled;
+  }
+
+  int lastChannelUpdates = 0;
+
+  @override
+  Future<void> updateDiscordConfig(AgentDiscordConfigUpdateReq request) async {
+    if (failReset) throw StateError('update discord failed');
+    lastChannelUpdates++;
+  }
+
+  @override
+  Future<void> updateWecomConfig(AgentWecomConfigUpdateReq request) async {
+    if (failReset) throw StateError('update wecom failed');
+    lastChannelUpdates++;
+  }
+
+  @override
+  Future<void> updateDingTalkConfig(AgentDingTalkConfigUpdateReq request) async {
+    if (failReset) throw StateError('update dingtalk failed');
+    lastChannelUpdates++;
+  }
+
+  @override
+  Future<void> updateQQBotConfig(AgentQQBotConfigUpdateReq request) async {
+    if (failReset) throw StateError('update qqbot failed');
+    lastChannelUpdates++;
   }
 }
 
@@ -242,5 +269,65 @@ void main() {
       ),
       isFalse,
     );
+  });
+
+  test('Discord、企业微信、钉钉与 QQ 机器人更新调用仓库', () async {
+    final repository = _FakeAgentsRepository();
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+    const agentId = 1;
+
+    expect(
+      await provider.updateDiscordConfig(
+        const AgentDiscordConfigUpdateReq(
+          agentId: agentId,
+          enabled: true,
+          dmPolicy: 'open',
+          groupPolicy: 'open',
+          token: 'token',
+          proxy: '',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      await provider.updateWecomConfig(
+        const AgentWecomConfigUpdateReq(
+          agentId: agentId,
+          enabled: true,
+          dmPolicy: 'open',
+          botId: 'bot',
+          secret: 'secret',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      await provider.updateDingTalkConfig(
+        const AgentDingTalkConfigUpdateReq(
+          agentId: agentId,
+          enabled: true,
+          clientId: 'id',
+          clientSecret: 'secret',
+          dmPolicy: 'open',
+          allowFrom: <String>[],
+          groupPolicy: 'open',
+          groupAllowFrom: <String>[],
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      await provider.updateQQBotConfig(
+        const AgentQQBotConfigUpdateReq(
+          agentId: agentId,
+          enabled: true,
+          appId: 'app',
+          clientSecret: 'secret',
+        ),
+      ),
+      isTrue,
+    );
+    expect(repository.lastChannelUpdates, 4);
   });
 }

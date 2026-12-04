@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_channel_enterprise_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_model_pool_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
@@ -65,6 +66,22 @@ class _FakeAgentsRepository extends AgentsRepository {
   @override
   Future<AgentTelegramConfig> getTelegramConfig(int agentId) async =>
       const AgentTelegramConfig();
+
+  @override
+  Future<AgentDiscordConfig> getDiscordConfig(int agentId) async =>
+      const AgentDiscordConfig();
+
+  @override
+  Future<AgentWecomConfig> getWecomConfig(int agentId) async =>
+      const AgentWecomConfig();
+
+  @override
+  Future<AgentDingTalkConfig> getDingTalkConfig(int agentId) async =>
+      const AgentDingTalkConfig();
+
+  @override
+  Future<AgentQQBotConfig> getQQBotConfig(int agentId) async =>
+      const AgentQQBotConfig();
 }
 
 class _NoopAgentsProvider extends AgentsProvider {
