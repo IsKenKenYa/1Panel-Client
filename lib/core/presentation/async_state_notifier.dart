@@ -51,15 +51,6 @@ mixin AsyncStateNotifier on ChangeNotifier {
   }
 
   @protected
-  void resetState({bool notify = true}) {
-    _status = AsyncViewStatus.initial;
-    _errorMessage = null;
-    if (notify) {
-      notifyListeners();
-    }
-  }
-
-  @protected
   void clearError({bool notify = true}) {
     if (_status == AsyncViewStatus.error) {
       _status = AsyncViewStatus.initial;

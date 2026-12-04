@@ -229,14 +229,6 @@ class LogViewerController extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  /// 以独立行追加日志文本。
-  Future<void> appendLogs(String rawLogs) async {
-    if (rawLogs.isEmpty) return;
-    final separator =
-        _requestedText.isEmpty || _requestedText.endsWith('\n') ? '' : '\n';
-    await setLogs('$_requestedText$separator$rawLogs');
-  }
-
   void search(String query) {
     _searchQuery = query;
     _applyFilters();

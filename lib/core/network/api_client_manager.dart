@@ -16,7 +16,6 @@ import '../../api/v2/firewall_v2.dart';
 import '../../api/v2/host_v2.dart';
 import '../../api/v2/host_tool_v2.dart';
 import '../../api/v2/logs_v2.dart';
-import '../../api/v2/monitor_v2.dart';
 import '../../api/v2/openresty_v2.dart';
 import '../../api/v2/process_v2.dart';
 import '../../api/v2/runtime_v2.dart';
@@ -33,7 +32,6 @@ import '../../api/v2/vm_v2.dart';
 import '../../api/v2/website_v2.dart';
 import '../../api/v2/xpack_model_downloader_v2.dart';
 import '../../api/v2/ai_v2.dart';
-import '../../api/v2/health_v2.dart';
 import '../config/api_config.dart';
 import 'dio_client.dart';
 import 'network_exceptions.dart';
@@ -118,9 +116,6 @@ class ApiClientManager {
   Future<XpackModelDownloaderV2Api> getXpackModelDownloaderApi() async =>
       XpackModelDownloaderV2Api(await getCurrentClient());
 
-  Future<HealthV2Api> getHealthApi() async =>
-      HealthV2Api(await getCurrentClient());
-
   Future<CronjobV2Api> getCronjobApi() async =>
       CronjobV2Api(await getCurrentClient());
 
@@ -155,9 +150,6 @@ class ApiClientManager {
       HostToolV2Api(await _resolveClient(serverId));
 
   Future<LogsV2Api> getLogsApi() async => LogsV2Api(await getCurrentClient());
-
-  Future<MonitorV2Api> getMonitorApi() async =>
-      MonitorV2Api(await getCurrentClient());
 
   Future<OpenRestyV2Api> getOpenRestyApi() async =>
       OpenRestyV2Api(await getCurrentClient());
@@ -215,12 +207,6 @@ class ApiClientManager {
     final existing = _clients[config.id];
     if (existing != null && !existing.config.sameConnectionAs(config)) {
       removeClient(config.id);
-    }
-  }
-
-  void clearAllClients() {
-    for (final id in _clients.keys.toList()) {
-      removeClient(id);
     }
   }
 }

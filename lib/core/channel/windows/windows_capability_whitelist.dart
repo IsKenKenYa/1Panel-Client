@@ -70,10 +70,6 @@ class WindowsCapabilityWhitelist {
     return _bridgeOwnedCapabilities.contains(capability);
   }
 
-  static bool canInvokeWindowCommand(WindowsWindowCommand command) {
-    return canInvokeRawWindowCommand(commandName(command));
-  }
-
   static bool canInvokeRawWindowCommand(String command) {
     return _windowCommandNames.contains(command);
   }
@@ -84,10 +80,6 @@ class WindowsCapabilityWhitelist {
 
   static bool canInvokeRawSystemBackdropMode(String mode) {
     return _systemBackdropModeNames.contains(mode);
-  }
-
-  static bool canInvokeTrayCommand(WindowsTrayCommand command) {
-    return canInvokeRawTrayCommand(trayCommandName(command));
   }
 
   static bool canInvokeRawTrayCommand(String command) {

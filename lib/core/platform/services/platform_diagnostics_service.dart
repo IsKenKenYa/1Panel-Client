@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:onepanel_client/core/config/release_channel_config.dart';
@@ -97,11 +96,5 @@ class PlatformDiagnosticsService {
         .replaceAll('{{hapCommit}}',
             info['hapCommit']?.toString() ?? '请填写构建提交哈希')
         .trim();
-  }
-
-  Future<void> copyFeedbackTemplate() async {
-    await Clipboard.setData(
-      ClipboardData(text: await buildFeedbackTemplate()),
-    );
   }
 }
