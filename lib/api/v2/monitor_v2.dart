@@ -325,26 +325,6 @@ class MonitorV2Api {
     );
   }
 
-  /// 获取GPU监控数据
-  ///
-  /// POST /ai/gpu/search
-  Future<Response<MonitorGPUData>> searchGPU(MonitorGPUSearch request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/ai/gpu/search'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: MonitorGPUData.fromJson(
-        response.data is Map
-            ? Map<String, dynamic>.from(response.data as Map)
-            : const <String, dynamic>{},
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// 清理监控数据
   ///
   /// POST /hosts/monitor/clean
@@ -392,64 +372,6 @@ class MonitorV2Api {
       );
     }
     return lastResponse!;
-  }
-
-  // ==================== 便捷方法 ====================
-
-  /// 获取所有监控数据
-  Future<Response<MonitorSearchResponse>> getAllMetrics({
-    String? io,
-    String? network,
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'all',
-      io: io,
-      network: network,
-      startTime: startTime,
-      endTime: endTime,
-    ));
-  }
-
-  /// 获取基础监控数据 (CPU, 内存, 负载)
-  Future<Response<MonitorSearchResponse>> getBaseMetrics({
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'all',
-      startTime: startTime,
-      endTime: endTime,
-    ));
-  }
-
-  /// 获取IO监控数据 (磁盘)
-  Future<Response<MonitorSearchResponse>> getIOMetrics({
-    String? io,
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'io',
-      io: io,
-      startTime: startTime,
-      endTime: endTime,
-    ));
-  }
-
-  /// 获取网络监控数据
-  Future<Response<MonitorSearchResponse>> getNetworkMetrics({
-    String? network,
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'network',
-      network: network,
-      startTime: startTime,
-      endTime: endTime,
-    ));
   }
 
   // ==================== New monitor endpoints (R5 API adaptation) ====================

@@ -5,3 +5,5 @@
 /websites/group/change | 上游前端全部源码里没有调用方，等产品确认分组改名流程（T-B36）后再补客户端。
 /settings/description/save | 上游前端没有调用方，`dto.CommonDescription` 的用途需要产品确认后再补客户端。
 /settings/search | 与 `/core/settings/search` 重复的全量设置读取；应用以类型化的 `/core/settings/search` 为唯一入口，这个方法在 I-177 删除（AD-09）。
+/websites/ssl/import | 上游前端没有调用方，证书导入走上传与推送两条链路；客户端方法在 I-180 删除。
+/core/settings/ssl/reload | 上游前端没有调用方，证书更新通过上传与推送完成；客户端方法在 I-180 删除。
