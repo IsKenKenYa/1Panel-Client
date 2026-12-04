@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 const String _toolboxRepoPackage = 'data.repositories.toolbox_repository';
 
@@ -268,5 +269,59 @@ class ToolboxRepository {
   Future<void> operateFtp(String operation) async {
     final api = await _ensureApi();
     await api.operateFtp(operation);
+  }
+
+  Future<PageResult<Map<String, dynamic>>> searchFtpLogs(
+    FtpLogSearch request,
+  ) async {
+    final api = await _ensureApi();
+    final response = await api.searchFtpLogs(request);
+    return response.data ?? emptyPageResult<Map<String, dynamic>>();
+  }
+
+  Future<void> updateClamStatus(ClamUpdateStatus request) async {
+    final api = await _ensureApi();
+    await api.updateClamStatus(request);
+  }
+
+  Future<void> updateDeviceByConf(String conf) async {
+    final api = await _ensureApi();
+    await api.updateDeviceByConf(conf);
+  }
+
+  Future<void> updateDeviceHostname(String hostname) async {
+    final api = await _ensureApi();
+    await api.updateDeviceHostname(hostname);
+  }
+
+  Future<void> updateFail2banByConf(String conf) async {
+    final api = await _ensureApi();
+    await api.updateFail2banByConf(conf);
+  }
+
+  Future<void> cleanSystem(List<Clean> items) async {
+    final api = await _ensureApi();
+    await api.cleanSystem(items);
+  }
+
+  Future<void> scanSystem() async {
+    final api = await _ensureApi();
+    await api.scanSystem();
+  }
+
+  Future<List<CleanData>> getCleanData() async {
+    final api = await _ensureApi();
+    return (await api.getCleanData()).data ?? const <CleanData>[];
+  }
+
+  Future<List<CleanTree>> getCleanTree() async {
+    final api = await _ensureApi();
+    return (await api.getCleanTree()).data ?? const <CleanTree>[];
+  }
+
+  Future<PageResult<CleanLog>> getCleanLogs(PageRequest request) async {
+    final api = await _ensureApi();
+    return (await api.getCleanLogs(request)).data ??
+        emptyPageResult<CleanLog>();
   }
 }

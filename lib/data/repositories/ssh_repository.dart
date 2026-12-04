@@ -103,6 +103,11 @@ class SSHRepository {
     return response.data ?? '';
   }
 
+  Future<void> cleanLogs() async {
+    final api = await _ensureApi();
+    await api.cleanSshLog();
+  }
+
   Future<SshLocalConnectionInfo> getLocalConnection() async {
     final api = await _ensureApi();
     final response = await api.getSshConn();

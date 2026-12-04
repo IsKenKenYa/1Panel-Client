@@ -68,4 +68,16 @@ class HostToolRepository {
     final api = await _ensureApi();
     return (await api.operateSupervisorProcessFile(request)).data ?? '';
   }
+
+  Future<void> saveToolConfig(HostToolConfigUpdate request) async {
+    final api = await _ensureApi();
+    await api.setHostToolConfig(request);
+  }
+
+  Future<String> readSupervisorProcessFile(
+    HostSupervisorProcessFileGetRequest request,
+  ) async {
+    final api = await _ensureApi();
+    return (await api.getSupervisorProcessFile(request)).data ?? '';
+  }
 }
