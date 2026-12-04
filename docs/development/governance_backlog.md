@@ -607,14 +607,14 @@
 - 验收：两个入口可用；`check_flutter_ui_guards` 通过；至少一条 widget 用例覆盖提交成功与失败提示。
 - 风险：密码到期状态需要先确认登录返回里哪个字段表示到期；实现前用真实面板或前端调用链路核对。
 
-### T-B34 网站批剩余四个功能入口
+### T-B34 网站批剩余三个功能入口
 
-- 对应问题：`/websites/batch/ssl`、`/websites/crosssite`、`/websites/exec/composer`、`/websites/group/change` 没有客户端与界面。
+- 对应问题：`/websites/batch/ssl`、`/websites/exec/composer`、`/websites/group/change` 没有客户端与界面。
 - 前置：无。
-- 状态：待领取（I-148 登记；`/websites/rewrite/custom` 已在 I-149 完成）。
-- 现象：这四个能力分散在批量操作、站点配置与分组管理里，上游前端分别位于 `views/website/website/batch-op/https.vue`、站点配置的跨站访问与 Composer 面板、分组管理页。
-- 处理方式：先定界面归属（批量 HTTPS 放网站列表批量操作；跨站访问与 Composer 放站点配置页；分组迁移放分组管理页），再补请求模型与服务方法，最后接界面。
-- 验收：四个入口可用；`check_flutter_ui_guards` 通过；每个入口至少一条 widget 用例。
+- 状态：待领取（I-148 登记；`/websites/rewrite/custom` 已在 I-149 完成，`/websites/crosssite` 已在 I-150 完成）。
+- 现象：这三个能力分散在批量操作、站点配置与分组管理里，上游前端分别位于 `views/website/website/batch-op/https.vue`、站点配置的 Composer 面板、分组管理页。
+- 处理方式：按界面归属逐个做（批量 HTTPS 放网站列表批量操作；执行 Composer 放站点配置页；分组迁移放分组管理页），每个入口补齐请求模型、服务方法与界面。
+- 验收：三个入口可用；`check_flutter_ui_guards` 通过；每个入口至少一条 widget 用例。
 - 风险：批量 HTTPS 与证书选择耦合，需要先确认证书选择组件复用位置；分组迁移需要先确认分组名是否允许重命名。
 
 ### T-B35 通知渠道管理页与告警配置搜索
