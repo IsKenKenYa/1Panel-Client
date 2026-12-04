@@ -50,3 +50,13 @@ jobs:
 
       - name: Build macOS
         run: flutter build macos --debug
+
+      # 测试目标依赖 Flutter 生成的 ephemeral 文件，上面一步已生成。
+      - name: Run macOS page inventory tests
+        run: |
+          xcodebuild test \
+            -workspace macos/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -only-testing:RunnerTests/ModulePageInventoryTests
