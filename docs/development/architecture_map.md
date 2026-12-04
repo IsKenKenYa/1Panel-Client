@@ -50,7 +50,7 @@ flowchart TD
     Models[data/models]
   end
   subgraph A[接口与基础设施层]
-    Api[api/v2 的 40 个客户端]
+    Api[api/v2 的 39 个客户端]
     Network[core/network 的 DioClient 与拦截器]
     Storage[core/storage]
     Channel[core/channel 原生桥接]
@@ -83,12 +83,12 @@ flowchart TD
 
 | 层 | 目录 | 当前职责 | 规模（非生成代码） |
 | --- | --- | --- | --- |
-| 表现层 | `lib/features/*/pages`、`lib/features/*/widgets`、`lib/shared/widgets`、`lib/ui` | 页面、组件、桌面与平板外壳 | `lib/features` 合计 125,208 行（含业务与状态）；shared 5,377 行；ui 1,774 行 |
-| 状态层 | `lib/features/*/providers`、`controllers` | 加载、筛选、分页、错误、选择与开关状态；多数继承 `ChangeNotifier` 并混入 `SafeChangeNotifier` | 103 个 provider 文件 |
-| 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | 57 个 service 文件；`lib/core/services` 放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
-| 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库当前多数只负责“取到当前连接的 API 客户端”，少数带缓存与解析；模型 125 个文件 | 仓库 4,020 行；模型 33,343 行 |
-| 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 40 个客户端文件，12,222 行；core 24,275 行，其中 channel 单目录 15,996 行 |
-| 核心配置层 | `lib/config`、`lib/core/theme`、`lib/l10n`、`lib/core/services/logger` | 路由、主题、国际化、日志 | 路由四文件 2,188 行；生成 l10n 53,973 行 |
+| 表现层 | `lib/features/*/pages`、`lib/features/*/widgets`、`lib/shared/widgets`、`lib/ui` | 页面、组件、桌面与平板外壳 | `lib/features` 合计 113,283 行（含业务与状态）；shared 5,318 行；ui 1,689 行 |
+| 状态层 | `lib/features/*/providers`、`controllers` | 加载、筛选、分页、错误、选择与开关状态；多数继承 `ChangeNotifier` 并混入 `SafeChangeNotifier` | 90 个 provider 文件、3 个 controller 文件 |
+| 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | 46 个功能模块服务文件；`lib/core/services` 下 29 个文件，放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
+| 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库当前多数只负责“取到当前连接的 API 客户端”，少数带缓存与解析；模型 125 个文件 | 仓库 4,123 行；模型 28,975 行 |
+| 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 39 个客户端文件，11,450 行；core 23,961 行，其中 channel 单目录 14,203 行 |
+| 核心配置层 | `lib/config`、`lib/core/theme`、`lib/l10n`、`lib/core/services/logger` | 路由、主题、国际化、日志 | 路由四文件 2,068 行；生成 l10n 53,998 行 |
 
 ### 2.2 依赖方向的真实情况
 
@@ -191,7 +191,7 @@ flowchart TD
 | 当前服务器 | `CurrentServerController` | 应用全程 | 切换服务器时 revision 变化 |
 | 连接相关业务状态 | `connectionServiceProviders()` 生成的 Provider | 随服务器 id/revision 重建 | 监控、仪表盘、网站、应用会被整体重建，已有数据与定时器随之丢弃 |
 | 模块状态 | 各模块 Provider | 页面或模块外壳生命周期 | 路由入口与外壳入口可能各建一份实例 |
-| 页面瞬时状态 | `StatefulWidget` 的 `setState` | 页面生命周期 | 全仓 606 处 `setState` |
+| 页面瞬时状态 | `StatefulWidget` 的 `setState` | 页面生命周期 | 全仓 527 处 `setState` |
 
 这套结构能工作，但状态所有权没有单一清单：同一模块的 Provider 可能在路由表、模块注册表、页面内部各创建一次，作用域不同。`WebsiteTemplateProvider` 在路由表出现 4 次创建就是典型例子。
 
