@@ -39,6 +39,7 @@
 | 零引用代码清理 | I-128 至 I-133 | 逐批删除共享、服务、Provider、客户端与功能层的零引用方法，路径从 850 条降到 836 条 |
 | 台账与 ROI 与地图刷新 | I-134 至 I-137 | 任务池与 ROI 表按实测数字更新；迭代记录加主题索引；架构地图的分层规模、依赖计数、原生树规模、模块规模与单一来源条目数字按实测改写 |
 | 在途提交与端点合并与覆盖清单 | I-138 至 I-139 | 161 个在途文件按依赖层分批提交；docker 客户端并入容器客户端，重复端点 57 降到 43；新增接口覆盖清单脚本与文档，模块口径改为按 swagger tags 统计 58 个 |
+| 页面覆盖与端点恢复 | I-140 至 I-141 | 新增页面覆盖清单脚本与文档（Dart 177 个页面、104 个有用例）；恢复工具箱与主机工具十个端点，未覆盖路径从 42 条降到 32 条，新增系统清理页 |
 
 ## I-01 删除无引用实现与未使用依赖
 
@@ -7993,3 +7994,59 @@ I-134 处理 `lib/features` 剩余零引用入口（`ai` 目录里的 `refreshAl
 - Dart 页面判定包含 `pages/` 目录下的非页面文件，176 这个数字比 `*_page.dart` 的 162 多 14，后续可以把目录内组件排除。
 - 用例证据按名字匹配，页面通过路由间接使用时名字未必出现，判定结果会比实际更严格。
 - 原生页面的「有用例」只算同名证据，现有 iOS 与 macOS 用例覆盖的是容器日志，不计入页面覆盖。
+
+## I-141 工具箱与主机工具批端点恢复（客户端与服务层）
+
+- 日期：2026-12-04
+- 主题：按 I-133 的删除清单恢复工具箱与主机工具的十个端点，从客户端一路接到服务层，并把系统清理页接到工具栏。
+- 对应问题：端点覆盖 100% 的第一批。
+
+### 恢复的端点与分层
+
+| 端点 | 客户端 | 仓库 | 服务 |
+| --- | --- | --- | --- |
+| `/toolbox/clean` | `toolbox_v2.cleanSystem` | `cleanSystem` | 新 `ToolboxSystemService.clean` |
+| `/toolbox/scan` | `toolbox_v2.scanSystem` | `scanSystem` | 同上 `scan` |
+| `/toolbox/device/update/byconf` | `toolbox_v2.updateDeviceByConf` | `updateDeviceByConf` | `ToolboxDeviceService.saveConfigText` |
+| `/toolbox/device/update/host` | `toolbox_v2.updateDeviceHostname` | `updateDeviceHostname` | `saveConfig` 里的主机名分支改走此端点 |
+| `/toolbox/fail2ban/update/byconf` | `toolbox_v2.updateFail2banByConf` | `updateFail2banByConf` | `ToolboxFail2banService.saveConfigText` |
+| `/toolbox/ftp/log/search` | `toolbox_v2.searchFtpLogs` | `searchFtpLogs` | `ToolboxFtpService.loadLogs` |
+| `/toolbox/clam/status/update` | `toolbox_v2.updateClamStatus` | `updateClamStatus` | `ToolboxClamService.updateStatus` |
+| `/hosts/ssh/log/clean` | `ssh_v2.cleanSshLog` | `cleanLogs` | `SSHService.cleanLogs` |
+| `/hosts/tool/config/set` | `host_tool_v2.setHostToolConfig` | `saveToolConfig` | `saveSupervisorConfig` 改走此端点 |
+| `/hosts/tool/supervisor/process/file/get` | `host_tool_v2.getSupervisorProcessFile` | `readSupervisorProcessFile` | `ToolboxHostToolService.readProcessFile` |
+
+新增模型 `HostToolConfigUpdate` 与 `HostSupervisorProcessFileGetRequest`。
+
+### 界面接线
+
+| 入口 | 状态 |
+| --- | --- |
+| 系统清理页 | 新建 `toolbox_system_page.dart` 与 `toolbox_system_provider.dart`，含可清理项勾选、提交清理、提交扫描、清理历史；路由 `/toolbox/system` 与工具箱中心入口已接 |
+| 设备按原文保存 | 设备页工具栏按钮 + 原文编辑表单，调用 `saveRawConfig` |
+| 失败重试与服务层方法 | 主机名保存改走 `/update/host`，supervisor 配置保存改走 `/config/set`，两处原先调用的是读取端点 |
+
+本地化新增 14 个键（中英各一份，键集合 4,393），生成文件已同步。
+
+### 未完成部分
+
+其余四个界面入口（Fail2ban 按原文保存、FTP 日志查看、Clam 状态更新、supervisor 进程文件读取）的服务与 Provider 方法已就绪，界面按钮在 I-142 补；SSH 登录日志清理的 Provider 方法已就绪，按钮同样在 I-142 补。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 工具箱用例 | 30 项通过（含新增的系统清理路由用例与清理只提交选中项用例） |
+| 接口覆盖脚本 | 覆盖 778/810（96.0%），未覆盖从 42 条降到 32 条 |
+| `check_architecture_boundaries` | 通过：feature_to_shell 158/158（新页面按既有写法 import 页面骨架，基线加注原因） |
+| `check_flutter_ui_guards` | 通过：1083 个文件 |
+| 本地化三个守卫 | 通过：4,393 个键、8,384 条文案 |
+| 文档数字检查 | 通过：路径 846、调用 954 |
+| `test_runner unit` | 1379 项通过、4 项跳过 |
+
+### 已知局限
+
+- 系统清理页的「可清理项」直接按 `/toolbox/clean/data` 返回列出，没有用树形结构分组；树形数据已在快照里保留，界面下一版再按分组展示。
+- 四项界面按钮未接，属于本轮未闭环的部分，登记在任务池。
+- `feature_to_shell` 基线从 157 调到 158，原因是新页面与其余模块页面一样 import 页面骨架；这条依赖属于既有用法，基线注释里写了原因。

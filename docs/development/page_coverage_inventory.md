@@ -9,7 +9,7 @@
 
 | 平台 | 页面数 | 有用例 | 缺用例 |
 | --- | ---: | ---: | ---: |
-| Dart（`lib/features` 与 `lib/ui`） | 176 | 103 | 73 |
+| Dart（`lib/features` 与 `lib/ui`） | 177 | 104 | 73 |
 | iOS（`ios/Runner/UI`） | 41 | 1 | 40 |
 | macOS（`macos/Runner/UI`） | 35 | 1 | 34 |
 | Windows（`windows/runner/native_host`） | 23 | 0 | 23 |
@@ -43,7 +43,7 @@
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| Dart 页面：每页一个 widget 用例 | 103/176 | 73 |
+| Dart 页面：每页一个 widget 用例 | 104/177 | 73 |
 | iOS 页面 | 1/41 | 40 |
 | macOS 页面 | 1/35 | 34 |
 | Windows 页面 | 0/23 | 23 |
