@@ -7180,3 +7180,59 @@ I-126 处理 `native_channel_harmony_databases.dart` 的 3 处与 `native_channe
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-126 数据库远程配置与计划任务详情改走仓库
+
+- 日期：2026-12-04
+- 主题：把数据库远程配置的三处与计划任务详情的一处直接取客户端改成仓库调用。
+- 对应问题：P1-4（跨层访问）。
+
+### 问题
+
+| 通道方法 | 原做法 | 仓库已有能力 |
+| --- | --- | --- |
+| `getRemoteConfig` | `getDatabaseApi().getRemoteDatabase` | `DatabaseRepository.getRemoteDatabase` |
+| `submitForm`（远程分支） | `createRemoteDatabase` 与 `updateRemoteDatabase` 直接调用 | `updateRemoteDatabase` 已有，创建需要补 |
+| `testConnection` | `checkRemoteDatabase` 直接调用 | `checkRemoteDatabase` |
+| `getCronJobInfo` | `getCronjobApi().loadCronjobInfo` | 没有，需要补 |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/data/repositories/database_repository.dart` | 新增 `createRemoteDatabase` |
+| `lib/data/repositories/cronjob_repository.dart` | 新增 `loadCronjobInfo`，返回 `CronjobOperateResponse?` |
+| `lib/core/channel/native_channel_harmony_databases.dart` | 三处改走仓库，删掉 `database_v2` 与客户端管理器的 import |
+| `lib/core/channel/native_channel_read_automation.dart` | 详情读取改走仓库，删掉客户端管理器 import |
+| `test/scripts/channel_direct_api_baseline.txt` | 两行删除，直接取用从 12 处降到 8 处 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core/channel test/features/databases test/features/cronjobs` | 348 项全部通过 |
+| 原生通道分层检查 | 通过：当前 8 处 |
+| 文档数字检查 | 通过：路径 850、调用 972 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `1d235791 refactor(channel): 数据库远程配置与计划任务详情改走仓库`
+
+### 已知局限
+
+- `native_channel_read_automation.dart` 的计划任务详情仍由通道手工映射二十多个字段；等 `CronjobOperateResponse.toJson` 补齐后可以整段改成 `toJson`。
+- 剩余 8 处：`native_channel_write_handlers.dart` 6 处（文件辅助、容器三处、进程一处、防火墙辅助）、`native_channel_database_deep_handlers.dart` 2 处（带测试注入工厂）。
+- 计划任务仓库新增的 `loadCronjobInfo` 返回类型来自表单响应模型，名字是「操作响应」，与「详情」的语义不完全贴合，后续模型命名可以再理一遍。
+
+### 下一轮建议
+
+I-127 处理 `native_channel_write_handlers.dart` 剩余的 6 处：容器仓库与模版三处可走 `ContainerService` 或 `OrchestrationService`，进程一处走 `ProcessRepository`，防火墙辅助走 `FirewallRepository`。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
