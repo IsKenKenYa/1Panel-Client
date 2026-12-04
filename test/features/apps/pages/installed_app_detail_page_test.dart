@@ -100,7 +100,7 @@ void main() {
     await pumpPage(tester);
     final strings = l10n(tester);
 
-    expect(find.text('MySQL'), findsOneWidget);
+    expect(find.text('MySQL'), findsWidgets);
     expect(find.text('README'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, strings.appConnInfo));

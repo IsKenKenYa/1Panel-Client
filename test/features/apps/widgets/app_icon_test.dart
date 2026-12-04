@@ -1,7 +1,6 @@
-import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -60,32 +59,20 @@ void main() {
     final serviceA = _MockAppService();
     final serviceB = _MockAppService();
 
-    when(() => serviceA.getAppIcon('custom-app')).thenAnswer(
-      (_) async => Response<List<int>>(
-        data: _kValid1x1PngA,
-        headers: Headers.fromMap({
-          'content-type': ['image/png'],
-        }),
-        requestOptions: RequestOptions(path: '/apps/icon/custom-app'),
+    when(() => serviceA.getAppIconPayload('custom-app')).thenAnswer(
+      (_) async => AppIconPayload(
+        bytes: Uint8List.fromList(_kValid1x1PngA),
+        contentType: 'image/png',
       ),
     );
-    when(() => serviceB.getAppIcon('custom-app')).thenAnswer(
-      (_) async => Response<List<int>>(
-        data: _kValid1x1PngB,
-        headers: Headers.fromMap({
-          'content-type': ['image/png'],
-        }),
-        requestOptions: RequestOptions(path: '/apps/icon/custom-app'),
+    when(() => serviceB.getAppIconPayload('custom-app')).thenAnswer(
+      (_) async => AppIconPayload(
+        bytes: Uint8List.fromList(_kValid1x1PngB),
+        contentType: 'image/png',
       ),
     );
-    when(() => serviceA.getAppIcon('broken-app')).thenAnswer(
-      (_) async => Response<List<int>>(
-        data: utf8.encode('<html>error</html>'),
-        headers: Headers.fromMap({
-          'content-type': ['text/html'],
-        }),
-        requestOptions: RequestOptions(path: '/apps/icon/broken-app'),
-      ),
+    when(() => serviceA.getAppIconPayload('broken-app')).thenAnswer(
+      (_) async => null,
     );
 
     await tester.pumpWidget(
@@ -129,7 +116,7 @@ void main() {
 
     final secondImage = tester.widget<Image>(find.byType(Image));
     expect((secondImage.image as MemoryImage).bytes, _kValid1x1PngB);
-    verify(() => serviceB.getAppIcon('custom-app')).called(1);
-    verify(() => serviceA.getAppIcon('broken-app')).called(1);
+    verify(() => serviceB.getAppIconPayload('custom-app')).called(1);
+    verify(() => serviceA.getAppIconPayload('broken-app')).called(1);
   });
 }
