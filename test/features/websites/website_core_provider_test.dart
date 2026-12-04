@@ -67,6 +67,23 @@ class FakeWebsiteRepository extends WebsiteRepository {
     lastBatchGroupId = groupId;
   }
 
+  int? lastBatchSslId;
+  bool? lastBatchEnable;
+  String? lastBatchHttpConfig;
+
+  @override
+  Future<void> batchSetHttps({
+    required List<int> ids,
+    int? sslId,
+    bool enable = true,
+    String httpConfig = 'HTTPToHTTPS',
+  }) async {
+    lastBatchIds = ids;
+    lastBatchSslId = sslId;
+    lastBatchEnable = enable;
+    lastBatchHttpConfig = httpConfig;
+  }
+
   @override
   Future<List<RuntimeInfo>> listPhpRuntimes() async => runtimeResult;
 
@@ -226,5 +243,24 @@ void main() {
     await provider.setDefaultServer();
 
     expect(repository.lastDefaultId, 5);
+  });
+
+  test('WebsitesProvider batchSetHttps forwards certificate and mode', () async {
+    final repository = FakeWebsiteRepository();
+    final provider = WebsitesProvider(repository: repository);
+
+    final ok = await provider.batchSetHttps(
+      ids: const <int>[1, 2],
+      sslId: 7,
+      enable: true,
+      httpConfig: 'HTTPAlso',
+    );
+
+    expect(ok, isTrue);
+    expect(repository.lastBatchIds, const <int>[1, 2]);
+    expect(repository.lastBatchSslId, 7);
+    expect(repository.lastBatchEnable, isTrue);
+    expect(repository.lastBatchHttpConfig, 'HTTPAlso');
+    provider.dispose();
   });
 }
