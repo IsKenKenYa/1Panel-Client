@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -7,6 +8,7 @@ import 'package:path/path.dart' as p;
 /// 统计口径：
 /// - 模型文件：`lib/data/models` 下排除 `*.g.dart`、`*.freezed.dart`。
 /// - API 客户端文件：`lib/api/v2` 顶层 `.dart` 文件。
+/// - V2 接口模块：swagger 每个接口的 `tags` 去重。
 /// - 功能模块：`lib/features` 顶层目录。
 /// - API 路径：`ApiConstants.buildApiPath` 的路径字面量。
 void main() {
@@ -21,6 +23,7 @@ void main() {
   final expected = <String, String>{
     '125': metrics.modelFiles.toString(),
     '38': metrics.apiClientFiles.toString(),
+    '58': metrics.swaggerModules.toString(),
     '33': metrics.featureModules.toString(),
     '836': metrics.distinctPaths.toString(),
     '944': metrics.pathCalls.toString(),
@@ -37,12 +40,14 @@ void main() {
 
   if (metrics.modelFiles != 125 ||
       metrics.apiClientFiles != 38 ||
+      metrics.swaggerModules != 58 ||
       metrics.featureModules != 33 ||
       metrics.distinctPaths != 836 ||
       metrics.pathCalls != 944) {
     failures.add(
       '代码统计已变化：模型 ${metrics.modelFiles}、客户端 ${metrics.apiClientFiles}、'
-      '模块 ${metrics.featureModules}、路径 ${metrics.distinctPaths}、调用 ${metrics.pathCalls}。'
+      'V2 接口模块 ${metrics.swaggerModules}、功能模块 ${metrics.featureModules}、'
+      '路径 ${metrics.distinctPaths}、调用 ${metrics.pathCalls}。'
       '请同步 README 与 CLAUDE 后再更新本脚本的期望值。',
     );
   }
@@ -57,7 +62,7 @@ void main() {
   }
 
   stdout.writeln(
-    '文档数字校验通过：模型 125、客户端 38、模块 33、'
+    '文档数字校验通过：模型 125、客户端 38、V2 接口模块 58、功能模块 33、'
     '路径 836、调用 944。',
   );
 }
@@ -83,6 +88,8 @@ _Metrics _collectMetrics(String root) {
   final featureModules =
       featureDir.listSync(followLinks: false).whereType<Directory>().length;
 
+  final swaggerModules = _swaggerModuleCount(root);
+
   final paths = <String>{};
   var pathCalls = 0;
   for (final file in Directory(p.join(root, 'lib'))
@@ -100,15 +107,45 @@ _Metrics _collectMetrics(String root) {
   return _Metrics(
     modelFiles: modelFiles,
     apiClientFiles: apiClientFiles,
+    swaggerModules: swaggerModules,
     featureModules: featureModules,
     distinctPaths: paths.length,
     pathCalls: pathCalls,
   );
 }
 
+int _swaggerModuleCount(String root) {
+  final file = File(p.join(
+    root,
+    'docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json',
+  ));
+  if (!file.existsSync()) {
+    return 0;
+  }
+  final swagger = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  final paths = swagger['paths'] as Map<String, dynamic>;
+  final tags = <String>{};
+  for (final entry in paths.entries) {
+    final operations = entry.value as Map<String, dynamic>;
+    for (final operation in operations.values) {
+      if (operation is! Map) {
+        continue;
+      }
+      final operationTags = operation['tags'];
+      if (operationTags is List) {
+        for (final tag in operationTags) {
+          tags.add('$tag');
+        }
+      }
+    }
+  }
+  return tags.length;
+}
+
 class _Metrics {
   final int modelFiles;
   final int apiClientFiles;
+  final int swaggerModules;
   final int featureModules;
   final int distinctPaths;
   final int pathCalls;
@@ -116,6 +153,7 @@ class _Metrics {
   const _Metrics({
     required this.modelFiles,
     required this.apiClientFiles,
+    required this.swaggerModules,
     required this.featureModules,
     required this.distinctPaths,
     required this.pathCalls,

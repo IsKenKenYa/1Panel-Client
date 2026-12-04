@@ -1,0 +1,172 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+/// 统计 V2 接口定义与客户端实现的覆盖关系。
+///
+/// 只输出报告，不改代码、不阻断提交；补齐到 100% 之后再改为门禁。
+/// 口径：
+/// - 接口定义来源：`docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json`
+/// - 客户端来源：`lib/api/v2/` 下所有 `buildApiPath(...)` 与 `primaryPath`/`legacyPath`
+/// - 路径参数统一归一为 `{}`，忽略 HTTP 方法差异，按路径比对
+void main(List<String> args) {
+  final root = Directory.current.absolute.path;
+  final strict = args.contains('--strict');
+
+  final swaggerFile = File(p.join(
+    root,
+    'docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json',
+  ));
+  if (!swaggerFile.existsSync()) {
+    stderr.writeln('找不到接口定义文件：${swaggerFile.path}');
+    exitCode = 2;
+    return;
+  }
+  final swagger = jsonDecode(swaggerFile.readAsStringSync()) as Map<String, dynamic>;
+  final paths = swagger['paths'] as Map<String, dynamic>;
+
+  final swaggerPaths = <String>{};
+  final tagsByPath = <String, Set<String>>{};
+  for (final entry in paths.entries) {
+    final path = _normalize(entry.key);
+    swaggerPaths.add(path);
+    final operations = entry.value as Map<String, dynamic>;
+    for (final operation in operations.values) {
+      if (operation is! Map) {
+        continue;
+      }
+      final tags = operation['tags'];
+      if (tags is List) {
+        for (final tag in tags) {
+          tagsByPath.putIfAbsent(path, () => <String>{}).add('$tag');
+        }
+      }
+    }
+  }
+
+  final apiDir = Directory(p.join(root, 'lib', 'api', 'v2'));
+  final clientPaths = <String>{};
+  final pathSource = <String, String>{};
+  final pathPattern = RegExp(r"buildApiPath\('([^']*)'\)");
+  final keyPattern = RegExp(r"(?:primaryPath|legacyPath):\s*'([^']*)'");
+  final apiFiles = <File>[];
+  for (final entity in apiDir.listSync()) {
+    if (entity is! File || !entity.path.endsWith('.dart')) {
+      continue;
+    }
+    if (entity.path.endsWith('.g.dart')) {
+      continue;
+    }
+    apiFiles.add(entity);
+    final name = p.basename(entity.path);
+    final source = entity.readAsStringSync();
+    for (final match in pathPattern.allMatches(source)) {
+      final path = _normalize(match.group(1)!);
+      clientPaths.add(path);
+      pathSource.putIfAbsent(path, () => name);
+    }
+    for (final match in keyPattern.allMatches(source)) {
+      final path = _normalize(match.group(1)!);
+      clientPaths.add(path);
+      pathSource.putIfAbsent(path, () => name);
+    }
+  }
+
+  final covered = swaggerPaths.intersection(clientPaths);
+  final uncovered = swaggerPaths.difference(clientPaths);
+  final notInSwagger = clientPaths.difference(swaggerPaths);
+
+  final moduleTags = <String>{
+    for (final tags in tagsByPath.values) ...tags,
+  };
+
+  stdout.writeln('V2 接口模块（swagger tag）：${moduleTags.length} 个');
+  stdout.writeln('接口路径（swagger）：${swaggerPaths.length} 条');
+  stdout.writeln('客户端路径（lib/api/v2）：${clientPaths.length} 条');
+  stdout.writeln('已覆盖：${covered.length} 条，覆盖率 '
+      '${(covered.length * 100 / swaggerPaths.length).toStringAsFixed(1)}%');
+  stdout.writeln('未覆盖：${uncovered.length} 条');
+  for (final path in uncovered.toList()..sort()) {
+    stdout.writeln('  未覆盖 $path  模块=${tagsByPath[path]?.join('、') ?? '未知'}');
+  }
+  stdout.writeln('客户端有、接口定义没有：${notInSwagger.length} 条（需要核对归属）');
+
+  final callers = <String>[];
+  final methodPattern = RegExp(
+    r'Future<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(',
+  );
+  for (final file in apiFiles) {
+    final name = p.basename(file.path);
+    final source = file.readAsStringSync();
+    for (final match in methodPattern.allMatches(source)) {
+      final method = match.group(1)!;
+      final used = _methodUsedOutsideApi(root, method);
+      if (!used) {
+        callers.add('$name.$method');
+      }
+    }
+  }
+  stdout.writeln('客户端方法无调用方：${callers.length} 个');
+  for (final entry in callers) {
+    stdout.writeln('  无调用方 $entry');
+  }
+
+  final failures = <String>[];
+  if (uncovered.isNotEmpty) {
+    failures.add('还有 ${uncovered.length} 条接口路径没有客户端方法');
+  }
+  if (callers.isNotEmpty) {
+    failures.add('还有 ${callers.length} 个客户端方法没有调用方');
+  }
+  if (strict && failures.isNotEmpty) {
+    stderr.writeln(failures.join('；'));
+    exitCode = 1;
+  }
+}
+
+String _normalize(String path) {
+  var normalized = path.trim();
+  normalized = normalized.replaceAllMapped(
+    RegExp(r'\{[^}]+\}'),
+    (_) => '{}',
+  );
+  normalized = normalized.replaceAllMapped(
+    RegExp(r':[A-Za-z_][A-Za-z0-9_]*'),
+    (_) => '{}',
+  );
+  normalized = normalized.replaceAllMapped(
+    RegExp(r'\$\{[^}]+\}'),
+    (_) => '{}',
+  );
+  normalized = normalized.replaceAllMapped(
+    RegExp(r'\$[A-Za-z_][A-Za-z0-9_]*'),
+    (_) => '{}',
+  );
+  if (!normalized.startsWith('/')) {
+    normalized = '/$normalized';
+  }
+  return normalized;
+}
+
+bool _methodUsedOutsideApi(String root, String method) {
+  final pattern = RegExp(r'\b' + RegExp.escape(method) + r'\b');
+  for (final base in <String>['lib', 'test', 'integration_test']) {
+    final dir = Directory(p.join(root, base));
+    if (!dir.existsSync()) {
+      continue;
+    }
+    for (final entity in dir.listSync(recursive: true).whereType<File>()) {
+      if (!entity.path.endsWith('.dart')) {
+        continue;
+      }
+      if (entity.path.contains('/api/v2/') || entity.path.endsWith('.g.dart')) {
+        continue;
+      }
+      if (pattern.hasMatch(entity.readAsStringSync())) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
