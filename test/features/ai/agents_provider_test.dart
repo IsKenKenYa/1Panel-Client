@@ -190,6 +190,25 @@ class _FakeAgentsRepository extends AgentsRepository {
     if (failReset) throw StateError('approve pairing failed');
     lastPairingCode = pairingCode;
   }
+
+  String? lastRenamedSessionTitle;
+  String? lastDeletedSessionId;
+
+  @override
+  Future<void> renameHermesChatSession(
+    int agentId,
+    String id,
+    String title,
+  ) async {
+    if (failReset) throw StateError('rename session failed');
+    lastRenamedSessionTitle = title;
+  }
+
+  @override
+  Future<void> deleteHermesChatSession(int agentId, String id) async {
+    if (failReset) throw StateError('delete session failed');
+    lastDeletedSessionId = id;
+  }
 }
 
 void main() {
@@ -458,5 +477,24 @@ void main() {
       ),
       isFalse,
     );
+  });
+
+  test('会话重命名与删除调用仓库', () async {
+    final repository = _FakeAgentsRepository();
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(await provider.renameHermesChatSession(1, 's1', '新标题'), isTrue);
+    expect(repository.lastRenamedSessionTitle, '新标题');
+    expect(await provider.deleteHermesChatSession(1, 's1'), isTrue);
+    expect(repository.lastDeletedSessionId, 's1');
+  });
+
+  test('会话删除失败返回 false', () async {
+    final repository = _FakeAgentsRepository()..failReset = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(await provider.deleteHermesChatSession(1, 's1'), isFalse);
   });
 }

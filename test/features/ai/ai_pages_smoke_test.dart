@@ -11,6 +11,8 @@ import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/features/ai/pages/ai_accounts_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_account_models_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_channels_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_hermes_sessions_page.dart';
+import 'package:onepanel_client/data/models/ai/agent_hermes_session_models.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_plugins_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agents_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_gpu_history_page.dart';
@@ -88,6 +90,19 @@ class _FakeAgentsRepository extends AgentsRepository {
 
   @override
   Future<bool> checkAgentPlugin(int agentId, String type) async => true;
+
+  @override
+  Future<List<AgentHermesChatSessionItem>> listHermesChatSessions(
+    int agentId,
+  ) async =>
+      const <AgentHermesChatSessionItem>[
+        AgentHermesChatSessionItem(
+          id: 's1',
+          title: 'Session one',
+          model: 'gpt-4o',
+          messageCount: 3,
+        ),
+      ];
 }
 
 class _NoopAgentsProvider extends AgentsProvider {
@@ -188,5 +203,15 @@ void main() {
     expect(find.byType(AiAgentChannelsPage), findsOneWidget);
     expect(find.textContaining('Feishu'), findsOneWidget);
     expect(find.textContaining('Telegram'), findsOneWidget);
+  });
+
+  testWidgets('Hermes 会话页呈现会话列表', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const AiHermesSessionsPage(agentId: 1)),
+    );
+    await tester.pump();
+
+    expect(find.byType(AiHermesSessionsPage), findsOneWidget);
+    expect(find.textContaining('Session one'), findsOneWidget);
   });
 }
