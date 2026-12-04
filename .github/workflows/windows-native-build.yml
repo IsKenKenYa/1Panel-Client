@@ -38,3 +38,6 @@ jobs:
 
       - name: Build Native Host
         run: dotnet build windows/runner/native_host/OnePanelNativeHost/OnePanelNativeHost.csproj -c Debug
+
+      - name: Run page inventory tests
+        run: dotnet test windows/runner/native_host/OnePanelNativeHost.Tests/OnePanelNativeHost.Tests.csproj -c Debug
