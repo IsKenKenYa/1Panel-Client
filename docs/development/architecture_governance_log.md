@@ -7592,3 +7592,62 @@ I-133 处理 `lib/features` 里剩余零引用方法（`vm_provider.consoleUrl`�
 - 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-133 删除十四个零引用的功能入口
+
+- 日期：2026-12-04
+- 主题：功能层里只有定义、没有调用方的入口再删一批，并清理随删除而失效的私有助手与 import。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 删掉的入口
+
+| 文件 | 方法 |
+| --- | --- |
+| `vm_provider.dart` | `consoleUrl`（虚拟机图形控制台地址拼装，界面没有入口） |
+| `vm_monitor_dialog.dart` | `VmStatsReader.readVmStats` 扩展 |
+| `terminal_workbench_provider.dart` | `openContainerSession`（容器内执行会话） |
+| `terminal_runtime_session.dart` | `writeBanner` |
+| `terminal_appearance.dart` | `resolveLetterSpacing` |
+| `group_options_provider.dart` | `selectGroup` |
+| `cronjob_form_provider.dart` | `exportSelected`（导出计划任务；服务的 `exportCronjobs` 另有调用方，保留） |
+| `openresty_provider_operations.dart` | `updateHttpsFromJson`、`updateModulesFromJson`（从 JSON 文本回写配置） |
+| `app_lock_controller.dart` | `refreshAvailability` |
+| `file_save_service.dart` | `openSaveResult`、`setPlatformFileServiceForTest` |
+| `passkey_service.dart` | `authenticateCredential` |
+
+连带清理：`openresty_provider.dart` 的 `_decodeJsonObject` 私有助手、`cronjob_form_provider.dart` 的 `file_save_service` import；`file_save_service` 的 `_platformFileService` 改为 `final`（注入开关随 `setPlatformFileServiceForTest` 一起删除）。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/vm test/features/terminal test/features/group test/features/openresty test/features/cronjobs test/features/security test/core/services` | 221 项全部通过 |
+| 文档数字检查 | 通过：路径 836、调用 958 |
+| `test_runner unit` | 退出 0；通过 1379 项、跳过 4 项 |
+
+### 提交
+
+- `0b19e34c refactor(features): 删除十四个零引用的功能入口`
+
+### 一次返工
+
+删除 `setPlatformFileServiceForTest` 时，它上面的 `@visibleForTesting` 注解变成了下一个方法 `saveFile` 的注解，`flutter analyze` 随即在四个调用方报「只能在测试内使用」。把 `saveFile` 的注解去掉、字段改成 `final` 之后恢复。
+
+### 已知局限
+
+- 虚拟机图形控制台、容器内执行会话、计划任务导出、OpenResty 配置 JSON 回写、应用锁可用性刷新、保存结果打开、通行密钥认证这些能力，删除后没有入口；它们本来也没有界面路径。
+- 通行密钥认证入口删除与 I-118、I-131 的动作同属 AD-14 / T-B29，整体是否要做仍待确认。
+- `saveFile` 从测试可见性恢复为普通公开方法，行为不变。
+
+### 下一轮建议
+
+I-134 处理 `lib/features` 剩余零引用入口（`ai` 目录里的 `refreshAll`、`notifyDownloadStarted` 等，需等对应在途文件提交），或回到 T-B28 第 3 批（文件与容器端点归口）。
+
+### 待人类决定
+
+- 虚拟机图形控制台、容器内执行会话、计划任务导出、OpenResty 配置 JSON 回写、应用锁可用性刷新、保存结果打开、通行密钥认证是否要做。
+- `auth_v2`、`terminal_v2`、`update_v2` 三个客户端的生产功能路径是否要做。
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
