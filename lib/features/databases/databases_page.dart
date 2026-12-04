@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/shared/widgets/app_skeleton.dart';
 import 'package:onepanel_client/shared/widgets/status_label_widget.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:flutter/services.dart';
@@ -59,6 +61,12 @@ class _DatabasesPageState extends State<DatabasesPage>
       bottom: TabBar(
         controller: _tabController,
         isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        indicatorPadding: const EdgeInsets.symmetric(
+          horizontal: 3,
+          vertical: 6,
+        ),
         tabs: [
           Tab(text: l10n.databaseMysqlTab),
           Tab(text: l10n.databasePostgresqlTab),
@@ -120,7 +128,10 @@ class _DatabaseScopeTabView extends StatelessWidget {
     final l10n = context.l10n;
 
     if (provider.state.isLoading && provider.state.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return AdaptiveWidthContainer(
+        maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+        child: const AppSkeletonList(itemCount: 4, linesPerCard: 3),
+      );
     }
 
     if (provider.state.error != null && provider.state.items.isEmpty) {
@@ -344,34 +355,58 @@ class _DatabaseScopeTabView extends StatelessWidget {
                       ),
                     ],
                   )
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = switch (constraints.maxWidth) {
-                        >= 1360 => 3,
-                        >= 820 => 2,
-                        _ => 1,
-                      };
-                      return GridView.builder(
-                        padding:
-                            AppDesignTokens.scrollPagePadding(context),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          crossAxisSpacing: AppDesignTokens.spacingSm,
-                          mainAxisSpacing: AppDesignTokens.spacingSm,
-                          mainAxisExtent: 238,
-                        ),
-                        itemCount: provider.state.items.length,
-                        itemBuilder: (context, index) {
-                          final item = provider.state.items[index];
-                          return _DatabaseGridCard(
-                            item: item,
-                            subtitle: _subtitle(item),
-                            detail: _detail(item, l10n),
-                            onRefresh: provider.refresh,
-                          );
-                        },
-                      );
-                    },
+                : AdaptiveWidthContainer(
+                    maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = switch (constraints.maxWidth) {
+                          >= 1360 => 3,
+                          >= 820 => 2,
+                          _ => 1,
+                        };
+                        const gap = AppDesignTokens.spacingMd;
+                        final rowCount =
+                            (provider.state.items.length + columns - 1) ~/
+                                columns;
+                        return ListView.builder(
+                          padding: AppDesignTokens.scrollPagePadding(context),
+                          itemCount: rowCount,
+                          itemBuilder: (context, rowIndex) {
+                            final start = rowIndex * columns;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: gap),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (var col = 0; col < columns; col++) ...[
+                                    if (col > 0) const SizedBox(width: gap),
+                                    Expanded(
+                                      child: start + col <
+                                              provider.state.items.length
+                                          ? _DatabaseGridCard(
+                                              item: provider
+                                                  .state.items[start + col],
+                                              subtitle: _subtitle(
+                                                provider
+                                                    .state.items[start + col],
+                                              ),
+                                              detail: _detail(
+                                                provider
+                                                    .state.items[start + col],
+                                                l10n,
+                                              ),
+                                              onRefresh: provider.refresh,
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
                   ),
           ),
         ),
@@ -459,16 +494,26 @@ class _DatabaseGridCard extends StatelessWidget {
       leading: _DatabaseEngineBadge(item: item),
       subtitle: Wrap(
         spacing: 8,
-        runSpacing: 8,
+        runSpacing: 6,
         children: [
-          _InfoChip(
-            icon: Icons.developer_board_outlined,
+          StatusLabelWidget(
             label: subtitle,
+            color: scheme.onSurfaceVariant,
+            backgroundColor: scheme.surfaceContainerHigh,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            radius: AppDesignTokens.radiusSm,
+            textStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
           if (item.lookupName != item.name)
-            _InfoChip(
-              icon: Icons.hub_outlined,
+            StatusLabelWidget(
               label: item.lookupName,
+              color: scheme.onSurfaceVariant,
+              backgroundColor: scheme.surfaceContainerHigh,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              radius: AppDesignTokens.radiusSm,
+              textStyle: Theme.of(context).textTheme.labelSmall,
             ),
           _StatusChip(item: item),
         ],
@@ -481,8 +526,11 @@ class _DatabaseGridCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(AppDesignTokens.spacingSm),
             decoration: BoxDecoration(
-              color: scheme.surface,
+              color: scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
+              border: Border.all(
+                color: scheme.outlineVariant.withValues(alpha: 0.45),
+              ),
             ),
             child: Text(
               detail,
@@ -544,63 +592,33 @@ class _DatabaseEngineBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = scheme.brightness == Brightness.dark;
+    final (icon, accent) = switch (item.scope) {
+      DatabaseScope.mysql => (Icons.storage_outlined, AppDesignTokens.accentBlue),
+      DatabaseScope.postgresql => (
+        Icons.dataset_outlined,
+        AppDesignTokens.accentIndigo,
+      ),
+      DatabaseScope.mongodb => (
+        Icons.account_tree_outlined,
+        AppDesignTokens.success,
+      ),
+      DatabaseScope.redis => (Icons.memory_outlined, AppDesignTokens.danger),
+      DatabaseScope.remote => (Icons.cloud_outlined, AppDesignTokens.accentCyan),
+    };
+    final foreground = Color.lerp(
+      accent,
+      scheme.onSurface,
+      isDark ? 0.50 : 0.25,
+    )!;
     return Container(
-      width: 48,
-      height: 48,
+      width: 46,
+      height: 46,
       decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
+        color: accent.withValues(alpha: isDark ? 0.18 : 0.12),
+        borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
       ),
-      child: Icon(
-        switch (item.scope) {
-          DatabaseScope.mysql => Icons.storage_outlined,
-          DatabaseScope.postgresql => Icons.dataset_outlined,
-          DatabaseScope.mongodb => Icons.account_tree_outlined,
-          DatabaseScope.redis => Icons.memory_outlined,
-          DatabaseScope.remote => Icons.cloud_outlined,
-        },
-        color: scheme.onSecondaryContainer,
-      ),
-    );
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 6),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 220),
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-        ],
-      ),
+      child: Icon(icon, color: foreground),
     );
   }
 }

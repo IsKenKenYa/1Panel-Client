@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/shared/widgets/app_skeleton.dart';
 import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/data/models/database_models.dart';
@@ -44,11 +46,20 @@ class _DatabaseDetailPageView extends StatelessWidget {
     final detail = provider.detail;
     final item = provider.item;
 
+    final spec = AdaptiveLayoutSpec.of(context);
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: Text(item.name)),
       body: provider.isLoading && detail == null
-          ? const Center(child: CircularProgressIndicator())
+          ? AdaptiveWidthContainer(
+              maxWidth: spec.contentMaxWidth,
+              child: AppSkeletonList(
+                itemCount: 3,
+                linesPerCard: 3,
+                padding: spec.pagePadding,
+              ),
+            )
           : provider.error != null && detail == null
               ? ModuleErrorStateWidget(
                   message: provider.error,
@@ -60,7 +71,9 @@ class _DatabaseDetailPageView extends StatelessWidget {
                   onRetry: provider.load,
                   child: RefreshIndicator(
                   onRefresh: provider.load,
-                  child: LayoutBuilder(
+                  child: AdaptiveWidthContainer(
+                    maxWidth: spec.contentMaxWidth,
+                    child: LayoutBuilder(
                     builder: (context, constraints) {
                       final isWide = constraints.maxWidth >= 1080;
                       final content = switch (item.scope) {
@@ -121,6 +134,7 @@ class _DatabaseDetailPageView extends StatelessWidget {
                       );
                     },
                   ),
+                ),
                 ),
                 ),
     );
