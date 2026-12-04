@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -46,51 +47,55 @@ class _ProcessesPageState extends State<ProcessesPage> {
           body: PageVisibilityListener(
             key: ValueKey(connection),
             onChanged: provider.setPageVisible,
-            child: Column(
-              children: <Widget>[
-                Padding(
-                  padding: AppDesignTokens.cardPadding,
-                  child: ProcessSortBarWidget(
-                    currentField: provider.sortField,
-                    onSelected: provider.updateSort,
-                    cpuLabel: l10n.processesSortCpu,
-                    memoryLabel: l10n.processesSortMemory,
-                    nameLabel: l10n.processesSortName,
-                    pidLabel: l10n.processesSortPid,
+            child: AdaptiveWidthContainer(
+              maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+              child: Column(
+                children: <Widget>[
+                  Padding(
+                    padding: AppDesignTokens.cardPadding,
+                    child: ProcessSortBarWidget(
+                      currentField: provider.sortField,
+                      onSelected: provider.updateSort,
+                      cpuLabel: l10n.processesSortCpu,
+                      memoryLabel: l10n.processesSortMemory,
+                      nameLabel: l10n.processesSortName,
+                      pidLabel: l10n.processesSortPid,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: AsyncStatePageBodyWidget(
-                    isLoading: provider.isLoading,
-                    isEmpty: provider.isEmpty,
-                    errorMessage: provider.errorMessage,
-                    onRetry: provider.load,
-                    emptyTitle: l10n.processesEmptyTitle,
-                    emptyDescription: l10n.processesEmptyDescription,
-                    child: RefreshIndicator(
-                      onRefresh: provider.refresh,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        itemCount: provider.items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = provider.items[index];
-                          return ProcessSummaryCardWidget(
-                            item: item,
-                            statusLabel: _statusLabel(context, item.status),
-                            onOpenDetail: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.processDetail,
-                              arguments: item.pid,
-                            ),
-                            onStop: () => _stopProcess(item),
-                          );
-                        },
+                  Expanded(
+                    child: AsyncStatePageBodyWidget(
+                      isLoading: provider.isLoading,
+                      isEmpty: provider.isEmpty,
+                      errorMessage: provider.errorMessage,
+                      onRetry: provider.load,
+                      emptyTitle: l10n.processesEmptyTitle,
+                      emptyDescription: l10n.processesEmptyDescription,
+                      child: RefreshIndicator(
+                        onRefresh: provider.refresh,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          itemCount: provider.items.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final item = provider.items[index];
+                            return ProcessSummaryCardWidget(
+                              item: item,
+                              statusLabel: _statusLabel(context, item.status),
+                              onOpenDetail: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.processDetail,
+                                arguments: item.pid,
+                              ),
+                              onStop: () => _stopProcess(item),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/process_detail_models.dart';
@@ -67,19 +68,22 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
             emptyDescription: l10n.processDetailNoConnections,
             child: detail == null
                 ? const SizedBox.shrink()
-                : ListView(
-                    padding: AppDesignTokens.cardPadding,
-                    children: <Widget>[
-                      _overviewSection(context, detail),
-                      const SizedBox(height: 12),
-                      _memorySection(context, detail),
-                      const SizedBox(height: 12),
-                      _openFilesSection(context, detail),
-                      const SizedBox(height: 12),
-                      _connectionsSection(context, detail),
-                      const SizedBox(height: 12),
-                      _environmentSection(context, detail),
-                    ],
+                : AdaptiveWidthContainer(
+                    maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+                    child: ListView(
+                      padding: AppDesignTokens.scrollPagePadding(context),
+                      children: <Widget>[
+                        _overviewSection(context, detail),
+                        const SizedBox(height: 12),
+                        _memorySection(context, detail),
+                        const SizedBox(height: 12),
+                        _openFilesSection(context, detail),
+                        const SizedBox(height: 12),
+                        _connectionsSection(context, detail),
+                        const SizedBox(height: 12),
+                        _environmentSection(context, detail),
+                      ],
+                    ),
                   ),
           ),
         );
