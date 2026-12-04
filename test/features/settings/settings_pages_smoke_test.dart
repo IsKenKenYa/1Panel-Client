@@ -38,6 +38,22 @@ class _FakeSettingsService extends SettingsService {
   }
 
   @override
+  Future<Map<String, dynamic>?> getFileHistorySetting() async {
+    return const <String, dynamic>{
+      'enable': 'Enable',
+      'maxPerPath': 10,
+      'diskQuotaMB': 100,
+    };
+  }
+
+  @override
+  Future<void> updateFileHistorySetting({
+    required bool enable,
+    int? maxPerPath,
+    int? diskQuotaMB,
+  }) async {}
+
+  @override
   Future<dynamic> getAppStoreConfig() async {
     return const <String, dynamic>{'storeUrl': 'https://store.example.com'};
   }

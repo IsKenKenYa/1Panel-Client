@@ -7,6 +7,9 @@ class _FakeSettingsService extends SettingsService {
   int? lastPort;
   String? lastBindAddress;
   bool failUpdate = false;
+  bool? lastFileHistoryEnable;
+  int? lastFileHistoryMaxPerPath;
+  int? lastFileHistoryDiskQuotaMB;
   SystemSettingInfo? settings = const SystemSettingInfo(
     serverPort: '9090',
     bindAddress: '0.0.0.0',
@@ -14,6 +17,27 @@ class _FakeSettingsService extends SettingsService {
 
   @override
   Future<SystemSettingInfo?> getSystemSettings() async => settings;
+
+  @override
+  Future<Map<String, dynamic>?> getFileHistorySetting() async {
+    return const <String, dynamic>{
+      'enable': 'Disable',
+      'maxPerPath': 5,
+      'diskQuotaMB': 50,
+    };
+  }
+
+  @override
+  Future<void> updateFileHistorySetting({
+    required bool enable,
+    int? maxPerPath,
+    int? diskQuotaMB,
+  }) async {
+    if (failUpdate) throw StateError('file history update failed');
+    lastFileHistoryEnable = enable;
+    lastFileHistoryMaxPerPath = maxPerPath;
+    lastFileHistoryDiskQuotaMB = diskQuotaMB;
+  }
 
   @override
   Future<void> updatePanelPort(int port) async {
@@ -56,5 +80,39 @@ void main() {
 
     expect(await provider.updatePanelPort(18080), isFalse);
     expect(await provider.updateBindAddress('127.0.0.1'), isFalse);
+    expect(
+      await provider.updateFileHistorySetting(
+        enable: true,
+        maxPerPath: 5,
+        diskQuotaMB: 50,
+      ),
+      isFalse,
+    );
+  });
+
+  test('加载文件历史设置填充字段', () async {
+    final provider = SettingsProvider(service: _FakeSettingsService());
+
+    expect(await provider.loadFileHistorySetting(), isTrue);
+    expect(provider.fileHistoryEnabled, isFalse);
+    expect(provider.fileHistoryMaxPerPath, 5);
+    expect(provider.fileHistoryDiskQuotaMB, 50);
+  });
+
+  test('更新文件历史设置后重新加载', () async {
+    final service = _FakeSettingsService();
+    final provider = SettingsProvider(service: service);
+
+    final ok = await provider.updateFileHistorySetting(
+      enable: true,
+      maxPerPath: 8,
+      diskQuotaMB: 80,
+    );
+
+    expect(ok, isTrue);
+    expect(service.lastFileHistoryEnable, isTrue);
+    expect(service.lastFileHistoryMaxPerPath, 8);
+    expect(service.lastFileHistoryDiskQuotaMB, 80);
+    expect(provider.fileHistoryMaxPerPath, 5);
   });
 }
