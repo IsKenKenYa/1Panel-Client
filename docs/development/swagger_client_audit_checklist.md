@@ -65,19 +65,19 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 73 | 需要在后续批次接到界面或删除；端口、绑定地址、文件历史、终端 AI 与文件 AI 设置已在 I-171 至 I-174 接到界面 |
+| 无调用方方法 | 71 | 需要在后续批次接到界面或删除；端口、绑定地址、文件历史、终端 AI 与文件 AI 设置已在 I-171 至 I-174 接到界面；单键读取与描述保存已在 I-175 删除 |
 
 ## 4. `setting_v2` 抽查记录
 
-抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点都是「服务端提供、客户端没有界面入口」的能力，路径只出现在 `setting_v2`，删除会让接口覆盖缺口扩大，处理方式是补状态层与界面入口。I-171 已把端口设置与绑定地址接到面板设置页，I-172 已把文件历史设置接到同一页，I-173 把终端 AI 设置接到终端设置页，I-174 把文件 AI 设置接到面板设置页，剩下 4 条归 T-B42 后续批次。
+抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点里，10 条是「服务端提供、客户端没有界面入口」的能力，2 条（单键读取、描述保存）上游前端也没有调用方。I-171 至 I-174 把端口设置、绑定地址、文件历史、终端 AI 与文件 AI 接到界面，I-175 删除单键读取与描述保存两个客户端方法，剩下 2 条（全量设置读取、SSH 连接检查）归 T-B42。
 
 | 方法 | 路径 | 判定 | 处理 |
 | --- | --- | --- | --- |
 | `updatePortSettings` | `/core/settings/port/update` | 端口设置保存与绑定地址已在 I-171 接到面板设置页 | 已完成 |
 | `updateBindSettings` | `/core/settings/bind/update` | 同上 | 已完成 |
-| `getSettingByKey` | `/settings/get/{key}` | 单键读取没有调用方，界面走全量读取 | 归入 T-B42 或删除（待产品确认是否保留单键读取） |
-| `searchSettings` | `/settings/search` | 全量设置读取没有调用方 | 归入 T-B42 |
-| `saveDescription` | `/settings/description/save` | 面板描述保存无界面入口 | 归入 T-B42 |
+| `getSettingByKey` | `/settings/get/{key}` | 上游前端没有调用方；路径也不在 swagger 里 | 已在 I-175 删除客户端方法 |
+| `searchSettings` | `/settings/search` | 上游前端使用，界面走全量读取 | 仍归 T-B42 |
+| `saveDescription` | `/settings/description/save` | 上游前端没有调用方；路径保留在排除清单里等产品结论 | 已在 I-175 删除客户端方法与请求模型 |
 | `searchFileHistory` | `/settings/file-history/search` | 文件历史设置已在 I-172 接到面板设置页 | 已完成 |
 | `updateFileHistory` | `/settings/file-history/update` | 同上 | 已完成 |
 | `searchFilesAi` | `/settings/files/ai/search` | 文件 AI 设置已在 I-174 接到面板设置页 | 已完成 |
