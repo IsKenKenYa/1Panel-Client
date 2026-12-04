@@ -1,0 +1,50 @@
+# 无调用方方法清单
+
+> 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
+> 记录日期：2026-12-05（迭代 I-178）
+
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 67 个，`ai_v2` 占 29 个。本份文档先完成 `ai_v2` 的分类，其余客户端在后续批次逐批分类。
+
+## 1. 按客户端分布
+
+| 客户端 | 无调用方方法数 |
+| --- | ---: |
+| `ai_v2.dart` | 29 |
+| `database_v2.dart` | 9 |
+| `file_v2.dart` | 7 |
+| `monitor_v2.dart` | 5 |
+| `ssl_v2.dart`、`command_v2.dart`、`backup_account_v2.dart` | 各 4 |
+| `app_v2.dart`、`ssh_v2.dart`、`host_v2.dart`、`dashboard_v2.dart`、`cronjob_v2.dart` | 各 1 |
+
+## 2. `ai_v2` 分类
+
+按能力簇归并，路径全部只出现在 `ai_v2`，没有重复定义。
+
+| 能力簇 | 方法 | 现状 | 处理 |
+| --- | --- | --- | --- |
+| 智能体令牌与模型 | `resetAgentToken`、`updateAgentModelConfig` | 界面没有重置令牌与模型配置入口 | T-B43 |
+| 账户模型 | `createAgentAccountModel`、`updateAgentAccountModel`、`deleteAgentAccountModel` | AI 账户页只有账户本身，没有模型档位管理 | T-B43 |
+| 渠道配置 | `updateAgentFeishuConfig`、`updateAgentTelegramConfig`、`updateAgentDiscordConfig`、`updateAgentWecomConfig`、`updateAgentDingTalkConfig`、`updateAgentQQBotConfig` | 智能体页展示渠道快照，没有编辑入口 | T-B44 |
+| 微信渠道 | `loginAgentWeixinChannel`、`getWeixinChannel`、`deleteAgentChannel` | 微信扫码登录与渠道解绑没有入口 | T-B44 |
+| 插件 | `installAgentPlugin`、`checkAgentPlugin` | 插件页只读，没有安装与检查按钮 | T-B45 |
+| 配对与批量 | `approveAgentChannelPairing`、`batchInstallAgent` | 配对批准没有入口；批量安装没有入口 | T-B45 |
+| Hermes 会话 | `searchHermesChatSessions`、`deleteHermesChatSessions`、`renameHermesChatSession` | 会话管理没有界面 | T-B45 |
+| TensorRT 模型 | `createTensorRtLlm`、`deleteTensorRtLlm`、`operateTensorRtLlm`、`searchTensorRtLlm`、`updateTensorRtLlm` | TensorRT 模型管理没有界面 | T-B45 |
+| 其他 | `unbindAgentWebsite`、`uninstallAgentSkill`、`checkAgentDelete` | 解绑网站、卸载技能、删除前检查没有入口 | T-B45 |
+
+说明：`app_v2` 里与配对批准路径重复的 `approveChannelPairing` 已在 I-178 删除，端点由 `ai_v2.approveAgentChannelPairing` 保留。
+
+## 3. 处理原则
+
+1. 路径只出现一次、能力在产品形态里存在的：补状态层与界面入口。
+2. 路径重复的：先确定归属客户端，再删除另一处。
+3. 上游前端与产品都没有消费场景的：删除客户端方法，端点写进 `api_coverage_exclusions.txt` 并写明理由，不做静默保留。
+4. 每个批次完成后重跑 `report_api_coverage.dart`，数字以脚本为准。
+
+## 4. 关联任务
+
+| 任务 | 范围 |
+| --- | --- |
+| T-B43 | 智能体令牌、模型配置、账户模型 |
+| T-B44 | 六个渠道配置与微信渠道登录/解绑 |
+| T-B45 | 插件、配对、批量安装、Hermes 会话、TensorRT、网站解绑、技能卸载、删除检查 |

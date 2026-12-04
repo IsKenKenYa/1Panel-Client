@@ -12,7 +12,7 @@
 | `api_timeout_policy.md` | 110 | 接口超时策略 |
 | `architecture_audit_20261203.md` | 687 | KenPanel 项目全景与架构体检报告 |
 | `architecture_decisions.md` | 170 | 架构决策记录 |
-| `architecture_governance_log.md` | 9223 | 架构治理迭代记录 |
+| `architecture_governance_log.md` | 9263 | 架构治理迭代记录 |
 | `architecture_governance_roi.md` | 132 | 架构治理 ROI 排序（2026-12-04，I-80 更新） |
 | `architecture_map.md` | 399 | KenPanel 架构地图与数据流 |
 | `cross_feature_dependencies.md` | 88 | 功能模块之间的横向依赖 |
@@ -25,11 +25,12 @@
 | `duplicate_type_inventory.md` | 82 | 同名类型清单 |
 | `envelope_unwrapping_inventory.md` | 83 | 信封解包清单 |
 | `error_presentation_inventory.md` | 64 | 错误文案呈现清单 |
-| `governance_backlog.md` | 750 | 治理任务池 |
+| `governance_backlog.md` | 774 | 治理任务池 |
 | `guard_reference.md` | 89 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |
+| `no_caller_method_inventory.md` | 50 | 无调用方方法清单 |
 | `page_coverage_inventory.md` | 68 | 页面覆盖清单 |
 | `platform_capability_matrix.md` | 59 | 平台能力开关与界面行为对照 |
 | `swagger_adaptation_status_checklist.md` | 125 | Swagger 适配状态清单 |
