@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/platform/services/platform_file_service.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/features/commands/providers/commands_provider.dart';
@@ -94,69 +95,73 @@ class _CommandsPageState extends State<CommandsPage> with ServerAwarePageMixin {
             icon: const Icon(Icons.add_outlined),
             label: Text(l10n.commonCreate),
           ),
-          body: Column(
-            children: <Widget>[
-              CommandsPageHeaderWidget(
-                controller: _searchController,
-                searchHint: l10n.commandsSearchHint,
-                selectedGroupLabel: _groupName(provider),
-                allGroupsLabel: l10n.commandsFilterAllGroups,
-                isGroupSelected: provider.selectedGroupId != null,
-                isImporting: provider.isImporting,
-                importingLabel: l10n.commandsImportingLabel,
-                onSearchChanged: provider.updateSearchQuery,
-                onSearchSubmitted: provider.load,
-                onSearchTap: provider.load,
-                onPickGroup: () => _pickGroupFilter(provider),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: provider.errorMessage,
-                  onRetry: () => provider.load(forceRefresh: true),
-                  emptyTitle: l10n.commandsEmptyTitle,
-                  emptyDescription: l10n.commandsEmptyDescription,
-                  emptyActionLabel: l10n.commonCreate,
-                  onEmptyAction: _openForm,
-                  child: RefreshIndicator(
-                    onRefresh: () => provider.load(forceRefresh: true),
-                    child: ListView.separated(
-                      itemCount: provider.commands.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.commands[index];
-                        final id = item.id;
-                        return GestureDetector(
-                          onLongPress: id == null
-                              ? null
-                              : () => provider.toggleSelection(id),
-                          // 桌面端右键与移动端长按等价：切换选中状态。
-                          onSecondaryTapDown: id == null
-                              ? null
-                              : (_) => provider.toggleSelection(id),
-                          child: CommandCardWidget(
-                            command: item,
-                            groupLabel: _commandGroupLabel(item, l10n),
-                            isSelected:
-                                id != null && provider.selectedIds.contains(id),
-                            selectionMode: selectionMode,
-                            onTap: () {
-                              if (selectionMode && id != null) {
-                                provider.toggleSelection(id);
-                              }
-                            },
-                            onCopy: () => _copyCommand(item),
-                            onEdit: () => _openForm(item),
-                            onDelete: () => _deleteSingle(item),
-                          ),
-                        );
-                      },
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                CommandsPageHeaderWidget(
+                  controller: _searchController,
+                  searchHint: l10n.commandsSearchHint,
+                  selectedGroupLabel: _groupName(provider),
+                  allGroupsLabel: l10n.commandsFilterAllGroups,
+                  isGroupSelected: provider.selectedGroupId != null,
+                  isImporting: provider.isImporting,
+                  importingLabel: l10n.commandsImportingLabel,
+                  onSearchChanged: provider.updateSearchQuery,
+                  onSearchSubmitted: provider.load,
+                  onSearchTap: provider.load,
+                  onPickGroup: () => _pickGroupFilter(provider),
+                ),
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: provider.errorMessage,
+                    onRetry: () => provider.load(forceRefresh: true),
+                    emptyTitle: l10n.commandsEmptyTitle,
+                    emptyDescription: l10n.commandsEmptyDescription,
+                    emptyActionLabel: l10n.commonCreate,
+                    onEmptyAction: _openForm,
+                    child: RefreshIndicator(
+                      onRefresh: () => provider.load(forceRefresh: true),
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: provider.commands.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final item = provider.commands[index];
+                          final id = item.id;
+                          return GestureDetector(
+                            onLongPress: id == null
+                                ? null
+                                : () => provider.toggleSelection(id),
+                            // 桌面端右键与移动端长按等价：切换选中状态。
+                            onSecondaryTapDown: id == null
+                                ? null
+                                : (_) => provider.toggleSelection(id),
+                            child: CommandCardWidget(
+                              command: item,
+                              groupLabel: _commandGroupLabel(item, l10n),
+                              isSelected:
+                                  id != null && provider.selectedIds.contains(id),
+                              selectionMode: selectionMode,
+                              onTap: () {
+                                if (selectionMode && id != null) {
+                                  provider.toggleSelection(id);
+                                }
+                              },
+                              onCopy: () => _copyCommand(item),
+                              onEdit: () => _openForm(item),
+                              onDelete: () => _deleteSingle(item),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
