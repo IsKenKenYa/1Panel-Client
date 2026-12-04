@@ -111,7 +111,7 @@ void main() {
     expect(find.text('db-01'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'db');
-    await tester.tap(find.byIcon(Icons.arrow_forward));
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
     expect(
