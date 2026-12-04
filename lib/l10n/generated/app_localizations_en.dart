@@ -3852,6 +3852,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesAiSettingsAccountField => 'AI account ID';
 
   @override
+  String get terminalSettingsTestSavedConnection => 'Test saved connection';
+
+  @override
+  String get terminalSettingsConnectionOk => 'Local connection works';
+
+  @override
+  String get terminalSettingsConnectionFailed => 'Local connection failed';
+
+  @override
   String get panelSettingsInterface => 'Interface Settings';
 
   @override

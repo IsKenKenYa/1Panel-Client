@@ -3706,6 +3706,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesAiSettingsAccountField => 'AI 账户 ID';
 
   @override
+  String get terminalSettingsTestSavedConnection => '测试已保存的连接';
+
+  @override
+  String get terminalSettingsConnectionOk => '本地连接可用';
+
+  @override
+  String get terminalSettingsConnectionFailed => '本地连接失败';
+
+  @override
   String get panelSettingsInterface => '界面设置';
 
   @override

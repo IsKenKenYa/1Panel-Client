@@ -492,6 +492,15 @@ class SettingsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  Future<bool> checkLocalSshConnection() async {
+    try {
+      return await _service.checkLocalSshConnection();
+    } catch (e, stackTrace) {
+      _setError('测试本地 SSH 连接', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
   Future<bool> updateAppStoreConfig(String? storeUrl) async {
     try {
       await _service.updateAppStoreConfig(storeUrl);

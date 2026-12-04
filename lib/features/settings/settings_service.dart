@@ -223,6 +223,12 @@ class SettingsService {
     });
   }
 
+  Future<bool> checkLocalSshConnection() async {
+    final apiClient = await _getApi();
+    final response = await apiClient.checkSshConnection();
+    return response.data ?? false;
+  }
+
   Future<List<Map<String, dynamic>>?> getBackupAccountOptions() async {
     final apiClient = await _getApi();
     final response = await apiClient.getBackupAccountOptions();

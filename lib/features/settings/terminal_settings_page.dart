@@ -455,6 +455,28 @@ class _TerminalSettingsPageState extends State<TerminalSettingsPage> {
                           child: Text(l10n.commonSave),
                         ),
                       ),
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignTokens.spacingLg,
+                        ),
+                        leading: const Icon(Icons.network_check_outlined),
+                        title: Text(l10n.terminalSettingsTestSavedConnection),
+                        onTap: () async {
+                          final ok = await provider.checkLocalSshConnection();
+                          if (!context.mounted) return;
+                          if (ok) {
+                            SnackBarUtils.showSuccess(
+                              context,
+                              l10n.terminalSettingsConnectionOk,
+                            );
+                          } else {
+                            SnackBarUtils.showError(
+                              context,
+                              l10n.terminalSettingsConnectionFailed,
+                            );
+                          }
+                        },
+                      ),
                     ],
                   ),
                 ),

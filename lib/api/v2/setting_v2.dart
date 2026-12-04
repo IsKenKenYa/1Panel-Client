@@ -755,14 +755,12 @@ class SettingV2Api {
   }
 
   /// Check SSH local connection (POST /settings/ssh/check).
-  Future<Response<Map<String, dynamic>>> checkSshConnection(
-      Map<String, dynamic> request) async {
+  Future<Response<bool>> checkSshConnection() async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/settings/ssh/check'),
-      data: request,
     );
-    return Response<Map<String, dynamic>>(
-      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+    return Response<bool>(
+      data: _extractDataRaw(response.data) as bool?,
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

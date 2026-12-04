@@ -7190,6 +7190,24 @@ abstract class AppLocalizations {
   /// **'AI account ID'**
   String get filesAiSettingsAccountField;
 
+  /// No description provided for @terminalSettingsTestSavedConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test saved connection'**
+  String get terminalSettingsTestSavedConnection;
+
+  /// No description provided for @terminalSettingsConnectionOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Local connection works'**
+  String get terminalSettingsConnectionOk;
+
+  /// No description provided for @terminalSettingsConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Local connection failed'**
+  String get terminalSettingsConnectionFailed;
+
   /// No description provided for @panelSettingsInterface.
   ///
   /// In en, this message translates to:
