@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_records_args.dart';
@@ -59,52 +60,55 @@ class _CronjobRecordsPageState extends State<CronjobRecordsPage> {
               tooltip: l10n.commonRefresh,
             ),
           ],
-          body: Column(
-            children: <Widget>[
-              Padding(
-                padding: AppDesignTokens.cardPadding,
-                child: Wrap(
-                  spacing: 8,
-                  children: <Widget>[
-                    _statusChip(provider, '', l10n.cronjobRecordsStatusAll),
-                    _statusChip(
-                        provider, 'Success', l10n.cronjobRecordsStatusSuccess),
-                    _statusChip(
-                        provider, 'Waiting', l10n.cronjobRecordsStatusWaiting),
-                    _statusChip(provider, 'Unexecuted',
-                        l10n.cronjobRecordsStatusUnexecuted),
-                    _statusChip(
-                        provider, 'Failed', l10n.cronjobRecordsStatusFailed),
-                  ],
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Wrap(
+                    spacing: 8,
+                    children: <Widget>[
+                      _statusChip(provider, '', l10n.cronjobRecordsStatusAll),
+                      _statusChip(
+                          provider, 'Success', l10n.cronjobRecordsStatusSuccess),
+                      _statusChip(
+                          provider, 'Waiting', l10n.cronjobRecordsStatusWaiting),
+                      _statusChip(provider, 'Unexecuted',
+                          l10n.cronjobRecordsStatusUnexecuted),
+                      _statusChip(
+                          provider, 'Failed', l10n.cronjobRecordsStatusFailed),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: provider.errorMessage,
-                  onRetry: () => provider.load(widget.args.cronjobId),
-                  emptyTitle: l10n.cronjobRecordsEmptyTitle,
-                  emptyDescription: l10n.cronjobRecordsEmptyDescription,
-                  child: RefreshIndicator(
-                    onRefresh: () => provider.load(widget.args.cronjobId),
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.items[index];
-                        return CronjobRecordCardWidget(
-                          item: item,
-                          statusLabel: _statusLabel(item.status),
-                          onTap: () => _openLog(item.id),
-                        );
-                      },
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: provider.errorMessage,
+                    onRetry: () => provider.load(widget.args.cronjobId),
+                    emptyTitle: l10n.cronjobRecordsEmptyTitle,
+                    emptyDescription: l10n.cronjobRecordsEmptyDescription,
+                    child: RefreshIndicator(
+                      onRefresh: () => provider.load(widget.args.cronjobId),
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: provider.items.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final item = provider.items[index];
+                          return CronjobRecordCardWidget(
+                            item: item,
+                            statusLabel: _statusLabel(item.status),
+                            onTap: () => _openLog(item.id),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

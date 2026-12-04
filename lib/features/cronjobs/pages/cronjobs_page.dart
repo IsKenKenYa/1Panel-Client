@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -72,79 +74,123 @@ class _CronjobsPageState extends State<CronjobsPage>
             icon: const Icon(Icons.add_outlined),
             label: Text(l10n.commonCreate),
           ),
-          body: Column(
-            children: <Widget>[
-              Padding(
-                padding: AppDesignTokens.cardPadding,
-                child: Column(
-                  children: <Widget>[
-                    ModuleSearchField(
-                      controller: _searchController,
-                      onChanged: provider.updateSearchQuery,
-                      onSubmitted: (_) => provider.load(),
-                      hintText: l10n.cronjobsSearchHint,
-                    ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilterChip(
-                        label: Text(
-                          provider.selectedGroupId == null
-                              ? l10n.cronjobsFilterAllGroups
-                              : _groupName(provider),
-                        ),
-                        selected: provider.selectedGroupId != null,
-                        onSelected: (_) => _pickGroupFilter(provider),
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    children: <Widget>[
+                      ModuleSearchField(
+                        controller: _searchController,
+                        onChanged: provider.updateSearchQuery,
+                        onSubmitted: (_) => provider.load(),
+                        hintText: l10n.cronjobsSearchHint,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: provider.errorMessage,
-                  onRetry: provider.load,
-                  emptyTitle: l10n.cronjobsEmptyTitle,
-                  emptyDescription: l10n.cronjobsEmptyDescription,
-                  child: RefreshIndicator(
-                    onRefresh: provider.load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.items[index];
-                        return CronjobCardWidget(
-                          item: item,
-                          statusLabel: _statusLabel(context, item.status),
-                          typeLabel: _typeLabel(context, item.type),
-                          toggleStatusLabel:
-                              _toggleStatusLabel(context, item.status),
-                          onToggleStatus: () => _toggleStatus(item),
-                          onHandleOnce: () => _handleOnce(item),
-                          onOpenRecords: () => Navigator.pushNamed(
-                            context,
-                            AppRoutes.cronjobRecords,
-                            arguments: CronjobRecordsArgs(
-                              cronjobId: item.id,
-                              name: item.name,
-                              status: item.status,
-                            ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          label: Text(
+                            provider.selectedGroupId == null
+                                ? l10n.cronjobsFilterAllGroups
+                                : _groupName(provider),
                           ),
-                          onEdit: () => _openEdit(item),
-                          onDelete: () => _delete(item),
-                          onStop: item.status == 'Pending'
-                              ? () => _stop(item)
-                              : null,
-                        );
-                      },
+                          selected: provider.selectedGroupId != null,
+                          onSelected: (_) => _pickGroupFilter(provider),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: provider.errorMessage,
+                    onRetry: provider.load,
+                    emptyTitle: l10n.cronjobsEmptyTitle,
+                    emptyDescription: l10n.cronjobsEmptyDescription,
+                    child: RefreshIndicator(
+                      onRefresh: provider.load,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns = constraints.maxWidth >= 820 ? 2 : 1;
+                          final rowCount =
+                              (provider.items.length + columns - 1) ~/ columns;
+                          const gap = AppDesignTokens.spacingMd;
+                          final bottomPad = shellListBottomPadding(context);
+
+                          Widget buildCard(CronjobSummary item) =>
+                              CronjobCardWidget(
+                                item: item,
+                                statusLabel: _statusLabel(context, item.status),
+                                typeLabel: _typeLabel(context, item.type),
+                                toggleStatusLabel:
+                                    _toggleStatusLabel(context, item.status),
+                                onToggleStatus: () => _toggleStatus(item),
+                                onHandleOnce: () => _handleOnce(item),
+                                onOpenRecords: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.cronjobRecords,
+                                  arguments: CronjobRecordsArgs(
+                                    cronjobId: item.id,
+                                    name: item.name,
+                                    status: item.status,
+                                  ),
+                                ),
+                                onEdit: () => _openEdit(item),
+                                onDelete: () => _delete(item),
+                                onStop: item.status == 'Pending'
+                                    ? () => _stop(item)
+                                    : null,
+                              );
+
+                          return ListView.builder(
+                            padding: EdgeInsets.fromLTRB(
+                              16,
+                              0,
+                              16,
+                              16 + bottomPad.bottom,
+                            ),
+                            itemCount: rowCount,
+                            itemBuilder: (context, rowIndex) {
+                              final start = rowIndex * columns;
+                              if (columns == 1) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: gap),
+                                  child: buildCard(provider.items[start]),
+                                );
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: gap),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (var col = 0; col < columns; col++) ...[
+                                      if (col > 0) const SizedBox(width: gap),
+                                      Expanded(
+                                        child: start + col <
+                                                provider.items.length
+                                            ? buildCard(
+                                                provider.items[start + col],
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
