@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_model_pool_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
@@ -95,6 +96,22 @@ class _FakeAgentsRepository extends AgentsRepository {
     if (failReset) throw StateError('delete model failed');
     lastDeletedRecordId = recordId;
   }
+
+  bool? lastFeishuEnabled;
+  bool? lastTelegramEnabled;
+
+  @override
+  Future<void> updateFeishuConfig(AgentFeishuConfigUpdateReq request) async {
+    if (failReset) throw StateError('update feishu failed');
+    lastFeishuEnabled = request.enabled;
+  }
+
+  @override
+  Future<void> updateTelegramConfig(
+      AgentTelegramConfigUpdateReq request) async {
+    if (failReset) throw StateError('update telegram failed');
+    lastTelegramEnabled = request.enabled;
+  }
 }
 
 void main() {
@@ -174,5 +191,56 @@ void main() {
     await provider.loadInitial();
 
     expect(await provider.deleteAccountModel(2, 12), isFalse);
+  });
+
+  test('飞书与 Telegram 渠道更新调用仓库', () async {
+    final repository = _FakeAgentsRepository();
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    final feishuOk = await provider.updateFeishuConfig(
+      const AgentFeishuConfigUpdateReq(
+        agentId: 1,
+        enabled: true,
+        dmPolicy: 'open',
+        botName: 'bot',
+        appId: 'cli_x',
+        appSecret: 'secret',
+      ),
+    );
+    final telegramOk = await provider.updateTelegramConfig(
+      const AgentTelegramConfigUpdateReq(
+        agentId: 1,
+        enabled: true,
+        dmPolicy: 'open',
+        botToken: 'token',
+        proxy: '',
+      ),
+    );
+
+    expect(feishuOk, isTrue);
+    expect(telegramOk, isTrue);
+    expect(repository.lastFeishuEnabled, isTrue);
+    expect(repository.lastTelegramEnabled, isTrue);
+  });
+
+  test('渠道更新失败返回 false', () async {
+    final repository = _FakeAgentsRepository()..failReset = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(
+      await provider.updateFeishuConfig(
+        const AgentFeishuConfigUpdateReq(
+          agentId: 1,
+          enabled: true,
+          dmPolicy: '',
+          botName: '',
+          appId: '',
+          appSecret: '',
+        ),
+      ),
+      isFalse,
+    );
   });
 }

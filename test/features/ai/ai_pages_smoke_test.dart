@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_model_pool_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
@@ -8,6 +9,7 @@ import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
 import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/features/ai/pages/ai_accounts_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_account_models_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_agent_channels_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_plugins_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agents_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_gpu_history_page.dart';
@@ -55,6 +57,14 @@ class _FakeAgentsRepository extends AgentsRepository {
       const <AgentAccountModel>[
         AgentAccountModel(recordId: 1, id: 'gpt-4o', name: 'GPT-4o'),
       ];
+
+  @override
+  Future<AgentFeishuConfig> getFeishuConfig(int agentId) async =>
+      const AgentFeishuConfig();
+
+  @override
+  Future<AgentTelegramConfig> getTelegramConfig(int agentId) async =>
+      const AgentTelegramConfig();
 }
 
 class _NoopAgentsProvider extends AgentsProvider {
@@ -144,5 +154,16 @@ void main() {
 
     expect(find.byType(AiAccountModelsPage), findsOneWidget);
     expect(find.textContaining('Account A'), findsWidgets);
+  });
+
+  testWidgets('智能体渠道页呈现飞书与 Telegram', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const AiAgentChannelsPage(agentId: 1)),
+    );
+    await tester.pump();
+
+    expect(find.byType(AiAgentChannelsPage), findsOneWidget);
+    expect(find.textContaining('Feishu'), findsOneWidget);
+    expect(find.textContaining('Telegram'), findsOneWidget);
   });
 }
