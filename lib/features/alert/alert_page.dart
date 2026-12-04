@@ -56,6 +56,10 @@ class _AlertPageState extends State<AlertPage>
           ],
           bottom: TabBar(
             controller: _tabController,
+            indicatorPadding: const EdgeInsets.symmetric(
+              horizontal: 3,
+              vertical: 6,
+            ),
             tabs: <Widget>[
               Tab(text: l10n.alertTabRules),
               Tab(text: l10n.alertTabLogs),
