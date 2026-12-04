@@ -86,7 +86,7 @@ flowchart TD
 | 表现层 | `lib/features/*/pages`、`lib/features/*/widgets`、`lib/shared/widgets`、`lib/ui` | 页面、组件、桌面与平板外壳 | `lib/features` 合计 113,283 行（含业务与状态）；shared 5,318 行；ui 1,689 行 |
 | 状态层 | `lib/features/*/providers`、`controllers` | 加载、筛选、分页、错误、选择与开关状态；多数继承 `ChangeNotifier` 并混入 `SafeChangeNotifier` | 90 个 provider 文件、3 个 controller 文件 |
 | 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | 46 个功能模块服务文件；`lib/core/services` 下 29 个文件，放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
-| 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库当前多数只负责“取到当前连接的 API 客户端”，少数带缓存与解析；模型 125 个文件 | 仓库 4,123 行；模型 28,975 行 |
+| 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库当前多数只负责“取到当前连接的 API 客户端”，少数带缓存与解析；模型 126 个文件 | 仓库 4,123 行；模型 28,975 行 |
 | 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 38 个客户端文件，11,305 行；core 23,961 行，其中 channel 单目录 14,203 行 |
 | 核心配置层 | `lib/config`、`lib/core/theme`、`lib/l10n`、`lib/core/services/logger` | 路由、主题、国际化、日志 | 路由四文件 2,068 行；生成 l10n 53,998 行 |
 

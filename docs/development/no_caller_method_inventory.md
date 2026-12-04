@@ -3,13 +3,13 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 35 个，`ai_v2` 占 12 个，令牌、模型配置、账户模型、七个渠道、渠道插件与配对批准已在 I-182 至 I-189 接到界面。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 32 个，`ai_v2` 占 9 个，令牌、模型配置、账户模型、七个渠道、渠道插件、配对批准与 Hermes 会话已在 I-182 至 I-190 接到界面。
 
 ## 1. 按客户端分布
 
 | 客户端 | 无调用方方法数 |
 | --- | ---: |
-| `ai_v2.dart` | 12 |
+| `ai_v2.dart` | 9 |
 | `database_v2.dart` | 7 |
 | `file_v2.dart` | 4 |
 | `ssl_v2.dart` | 2 |
@@ -30,7 +30,7 @@
 | 插件 | `installAgentPlugin`、`checkAgentPlugin` | 已在 I-188 接到渠道页：检查各渠道插件状态，未安装时提供安装入口 | 已完成 |
 | 配对与批量 | `approveAgentChannelPairing`、`batchInstallAgent` | 配对批准已在 I-189 接到渠道卡片；批量安装上游前端没有调用方，按产品决策处理（T-B51） |
 
-| Hermes 会话 | `searchHermesChatSessions`、`deleteHermesChatSessions`、`renameHermesChatSession` | 会话管理没有界面 | T-B45 |
+| Hermes 会话 | `searchHermesChatSessions`、`deleteHermesChatSessions`、`renameHermesChatSession` | 已在 I-190 接到会话管理页 | 已完成 |
 | TensorRT 模型 | `createTensorRtLlm`、`deleteTensorRtLlm`、`operateTensorRtLlm`、`searchTensorRtLlm`、`updateTensorRtLlm` | TensorRT 模型管理没有界面 | T-B45 |
 | 其他 | `unbindAgentWebsite`、`uninstallAgentSkill`、`checkAgentDelete` | 解绑网站、卸载技能、删除前检查没有入口 | T-B45 |
 
