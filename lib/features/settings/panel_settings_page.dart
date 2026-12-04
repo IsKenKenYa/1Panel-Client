@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/features/settings/settings_provider.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
 
 class PanelSettingsPage extends StatelessWidget {
   const PanelSettingsPage({super.key});
@@ -13,82 +14,63 @@ class PanelSettingsPage extends StatelessWidget {
     final l10n = context.l10n;
     final provider = context.watch<SettingsProvider>();
     final settings = provider.data.systemSettings;
+    final spec = AdaptiveLayoutSpec.of(context);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: Text(l10n.panelSettingsTitle)),
-      body: ListView(
-        padding: AppDesignTokens.pagePadding,
-        children: [
-          SectionTitle(l10n.panelSettingsBasicInfo),
-          Card(
-            child: Column(
-              children: [
-                _buildInfoListTile(
-                  title: l10n.panelSettingsPanelName,
+      body: AdaptiveWidthContainer(
+        maxWidth: spec.contentMaxWidth,
+        child: ListView(
+          padding: AppDesignTokens.scrollPagePadding(context),
+          children: [
+            SectionPropertyList(
+              title: l10n.panelSettingsBasicInfo,
+              properties: [
+                SectionProperty(
+                  label: l10n.panelSettingsPanelName,
                   value: settings?.panelName ?? '-',
-                  icon: Icons.label_outline,
                 ),
-                _buildInfoListTile(
-                  title: l10n.panelSettingsVersion,
+                SectionProperty(
+                  label: l10n.panelSettingsVersion,
                   value: settings?.systemVersion ?? '-',
-                  icon: Icons.info_outlined,
                 ),
-                _buildInfoListTile(
-                  title: l10n.panelSettingsPort,
+                SectionProperty(
+                  label: l10n.panelSettingsPort,
                   value: settings?.serverPort ?? '-',
-                  icon: Icons.router_outlined,
                 ),
-                _buildInfoListTile(
-                  title: l10n.panelSettingsBindAddress,
+                SectionProperty(
+                  label: l10n.panelSettingsBindAddress,
                   value: settings?.bindAddress ?? '-',
-                  icon: Icons.lan_outlined,
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: AppDesignTokens.spacingMd),
-          SectionTitle(l10n.panelSettingsAdvanced),
-          Card(
-            child: Column(
-              children: [
-                _buildInfoListTile(
-                  title: l10n.panelSettingsDeveloperMode,
+            const SizedBox(height: AppDesignTokens.spacingLg),
+            SectionPropertyList(
+              title: l10n.panelSettingsAdvanced,
+              properties: [
+                SectionProperty(
+                  label: l10n.panelSettingsDeveloperMode,
                   value: _isEnabled(settings?.developerMode)
                       ? l10n.systemSettingsEnabled
                       : l10n.systemSettingsDisabled,
-                  icon: Icons.code_outlined,
                 ),
-                _buildInfoListTile(
-                  title: l10n.panelSettingsIpv6,
+                SectionProperty(
+                  label: l10n.panelSettingsIpv6,
                   value: _isEnabled(settings?.ipv6)
                       ? l10n.systemSettingsEnabled
                       : l10n.systemSettingsDisabled,
-                  icon: Icons.network_check_outlined,
                 ),
-                _buildInfoListTile(
-                  title: l10n.panelSettingsSessionTimeout,
+                SectionProperty(
+                  label: l10n.panelSettingsSessionTimeout,
                   value: l10n
                       .panelSettingsMinutes(settings?.sessionTimeout ?? '30'),
-                  icon: Icons.timer_outlined,
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
-
-  Widget _buildInfoListTile({
-    required String title,
-    required String value,
-    required IconData icon,
-  }) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      trailing: Text(value, style: const TextStyle(color: Colors.grey)),
     );
   }
 

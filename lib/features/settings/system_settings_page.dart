@@ -120,18 +120,21 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           items: [
             SectionEntryItem(
               icon: Icons.dns_outlined,
+              iconColor: AppDesignTokens.accentBlue,
               title: l10n.systemSettingsPanelConfig,
               subtitle: l10n.systemSettingsPanelConfigDesc,
               onTap: () => _navigateTo(context, const PanelSettingsPage()),
             ),
             SectionEntryItem(
               icon: Icons.storefront_outlined,
+              iconColor: AppDesignTokens.accentTeal,
               title: l10n.appStoreTitle,
               subtitle: _extractAppStoreUrl(provider.data.appStoreConfig),
               onTap: () => _showAppStoreConfigDialog(context, provider, l10n),
             ),
             SectionEntryItem(
               icon: Icons.view_sidebar_outlined,
+              iconColor: AppDesignTokens.accentIndigo,
               title: l10n.menuSettingsTitle,
               subtitle: l10n.menuSettingsDescription,
               onTap: () =>
@@ -139,6 +142,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
             ),
             SectionEntryItem(
               icon: Icons.sticky_note_2_outlined,
+              iconColor: AppDesignTokens.accentOrange,
               title: l10n.systemSettingsDashboardMemo,
               subtitle: provider.data.dashboardMemo == null
                   ? null
@@ -153,6 +157,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           items: [
             SectionEntryItem(
               icon: Icons.terminal_outlined,
+              iconColor: AppDesignTokens.accentCyan,
               title: l10n.systemSettingsTerminal,
               subtitle: l10n.systemSettingsTerminalDesc,
               onTap: () => _navigateTo(
@@ -162,6 +167,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
             ),
             SectionEntryItem(
               icon: Icons.vpn_lock_outlined,
+              iconColor: AppDesignTokens.accentPurple,
               title: l10n.proxySettingsTitle,
               subtitle:
                   settings?.proxyUrl != null && settings!.proxyUrl!.isNotEmpty
@@ -171,12 +177,14 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
             ),
             SectionEntryItem(
               icon: Icons.settings_ethernet_outlined,
+              iconColor: AppDesignTokens.accentBlue,
               title: l10n.operationsSshTitle,
               subtitle: provider.data.sshConnection?.summary,
               onTap: () => showTerminalConnectionDialog(context, provider),
             ),
             SectionEntryItem(
               icon: Icons.device_hub_outlined,
+              iconColor: AppDesignTokens.accentTeal,
               title: l10n.sshSettingsNetworkSectionTitle,
               subtitle: provider.data.networkInterfaces == null
                   ? null
@@ -195,12 +203,14 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           items: [
             SectionEntryItem(
               icon: Icons.security_outlined,
+              iconColor: AppDesignTokens.success,
               title: l10n.systemSettingsSecurityConfig,
               subtitle: l10n.systemSettingsSecurityConfigDesc,
               onTap: () => _navigateTo(context, const SecuritySettingsPage()),
             ),
             SectionEntryItem(
               icon: Icons.lock_outlined,
+              iconColor: AppDesignTokens.accentIndigo,
               title: l10n.sslSettingsTitle,
               subtitle: settings?.ssl == 'Mux' || _isEnabled(settings?.ssl)
                   ? l10n.systemSettingsEnabled
@@ -216,12 +226,14 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           items: [
             SectionEntryItem(
               icon: Icons.system_update_outlined,
+              iconColor: AppDesignTokens.accentBlue,
               title: l10n.systemSettingsUpgrade,
               subtitle: settings?.systemVersion ?? '-',
               onTap: () => _navigateTo(context, const UpgradePage()),
             ),
             SectionEntryItem(
               icon: Icons.monitor_heart_outlined,
+              iconColor: AppDesignTokens.accentPink,
               title: l10n.monitorSettingsTitle,
               onTap: () => MonitorSettingsPage.open(context),
             ),
@@ -233,12 +245,14 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           items: [
             SectionEntryItem(
               icon: Icons.backup_outlined,
+              iconColor: AppDesignTokens.accentOrange,
               title: l10n.systemSettingsSnapshot,
               subtitle: l10n.systemSettingsSnapshotDesc,
               onTap: () => _navigateTo(context, const SnapshotPage()),
             ),
             SectionEntryItem(
               icon: Icons.cloud_outlined,
+              iconColor: AppDesignTokens.accentCyan,
               title: l10n.systemSettingsBackupAccountTitle,
               subtitle: l10n.systemSettingsBackupAccountDesc,
               onTap: () => openRouteRespectingShell(context, AppRoutes.backups),
@@ -266,38 +280,37 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
-    return Card(
-      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-      child: Padding(
-        padding: AppDesignTokens.pagePadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return SectionCard(
+      padding: AppDesignTokens.pagePadding,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionEntryIconBadge(
+            icon: Icons.info_outlined,
+            color: AppDesignTokens.accentBlue,
+          ),
+          const SizedBox(width: AppDesignTokens.spacingMd),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outlined,
-                  size: 20,
-                  color: theme.colorScheme.primary,
+                Text(
+                  settings.panelName ?? l10n.systemSettingsPanelName,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    settings.panelName ?? l10n.systemSettingsPanelName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                const SizedBox(height: AppDesignTokens.spacingXs),
+                Text(
+                  '${l10n.systemSettingsSystemVersion}: ${settings.systemVersion ?? "-"}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              '${l10n.systemSettingsSystemVersion}: ${settings.systemVersion ?? "-"}',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
