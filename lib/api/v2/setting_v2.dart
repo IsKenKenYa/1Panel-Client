@@ -264,23 +264,6 @@ class SettingV2Api {
     );
   }
 
-  /// 通过key获取设置（settings路径）
-  ///
-  /// 通过key获取设置
-  /// @param key 设置key
-  /// @return 设置值
-  Future<Response<dynamic>> getSettingByKey(String key) async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/settings/get/$key'),
-    );
-    return Response(
-      data: _extractDataRaw(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// 搜索设置
   ///
   /// 搜索系统设置
@@ -320,18 +303,6 @@ class SettingV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 保存描述
-  ///
-  /// 保存系统描述
-  /// @param request 描述保存请求
-  /// @return 保存结果
-  Future<Response<void>> saveDescription(DescriptionSave request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/settings/description/save'),
-      data: request.toJson(),
     );
   }
 
@@ -968,14 +939,6 @@ class AppStoreConfigUpdate {
   const AppStoreConfigUpdate({this.storeUrl});
 
   Map<String, dynamic> toJson() => {if (storeUrl != null) 'storeUrl': storeUrl};
-}
-
-class DescriptionSave {
-  final String description;
-
-  const DescriptionSave({required this.description});
-
-  Map<String, dynamic> toJson() => {'description': description};
 }
 
 // ==================== SSL请求模型 ====================
