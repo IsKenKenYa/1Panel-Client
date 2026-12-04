@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -32,24 +33,28 @@ class OperationsCenterPage extends StatelessWidget {
             title: l10n.operationsCronjobsTitle,
             route: AppRoutes.cronjobs,
             icon: Icons.schedule_outlined,
+            iconColor: AppDesignTokens.accentOrange,
           ),
           _OperationEntry(
             routeId: 'scripts',
             title: l10n.operationsScriptsTitle,
             route: AppRoutes.scripts,
             icon: Icons.code_outlined,
+            iconColor: AppDesignTokens.accentIndigo,
           ),
           _OperationEntry(
             routeId: 'commands',
             title: l10n.operationsCommandsTitle,
             route: AppRoutes.commands,
             icon: Icons.terminal_outlined,
+            iconColor: AppDesignTokens.accentCyan,
           ),
           _OperationEntry(
             routeId: 'backups',
             title: l10n.operationsBackupsTitle,
             route: AppRoutes.backups,
             icon: Icons.backup_outlined,
+            iconColor: AppDesignTokens.accentBlue,
           ),
         ],
       ),
@@ -63,6 +68,7 @@ class OperationsCenterPage extends StatelessWidget {
             title: l10n.operationsRuntimesTitle,
             route: AppRoutes.runtimes,
             icon: Icons.memory_outlined,
+            iconColor: AppDesignTokens.accentPurple,
           ),
         ],
       ),
@@ -76,81 +82,91 @@ class OperationsCenterPage extends StatelessWidget {
             title: l10n.operationsGroupCenterTitle,
             route: AppRoutes.groupCenter,
             icon: Icons.folder_copy_outlined,
+            iconColor: AppDesignTokens.accentTeal,
           ),
           _OperationEntry(
             routeId: 'host-assets',
             title: l10n.operationsHostAssetsTitle,
             route: AppRoutes.hostAssets,
             icon: Icons.dns_outlined,
+            iconColor: AppDesignTokens.accentBlue,
           ),
           _OperationEntry(
             routeId: 'ssh',
             title: l10n.operationsSshTitle,
             route: AppRoutes.ssh,
             icon: Icons.key_outlined,
+            iconColor: AppDesignTokens.warning,
           ),
           _OperationEntry(
             routeId: 'processes',
             title: l10n.operationsProcessesTitle,
             route: AppRoutes.processes,
             icon: Icons.monitor_heart_outlined,
+            iconColor: AppDesignTokens.accentPink,
           ),
           _OperationEntry(
             routeId: 'logs',
             title: l10n.operationsLogsTitle,
             route: AppRoutes.logs,
             icon: Icons.article_outlined,
+            iconColor: AppDesignTokens.accentCyan,
           ),
           _OperationEntry(
             routeId: 'alert',
             title: l10n.alertPageTitle,
             route: AppRoutes.alert,
             icon: Icons.notifications_active_outlined,
+            iconColor: AppDesignTokens.danger,
           ),
           _OperationEntry(
             routeId: 'toolbox',
             title: l10n.operationsToolboxTitle,
             route: AppRoutes.toolbox,
             icon: Icons.handyman_outlined,
+            iconColor: AppDesignTokens.success,
           ),
         ],
       ),
     ];
 
+    final spec = AdaptiveLayoutSpec.of(context);
     return ServerAwarePageScaffold(
       title: l10n.operationsCenterPageTitle,
-      body: ListView(
-        padding: AppDesignTokens.cardPadding,
-        children: [
-          Card(
-            child: Padding(
+      body: AdaptiveWidthContainer(
+        maxWidth: spec.contentMaxWidth,
+        child: ListView(
+          padding: spec.pagePadding,
+          children: [
+            SectionCard(
               padding: AppDesignTokens.cardPadding,
-              child: Text(
-                l10n.operationsCenterIntro,
-                style: Theme.of(context).textTheme.bodyMedium,
+              child: ExpressiveHint(
+                icon: Icons.hub_outlined,
+                message: l10n.operationsCenterIntro,
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          for (final section in sections) ...[
-            SectionEntryList(
-              titleKey: Key('operations-section-${section.id}'),
-              title: section.title,
-              description: section.description,
-              items: [
-                for (final entry in section.entries)
-                  SectionEntryItem(
-                    key: Key('operations-entry-${entry.routeId}'),
-                    title: entry.title,
-                    icon: entry.icon,
-                    onTap: () =>
-                        openRouteRespectingShell(context, entry.route),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            for (final section in sections) ...[
+              SectionEntryList(
+                titleKey: Key('operations-section-${section.id}'),
+                title: section.title,
+                description: section.description,
+                items: [
+                  for (final entry in section.entries)
+                    SectionEntryItem(
+                      key: Key('operations-entry-${entry.routeId}'),
+                      title: entry.title,
+                      icon: entry.icon,
+                      iconColor: entry.iconColor,
+                      onTap: () =>
+                          openRouteRespectingShell(context, entry.route),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -176,10 +192,12 @@ class _OperationEntry {
     required this.title,
     required this.route,
     required this.icon,
+    this.iconColor,
   });
 
   final String routeId;
   final String title;
   final String route;
   final IconData icon;
+  final Color? iconColor;
 }
