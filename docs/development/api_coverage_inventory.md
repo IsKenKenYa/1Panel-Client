@@ -12,15 +12,15 @@
 | --- | --- | --- |
 | V2 接口模块 | 58 | swagger 每个接口的 `tags` 去重 |
 | 接口路径 | 810 | swagger `paths` 去重，路径参数统一归一为 `{}` |
-| 客户端路径 | 873 | `lib/api/v2` 的 `buildApiPath` 与 `primaryPath`/`legacyPath`，加上会话传输 `panel_session_client.dart` 的 `/core/auth/*` 路径，去重 |
-| 已覆盖 | 793 | 两边路径集合的交集，覆盖率 97.9% |
-| 未覆盖 | 17 | 见第 2 节 |
+| 客户端路径 | 879 | `lib/` 内所有 `buildApiPath` 与 `primaryPath`/`legacyPath`，含会话传输与终端与进程的传输层，去重 |
+| 已覆盖 | 799 | 两边路径集合的交集，覆盖率 98.6% |
+| 未覆盖 | 11 | 见第 2 节 |
 | 客户端有、接口定义没有 | 80 | 见第 4 节 |
 | 客户端方法无调用方 | 81 | 方法名在 `lib/`（去掉 `lib/api/v2`）、`test/`、`integration_test/` 里没有出现，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 162 个。
 
-## 2. 未覆盖的 17 条路径
+## 2. 未覆盖的 11 条路径
 
 按恢复批次归类，批次顺序与治理记录 I-133 的删除顺序一致。
 
@@ -38,16 +38,7 @@
 
 ### 2.4 终端、虚拟机与进程批
 
-| 路径 | 模块 |
-| --- | --- |
-| `/hosts/terminal/container` | Terminal |
-| `/hosts/terminal/local` | Terminal |
-| `/hosts/terminal/ssh` | Terminal |
-| `/process/ws` | Process |
-| `/vms/console/ws` | VirtualMachine |
-| `/vms/iso/search` | VirtualMachine |
-
-终端与虚拟机的 WebSocket 路径目前由 `lib/features/terminal/models/terminal_runtime_models.dart` 拼接后交给传输层，客户端目录里没有对应方法；补齐时要么在客户端加方法，要么在清单里登记为「由传输层独有」。
+本批三条终端路径与 `/process/ws` 由传输层直接拼接，I-147 把覆盖脚本的扫描范围扩到整个 `lib/`，这四条按实现位置计入覆盖。`/vms/iso/search` 在 I-147 补了客户端、服务与 ISO 分区搜索框。`/vms/console/ws` 登记为不建客户端：应用用面板自身的网页控制台承载 VNC，不实现 RFB 渲染，这条路径没有客户端方法属于确定做法。
 
 ### 2.5 告警、计划任务与网站批
 
@@ -75,9 +66,9 @@
 | 未覆盖条数 | 模块 |
 | --- | --- |
 | 5 | Website |
-| 3 | Terminal |
-| 2 | VirtualMachine |
-| 1 | Alert、Dashboard、Database、Database Mongodb、Database PostgreSQL、Process、ScriptLibrary |
+| 1 | Alert、Dashboard、Database、Database Mongodb、Database PostgreSQL、ScriptLibrary、VirtualMachine |
+
+虚拟机的 1 条是 `/vms/console/ws`，按第 2.4 节的确定做法不建客户端。
 
 ## 4. 客户端有、接口定义没有的 80 条
 
@@ -110,7 +101,7 @@
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| 端点：每条路径有客户端方法 | 793/810 | 17 条 |
+| 端点：每条路径有客户端方法 | 799/810 | 11 条 |
 | 端点：每个客户端方法有调用方与界面入口 | 81 个方法无调用方 | 81 个 |
 | 页面：每个 Dart 页面有一个 widget 用例 | 待统计（页面覆盖脚本在下一轮建） | 未测 |
 | 原生页面：每套原生壳每页一个用例 | 待统计 | 未测 |
