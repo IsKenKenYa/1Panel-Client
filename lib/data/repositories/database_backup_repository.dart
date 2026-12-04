@@ -37,9 +37,10 @@ class DatabaseBackupRepository {
     final rawPage = response.data;
     return PageResult<backup.BackupRecord>(
       items: rawPage?.items
+              .whereType<Map>()
               .map(
                 (value) => backup.BackupRecord.fromJson(
-                  Map<String, dynamic>.from(value as Map),
+                  Map<String, dynamic>.from(value),
                 ),
               )
               .toList(growable: false) ??

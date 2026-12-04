@@ -181,7 +181,8 @@ class FirewallRepository {
     String? serverId,
     bool all = false,
   }) async {
-    final provider = (settings['system'] as Map)['selected'];
+    final system = settings['system'];
+    final provider = system is Map ? system['selected'] : null;
     if (provider is! String || provider.isEmpty) {
       throw const FormatException('Invalid firewall system provider.');
     }
