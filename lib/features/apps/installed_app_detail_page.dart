@@ -1,10 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/theme/app_theme.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/app_config_models.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/features/apps/app_service.dart';
@@ -15,8 +19,6 @@ import 'package:onepanel_client/features/apps/widgets/app_icon.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../../core/utils/snackbar_utils.dart';
 
 class InstalledAppDetailArgs {
   const InstalledAppDetailArgs({
@@ -128,7 +130,10 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
       await detailProvider.refresh();
     } catch (e) {
       if (mounted) {
-        SnackBarUtils.showError(context, l10n.appUpdateFailed(e.toString()));
+        SnackBarUtils.showError(
+          context,
+          l10n.appUpdateFailed(ErrorMessageUtils.userFacingMessage(e)),
+        );
       }
     }
   }
@@ -161,7 +166,7 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
       if (mounted) {
         SnackBarUtils.showError(
           context,
-          l10n.appIgnoreUpdateFailed(e.toString()),
+          l10n.appIgnoreUpdateFailed(ErrorMessageUtils.userFacingMessage(e)),
         );
       }
     }
@@ -207,7 +212,10 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
       );
     } catch (e) {
       if (mounted) {
-        SnackBarUtils.showError(context, '${l10n.appConnInfoFailed}: $e');
+        SnackBarUtils.showError(
+          context,
+          '${l10n.appConnInfoFailed}: ${ErrorMessageUtils.userFacingMessage(e)}',
+        );
       }
     }
   }
@@ -227,7 +235,10 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarUtils.showError(context, l10n.appOperateFailed(e.toString()));
+        SnackBarUtils.showError(
+          context,
+          l10n.appOperateFailed(ErrorMessageUtils.userFacingMessage(e)),
+        );
       }
     }
   }
@@ -262,7 +273,10 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
       );
     } catch (e) {
       if (!mounted) return;
-      SnackBarUtils.showError(context, '${l10n.commonLoadFailedTitle}: $e');
+      SnackBarUtils.showError(
+        context,
+        '${l10n.commonLoadFailedTitle}: ${ErrorMessageUtils.userFacingMessage(e)}',
+      );
     } finally {
       if (progress.isActive) rootNavigator.removeRoute(progress);
     }
@@ -283,7 +297,10 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
       await detailProvider.syncInstallInfo();
     } catch (e) {
       if (mounted) {
-        SnackBarUtils.showError(context, l10n.appOperateFailed(e.toString()));
+        SnackBarUtils.showError(
+          context,
+          l10n.appOperateFailed(ErrorMessageUtils.userFacingMessage(e)),
+        );
       }
     }
   }
@@ -326,7 +343,10 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
       SnackBarUtils.showSuccess(context, l10n.appOperateSuccess);
     } catch (e) {
       if (mounted) {
-        SnackBarUtils.showError(context, l10n.appOperateFailed(e.toString()));
+        SnackBarUtils.showError(
+          context,
+          l10n.appOperateFailed(ErrorMessageUtils.userFacingMessage(e)),
+        );
       }
     }
   }
@@ -334,6 +354,7 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
 
     return Consumer<InstalledAppDetailProvider>(
       builder: (context, provider, _) {
@@ -343,9 +364,16 @@ class _InstalledAppDetailViewState extends State<_InstalledAppDetailView> {
         return DefaultTabController(
           length: 2,
           child: Scaffold(
+            backgroundColor: scheme.surface,
             appBar: AppBar(
-              title: Text(l10n.appDetailTitle),
+              title: Text(
+                appInfo?.appName ?? appInfo?.name ?? l10n.appDetailTitle,
+              ),
               bottom: TabBar(
+                indicatorPadding: const EdgeInsets.symmetric(
+                  horizontal: 3,
+                  vertical: 6,
+                ),
                 tabs: [
                   Tab(text: l10n.appTabInfo),
                   Tab(text: l10n.appTabConfig),
@@ -437,80 +465,241 @@ class _InfoTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-
-    if (loading && appInfo == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (error != null && appInfo == null) {
-      return ModuleErrorStateWidget(message: error, onRetry: onRetry);
-    }
-    if (appInfo == null) {
-      return Center(child: Text(l10n.commonEmpty));
-    }
-
-    final isRunning = appInfo!.status?.toLowerCase() == 'running';
-    final statusText = isRunning
-        ? l10n.appStatusRunning
-        : l10n.appStatusStopped;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final spec = AdaptiveLayoutSpec.of(context);
 
     return PartialErrorToastListener(
       errorMessage: storeDetailError ?? servicesError,
-      hasCachedData: true,
-      child: SingleChildScrollView(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                AppIcon(
-                  appKey: appInfo!.appKey,
-                  appId: appInfo!.appId,
-                  iconUrl: appInfo!.icon,
-                  size: 64,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
+      hasCachedData: appInfo != null,
+      child: AsyncStatePageBodyWidget(
+        isLoading: loading && appInfo == null,
+        isEmpty: !loading && error == null && appInfo == null,
+        errorMessage: appInfo == null ? error : null,
+        onRetry: onRetry,
+        loadingWidget: AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
+          child: AppSkeletonList(
+            itemCount: 3,
+            linesPerCard: 3,
+            padding: spec.pagePadding,
+          ),
+        ),
+        child: appInfo == null
+            ? const SizedBox.shrink()
+            : SingleChildScrollView(
+                padding: spec.pagePadding,
+                child: AdaptiveWidthContainer(
+                  maxWidth: spec.contentMaxWidth,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        appInfo!.appName ?? appInfo!.name ?? '-',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(statusText),
+                      _buildHeroCard(context, theme, scheme, l10n),
+                      const SizedBox(height: AppDesignTokens.spacingLg),
+                      _buildRuntimeSection(l10n),
+                      if (services.isNotEmpty) ...[
+                        const SizedBox(height: AppDesignTokens.spacingLg),
+                        SectionEntryList(
+                          title: l10n.appServiceList,
+                          items: [
+                            for (final service in services)
+                              SectionEntryItem(
+                                icon: Icons.hub_outlined,
+                                iconColor: AppDesignTokens.accentBlue,
+                                title: service.label,
+                                subtitle: service.value,
+                                trailing: StatusLabelWidget(
+                                  label: service.status,
+                                  color: service.status.toLowerCase() ==
+                                          'running'
+                                      ? AppDesignTokens.success
+                                      : scheme.onSurfaceVariant,
+                                  radius: 999,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (storeDetail?.readMe != null &&
+                          storeDetail!.readMe!.trim().isNotEmpty) ...[
+                        const SizedBox(height: AppDesignTokens.spacingLg),
+                        SectionCard(
+                          title: l10n.appDescription,
+                          padding: AppDesignTokens.cardPadding,
+                          child: MarkdownBody(
+                            data: storeDetail!.readMe!,
+                            selectable: true,
+                            styleSheet: MarkdownStyleSheet.fromTheme(theme)
+                                .copyWith(
+                              p: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.55,
+                              ),
+                              code: TextStyle(
+                                backgroundColor: scheme.surfaceContainerHigh,
+                                fontFamily: 'monospace',
+                                fontSize: 13,
+                              ),
+                              codeblockDecoration: BoxDecoration(
+                                color: scheme.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(
+                                  AppDesignTokens.radiusSm,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                if (updateVersions.isNotEmpty)
-                  FilledButton.icon(
-                    onPressed: onUpgrade,
-                    icon: const Icon(Icons.upgrade, size: 16),
-                    label: Text(l10n.appUpdate),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onShowConnInfo,
-              icon: const Icon(Icons.link),
-              label: Text(l10n.appConnInfo),
-            ),
-            if (storeDetail?.readMe != null &&
-                storeDetail!.readMe!.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              MarkdownBody(data: storeDetail!.readMe!),
-            ],
-            if (services.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              ...services.map(
-                (s) => ListTile(title: Text(s.label), subtitle: Text(s.value)),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildHeroCard(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme scheme,
+    AppLocalizations l10n,
+  ) {
+    final info = appInfo!;
+    final isRunning = info.status?.toLowerCase() == 'running';
+    final statusColor =
+        isRunning ? AppDesignTokens.success : scheme.onSurfaceVariant;
+    final statusText =
+        isRunning ? l10n.appStatusRunning : l10n.appStatusStopped;
+
+    return SectionCard(
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppIcon(
+                appKey: info.appKey,
+                appId: info.appId,
+                iconUrl: info.icon,
+                size: 64,
+                borderRadius: AppDesignTokens.radiusMd,
+              ),
+              const SizedBox(width: AppDesignTokens.spacingLg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      info.appName ?? info.name ?? '-',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (info.name != null && info.name != info.appName) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        info.name!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppDesignTokens.spacingSm),
+                    Wrap(
+                      spacing: AppDesignTokens.spacingSm,
+                      runSpacing: AppDesignTokens.spacingXs,
+                      children: [
+                        StatusLabelWidget(
+                          label: statusText,
+                          color: statusColor,
+                          backgroundColor: statusColor.withValues(alpha: 0.12),
+                          radius: 999,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          textStyle: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (info.version != null && info.version!.isNotEmpty)
+                          StatusLabelWidget(
+                            label: info.version!,
+                            color: scheme.onSecondaryContainer,
+                            backgroundColor: scheme.secondaryContainer,
+                            radius: AppDesignTokens.radiusSm,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            textStyle: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
-          ],
-        ),
+          ),
+          const SizedBox(height: AppDesignTokens.spacingMd),
+          Wrap(
+            spacing: AppDesignTokens.spacingSm,
+            runSpacing: AppDesignTokens.spacingSm,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: onShowConnInfo,
+                icon: const Icon(Icons.link_rounded, size: 18),
+                label: Text(l10n.appConnInfo),
+              ),
+              if (updateVersions.isNotEmpty)
+                FilledButton.icon(
+                  onPressed: onUpgrade,
+                  icon: const Icon(Icons.system_update_alt_rounded, size: 18),
+                  label: Text(l10n.appUpdate),
+                ),
+            ],
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildRuntimeSection(AppLocalizations l10n) {
+    final info = appInfo!;
+    final ports = <String>[
+      if (info.httpPort != null && info.httpPort != 0)
+        '${info.httpPort} (${l10n.commonHttp})',
+      if (info.httpsPort != null && info.httpsPort != 0)
+        '${info.httpsPort} (${l10n.commonHttps})',
+    ];
+
+    return SectionPropertyList(
+      title: l10n.appBaseInfo,
+      properties: [
+        SectionProperty(label: l10n.appInfoName, value: info.name),
+        SectionProperty(label: l10n.appInfoVersion, value: info.version),
+        if (info.container != null && info.container!.isNotEmpty)
+          SectionProperty(
+            label: l10n.appInstallContainerName,
+            value: info.container,
+          ),
+        if (ports.isNotEmpty)
+          SectionProperty(
+            label: l10n.appInstallPorts,
+            value: ports.join(', '),
+          ),
+        if (info.createdAt != null && info.createdAt!.isNotEmpty)
+          SectionProperty(
+            label: l10n.appInfoCreated,
+            value: info.createdAt,
+          ),
+      ],
     );
   }
 }
@@ -537,55 +726,61 @@ class _ConfigTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-
-    if (loading && appConfig == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (error != null && appConfig == null) {
-      return ModuleErrorStateWidget(message: error, onRetry: onRetry);
-    }
-    if (configError != null && appConfig == null) {
-      return ModuleErrorStateWidget(message: configError, onRetry: onRetry);
-    }
-    if (appInfo == null || appConfig == null) {
-      return Center(child: Text(l10n.commonEmpty));
-    }
+    final spec = AdaptiveLayoutSpec.of(context);
 
     return PartialErrorToastListener(
       errorMessage: configError,
       hasCachedData: appConfig != null,
       onRetry: onRetry,
-      child: SingleChildScrollView(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.appTabConfig,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                FilledButton.icon(
-                  onPressed: () => onEdit(appConfig!, appInfo!),
-                  icon: const Icon(Icons.edit),
-                  label: Text(l10n.commonEdit),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              '${l10n.commonPort}: ${appInfo!.httpPort ?? '-'} / ${appInfo!.httpsPort ?? '-'}',
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${l10n.appInstallContainerName}: ${appConfig!.containerName}',
-            ),
-            const SizedBox(height: 8),
-            Text('${l10n.env}: ${appInfo!.env?.length ?? 0}'),
-          ],
+      child: AsyncStatePageBodyWidget(
+        isLoading: loading && appConfig == null,
+        isEmpty: !loading &&
+            error == null &&
+            configError == null &&
+            (appInfo == null || appConfig == null),
+        errorMessage: appConfig == null ? (error ?? configError) : null,
+        onRetry: onRetry,
+        loadingWidget: AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
+          child: AppSkeletonList(
+            itemCount: 2,
+            linesPerCard: 3,
+            padding: spec.pagePadding,
+          ),
         ),
+        child: (appInfo == null || appConfig == null)
+            ? const SizedBox.shrink()
+            : SingleChildScrollView(
+                padding: spec.pagePadding,
+                child: AdaptiveWidthContainer(
+                  maxWidth: spec.contentMaxWidth,
+                  child: SectionPropertyList(
+                    title: l10n.appTabConfig,
+                    actions: [
+                      FilledButton.tonalIcon(
+                        onPressed: () => onEdit(appConfig!, appInfo!),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: Text(l10n.commonEdit),
+                      ),
+                    ],
+                    properties: [
+                      SectionProperty(
+                        label: l10n.commonPort,
+                        value:
+                            '${appInfo!.httpPort ?? '-'} / ${appInfo!.httpsPort ?? '-'}',
+                      ),
+                      SectionProperty(
+                        label: l10n.appInstallContainerName,
+                        value: appConfig!.containerName,
+                      ),
+                      SectionProperty(
+                        label: l10n.env,
+                        value: '${appInfo!.env?.length ?? 0}',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -615,76 +810,111 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final spec = AdaptiveLayoutSpec.of(context);
     if (loading || appInfo == null) {
       return const SizedBox.shrink();
     }
 
     final isRunning = appInfo!.status?.toLowerCase() == 'running';
 
-    return SafeArea(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                if (appInfo!.webUI != null && appInfo!.webUI!.isNotEmpty)
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => onOpenWeb(appInfo!.webUI!),
-                      icon: const Icon(Icons.web),
-                      label: Text(l10n.appActionWeb),
-                    ),
-                  ),
-                if (appInfo!.container != null &&
-                    appInfo!.container!.isNotEmpty) ...[
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: onOpenContainer,
-                      icon: const Icon(Icons.layers),
-                      label: Text(l10n.viewContainer),
-                    ),
-                  ),
-                ],
-              ],
+    return Material(
+      color: AppTheme.floatSurface(scheme),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: scheme.outlineVariant.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 12),
-            Row(
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: AdaptiveWidthContainer(
+            maxWidth: spec.contentMaxWidth,
+            heightFactor: 1,
+            padding: EdgeInsets.symmetric(
+              horizontal: spec.pagePadding.left,
+              vertical: AppDesignTokens.spacingMd,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: isRunning
-                      ? OutlinedButton.icon(
-                          onPressed: onStop,
-                          icon: const Icon(Icons.stop),
-                          label: Text(l10n.appActionStop),
-                        )
-                      : FilledButton.icon(
-                          onPressed: onStart,
-                          icon: const Icon(Icons.play_arrow_outlined),
-                          label: Text(l10n.appActionStart),
+                if ((appInfo!.webUI != null && appInfo!.webUI!.isNotEmpty) ||
+                    (appInfo!.container != null &&
+                        appInfo!.container!.isNotEmpty)) ...[
+                  Row(
+                    children: [
+                      if (appInfo!.webUI != null &&
+                          appInfo!.webUI!.isNotEmpty)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => onOpenWeb(appInfo!.webUI!),
+                            icon: const Icon(Icons.web_rounded, size: 18),
+                            label: Text(l10n.appActionWeb),
+                          ),
                         ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: onRestart,
-                    icon: const Icon(Icons.refresh_outlined),
-                    label: Text(l10n.appActionRestart),
+                      if (appInfo!.webUI != null &&
+                          appInfo!.webUI!.isNotEmpty &&
+                          appInfo!.container != null &&
+                          appInfo!.container!.isNotEmpty)
+                        const SizedBox(width: AppDesignTokens.spacingMd),
+                      if (appInfo!.container != null &&
+                          appInfo!.container!.isNotEmpty)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: onOpenContainer,
+                            icon: const Icon(Icons.layers_outlined, size: 18),
+                            label: Text(l10n.viewContainer),
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Tooltip(
-                  message: l10n.appActionUninstall,
-                  child: IconButton.filledTonal(
-                    onPressed: onUninstall,
-                    icon: const Icon(Icons.delete),
-                  ),
+                  const SizedBox(height: AppDesignTokens.spacingSm),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: isRunning
+                          ? OutlinedButton.icon(
+                              onPressed: onStop,
+                              icon: const Icon(Icons.stop_rounded, size: 18),
+                              label: Text(l10n.appActionStop),
+                            )
+                          : FilledButton.icon(
+                              onPressed: onStart,
+                              icon: const Icon(
+                                Icons.play_arrow_rounded,
+                                size: 18,
+                              ),
+                              label: Text(l10n.appActionStart),
+                            ),
+                    ),
+                    const SizedBox(width: AppDesignTokens.spacingMd),
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: onRestart,
+                        icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                        label: Text(l10n.appActionRestart),
+                      ),
+                    ),
+                    const SizedBox(width: AppDesignTokens.spacingMd),
+                    IconButton.outlined(
+                      tooltip: l10n.appActionUninstall,
+                      onPressed: onUninstall,
+                      style: IconButton.styleFrom(
+                        foregroundColor: scheme.error,
+                        side: BorderSide(
+                          color: scheme.error.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

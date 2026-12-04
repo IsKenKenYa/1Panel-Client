@@ -1,18 +1,17 @@
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/shared/widgets/label_value_row.dart';
-import 'package:onepanel_client/shared/widgets/status_label_widget.dart';
-import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/features/apps/installed_app_detail_page.dart';
 import 'package:onepanel_client/features/apps/providers/installed_apps_provider.dart';
-import '../../../data/models/app_models.dart';
-import '../../../shared/widgets/app_card.dart';
-import 'app_icon.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/utils/snackbar_utils.dart';
+import 'app_icon.dart';
 
 /// 已安装应用卡片
 class InstalledAppCard extends StatelessWidget {
@@ -21,6 +20,7 @@ class InstalledAppCard extends StatelessWidget {
   final VoidCallback onStop;
   final VoidCallback onRestart;
   final VoidCallback onUninstall;
+  final VoidCallback? onUpgrade;
 
   const InstalledAppCard({
     super.key,
@@ -29,24 +29,25 @@ class InstalledAppCard extends StatelessWidget {
     required this.onStop,
     required this.onRestart,
     required this.onUninstall,
+    this.onUpgrade,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isRunning = app.status?.toLowerCase() == 'running';
     final statusColor =
-        isRunning ? colorScheme.tertiary : colorScheme.secondary;
+        isRunning ? AppDesignTokens.success : colorScheme.onSurfaceVariant;
     final unknownLabel = l10n.systemSettingsUnknown;
 
-    final List<String> ports = [];
-    if (app.httpPort != null && app.httpPort != 0) {
-      ports.add('${app.httpPort} (${l10n.commonHttp})');
-    }
-    if (app.httpsPort != null && app.httpsPort != 0) {
-      ports.add('${app.httpsPort} (${l10n.commonHttps})');
-    }
+    final ports = <String>[
+      if (app.httpPort != null && app.httpPort != 0)
+        '${app.httpPort} (${l10n.commonHttp})',
+      if (app.httpsPort != null && app.httpsPort != 0)
+        '${app.httpsPort} (${l10n.commonHttps})',
+    ];
     final portsString = ports.join(', ');
 
     return AppCard(
@@ -54,7 +55,8 @@ class InstalledAppCard extends StatelessWidget {
         appId: app.appId,
         appKey: app.appKey,
         iconUrl: app.icon,
-        size: 56,
+        size: 50,
+        borderRadius: AppDesignTokens.radiusMd,
       ),
       title: app.appName ?? app.name ?? unknownLabel,
       subtitle: Column(
@@ -63,21 +65,43 @@ class InstalledAppCard extends StatelessWidget {
           if (app.name != null && app.name != app.appName)
             Text(
               app.name!,
-              style: TextStyle(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
-                fontSize: 13,
               ),
             ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: 6,
+            runSpacing: 6,
             children: [
-              _InfoTag(
+              StatusLabelWidget(
                 label: app.version ?? unknownLabel,
-                icon: Icons.info_outlined,
-                colorScheme: colorScheme,
+                color: colorScheme.onSecondaryContainer,
+                backgroundColor: colorScheme.secondaryContainer,
+                radius: AppDesignTokens.radiusSm,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                textStyle: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
+              if (app.canUpdate == true)
+                StatusLabelWidget(
+                  label: l10n.appStoreUpdate,
+                  color: AppDesignTokens.accentOrange,
+                  backgroundColor:
+                      AppDesignTokens.accentOrange.withValues(alpha: 0.14),
+                  radius: AppDesignTokens.radiusSm,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  textStyle: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
             ],
           ),
         ],
@@ -85,10 +109,12 @@ class InstalledAppCard extends StatelessWidget {
       trailing: StatusLabelWidget(
         label: isRunning ? l10n.appStatusRunning : l10n.appStatusStopped,
         color: statusColor,
-        borderColor: statusColor.withValues(alpha: 0.5),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        radius: AppDesignTokens.radiusLg,
-        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        backgroundColor: statusColor.withValues(alpha: 0.12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        radius: 999,
+        textStyle: theme.textTheme.labelSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
       ),
       onTap: () {
         Navigator.pushNamed(
@@ -101,62 +127,97 @@ class InstalledAppCard extends StatelessWidget {
         );
       },
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Divider(height: 24),
-          if (app.container != null && app.container!.isNotEmpty) ...[
-            _InfoRow(
-              label: l10n.appInstallContainerName,
-              value: app.container!,
-              colorScheme: colorScheme,
+          if ((app.container != null && app.container!.isNotEmpty) ||
+              portsString.isNotEmpty) ...[
+            Divider(
+              height: 20,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
             ),
-            const SizedBox(height: 8),
+            if (app.container != null && app.container!.isNotEmpty)
+              LabelValueRow(
+                label: l10n.appInstallContainerName,
+                value: app.container!,
+                labelWidth: 84,
+                padding: const EdgeInsets.only(bottom: AppDesignTokens.spacingXs),
+                valueStyle: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            if (portsString.isNotEmpty)
+              LabelValueRow(
+                label: l10n.appInstallPorts,
+                value: portsString,
+                labelWidth: 84,
+                padding: EdgeInsets.zero,
+                valueStyle: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
           ],
-          if (portsString.isNotEmpty) ...[
-            _InfoRow(
-              label: l10n.appInstallPorts,
-              value: portsString,
-              colorScheme: colorScheme,
-            ),
-            const SizedBox(height: 12),
-          ],
+          const SizedBox(height: AppDesignTokens.spacingMd),
           Wrap(
             alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppDesignTokens.spacingSm,
+            runSpacing: AppDesignTokens.spacingSm,
             children: [
+              if (onUpgrade != null)
+                FilledButton.icon(
+                  onPressed: onUpgrade,
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.system_update_alt_rounded, size: 16),
+                  label: Text(l10n.appUpdate),
+                ),
               if (app.webUI != null && app.webUI!.isNotEmpty)
-                _ActionButton(
-                  icon: Icons.web,
-                  label: l10n.appActionWeb,
-                  color: colorScheme.secondary,
-                  onTap: () => _openWeb(context, app.webUI!),
+                FilledButton.tonalIcon(
+                  onPressed: () => _openWeb(context, app.webUI!),
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: Text(l10n.appActionWeb),
                 ),
               if (isRunning) ...[
-                _ActionButton(
-                  icon: Icons.stop,
-                  label: l10n.appActionStop,
-                  color: colorScheme.secondary,
-                  onTap: onStop,
+                OutlinedButton.icon(
+                  onPressed: onStop,
+                  style: OutlinedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.stop_rounded, size: 16),
+                  label: Text(l10n.appActionStop),
                 ),
-                _ActionButton(
-                  icon: Icons.restart_alt,
-                  label: l10n.appActionRestart,
-                  color: colorScheme.primary,
-                  onTap: onRestart,
+                FilledButton.tonalIcon(
+                  onPressed: onRestart,
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 16),
+                  label: Text(l10n.appActionRestart),
                 ),
               ] else
-                _ActionButton(
-                  icon: Icons.play_arrow_outlined,
-                  label: l10n.appActionStart,
-                  color: colorScheme.primary,
-                  onTap: onStart,
+                FilledButton.tonalIcon(
+                  onPressed: onStart,
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                  label: Text(l10n.appActionStart),
                 ),
-              _ActionButton(
-                icon: Icons.delete_outline,
-                label: l10n.appActionUninstall,
-                color: colorScheme.error,
-                onTap: onUninstall,
+              IconButton.outlined(
+                tooltip: l10n.appActionUninstall,
+                onPressed: onUninstall,
+                style: IconButton.styleFrom(
+                  foregroundColor: colorScheme.error,
+                  side: BorderSide(
+                    color: colorScheme.error.withValues(alpha: 0.45),
+                  ),
+                ),
+                icon: const Icon(Icons.delete_outline_rounded, size: 18),
               ),
             ],
           ),
@@ -167,139 +228,24 @@ class InstalledAppCard extends StatelessWidget {
 
   Future<void> _openWeb(BuildContext context, String urlString) async {
     final l10n = context.l10n;
-    final Uri? url = Uri.tryParse(urlString);
-    if (url != null) {
-      try {
-        if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-          if (context.mounted) {
-            SnackBarUtils.showError(
-              context,
-              l10n.appOperateFailed(l10n.commonUnknownError),
-            );
-          }
-        }
-      } catch (e) {
+    final url = Uri.tryParse(urlString);
+    if (url == null) return;
+    try {
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
         if (context.mounted) {
           SnackBarUtils.showError(
             context,
-            l10n.appOperateFailed(e.toString()),
+            l10n.appOperateFailed(l10n.commonUnknownError),
           );
         }
       }
+    } catch (e) {
+      if (context.mounted) {
+        SnackBarUtils.showError(
+          context,
+          l10n.appOperateFailed(ErrorMessageUtils.userFacingMessage(e)),
+        );
+      }
     }
-  }
-}
-
-class _InfoTag extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final ColorScheme colorScheme;
-
-  const _InfoTag({
-    required this.label,
-    required this.icon,
-    required this.colorScheme,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Icon(icon, size: 12, color: colorScheme.onSurfaceVariant),
-          // const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 信息行
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final ColorScheme colorScheme;
-
-  const _InfoRow({
-    required this.label,
-    required this.value,
-    required this.colorScheme,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return LabelValueRow(
-      label: label,
-      value: value,
-      labelWidth: 80,
-      padding: EdgeInsets.zero,
-      labelStyle: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
-      valueStyle: TextStyle(
-        color: colorScheme.onSurface, fontSize: 13, fontFamily: 'monospace',
-      ),
-    );
-  }
-}
-
-/// 操作按钮
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border.all(color: color.withValues(alpha: 0.5)),
-            borderRadius: BorderRadius.circular(8),
-            color: color.withValues(alpha: 0.05),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: color),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

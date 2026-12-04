@@ -12,6 +12,7 @@ class AppStoreProvider extends ChangeNotifier with SafeChangeNotifier {
       : _appService = appService ?? AppService();
 
   List<AppItem> _apps = [];
+  List<TagDTO> _tags = const [];
   bool _isLoading = false;
   String? _error;
   int _page = 1;
@@ -20,6 +21,7 @@ class AppStoreProvider extends ChangeNotifier with SafeChangeNotifier {
   bool _hasMore = true;
 
   List<AppItem> get apps => _apps;
+  List<TagDTO> get tags => _tags;
   bool get isLoading => _isLoading;
   String? get error => _error;
   bool get hasMore => _hasMore;
@@ -28,13 +30,27 @@ class AppStoreProvider extends ChangeNotifier with SafeChangeNotifier {
     if (isDisposed) return;
     _appService.resetForServerChange();
     _apps = [];
+    _tags = const [];
     _page = 1;
     _total = 0;
     _hasMore = true;
     _isLoading = false;
     _error = null;
     notifyListeners();
-    await loadApps(refresh: true);
+    await Future.wait([loadTags(), loadApps(refresh: true)]);
+  }
+
+  Future<void> loadTags() async {
+    if (isDisposed) return;
+    try {
+      final fetched = await _appService.getAppTags();
+      if (!isDisposed) {
+        _tags = fetched;
+        notifyListeners();
+      }
+    } catch (_) {
+      // 标签读取失败时保留内置常用分类兜底，不阻断商店主列表。
+    }
   }
 
   Future<void> loadApps({

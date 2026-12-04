@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:onepanel_client/features/apps/providers/app_store_provider.dart';
-import 'package:onepanel_client/features/apps/widgets/app_store_view.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/data/models/app_models.dart';
-import 'package:onepanel_client/shared/widgets/app_widgets.dart';
-
-import '../../core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/features/apps/providers/app_store_provider.dart';
+import 'package:onepanel_client/features/apps/widgets/app_ignored_updates_sheet.dart';
+import 'package:onepanel_client/features/apps/widgets/app_store_view.dart';
+import 'package:provider/provider.dart';
 
 class AppStorePage extends StatelessWidget {
   const AppStorePage({super.key, this.provider});
@@ -31,7 +30,10 @@ class AppStorePage extends StatelessWidget {
                     if (value == 'syncLocal') {
                       _syncLocalApps(innerContext);
                     } else if (value == 'ignored') {
-                      _showIgnoredAppsDialog(innerContext);
+                      showIgnoredAppsSheet(
+                        innerContext,
+                        innerContext.read<AppStoreProvider>(),
+                      );
                     }
                   },
                   itemBuilder: (context) => [
@@ -56,73 +58,19 @@ class AppStorePage extends StatelessWidget {
 
   Future<void> _syncLocalApps(BuildContext context) async {
     final l10n = context.l10n;
-    final provider = context.read<AppStoreProvider>();
+    final storeProvider = context.read<AppStoreProvider>();
     try {
-      await provider.syncLocalApps();
+      await storeProvider.syncLocalApps();
       if (context.mounted) {
         SnackBarUtils.showSuccess(context, l10n.appStoreSyncLocalSuccess);
       }
     } catch (e) {
       if (context.mounted) {
-        SnackBarUtils.showError(context, '${l10n.appStoreSyncLocalFailed}: $e');
-      }
-    }
-  }
-
-  Future<void> _showIgnoredAppsDialog(BuildContext context) async {
-    final l10n = context.l10n;
-    final provider = context.read<AppStoreProvider>();
-    List<AppInstallInfo> ignoredApps = [];
-
-    try {
-      ignoredApps = await provider.loadIgnoredUpdates();
-    } catch (e) {
-      if (context.mounted) {
         SnackBarUtils.showError(
           context,
-          '${l10n.appIgnoredUpdatesLoadFailed}: $e',
+          '${l10n.appStoreSyncLocalFailed}: ${ErrorMessageUtils.userFacingMessage(e)}',
         );
       }
-      return;
     }
-
-    if (!context.mounted) return;
-
-    await showAppFormSheet<void>(
-      context,
-      title: l10n.appIgnoredUpdatesTitle,
-      builder: (_) => StatefulBuilder(
-        builder: (sheetContext, setState) => ignoredApps.isEmpty
-            ? Center(
-                heightFactor: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(l10n.appIgnoredUpdatesEmpty),
-                ),
-              )
-            : ListView.separated(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-                itemBuilder: (context, index) {
-                  final app = ignoredApps[index];
-                  return ListTile(
-                    title: Text(app.name ?? '-'),
-                    subtitle: Text(app.version ?? '-'),
-                    trailing: TextButton(
-                      onPressed: () async {
-                        if (app.id == null) return;
-                        await provider.cancelIgnoreUpdate(app.id!);
-                        if (!sheetContext.mounted) return;
-                        setState(() => ignoredApps.remove(app));
-                      },
-                      child: Text(l10n.appIgnoreUpdateCancel),
-                    ),
-                  );
-                },
-                separatorBuilder: (context, index) => const Divider(),
-                itemCount: ignoredApps.length,
-              ),
-      ),
-    );
   }
 }

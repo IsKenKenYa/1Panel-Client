@@ -1,10 +1,25 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import '../../api/v2/app_v2.dart';
 import '../../core/services/base_component.dart';
+import '../../core/services/cache/app_icon_cache.dart';
 import '../../data/models/app_models.dart';
 
 import '../../data/models/app_config_models.dart';
 import '../../data/repositories/app_repository.dart';
+
+class AppIconPayload {
+  const AppIconPayload({
+    required this.bytes,
+    this.contentType,
+    this.panelScope,
+  });
+
+  final Uint8List bytes;
+  final String? contentType;
+  final String? panelScope;
+}
 
 class AppService extends BaseComponent {
   AppService({
@@ -22,6 +37,45 @@ class AppService extends BaseComponent {
     return runGuarded(() async {
       final api = await _ensureApi();
       return api.getAppIcon(appKey);
+    });
+  }
+
+  Future<AppIconPayload?> getAppIconPayload(
+    String appKey, {
+    bool allowSvg = false,
+  }) async {
+    final response = await getAppIcon(appKey);
+    final raw = response.data;
+    final contentType = response.headers.value('content-type')?.split(';').first.trim();
+    if (allowSvg) {
+      if (!AppIconCache.isValidImageContentType(contentType, allowSvg: true) ||
+          raw == null ||
+          raw.isEmpty) {
+        return null;
+      }
+    } else if (!AppIconCache.isValidRasterResponse(
+      contentType: contentType,
+      bytes: raw,
+    )) {
+      return null;
+    }
+    final host = response.requestOptions.uri.authority;
+    return AppIconPayload(
+      bytes: Uint8List.fromList(raw!),
+      contentType: contentType,
+      panelScope: host.isEmpty ? null : host,
+    );
+  }
+
+  Future<List<TagDTO>> getAppTags() {
+    return runGuarded(() async {
+      final api = await _ensureApi();
+      final response = await api.getAppTags();
+      final raw = response.data ?? const <dynamic>[];
+      return raw
+          .whereType<Map>()
+          .map((item) => TagDTO.fromJson(Map<String, dynamic>.from(item)))
+          .toList(growable: false);
     });
   }
 
