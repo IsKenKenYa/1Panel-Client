@@ -638,6 +638,12 @@ abstract class AppLocalizations {
   /// **'Delete custom rewrite'**
   String get websitesCustomRewriteDelete;
 
+  /// Toggle that enables open_basedir protection for the website
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent cross-site access'**
+  String get websitesCrossSiteProtection;
+
   /// No description provided for @websitesTabProxy.
   ///
   /// In en, this message translates to:

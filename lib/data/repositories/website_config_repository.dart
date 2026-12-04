@@ -140,6 +140,20 @@ class WebsiteConfigRepository {
     );
   }
 
+  /// 开关防跨站攻击。
+  Future<void> changeCrossSiteAccess({
+    required int websiteId,
+    required bool enabled,
+  }) async {
+    final api = await _ensureApi();
+    await api.changeCrossSiteAccess(
+      WebsiteCrossSiteOp(
+        websiteID: websiteId,
+        operation: enabled ? 'Enable' : 'Disable',
+      ),
+    );
+  }
+
   Future<Map<String, dynamic>> getProxy({
     required int websiteId,
   }) async {

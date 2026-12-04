@@ -289,6 +289,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get websitesCustomRewriteDelete => 'Delete custom rewrite';
 
   @override
+  String get websitesCrossSiteProtection => 'Prevent cross-site access';
+
+  @override
   String get websitesTabProxy => 'Proxy';
 
   @override

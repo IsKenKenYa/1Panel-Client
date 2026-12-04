@@ -131,6 +131,23 @@ class _WebsiteConfigBodyState extends State<_WebsiteConfigBody> {
                   }
                 },
               ),
+              const SizedBox(height: 12),
+              _CrossSiteCard(
+                enabled: provider.website?.openBaseDir == true,
+                isUpdating: provider.isUpdatingCrossSite,
+                onChanged: (value) async {
+                  final success = await provider.toggleCrossSite(value);
+                  if (!context.mounted) return;
+                  if (success) {
+                    SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+                  } else {
+                    SnackBarUtils.showError(
+                      context,
+                      provider.error ?? l10n.commonSaveFailed,
+                    );
+                  }
+                },
+              ),
             ],
           ),
         );
@@ -388,6 +405,32 @@ class _PhpVersionCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CrossSiteCard extends StatelessWidget {
+  const _CrossSiteCard({
+    required this.enabled,
+    required this.isUpdating,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final bool isUpdating;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SectionCard(
+      title: l10n.websitesCrossSiteProtection,
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.websitesCrossSiteProtection),
+        value: enabled,
+        onChanged: isUpdating ? null : onChanged,
       ),
     );
   }

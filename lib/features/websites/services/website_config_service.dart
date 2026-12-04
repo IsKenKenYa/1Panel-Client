@@ -110,6 +110,17 @@ class WebsiteConfigService {
     return _repository.deleteCustomRewrite(name);
   }
 
+  /// 开关防跨站攻击。
+  Future<void> changeCrossSiteAccess({
+    required int websiteId,
+    required bool enabled,
+  }) {
+    return _repository.changeCrossSiteAccess(
+      websiteId: websiteId,
+      enabled: enabled,
+    );
+  }
+
   Future<String> loadProxy({
     required int websiteId,
     required String name,

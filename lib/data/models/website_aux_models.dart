@@ -735,3 +735,22 @@ class WebsiteCustomRewrite extends Equatable {
   @override
   List<Object?> get props => <Object?>[operate, name, content];
 }
+
+/// 防跨站攻击开关。上游 `request.CrossSiteAccessOp`。
+class WebsiteCrossSiteOp extends Equatable {
+  final int websiteID;
+  final String operation;
+
+  const WebsiteCrossSiteOp({
+    required this.websiteID,
+    required this.operation,
+  });
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'websiteID': websiteID,
+        'operation': operation,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[websiteID, operation];
+}

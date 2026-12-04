@@ -118,6 +118,7 @@
   "websitesTabRewrite": "伪静态",
   "websitesCustomRewriteSave": "保存为自定义伪静态",
   "websitesCustomRewriteDelete": "删除自定义伪静态",
+  "websitesCrossSiteProtection": "防跨站攻击",
   "websitesTabProxy": "反向代理",
   "websitesSslInfoTitle": "证书",
   "websitesSslNoCert": "未绑定证书",

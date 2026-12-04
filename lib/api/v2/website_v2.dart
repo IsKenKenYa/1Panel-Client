@@ -427,6 +427,14 @@ class WebsiteV2Api {
     );
   }
 
+  /// 开关防跨站攻击。
+  Future<void> changeCrossSiteAccess(WebsiteCrossSiteOp request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/crosssite'),
+      data: request.toJson(),
+    );
+  }
+
   Future<Map<String, dynamic>> getWebsiteProxy({required int id}) async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/proxies'),

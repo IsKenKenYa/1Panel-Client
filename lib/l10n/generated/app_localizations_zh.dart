@@ -287,6 +287,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get websitesCustomRewriteDelete => '删除自定义伪静态';
 
   @override
+  String get websitesCrossSiteProtection => '防跨站攻击';
+
+  @override
   String get websitesTabProxy => '反向代理';
 
   @override

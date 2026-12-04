@@ -124,6 +124,10 @@
   "@websitesCustomRewriteDelete": {
     "description": "Action that deletes a custom rewrite"
   },
+  "websitesCrossSiteProtection": "Prevent cross-site access",
+  "@websitesCrossSiteProtection": {
+    "description": "Toggle that enables open_basedir protection for the website"
+  },
   "websitesTabProxy": "Proxy",
   "websitesSslInfoTitle": "Certificate",
   "websitesSslNoCert": "No certificate bound",

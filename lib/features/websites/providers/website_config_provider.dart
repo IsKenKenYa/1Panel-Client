@@ -118,4 +118,28 @@ class WebsiteConfigProvider extends ChangeNotifier with SafeChangeNotifier {
       notifyListeners();
     }
   }
+
+  bool isUpdatingCrossSite = false;
+
+  /// 开关防跨站攻击后刷新站点详情。
+  Future<bool> toggleCrossSite(bool enabled) async {
+    isUpdatingCrossSite = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _service.changeCrossSiteAccess(
+        websiteId: websiteId,
+        enabled: enabled,
+      );
+      await loadPhpVersionContext();
+      return true;
+    } catch (e) {
+      error = ErrorMessageUtils.userFacingMessage(e);
+      notifyListeners();
+      return false;
+    } finally {
+      isUpdatingCrossSite = false;
+      notifyListeners();
+    }
+  }
 }
