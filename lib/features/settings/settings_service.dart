@@ -166,6 +166,25 @@ class SettingsService {
     await apiClient.updateBindSettings(api.BindUpdate(bindAddress: bindAddress));
   }
 
+  Future<Map<String, dynamic>?> getFileHistorySetting() async {
+    final apiClient = await _getApi();
+    final response = await apiClient.searchFileHistory();
+    return response.data;
+  }
+
+  Future<void> updateFileHistorySetting({
+    required bool enable,
+    int? maxPerPath,
+    int? diskQuotaMB,
+  }) async {
+    final apiClient = await _getApi();
+    await apiClient.updateFileHistory(<String, dynamic>{
+      'enable': enable ? 'Enable' : 'Disable',
+      if (maxPerPath != null) 'maxPerPath': maxPerPath,
+      if (diskQuotaMB != null) 'diskQuotaMB': diskQuotaMB,
+    });
+  }
+
   Future<List<Map<String, dynamic>>?> getBackupAccountOptions() async {
     final apiClient = await _getApi();
     final response = await apiClient.getBackupAccountOptions();

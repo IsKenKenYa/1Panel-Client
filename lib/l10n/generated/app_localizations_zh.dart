@@ -3649,6 +3649,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get panelSettingsBindHint => '留空表示监听所有网卡';
 
   @override
+  String get fileHistorySettingsTitle => '文件版本历史';
+
+  @override
+  String get fileHistorySettingsEnable => '保留文件历史版本';
+
+  @override
+  String get fileHistorySettingsMaxPerPath => '每个路径的版本数';
+
+  @override
+  String get fileHistorySettingsDiskQuota => '磁盘配额';
+
+  @override
+  String get fileHistorySettingsMaxPerPathLabel => '每个路径的版本数';
+
+  @override
+  String get fileHistorySettingsDiskQuotaLabel => '磁盘配额（MB）';
+
+  @override
+  String get fileHistorySettingsInvalidNumber => '请输入范围内的整数';
+
+  @override
   String get panelSettingsInterface => '界面设置';
 
   @override

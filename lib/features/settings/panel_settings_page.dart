@@ -8,8 +8,22 @@ import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
 
-class PanelSettingsPage extends StatelessWidget {
+class PanelSettingsPage extends StatefulWidget {
   const PanelSettingsPage({super.key});
+
+  @override
+  State<PanelSettingsPage> createState() => _PanelSettingsPageState();
+}
+
+class _PanelSettingsPageState extends State<PanelSettingsPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<SettingsProvider>().loadFileHistorySetting();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +105,58 @@ class PanelSettingsPage extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: AppDesignTokens.spacingLg),
+            SectionCard(
+              title: l10n.fileHistorySettingsTitle,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: Text(l10n.fileHistorySettingsEnable),
+                    value: provider.fileHistoryEnabled,
+                    onChanged: (enabled) =>
+                        _toggleFileHistory(context, provider, enabled),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    title: Text(l10n.fileHistorySettingsMaxPerPath),
+                    subtitle: Text(provider.fileHistoryMaxPerPath?.toString() ?? '-'),
+                    trailing: const Icon(Icons.edit_outlined),
+                    onTap: () => _editFileHistoryNumber(
+                      context,
+                      provider,
+                      label: l10n.fileHistorySettingsMaxPerPathLabel,
+                      initialValue: provider.fileHistoryMaxPerPath,
+                      maxValue: 1000,
+                      apply: (value) => provider.updateFileHistorySetting(
+                        enable: provider.fileHistoryEnabled,
+                        maxPerPath: value,
+                        diskQuotaMB: provider.fileHistoryDiskQuotaMB,
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    title: Text(l10n.fileHistorySettingsDiskQuota),
+                    subtitle: Text(
+                      provider.fileHistoryDiskQuotaMB?.toString() ?? '-',
+                    ),
+                    trailing: const Icon(Icons.edit_outlined),
+                    onTap: () => _editFileHistoryNumber(
+                      context,
+                      provider,
+                      label: l10n.fileHistorySettingsDiskQuotaLabel,
+                      initialValue: provider.fileHistoryDiskQuotaMB,
+                      maxValue: 1048576,
+                      apply: (value) => provider.updateFileHistorySetting(
+                        enable: provider.fileHistoryEnabled,
+                        maxPerPath: provider.fileHistoryMaxPerPath,
+                        diskQuotaMB: value,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -139,6 +205,50 @@ class PanelSettingsPage extends StatelessWidget {
     );
     if (value == null || !context.mounted) return;
     final saved = await provider.updateBindAddress(value.trim());
+    if (!context.mounted) return;
+    if (saved) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    }
+  }
+
+  Future<void> _toggleFileHistory(
+    BuildContext context,
+    SettingsProvider provider,
+    bool enabled,
+  ) async {
+    final l10n = context.l10n;
+    await provider.updateFileHistorySetting(
+      enable: enabled,
+      maxPerPath: provider.fileHistoryMaxPerPath,
+      diskQuotaMB: provider.fileHistoryDiskQuotaMB,
+    );
+    if (!context.mounted) return;
+    SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+  }
+
+  Future<void> _editFileHistoryNumber(
+    BuildContext context,
+    SettingsProvider provider, {
+    required String label,
+    required int? initialValue,
+    required int maxValue,
+    required Future<bool> Function(int value) apply,
+  }) async {
+    final l10n = context.l10n;
+    final raw = await showAppTextInputDialog(
+      context,
+      title: label,
+      labelText: label,
+      initialValue: initialValue?.toString() ?? '',
+      keyboardType: TextInputType.number,
+    );
+    if (raw == null || !context.mounted) return;
+    final value = int.tryParse(raw.trim());
+    if (value == null || value < 0 || value > maxValue) {
+      SnackBarUtils.showError(context, l10n.fileHistorySettingsInvalidNumber);
+      return;
+    }
+    final saved = await apply(value);
     if (!context.mounted) return;
     if (saved) {
       SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);

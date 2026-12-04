@@ -3793,6 +3793,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelSettingsBindHint => 'Leave empty to listen on all interfaces';
 
   @override
+  String get fileHistorySettingsTitle => 'File Version History';
+
+  @override
+  String get fileHistorySettingsEnable => 'Keep file versions';
+
+  @override
+  String get fileHistorySettingsMaxPerPath => 'Versions per path';
+
+  @override
+  String get fileHistorySettingsDiskQuota => 'Disk quota';
+
+  @override
+  String get fileHistorySettingsMaxPerPathLabel => 'Versions per path';
+
+  @override
+  String get fileHistorySettingsDiskQuotaLabel => 'Disk quota (MB)';
+
+  @override
+  String get fileHistorySettingsInvalidNumber =>
+      'Enter a whole number in the allowed range';
+
+  @override
   String get panelSettingsInterface => 'Interface Settings';
 
   @override

@@ -139,6 +139,59 @@ class SettingsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  bool _fileHistoryLoading = false;
+  bool _fileHistoryEnabled = false;
+  int? _fileHistoryMaxPerPath;
+  int? _fileHistoryDiskQuotaMB;
+
+  bool get fileHistoryLoading => _fileHistoryLoading;
+  bool get fileHistoryEnabled => _fileHistoryEnabled;
+  int? get fileHistoryMaxPerPath => _fileHistoryMaxPerPath;
+  int? get fileHistoryDiskQuotaMB => _fileHistoryDiskQuotaMB;
+
+  Future<bool> loadFileHistorySetting() async {
+    _fileHistoryLoading = true;
+    notifyListeners();
+    try {
+      final setting = await _service.getFileHistorySetting();
+      if (isDisposed) return false;
+      _fileHistoryEnabled = (setting?['enable']?.toString().toLowerCase() == 'enable');
+      _fileHistoryMaxPerPath = int.tryParse(
+        setting?['maxPerPath']?.toString() ?? '',
+      );
+      _fileHistoryDiskQuotaMB = int.tryParse(
+        setting?['diskQuotaMB']?.toString() ?? '',
+      );
+      _fileHistoryLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e, stackTrace) {
+      _fileHistoryLoading = false;
+      if (!isDisposed) notifyListeners();
+      _setError('加载文件历史设置', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  Future<bool> updateFileHistorySetting({
+    required bool enable,
+    int? maxPerPath,
+    int? diskQuotaMB,
+  }) async {
+    try {
+      await _service.updateFileHistorySetting(
+        enable: enable,
+        maxPerPath: maxPerPath,
+        diskQuotaMB: diskQuotaMB,
+      );
+      await loadFileHistorySetting();
+      return true;
+    } catch (e, stackTrace) {
+      _setError('更新文件历史设置', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
   Future<bool> loadNetworkInterfaces() async {
     try {
       final interfaces = await _service.getNetworkInterfaces();

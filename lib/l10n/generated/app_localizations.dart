@@ -7076,6 +7076,48 @@ abstract class AppLocalizations {
   /// **'Leave empty to listen on all interfaces'**
   String get panelSettingsBindHint;
 
+  /// No description provided for @fileHistorySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File Version History'**
+  String get fileHistorySettingsTitle;
+
+  /// No description provided for @fileHistorySettingsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep file versions'**
+  String get fileHistorySettingsEnable;
+
+  /// No description provided for @fileHistorySettingsMaxPerPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions per path'**
+  String get fileHistorySettingsMaxPerPath;
+
+  /// No description provided for @fileHistorySettingsDiskQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk quota'**
+  String get fileHistorySettingsDiskQuota;
+
+  /// No description provided for @fileHistorySettingsMaxPerPathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions per path'**
+  String get fileHistorySettingsMaxPerPathLabel;
+
+  /// No description provided for @fileHistorySettingsDiskQuotaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk quota (MB)'**
+  String get fileHistorySettingsDiskQuotaLabel;
+
+  /// No description provided for @fileHistorySettingsInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number in the allowed range'**
+  String get fileHistorySettingsInvalidNumber;
+
   /// No description provided for @panelSettingsInterface.
   ///
   /// In en, this message translates to:
