@@ -139,6 +139,25 @@ class _FakeAgentsRepository extends AgentsRepository {
     if (failReset) throw StateError('update qqbot failed');
     lastChannelUpdates++;
   }
+
+  bool weixinEnabled = false;
+  String? lastWeixinTaskId;
+  int weixinDeletes = 0;
+
+  @override
+  Future<bool> getWeixinChannelEnabled(int agentId) async => weixinEnabled;
+
+  @override
+  Future<void> loginWeixinChannel(int agentId, String taskId) async {
+    if (failReset) throw StateError('login weixin failed');
+    lastWeixinTaskId = taskId;
+  }
+
+  @override
+  Future<void> deleteWeixinChannel(int agentId) async {
+    if (failReset) throw StateError('delete weixin failed');
+    weixinDeletes++;
+  }
 }
 
 void main() {
@@ -329,5 +348,27 @@ void main() {
       isTrue,
     );
     expect(repository.lastChannelUpdates, 4);
+  });
+
+  test('微信渠道登录与解绑调用仓库', () async {
+    final repository = _FakeAgentsRepository();
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    final taskId = await provider.loginWeixinChannel(1, 'task-1');
+    final deleted = await provider.deleteWeixinChannel(1);
+
+    expect(taskId, 'task-1');
+    expect(repository.lastWeixinTaskId, 'task-1');
+    expect(deleted, isTrue);
+    expect(repository.weixinDeletes, 1);
+  });
+
+  test('微信渠道登录失败返回 null', () async {
+    final repository = _FakeAgentsRepository()..failReset = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(await provider.loginWeixinChannel(1, 'task-1'), isNull);
   });
 }

@@ -82,6 +82,9 @@ class _FakeAgentsRepository extends AgentsRepository {
   @override
   Future<AgentQQBotConfig> getQQBotConfig(int agentId) async =>
       const AgentQQBotConfig();
+
+  @override
+  Future<bool> getWeixinChannelEnabled(int agentId) async => false;
 }
 
 class _NoopAgentsProvider extends AgentsProvider {

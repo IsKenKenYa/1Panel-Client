@@ -3,7 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/data/models/task_log_models.dart';
-import 'package:onepanel_client/features/logs/models/task_log_detail_args.dart';
+import 'package:onepanel_client/shared/models/task_log_detail_args.dart';
 import 'package:onepanel_client/features/logs/providers/task_logs_provider.dart';
 import 'package:onepanel_client/features/logs/services/logs_service.dart';
 
