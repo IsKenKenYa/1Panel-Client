@@ -19,14 +19,14 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 项目 | 数值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 info、0 warning、0 error | `flutter analyze --no-pub` |
-| 单元门禁 | 通过 1393 项、跳过 4 项 | `test_runner unit` |
+| 单元门禁 | 通过 1379 项、跳过 4 项 | `test_runner unit` |
 | UI 门禁 | 通过 655 项、跳过 0 项 | `test_runner ui` |
 | 架构边界 | `feature_to_shell` 157/157、`core_to_features` 146/146、`feature_reexport_core` 0/0 | `check_architecture_boundaries.dart` |
 | 横向依赖 | 41 条边、51 处 import 冻结 | `check_cross_feature_imports.dart` |
 | 同名类型 | 10 个名字、20 处定义 | `check_duplicate_types.dart` |
-| 重复函数 | 2 组、5 处实现 | `check_duplicate_functions.dart` |
+| 重复函数 | 1 组、3 处实现 | `check_duplicate_functions.dart` |
 | 手工解信封 | 39 处 | `check_envelope_unwrapping.dart` |
-| 请求体缺字段 | 20 条 | `check_api_request_bodies.dart` |
+| 请求体缺字段 | 19 条 | `check_api_request_bodies.dart` |
 | 孤立文件 | 7 个已登记、0 个未登记 | `check_unreferenced_files.dart` |
 | 空捕获 | 3 处 | `check_empty_catches.dart` |
 | 裸日志调用 | 0 处 | `check_log_packages.dart` |
@@ -34,7 +34,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 单元子集覆盖率 | 实测 8.5%，下限 8.0%（I-91 重新测量；原 9.9% 是 I-13 的旧值，分母随功能代码增长已变大） | `coverage_baseline.txt` |
 | 门禁脚本 | 23 个接入 unit 与 CI | `test_runner.dart`、`flutter-ci.yml` |
 
-## 已完成的七十九轮迭代（按主题归并）
+## 已完成的迭代（按主题归并）
 
 | 范围 | 迭代 | 内容 |
 | --- | --- | --- |
@@ -70,6 +70,8 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 编码异常门禁 | I-102 | 新增 `check_machine_coded_exceptions`：`Exception`/`StateError`/`ArgumentError` 的文本若只由小写字母、数字与下划线组成即失败；当前 0 处，防回归用 |
 | 本地化键门禁与地图刷新 | I-103 至 I-107 | 三个本地化脚本覆盖键集合与占位符、英文元数据声明、生成文件成员与文案正文（比对 8,356 条）；四次临时探针都验证能报出问题；架构地图修正 4 行过期数字、新增 5 行单一来源条目 |
 | 端点重复治理 | I-109 至 I-119 | I-109 删除容器客户端里两个重复 PHP 容器配置方法；I-110 扫描出 79 个跨客户端重复端点并新增 `check_duplicate_endpoints` 冻结存量；I-111 删除容器客户端的 6 个编排重复端点与 1 个无调用方端点；I-112 删除日志客户端的 5 个跨模块端点；I-113 删除无调用方的 Docker 日志配置端点与模型；I-114 删除分组客户端里只做转发的 4 个方法与网站分组 3 个无调用方方法；I-115 删除进程客户端里 6 个返回 void 的 supervisor 空壳方法；I-116 删除分组客户端里 3 个属于定时任务、文件、网站模块的端点；I-117 删除网站客户端里 5 个没有调用方的方法；I-118 删除认证客户端 5 个与防火墙客户端 3 个没有调用方的方法；I-119 删除容器客户端 8 个与主机工具客户端 2 个没有调用方的方法。重复从 79 降到 57 |
+| 原生通道分层收口 | I-120 至 I-127 | 新增 `check_channel_direct_api` 冻结 31 处存量后逐批迁移：I-120 数据库删除与网站重定向，I-121 至 I-123 容器、数据库与设置的写通道，I-124 网站读通道，I-125 网站写通道，I-126 数据库远程配置与计划任务详情，I-127 文件移动、进程停止与容器仓库模版。通道直接取用从 31 处降到 5 处，网站客户端辅助函数与文件客户端辅助函数各删一个 |
+| 零引用代码清理 | I-128 至 I-133 | 逐批扫描并删除：共享安全网关两个函数（I-128）、七个服务的十个方法与两个端点（I-129）、十二个 Provider 方法（I-130）、四个客户端的十三个端点（I-131）、核心层的十六个方法与失效 import（I-132）、功能层的十四个入口（I-133）。路径从 850 条降到 836 条，调用从 972 处降到 958 处 |
 
 ## 剩余任务排序
 
@@ -83,6 +85,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 4 | T-C13 统一文档里的「API 模块数」与「功能模块数」两种口径 | 2 | 1 | 1 | 2.00 | 待人类决定措辞 |
 | 5 | T-B20 策略用例改为行为断言（`test/features` 下的 `*_policy_test.dart`） | 2 | 2 | 1 | 1.00 | 需要 T-B19 先决定门禁范围 |
 | 5 | T-C14 孤立文件中三条未接线原生通道的处理 | 3 | 2 | 2 | 0.75 | 待人类决定接线还是两侧一起删 |
+| 6 | T-B31 原生通道剩余 5 处直接取用 | 2 | 2 | 2 | 0.50 | `native_channel_write_handlers.dart` 3 处里的镜像推送依赖请求体模型改写，防火墙一处依赖带在途改动的 `FirewallRepository`；`native_channel_database_deep_handlers.dart` 2 处是测试注入工厂，保留 |
 | 6 | T-B12 超时与重试策略表收尾（6 处在途文件的字面量） | 3 | 2 | 2 | 0.75 | 需要 `app_v2`、`setting_v2`、`update_v2`、`ssh_v2` 的在途改动提交 |
 | 7 | 请求体缺字段剩余批次（基线 19 条：备份 5、容器镜像 5、`user_v2` 旧实现 2、`ai` 与 `file` 各 1，其余为 `docker_v2` 与 `container_v2` 的重复端点） | 3 | 3 | 2 | 0.50 | 需要备份页与容器页确认参数来源；`docker_v2` 一侧端点归属见 T-B27 |
 | 8 | T-B05 信封解包剩余 39 处 | 3 | 3 | 2 | 0.50 | 8 个 api 客户端文件当前由另一会话批量改写 |
@@ -98,7 +101,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 
 | 前置条件 | 受影响任务 | 当前状态 |
 | --- | --- | --- |
-| T-A01 处理 165 个在途文件 | T-B01、T-B06、T-B09、T-B12、T-B05 的大部分 | 未解决；这是结构治理的总前置。I-80 期间另一会话正在批量改写 `lib/api/v2/`、`lib/features/*/widgets/` 与壳页面，同一批文件不能提交 |
+| T-A01 处理 161 个在途文件 | T-B01、T-B06、T-B09、T-B12、T-B05 的大部分 | 未解决；这是结构治理的总前置。I-80 期间另一会话正在批量改写 `lib/api/v2/`、`lib/features/*/widgets/` 与壳页面，同一批文件不能提交 |
 | `user_v2.dart` 与 `snapshot_models.dart` 的在途改动提交 | 删除旧认证客户端与孤立模型 | 已核实可删，等文件提交 |
 | `app_shell_page.dart` 与 `adaptive_shell_navigation_widget.dart` 的在途改动提交 | `lib/widgets` 迁移（本轮已验证步骤后暂停，见 I-80） | 未提交 |
 | 仓库配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets | 手动集成工作流实跑 | 未配置 |
@@ -114,7 +117,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 
 ## 待人类决定
 
-- 165 个在途文件如何分组提交或隔离；其中 `lib/api/v2/` 十余个客户端与 `lib/features/*/widgets/` 正由另一会话批量改写。
+- 161 个在途文件如何分组提交或隔离；其中 `lib/api/v2/` 十余个客户端与 `lib/features/*/widgets/` 正由另一会话批量改写。
 - `unit` 门禁是否覆盖 `test/features` 顶层用例（T-B19），以及是否单独建 `features` 目标。
 - 文档里「34 个 V2 API 模块」与「33 个功能模块」两种口径是否要在措辞上明确区分。
 - 三条未接线原生通道（`onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance`）是接线还是两侧一起删。
