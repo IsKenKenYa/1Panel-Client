@@ -7434,7 +7434,7 @@ I-130 继续扫干净服务文件与方法，或等 15 个 API 客户端提交�
 | `cronjob_form_provider.dart` | `updateScopes` |
 | `website_site_ssl_provider.dart` | `selectCertificate` |
 | `website_ssl_accounts_provider.dart` | `isOperatingKey` |
-| `security_gateway_center_provider.dart` | `recentSnapshotSummary`（回退文案把英文写死在代码里，属于旧实现） |
+| `security_gateway_center_provider.dart` | `recentSnapshotSummary`（回退文案把英文直接写在代码里，属于旧实现） |
 | `ssh_service.dart` | `listenAddressLabel` |
 | `log_sanitizer.dart` | `isPrivateIpv6`（`isPrivateIpv6Groups` 仍被脱敏流程使用） |
 | `website_ssl_repository.dart` | `getSslOptions`（上一轮删除调用方后只剩定义） |
