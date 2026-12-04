@@ -52,6 +52,12 @@ void main(List<String> args) {
   final literalPattern = RegExp(r"\(\s*'(/[^']*)'");
   final keyPattern = RegExp(r"(?:primaryPath|legacyPath):\s*'([^']*)'");
   final apiFiles = <File>[];
+  final perClientPaths = <String, Set<String>>{};
+  final perClientCalls = <String, int>{};
+  void recordClient(String name, String path) {
+    perClientPaths.putIfAbsent(name, () => <String>{}).add(path);
+    perClientCalls[name] = (perClientCalls[name] ?? 0) + 1;
+  }
   for (final entity in apiDir.listSync()) {
     if (entity is! File || !entity.path.endsWith('.dart')) {
       continue;
@@ -64,16 +70,19 @@ void main(List<String> args) {
     final source = entity.readAsStringSync();
     for (final match in pathPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
+      recordClient(name, path);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
     }
     for (final match in keyPattern.allMatches(source)) {
       final path = _normalize(match.group(1)!);
+      recordClient(name, path);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
     }
     for (final match in literalPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
+      recordClient(name, path);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
     }
@@ -141,6 +150,16 @@ void main(List<String> args) {
     stdout.writeln('  排除 $path  理由=${excluded[path]}');
   }
   stdout.writeln('客户端有、接口定义没有：${notInSwagger.length} 条（需要核对归属）');
+
+  if (args.contains('--per-client')) {
+    stdout.writeln('客户端文件 | 路径数 | 调用处数');
+    final names = perClientPaths.keys.toList()..sort();
+    for (final name in names) {
+      stdout.writeln(
+        '$name | ${perClientPaths[name]!.length} | ${perClientCalls[name]}',
+      );
+    }
+  }
 
   final callers = <String>[];
   final methodPattern = RegExp(
