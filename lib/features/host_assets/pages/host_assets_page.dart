@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/data/models/host_models.dart';
 import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/features/host_assets/providers/host_assets_provider.dart';
@@ -92,79 +94,99 @@ class _HostAssetsPageState extends State<HostAssetsPage>
             icon: const Icon(Icons.add_outlined),
             label: Text(l10n.commonCreate),
           ),
-          body: Column(
-            children: <Widget>[
-              ModuleSearchField(
-                controller: _searchController,
-                onChanged: provider.updateSearchQuery,
-                onSubmitted: (_) => provider.load(),
-                textInputAction: TextInputAction.search,
-                hintText: l10n.hostAssetsSearchHint,
-                suffixIcon: IconButton(
-                  tooltip: context.l10n.commonSearch,
-                  onPressed: () => provider.load(),
-                  icon: const Icon(Icons.arrow_forward),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilterChip(
-                  label: Text(
-                    provider.selectedGroupId == null
-                        ? l10n.hostAssetsFilterAllGroups
-                        : _groupLabel(provider),
-                  ),
-                  selected: provider.selectedGroupId != null,
-                  onSelected: (_) => _pickGroupFilter(provider),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: provider.errorMessage,
-                  onRetry: () => provider.load(forceRefresh: true),
-                  emptyTitle: l10n.hostAssetsEmptyTitle,
-                  emptyDescription: l10n.hostAssetsEmptyDescription,
-                  emptyActionLabel: l10n.commonCreate,
-                  onEmptyAction: _openForm,
-                  child: RefreshIndicator(
-                    onRefresh: () => provider.load(forceRefresh: true),
-                    child: ListView.separated(
-                      itemCount: provider.hosts.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final host = provider.hosts[index];
-                        return GestureDetector(
-                          onLongPress: () => provider.toggleSelection(host.id),
-                          // 桌面端右键与移动端长按等价：切换选中状态。
-                          onSecondaryTapDown:
-                              (_) => provider.toggleSelection(host.id),
-                          child: HostAssetCardWidget(
-                            host: host,
-                            groupLabel: _hostGroupLabel(host, l10n),
-                            testState: provider.testStateFor(host.id),
-                            isSelected: provider.selectedIds.contains(host.id),
-                            selectionMode: selectionMode,
-                            onTap: () {
-                              if (selectionMode) {
-                                provider.toggleSelection(host.id);
-                              }
-                            },
-                            onEdit: () => _openForm(host),
-                            onTest: () => _testHost(host),
-                            onDelete: () => _deleteSingle(host),
-                            onMoveGroup: () => _moveGroup(host),
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    children: <Widget>[
+                      ModuleSearchField(
+                        controller: _searchController,
+                        onChanged: (value) {
+                          provider.updateSearchQuery(value);
+                          setState(() {});
+                        },
+                        onSubmitted: (_) => provider.load(),
+                        textInputAction: TextInputAction.search,
+                        hintText: l10n.hostAssetsSearchHint,
+                        suffixIcon: _searchController.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: l10n.commonClear,
+                                onPressed: () {
+                                  _searchController.clear();
+                                  provider.updateSearchQuery('');
+                                  setState(() {});
+                                  provider.load();
+                                },
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                              ),
+                      ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          label: Text(
+                            provider.selectedGroupId == null
+                                ? l10n.hostAssetsFilterAllGroups
+                                : _groupLabel(provider),
                           ),
-                        );
-                      },
+                          selected: provider.selectedGroupId != null,
+                          onSelected: (_) => _pickGroupFilter(provider),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: provider.errorMessage,
+                    onRetry: () => provider.load(forceRefresh: true),
+                    emptyTitle: l10n.hostAssetsEmptyTitle,
+                    emptyDescription: l10n.hostAssetsEmptyDescription,
+                    emptyActionLabel: l10n.commonCreate,
+                    onEmptyAction: _openForm,
+                    child: RefreshIndicator(
+                      onRefresh: () => provider.load(forceRefresh: true),
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: provider.hosts.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final host = provider.hosts[index];
+                          return GestureDetector(
+                            onLongPress: () => provider.toggleSelection(host.id),
+                            // 桌面端右键与移动端长按等价：切换选中状态。
+                            onSecondaryTapDown:
+                                (_) => provider.toggleSelection(host.id),
+                            child: HostAssetCardWidget(
+                              host: host,
+                              groupLabel: _hostGroupLabel(host, l10n),
+                              testState: provider.testStateFor(host.id),
+                              isSelected: provider.selectedIds.contains(host.id),
+                              selectionMode: selectionMode,
+                              onTap: () {
+                                if (selectionMode) {
+                                  provider.toggleSelection(host.id);
+                                }
+                              },
+                              onEdit: () => _openForm(host),
+                              onTest: () => _testHost(host),
+                              onDelete: () => _deleteSingle(host),
+                              onMoveGroup: () => _moveGroup(host),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
