@@ -17293,6 +17293,18 @@ abstract class AppLocalizations {
   /// **'Install channel plugin'**
   String get aiAgentChannelsInstallPlugin;
 
+  /// No description provided for @aiAgentChannelsApprovePairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve pairing code'**
+  String get aiAgentChannelsApprovePairing;
+
+  /// No description provided for @aiAgentChannelsPairingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get aiAgentChannelsPairingCode;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

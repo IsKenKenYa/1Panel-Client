@@ -9161,6 +9161,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentChannelsInstallPlugin => 'Install channel plugin';
 
   @override
+  String get aiAgentChannelsApprovePairing => 'Approve pairing code';
+
+  @override
+  String get aiAgentChannelsPairingCode => 'Pairing code';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

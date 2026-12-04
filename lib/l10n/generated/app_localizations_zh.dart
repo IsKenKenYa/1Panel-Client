@@ -8916,6 +8916,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentChannelsInstallPlugin => '安装渠道插件';
 
   @override
+  String get aiAgentChannelsApprovePairing => '批准配对码';
+
+  @override
+  String get aiAgentChannelsPairingCode => '配对码';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

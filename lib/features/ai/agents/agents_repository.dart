@@ -307,6 +307,23 @@ class AgentsRepository {
     });
   }
 
+  Future<void> approveChannelPairing({
+    required int agentId,
+    required String type,
+    required String pairingCode,
+    String? accountId,
+  }) async {
+    final api = await _getApi();
+    await api.approveAgentChannelPairing(
+      AgentChannelPairingApproveReq(
+        agentId: agentId,
+        type: type,
+        pairingCode: pairingCode,
+        accountId: accountId,
+      ),
+    );
+  }
+
   Future<AgentDiscordConfig> getDiscordConfig(int agentId) async {
     final api = await _getApi();
     final response =

@@ -2,11 +2,13 @@ class AgentChannelPairingApproveReq {
   final int agentId;
   final String type;
   final String pairingCode;
+  final String? accountId;
 
   const AgentChannelPairingApproveReq({
     required this.agentId,
     required this.type,
     required this.pairingCode,
+    this.accountId,
   });
 
   factory AgentChannelPairingApproveReq.fromJson(Map<String, dynamic> json) {
@@ -14,6 +16,7 @@ class AgentChannelPairingApproveReq {
       agentId: json['agentId'] as int? ?? 0,
       type: json['type'] as String? ?? '',
       pairingCode: json['pairingCode'] as String? ?? '',
+      accountId: json['accountId'] as String?,
     );
   }
 
@@ -22,6 +25,7 @@ class AgentChannelPairingApproveReq {
       'agentId': agentId,
       'type': type,
       'pairingCode': pairingCode,
+      if (accountId != null) 'accountId': accountId,
     };
   }
 }

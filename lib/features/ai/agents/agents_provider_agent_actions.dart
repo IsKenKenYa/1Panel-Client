@@ -275,6 +275,32 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
+  Future<bool> approveChannelPairing({
+    required int agentId,
+    required String type,
+    required String pairingCode,
+    String? accountId,
+  }) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.approveChannelPairing(
+        agentId: agentId,
+        type: type,
+        pairingCode: pairingCode,
+        accountId: accountId,
+      );
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'approve channel pairing failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,

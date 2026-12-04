@@ -550,6 +550,27 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
     await _load();
   }
 
+  Future<void> _approvePairing(String type) async {
+    final l10n = context.l10n;
+    final code = await showAppTextInputDialog(
+      context,
+      title: l10n.aiAgentChannelsApprovePairing,
+      labelText: l10n.aiAgentChannelsPairingCode,
+    );
+    if (code == null || code.trim().isEmpty || !mounted) return;
+    final ok = await context.read<AgentsProvider>().approveChannelPairing(
+          agentId: widget.agentId,
+          type: type,
+          pairingCode: code.trim(),
+        );
+    if (!mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
+    }
+  }
+
   Widget _channelCard({
     required AppLocalizations l10n,
     required String type,
@@ -579,6 +600,12 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
               icon: const Icon(Icons.download_outlined),
               tooltip: l10n.aiAgentChannelsInstallPlugin,
               onPressed: () => _installPlugin(type),
+            ),
+          if (installed)
+            IconButton(
+              icon: const Icon(Icons.key_outlined),
+              tooltip: l10n.aiAgentChannelsApprovePairing,
+              onPressed: () => _approvePairing(type),
             ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
