@@ -17,7 +17,6 @@ import 'cronjob_operate_payload.dart';
 
 import '../../features/ai/ai_repository.dart';
 import '../../api/v2/file_v2.dart';
-import '../../api/v2/website_v2.dart';
 import '../../data/models/ai/agent_account_models.dart';
 import '../../data/models/ai/agent_core_models.dart';
 import '../../data/models/mcp_models.dart';
@@ -82,10 +81,6 @@ import 'dart:ui' show Locale;
 /// 统一返回结构：成功 `{success: true}`，失败 `{success: false, error: String}`。
 Map<String, dynamic> _ok() => {'success': true};
 Map<String, dynamic> _err(Object e) => {'success': false, 'error': e.toString()};
-
-/// B1 网站配置中心写通道使用的网站 V2 API（按需构造）。
-Future<WebsiteV2Api> _websiteApi() =>
-    ApiClientManager.instance.getWebsiteApi();
 
 /// B2 文件管理深度写通道使用的文件 V2 API（按需构造）。
 Future<FileV2Api> _fileApi() => ApiClientManager.instance.getFileApi();
@@ -281,7 +276,7 @@ class NativeChannelWriteHandlers {
       if (websiteId == null) {
         return {'success': false, 'error': 'websiteId is required'};
       }
-      await (await _websiteApi()).updateWebsiteHttps(
+      await WebsiteConfigRepository().updateHttpsConfig(
         websiteId: websiteId,
         request: WebsiteHttpsUpdateRequest(
           websiteId: websiteId,
@@ -391,8 +386,8 @@ class NativeChannelWriteHandlers {
       if (id == null || name.isEmpty) {
         return {'success': false, 'error': 'id and name are required'};
       }
-      await (await _websiteApi())
-          .deleteWebsiteProxy({'id': id, 'name': name});
+      await WebsiteConfigRepository()
+          .deleteProxy({'id': id, 'name': name});
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'deleteWebsiteProxy failed: $e');
@@ -416,8 +411,8 @@ class NativeChannelWriteHandlers {
       if (!_proxyStatuses.contains(status)) {
         return {'success': false, 'error': 'Unsupported status: $status'};
       }
-      await (await _websiteApi())
-          .updateWebsiteProxyStatus({'id': id, 'name': name, 'status': status});
+      await WebsiteConfigRepository()
+          .updateProxyStatus({'id': id, 'name': name, 'status': status});
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'updateWebsiteProxyStatus failed: $e');
@@ -486,7 +481,7 @@ class NativeChannelWriteHandlers {
       if (name.isEmpty) {
         return {'success': false, 'error': 'name is required'};
       }
-      await (await _websiteApi()).updateWebsiteRewrite(
+      await WebsiteConfigRepository().updateRewrite(
         websiteId: websiteID,
         name: name,
         content: arguments['content'] as String? ?? '',
@@ -509,7 +504,7 @@ class NativeChannelWriteHandlers {
       if (websiteID == null) {
         return {'success': false, 'error': 'websiteID is required'};
       }
-      await (await _websiteApi()).updateWebsiteCorsConfig({
+      await WebsiteConfigRepository().updateCorsConfig({
         'websiteID': websiteID,
         'cors': arguments['cors'] ?? false,
         'allowOrigins': arguments['allowOrigins'] as String? ?? '',
@@ -538,7 +533,7 @@ class NativeChannelWriteHandlers {
       if (websiteID == null) {
         return {'success': false, 'error': 'websiteID is required'};
       }
-      await (await _websiteApi()).updateWebsiteLeechConfig({
+      await WebsiteConfigRepository().updateLeechConfig({
         'websiteID': websiteID,
         'enable': arguments['enable'] ?? false,
         'extends': arguments['extends'] as String? ?? '',
@@ -580,7 +575,7 @@ class NativeChannelWriteHandlers {
       if (!_authOperates.contains(operate)) {
         return {'success': false, 'error': 'Unsupported operate: $operate'};
       }
-      await (await _websiteApi()).updateWebsiteAuthConfig({
+      await WebsiteConfigRepository().updateWebsiteAuthConfig({
         'websiteID': websiteID,
         'operate': operate,
         'scope': arguments['scope'] as String? ?? 'root',
@@ -615,7 +610,7 @@ class NativeChannelWriteHandlers {
           'error': 'cacheLimit, shareCache and cacheExpire are required',
         };
       }
-      await (await _websiteApi()).updateWebsiteProxyCacheConfig({
+      await WebsiteConfigRepository().updateProxyCacheConfig({
         'websiteID': websiteID,
         'open': arguments['open'] ?? false,
         'cacheLimit': cacheLimit,
@@ -640,8 +635,8 @@ class NativeChannelWriteHandlers {
       if (websiteID == null) {
         return {'success': false, 'error': 'id is required'};
       }
-      await (await _websiteApi())
-          .clearWebsiteProxyCache({'websiteID': websiteID});
+      await WebsiteConfigRepository()
+          .clearProxyCache({'websiteID': websiteID});
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'clearWebsiteProxyCache failed: $e');
@@ -700,7 +695,7 @@ class NativeChannelWriteHandlers {
       if (streamPorts.isEmpty) {
         return {'success': false, 'error': 'streamPorts is required'};
       }
-      await (await _websiteApi()).updateWebsiteStreamConfig({
+      await WebsiteConfigRepository().updateStreamConfig({
         'websiteID': websiteID,
         'streamPorts': streamPorts,
         'udp': arguments['udp'] == true,
@@ -743,7 +738,7 @@ class NativeChannelWriteHandlers {
       if (websiteID == null || name.isEmpty) {
         return {'success': false, 'error': 'websiteID and name are required'};
       }
-      await (await _websiteApi())
+      await WebsiteConfigRepository()
           .deleteWebsiteLoadBalancer({'websiteID': websiteID, 'name': name});
       return _ok();
     } catch (e) {
@@ -770,7 +765,7 @@ class NativeChannelWriteHandlers {
       if (name.contains('/') || name.contains('..')) {
         return {'success': false, 'error': 'name must be a plain file name'};
       }
-      await (await _websiteApi()).updateWebsiteLoadBalancerFile({
+      await WebsiteConfigRepository().saveLoadBalancerFile({
         'websiteID': websiteID,
         'name': name,
         'content': content,
@@ -816,11 +811,11 @@ class NativeChannelWriteHandlers {
         'algorithm': algorithm,
         'servers': servers,
       };
-      final api = await _websiteApi();
+      final repository = WebsiteConfigRepository();
       if (update) {
-        await api.updateWebsiteLoadBalancer(payload);
+        await repository.updateLoadBalancer(payload);
       } else {
-        await api.createWebsiteLoadBalancer(payload);
+        await repository.createLoadBalancer(payload);
       }
       return _ok();
     } catch (e) {
@@ -902,7 +897,7 @@ class NativeChannelWriteHandlers {
       if (!_pathAuthOperates.contains(operate)) {
         return {'success': false, 'error': 'Unsupported operate: $operate'};
       }
-      await (await _websiteApi()).updateWebsitePathAuthConfig({
+      await WebsiteConfigRepository().updatePathAuthConfig({
         'websiteID': websiteID,
         'operate': operate,
         'path': arguments['path'] as String? ?? '',
@@ -932,7 +927,7 @@ class NativeChannelWriteHandlers {
       if (rawDomains is! List || rawDomains.isEmpty) {
         return {'success': false, 'error': 'domains is required'};
       }
-      await (await _websiteApi()).addWebsiteDomains(
+      await WebsiteConfigRepository().addDomains(
         websiteId: websiteID,
         domains: rawDomains
             .whereType<Map>()
@@ -954,7 +949,7 @@ class NativeChannelWriteHandlers {
       if (id == null) {
         return {'success': false, 'error': 'id is required'};
       }
-      await (await _websiteApi()).deleteWebsiteDomain(id: id);
+      await WebsiteConfigRepository().deleteDomain(id);
       return _ok();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'deleteWebsiteDomain failed: $e');

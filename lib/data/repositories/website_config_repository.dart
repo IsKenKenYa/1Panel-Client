@@ -309,4 +309,52 @@ class WebsiteConfigRepository {
     final api = await _ensureApi();
     return api.getWebsiteDomains(websiteId);
   }
+
+  Future<void> updatePathAuthConfig(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsitePathAuthConfig(request);
+  }
+
+  Future<void> updateProxyCacheConfig(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteProxyCacheConfig(request);
+  }
+
+  Future<void> clearProxyCache(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.clearWebsiteProxyCache(request);
+  }
+
+  Future<void> updateStreamConfig(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteStreamConfig(request);
+  }
+
+  Future<void> createLoadBalancer(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.createWebsiteLoadBalancer(request);
+  }
+
+  Future<void> updateLoadBalancer(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteLoadBalancer(request);
+  }
+
+  Future<void> saveLoadBalancerFile(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteLoadBalancerFile(request);
+  }
+
+  Future<void> addDomains({
+    required int websiteId,
+    required List<Map<String, dynamic>> domains,
+  }) async {
+    final api = await _ensureApi();
+    await api.addWebsiteDomains(websiteId: websiteId, domains: domains);
+  }
+
+  Future<void> deleteDomain(int id) async {
+    final api = await _ensureApi();
+    await api.deleteWebsiteDomain(id: id);
+  }
 }
