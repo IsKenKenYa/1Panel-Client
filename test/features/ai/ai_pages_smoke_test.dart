@@ -7,6 +7,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
 import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/features/ai/pages/ai_accounts_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_account_models_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_plugins_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agents_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_gpu_history_page.dart';
@@ -48,6 +49,12 @@ class _FakeAgentsRepository extends AgentsRepository {
         pageSize: 20,
         totalPages: 0,
       );
+
+  @override
+  Future<List<AgentAccountModel>> listAgentAccountModels(int accountId) async =>
+      const <AgentAccountModel>[
+        AgentAccountModel(recordId: 1, id: 'gpt-4o', name: 'GPT-4o'),
+      ];
 }
 
 class _NoopAgentsProvider extends AgentsProvider {
@@ -125,5 +132,17 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('filesystem'), findsWidgets);
+  });
+
+  testWidgets('账户模型管理页呈现模型列表', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const AiAccountModelsPage(accountId: 2, accountName: 'Account A'),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(AiAccountModelsPage), findsOneWidget);
+    expect(find.textContaining('Account A'), findsWidgets);
   });
 }

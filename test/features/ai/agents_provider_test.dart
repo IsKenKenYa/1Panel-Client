@@ -67,6 +67,34 @@ class _FakeAgentsRepository extends AgentsRepository {
     lastModelAccountId = accountId;
     lastModelId = model;
   }
+
+  String? lastCreatedModelId;
+  String? lastUpdatedModelId;
+  int? lastDeletedRecordId;
+
+  @override
+  Future<void> createAgentAccountModel(
+    int accountId,
+    AgentAccountModel model,
+  ) async {
+    if (failReset) throw StateError('create model failed');
+    lastCreatedModelId = model.id;
+  }
+
+  @override
+  Future<void> updateAgentAccountModel(
+    int accountId,
+    AgentAccountModel model,
+  ) async {
+    if (failReset) throw StateError('update model failed');
+    lastUpdatedModelId = model.id;
+  }
+
+  @override
+  Future<void> deleteAgentAccountModel(int accountId, int recordId) async {
+    if (failReset) throw StateError('delete model failed');
+    lastDeletedRecordId = recordId;
+  }
 }
 
 void main() {
@@ -120,5 +148,31 @@ void main() {
       ),
       isFalse,
     );
+  });
+
+  test('账户模型新增、编辑、删除都调用仓库', () async {
+    final repository = _FakeAgentsRepository();
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+    const model = AgentAccountModel(
+      recordId: 12,
+      id: 'gpt-4o',
+      name: 'GPT-4o',
+    );
+
+    expect(await provider.createAccountModel(2, model), isTrue);
+    expect(repository.lastCreatedModelId, 'gpt-4o');
+    expect(await provider.updateAccountModel(2, model), isTrue);
+    expect(repository.lastUpdatedModelId, 'gpt-4o');
+    expect(await provider.deleteAccountModel(2, 12), isTrue);
+    expect(repository.lastDeletedRecordId, 12);
+  });
+
+  test('账户模型删除失败返回 false', () async {
+    final repository = _FakeAgentsRepository()..failReset = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(await provider.deleteAccountModel(2, 12), isFalse);
   });
 }
