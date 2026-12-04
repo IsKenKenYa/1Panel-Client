@@ -26376,6 +26376,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current panel settings'**
   String get settingsCurrentPanel;
+
+  /// Title of the system cleanup page
+  ///
+  /// In en, this message translates to:
+  /// **'System cleanup'**
+  String get toolboxSystemTitle;
+
+  /// Intro of the system cleanup page
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the host, clean selected items and review the history'**
+  String get toolboxSystemIntro;
+
+  /// Section title for cleanable items
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanable items'**
+  String get toolboxSystemCleanable;
+
+  /// Button that submits a system scan
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get toolboxSystemScan;
+
+  /// Button that submits cleanup for selected items
+  ///
+  /// In en, this message translates to:
+  /// **'Clean selected'**
+  String get toolboxSystemClean;
+
+  /// Section title for cleanup history
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanup history'**
+  String get toolboxSystemLogs;
+
+  /// Toast after submitting a system scan
+  ///
+  /// In en, this message translates to:
+  /// **'Scan task submitted'**
+  String get toolboxSystemScanSubmitted;
+
+  /// Toast after submitting cleanup
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanup submitted'**
+  String get toolboxSystemCleanSubmitted;
+
+  /// Action that saves device config from raw text
+  ///
+  /// In en, this message translates to:
+  /// **'Save raw config'**
+  String get toolboxDeviceSaveRawConfig;
+
+  /// Action that saves fail2ban config from raw text
+  ///
+  /// In en, this message translates to:
+  /// **'Save raw config'**
+  String get toolboxFail2banSaveRawConfig;
+
+  /// Action that opens FTP log records
+  ///
+  /// In en, this message translates to:
+  /// **'FTP logs'**
+  String get toolboxFtpLogs;
+
+  /// Action that updates a clam scan record status
+  ///
+  /// In en, this message translates to:
+  /// **'Update status'**
+  String get toolboxClamUpdateStatus;
+
+  /// Action that reads a supervisor process file
+  ///
+  /// In en, this message translates to:
+  /// **'Read process file'**
+  String get toolboxProcessFileRead;
+
+  /// Action that cleans SSH login logs
+  ///
+  /// In en, this message translates to:
+  /// **'Clean SSH login logs'**
+  String get sshLogsClean;
 }
 
 class _AppLocalizationsDelegate

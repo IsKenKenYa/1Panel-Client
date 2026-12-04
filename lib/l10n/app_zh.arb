@@ -5342,5 +5342,19 @@
   "settingsAppLockOn": "已开启",
   "settingsAppLockOff": "未开启",
   "settingsAppLockRelockMinutes": "自动锁定 {minutes} 分钟",
-  "settingsCurrentPanel": "当前面板设置"
+  "settingsCurrentPanel": "当前面板设置",
+  "toolboxSystemTitle": "系统清理",
+  "toolboxSystemIntro": "扫描主机、清理选中项并查看历史记录",
+  "toolboxSystemCleanable": "可清理项",
+  "toolboxSystemScan": "重新扫描",
+  "toolboxSystemClean": "清理选中项",
+  "toolboxSystemLogs": "清理历史",
+  "toolboxSystemScanSubmitted": "扫描任务已提交",
+  "toolboxSystemCleanSubmitted": "清理任务已提交",
+  "toolboxDeviceSaveRawConfig": "按原文保存",
+  "toolboxFail2banSaveRawConfig": "按原文保存",
+  "toolboxFtpLogs": "FTP 日志",
+  "toolboxClamUpdateStatus": "更新状态",
+  "toolboxProcessFileRead": "读取进程文件",
+  "sshLogsClean": "清理登录日志"
 }

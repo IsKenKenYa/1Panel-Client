@@ -26,6 +26,16 @@ class ToolboxCenterPage extends StatelessWidget {
               description: l10n.toolboxCenterIntro,
               items: [
                 SectionEntryItem(
+                  title: l10n.toolboxSystemTitle,
+                  subtitle: l10n.toolboxSystemIntro,
+                  icon: Icons.cleaning_services_outlined,
+                  iconColor: AppDesignTokens.accentTeal,
+                  onTap: () => openRouteRespectingShell(
+                    context,
+                    AppRoutes.toolboxSystem,
+                  ),
+                ),
+                SectionEntryItem(
                   title: l10n.toolboxClamTitle,
                   subtitle: l10n.toolboxClamCardSubtitle,
                   icon: Icons.security_outlined,

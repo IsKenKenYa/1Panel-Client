@@ -13574,4 +13574,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsCurrentPanel => '当前面板设置';
+
+  @override
+  String get toolboxSystemTitle => '系统清理';
+
+  @override
+  String get toolboxSystemIntro => '扫描主机、清理选中项并查看历史记录';
+
+  @override
+  String get toolboxSystemCleanable => '可清理项';
+
+  @override
+  String get toolboxSystemScan => '重新扫描';
+
+  @override
+  String get toolboxSystemClean => '清理选中项';
+
+  @override
+  String get toolboxSystemLogs => '清理历史';
+
+  @override
+  String get toolboxSystemScanSubmitted => '扫描任务已提交';
+
+  @override
+  String get toolboxSystemCleanSubmitted => '清理任务已提交';
+
+  @override
+  String get toolboxDeviceSaveRawConfig => '按原文保存';
+
+  @override
+  String get toolboxFail2banSaveRawConfig => '按原文保存';
+
+  @override
+  String get toolboxFtpLogs => 'FTP 日志';
+
+  @override
+  String get toolboxClamUpdateStatus => '更新状态';
+
+  @override
+  String get toolboxProcessFileRead => '读取进程文件';
+
+  @override
+  String get sshLogsClean => '清理登录日志';
 }

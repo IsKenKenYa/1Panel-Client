@@ -124,6 +124,65 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
       ToolboxDeviceIssue.passwordMismatch => l10n.securitySettingsPasswordMismatch,
     };
   }
+
+  Future<void> _showRawConfigDialog(
+    BuildContext context,
+    ToolboxDeviceProvider provider,
+  ) async {
+    final l10n = context.l10n;
+    final initial = provider.conf.entries
+        .map((entry) => '${entry.key}=${entry.value}')
+        .join('\n');
+    final result = await showAdaptiveFormPanel<String>(
+      context,
+      builder: (_) => _RawConfigForm(initial: initial),
+    );
+    if (result == null || !context.mounted) return;
+    final ok = await provider.saveRawConfig(result);
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(
+        context,
+        provider.error ?? l10n.commonOperationFailed,
+      );
+    }
+  }
+}
+
+/// 按配置文件原文编辑设备配置。
+class _RawConfigForm extends StatefulWidget {
+  const _RawConfigForm({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_RawConfigForm> createState() => _RawConfigFormState();
+}
+
+class _RawConfigFormState extends State<_RawConfigForm> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppFormPanel(
+      title: context.l10n.toolboxDeviceSaveRawConfig,
+      content: TextField(
+        controller: _controller,
+        maxLines: 12,
+        minLines: 8,
+      ),
+      onConfirm: () async => Navigator.of(context).pop(_controller.text),
+    );
+  }
 }
 
 /// 交换分区编辑表单。
@@ -367,4 +426,5 @@ class _DevicePasswordFormState extends State<_DevicePasswordForm> {
       },
     );
   }
+
 }

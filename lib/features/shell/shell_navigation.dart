@@ -199,6 +199,7 @@ ShellRouteTarget? shellRouteTargetForRoute(String route) {
     case AppRoutes.toolbox:
     case AppRoutes.toolboxDevice:
     case AppRoutes.toolboxDisk:
+    case AppRoutes.toolboxSystem:
     case AppRoutes.toolboxClam:
     case AppRoutes.toolboxFail2ban:
     case AppRoutes.toolboxFtp:

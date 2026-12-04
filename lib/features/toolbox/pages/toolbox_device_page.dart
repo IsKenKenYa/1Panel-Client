@@ -39,6 +39,15 @@ class _ToolboxDevicePageState extends State<ToolboxDevicePage>
     return ServerAwarePageScaffold(
       title: l10n.toolboxDeviceTitle,
       onServerChanged: () => context.read<ToolboxDeviceProvider>().load(),
+      actions: <Widget>[
+        IconButton(
+          onPressed: provider.isSaving
+              ? null
+              : () => _showRawConfigDialog(context, provider),
+          icon: const Icon(Icons.code_outlined),
+          tooltip: l10n.toolboxDeviceSaveRawConfig,
+        ),
+      ],
       body: ListView(
         padding: AppDesignTokens.cardPadding,
         children: [

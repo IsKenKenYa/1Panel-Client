@@ -5682,5 +5682,61 @@
       }
     }
   },
-  "settingsCurrentPanel": "Current panel settings"
+  "settingsCurrentPanel": "Current panel settings",
+  "toolboxSystemTitle": "System cleanup",
+  "@toolboxSystemTitle": {
+    "description": "Title of the system cleanup page"
+  },
+  "toolboxSystemIntro": "Scan the host, clean selected items and review the history",
+  "@toolboxSystemIntro": {
+    "description": "Intro of the system cleanup page"
+  },
+  "toolboxSystemCleanable": "Cleanable items",
+  "@toolboxSystemCleanable": {
+    "description": "Section title for cleanable items"
+  },
+  "toolboxSystemScan": "Scan again",
+  "@toolboxSystemScan": {
+    "description": "Button that submits a system scan"
+  },
+  "toolboxSystemClean": "Clean selected",
+  "@toolboxSystemClean": {
+    "description": "Button that submits cleanup for selected items"
+  },
+  "toolboxSystemLogs": "Cleanup history",
+  "@toolboxSystemLogs": {
+    "description": "Section title for cleanup history"
+  },
+  "toolboxSystemScanSubmitted": "Scan task submitted",
+  "@toolboxSystemScanSubmitted": {
+    "description": "Toast after submitting a system scan"
+  },
+  "toolboxSystemCleanSubmitted": "Cleanup submitted",
+  "@toolboxSystemCleanSubmitted": {
+    "description": "Toast after submitting cleanup"
+  },
+  "toolboxDeviceSaveRawConfig": "Save raw config",
+  "@toolboxDeviceSaveRawConfig": {
+    "description": "Action that saves device config from raw text"
+  },
+  "toolboxFail2banSaveRawConfig": "Save raw config",
+  "@toolboxFail2banSaveRawConfig": {
+    "description": "Action that saves fail2ban config from raw text"
+  },
+  "toolboxFtpLogs": "FTP logs",
+  "@toolboxFtpLogs": {
+    "description": "Action that opens FTP log records"
+  },
+  "toolboxClamUpdateStatus": "Update status",
+  "@toolboxClamUpdateStatus": {
+    "description": "Action that updates a clam scan record status"
+  },
+  "toolboxProcessFileRead": "Read process file",
+  "@toolboxProcessFileRead": {
+    "description": "Action that reads a supervisor process file"
+  },
+  "sshLogsClean": "Clean SSH login logs",
+  "@sshLogsClean": {
+    "description": "Action that cleans SSH login logs"
+  }
 }

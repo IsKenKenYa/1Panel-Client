@@ -158,12 +158,14 @@ import 'package:onepanel_client/features/toolbox/pages/toolbox_disk_page.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_fail2ban_page.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_ftp_page.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_host_tool_page.dart';
+import 'package:onepanel_client/features/toolbox/pages/toolbox_system_page.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_clam_provider.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_provider.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_disk_provider.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_fail2ban_provider.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_ftp_provider.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_host_tool_provider.dart';
+import 'package:onepanel_client/features/toolbox/providers/toolbox_system_provider.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_server_scope.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/features/containers/container_detail_page.dart';
@@ -686,6 +688,14 @@ import 'package:onepanel_client/features/toolbox/pages/toolbox_supervisor_page.d
           title: context.l10n.toolboxDiskTitle,
           create: (id) => ToolboxDiskProvider(serverId: id),
           child: const ToolboxDiskPage(),
+        ),
+      ),
+      AppRoutes.toolboxSystem: shellAwareModuleEntry(
+        routeName: AppRoutes.toolboxSystem,
+        defaultBuilder: (context, _) => ToolboxServerScope<ToolboxSystemProvider>(
+          title: context.l10n.toolboxSystemTitle,
+          create: (id) => ToolboxSystemProvider(),
+          child: const ToolboxSystemPage(),
         ),
       ),
       AppRoutes.toolboxClam: shellAwareModuleEntry(

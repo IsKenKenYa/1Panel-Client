@@ -105,6 +105,7 @@ class AppRoutes {
   static const String toolbox = '/toolbox';
   static const String toolboxDevice = '/toolbox/device';
   static const String toolboxDisk = '/toolbox/disk';
+  static const String toolboxSystem = '/toolbox/system';
   static const String toolboxClam = '/toolbox/clam';
   static const String toolboxFail2ban = '/toolbox/fail2ban';
   static const String toolboxFtp = '/toolbox/ftp';

@@ -14005,4 +14005,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCurrentPanel => 'Current panel settings';
+
+  @override
+  String get toolboxSystemTitle => 'System cleanup';
+
+  @override
+  String get toolboxSystemIntro =>
+      'Scan the host, clean selected items and review the history';
+
+  @override
+  String get toolboxSystemCleanable => 'Cleanable items';
+
+  @override
+  String get toolboxSystemScan => 'Scan again';
+
+  @override
+  String get toolboxSystemClean => 'Clean selected';
+
+  @override
+  String get toolboxSystemLogs => 'Cleanup history';
+
+  @override
+  String get toolboxSystemScanSubmitted => 'Scan task submitted';
+
+  @override
+  String get toolboxSystemCleanSubmitted => 'Cleanup submitted';
+
+  @override
+  String get toolboxDeviceSaveRawConfig => 'Save raw config';
+
+  @override
+  String get toolboxFail2banSaveRawConfig => 'Save raw config';
+
+  @override
+  String get toolboxFtpLogs => 'FTP logs';
+
+  @override
+  String get toolboxClamUpdateStatus => 'Update status';
+
+  @override
+  String get toolboxProcessFileRead => 'Read process file';
+
+  @override
+  String get sshLogsClean => 'Clean SSH login logs';
 }
