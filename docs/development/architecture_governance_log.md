@@ -7236,3 +7236,64 @@ I-127 处理 `native_channel_write_handlers.dart` 剩余的 6 处：容器仓库
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-127 文件移动、进程停止与容器仓库模版改走服务
+
+- 日期：2026-12-04
+- 主题：写通道里四处可直接换服务的调用改走服务，文件上传下载保持原状。
+- 对应问题：P1-4（跨层访问）。
+
+### 问题
+
+| 通道处理 | 原做法 | 改成 |
+| --- | --- | --- |
+| 停止监听端口进程 | `getProcessApi().stopProcess` | `ProcessRepository().stopProcess` |
+| 新建镜像仓库 | `getContainerApi().createRepo` | `ContainerService().createRepo` |
+| 新建编排模版 | `getContainerApi().createTemplate` | `ContainerService().createTemplate` |
+| 移动文件 | `_fileApi().moveFiles(FileMove(...))` | `FileBrowserService().moveFiles(... type: ...)` |
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/core/channel/native_channel_write_handlers.dart` | 四处改走服务与仓库；删掉 `process_models` 与容器客户端的直接取用 |
+| `lib/features/files/services/file_browser_service.dart` | `moveFiles` 增加可选 `type` 参数（缺省 `cut`），与通道传入的类型一致 |
+| `lib/features/files/files_service.dart` | `moveFiles` 同步转传 `type` |
+| `test/features/files/*.mocks.dart` | 用 `build_runner` 重新生成，跟随服务签名变化 |
+| `test/scripts/channel_direct_api_baseline.txt` | 写通道从 6 处降到 3 处，总数从 8 处降到 5 处 |
+
+### 一次返工
+
+第一版把「下载文件（wget）」也改成 `FilesService`，结果 `core_to_features` 依赖从 146 涨到 147：通道引入 `features/files/files_service.dart` 是一条新的 core → feature 依赖边。为保持边界不增长，这一处退回 `_fileApi()`，文件写入通道继续使用已经导入的 `FileBrowserService`。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/files test/core/channel test/features/containers` | 680 项全部通过 |
+| 架构边界检查 | 通过：feature_to_shell 157/157，core_to_features 146/146 |
+| 原生通道分层检查 | 通过：当前 5 处 |
+| 文档数字检查 | 通过：路径 850、调用 972 |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `3630fda6 refactor(channel): 文件移动、进程停止与容器仓库模版改走服务`
+
+### 已知局限
+
+- 剩余 5 处：`native_channel_database_deep_handlers.dart` 2 处（带测试注入工厂）、`native_channel_write_handlers.dart` 3 处（文件下载辅助、镜像推送取仓库列表、防火墙辅助）。防火墙仓库当前带在途改动，镜像推送依赖请求模型改写（见 T-B28），两处都留待后续。
+- 重新生成 mocks 时顺带改了多个测试的 mock 文件，本条提交只包含文件模块的两个；其余 mock 改动属于其他会话的在途文件，未提交。
+- `FilesService.moveFiles` 新增的 `type` 参数目前只有 `FileBrowserService` 使用，属于跟随签名的小改动。
+
+### 下一轮建议
+
+I-128 处理 `native_channel_database_deep_handlers.dart` 的 2 处：保留测试注入工厂，把默认路径改成仓库；或回到 T-B28 第 3 批，等 `file_v2.dart` 提交后处理文件端点归口。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
