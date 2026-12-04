@@ -134,16 +134,49 @@ extension AgentsProviderAgentActions on AgentsProvider {
     return _repository.getTelegramConfig(agentId);
   }
 
-  Future<bool> updateFeishuConfig(AgentFeishuConfigUpdateReq request) async {
+  Future<AgentDiscordConfig> fetchDiscordConfig(int agentId) {
+    return _repository.getDiscordConfig(agentId);
+  }
+
+  Future<AgentWecomConfig> fetchWecomConfig(int agentId) {
+    return _repository.getWecomConfig(agentId);
+  }
+
+  Future<AgentDingTalkConfig> fetchDingTalkConfig(int agentId) {
+    return _repository.getDingTalkConfig(agentId);
+  }
+
+  Future<AgentQQBotConfig> fetchQQBotConfig(int agentId) {
+    return _repository.getQQBotConfig(agentId);
+  }
+
+  Future<bool> updateFeishuConfig(AgentFeishuConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateFeishuConfig(request),
+      label: 'update feishu config failed',
+    );
+  }
+
+  Future<bool> updateTelegramConfig(AgentTelegramConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateTelegramConfig(request),
+      label: 'update telegram config failed',
+    );
+  }
+
+  Future<bool> _updateChannelConfig({
+    required Future<void> Function() apply,
+    required String label,
+  }) async {
     _isMutating = true;
     _error = null;
     _emitChange();
     try {
-      await _repository.updateFeishuConfig(request);
+      await apply();
       await refreshSelectedAgent();
       return true;
     } catch (error, stackTrace) {
-      _captureError(error, stackTrace, 'update feishu config failed');
+      _captureError(error, stackTrace, label);
       return false;
     } finally {
       _isMutating = false;
@@ -151,22 +184,32 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
-  Future<bool> updateTelegramConfig(
-      AgentTelegramConfigUpdateReq request) async {
-    _isMutating = true;
-    _error = null;
-    _emitChange();
-    try {
-      await _repository.updateTelegramConfig(request);
-      await refreshSelectedAgent();
-      return true;
-    } catch (error, stackTrace) {
-      _captureError(error, stackTrace, 'update telegram config failed');
-      return false;
-    } finally {
-      _isMutating = false;
-      _emitChange();
-    }
+  Future<bool> updateDiscordConfig(AgentDiscordConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateDiscordConfig(request),
+      label: 'update discord config failed',
+    );
+  }
+
+  Future<bool> updateWecomConfig(AgentWecomConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateWecomConfig(request),
+      label: 'update wecom config failed',
+    );
+  }
+
+  Future<bool> updateDingTalkConfig(AgentDingTalkConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateDingTalkConfig(request),
+      label: 'update dingtalk config failed',
+    );
+  }
+
+  Future<bool> updateQQBotConfig(AgentQQBotConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateQQBotConfig(request),
+      label: 'update qqbot config failed',
+    );
   }
 
   Future<void> selectAgent(

@@ -4,12 +4,36 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/ai/agent_channel_enterprise_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
-/// 智能体渠道配置页：飞书与 Telegram 的开关、私聊策略与凭据。
+class _ChannelField {
+  const _ChannelField({
+    required this.key,
+    required this.label,
+    this.initial = '',
+    this.requiredWhenEnabled = false,
+  });
+
+  final String key;
+  final String label;
+  final String initial;
+  final bool requiredWhenEnabled;
+}
+
+class _ChannelValues {
+  const _ChannelValues(this.enabled, this.values);
+
+  final bool enabled;
+  final Map<String, String> values;
+
+  String operator [](String key) => values[key] ?? '';
+}
+
+/// 智能体渠道配置页：六个渠道的开关、私聊策略与凭据。
 class AiAgentChannelsPage extends StatefulWidget {
   const AiAgentChannelsPage({required this.agentId, super.key});
 
@@ -22,6 +46,10 @@ class AiAgentChannelsPage extends StatefulWidget {
 class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
   AgentFeishuConfig _feishu = const AgentFeishuConfig();
   AgentTelegramConfig _telegram = const AgentTelegramConfig();
+  AgentDiscordConfig _discord = const AgentDiscordConfig();
+  AgentWecomConfig _wecom = const AgentWecomConfig();
+  AgentDingTalkConfig _dingtalk = const AgentDingTalkConfig();
+  AgentQQBotConfig _qqbot = const AgentQQBotConfig();
   bool _isLoading = true;
   String? _error;
 
@@ -41,11 +69,19 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
       final results = await Future.wait<dynamic>(<Future<dynamic>>[
         provider.fetchFeishuConfig(widget.agentId),
         provider.fetchTelegramConfig(widget.agentId),
+        provider.fetchDiscordConfig(widget.agentId),
+        provider.fetchWecomConfig(widget.agentId),
+        provider.fetchDingTalkConfig(widget.agentId),
+        provider.fetchQQBotConfig(widget.agentId),
       ]);
       if (!mounted) return;
       setState(() {
         _feishu = results[0] as AgentFeishuConfig;
         _telegram = results[1] as AgentTelegramConfig;
+        _discord = results[2] as AgentDiscordConfig;
+        _wecom = results[3] as AgentWecomConfig;
+        _dingtalk = results[4] as AgentDingTalkConfig;
+        _qqbot = results[5] as AgentQQBotConfig;
         _isLoading = false;
       });
     } catch (error) {
@@ -57,22 +93,26 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
     }
   }
 
-  Future<void> _editFeishu() async {
+  Future<_ChannelValues?> _showChannelForm({
+    required String title,
+    required bool enabled,
+    required List<_ChannelField> fields,
+  }) async {
     final l10n = context.l10n;
     final form = GlobalKey<FormState>();
-    var enabled = _feishu.enabled;
-    var dmPolicy = _feishu.dmPolicy;
-    var botName = _feishu.botName;
-    var appId = _feishu.appId;
-    var appSecret = _feishu.appSecret;
-    final saved = await showAdaptiveFormPanel<bool>(
+    var currentEnabled = enabled;
+    final values = <String, String>{
+      for (final field in fields) field.key: field.initial,
+    };
+    return showAdaptiveFormPanel<_ChannelValues>(
       context,
       builder: (dialogContext) => AppFormPanel(
-        title: l10n.aiAgentChannelsFeishu,
+        title: title,
         confirmLabel: l10n.commonSave,
         onConfirm: () async {
           if (form.currentState!.validate()) {
-            Navigator.of(dialogContext).pop(true);
+            Navigator.of(dialogContext)
+                .pop(_ChannelValues(currentEnabled, Map.of(values)));
           }
         },
         content: Form(
@@ -82,187 +122,367 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FormField<bool>(
-                initialValue: enabled,
+                initialValue: currentEnabled,
                 builder: (field) => InputDecorator(
                   decoration: InputDecoration(
                     labelText: l10n.aiAgentChannelsEnabled,
                   ),
                   child: Switch(
-                    value: enabled,
+                    value: currentEnabled,
                     onChanged: (value) {
-                      enabled = value;
+                      currentEnabled = value;
                       field.didChange(value);
                     },
                   ),
                 ),
               ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              TextFormField(
-                initialValue: dmPolicy,
-                decoration: InputDecoration(
-                  labelText: l10n.aiAgentChannelsDmPolicy,
+              for (final spec in fields) ...[
+                const SizedBox(height: AppDesignTokens.spacingMd),
+                TextFormField(
+                  initialValue: spec.initial,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(labelText: spec.label),
+                  onChanged: (value) => values[spec.key] = value.trim(),
+                  validator: (value) {
+                    if (!spec.requiredWhenEnabled || !currentEnabled) {
+                      return null;
+                    }
+                    return (value == null || value.trim().isEmpty)
+                        ? l10n.aiAccountModelFieldRequired
+                        : null;
+                  },
                 ),
-                onChanged: (value) => dmPolicy = value,
-              ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              TextFormField(
-                initialValue: botName,
-                decoration: InputDecoration(
-                  labelText: l10n.aiAgentChannelsBotName,
-                ),
-                onChanged: (value) => botName = value,
-              ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              TextFormField(
-                initialValue: appId,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(
-                  labelText: l10n.aiAgentChannelsAppId,
-                ),
-                onChanged: (value) => appId = value,
-                validator: (value) {
-                  if (!enabled) return null;
-                  return (value == null || value.trim().isEmpty)
-                      ? l10n.aiAccountModelFieldRequired
-                      : null;
-                },
-              ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              TextFormField(
-                initialValue: appSecret,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(
-                  labelText: l10n.aiAgentChannelsAppSecret,
-                ),
-                onChanged: (value) => appSecret = value,
-                validator: (value) {
-                  if (!enabled) return null;
-                  return (value == null || value.trim().isEmpty)
-                      ? l10n.aiAccountModelFieldRequired
-                      : null;
-                },
-              ),
+              ],
             ],
           ),
         ),
       ),
     );
-    if (saved != true || !mounted) return;
-    final ok = await context.read<AgentsProvider>().updateFeishuConfig(
-          AgentFeishuConfigUpdateReq(
-            agentId: widget.agentId,
-            enabled: enabled,
-            dmPolicy: dmPolicy.trim(),
-            botName: botName.trim(),
-            appId: appId.trim(),
-            appSecret: appSecret.trim(),
-          ),
-        );
+  }
+
+  List<String> _splitList(String raw) {
+    return raw
+        .split(',')
+        .map((item) => item.trim())
+        .where((item) => item.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  Future<void> _save({
+    required _ChannelValues values,
+    required Future<bool> Function(_ChannelValues) save,
+    required String successLabel,
+  }) async {
+    final ok = await save(values);
     if (!mounted) return;
     if (ok) {
-      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+      SnackBarUtils.showSuccess(context, successLabel);
       await _load();
     } else {
       SnackBarUtils.showError(context, context.l10n.commonSaveFailed);
     }
   }
 
-  Future<void> _editTelegram() async {
+  Future<void> _editFeishu() async {
     final l10n = context.l10n;
-    final form = GlobalKey<FormState>();
-    var enabled = _telegram.enabled;
-    var dmPolicy = _telegram.dmPolicy;
-    var botToken = _telegram.botToken;
-    var proxy = _telegram.proxy;
-    final saved = await showAdaptiveFormPanel<bool>(
-      context,
-      builder: (dialogContext) => AppFormPanel(
-        title: l10n.aiAgentChannelsTelegram,
-        confirmLabel: l10n.commonSave,
-        onConfirm: () async {
-          if (form.currentState!.validate()) {
-            Navigator.of(dialogContext).pop(true);
-          }
-        },
-        content: Form(
-          key: form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FormField<bool>(
-                initialValue: enabled,
-                builder: (field) => InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l10n.aiAgentChannelsEnabled,
-                  ),
-                  child: Switch(
-                    value: enabled,
-                    onChanged: (value) {
-                      enabled = value;
-                      field.didChange(value);
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              TextFormField(
-                initialValue: dmPolicy,
-                decoration: InputDecoration(
-                  labelText: l10n.aiAgentChannelsDmPolicy,
-                ),
-                onChanged: (value) => dmPolicy = value,
-              ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              TextFormField(
-                initialValue: botToken,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(
-                  labelText: l10n.aiAgentChannelsBotToken,
-                ),
-                onChanged: (value) => botToken = value,
-                validator: (value) {
-                  if (!enabled) return null;
-                  return (value == null || value.trim().isEmpty)
-                      ? l10n.aiAccountModelFieldRequired
-                      : null;
-                },
-              ),
-              const SizedBox(height: AppDesignTokens.spacingMd),
-              TextFormField(
-                initialValue: proxy,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(
-                  labelText: l10n.aiAgentChannelsProxy,
-                ),
-                onChanged: (value) => proxy = value,
-              ),
-            ],
-          ),
+    final values = await _showChannelForm(
+      title: l10n.aiAgentChannelsFeishu,
+      enabled: _feishu.enabled,
+      fields: <_ChannelField>[
+        _ChannelField(
+          key: 'dmPolicy',
+          label: l10n.aiAgentChannelsDmPolicy,
+          initial: _feishu.dmPolicy,
+        ),
+        _ChannelField(
+          key: 'botName',
+          label: l10n.aiAgentChannelsBotName,
+          initial: _feishu.botName,
+        ),
+        _ChannelField(
+          key: 'appId',
+          label: l10n.aiAgentChannelsAppId,
+          initial: _feishu.appId,
+          requiredWhenEnabled: true,
+        ),
+        _ChannelField(
+          key: 'appSecret',
+          label: l10n.aiAgentChannelsAppSecret,
+          initial: _feishu.appSecret,
+          requiredWhenEnabled: true,
+        ),
+      ],
+    );
+    if (values == null || !mounted) return;
+    final provider = context.read<AgentsProvider>();
+    await _save(
+      values: values,
+      successLabel: l10n.commonSaveSuccess,
+      save: (input) => provider.updateFeishuConfig(
+        AgentFeishuConfigUpdateReq(
+          agentId: widget.agentId,
+          enabled: input.enabled,
+          dmPolicy: input['dmPolicy'],
+          botName: input['botName'],
+          appId: input['appId'],
+          appSecret: input['appSecret'],
         ),
       ),
     );
-    if (saved != true || !mounted) return;
-    final ok = await context.read<AgentsProvider>().updateTelegramConfig(
-          AgentTelegramConfigUpdateReq(
-            agentId: widget.agentId,
-            enabled: enabled,
-            dmPolicy: dmPolicy.trim(),
-            botToken: botToken.trim(),
-            proxy: proxy.trim(),
-          ),
-        );
-    if (!mounted) return;
-    if (ok) {
-      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
-      await _load();
-    } else {
-      SnackBarUtils.showError(context, context.l10n.commonSaveFailed);
-    }
+  }
+
+  Future<void> _editTelegram() async {
+    final l10n = context.l10n;
+    final values = await _showChannelForm(
+      title: l10n.aiAgentChannelsTelegram,
+      enabled: _telegram.enabled,
+      fields: <_ChannelField>[
+        _ChannelField(
+          key: 'dmPolicy',
+          label: l10n.aiAgentChannelsDmPolicy,
+          initial: _telegram.dmPolicy,
+        ),
+        _ChannelField(
+          key: 'botToken',
+          label: l10n.aiAgentChannelsBotToken,
+          initial: _telegram.botToken,
+          requiredWhenEnabled: true,
+        ),
+        _ChannelField(
+          key: 'proxy',
+          label: l10n.aiAgentChannelsProxy,
+          initial: _telegram.proxy,
+        ),
+      ],
+    );
+    if (values == null || !mounted) return;
+    final provider = context.read<AgentsProvider>();
+    await _save(
+      values: values,
+      successLabel: l10n.commonSaveSuccess,
+      save: (input) => provider.updateTelegramConfig(
+        AgentTelegramConfigUpdateReq(
+          agentId: widget.agentId,
+          enabled: input.enabled,
+          dmPolicy: input['dmPolicy'],
+          botToken: input['botToken'],
+          proxy: input['proxy'],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editDiscord() async {
+    final l10n = context.l10n;
+    final values = await _showChannelForm(
+      title: l10n.aiAgentChannelsDiscord,
+      enabled: _discord.enabled,
+      fields: <_ChannelField>[
+        _ChannelField(
+          key: 'dmPolicy',
+          label: l10n.aiAgentChannelsDmPolicy,
+          initial: _discord.dmPolicy,
+        ),
+        _ChannelField(
+          key: 'groupPolicy',
+          label: l10n.aiAgentChannelsGroupPolicy,
+          initial: _discord.groupPolicy,
+        ),
+        _ChannelField(
+          key: 'token',
+          label: l10n.aiAgentChannelsBotToken,
+          initial: _discord.token,
+          requiredWhenEnabled: true,
+        ),
+        _ChannelField(
+          key: 'proxy',
+          label: l10n.aiAgentChannelsProxy,
+          initial: _discord.proxy,
+        ),
+      ],
+    );
+    if (values == null || !mounted) return;
+    final provider = context.read<AgentsProvider>();
+    await _save(
+      values: values,
+      successLabel: l10n.commonSaveSuccess,
+      save: (input) => provider.updateDiscordConfig(
+        AgentDiscordConfigUpdateReq(
+          agentId: widget.agentId,
+          enabled: input.enabled,
+          dmPolicy: input['dmPolicy'],
+          groupPolicy: input['groupPolicy'],
+          token: input['token'],
+          proxy: input['proxy'],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editWecom() async {
+    final l10n = context.l10n;
+    final values = await _showChannelForm(
+      title: l10n.aiAgentChannelsWecom,
+      enabled: _wecom.enabled,
+      fields: <_ChannelField>[
+        _ChannelField(
+          key: 'dmPolicy',
+          label: l10n.aiAgentChannelsDmPolicy,
+          initial: _wecom.dmPolicy,
+        ),
+        _ChannelField(
+          key: 'botId',
+          label: l10n.aiAgentChannelsBotId,
+          initial: _wecom.botId,
+          requiredWhenEnabled: true,
+        ),
+        _ChannelField(
+          key: 'secret',
+          label: l10n.aiAgentChannelsSecret,
+          initial: _wecom.secret,
+          requiredWhenEnabled: true,
+        ),
+      ],
+    );
+    if (values == null || !mounted) return;
+    final provider = context.read<AgentsProvider>();
+    await _save(
+      values: values,
+      successLabel: l10n.commonSaveSuccess,
+      save: (input) => provider.updateWecomConfig(
+        AgentWecomConfigUpdateReq(
+          agentId: widget.agentId,
+          enabled: input.enabled,
+          dmPolicy: input['dmPolicy'],
+          botId: input['botId'],
+          secret: input['secret'],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editDingTalk() async {
+    final l10n = context.l10n;
+    final values = await _showChannelForm(
+      title: l10n.aiAgentChannelsDingTalk,
+      enabled: _dingtalk.enabled,
+      fields: <_ChannelField>[
+        _ChannelField(
+          key: 'dmPolicy',
+          label: l10n.aiAgentChannelsDmPolicy,
+          initial: _dingtalk.dmPolicy,
+        ),
+        _ChannelField(
+          key: 'clientId',
+          label: l10n.aiAgentChannelsClientId,
+          initial: _dingtalk.clientId,
+          requiredWhenEnabled: true,
+        ),
+        _ChannelField(
+          key: 'clientSecret',
+          label: l10n.aiAgentChannelsClientSecret,
+          initial: _dingtalk.clientSecret,
+          requiredWhenEnabled: true,
+        ),
+        _ChannelField(
+          key: 'allowFrom',
+          label: l10n.aiAgentChannelsAllowFrom,
+          initial: _dingtalk.allowFrom.join(','),
+        ),
+        _ChannelField(
+          key: 'groupPolicy',
+          label: l10n.aiAgentChannelsGroupPolicy,
+          initial: _dingtalk.groupPolicy,
+        ),
+        _ChannelField(
+          key: 'groupAllowFrom',
+          label: l10n.aiAgentChannelsGroupAllowFrom,
+          initial: _dingtalk.groupAllowFrom.join(','),
+        ),
+      ],
+    );
+    if (values == null || !mounted) return;
+    final provider = context.read<AgentsProvider>();
+    await _save(
+      values: values,
+      successLabel: l10n.commonSaveSuccess,
+      save: (input) => provider.updateDingTalkConfig(
+        AgentDingTalkConfigUpdateReq(
+          agentId: widget.agentId,
+          enabled: input.enabled,
+          clientId: input['clientId'],
+          clientSecret: input['clientSecret'],
+          dmPolicy: input['dmPolicy'],
+          allowFrom: _splitList(input['allowFrom']),
+          groupPolicy: input['groupPolicy'],
+          groupAllowFrom: _splitList(input['groupAllowFrom']),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editQQBot() async {
+    final l10n = context.l10n;
+    final values = await _showChannelForm(
+      title: l10n.aiAgentChannelsQQBot,
+      enabled: _qqbot.enabled,
+      fields: <_ChannelField>[
+        _ChannelField(
+          key: 'appId',
+          label: l10n.aiAgentChannelsAppId,
+          initial: _qqbot.appId,
+          requiredWhenEnabled: true,
+        ),
+        _ChannelField(
+          key: 'clientSecret',
+          label: l10n.aiAgentChannelsClientSecret,
+          initial: _qqbot.clientSecret,
+          requiredWhenEnabled: true,
+        ),
+      ],
+    );
+    if (values == null || !mounted) return;
+    final provider = context.read<AgentsProvider>();
+    await _save(
+      values: values,
+      successLabel: l10n.commonSaveSuccess,
+      save: (input) => provider.updateQQBotConfig(
+        AgentQQBotConfigUpdateReq(
+          agentId: widget.agentId,
+          enabled: input.enabled,
+          appId: input['appId'],
+          clientSecret: input['clientSecret'],
+        ),
+      ),
+    );
+  }
+
+  Widget _channelCard({
+    required AppLocalizations l10n,
+    required IconData icon,
+    required String title,
+    required bool enabled,
+    required String policy,
+    required VoidCallback onEdit,
+  }) {
+    return AppCard(
+      leading: SectionEntryIconBadge(
+        icon: icon,
+        color: AppDesignTokens.accentBlue,
+      ),
+      title: title,
+      subtitle: Text(
+        enabled
+            ? '${l10n.aiAgentChannelsEnabled} · $policy'
+            : l10n.aiAgentChannelsDisabled,
+      ),
+      trailing: IconButton(
+        icon: const Icon(Icons.edit_outlined),
+        tooltip: l10n.commonEdit,
+        onPressed: onEdit,
+      ),
+    );
   }
 
   @override
@@ -294,40 +514,58 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
           child: ListView(
             padding: AppDesignTokens.scrollPagePadding(context),
             children: [
-              AppCard(
-                leading: const SectionEntryIconBadge(
-                  icon: Icons.chat_outlined,
-                  color: AppDesignTokens.accentBlue,
-                ),
+              _channelCard(
+                l10n: l10n,
+                icon: Icons.chat_outlined,
                 title: l10n.aiAgentChannelsFeishu,
-                subtitle: Text(
-                  _feishu.enabled
-                      ? '${l10n.aiAgentChannelsEnabled} · ${_feishu.dmPolicy}'
-                      : l10n.aiAgentChannelsDisabled,
-                ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.edit_outlined),
-                  tooltip: l10n.commonEdit,
-                  onPressed: _editFeishu,
-                ),
+                enabled: _feishu.enabled,
+                policy: _feishu.dmPolicy,
+                onEdit: _editFeishu,
               ),
               const SizedBox(height: AppDesignTokens.spacingMd),
-              AppCard(
-                leading: const SectionEntryIconBadge(
-                  icon: Icons.send_outlined,
-                  color: AppDesignTokens.accentBlue,
-                ),
+              _channelCard(
+                l10n: l10n,
+                icon: Icons.send_outlined,
                 title: l10n.aiAgentChannelsTelegram,
-                subtitle: Text(
-                  _telegram.enabled
-                      ? '${l10n.aiAgentChannelsEnabled} · ${_telegram.dmPolicy}'
-                      : l10n.aiAgentChannelsDisabled,
-                ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.edit_outlined),
-                  tooltip: l10n.commonEdit,
-                  onPressed: _editTelegram,
-                ),
+                enabled: _telegram.enabled,
+                policy: _telegram.dmPolicy,
+                onEdit: _editTelegram,
+              ),
+              const SizedBox(height: AppDesignTokens.spacingMd),
+              _channelCard(
+                l10n: l10n,
+                icon: Icons.forum_outlined,
+                title: l10n.aiAgentChannelsDiscord,
+                enabled: _discord.enabled,
+                policy: _discord.dmPolicy,
+                onEdit: _editDiscord,
+              ),
+              const SizedBox(height: AppDesignTokens.spacingMd),
+              _channelCard(
+                l10n: l10n,
+                icon: Icons.groups_outlined,
+                title: l10n.aiAgentChannelsWecom,
+                enabled: _wecom.enabled,
+                policy: _wecom.dmPolicy,
+                onEdit: _editWecom,
+              ),
+              const SizedBox(height: AppDesignTokens.spacingMd),
+              _channelCard(
+                l10n: l10n,
+                icon: Icons.business_outlined,
+                title: l10n.aiAgentChannelsDingTalk,
+                enabled: _dingtalk.enabled,
+                policy: _dingtalk.dmPolicy,
+                onEdit: _editDingTalk,
+              ),
+              const SizedBox(height: AppDesignTokens.spacingMd),
+              _channelCard(
+                l10n: l10n,
+                icon: Icons.pets_outlined,
+                title: l10n.aiAgentChannelsQQBot,
+                enabled: _qqbot.enabled,
+                policy: '',
+                onEdit: _editQQBot,
               ),
             ],
           ),

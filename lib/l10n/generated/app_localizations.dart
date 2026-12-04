@@ -17197,6 +17197,72 @@ abstract class AppLocalizations {
   /// **'Proxy'**
   String get aiAgentChannelsProxy;
 
+  /// No description provided for @aiAgentChannelsDiscord.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord'**
+  String get aiAgentChannelsDiscord;
+
+  /// No description provided for @aiAgentChannelsWecom.
+  ///
+  /// In en, this message translates to:
+  /// **'WeCom'**
+  String get aiAgentChannelsWecom;
+
+  /// No description provided for @aiAgentChannelsDingTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'DingTalk'**
+  String get aiAgentChannelsDingTalk;
+
+  /// No description provided for @aiAgentChannelsQQBot.
+  ///
+  /// In en, this message translates to:
+  /// **'QQ bot'**
+  String get aiAgentChannelsQQBot;
+
+  /// No description provided for @aiAgentChannelsGroupPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Group policy'**
+  String get aiAgentChannelsGroupPolicy;
+
+  /// No description provided for @aiAgentChannelsAllowFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed DM users'**
+  String get aiAgentChannelsAllowFrom;
+
+  /// No description provided for @aiAgentChannelsGroupAllowFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed group users'**
+  String get aiAgentChannelsGroupAllowFrom;
+
+  /// No description provided for @aiAgentChannelsClientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Client ID'**
+  String get aiAgentChannelsClientId;
+
+  /// No description provided for @aiAgentChannelsClientSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Client secret'**
+  String get aiAgentChannelsClientSecret;
+
+  /// No description provided for @aiAgentChannelsBotId.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot ID'**
+  String get aiAgentChannelsBotId;
+
+  /// No description provided for @aiAgentChannelsSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret'**
+  String get aiAgentChannelsSecret;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

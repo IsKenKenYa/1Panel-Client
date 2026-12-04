@@ -8868,6 +8868,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentChannelsProxy => '代理地址';
 
   @override
+  String get aiAgentChannelsDiscord => 'Discord';
+
+  @override
+  String get aiAgentChannelsWecom => '企业微信';
+
+  @override
+  String get aiAgentChannelsDingTalk => '钉钉';
+
+  @override
+  String get aiAgentChannelsQQBot => 'QQ 机器人';
+
+  @override
+  String get aiAgentChannelsGroupPolicy => '群聊策略';
+
+  @override
+  String get aiAgentChannelsAllowFrom => '允许的私聊用户';
+
+  @override
+  String get aiAgentChannelsGroupAllowFrom => '允许的群聊用户';
+
+  @override
+  String get aiAgentChannelsClientId => '客户端 ID';
+
+  @override
+  String get aiAgentChannelsClientSecret => '客户端密钥';
+
+  @override
+  String get aiAgentChannelsBotId => '机器人 ID';
+
+  @override
+  String get aiAgentChannelsSecret => '密钥';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

@@ -245,6 +245,26 @@ class AgentsRepository {
     await api.updateAgentTelegramConfig(request);
   }
 
+  Future<void> updateDiscordConfig(AgentDiscordConfigUpdateReq request) async {
+    final api = await _getApi();
+    await api.updateAgentDiscordConfig(request);
+  }
+
+  Future<void> updateWecomConfig(AgentWecomConfigUpdateReq request) async {
+    final api = await _getApi();
+    await api.updateAgentWecomConfig(request);
+  }
+
+  Future<void> updateDingTalkConfig(AgentDingTalkConfigUpdateReq request) async {
+    final api = await _getApi();
+    await api.updateAgentDingTalkConfig(request);
+  }
+
+  Future<void> updateQQBotConfig(AgentQQBotConfigUpdateReq request) async {
+    final api = await _getApi();
+    await api.updateAgentQQBotConfig(request);
+  }
+
   Future<AgentDiscordConfig> getDiscordConfig(int agentId) async {
     final api = await _getApi();
     final response =

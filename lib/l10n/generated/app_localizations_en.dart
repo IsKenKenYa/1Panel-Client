@@ -9112,6 +9112,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentChannelsProxy => 'Proxy';
 
   @override
+  String get aiAgentChannelsDiscord => 'Discord';
+
+  @override
+  String get aiAgentChannelsWecom => 'WeCom';
+
+  @override
+  String get aiAgentChannelsDingTalk => 'DingTalk';
+
+  @override
+  String get aiAgentChannelsQQBot => 'QQ bot';
+
+  @override
+  String get aiAgentChannelsGroupPolicy => 'Group policy';
+
+  @override
+  String get aiAgentChannelsAllowFrom => 'Allowed DM users';
+
+  @override
+  String get aiAgentChannelsGroupAllowFrom => 'Allowed group users';
+
+  @override
+  String get aiAgentChannelsClientId => 'Client ID';
+
+  @override
+  String get aiAgentChannelsClientSecret => 'Client secret';
+
+  @override
+  String get aiAgentChannelsBotId => 'Bot ID';
+
+  @override
+  String get aiAgentChannelsSecret => 'Secret';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override
