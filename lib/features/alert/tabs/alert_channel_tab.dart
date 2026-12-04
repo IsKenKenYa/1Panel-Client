@@ -48,18 +48,19 @@ class AlertChannelTab extends StatelessWidget {
         ),
         Expanded(
           child: AsyncStatePageBodyWidget(
-            isLoading: provider.channelLoading && provider.channels.isEmpty,
-            isEmpty:
-                provider.channels.isEmpty && provider.channelError == null,
+            isLoading:
+                provider.channelLoading && provider.channelPageItems.isEmpty,
+            isEmpty: provider.channelPageItems.isEmpty &&
+                provider.channelError == null,
             errorMessage: provider.channelError,
-            onRetry: provider.loadChannels,
+            onRetry: () => provider.loadChannelPage(reset: true),
             emptyTitle: l10n.alertChannelEmptyTitle,
             emptyDescription: l10n.alertChannelEmptyDescription,
             emptyIcon: Icons.campaign_outlined,
             emptyActionLabel: l10n.alertChannelCreateAction,
             onEmptyAction: () => showAlertChannelForm(context),
             child: RefreshIndicator(
-              onRefresh: provider.loadChannels,
+              onRefresh: () => provider.loadChannelPage(reset: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,
@@ -73,10 +74,20 @@ class AlertChannelTab extends StatelessWidget {
                     title: l10n.alertTabChannels,
                     isBusy: provider.channelLoading,
                     children: <Widget>[
-                      for (final channel in provider.channels)
+                      for (final channel in provider.channelPageItems)
                         _ChannelRow(channel: channel, provider: provider),
                     ],
                   ),
+                  if (provider.channelPageItems.length <
+                      provider.channelTotal)
+                    Center(
+                      child: TextButton(
+                        onPressed: provider.channelLoading
+                            ? null
+                            : provider.loadChannelPage,
+                        child: Text(l10n.commonLoad),
+                      ),
+                    ),
                 ],
               ),
             ),

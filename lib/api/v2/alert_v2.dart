@@ -136,6 +136,24 @@ class AlertV2Api {
     );
   }
 
+  /// 分页搜索告警配置。
+  Future<Response<PageResult<AlertConfigInfo>>> searchAlertConfigs(
+      AlertConfigPageReq request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/alert/config/search'),
+      data: request.toJson(),
+    );
+    return Response<PageResult<AlertConfigInfo>>(
+      data: ApiResponseParser.extractPageData(
+        response,
+        (json) => AlertConfigInfo.fromJson(json),
+      ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
   /// 删除告警配置。
   Future<Response<void>> deleteAlertConfig(OperateByID request) async {
     return await _client.post<void>(

@@ -37,8 +37,15 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
   // ==================== 渠道 ====================
 
   List<AlertConfigInfo> _channels = const <AlertConfigInfo>[];
+  List<AlertConfigInfo> _channelPageItems = const <AlertConfigInfo>[];
+  int _channelPage = 1;
+  int _channelTotal = 0;
   bool _channelLoading = false;
   String? _channelError;
+
+  List<AlertConfigInfo> get channelPageItems => _channelPageItems;
+  int get channelPage => _channelPage;
+  int get channelTotal => _channelTotal;
 
   // ==================== 目标选项 ====================
 
@@ -97,6 +104,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
       loadRules(),
       loadLogs(),
       loadChannels(),
+      loadChannelPage(reset: true),
     ]);
   }
 
@@ -262,10 +270,44 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  /// 分页读取通知渠道列表；[reset] 为真时从第一页重新读取。
+  Future<void> loadChannelPage({bool reset = false}) async {
+    if (isDisposed) return;
+    final page = reset ? 1 : _channelPage + 1;
+    if (!reset && _channelPageItems.length >= _channelTotal) return;
+    _channelLoading = true;
+    _channelError = null;
+    notifyListeners();
+    try {
+      final result = await _service.searchConfigs(page: page);
+      _channelPage = page;
+      _channelTotal = result.total;
+      _channelPageItems =
+          reset ? result.items : <AlertConfigInfo>[..._channelPageItems, ...result.items];
+    } catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'features.alert.provider',
+        'loadChannelPage failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (reset) {
+        _channelPageItems = const <AlertConfigInfo>[];
+      }
+      _channelError = ErrorMessageUtils.userFacingMessage(error);
+    } finally {
+      if (!isDisposed) {
+        _channelLoading = false;
+        notifyListeners();
+      }
+    }
+  }
+
   Future<void> saveChannel(AlertConfigUpdate request) async {
     await _mutate(() async {
       await _service.saveConfig(request);
       await loadChannels();
+      await loadChannelPage(reset: true);
     });
   }
 
@@ -273,6 +315,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     await _mutate(() async {
       await _service.deleteConfig(id);
       await loadChannels();
+      await loadChannelPage(reset: true);
     });
   }
 

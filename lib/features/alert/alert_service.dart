@@ -141,6 +141,26 @@ class AlertService extends BaseComponent {
     });
   }
 
+  /// 分页读取通知渠道。
+  Future<PageResult<AlertConfigInfo>> searchConfigs({
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    return runGuarded(() async {
+      final response = await (await _ensureApi()).searchAlertConfigs(
+        AlertConfigPageReq(page: page, pageSize: pageSize),
+      );
+      return response.data ??
+          const PageResult<AlertConfigInfo>(
+            items: <AlertConfigInfo>[],
+            total: 0,
+            page: 1,
+            pageSize: 20,
+            totalPages: 0,
+          );
+    });
+  }
+
   Future<void> deleteConfig(int id) {
     return runGuarded(() async {
       await (await _ensureApi()).deleteAlertConfig(OperateByID(id: id));
