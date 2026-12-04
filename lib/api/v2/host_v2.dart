@@ -355,13 +355,6 @@ class HostV2Api {
     );
   }
 
-  /// 清理 SSH 登录日志。
-  Future<Response<void>> cleanSshLog() {
-    return _client.post(
-      ApiConstants.buildApiPath('/hosts/ssh/log/clean'),
-    );
-  }
-
   Map<String, dynamic> _mapHostPayload(HostCreate request, {int? id}) {
     final hasKeyAuth = (request.privateKey?.isNotEmpty ?? false);
     return <String, dynamic>{

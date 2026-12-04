@@ -395,47 +395,4 @@ class AuthV2Api {
     }
     return raw.cast<Map<String, dynamic>>().map(PasskeyInfo.fromJson).toList();
   }
-
-  /// Delete passkey (auth-scoped endpoint).
-  Future<void> deletePasskeyAuth(String id) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/core/auth/passkey/del'),
-      data: {'id': id},
-      options: DioClient.sensitiveOptions,
-    );
-  }
-
-  /// Begin passkey registration (auth-scoped endpoint).
-  Future<Response<PasskeyBeginResponse?>> beginPasskeyRegisterAuth(String name) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/auth/passkey/register/begin'),
-      data: {'name': name},
-      options: DioClient.sensitiveOptions,
-    );
-    final data = _extractDataMap(response.data);
-    return Response<PasskeyBeginResponse?>(
-      data: data == null ? null : PasskeyBeginResponse.fromJson(data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
-  /// Finish passkey registration (auth-scoped endpoint).
-  Future<void> finishPasskeyRegisterAuth({
-    required String sessionId,
-    required Map<String, dynamic> credential,
-  }) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/core/auth/passkey/register/finish'),
-      data: credential,
-      options: DioClient.sensitiveOptions.copyWith(headers: <String, dynamic>{
-        'Passkey-Session': sessionId,
-      }),
-    );
-  }
 }

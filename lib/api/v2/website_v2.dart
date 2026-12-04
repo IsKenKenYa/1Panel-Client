@@ -390,14 +390,6 @@ class WebsiteV2Api {
     return _extractMapData(response);
   }
 
-  Future<List<Map<String, dynamic>>> listCustomRewrite() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/rewrite/custom'),
-    );
-    final list = _extractListData(response);
-    return list.whereType<Map<String, dynamic>>().toList();
-  }
-
   Future<void> updateWebsiteRewrite({
     required int websiteId,
     required String name,
