@@ -8,6 +8,7 @@ class _FakeToolboxRepository extends ToolboxRepository {
 
   final DeviceBaseInfo baseInfo;
   final List<DeviceConfUpdate> updates = <DeviceConfUpdate>[];
+  final List<String> hostnames = <String>[];
 
   @override
   Future<DeviceBaseInfo> getDeviceBaseInfo() async => baseInfo;
@@ -15,6 +16,11 @@ class _FakeToolboxRepository extends ToolboxRepository {
   @override
   Future<void> updateDeviceConf(DeviceConfUpdate request) async {
     updates.add(request);
+  }
+
+  @override
+  Future<void> updateDeviceHostname(String hostname) async {
+    hostnames.add(hostname);
   }
 }
 
@@ -35,12 +41,9 @@ void main() {
       ntp: 'ntp.example.com',
     );
 
-    expect(repository.updates, hasLength(2));
-    expect(repository.updates.first.toJson(), equals(<String, dynamic>{
-      'key': 'Hostname',
-      'value': 'edge-host',
-    }));
-    expect(repository.updates.last.toJson(), equals(<String, dynamic>{
+    expect(repository.hostnames, <String>['edge-host']);
+    expect(repository.updates, hasLength(1));
+    expect(repository.updates.single.toJson(), equals(<String, dynamic>{
       'key': 'Ntp',
       'value': 'ntp.example.com',
     }));
