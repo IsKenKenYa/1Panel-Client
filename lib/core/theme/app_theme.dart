@@ -260,22 +260,22 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
         ),
       ),
-      // TabBar：等宽胶囊指示器，选中态主色填充配 onPrimary 文案。
+      // TabBar：圆润胶囊指示器，选中态主色填充配 onPrimary 文案。
       tabBarTheme: TabBarThemeData(
         indicatorSize: TabBarIndicatorSize.tab,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 12),
         indicator: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
+          borderRadius: BorderRadius.circular(999),
           color: scheme.primary,
         ),
         indicatorAnimation: TabIndicatorAnimation.elastic,
-        dividerColor: scheme.outlineVariant.withValues(alpha: 0.5),
+        dividerColor: scheme.outlineVariant.withValues(alpha: 0.45),
         labelColor: scheme.onPrimary,
         unselectedLabelColor: scheme.onSurfaceVariant,
         labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
         unselectedLabelStyle:
             const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
-        splashBorderRadius:
-            BorderRadius.circular(AppDesignTokens.radiusSm),
+        splashBorderRadius: BorderRadius.circular(999),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: floatColor,

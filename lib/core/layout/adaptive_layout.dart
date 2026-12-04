@@ -155,12 +155,14 @@ class AdaptiveWidthContainer extends StatelessWidget {
     required this.child,
     this.alignment = Alignment.topCenter,
     this.padding,
+    this.heightFactor,
   });
 
   final double maxWidth;
   final Widget child;
   final Alignment alignment;
   final EdgeInsetsGeometry? padding;
+  final double? heightFactor;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +180,7 @@ class AdaptiveWidthContainer extends StatelessWidget {
 
     return Align(
       alignment: alignment,
+      heightFactor: heightFactor,
       child: content,
     );
   }
