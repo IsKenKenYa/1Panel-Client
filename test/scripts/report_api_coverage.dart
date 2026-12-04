@@ -48,7 +48,8 @@ void main(List<String> args) {
   final apiDir = Directory(p.join(root, 'lib', 'api', 'v2'));
   final clientPaths = <String>{};
   final pathSource = <String, String>{};
-  final pathPattern = RegExp(r"buildApiPath\('([^']*)'\)");
+  final pathPattern = RegExp(r"buildApiPath\(\s*'([^']*)'");
+  final literalPattern = RegExp(r"\(\s*'(/[^']*)'");
   final keyPattern = RegExp(r"(?:primaryPath|legacyPath):\s*'([^']*)'");
   final apiFiles = <File>[];
   for (final entity in apiDir.listSync()) {
@@ -61,12 +62,17 @@ void main(List<String> args) {
     apiFiles.add(entity);
     final name = p.basename(entity.path);
     final source = entity.readAsStringSync();
-    for (final match in pathPattern.allMatches(source)) {
+    for (final match in pathPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
     }
     for (final match in keyPattern.allMatches(source)) {
+      final path = _normalize(match.group(1)!);
+      clientPaths.add(path);
+      pathSource.putIfAbsent(path, () => name);
+    }
+    for (final match in literalPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
@@ -98,7 +104,12 @@ void main(List<String> args) {
       continue;
     }
     final source = entity.readAsStringSync();
-    for (final match in pathPattern.allMatches(source)) {
+    for (final match in pathPattern.allMatches(_sanitizeInterpolation(source))) {
+      final path = _normalize(match.group(1)!);
+      clientPaths.add(path);
+      pathSource.putIfAbsent(path, () => relative);
+    }
+    for (final match in literalPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => relative);
@@ -155,6 +166,10 @@ void main(List<String> args) {
     stderr.writeln(failures.join('；'));
     exitCode = 1;
   }
+}
+
+String _sanitizeInterpolation(String source) {
+  return source.replaceAllMapped(RegExp(r'\$\{[^}]*\}'), (_) => '{}');
 }
 
 String _normalize(String path) {
