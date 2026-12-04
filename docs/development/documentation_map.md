@@ -35,6 +35,7 @@
 | `docs/development/architecture_governance_roi.md` | 新建 | 2026-12-03 | ROI 排序与执行顺序 | 本次新建 |
 | `docs/development/architecture_decisions.md` | 新建 | 2026-12-04 | 已定与待决策的架构选择 | I-100 新建 |
 | `docs/development/api_coverage_inventory.md` | 新建 | 2026-12-04 | 接口定义与客户端与界面入口的差集清单 | I-139 新建，随恢复批次更新 |
+| `docs/development/page_coverage_inventory.md` | 新建 | 2026-12-04 | 页面与自动化用例的差集清单 | I-140 新建，随页面用例批次更新 |
 | `docs/development/harmonyos_build_and_sideload.md` | 257 | 2026-11-22 | HarmonyOS 构建与安装 | 现行操作指南 |
 | `docs/development/development_environment_setup.md` | 476 | 2026-11-22 | 开发环境准备 | 现行操作指南 |
 | `docs/development/developer_knowledge_mcp.md` | 61 | 2026-11-22 | 外部知识 MCP 使用 | 现行工具说明 |
