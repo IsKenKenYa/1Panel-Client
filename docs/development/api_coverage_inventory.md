@@ -12,15 +12,15 @@
 | --- | --- | --- |
 | V2 接口模块 | 58 | swagger 每个接口的 `tags` 去重 |
 | 接口路径 | 810 | swagger `paths` 去重，路径参数统一归一为 `{}` |
-| 客户端路径 | 848 | `lib/api/v2` 里 `buildApiPath` 与 `primaryPath`/`legacyPath` 的路径去重 |
-| 已覆盖 | 786 | 两边路径集合的交集，覆盖率 97.0% |
-| 未覆盖 | 32 | 见第 2 节 |
+| 客户端路径 | 873 | `lib/api/v2` 的 `buildApiPath` 与 `primaryPath`/`legacyPath`，加上会话传输 `panel_session_client.dart` 的 `/core/auth/*` 路径，去重 |
+| 已覆盖 | 793 | 两边路径集合的交集，覆盖率 97.9% |
+| 未覆盖 | 17 | 见第 2 节 |
 | 客户端有、接口定义没有 | 80 | 见第 4 节 |
 | 客户端方法无调用方 | 81 | 方法名在 `lib/`（去掉 `lib/api/v2`）、`test/`、`integration_test/` 里没有出现，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 162 个。
 
-## 2. 未覆盖的 24 条路径
+## 2. 未覆盖的 17 条路径
 
 按恢复批次归类，批次顺序与治理记录 I-133 的删除顺序一致。
 
@@ -34,15 +34,7 @@
 
 ### 2.3 通行密钥与认证批
 
-| 路径 | 模块 |
-| --- | --- |
-| `/core/auth/passkey/begin` | Auth |
-| `/core/auth/passkey/finish` | Auth |
-| `/core/auth/passkey/del` | Auth |
-| `/core/auth/passkey/register/begin` | Auth |
-| `/core/auth/passkey/register/finish` | Auth |
-| `/core/auth/api/update` | Auth |
-| `/core/auth/expired/reset` | Auth |
+本批 7 条路径在 I-146 归口到会话传输 `lib/core/network/panel_session_client.dart`：通行密钥登录与登记的五个路径本来就在该文件里，I-146 补上登录的 `begin` 与 `finish`，并把 `/core/auth/api/update`、`/core/auth/expired/reset` 一并放进同一传输。`lib/api/v2` 不再重复实现这几条路径。通行密钥登录按钮已接在面板会话登录弹层里，登录方式在服务端开启通行密钥、设备支持且域名关联通过时才显示；剩下两个端点的界面入口登记为 T-B33。
 
 ### 2.4 终端、虚拟机与进程批
 
@@ -82,7 +74,6 @@
 
 | 未覆盖条数 | 模块 |
 | --- | --- |
-| 7 | Auth |
 | 5 | Website |
 | 3 | Terminal |
 | 2 | VirtualMachine |
@@ -119,7 +110,7 @@
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| 端点：每条路径有客户端方法 | 786/810 | 24 条 |
+| 端点：每条路径有客户端方法 | 793/810 | 17 条 |
 | 端点：每个客户端方法有调用方与界面入口 | 81 个方法无调用方 | 81 个 |
 | 页面：每个 Dart 页面有一个 widget 用例 | 待统计（页面覆盖脚本在下一轮建） | 未测 |
 | 原生页面：每套原生壳每页一个用例 | 待统计 | 未测 |
