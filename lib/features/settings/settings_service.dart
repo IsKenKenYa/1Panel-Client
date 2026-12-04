@@ -156,6 +156,16 @@ class SettingsService {
     ));
   }
 
+  Future<void> updatePanelPort(int port) async {
+    final apiClient = await _getApi();
+    await apiClient.updatePortSettings(api.PortUpdate(port: port));
+  }
+
+  Future<void> updateBindAddress(String? bindAddress) async {
+    final apiClient = await _getApi();
+    await apiClient.updateBindSettings(api.BindUpdate(bindAddress: bindAddress));
+  }
+
   Future<List<Map<String, dynamic>>?> getBackupAccountOptions() async {
     final apiClient = await _getApi();
     final response = await apiClient.getBackupAccountOptions();

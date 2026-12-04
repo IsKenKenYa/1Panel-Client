@@ -7034,6 +7034,48 @@ abstract class AppLocalizations {
   /// **'Bind Address'**
   String get panelSettingsBindAddress;
 
+  /// No description provided for @panelSettingsAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Panel Access'**
+  String get panelSettingsAccessTitle;
+
+  /// No description provided for @panelSettingsPortEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Listen Port'**
+  String get panelSettingsPortEditTitle;
+
+  /// No description provided for @panelSettingsPortField.
+  ///
+  /// In en, this message translates to:
+  /// **'New port'**
+  String get panelSettingsPortField;
+
+  /// No description provided for @panelSettingsPortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a port between 1 and 65535'**
+  String get panelSettingsPortInvalid;
+
+  /// No description provided for @panelSettingsBindEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Bind Address'**
+  String get panelSettingsBindEditTitle;
+
+  /// No description provided for @panelSettingsBindField.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind address'**
+  String get panelSettingsBindField;
+
+  /// No description provided for @panelSettingsBindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to listen on all interfaces'**
+  String get panelSettingsBindHint;
+
   /// No description provided for @panelSettingsInterface.
   ///
   /// In en, this message translates to:

@@ -331,6 +331,28 @@ class SettingsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  Future<bool> updatePanelPort(int port) async {
+    try {
+      await _service.updatePanelPort(port);
+      await loadSystemSettings();
+      return true;
+    } catch (e, stackTrace) {
+      _setError('更新监听端口', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  Future<bool> updateBindAddress(String? bindAddress) async {
+    try {
+      await _service.updateBindAddress(bindAddress);
+      await loadSystemSettings();
+      return true;
+    } catch (e, stackTrace) {
+      _setError('更新绑定地址', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
   Future<bool> updateAppStoreConfig(String? storeUrl) async {
     try {
       await _service.updateAppStoreConfig(storeUrl);

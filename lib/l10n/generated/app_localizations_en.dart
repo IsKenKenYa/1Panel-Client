@@ -3772,6 +3772,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelSettingsBindAddress => 'Bind Address';
 
   @override
+  String get panelSettingsAccessTitle => 'Panel Access';
+
+  @override
+  String get panelSettingsPortEditTitle => 'Change Listen Port';
+
+  @override
+  String get panelSettingsPortField => 'New port';
+
+  @override
+  String get panelSettingsPortInvalid => 'Enter a port between 1 and 65535';
+
+  @override
+  String get panelSettingsBindEditTitle => 'Change Bind Address';
+
+  @override
+  String get panelSettingsBindField => 'Bind address';
+
+  @override
+  String get panelSettingsBindHint => 'Leave empty to listen on all interfaces';
+
+  @override
   String get panelSettingsInterface => 'Interface Settings';
 
   @override

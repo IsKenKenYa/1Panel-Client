@@ -3628,6 +3628,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get panelSettingsBindAddress => '绑定地址';
 
   @override
+  String get panelSettingsAccessTitle => '面板访问';
+
+  @override
+  String get panelSettingsPortEditTitle => '修改监听端口';
+
+  @override
+  String get panelSettingsPortField => '新端口';
+
+  @override
+  String get panelSettingsPortInvalid => '请输入 1 到 65535 之间的端口';
+
+  @override
+  String get panelSettingsBindEditTitle => '修改绑定地址';
+
+  @override
+  String get panelSettingsBindField => '绑定地址';
+
+  @override
+  String get panelSettingsBindHint => '留空表示监听所有网卡';
+
+  @override
   String get panelSettingsInterface => '界面设置';
 
   @override
