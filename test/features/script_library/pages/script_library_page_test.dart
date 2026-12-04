@@ -107,6 +107,9 @@ void main() {
     expect(find.text('Hello Script'), findsOneWidget);
     expect(find.text('View code'), findsOneWidget);
     expect(find.text('Run'), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
     expect(find.text('Sync'), findsAtLeastNWidgets(1));
   });
 
