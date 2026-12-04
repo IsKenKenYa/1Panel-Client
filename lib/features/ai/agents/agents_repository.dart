@@ -1,6 +1,7 @@
 import 'package:onepanel_client/api/v2/ai_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/ai/agent_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_hermes_session_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
@@ -320,6 +321,36 @@ class AgentsRepository {
         type: type,
         pairingCode: pairingCode,
         accountId: accountId,
+      ),
+    );
+  }
+
+  Future<List<AgentHermesChatSessionItem>> listHermesChatSessions(
+    int agentId,
+  ) async {
+    final api = await _getApi();
+    return (await api.searchHermesChatSessions(agentId)).data ??
+        const <AgentHermesChatSessionItem>[];
+  }
+
+  Future<void> deleteHermesChatSession(int agentId, String id) async {
+    final api = await _getApi();
+    await api.deleteHermesChatSessions(
+      AgentHermesChatSessionDeleteReq(agentId: agentId, id: id),
+    );
+  }
+
+  Future<void> renameHermesChatSession(
+    int agentId,
+    String id,
+    String title,
+  ) async {
+    final api = await _getApi();
+    await api.renameHermesChatSession(
+      AgentHermesChatSessionRenameReq(
+        agentId: agentId,
+        id: id,
+        title: title,
       ),
     );
   }

@@ -301,6 +301,36 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
+  Future<List<AgentHermesChatSessionItem>> fetchHermesChatSessions(
+    int agentId,
+  ) {
+    return _repository.listHermesChatSessions(agentId);
+  }
+
+  Future<bool> renameHermesChatSession(
+    int agentId,
+    String id,
+    String title,
+  ) async {
+    try {
+      await _repository.renameHermesChatSession(agentId, id, title);
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'rename hermes session failed');
+      return false;
+    }
+  }
+
+  Future<bool> deleteHermesChatSession(int agentId, String id) async {
+    try {
+      await _repository.deleteHermesChatSession(agentId, id);
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'delete hermes session failed');
+      return false;
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,

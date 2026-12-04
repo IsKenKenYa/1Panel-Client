@@ -17017,6 +17017,36 @@ abstract class AppLocalizations {
   /// **'AI Agents'**
   String get aiAgentsTitle;
 
+  /// No description provided for @aiHermesSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat sessions'**
+  String get aiHermesSessionsTitle;
+
+  /// No description provided for @aiHermesSessionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat sessions'**
+  String get aiHermesSessionsEmpty;
+
+  /// No description provided for @aiHermesSessionsRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename session'**
+  String get aiHermesSessionsRename;
+
+  /// No description provided for @aiHermesSessionsTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Session title'**
+  String get aiHermesSessionsTitleField;
+
+  /// No description provided for @aiHermesSessionsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this chat session?'**
+  String get aiHermesSessionsDeleteConfirm;
+
   /// No description provided for @aiAgentsResetToken.
   ///
   /// In en, this message translates to:

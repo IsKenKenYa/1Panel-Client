@@ -3,6 +3,7 @@ import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/ai_models.dart';
 import '../../data/models/ai/agent_models.dart';
+import '../../data/models/ai/agent_hermes_session_models.dart';
 import '../../data/models/mcp_models.dart';
 import '../../data/models/common_models.dart';
 import 'api_response_parser.dart';
@@ -1013,14 +1014,18 @@ class AIV2Api {
   }
 
   /// 查询 Hermes 聊天会话。
-  Future<Response<Map<String, dynamic>>> searchHermesChatSessions(
-      Map<String, dynamic> request) async {
-    final response = await _client.post(
+  Future<Response<List<AgentHermesChatSessionItem>>> searchHermesChatSessions(
+      int agentId) async {
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/hermes/chat/sessions'),
-      data: request,
+      data: <String, dynamic>{'agentId': agentId},
     );
-    return Response(
-      data: _unwrapDataMap(response.data),
+    return Response<List<AgentHermesChatSessionItem>>(
+      data: _unwrapDataList(response.data)
+          .whereType<Map>()
+          .map((item) =>
+              AgentHermesChatSessionItem.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1029,19 +1034,19 @@ class AIV2Api {
 
   /// 删除 Hermes 聊天会话。
   Future<Response<void>> deleteHermesChatSessions(
-      Map<String, dynamic> request) async {
+      AgentHermesChatSessionDeleteReq request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/ai/agents/hermes/chat/sessions/delete'),
-      data: request,
+      data: request.toJson(),
     );
   }
 
   /// 重命名 Hermes 聊天会话。
   Future<Response<void>> renameHermesChatSession(
-      Map<String, dynamic> request) async {
+      AgentHermesChatSessionRenameReq request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/ai/agents/hermes/chat/sessions/rename'),
-      data: request,
+      data: request.toJson(),
     );
   }
 

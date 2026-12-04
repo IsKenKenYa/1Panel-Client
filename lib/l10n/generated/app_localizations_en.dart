@@ -9020,6 +9020,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentsTitle => 'AI Agents';
 
   @override
+  String get aiHermesSessionsTitle => 'Chat sessions';
+
+  @override
+  String get aiHermesSessionsEmpty => 'No chat sessions';
+
+  @override
+  String get aiHermesSessionsRename => 'Rename session';
+
+  @override
+  String get aiHermesSessionsTitleField => 'Session title';
+
+  @override
+  String get aiHermesSessionsDeleteConfirm => 'Delete this chat session?';
+
+  @override
   String get aiAgentsResetToken => 'Reset token';
 
   @override

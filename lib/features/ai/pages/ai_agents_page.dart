@@ -9,6 +9,7 @@ import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
 import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_channels_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_plugins_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_hermes_sessions_page.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -209,6 +210,19 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          IconButton(
+                            icon: const Icon(Icons.forum_outlined),
+                            tooltip: l10n.aiHermesSessionsTitle,
+                            onPressed: agent.id == null
+                                ? null
+                                : () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => AiHermesSessionsPage(
+                                          agentId: agent.id!,
+                                        ),
+                                      ),
+                                    ),
+                          ),
                           IconButton(
                             icon: const Icon(Icons.hub_outlined),
                             tooltip: l10n.aiAgentChannelsTitle,

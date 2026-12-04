@@ -8778,6 +8778,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentsTitle => 'AI 智能体';
 
   @override
+  String get aiHermesSessionsTitle => '聊天会话';
+
+  @override
+  String get aiHermesSessionsEmpty => '没有聊天会话';
+
+  @override
+  String get aiHermesSessionsRename => '重命名会话';
+
+  @override
+  String get aiHermesSessionsTitleField => '会话标题';
+
+  @override
+  String get aiHermesSessionsDeleteConfirm => '删除这个聊天会话？';
+
+  @override
   String get aiAgentsResetToken => '重置令牌';
 
   @override
