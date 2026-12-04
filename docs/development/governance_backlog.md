@@ -607,15 +607,25 @@
 - 验收：两个入口可用；`check_flutter_ui_guards` 通过；至少一条 widget 用例覆盖提交成功与失败提示。
 - 风险：密码到期状态需要先确认登录返回里哪个字段表示到期；实现前用真实面板或前端调用链路核对。
 
-### T-B34 网站批剩余三个功能入口
+### T-B34 批量设置 HTTPS 入口
 
-- 对应问题：`/websites/batch/ssl`、`/websites/exec/composer`、`/websites/group/change` 没有客户端与界面。
+- 对应问题：`/websites/batch/ssl` 没有客户端与界面。
 - 前置：无。
-- 状态：待领取（I-148 登记；`/websites/rewrite/custom` 已在 I-149 完成，`/websites/crosssite` 已在 I-150 完成）。
-- 现象：这三个能力分散在批量操作、站点配置与分组管理里，上游前端分别位于 `views/website/website/batch-op/https.vue`、站点配置的 Composer 面板、分组管理页。
-- 处理方式：按界面归属逐个做（批量 HTTPS 放网站列表批量操作；执行 Composer 放站点配置页；分组迁移放分组管理页），每个入口补齐请求模型、服务方法与界面。
-- 验收：三个入口可用；`check_flutter_ui_guards` 通过；每个入口至少一条 widget 用例。
-- 风险：批量 HTTPS 与证书选择耦合，需要先确认证书选择组件复用位置；分组迁移需要先确认分组名是否允许重命名。
+- 状态：待领取（I-148 登记；`/websites/rewrite/custom` 已在 I-149 完成，`/websites/crosssite` 已在 I-150 完成，`/websites/exec/composer` 已在 I-151 完成）。
+- 现象：上游前端在 `views/website/website/batch-op/https.vue`，从网站列表勾选多个站点后批量启用或关闭 HTTPS，涉及证书选择与协议参数。
+- 处理方式：在网站列表批量操作里加入批量 HTTPS 入口，先复用现有证书选择组件，再补请求模型与服务方法。
+- 验收：批量 HTTPS 可用；`check_flutter_ui_guards` 通过；至少一条 widget 用例覆盖证书选择与提交。
+- 风险：请求体字段较多（`SSLProtocol`、`algorithm`、`httpConfig`、`httpsPorts` 等），需要先确认默认值来源；证书选择组件的复用位置尚未确认。
+
+### T-B36 网站分组迁移的产品确认
+
+- 对应问题：`/websites/group/change`（上游 `dto.UpdateGroup`，参数为 `group` 与 `newGroup`）在接口定义里存在，本仓没有客户端。
+- 前置：产品确认分组改名流程。
+- 状态：待确认（I-151 登记）。
+- 现象：I-151 核对上游前端全部源码后确认没有任何调用方；`terminal.groupChange` 属于终端命令模块的文案，与本路径无关。
+- 处理方式：产品确认是否保留分组改名能力；确认要做时在分组管理页加入改名入口，并补客户端、仓库、服务与用例。
+- 验收：有调用方或明确删除结论；不得为了覆盖率新建没有界面的客户端方法。
+- 风险：分组改名会影响站点的分组归属，需要先确认服务端对空分组与重名的处理。
 
 ### T-B35 通知渠道管理页与告警配置搜索
 
