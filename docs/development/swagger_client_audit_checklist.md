@@ -67,7 +67,28 @@
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
 | 无调用方方法 | 80 | 需要在后续批次接到界面或删除 |
 
-## 4. 使用方式
+## 4. `setting_v2` 抽查记录
+
+抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点都是「服务端提供、客户端没有界面入口」的能力，路径只出现在 `setting_v2`，删除会让接口覆盖缺口扩大，处理方式是补状态层与界面入口。
+
+| 方法 | 路径 | 判定 | 处理 |
+| --- | --- | --- | --- |
+| `updatePortSettings` | `/core/settings/port/update` | 端口设置保存无界面入口 | 归入 T-B42 补齐 |
+| `updateBindSettings` | `/core/settings/bind/update` | 面板绑定地址保存无界面入口 | 归入 T-B42 |
+| `getSettingByKey` | `/settings/get/{key}` | 单键读取没有调用方，界面走全量读取 | 归入 T-B42 或删除（待产品确认是否保留单键读取） |
+| `searchSettings` | `/settings/search` | 全量设置读取没有调用方 | 归入 T-B42 |
+| `saveDescription` | `/settings/description/save` | 面板描述保存无界面入口 | 归入 T-B42 |
+| `searchFileHistory` | `/settings/file-history/search` | 历史版本设置读取无界面入口 | 归入 T-B42 |
+| `updateFileHistory` | `/settings/file-history/update` | 历史版本设置保存无界面入口 | 归入 T-B42 |
+| `searchFilesAi` | `/settings/files/ai/search` | 文件 AI 设置读取无界面入口 | 归入 T-B42 |
+| `updateFilesAi` | `/settings/files/ai/update` | 文件 AI 设置保存无界面入口 | 归入 T-B42 |
+| `searchTerminalAi` | `/settings/terminal/ai/search` | 终端 AI 设置读取无界面入口 | 归入 T-B42 |
+| `updateTerminalAi` | `/settings/terminal/ai/update` | 终端 AI 设置保存无界面入口 | 归入 T-B42 |
+| `checkSshConnection` | `/settings/ssh/check` | SSH 连接检查无界面入口；`ssh_v2` 只有 `/settings/ssh/check/info`，这条路径没有第二处定义 | 归入 T-B42 |
+
+重名导致的误判风险：`deleteBackupAccount`、`getBackupAccountOptions` 这类方法名在备份模块也存在，按名字查调用方会误判为「有调用方」。抽查时逐个看 `lib/` 里调用点使用的 API 实例类型，`setting_v2` 的聚合读取只保留设置页与原生通道真实使用的那几个。
+
+## 5. 使用方式
 
 - 新增端点前先按第 2 节五项检查现有客户端，避免把同一能力再写一遍。
 - 每轮治理结束后运行 `report_api_coverage.dart --per-client` 刷新第 1 节数字；数字与脚本输出不一致时以脚本为准。
