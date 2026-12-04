@@ -7533,3 +7533,62 @@ I-132 覆盖 `lib/core` 与 `lib/shared` 里零引用的方法（`api_client_man
 - 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-132 删除核心层与共享层里零引用的方法
+
+- 日期：2026-12-04
+- 主题：把 `lib/core`、`lib/shared`、`lib/ui` 里只有定义、没有调用方的方法删掉，并清理随删除而失效的 import。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 删掉的方法
+
+| 文件 | 方法 |
+| --- | --- |
+| `api_client_manager.dart` | `getHealthApi`、`getMonitorApi`、`clearAllClients` |
+| `transfer_manager.dart` | `getRunningDownloaderTasks`、`setApi`、`createUploadTask`、`getAllTasks`、`getCompletedTasks` |
+| `platform_utils.dart` | `isMobile` |
+| `debug_error_dialog.dart` | `showErrorSnackBar`（已标注 Deprecated）、`catchAndShowError` 扩展 |
+| `windows_capability_whitelist.dart` | `canInvokeWindowCommand`、`canInvokeTrayCommand`（原样转调 raw 版本） |
+| `platform_diagnostics_service.dart` | `copyFeedbackTemplate` |
+| `ohos_platform_channel.dart` | `pauseDownload`、`resumeDownload` |
+| `async_state_notifier.dart` | `resetState` |
+| `log_viewer_controller.dart` | `appendLogs` |
+| `macos_shell_channel.dart` | `setHandler` |
+
+### 一次返工
+
+`api_client_manager` 里 `getAuthApi`、`getTerminalApi`、`getUpdateApi` 删除后，`auth_v2.dart`、`terminal_v2.dart`、`update_v2.dart` 三个客户端文件在 `lib/` 内不再被引用，孤立文件检查因此失败。这三个文件仍被 `test/api_client` 的接口约定测试使用，属于接口覆盖证据，所以把三个取用入口写回去；`getHealthApi`、`getMonitorApi`、`clearAllClients` 保持删除（对应客户端在仓库与服务层另有引用）。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/core test/shared` | 659 项通过、1 项跳过 |
+| 孤立文件检查 | 通过：7 个已登记，0 个未登记 |
+| 平台能力开关检查 | 通过：9 个开关都有调用方 |
+| 文档数字检查 | 通过：路径 836、调用 958 |
+| `test_runner unit` | 退出 0；通过 1379 项、跳过 4 项 |
+
+### 提交
+
+- `4546d660 refactor(core): 删除核心层与共享层里零引用的方法`
+
+### 已知局限
+
+- `auth_v2.dart`、`terminal_v2.dart`、`update_v2.dart` 只有接口约定测试在用，生产代码没有调用方；这三个文件的取舍属于产品范围判断（终端会话、应用更新、认证接口的实际功能路径），本轮保留文件与取用入口。
+- 传输管理器的 `createUploadTask` 删除后，上传任务只能通过 `uploadFile` 一类已有入口创建；若之后出现分片上传界面，需要重新设计任务创建入口。
+- HarmonyOS 通道的 `pauseDownload`、`resumeDownload` 删除后，Dart 侧没有暂停与继续的入口，ArkTS 侧的同名方法是插件内部实现，不受影响。
+
+### 下一轮建议
+
+I-133 处理 `lib/features` 里剩余零引用方法（`vm_provider.consoleUrl`、`terminal_workbench_provider.openContainerSession`、`openresty` 的两个 JSON 回写、`group_options_provider.selectGroup` 等），或等 15 个客户端提交后恢复 T-B28。
+
+### 待人类决定
+
+- `auth_v2`、`terminal_v2`、`update_v2` 三个客户端的生产功能路径是否要做（登录接口、终端会话、应用更新检查）。
+- 通行密钥注册与删除、Passkey 登录是否要做（AD-14 / T-B29）。
+- 系统清理、系统扫描、FTP 日志、Clam 状态、主机名修改、Fail2ban 配置是否要做（T-B30）。
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
