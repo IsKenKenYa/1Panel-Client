@@ -727,3 +727,11 @@ flowchart TD
 - 处理方式：按 `docs/development/harmonyos_build_and_sideload.md` 准备环境后执行 `hvigorw test`；或在 CI 增加鸿蒙测试步骤。
 - 验收：`ohosTest` 至少运行一次并输出通过记录，结果日期写进页面覆盖清单。
 - 风险：鸿蒙工具链版本与 Flutter-OH 必须匹配 3.44.9+ohos-1.0.0，环境准备耗时较长。
+
+### T-B41 客户端端点审计清单
+
+- 对应问题：缺少逐文件的端点归属审计材料。
+- 状态：已完成（I-169 完成）。
+- 交付：`report_api_coverage.dart --per-client` 输出每个客户端的路径数与调用处数；`docs/development/swagger_client_audit_checklist.md` 给出 37 个客户端规模表与五项审计要点。
+- 验收：`--per-client` 输出与覆盖清单口径一致；文档索引检查通过。
+- 残留：审计要点依靠人工核对，后续可以挑两三个客户端做抽查，把结论回写到清单。
