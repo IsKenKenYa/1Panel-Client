@@ -39,7 +39,7 @@
 | 零引用代码清理 | I-128 至 I-133 | 逐批删除共享、服务、Provider、客户端与功能层的零引用方法，路径从 850 条降到 836 条 |
 | 台账与 ROI 与地图刷新 | I-134 至 I-137 | 任务池与 ROI 表按实测数字更新；迭代记录加主题索引；架构地图的分层规模、依赖计数、原生树规模、模块规模与单一来源条目数字按实测改写 |
 | 在途提交与端点合并与覆盖清单 | I-138 至 I-139 | 161 个在途文件按依赖层分批提交；docker 客户端并入容器客户端，重复端点 57 降到 43；新增接口覆盖清单脚本与文档，模块口径改为按 swagger tags 统计 58 个 |
-| 页面覆盖与端点恢复 | I-140 至 I-142 | 新增页面覆盖清单脚本与文档（Dart 177 个页面、104 个有用例）；恢复工具箱与主机工具十个端点并接到界面，未覆盖路径从 42 条降到 32 条，新增系统清理页与共享原文编辑表单 |
+| 页面覆盖与端点恢复 | I-140 至 I-144 | 新增页面覆盖清单脚本与文档（Dart 177 个页面、104 个有用例）；恢复工具箱与主机工具十个端点并接到界面，容器与编排批八个端点恢复、其中四个接到 Docker 配置页；未覆盖路径从 42 条降到 24 条 |
 
 ## I-01 删除无引用实现与未使用依赖
 
@@ -8115,3 +8115,48 @@ I-134 处理 `lib/features` 剩余零引用入口（`ai` 目录里的 `refreshAl
 
 - 行覆盖率仍能提示「某处改动没有被任何用例跑到」，退出门禁后靠评审与展示脚本补位。
 - 端点覆盖与页面覆盖两个脚本目前只输出报告，还没有接入阻断；接入时机按既定口径在补齐后。
+
+## I-144 容器与编排批端点恢复（客户端与仓库与部分界面）
+
+- 日期：2026-12-04
+- 主题：恢复容器与编排批的八个端点，四条界面先进 Docker 配置页高级菜单。
+- 对应问题：端点覆盖 100% 的第二批。
+
+### 恢复的端点
+
+| 端点 | 客户端 | 仓库 | 界面 |
+| --- | --- | --- | --- |
+| `/containers/daemonjson/update` | `container_v2.updateDaemonJson` | `updateDaemonJson` | Docker 配置页高级菜单「键值更新」 |
+| `/containers/logoption/update` | `updateLogOption` | `updateLogOption` | Docker 配置页高级菜单「日志选项」 |
+| `/containers/ipv6option/update` | `updateIpv6Option` | `updateIpv6Option` | Docker 配置页高级菜单「IPv6 选项」 |
+| `/containers/limit` | `getResourceLimit` | `loadResourceLimit` | Docker 配置页高级菜单「资源限制」 |
+| `/containers/compose/pin` | `ComposeV2Api.pinCompose` | `pinCompose` | 待 I-145 |
+| `/containers/repo/search` | `searchContainerRepos` | `searchContainerRepos` | 待 I-145 |
+| `/containers/repo/status` | `getRepoStatus` | `loadRepoStatus` | 待 I-145 |
+| `/containers/template/batch` | `batchCreateTemplates` | `batchCreateTemplates` | 待 I-145 |
+
+新增模型 `LogOption`（字符串字段）、`Ipv6Option`、`ComposeTemplateBatch`、`ContainerResourceLimit`；`SearchWithPage` 增加可选 `excludeAppStore`。
+
+### 口径修正
+
+上游前端 `updateIpv6Option` 提交的是 `{fixedCidrV6, ip6Tables, experimental}`，接口定义里把它错写成 `dto.LogOption`。按前端实际行为建模为 `Ipv6Option`，并在模型注释里写明这处定义与行为不一致。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| UI 复用守卫 | 通过：1084 个文件 |
+| 本地化三个守卫 | 通过：4,397 个键 |
+| 接口覆盖脚本 | 覆盖 786/810（97.0%），未覆盖从 32 条降到 24 条 |
+| 文档数字检查 | 通过：路径 854、调用 962 |
+| `test_runner unit` | 1379 项通过、4 项跳过 |
+
+### 未完成部分
+
+四个界面入口（compose 固定、仓库搜索、仓库状态、模版批量）在 I-145 补；模版批量的上游行为是「从其他服务器导入模版」，需要跨服务器选择界面，单独设计。
+
+### 已知局限
+
+- Docker 配置页的高级菜单用弹出菜单 + 表单，日志选项与 IPv6 选项没有回填当前值（读取当前配置需要额外端点，接口定义里没有）。
+- `LogOption` 字段按接口定义是字符串，界面里没有做数字校验。

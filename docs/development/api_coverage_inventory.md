@@ -13,14 +13,14 @@
 | V2 接口模块 | 58 | swagger 每个接口的 `tags` 去重 |
 | 接口路径 | 810 | swagger `paths` 去重，路径参数统一归一为 `{}` |
 | 客户端路径 | 848 | `lib/api/v2` 里 `buildApiPath` 与 `primaryPath`/`legacyPath` 的路径去重 |
-| 已覆盖 | 778 | 两边路径集合的交集，覆盖率 96.0% |
+| 已覆盖 | 786 | 两边路径集合的交集，覆盖率 97.0% |
 | 未覆盖 | 32 | 见第 2 节 |
 | 客户端有、接口定义没有 | 80 | 见第 4 节 |
 | 客户端方法无调用方 | 81 | 方法名在 `lib/`（去掉 `lib/api/v2`）、`test/`、`integration_test/` 里没有出现，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 162 个。
 
-## 2. 未覆盖的 32 条路径
+## 2. 未覆盖的 24 条路径
 
 按恢复批次归类，批次顺序与治理记录 I-133 的删除顺序一致。
 
@@ -30,16 +30,7 @@
 
 ### 2.2 容器与编排批
 
-| 路径 | 模块 |
-| --- | --- |
-| `/containers/compose/pin` | Container Compose |
-| `/containers/daemonjson/update` | Container Docker |
-| `/containers/ipv6option/update` | Container Docker |
-| `/containers/logoption/update` | Container Docker |
-| `/containers/limit` | Container |
-| `/containers/repo/search` | Container Image-repo |
-| `/containers/repo/status` | Container Image-repo |
-| `/containers/template/batch` | Container Compose-template |
+本批 8 条路径已在 I-144 恢复客户端与仓库方法：`/containers/compose/pin`、`/containers/daemonjson/update`、`/containers/ipv6option/update`、`/containers/logoption/update`、`/containers/limit`、`/containers/repo/search`、`/containers/repo/status`、`/containers/template/batch`。其中 daemonjson、ipv6option、logoption、limit 四条已接到 Docker 配置页的高级菜单；compose 固定、仓库搜索与状态、模版批量四条界面入口在 I-145 补。
 
 ### 2.3 通行密钥与认证批
 
@@ -93,9 +84,9 @@
 | --- | --- |
 | 7 | Auth |
 | 5 | Website |
-| 3 | Container Docker、Terminal |
-| 2 | Container Image-repo、VirtualMachine |
-| 1 | Alert、Container、Container Compose、Container Compose-template、Database、Database Mongodb、Database PostgreSQL、Dashboard、Process、ScriptLibrary |
+| 3 | Terminal |
+| 2 | VirtualMachine |
+| 1 | Alert、Dashboard、Database、Database Mongodb、Database PostgreSQL、Process、ScriptLibrary |
 
 ## 4. 客户端有、接口定义没有的 80 条
 
@@ -128,7 +119,7 @@
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| 端点：每条路径有客户端方法 | 778/810 | 32 条 |
+| 端点：每条路径有客户端方法 | 786/810 | 24 条 |
 | 端点：每个客户端方法有调用方与界面入口 | 81 个方法无调用方 | 81 个 |
 | 页面：每个 Dart 页面有一个 widget 用例 | 待统计（页面覆盖脚本在下一轮建） | 未测 |
 | 原生页面：每套原生壳每页一个用例 | 待统计 | 未测 |
