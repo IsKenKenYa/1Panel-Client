@@ -7352,3 +7352,66 @@ I-128 处理 `native_channel_database_deep_handlers.dart` 的 2 处：保留测�
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-129 删除七个服务里无人调用的方法与两个客户端端点
+
+- 日期：2026-12-04
+- 主题：扫一遍干净服务文件里的公开方法，删掉零引用的十个方法，并顺着引用链删掉两个客户端端点。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 问题
+
+| 文件 | 方法 | 说明 |
+| --- | --- | --- |
+| `alert_service.dart` | `searchConfigs` | 告警配置列表由 `loadChannels` 走另一条路径，这个方法没有调用方 |
+| `vm_service.dart` | `searchIso` | 虚拟机页签走 `listIso`，分页搜索没有调用方 |
+| `monitoring_service.dart` | `getCPUTimeSeries`、`getMemoryTimeSeries`、`getLoadTimeSeries`、`getIOTimeSeries`、`getNetworkTimeSeries` | 五个时间序列包装方法，界面直接走仓库的 `getTimeSeries` |
+| `website_ssl_service.dart` | `fetchSslOptions` | 证书选项由别的服务方法获取 |
+| `file_transfer_service.dart` | `cancelChunkedUpload` | 分片上传取消没有入口 |
+| `app_update_cache_service.dart` | `cleanupStaleDownloads` | 旧安装包清理没有调用方 |
+
+顺着引用链核对，`alert_v2.searchAlertConfigs` 与 `vm_v2.searchVMIso` 在方法删除后也只剩定义，一并删除。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| 七个服务文件 | 删除十个方法；清理失效 import |
+| `lib/api/v2/alert_v2.dart`、`lib/api/v2/vm_v2.dart` | 删除 `searchAlertConfigs`、`searchVMIso` 两个端点方法 |
+| `test/api_client/vm_v2_alignment_test.dart` | 删除 `/vms/iso/search` 的路由用例 |
+| `check_doc_metrics.dart`、README、CLAUDE、架构地图、ROI | 路径 850 → 848、调用 972 → 970 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/alert test/features/vm test/features/monitoring test/features/app_update test/features/files test/api_client/vm_v2_alignment_test.dart` | 464 项全部通过 |
+| 文档数字检查 | 通过：路径 848、调用 970 |
+| `test_runner unit` | 退出 0；通过 1379 项、跳过 4 项（比上轮少 1 项，是删除的路由用例） |
+
+### 提交
+
+- `cb8f5514 refactor(services): 删除七个服务里无人调用的方法与两个客户端端点`
+
+### 一次返工
+
+删 `_UploadCancelled` 时看错了扫描结果，它其实还在分片上传里被抛出；随后把类补回去，只删掉没有调用方的 `cancelChunkedUpload`。
+
+### 已知局限
+
+- 告警配置搜索端点 `/alert/config/search` 与虚拟机 ISO 搜索端点 `/vms/iso/search` 删除后客户端不再覆盖；如果之后要做「告警配置分页浏览」或「ISO 分页搜索」界面，需要重新加回。
+- 旧安装包清理（`cleanupStaleDownloads`）删除后，更新目录只会被整体清空，缺少按时间的清理策略；是否补一个启动时清理属于产品决定。
+- 服务里的零引用方法不止这十个：`lib/features` 下仍有带在途改动的服务文件，等提交后再扫。
+
+### 下一轮建议
+
+I-130 继续扫干净服务文件与方法，或等 15 个 API 客户端提交后恢复 T-B28 第 3 批。
+
+### 待人类决定
+
+- 告警配置分页浏览、ISO 分页搜索、旧安装包定时清理是否要做。
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
