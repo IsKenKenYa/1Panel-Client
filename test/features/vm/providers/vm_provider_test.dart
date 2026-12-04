@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
@@ -253,6 +254,50 @@ void main() {
 
       expect(provider.vmSearch, 'demo');
       verify(() => service.searchVMs(info: 'demo')).called(1);
+    });
+
+    test('searchIsos uses keyword search and maps page items', () async {
+      const iso = VMIsoItem(
+        id: 1,
+        type: 'upload',
+        name: 'Ubuntu.iso',
+        path: '/opt/1panel/iso/Ubuntu.iso',
+        isExist: true,
+        size: 1024,
+        status: 'Success',
+        error: '',
+        tempFileID: '',
+        tempFileType: '',
+        createdAt: '2026-12-04 10:00:00',
+        description: '',
+      );
+      when(() => service.searchIso(
+            keyword: any(named: 'keyword'),
+            page: any(named: 'page'),
+            pageSize: any(named: 'pageSize'),
+          )).thenAnswer(
+        (_) async => const PageResult<VMIsoItem>(
+          items: <VMIsoItem>[iso],
+          total: 1,
+          page: 1,
+          pageSize: 20,
+          totalPages: 1,
+        ),
+      );
+      when(() => service.listIso())
+          .thenAnswer((_) async => const <VMIsoItem>[]);
+
+      await provider.searchIsos('Ubuntu');
+
+      expect(provider.isos.map((item) => item.name), <String>['Ubuntu.iso']);
+      verify(() => service.searchIso(
+            keyword: 'Ubuntu',
+            page: any(named: 'page'),
+            pageSize: any(named: 'pageSize'),
+          )).called(1);
+
+      await provider.searchIsos('   ');
+      verify(() => service.listIso()).called(1);
     });
 
     test('setVmStatusFilter keeps only matching status', () async {

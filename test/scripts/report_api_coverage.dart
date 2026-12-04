@@ -85,6 +85,26 @@ void main(List<String> args) {
     }
   }
 
+  final libDir = Directory(p.join(root, 'lib'));
+  for (final entity in libDir.listSync(recursive: true)) {
+    if (entity is! File || !entity.path.endsWith('.dart')) {
+      continue;
+    }
+    if (entity.path.endsWith('.g.dart')) {
+      continue;
+    }
+    final relative = p.relative(entity.path, from: root);
+    if (relative.startsWith(p.join('lib', 'api', 'v2'))) {
+      continue;
+    }
+    final source = entity.readAsStringSync();
+    for (final match in pathPattern.allMatches(source)) {
+      final path = _normalize(match.group(1)!);
+      clientPaths.add(path);
+      pathSource.putIfAbsent(path, () => relative);
+    }
+  }
+
   final covered = swaggerPaths.intersection(clientPaths);
   final uncovered = swaggerPaths.difference(clientPaths);
   final notInSwagger = clientPaths.difference(swaggerPaths);
