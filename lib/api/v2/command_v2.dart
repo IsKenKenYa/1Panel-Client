@@ -155,28 +155,7 @@ class CommandV2Api {
     );
   }
 
-  Future<Response<List<CommandTree>>> getCommandTreeByType({
-    required String type,
-  }) {
-    return getCommandTree(type: type);
-  }
-
   /// 获取命令信息
-  Future<Response<CommandInfo>> getCommandByType({required String type}) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/commands/command'),
-      data: <String, dynamic>{'type': type},
-    );
-    return Response<CommandInfo>(
-      data: CommandInfo.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   Future<Response<void>> updateCommand(CommandOperate request) {
     return _client.post<void>(
       ApiConstants.buildApiPath('/core/commands/update'),
@@ -241,15 +220,6 @@ class CommandV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  Future<Response<void>> syncScript({String? taskId}) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script/sync'),
-      data: <String, dynamic>{
-        if (taskId != null && taskId.isNotEmpty) 'taskID': taskId,
-      },
     );
   }
 
