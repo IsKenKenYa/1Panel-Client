@@ -631,11 +631,10 @@
 
 - 对应问题：两个覆盖脚本目前只输出报告；Dart 页面缺口已在 I-161 归零，具备接入阻断的条件。
 - 前置：端点脚本需要先支持「按确定做法不建客户端」的排除清单，否则 `/websites/group/change` 与 `/vms/console/ws` 会一直报缺口。
-- 状态：待领取（I-161 登记）。
-- 现象：`report_page_coverage.dart --strict` 在 Dart 页面缺口为 0 时退出 0，但脚本仍把原生页面缺口一起算进退出码；`report_api_coverage.dart --strict` 对 2 条确定的排除项也报失败。
-- 处理方式：页面脚本把 Dart 与原生分开评估，Dart 归零后先接入 `unit`；端点脚本增加排除清单文件，并在清单里写明每条排除的理由，然后接入阻断。
-- 验收：`test_runner unit` 与 CI 在 Dart 页面缺口出现时失败；端点排除项有清单与理由；文档同步更新门禁参考。
-- 风险：把原生页面纳入阻断会因本轮未覆盖的 iOS 与 macOS 页面直接失败，接入顺序必须先 Dart 后原生。
+- 状态：已完成（I-161 登记，I-162 完成）。
+- 交付：页面脚本 `--strict` 只评估 Dart，原生改用 `--strict-native`；端点脚本引入 `test/scripts/api_coverage_exclusions.txt`，两条确定不建客户端的路径带理由登记；两个 strict 命令接入 `test_runner unit` 与 `flutter-ci.yml`。
+- 验收：`report_api_coverage.dart --strict` 退出 0；`report_page_coverage.dart --strict` 退出 0；`test_runner unit` 退出 0；`guard_reference.md` 与 ROI 指标表同步更新。
+- 残留：原生页面缺口 160 个，暂不阻断；排除清单新增条目必须写理由。
 
 ### T-B35 通知渠道分页列表与告警配置搜索
 

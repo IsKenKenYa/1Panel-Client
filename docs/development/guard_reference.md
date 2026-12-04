@@ -41,6 +41,8 @@ dart run test/scripts/test_runner.dart unit
 | `check_l10n_key_parity.dart` | 两份 ARB 的键集合与占位符必须一致；英文 ARB 的 `@键.placeholders` 声明必须与正文参数对应 | 无（要求 0 处差异） | 补齐缺失的键或参数并重新生成；当前各 4,379 个键 |
 | `check_l10n_generated_sync.dart` | ARB 里的每个键都必须在三份生成文件里出现对应成员 | 无（要求 0 处缺失） | 运行 `flutter gen-l10n` 重新生成后再提交 |
 | `check_l10n_generated_text.dart` | 生成文件里每条文案的字面量必须与 ARB 值一致（不含占位符与复数语法的键） | 无（要求 0 处不一致） | 运行 `flutter gen-l10n` 重新生成后再提交 |
+| `report_api_coverage.dart --strict` | 接口定义里的每条路径都要有客户端方法；排除清单里的路径按理由放行 | `api_coverage_exclusions.txt` | 补客户端方法，或在排除清单里写清理由；清单只登记「按确定做法不建客户端」的路径 |
+| `report_page_coverage.dart --strict` | 每个 Dart 页面至少一条用例；原生页面用 `--strict-native` 单独评估 | 无（Dart 页面要求 0 缺口） | 补页面 widget 用例；原生页面缺口不在本门禁内 |
 
 ## 基线的维护规则
 
