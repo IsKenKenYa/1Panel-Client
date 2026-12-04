@@ -9,7 +9,7 @@
 
 | 平台 | 页面数 | 有用例 | 缺用例 |
 | --- | ---: | ---: | ---: |
-| Dart（`lib/features` 与 `lib/ui`） | 178 | 121 | 57 |
+| Dart（`lib/features` 与 `lib/ui`） | 178 | 127 | 51 |
 | iOS（`ios/Runner/UI`） | 41 | 1 | 40 |
 | macOS（`macos/Runner/UI`） | 35 | 1 | 34 |
 | Windows（`windows/runner/native_host`） | 23 | 0 | 23 |
@@ -19,15 +19,14 @@
 
 ## 2. Dart 页面缺口分布
 
-缺用例 57 个，集中在：
+缺用例 51 个，集中在：
 
 | 模块 | 缺用例页面数 | 代表页面 |
 | --- | ---: | --- |
-| `ai` | 6 | `ai_accounts_page.dart`、`mcp_server_detail_page.dart` |
 | `files` | 10 | `favorites_page.dart`、`transfer_manager_page.dart`、`wget_manager_page.dart` |
-| 其余 25 个模块 | 41 | 每模块 1 至 3 个 |
+| 其余 26 个模块 | 41 | 每模块 1 至 3 个 |
 
-容器的 6 个页面在 I-154 补齐，编排的 4 个页面在 I-155 补齐，数据库的 7 个页面在 I-156 补齐，缺口从 73 个降到 57 个。
+容器的 6 个页面在 I-154 补齐，编排的 4 个页面在 I-155 补齐，数据库的 7 个页面在 I-156 补齐，AI 的 6 个页面在 I-157 补齐，缺口从 73 个降到 51 个。
 
 ## 3. 原生页面缺口
 
@@ -42,7 +41,7 @@
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| Dart 页面：每页一个 widget 用例 | 121/178 | 57 |
+| Dart 页面：每页一个 widget 用例 | 127/178 | 51 |
 | iOS 页面 | 1/41 | 40 |
 | macOS 页面 | 1/35 | 34 |
 | Windows 页面 | 0/23 | 23 |
