@@ -7297,3 +7297,58 @@ I-128 处理 `native_channel_database_deep_handlers.dart` 的 2 处：保留测�
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-128 删除共享工具里两个无人调用的函数
+
+- 日期：2026-12-04
+- 主题：在干净目录里扫一遍无人调用的顶层函数，删掉确认无引用的两个。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 过程与结果
+
+本轮先用脚本扫 `lib/core` 与 `lib/shared` 的顶层函数，剔除「零外部引用」后再人工核对是否只在自己文件里使用。结论：
+
+| 候选 | 判定 |
+| --- | --- |
+| `security_gateway_utils.detectConfigContentRisks` | 全仓只出现一次（定义处），删除 |
+| `security_gateway_utils.describeCertificateHealth` | 全仓只出现一次（定义处），删除 |
+| `applyDPanelSeedConfig`、`alertChannelTypePayload`、`vmStatusTone` 等 | 在各自文件内仍被调用，保留 |
+| `MetricCard`、`AppSkeleton`、`OpenQuickPaletteIntent` 等类 | 类名只在本文件出现，但被同文件其他类型使用，保留 |
+
+同一脚本扫 `lib/features` 中干净文件，只找到四个虚拟机页签里的弹窗启动函数，它们都在本文件内被按钮调用，保留。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `lib/shared/security_gateway/utils/security_gateway_utils.dart` | 删除 `detectConfigContentRisks` 与 `describeCertificateHealth`，文件净减 59 行 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/security_gateway test/shared` | 55 项全部通过 |
+| 文档数字检查 | 通过：路径 850、调用 972（无端点变化） |
+| `test_runner unit` | 退出 0；通过 1380 项、跳过 4 项 |
+
+### 提交
+
+- `a93c5df0 refactor(security_gateway): 删除共享工具里两个无人调用的函数`
+
+### 已知局限
+
+- 「零外部引用」只是名字层面的判定，遇到经由变量、字符串或反射调用的代码会漏判；这两个函数随后用 `grep` 与测试双重核对。
+- 本轮没有把这类扫描写成门禁：`lib/core` 与 `lib/shared` 里有大量只在本文件使用的公开辅助函数，按名字判定会产生大量误报，写入门禁需要更精确的调用图。
+- 扫描脚本放在忽略提交的 `architecture-review-20261203/` 目录，只用于发现候选。
+
+### 下一轮建议
+
+剩余清理都卡在带在途改动的文件上：15 个 API 客户端、两个仓库与两个设置页面。等这些文件提交后，优先恢复 T-B28 第 3 批（文件与容器端点归口）与请求体基线收敛。
+
+### 待人类决定
+
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
