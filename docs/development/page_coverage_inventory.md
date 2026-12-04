@@ -3,13 +3,13 @@
 > 生成方式：`dart run test/scripts/report_page_coverage.dart`（只输出报告，不阻断提交；`--strict` 时缺口存在退出 1）
 > 统计日期：2026-12-04
 
-清单记录「每个页面至少一个自动化用例」这一目标的差距。用例证据按页面主类名或文件名主干出现在测试目录里为判定依据。
+清单记录「每个页面至少一个自动化用例」这一目标的差距。用例证据按页面主类名或文件名主干出现在测试目录里为判定依据。页面判定从 I-159 起要求文件里声明名字以 `Page` 结尾的类，`pages/` 下的动作辅助文件与 `part` 文件不再算页面，Dart 页面数由 178 修正为 163。
 
 ## 1. 当前数字
 
 | 平台 | 页面数 | 有用例 | 缺用例 |
 | --- | ---: | ---: | ---: |
-| Dart（`lib/features` 与 `lib/ui`） | 178 | 137 | 41 |
+| Dart（`lib/features` 与 `lib/ui`） | 163 | 138 | 25 |
 | iOS（`ios/Runner/UI`） | 41 | 1 | 40 |
 | macOS（`macos/Runner/UI`） | 35 | 1 | 34 |
 | Windows（`windows/runner/native_host`） | 23 | 0 | 23 |
@@ -19,13 +19,16 @@
 
 ## 2. Dart 页面缺口分布
 
-缺用例 41 个，集中在：
+缺用例 25 个，集中在：
 
 | 模块 | 缺用例页面数 | 代表页面 |
 | --- | ---: | --- |
-| 其余 27 个模块 | 41 | 每模块 1 至 3 个 |
+| `websites` | 14 | `website_https_page.dart`、`website_log_page.dart` |
+| `runtimes` | 5 | `php_config_page.dart`、`node_modules_page.dart` |
+| `settings` | 3 | `feedback_center_page.dart`、`upgrade_page.dart` |
+| 其余 3 个模块 | 3 | `openresty_source_editor_page.dart`、`system_log_entries_page.dart`、`host_diagnostics_page.dart` |
 
-容器的 6 个页面在 I-154 补齐，编排的 4 个页面在 I-155 补齐，数据库的 7 个页面在 I-156 补齐，AI 的 6 个页面在 I-157 补齐，文件的 10 个页面在 I-158 补齐，缺口从 73 个降到 41 个。
+容器的 6 个页面在 I-154 补齐，编排的 4 个页面在 I-155 补齐，数据库的 7 个页面在 I-156 补齐，AI 的 6 个页面在 I-157 补齐，文件的 10 个页面在 I-158 补齐，工具箱的 5 个页面在 I-159 补齐；缺口从 73 个降到 25 个。
 
 ## 3. 原生页面缺口
 
@@ -40,7 +43,7 @@
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| Dart 页面：每页一个 widget 用例 | 137/178 | 41 |
+| Dart 页面：每页一个 widget 用例 | 138/163 | 25 |
 | iOS 页面 | 1/41 | 40 |
 | macOS 页面 | 1/35 | 34 |
 | Windows 页面 | 0/23 | 23 |
