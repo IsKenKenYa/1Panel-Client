@@ -65,16 +65,16 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 80 | 需要在后续批次接到界面或删除 |
+| 无调用方方法 | 79 | 需要在后续批次接到界面或删除；端口设置与绑定地址已在 I-171 接到界面 |
 
 ## 4. `setting_v2` 抽查记录
 
-抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点都是「服务端提供、客户端没有界面入口」的能力，路径只出现在 `setting_v2`，删除会让接口覆盖缺口扩大，处理方式是补状态层与界面入口。
+抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点都是「服务端提供、客户端没有界面入口」的能力，路径只出现在 `setting_v2`，删除会让接口覆盖缺口扩大，处理方式是补状态层与界面入口。I-171 已把端口设置与绑定地址接到面板设置页，剩下 10 条归 T-B42 后续批次。
 
 | 方法 | 路径 | 判定 | 处理 |
 | --- | --- | --- | --- |
-| `updatePortSettings` | `/core/settings/port/update` | 端口设置保存无界面入口 | 归入 T-B42 补齐 |
-| `updateBindSettings` | `/core/settings/bind/update` | 面板绑定地址保存无界面入口 | 归入 T-B42 |
+| `updatePortSettings` | `/core/settings/port/update` | 端口设置保存与绑定地址已在 I-171 接到面板设置页 | 已完成 |
+| `updateBindSettings` | `/core/settings/bind/update` | 同上 | 已完成 |
 | `getSettingByKey` | `/settings/get/{key}` | 单键读取没有调用方，界面走全量读取 | 归入 T-B42 或删除（待产品确认是否保留单键读取） |
 | `searchSettings` | `/settings/search` | 全量设置读取没有调用方 | 归入 T-B42 |
 | `saveDescription` | `/settings/description/save` | 面板描述保存无界面入口 | 归入 T-B42 |
