@@ -240,6 +240,44 @@ class SettingsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  bool _filesAiEnabled = false;
+  String? _filesAiAccountId;
+
+  bool get filesAiEnabled => _filesAiEnabled;
+  String? get filesAiAccountId => _filesAiAccountId;
+
+  Future<bool> loadFilesAiSetting() async {
+    try {
+      final setting = await _service.getFilesAiSetting();
+      if (isDisposed) return false;
+      _filesAiEnabled =
+          setting?['aiStatus']?.toString().toLowerCase() == 'enable';
+      _filesAiAccountId = setting?['aiAccountId']?.toString();
+      notifyListeners();
+      return true;
+    } catch (e, stackTrace) {
+      _setError('加载文件 AI 设置', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  Future<bool> updateFilesAiSetting({
+    required bool enable,
+    String? accountId,
+  }) async {
+    try {
+      await _service.updateFilesAiSetting(
+        enable: enable,
+        accountId: accountId,
+      );
+      await loadFilesAiSetting();
+      return true;
+    } catch (e, stackTrace) {
+      _setError('更新文件 AI 设置', e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
   Future<bool> loadNetworkInterfaces() async {
     try {
       final interfaces = await _service.getNetworkInterfaces();

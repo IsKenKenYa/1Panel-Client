@@ -22,6 +22,7 @@ class _PanelSettingsPageState extends State<PanelSettingsPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<SettingsProvider>().loadFileHistorySetting();
+      context.read<SettingsProvider>().loadFilesAiSetting();
     });
   }
 
@@ -157,6 +158,30 @@ class _PanelSettingsPageState extends State<PanelSettingsPage> {
                 ],
               ),
             ),
+            const SizedBox(height: AppDesignTokens.spacingLg),
+            SectionCard(
+              title: l10n.filesAiSettingsTitle,
+              padding: EdgeInsets.zero,
+              child: SwitchListTile.adaptive(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppDesignTokens.spacingLg,
+                ),
+                secondary: const Icon(Icons.auto_awesome_outlined),
+                title: Text(l10n.filesAiSettingsEnable),
+                value: provider.filesAiEnabled,
+                onChanged: (value) => _toggleFilesAi(context, provider, value),
+              ),
+            ),
+            SectionEntryList(
+              items: [
+                SectionEntryItem(
+                  icon: Icons.account_circle_outlined,
+                  title: l10n.filesAiSettingsAccount,
+                  subtitle: provider.filesAiAccountId ?? '-',
+                  onTap: () => _editFilesAiAccount(context, provider),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -252,6 +277,50 @@ class _PanelSettingsPageState extends State<PanelSettingsPage> {
     if (!context.mounted) return;
     if (saved) {
       SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    }
+  }
+
+  Future<void> _toggleFilesAi(
+    BuildContext context,
+    SettingsProvider provider,
+    bool enabled,
+  ) async {
+    final l10n = context.l10n;
+    final success = await provider.updateFilesAiSetting(
+      enable: enabled,
+      accountId: provider.filesAiAccountId,
+    );
+    if (!context.mounted) return;
+    if (success) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
+    }
+  }
+
+  Future<void> _editFilesAiAccount(
+    BuildContext context,
+    SettingsProvider provider,
+  ) async {
+    final l10n = context.l10n;
+    final value = await showAppTextInputDialog(
+      context,
+      title: l10n.filesAiSettingsAccount,
+      labelText: l10n.filesAiSettingsAccountField,
+      initialValue: provider.filesAiAccountId ?? '',
+      allowEmpty: true,
+      keyboardType: TextInputType.number,
+    );
+    if (value == null || !context.mounted) return;
+    final success = await provider.updateFilesAiSetting(
+      enable: provider.filesAiEnabled,
+      accountId: value.trim().isEmpty ? null : value.trim(),
+    );
+    if (!context.mounted) return;
+    if (success) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
     }
   }
 }

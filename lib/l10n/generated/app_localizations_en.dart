@@ -3840,6 +3840,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Commands that require confirmation';
 
   @override
+  String get filesAiSettingsTitle => 'File AI Assistant';
+
+  @override
+  String get filesAiSettingsEnable => 'Enable AI assistant for files';
+
+  @override
+  String get filesAiSettingsAccount => 'AI account';
+
+  @override
+  String get filesAiSettingsAccountField => 'AI account ID';
+
+  @override
   String get panelSettingsInterface => 'Interface Settings';
 
   @override

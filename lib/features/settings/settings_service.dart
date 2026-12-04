@@ -206,6 +206,23 @@ class SettingsService {
     });
   }
 
+  Future<Map<String, dynamic>?> getFilesAiSetting() async {
+    final apiClient = await _getApi();
+    final response = await apiClient.searchFilesAi();
+    return response.data;
+  }
+
+  Future<void> updateFilesAiSetting({
+    required bool enable,
+    String? accountId,
+  }) async {
+    final apiClient = await _getApi();
+    await apiClient.updateFilesAi(<String, dynamic>{
+      'aiStatus': enable ? 'Enable' : 'Disable',
+      if (accountId != null) 'aiAccountId': accountId,
+    });
+  }
+
   Future<List<Map<String, dynamic>>?> getBackupAccountOptions() async {
     final apiClient = await _getApi();
     final response = await apiClient.getBackupAccountOptions();

@@ -7166,6 +7166,30 @@ abstract class AppLocalizations {
   /// **'Commands that require confirmation'**
   String get terminalSettingsAiRiskCommandsField;
 
+  /// No description provided for @filesAiSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File AI Assistant'**
+  String get filesAiSettingsTitle;
+
+  /// No description provided for @filesAiSettingsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable AI assistant for files'**
+  String get filesAiSettingsEnable;
+
+  /// No description provided for @filesAiSettingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account'**
+  String get filesAiSettingsAccount;
+
+  /// No description provided for @filesAiSettingsAccountField.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account ID'**
+  String get filesAiSettingsAccountField;
+
   /// No description provided for @panelSettingsInterface.
   ///
   /// In en, this message translates to:

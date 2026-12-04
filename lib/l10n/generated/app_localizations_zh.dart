@@ -3694,6 +3694,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terminalSettingsAiRiskCommandsField => '需要确认的命令';
 
   @override
+  String get filesAiSettingsTitle => '文件 AI 助手';
+
+  @override
+  String get filesAiSettingsEnable => '启用文件 AI 助手';
+
+  @override
+  String get filesAiSettingsAccount => 'AI 账户';
+
+  @override
+  String get filesAiSettingsAccountField => 'AI 账户 ID';
+
+  @override
   String get panelSettingsInterface => '界面设置';
 
   @override
