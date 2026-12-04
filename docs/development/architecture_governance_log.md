@@ -19,7 +19,7 @@
 
 | 主题 | 迭代 | 结果 |
 | --- | --- | --- |
-| 门禁与工具链建设 | I-02 至 I-13、I-30、I-32、I-35 | 静态分析归零并固定 CI 工具版本、测试统计如实、live 配置单一来源、提交消息机器校验、文档索引与数字守卫、覆盖率基线 |
+| 门禁与工具链建设 | I-02 至 I-13、I-30、I-32、I-35、I-143 | 静态分析归零并固定 CI 工具版本、测试统计如实、live 配置单一来源、提交消息机器校验、文档索引与数字守卫、覆盖率基线（I-143 退役） |
 | 缺密钥早退迁移 | I-14 至 I-17 | 212 处缺密钥早退改成声明层 skip |
 | 文档收口 | I-18、I-24 至 I-29 | 36 份历史文档归档并加历史标注，TESTING 与 CODE_WIKI 更正 |
 | 严格检查与目录整理 | I-21 至 I-23、I-31、I-41、I-42 | `strict-casts` 覆盖核心与共享与仓库与面板与脚本；`lib/pages` 与 `lib/ui/mobile` 删除 |
@@ -8084,3 +8084,34 @@ I-134 处理 `lib/features` 剩余零引用入口（`ai` 目录里的 `refreshAl
 - FTP 日志与 Clam 状态的选择弹层用简单列表，没有搜索与分页；日志多时只展示首屏。
 - Supervisor 页仍保留原有的 `Scaffold` 写法（未用 `ServerAwarePageScaffold`），属于后续界面归一。
 - Clam 状态值由用户手填，界面没有给出候选状态列表；上游状态取值需要按接口定义再确认。
+
+## I-143 行覆盖率退出门禁
+
+- 日期：2026-12-04
+- 主题：按人工确认的口径，行覆盖率不再作为门禁；完成度改由接口端点覆盖与页面用例覆盖两个清单驱动。
+- 对应问题：T-A05（覆盖率基线）与 T-B23（覆盖率口径）。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `.github/workflows/flutter-coverage.yml` | 删除 |
+| `test/scripts/check_coverage_baseline.dart`、`test/scripts/coverage_baseline.txt` | 删除 |
+| `docs/development/guard_reference.md` | 移除该门禁一行，新增「已退役的门禁」小节并写清原因与替代口径 |
+| `docs/development/architecture_governance_roi.md` | 指标表里覆盖率一行改为「已退出门禁」；T-B23 的阻塞说明改为已定口径 |
+| `docs/development/governance_backlog.md` | T-A05 状态改为已退役，记录验收与残留风险 |
+
+保留 `report_changed_coverage.dart`：需要时手动执行 `flutter test --coverage`，再用它按变更文件展示覆盖率。工作流从 9 个降到 8 个，unit 里的 23 个守卫不变。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `check_workflow_triggers` | 通过：8 个工作流 |
+| `check_commit_messages` | 通过 |
+| `test_runner unit` | 见下一段结果 |
+
+### 已知局限
+
+- 行覆盖率仍能提示「某处改动没有被任何用例跑到」，退出门禁后靠评审与展示脚本补位。
+- 端点覆盖与页面覆盖两个脚本目前只输出报告，还没有接入阻断；接入时机按既定口径在补齐后。

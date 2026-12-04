@@ -28,7 +28,6 @@ dart run test/scripts/test_runner.dart unit
 | `check_log_packages.dart` | 新增不带包名的 `appLogger.d/i/w/e/t/f` 调用 | `log_package_baseline.txt` | 改用 `xWithPackage`；基线只允许下调 |
 | `check_directory_layout.dart` | `lib/` 顶层目录必须在 8 个允许目录内；`lib/pages`、`lib/ui/mobile` 不得重建 | 脚本内清单 | 新能力放进已有目录；确有新目录需求先改脚本与架构地图 |
 | `check_commit_messages.dart` | 最近 10 条提交的头部符合 Conventional Commits 且带 `scope` | 无 | 本地钩子会先拦住；CI 只做复查 |
-| `check_coverage_baseline.dart` | 单元子集覆盖率不低于 8.0%（2026-12-04 实测 8.5%） | `coverage_baseline.txt` | 补测试；阈值变化时更新基线 |
 | `check_envelope_unwrapping.dart` | 新增 `response.data?['data']` 或 `response.data as Map/List` 这类手工解信封写法 | `envelope_unwrapping_baseline.txt` | 改用 `ApiResponseParser`；清单见 `envelope_unwrapping_inventory.md` |
 | `check_workflow_triggers.dart` | 每个带 `paths` 过滤的工作流都把自身文件写进 `paths`；每个工作流都有 `name` 与 `on` | 无 | 按报错补上缺失项 |
 | `check_unreferenced_files.dart` | `lib/` 下没有任何其他文件引用的 Dart 文件必须登记在允许清单里 | `unreferenced_file_allowlist.txt` | 删除该文件，或在清单里写「文件\|原因」 |
@@ -77,5 +76,11 @@ dart run test/scripts/test_runner.dart unit
 | `report_large_files.dart` | 列出超过推荐行数阈值的文件（界面 800 行、逻辑 500 行），并单独列出超过 1500 行强制上限的文件 | `dart run test/scripts/report_large_files.dart --limit 25`；统计口径为非空非注释行 |
 
 变更文件覆盖率的口径问题登记在 T-B23：全仓比值会被功能代码规模影响，而按变更文件统计能回答「这次改动有没有被用例覆盖」。在口径定下来之前，这个脚本只做展示。
+
+## 已退役的门禁
+
+| 脚本 | 退役日期 | 原因 |
+| --- | --- | --- |
+| `check_coverage_baseline.dart` | 2026-12-04（I-143） | 按人类决策，行覆盖率不再作为门禁；完成度改由「接口端点覆盖」与「页面用例覆盖」两个清单驱动（见 `api_coverage_inventory.md` 与 `page_coverage_inventory.md`）。`flutter-coverage.yml` 同时删除；需要看行覆盖率时手动执行 `flutter test --coverage` 再用 `report_changed_coverage.dart` 展示。 |
 
 大文件的规模治理范围与顺序登记在 T-B24；强制上限本身由 `check_flutter_ui_guards.dart` 阻断，推荐阈值只做展示。
