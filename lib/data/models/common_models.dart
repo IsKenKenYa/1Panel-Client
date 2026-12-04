@@ -226,7 +226,11 @@ class BatchDelete extends Equatable {
 
   factory BatchDelete.fromJson(Map<String, dynamic> json) {
     return BatchDelete(
-      ids: (json['ids'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],
+      ids: (json['ids'] as List<dynamic>?)
+              ?.whereType<num>()
+              .map((e) => e.toInt())
+              .toList() ??
+          [],
     );
   }
 
@@ -252,7 +256,11 @@ class ForceDelete extends Equatable {
 
   factory ForceDelete.fromJson(Map<String, dynamic> json) {
     return ForceDelete(
-      ids: (json['ids'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],
+      ids: (json['ids'] as List<dynamic>?)
+              ?.whereType<num>()
+              .map((e) => e.toInt())
+              .toList() ??
+          [],
       forceDelete: json['forceDelete'] as bool? ?? false,
     );
   }
@@ -879,7 +887,11 @@ class OperateByIDs extends Equatable {
 
   factory OperateByIDs.fromJson(Map<String, dynamic> json) {
     return OperateByIDs(
-      ids: (json['ids'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],
+      ids: (json['ids'] as List<dynamic>?)
+              ?.whereType<num>()
+              .map((e) => e.toInt())
+              .toList() ??
+          [],
     );
   }
 

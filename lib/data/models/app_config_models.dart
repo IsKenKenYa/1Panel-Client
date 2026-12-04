@@ -4,16 +4,25 @@ part 'app_config_models.g.dart';
 
 @JsonSerializable()
 class AppConfig {
+  @JsonKey(defaultValue: <InstallParams>[])
   final List<InstallParams> params;
   final String? rawCompose;
+  @JsonKey(defaultValue: 0)
   final double cpuQuota;
+  @JsonKey(defaultValue: 0)
   final double memoryLimit;
+  @JsonKey(defaultValue: 'M')
   final String memoryUnit;
+  @JsonKey(defaultValue: '')
   final String containerName;
+  @JsonKey(defaultValue: false)
   final bool allowPort;
+  @JsonKey(defaultValue: '')
   final String dockerCompose;
   final bool? hostMode;
+  @JsonKey(defaultValue: '')
   final String type;
+  @JsonKey(defaultValue: '')
   final String webUI;
   final String? specifyIP;
   final String? restartPolicy;

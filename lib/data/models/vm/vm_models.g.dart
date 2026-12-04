@@ -65,9 +65,13 @@ VMHealthCheckResult _$VMHealthCheckResultFromJson(Map<String, dynamic> json) =>
       pass: (json['pass'] as num).toInt(),
       warn: (json['warn'] as num).toInt(),
       fail: (json['fail'] as num).toInt(),
-      items: (json['items'] as List<dynamic>)
-          .map((e) => VMHealthCheckItem.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      items:
+          (json['items'] as List<dynamic>?)
+              ?.map(
+                (e) => VMHealthCheckItem.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$VMHealthCheckResultToJson(
@@ -218,20 +222,24 @@ VMItem _$VMItemFromJson(Map<String, dynamic> json) => VMItem(
   diskBus: json['diskBus'] as String,
   diskPath: json['diskPath'] as String,
   storagePool: json['storagePool'] as String,
-  isoPaths: (json['isoPaths'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
+  isoPaths:
+      (json['isoPaths'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      [],
   imagePath: json['imagePath'] as String,
   network: json['network'] as String,
   bootOrder: json['bootOrder'] as String,
   autoStart: json['autoStart'] as bool,
   status: json['status'] as String,
-  disks: (json['disks'] as List<dynamic>)
-      .map((e) => VMDisk.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  interfaces: (json['interfaces'] as List<dynamic>)
-      .map((e) => VMInterface.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  disks:
+      (json['disks'] as List<dynamic>?)
+          ?.map((e) => VMDisk.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
+  interfaces:
+      (json['interfaces'] as List<dynamic>?)
+          ?.map((e) => VMInterface.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
   graphics: json['graphics'] == null
       ? null
       : VMGraphics.fromJson(json['graphics'] as Map<String, dynamic>),
@@ -266,9 +274,11 @@ Map<String, dynamic> _$VMItemToJson(VMItem instance) => <String, dynamic>{
 
 VMSearchResult _$VMSearchResultFromJson(Map<String, dynamic> json) =>
     VMSearchResult(
-      items: (json['items'] as List<dynamic>)
-          .map((e) => VMItem.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      items:
+          (json['items'] as List<dynamic>?)
+              ?.map((e) => VMItem.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
       total: (json['total'] as num).toInt(),
       limit: (json['limit'] as num).toInt(),
     );
@@ -350,9 +360,9 @@ VMUpdate _$VMUpdateFromJson(Map<String, dynamic> json) => VMUpdate(
   name: json['name'] as String,
   cpu: (json['cpu'] as num).toInt(),
   memory: (json['memory'] as num).toInt(),
-  isoPaths: (json['isoPaths'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
+  isoPaths:
+      (json['isoPaths'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      [],
   network: json['network'] as String,
   bootOrder: json['bootOrder'] as String?,
   autoStart: json['autoStart'] as bool,

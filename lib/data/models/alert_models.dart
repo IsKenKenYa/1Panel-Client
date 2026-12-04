@@ -23,7 +23,9 @@ class AlertInfo extends Equatable {
   final String project;
   final String status;
   final int sendCount;
+  @JsonKey(defaultValue: <String>[])
   final List<String> sendMethod;
+  @JsonKey(defaultValue: '')
   final String advancedParams;
   final String? alertTriggerMode;
   final String? createUser;

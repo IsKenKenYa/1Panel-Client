@@ -49,12 +49,18 @@ class FileSizeInfo extends Equatable {
   factory FileSizeInfo.fromJson(Map<String, dynamic> json) {
     return FileSizeInfo(
       path: json['path'] as String?,
-      totalSize: json['totalSize'] as int? ?? json['size'] as int? ?? 0,
-      fileCount: json['fileCount'] as int? ?? 0,
-      directoryCount:
-          json['directoryCount'] as int? ?? json['dirCount'] as int? ?? 0,
-      sizeByType: (json['sizeByType'] as Map<String, dynamic>?)?.map(
-        (key, value) => MapEntry(key, value as int),
+      totalSize: (json['totalSize'] as num?)?.toInt() ??
+          (json['size'] as num?)?.toInt() ??
+          0,
+      fileCount: (json['fileCount'] as num?)?.toInt() ?? 0,
+      directoryCount: (json['directoryCount'] as num?)?.toInt() ??
+          (json['dirCount'] as num?)?.toInt() ??
+          0,
+      sizeByType: (json['sizeByType'] as Map?)?.map(
+        (key, value) => MapEntry(
+          key.toString(),
+          value is num ? value.toInt() : int.tryParse(value.toString()) ?? 0,
+        ),
       ),
     );
   }

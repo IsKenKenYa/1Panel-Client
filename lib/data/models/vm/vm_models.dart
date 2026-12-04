@@ -96,6 +96,7 @@ class VMHealthCheckResult extends Equatable {
   final int pass;
   final int warn;
   final int fail;
+  @JsonKey(defaultValue: <VMHealthCheckItem>[])
   final List<VMHealthCheckItem> items;
 
   const VMHealthCheckResult({
@@ -339,13 +340,16 @@ class VMItem extends Equatable {
   final String diskBus;
   final String diskPath;
   final String storagePool;
+  @JsonKey(defaultValue: <String>[])
   final List<String> isoPaths;
   final String imagePath;
   final String network;
   final String bootOrder;
   final bool autoStart;
   final String status;
+  @JsonKey(defaultValue: <VMDisk>[])
   final List<VMDisk> disks;
+  @JsonKey(defaultValue: <VMInterface>[])
   final List<VMInterface> interfaces;
   final VMGraphics? graphics;
   final String taskID;
@@ -411,6 +415,7 @@ class VMItem extends Equatable {
 /// limit 为目标节点允许的虚拟机数量上限，0 表示不限制。
 @JsonSerializable()
 class VMSearchResult extends Equatable {
+  @JsonKey(defaultValue: <VMItem>[])
   final List<VMItem> items;
   final int total;
   final int limit;
@@ -560,6 +565,7 @@ class VMUpdate extends Equatable {
   final String name;
   final int cpu;
   final int memory;
+  @JsonKey(defaultValue: <String>[])
   final List<String> isoPaths;
   final String network;
   final String? bootOrder;

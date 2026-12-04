@@ -25,6 +25,7 @@ class SnapshotOperate extends Equatable {
 /// 快照操作请求
 @JsonSerializable()
 class SnapshotOperateRequest extends Equatable {
+  @JsonKey(defaultValue: <int>[])
   final List<int> ids;
   final String operate;
 

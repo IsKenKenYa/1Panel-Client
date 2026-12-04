@@ -237,13 +237,17 @@ VMNetworkItem _$VMNetworkItemFromJson(Map<String, dynamic> json) =>
       status: json['status'] as String,
       error: json['error'] as String,
       vmCount: (json['vmCount'] as num).toInt(),
-      vms: (json['vms'] as List<dynamic>)
-          .map((e) => VMResourceRef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      vms:
+          (json['vms'] as List<dynamic>?)
+              ?.map((e) => VMResourceRef.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
       registered: json['registered'] as bool,
-      usedIPs: (json['usedIPs'] as List<dynamic>)
-          .map((e) => VMNetworkIPUsage.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      usedIPs:
+          (json['usedIPs'] as List<dynamic>?)
+              ?.map((e) => VMNetworkIPUsage.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$VMNetworkItemToJson(VMNetworkItem instance) =>
@@ -272,9 +276,9 @@ VMNetworkInterfaceItem _$VMNetworkInterfaceItemFromJson(
   Map<String, dynamic> json,
 ) => VMNetworkInterfaceItem(
   name: json['name'] as String,
-  addresses: (json['addresses'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
+  addresses:
+      (json['addresses'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      [],
 );
 
 Map<String, dynamic> _$VMNetworkInterfaceItemToJson(
@@ -354,9 +358,11 @@ VMStorageItem _$VMStorageItemFromJson(Map<String, dynamic> json) =>
       capacity: (json['capacity'] as num).toInt(),
       available: (json['available'] as num).toInt(),
       vmCount: (json['vmCount'] as num).toInt(),
-      vms: (json['vms'] as List<dynamic>)
-          .map((e) => VMResourceRef.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      vms:
+          (json['vms'] as List<dynamic>?)
+              ?.map((e) => VMResourceRef.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$VMStorageItemToJson(VMStorageItem instance) =>
@@ -473,9 +479,11 @@ Map<String, dynamic> _$VMOrphanItemToJson(VMOrphanItem instance) =>
 
 VMOrphanClean _$VMOrphanCleanFromJson(Map<String, dynamic> json) =>
     VMOrphanClean(
-      items: (json['items'] as List<dynamic>)
-          .map((e) => VMOrphanItem.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      items:
+          (json['items'] as List<dynamic>?)
+              ?.map((e) => VMOrphanItem.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$VMOrphanCleanToJson(VMOrphanClean instance) =>

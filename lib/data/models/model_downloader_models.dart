@@ -9,32 +9,44 @@ part 'model_downloader_models.g.dart';
 /// 始终返回这三个键（可能为空集合）。
 @JsonSerializable()
 class FeaturedModel extends Equatable {
+  @JsonKey(defaultValue: '')
   final String key;
+  @JsonKey(defaultValue: '')
   final String repoID;
+  @JsonKey(defaultValue: '')
   final String family;
+  @JsonKey(defaultValue: '')
   final String architecture;
+  @JsonKey(defaultValue: '')
   final String backboneParams;
+  @JsonKey(defaultValue: '')
   final String activeParams;
+  @JsonKey(defaultValue: '')
   final String engram;
+  @JsonKey(defaultValue: 0)
   final double weightGB;
+  @JsonKey(defaultValue: <String>[])
   final List<String> sources;
+  @JsonKey(defaultValue: <String, String>{})
   final Map<String, String> sourceModelIds;
+  @JsonKey(defaultValue: <String, String>{})
   final Map<String, String> description;
+  @JsonKey(defaultValue: 0)
   final int sort;
 
   const FeaturedModel({
-    required this.key,
-    required this.repoID,
-    required this.family,
-    required this.architecture,
-    required this.backboneParams,
-    required this.activeParams,
-    required this.engram,
-    required this.weightGB,
-    required this.sources,
-    required this.sourceModelIds,
-    required this.description,
-    required this.sort,
+    this.key = '',
+    this.repoID = '',
+    this.family = '',
+    this.architecture = '',
+    this.backboneParams = '',
+    this.activeParams = '',
+    this.engram = '',
+    this.weightGB = 0,
+    this.sources = const <String>[],
+    this.sourceModelIds = const <String, String>{},
+    this.description = const <String, String>{},
+    this.sort = 0,
   });
 
   factory FeaturedModel.fromJson(Map<String, dynamic> json) =>
@@ -62,14 +74,17 @@ class FeaturedModel extends Equatable {
 /// 推荐模型分页结果（dto.FeaturedModelPage）。
 @JsonSerializable()
 class FeaturedModelPage extends Equatable {
+  @JsonKey(defaultValue: <FeaturedModel>[])
   final List<FeaturedModel> items;
+  @JsonKey(defaultValue: 0)
   final int total;
+  @JsonKey(defaultValue: <String>[])
   final List<String> families;
 
   const FeaturedModelPage({
-    required this.items,
-    required this.total,
-    required this.families,
+    this.items = const <FeaturedModel>[],
+    this.total = 0,
+    this.families = const <String>[],
   });
 
   factory FeaturedModelPage.fromJson(Map<String, dynamic> json) =>
@@ -108,20 +123,26 @@ class FeaturedModelSearch extends Equatable {
 /// 模型市场条目（dto.ModelItem；HF/ModelScope 搜索结果）。
 @JsonSerializable()
 class ModelItem extends Equatable {
+  @JsonKey(defaultValue: '')
   final String repoID;
+  @JsonKey(defaultValue: '')
   final String name;
+  @JsonKey(defaultValue: 0)
   final int downloads;
+  @JsonKey(defaultValue: 0)
   final int likes;
+  @JsonKey(defaultValue: 0)
   final int size;
+  @JsonKey(defaultValue: '')
   final String sizeFormatted;
 
   const ModelItem({
-    required this.repoID,
-    required this.name,
-    required this.downloads,
-    required this.likes,
-    required this.size,
-    required this.sizeFormatted,
+    this.repoID = '',
+    this.name = '',
+    this.downloads = 0,
+    this.likes = 0,
+    this.size = 0,
+    this.sizeFormatted = '',
   });
 
   factory ModelItem.fromJson(Map<String, dynamic> json) =>
@@ -166,14 +187,17 @@ class ModelSearch extends Equatable {
 /// 模型文件（dto.ModelFile）。
 @JsonSerializable()
 class ModelFile extends Equatable {
+  @JsonKey(defaultValue: '')
   final String name;
+  @JsonKey(defaultValue: 0)
   final int size;
+  @JsonKey(defaultValue: '')
   final String sizeFormatted;
 
   const ModelFile({
-    required this.name,
-    required this.size,
-    required this.sizeFormatted,
+    this.name = '',
+    this.size = 0,
+    this.sizeFormatted = '',
   });
 
   factory ModelFile.fromJson(Map<String, dynamic> json) =>
@@ -188,24 +212,32 @@ class ModelFile extends Equatable {
 /// 模型详情（dto.ModelInfo；HF/ModelScope info）。
 @JsonSerializable()
 class ModelInfo extends Equatable {
+  @JsonKey(defaultValue: '')
   final String repoID;
+  @JsonKey(defaultValue: '')
   final String name;
+  @JsonKey(defaultValue: 0)
   final int downloads;
+  @JsonKey(defaultValue: 0)
   final int likes;
+  @JsonKey(defaultValue: 0)
   final int size;
+  @JsonKey(defaultValue: '')
   final String sizeFormatted;
+  @JsonKey(defaultValue: '')
   final String modelCard;
+  @JsonKey(defaultValue: <ModelFile>[])
   final List<ModelFile> files;
 
   const ModelInfo({
-    required this.repoID,
-    required this.name,
-    required this.downloads,
-    required this.likes,
-    required this.size,
-    required this.sizeFormatted,
-    required this.modelCard,
-    required this.files,
+    this.repoID = '',
+    this.name = '',
+    this.downloads = 0,
+    this.likes = 0,
+    this.size = 0,
+    this.sizeFormatted = '',
+    this.modelCard = '',
+    this.files = const <ModelFile>[],
   });
 
   factory ModelInfo.fromJson(Map<String, dynamic> json) =>
@@ -270,26 +302,35 @@ class ModelDownload extends Equatable {
 /// 本地已下载模型（dto.LocalModelItem）。
 @JsonSerializable()
 class LocalModelItem extends Equatable {
+  @JsonKey(defaultValue: '')
   final String name;
+  @JsonKey(defaultValue: '')
   final String repoID;
+  @JsonKey(defaultValue: '')
   final String revision;
+  @JsonKey(defaultValue: '')
   final String downloadType;
+  @JsonKey(defaultValue: '')
   final String source;
+  @JsonKey(defaultValue: '')
   final String path;
+  @JsonKey(defaultValue: 0)
   final int size;
+  @JsonKey(defaultValue: '')
   final String sizeFormatted;
+  @JsonKey(defaultValue: '')
   final String createdAt;
 
   const LocalModelItem({
-    required this.name,
-    required this.repoID,
-    required this.revision,
-    required this.downloadType,
-    required this.source,
-    required this.path,
-    required this.size,
-    required this.sizeFormatted,
-    required this.createdAt,
+    this.name = '',
+    this.repoID = '',
+    this.revision = '',
+    this.downloadType = '',
+    this.source = '',
+    this.path = '',
+    this.size = 0,
+    this.sizeFormatted = '',
+    this.createdAt = '',
   });
 
   factory LocalModelItem.fromJson(Map<String, dynamic> json) =>
@@ -362,45 +403,59 @@ class LocalModelDelete extends Equatable {
 /// errorMessage 与三个时间戳在上游为指针，任务未开始或未结束时为空。
 @JsonSerializable()
 class ModelDownloadTaskItem extends Equatable {
+  @JsonKey(defaultValue: 0)
   final int id;
+  @JsonKey(defaultValue: '')
   final String modelName;
+  @JsonKey(defaultValue: '')
   final String repoID;
+  @JsonKey(defaultValue: '')
   final String revision;
+  @JsonKey(defaultValue: '')
   final String downloadType;
+  @JsonKey(defaultValue: '')
   final String source;
+  @JsonKey(defaultValue: '')
   final String status;
+  @JsonKey(defaultValue: 0)
   final double progress;
+  @JsonKey(defaultValue: 0)
   final int downloadedSize;
+  @JsonKey(defaultValue: 0)
   final int totalSize;
+  @JsonKey(defaultValue: '')
   final String targetDir;
   final String? errorMessage;
   final String? createdAt;
   final String? startedAt;
   final String? completedAt;
+  @JsonKey(defaultValue: false)
   final bool canCancel;
+  @JsonKey(defaultValue: false)
   final bool canRetry;
+  @JsonKey(defaultValue: false)
   final bool canRemoveRecord;
   final LocalModelItem? localModel;
 
   const ModelDownloadTaskItem({
-    required this.id,
-    required this.modelName,
-    required this.repoID,
-    required this.revision,
-    required this.downloadType,
-    required this.source,
-    required this.status,
-    required this.progress,
-    required this.downloadedSize,
-    required this.totalSize,
-    required this.targetDir,
+    this.id = 0,
+    this.modelName = '',
+    this.repoID = '',
+    this.revision = '',
+    this.downloadType = '',
+    this.source = '',
+    this.status = '',
+    this.progress = 0,
+    this.downloadedSize = 0,
+    this.totalSize = 0,
+    this.targetDir = '',
     this.errorMessage,
     this.createdAt,
     this.startedAt,
     this.completedAt,
-    required this.canCancel,
-    required this.canRetry,
-    required this.canRemoveRecord,
+    this.canCancel = false,
+    this.canRetry = false,
+    this.canRemoveRecord = false,
     this.localModel,
   });
 

@@ -130,8 +130,9 @@ class FileBatchCheckResult extends Equatable {
     final resultsMap = <String, FileCheckResult>{};
     if (json['results'] is Map) {
       (json['results'] as Map).forEach((key, value) {
-        if (value is Map<String, dynamic>) {
-          resultsMap[key.toString()] = FileCheckResult.fromJson(value);
+        if (value is Map) {
+          resultsMap[key.toString()] =
+              FileCheckResult.fromJson(Map<String, dynamic>.from(value));
         }
       });
     }

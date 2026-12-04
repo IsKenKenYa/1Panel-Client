@@ -245,9 +245,14 @@ class Website extends Equatable {
     return Website(
       id: json['id'] as int?,
       primaryDomain: json['primaryDomain'] as String?,
-      domains: domains?.map((item) {
-        return item is String ? item : (item as Map<String, dynamic>)['domain'] as String;
-      }).toList(),
+      domains: domains
+          ?.map((item) {
+            if (item is String) return item;
+            if (item is Map) return item['domain']?.toString();
+            return null;
+          })
+          .whereType<String>()
+          .toList(),
       protocol: json['protocol'] as String?,
       ssl: json['ssl'] as bool?,
     );

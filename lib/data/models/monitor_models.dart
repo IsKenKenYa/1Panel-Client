@@ -231,7 +231,7 @@ MonitorMetricsSnapshot parseMetricsResponse(dynamic data, DateTime timestamp) {
     return const MonitorMetricsSnapshot();
   }
 
-  final responseData = data as Map<String, dynamic>;
+  final responseData = Map<String, dynamic>.from(data);
   final dataList = responseData['data'] as List?;
 
   if (dataList == null) {
@@ -323,7 +323,7 @@ MonitorTimeSeries parseTimeSeriesResponse(
     return MonitorTimeSeries.empty(param);
   }
 
-  final responseData = data as Map<String, dynamic>;
+  final responseData = Map<String, dynamic>.from(data);
   final dataList = responseData['data'] as List?;
 
   if (dataList == null || dataList.isEmpty) {
