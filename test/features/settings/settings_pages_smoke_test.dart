@@ -72,6 +72,20 @@ class _FakeSettingsService extends SettingsService {
   }) async {}
 
   @override
+  Future<Map<String, dynamic>?> getFilesAiSetting() async {
+    return const <String, dynamic>{
+      'aiStatus': 'Disable',
+      'aiAccountId': '1',
+    };
+  }
+
+  @override
+  Future<void> updateFilesAiSetting({
+    required bool enable,
+    String? accountId,
+  }) async {}
+
+  @override
   Future<dynamic> getAppStoreConfig() async {
     return const <String, dynamic>{'storeUrl': 'https://store.example.com'};
   }

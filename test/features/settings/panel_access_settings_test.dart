@@ -64,6 +64,27 @@ class _FakeSettingsService extends SettingsService {
     lastTerminalAiAccountId = accountId;
   }
 
+  bool? lastFilesAiEnable;
+  String? lastFilesAiAccountId;
+
+  @override
+  Future<Map<String, dynamic>?> getFilesAiSetting() async {
+    return const <String, dynamic>{
+      'aiStatus': 'Enable',
+      'aiAccountId': '3',
+    };
+  }
+
+  @override
+  Future<void> updateFilesAiSetting({
+    required bool enable,
+    String? accountId,
+  }) async {
+    if (failUpdate) throw StateError('files ai update failed');
+    lastFilesAiEnable = enable;
+    lastFilesAiAccountId = accountId;
+  }
+
   @override
   Future<void> updatePanelPort(int port) async {
     if (failUpdate) throw StateError('port update failed');
@@ -163,5 +184,28 @@ void main() {
     expect(service.lastTerminalAiEnable, isTrue);
     expect(service.lastTerminalAiAccountId, '2');
     expect(provider.terminalAiAccountId, '1');
+  });
+
+  test('加载文件 AI 设置填充字段', () async {
+    final provider = SettingsProvider(service: _FakeSettingsService());
+
+    expect(await provider.loadFilesAiSetting(), isTrue);
+    expect(provider.filesAiEnabled, isTrue);
+    expect(provider.filesAiAccountId, '3');
+  });
+
+  test('更新文件 AI 设置后重新加载', () async {
+    final service = _FakeSettingsService();
+    final provider = SettingsProvider(service: service);
+
+    final ok = await provider.updateFilesAiSetting(
+      enable: false,
+      accountId: '4',
+    );
+
+    expect(ok, isTrue);
+    expect(service.lastFilesAiEnable, isFalse);
+    expect(service.lastFilesAiAccountId, '4');
+    expect(provider.filesAiAccountId, '3');
   });
 }
