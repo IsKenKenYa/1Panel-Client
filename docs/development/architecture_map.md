@@ -94,10 +94,10 @@ flowchart TD
 
 规则只允许 `表现 -> 状态 -> 业务/数据 -> 接口/基础设施`。静态统计显示三类问题：
 
-- `lib/core` 反向依赖 `lib/features`：146 处相对 import，分布在 34 个文件；集中在 `native_channel_write_handlers.dart`（原始 4,616 行）与 `debug_seed_config.dart`。桥接层把业务 Service 当成被调用方，依赖方向与规范相反。
-- Shell 成为双向枢纽：20 多个功能模块 import `features/shell`，shell 的 `module_registry.dart` 又 import 各模块页面。`server_aware_page_scaffold.dart` 被 57 个文件引用，`current_server_controller.dart` 41 个，`shell_navigation.dart` 23 个。共享页面骨架上提到了 shell 层，形成环形依赖。
+- `lib/core` 反向依赖 `lib/features`：146 处相对 import，分布在 36 个文件；集中在 `native_channel_write_handlers.dart`（原始 4,613 行）与 `debug_seed_config.dart`。桥接层把业务 Service 当成被调用方，依赖方向与规范相反。
+- Shell 成为双向枢纽：20 多个功能模块 import `features/shell`，shell 的 `module_registry.dart` 又 import 各模块页面。`server_aware_page_scaffold.dart` 被 58 个文件引用，`current_server_controller.dart` 62 个，`shell_navigation.dart` 32 个。共享页面骨架上提到了 shell 层，形成环形依赖。
 - 业务模块之间还有一处明显双向依赖：`containers` 与 `orchestration` 互相 import 页面、Provider 与对话框。
-- UI 层直接 import `api/v2` 只剩 5 个文件，均属于 `_service` / `_repository` 命名范围内，说明这条规则守住了。
+- UI 层已不再直接 import `api/v2`，页面与组件都经 Service 或 Repository 取数。
 
 ## 3. 一次请求如何穿过各层
 
@@ -263,10 +263,10 @@ flowchart TD
 | --- | --- | --- | --- |
 | Flutter MDUI3 | `lib/features/shell`、`lib/ui`、`lib/features/*/pages` | Dart 功能层 12 万余行 | Dart Provider / Service |
 | 液态玻璃 | 同一套 Dart 页面，`UIRenderMode.liquidGlass` 切铬件 | 与 MDUI3 共用页面 | 同上 |
-| SwiftUI iOS | `ios/Runner/UI` | 94 个文件、23,478 行 | `NativeChannelManager` 读通道 |
-| SwiftUI macOS | `macos/Runner/UI` | 82 个文件、18,816 行 | 同上，另有 macOS 外壳桥 |
-| WinUI3 Windows | `windows/runner/native_host` | 85 个文件、28,725 行 | 同上，宿主进程内嵌 Flutter 引擎 |
-| ArkUI HarmonyOS | `ohos/entry/src/main/ets/native_ui` | 116 个文件、28,066 行 | 同上，混合宿主 |
+| SwiftUI iOS | `ios/Runner/UI` | 80 个文件、22,748 行 | `NativeChannelManager` 读通道 |
+| SwiftUI macOS | `macos/Runner/UI` | 70 个文件、18,510 行 | 同上，另有 macOS 外壳桥 |
+| WinUI3 Windows | `windows/runner/native_host` | 77 个文件、30,710 行 | 同上，宿主进程内嵌 Flutter 引擎 |
+| ArkUI HarmonyOS | `ohos/entry/src/main/ets/native_ui` | 94 个文件、27,545 行 | 同上，混合宿主 |
 
 渲染模式在 `lib/core/theme/ui_render_mode.dart` 定义三档：`native`、`md3`、`liquidGlass`。`UIRenderPolicy` 决定当前平台允许哪一档；Windows 与 Apple 在缺少原生宿主时回退到 MDUI3。HarmonyOS 始终运行 Flutter 引擎，但由 ArkUI 承载主界面。
 
@@ -288,7 +288,7 @@ flowchart LR
   Manager -. 少量通道 .-> Facade[PlatformFileService 等 facade]
 ```
 
-读通道已按域分成多个文件（核心、数据浏览、主机运维、自动化、AI、虚拟化、运行态等），写通道仍是单文件。通道方法数量约 170 个。
+读通道已按域分成多个文件（核心、数据浏览、主机运维、自动化、AI、虚拟化、运行态等），写通道仍是单文件。外壳分发 switch 共 314 个方法分支。
 
 ## 6. 模块地图
 
@@ -310,7 +310,7 @@ flowchart LR
 
 登录与认证的界面由面板适配层（`server` 模块的 `PanelPresentation`）与 `security` 模块的会话面板承载，`lib/features/auth` 这套遗留实现的 5 个文件（1,150 行）在 I-57 删除。
 
-模块规模前六：`websites` 11,291 行、`files` 10,911 行、`ai` 7,498 行、`containers` 6,539 行、`settings` 6,417 行、`runtimes` 5,929 行。
+模块规模前六：`websites` 11,255 行、`files` 10,832 行、`settings` 7,376 行、`ai` 7,478 行、`containers` 6,520 行、`runtimes` 5,914 行。
 
 `lib/` 顶层允许 8 个目录：`api`、`config`、`core`、`data`、`features`、`l10n`、`shared`、`ui`。历史遗留的 `lib/pages`（5 个文件）已在 I-41 迁入所属模块并删除，`lib/ui/mobile`（只有 `.gitkeep`）同时删除。`lib/widgets` 仍在（3 个文件），按 T-B01 分批迁入 `shared/widgets` 或所属模块，迁移完成前由 `test/scripts/check_directory_layout.dart` 作为待迁移项列出。顶层目录清单调整需要同步修改该脚本与本段。
 
@@ -329,8 +329,8 @@ flowchart LR
 | 模块枚举与展示元数据 | `features/shell/models/client_module.dart` | 9 个壳内模块枚举值，图标、颜色、国际化标签、存储标识都在这一个文件 |
 | 模块页构造 | `features/shell/module_registry.dart` | 集中注册 9 个壳内模块的页面与 Provider |
 | 面板分区与入口 | `features/server/panels/one_panel_module_sections.dart`、`dpanel_module_sections.dart` | 两个文件合计原始 909 行 |
-| 路由常量 | `config/app_route_constants.dart` | 141 个常量 |
-| 路由条目 | `config/app_route_entries.dart` | 1,446 行，页面构造与 Provider 注入 |
+| 路由常量 | `config/app_route_constants.dart` | 144 个常量 |
+| 路由条目 | `config/app_route_entries.dart` | 1,473 行，页面构造与 Provider 注入 |
 | 壳内导航映射 | `features/shell/shell_navigation.dart` | 路由到模块的映射 |
 | 原生轨道入口 | iOS、macOS、Windows、HarmonyOS 各自的模块枚举或侧栏 | 四套 |
 
@@ -344,9 +344,9 @@ flowchart LR
 | --- | --- | --- |
 | 接口信封 | `lib/core/network/api_envelope.dart` | 唯一成功码与 HTML 回退判定；统一解包入口在 `lib/api/v2/api_response_parser.dart`，仍有 39 处手工解信封，登记在 `envelope_unwrapping_baseline.txt` |
 | API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 958 处调用；路径字符串本身分散在 39 个客户端 |
-| 路由 | `lib/config/app_route_constants.dart` + `RouteRegistry` | 141 个常量，注册表集中；仍有 2 处字符串字面量路由 |
+| 路由 | `lib/config/app_route_constants.dart` + `RouteRegistry` | 144 个常量，注册表集中；仍有 2 处字符串字面量路由 |
 | 模块标识 | `features/shell/models/client_module.dart` | 9 个壳内模块的枚举唯一，但展示元数据与面板能力也混在这个文件 |
-| 主题与设计令牌 | `lib/core/theme/app_theme.dart`、`app_design_tokens.dart` | 单一主题入口；页面中仍有直接写颜色的 18 个文件 |
+| 主题与设计令牌 | `lib/core/theme/app_theme.dart`、`app_design_tokens.dart` | 单一主题入口；页面中仍有直接写颜色的 5 个文件 |
 | 国际化 | `lib/l10n/app_en.arb`、`app_zh.arb` | 各 4,379 个键，两侧键集合一致（2026-12-04 复核）；生成文件已提交 |
 | 日志 | `lib/core/services/logger/logger_service.dart` | `appLogger` 统一入口；`print` 与 `debugPrint` 为 0 |
 | 平台能力 | `lib/core/platform/platform_capabilities.dart` | 能力查询集中；下载、媒体预览等 facade 仍只有单一平台实现 |
