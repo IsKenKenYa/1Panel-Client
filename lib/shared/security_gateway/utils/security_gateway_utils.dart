@@ -101,52 +101,6 @@ List<ConfigDiffItem> buildLabeledDiff({
   return items;
 }
 
-List<RiskNotice> detectConfigContentRisks(String content) {
-  final notices = <RiskNotice>[];
-  final trimmed = content.trim();
-  if (trimmed.isEmpty) {
-    notices.add(
-      const RiskNotice(
-        level: RiskLevel.high,
-        title: 'Empty config',
-        message: 'Saving an empty config will break the current gateway setup.',
-      ),
-    );
-    return notices;
-  }
-  final openBraces = '{'.allMatches(content).length;
-  final closeBraces = '}'.allMatches(content).length;
-  if (openBraces != closeBraces) {
-    notices.add(
-      const RiskNotice(
-        level: RiskLevel.high,
-        title: 'Brace mismatch',
-        message:
-            'The config appears to have unmatched braces. Validate before saving.',
-      ),
-    );
-  }
-  if (!content.contains('http')) {
-    notices.add(
-      const RiskNotice(
-        level: RiskLevel.medium,
-        title: 'Missing http block',
-        message: 'No http block was detected in the config source.',
-      ),
-    );
-  }
-  if (content.contains('TODO') || content.contains('FIXME')) {
-    notices.add(
-      const RiskNotice(
-        level: RiskLevel.low,
-        title: 'Temporary markers found',
-        message: 'The config still contains TODO or FIXME markers.',
-      ),
-    );
-  }
-  return notices;
-}
-
 String describeRiskLevel(RiskLevel level) {
   switch (level) {
     case RiskLevel.low:
@@ -155,19 +109,6 @@ String describeRiskLevel(RiskLevel level) {
       return 'Medium';
     case RiskLevel.high:
       return 'High';
-  }
-}
-
-String describeCertificateHealth(CertificateHealthStatus status) {
-  switch (status) {
-    case CertificateHealthStatus.healthy:
-      return 'Healthy';
-    case CertificateHealthStatus.expiringSoon:
-      return 'Expiring soon';
-    case CertificateHealthStatus.expired:
-      return 'Expired';
-    case CertificateHealthStatus.unknown:
-      return 'Unknown';
   }
 }
 
