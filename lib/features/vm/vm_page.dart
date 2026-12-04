@@ -68,6 +68,12 @@ class _VmPageState extends State<VmPage> with SingleTickerProviderStateMixin {
           bottom: TabBar(
             controller: _tabController,
             isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            indicatorPadding: const EdgeInsets.symmetric(
+              horizontal: 3,
+              vertical: 6,
+            ),
             tabs: <Widget>[
               Tab(text: l10n.vmTabOverview),
               Tab(text: l10n.vmTabInstances),
