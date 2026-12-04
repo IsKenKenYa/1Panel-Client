@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/group_repository.dart';
 import 'package:onepanel_client/features/group/providers/group_center_provider.dart';
 import 'package:onepanel_client/features/group/widgets/group_edit_sheet_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
-import 'package:onepanel_client/shared/widgets/forms/app_form_sheet.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 class GroupCenterPage extends StatefulWidget {
@@ -64,99 +64,133 @@ class _GroupCenterPageState extends State<GroupCenterPage> {
               icon: const Icon(Icons.add_outlined),
               label: Text(l10n.commonCreate),
             ),
-            body: ListView(
-              padding: AppDesignTokens.cardPadding,
-              children: [
-                Card(
-                  child: Padding(
-                    padding: AppDesignTokens.cardPadding,
-                    child: Text(l10n.operationsGroupCenterDescription),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SegmentedButton<GroupApiScope>(
-                  segments: [
-                    ButtonSegment<GroupApiScope>(
-                      value: GroupApiScope.core,
-                      label: Text(l10n.operationsGroupScopeCore),
+            body: AdaptiveWidthContainer(
+              maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+              child: ListView(
+                padding: AppDesignTokens.scrollPagePadding(context),
+                children: [
+                  SectionCard(
+                    padding: EdgeInsets.zero,
+                    child: ExpressiveHint(
+                      icon: Icons.info_outline,
+                      message: l10n.operationsGroupCenterDescription,
                     ),
-                    ButtonSegment<GroupApiScope>(
-                      value: GroupApiScope.agent,
-                      label: Text(l10n.operationsGroupScopeAgent),
+                  ),
+                  const SizedBox(height: AppDesignTokens.spacingLg),
+                  SegmentedButton<GroupApiScope>(
+                    segments: [
+                      ButtonSegment<GroupApiScope>(
+                        value: GroupApiScope.core,
+                        label: Text(l10n.operationsGroupScopeCore),
+                      ),
+                      ButtonSegment<GroupApiScope>(
+                        value: GroupApiScope.agent,
+                        label: Text(l10n.operationsGroupScopeAgent),
+                      ),
+                    ],
+                    selected: <GroupApiScope>{provider.scope},
+                    onSelectionChanged: (Set<GroupApiScope> selection) {
+                      provider.changeScope(selection.first);
+                    },
+                  ),
+                  const SizedBox(height: AppDesignTokens.spacingMd),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: GroupCenterProvider.supportedTypes
+                        .map((String type) {
+                      return ChoiceChip(
+                        label: Text(_typeLabel(context, type)),
+                        selected: provider.groupType == type,
+                        onSelected: (_) => provider.changeGroupType(type),
+                      );
+                    }).toList(growable: false),
+                  ),
+                  const SizedBox(height: AppDesignTokens.spacingLg),
+                  if (provider.isLoading)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: AppDesignTokens.spacingMd),
+                      child: AppSkeletonList(
+                        itemCount: 3,
+                        linesPerCard: 2,
+                        shrinkWrap: true,
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                  if (provider.error != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppDesignTokens.spacingMd,
+                      ),
+                      child: ExpressiveHint(
+                        icon: Icons.error_outline,
+                        isError: true,
+                        message: provider.error!,
+                      ),
                     ),
                   ],
-                  selected: <GroupApiScope>{provider.scope},
-                  onSelectionChanged: (Set<GroupApiScope> selection) {
-                    provider.changeScope(selection.first);
-                  },
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children:
-                      GroupCenterProvider.supportedTypes.map((String type) {
-                    return ChoiceChip(
-                      label: Text(_typeLabel(context, type)),
-                      selected: provider.groupType == type,
-                      onSelected: (_) => provider.changeGroupType(type),
-                    );
-                  }).toList(growable: false),
-                ),
-                const SizedBox(height: 16),
-                if (provider.isLoading) const LinearProgressIndicator(),
-                if (provider.error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    provider.error!,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                if (!provider.isLoading && provider.groups.isEmpty)
-                  ModuleEmptyStateWidget(
-                    title: l10n.operationsGroupSelectorTitle,
-                    description: l10n.operationsGroupEmptyDescription,
-                  )
-                else
-                  ...provider.groups.map((GroupInfo group) {
-                    final groupName = (group.name ?? '').trim().isEmpty
-                        ? l10n.operationsGroupDefaultLabel
-                        : group.name!;
-                    return Card(
-                      child: ListTile(
-                        title: Text(groupName),
-                        subtitle: Text(
-                          '${provider.scope.name} / ${_typeLabel(context, provider.groupType)}',
+                  if (!provider.isLoading && provider.groups.isEmpty)
+                    ModuleEmptyStateWidget(
+                      title: l10n.operationsGroupSelectorTitle,
+                      description: l10n.operationsGroupEmptyDescription,
+                    )
+                  else
+                    for (final GroupInfo group in provider.groups) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppDesignTokens.spacingSm,
                         ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (group.isDefault == true)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: Chip(
-                                  label: Text(l10n.operationsGroupDefaultLabel),
+                        child: AppCard(
+                          leading: const SectionEntryIconBadge(
+                            icon: Icons.folder_outlined,
+                            color: AppDesignTokens.accentBlue,
+                          ),
+                          title: (group.name ?? '').trim().isEmpty
+                              ? l10n.operationsGroupDefaultLabel
+                              : group.name!,
+                          subtitle: Text(
+                            '${provider.scope.name} / ${_typeLabel(context, provider.groupType)}',
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (group.isDefault == true)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: StatusLabelWidget(
+                                    label: l10n.operationsGroupDefaultLabel,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer,
+                                    backgroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .secondaryContainer,
+                                    radius: 999,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                  ),
                                 ),
+                              IconButton(
+                                onPressed:
+                                    provider.isMutating || group.id == null
+                                        ? null
+                                        : () => _openEditor(
+                                              context,
+                                              provider,
+                                              existing: group,
+                                            ),
+                                icon: const Icon(Icons.edit_outlined),
+                                tooltip: l10n.commonEdit,
                               ),
-                            IconButton(
-                              onPressed: provider.isMutating || group.id == null
-                                  ? null
-                                  : () => _openEditor(
-                                        context,
-                                        provider,
-                                        existing: group,
-                                      ),
-                              icon: const Icon(Icons.edit_outlined),
-                              tooltip: l10n.commonEdit,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    );
-                  }),
-              ],
+                    ],
+                ],
+              ),
             ),
           );
         },
