@@ -780,4 +780,85 @@ class ContainerV2Api {
       data: request.toJson(),
     );
   }
+
+  /// 更新 Daemon 配置（键值对形态）。
+  Future<Response<void>> updateDaemonJson(Map<String, dynamic> request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/daemonjson/update'),
+      data: request,
+    );
+  }
+
+  /// 更新 IPv6 选项。
+  Future<Response<void>> updateIpv6Option(Ipv6Option request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/ipv6option/update'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 更新容器日志选项。
+  Future<Response<void>> updateLogOption(LogOption request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/logoption/update'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 读取容器资源限制。
+  Future<Response<ContainerResourceLimit>> getResourceLimit() async {
+    final response = await _client.get<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/limit'),
+    );
+    return Response<ContainerResourceLimit>(
+      data: ContainerResourceLimit.fromJson(
+        ApiResponseParser.asMap(response.data),
+      ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 搜索镜像仓库。
+  Future<Response<PageResult<ContainerRepo>>> searchContainerRepos(
+      SearchWithPage request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/repo/search'),
+      data: request.toJson(),
+    );
+    return Response<PageResult<ContainerRepo>>(
+      data: ApiResponseParser.extractPageData(
+        response,
+        (json) => ContainerRepo.fromJson(json),
+      ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 查询镜像仓库状态。
+  Future<Response<Map<String, dynamic>>> getRepoStatus(
+      OperateByID request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/repo/status'),
+      data: request.toJson(),
+    );
+    return Response<Map<String, dynamic>>(
+      data: ApiResponseParser.asMap(response.data),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 批量创建编排模版。
+  Future<Response<void>> batchCreateTemplates(
+      ComposeTemplateBatch request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/template/batch'),
+      data: request.toJson(),
+    );
+  }
 }

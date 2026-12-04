@@ -157,9 +157,11 @@ class SearchRequest extends PageRequest {
 /// 带分页的搜索请求
 class SearchWithPage extends PageRequest {
   final String? info;
+  final bool? excludeAppStore;
 
   const SearchWithPage({
     this.info,
+    this.excludeAppStore,
     super.page,
     super.pageSize,
   });
@@ -167,6 +169,7 @@ class SearchWithPage extends PageRequest {
   factory SearchWithPage.fromJson(Map<String, dynamic> json) {
     return SearchWithPage(
       info: json['info'] as String?,
+      excludeAppStore: json['excludeAppStore'] as bool?,
       page: json['page'] as int? ?? 1,
       pageSize: json['pageSize'] as int? ?? 20,
     );
@@ -176,11 +179,12 @@ class SearchWithPage extends PageRequest {
   Map<String, dynamic> toJson() {
     final json = super.toJson();
     if (info != null) json['info'] = info;
+    if (excludeAppStore != null) json['excludeAppStore'] = excludeAppStore;
     return json;
   }
 
   @override
-  List<Object?> get props => [...super.props, info];
+  List<Object?> get props => [...super.props, info, excludeAppStore];
 }
 
 /// 通用响应模型

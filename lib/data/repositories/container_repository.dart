@@ -143,6 +143,47 @@ class ContainerRepository {
     );
   }
 
+  /// 更新 Daemon 配置。
+  Future<void> updateDaemonJson(Map<String, dynamic> request) async {
+    final api = await ensureApi();
+    await api.updateDaemonJson(request);
+  }
+
+  Future<void> updateIpv6Option(Ipv6Option request) async {
+    final api = await ensureApi();
+    await api.updateIpv6Option(request);
+  }
+
+  Future<void> updateLogOption(LogOption request) async {
+    final api = await ensureApi();
+    await api.updateLogOption(request);
+  }
+
+  Future<ContainerResourceLimit> loadResourceLimit() async {
+    final api = await ensureApi();
+    return (await api.getResourceLimit()).data ??
+        const ContainerResourceLimit();
+  }
+
+  Future<PageResult<ContainerRepo>> searchContainerRepos(
+    SearchWithPage request,
+  ) async {
+    final api = await ensureApi();
+    return (await api.searchContainerRepos(request)).data ??
+        emptyPageResult<ContainerRepo>();
+  }
+
+  Future<Map<String, dynamic>> loadRepoStatus(int id) async {
+    final api = await ensureApi();
+    return (await api.getRepoStatus(OperateByID(id: id))).data ??
+        const <String, dynamic>{};
+  }
+
+  Future<void> batchCreateTemplates(ComposeTemplateBatch request) async {
+    final api = await ensureApi();
+    await api.batchCreateTemplates(request);
+  }
+
   void resetForServerChange() {
     _api = null;
     _composeApi = null;

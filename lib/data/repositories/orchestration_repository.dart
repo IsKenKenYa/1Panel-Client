@@ -80,6 +80,12 @@ class OrchestrationRepository {
     await api.cleanComposeLog(request);
   }
 
+  /// 置顶或取消置顶编排项目。
+  Future<void> pinCompose(String name, {required bool pinned}) async {
+    final api = await _getComposeApi();
+    await api.pinCompose(ComposePin(name: name, isPinned: pinned));
+  }
+
   Future<List<DockerImage>> loadImages() async {
     final api = await _getContainerApi();
     final response = await api.getAllImages();

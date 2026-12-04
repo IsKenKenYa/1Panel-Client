@@ -158,4 +158,12 @@ class ComposeV2Api {
       data: request.toJson(),
     );
   }
+
+  /// 置顶或取消置顶编排项目。
+  Future<Response<void>> pinCompose(ComposePin request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/compose/pin'),
+      data: request.toJson(),
+    );
+  }
 }

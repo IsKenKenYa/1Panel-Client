@@ -645,3 +645,98 @@ class DaemonJsonUpdateByFile extends Equatable {
   @override
   List<Object?> get props => [file];
 }
+
+/// Docker 日志选项。上游 `dto.LogOption`：单文件上限与保留文件个数。
+class LogOption extends Equatable {
+  final String? logMaxSize;
+  final String? logMaxFile;
+
+  const LogOption({this.logMaxSize, this.logMaxFile});
+
+  factory LogOption.fromJson(Map<String, dynamic> json) {
+    return LogOption(
+      logMaxSize: json['logMaxSize']?.toString(),
+      logMaxFile: json['logMaxFile']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (logMaxSize != null) 'logMaxSize': logMaxSize,
+      if (logMaxFile != null) 'logMaxFile': logMaxFile,
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[logMaxSize, logMaxFile];
+}
+
+/// IPv6 选项。上游前端 `updateIpv6Option` 提交
+/// `{fixedCidrV6, ip6Tables, experimental}`，接口定义里错写成 LogOption，
+/// 这里按前端实际行为建模。
+class Ipv6Option extends Equatable {
+  final String? fixedCidrV6;
+  final bool? ip6Tables;
+  final bool? experimental;
+
+  const Ipv6Option({this.fixedCidrV6, this.ip6Tables, this.experimental});
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (fixedCidrV6 != null) 'fixedCidrV6': fixedCidrV6,
+      if (ip6Tables != null) 'ip6Tables': ip6Tables,
+      if (experimental != null) 'experimental': experimental,
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[fixedCidrV6, ip6Tables, experimental];
+}
+
+/// 编排模版批量创建。上游 `dto.ComposeTemplateBatch`，元素按
+/// `dto.ComposeTemplateCreate` 的 name、description、content 提交。
+class ComposeTemplateBatch extends Equatable {
+  final List<ContainerTemplateOperate> templates;
+
+  const ComposeTemplateBatch({required this.templates});
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'templates': templates
+          .map((template) => <String, dynamic>{
+                'name': template.name,
+                'description': template.description,
+                'content': template.content,
+              })
+          .toList(),
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[templates];
+}
+
+/// 容器资源限制。上游 `dto.ResourceLimit`：CPU 份额与内存上限。
+class ContainerResourceLimit extends Equatable {
+  final int? cpu;
+  final int? memory;
+
+  const ContainerResourceLimit({this.cpu, this.memory});
+
+  factory ContainerResourceLimit.fromJson(Map<String, dynamic> json) {
+    return ContainerResourceLimit(
+      cpu: (json['cpu'] as num?)?.toInt(),
+      memory: (json['memory'] as num?)?.toInt(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (cpu != null) 'cpu': cpu,
+      if (memory != null) 'memory': memory,
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[cpu, memory];
+}
