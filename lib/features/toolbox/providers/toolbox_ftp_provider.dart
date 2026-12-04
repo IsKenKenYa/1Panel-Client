@@ -1,3 +1,4 @@
+import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/toolbox/services/toolbox_ftp_service.dart';
@@ -26,6 +27,8 @@ class ToolboxFtpProvider extends ToolboxSnapshotProvider {
   bool get hasMoreUsers => _hasMoreUsers;
   FtpBaseInfo get baseInfo => _baseInfo;
   List<FtpInfo> get users => _users;
+  PageResult<Map<String, dynamic>>? _ftpLogs;
+  PageResult<Map<String, dynamic>>? get ftpLogs => _ftpLogs;
 
   Future<void> load({bool silent = false}) {
     clearFailure();
@@ -105,6 +108,24 @@ class ToolboxFtpProvider extends ToolboxSnapshotProvider {
 
   Future<bool> operateService(String operation) {
     return _mutate(() => _service.operateService(operation));
+  }
+
+  /// 读取某个 FTP 账户的日志。
+  Future<bool> loadLogs(int ftpId) async {
+    clearFailure();
+    try {
+      _ftpLogs = await _service.loadLogs(ftpId: ftpId);
+      notifyListeners();
+      return true;
+    } catch (error, stackTrace) {
+      recordFailure(
+        error,
+        logPackage: 'features.toolbox.providers.toolbox_ftp',
+        logMessage: 'load ftp logs failed',
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
   }
 
   @override

@@ -46,6 +46,23 @@ class SshLogsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncState
     }
   }
 
+  Future<bool> cleanLogs() async {
+    try {
+      await _service.cleanLogs();
+      await load();
+      return true;
+    } catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'features.ssh.providers.ssh_logs',
+        'clean logs failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      setError(error);
+      return false;
+    }
+  }
+
   void updateKeyword(String value) {
     _keyword = value;
     notifyListeners();

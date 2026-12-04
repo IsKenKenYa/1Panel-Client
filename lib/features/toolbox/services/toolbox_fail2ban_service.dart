@@ -81,4 +81,9 @@ class ToolboxFail2banService {
       ips: ips,
     );
   }
+
+  /// 按配置文件原文保存 Fail2ban 配置。
+  Future<void> saveConfigText(String conf) {
+    return _repository.updateFail2banByConf(conf);
+  }
 }

@@ -105,6 +105,30 @@ class ToolboxHostToolProvider extends ToolboxSnapshotProvider {
   @override
   Future<void> reloadAfterMutation() => load();
 
+  String _processFileContent = '';
+  String get processFileContent => _processFileContent;
+
+  /// 按文件类型读取进程文件内容。
+  Future<String?> readProcessFile({
+    required String name,
+    required String file,
+  }) async {
+    clearFailure();
+    try {
+      _processFileContent = await _service.readProcessFile(name: name, file: file);
+      notifyListeners();
+      return _processFileContent;
+    } catch (error, stackTrace) {
+      recordFailure(
+        error,
+        logPackage: 'features.toolbox.providers.toolbox_host_tool',
+        logMessage: 'read process file failed',
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
   Future<bool> _mutate(Future<void> Function() action) {
     return runMutation(
       action: action,

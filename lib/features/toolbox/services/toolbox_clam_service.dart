@@ -107,4 +107,11 @@ class ToolboxClamService {
   Future<void> saveClamFile({required String name, required String file}) {
     return _repository.updateClamFile(name: name, file: file);
   }
+
+  /// 更新扫描状态：`id` 为任务标识，`status` 为目标状态。
+  Future<void> updateStatus({required int id, required String status}) {
+    return _repository.updateClamStatus(
+      ClamUpdateStatus(id: id, status: status),
+    );
+  }
 }

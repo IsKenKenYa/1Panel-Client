@@ -105,6 +105,29 @@ class ToolboxDeviceProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  Future<bool> saveRawConfig(String conf) async {
+    _isSaving = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _service.saveConfigText(conf);
+      await load(silent: true);
+      return true;
+    } catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'features.toolbox.providers.toolbox_device',
+        'save device raw config failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _error = ErrorMessageUtils.userFacingMessage(error);
+      return false;
+    } finally {
+      _isSaving = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> checkDns(String dns) async {
     if (dns.trim().isEmpty) {
       _issue = ToolboxDeviceIssue.dnsEmpty;

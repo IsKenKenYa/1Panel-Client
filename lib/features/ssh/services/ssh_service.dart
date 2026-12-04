@@ -95,6 +95,11 @@ class SSHService {
     return _repository.getLocalConnection();
   }
 
+  /// 清理 SSH 登录日志。
+  Future<void> cleanLogs() {
+    return _repository.cleanLogs();
+  }
+
   Future<bool> checkLocalConnection([SshLocalConnectionInfo? request]) {
     return _repository.checkLocalConnection(request);
   }

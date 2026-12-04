@@ -228,6 +228,10 @@ class ToolboxClamProvider extends ToolboxSnapshotProvider {
     return _mutate(() => _service.cleanRecords(taskId));
   }
 
+  Future<bool> updateStatus({required int id, required String status}) {
+    return _mutate(() => _service.updateStatus(id: id, status: status));
+  }
+
   @override
   Future<void> reloadAfterMutation() => load(silent: true);
 

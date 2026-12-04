@@ -49,8 +49,8 @@ class ToolboxHostToolService {
   }
 
   Future<void> saveSupervisorConfig(String content) {
-    return _repository.getToolConfig(
-      HostToolConfigRequest(operate: 'set', content: content),
+    return _repository.saveToolConfig(
+      HostToolConfigUpdate(content: content),
     );
   }
 
@@ -73,6 +73,16 @@ class ToolboxHostToolService {
   }) {
     return _repository.operateSupervisorProcessFile(
       HostToolProcessFileRequest(name: name, operate: 'get', file: file),
+    );
+  }
+
+  /// 按文件类型读取进程文件（上游 `file/get`）。
+  Future<String> readProcessFile({
+    required String name,
+    required String file,
+  }) {
+    return _repository.readSupervisorProcessFile(
+      HostSupervisorProcessFileGetRequest(name: name, file: file),
     );
   }
 

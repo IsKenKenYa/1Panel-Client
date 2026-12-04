@@ -1,3 +1,4 @@
+import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/data/repositories/toolbox_repository.dart';
@@ -56,5 +57,16 @@ class ToolboxFtpService {
 
   Future<void> operateService(String operation) {
     return _repository.operateFtp(operation);
+  }
+
+  /// 搜索 FTP 日志，按账户与分页筛选。
+  Future<PageResult<Map<String, dynamic>>> loadLogs({
+    int? ftpId,
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    return _repository.searchFtpLogs(
+      FtpLogSearch(ftpId: ftpId, page: page, pageSize: pageSize),
+    );
   }
 }

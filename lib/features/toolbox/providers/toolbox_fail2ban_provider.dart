@@ -138,4 +138,16 @@ class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
       notifyListeners();
     }
   }
+
+  /// 按配置文件原文保存 Fail2ban 配置。
+  Future<bool> saveRawConfig(String conf) {
+    return runMutation(
+      action: () => _service.saveConfigText(conf),
+      logPackage: 'features.toolbox.providers.toolbox_fail2ban',
+      logMessage: 'save fail2ban raw config failed',
+    );
+  }
+
+  @override
+  Future<void> reloadAfterMutation() => load(silent: true);
 }

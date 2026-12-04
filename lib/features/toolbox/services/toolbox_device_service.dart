@@ -48,8 +48,10 @@ class ToolboxDeviceService {
     DeviceBaseInfo? current,
   }) async {
     final base = current ?? await _repository.getDeviceBaseInfo();
+    if (_isChanged(hostname, base.hostname)) {
+      await _repository.updateDeviceHostname(hostname.trim());
+    }
     final changes = <String, String>{
-      if (_isChanged(hostname, base.hostname)) 'Hostname': hostname.trim(),
       if (_isChanged(dns, base.dns)) 'DNS': dns.trim(),
       if (_isChanged(ntp, base.ntp)) 'Ntp': ntp.trim(),
     };
@@ -58,6 +60,11 @@ class ToolboxDeviceService {
         DeviceConfUpdate(key: entry.key, value: entry.value),
       );
     }
+  }
+
+  /// 按配置文件原文保存设备配置。
+  Future<void> saveConfigText(String conf) {
+    return _repository.updateDeviceByConf(conf);
   }
 
   bool _isChanged(String value, String? currentValue) {
