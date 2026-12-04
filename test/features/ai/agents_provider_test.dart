@@ -51,6 +51,22 @@ class _FakeAgentsRepository extends AgentsRepository {
     if (failReset) throw StateError('reset failed');
     lastResetTokenId = id;
   }
+
+  int? lastModelAgentId;
+  int? lastModelAccountId;
+  String? lastModelId;
+
+  @override
+  Future<void> updateAgentModelConfig({
+    required int agentId,
+    required int accountId,
+    required String model,
+  }) async {
+    if (failReset) throw StateError('model config failed');
+    lastModelAgentId = agentId;
+    lastModelAccountId = accountId;
+    lastModelId = model;
+  }
 }
 
 void main() {
@@ -72,5 +88,37 @@ void main() {
     await provider.loadInitial();
 
     expect(await provider.resetAgentToken(1), isFalse);
+  });
+
+  test('更新模型配置调用仓库并重新加载列表', () async {
+    final repository = _FakeAgentsRepository();
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    final ok = await provider.updateAgentModelConfig(
+      agentId: 1,
+      accountId: 2,
+      model: 'gpt-4o',
+    );
+
+    expect(ok, isTrue);
+    expect(repository.lastModelAgentId, 1);
+    expect(repository.lastModelAccountId, 2);
+    expect(repository.lastModelId, 'gpt-4o');
+  });
+
+  test('更新模型配置失败返回 false', () async {
+    final repository = _FakeAgentsRepository()..failReset = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(
+      await provider.updateAgentModelConfig(
+        agentId: 1,
+        accountId: 2,
+        model: 'gpt-4o',
+      ),
+      isFalse,
+    );
   });
 }
