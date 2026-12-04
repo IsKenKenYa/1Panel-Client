@@ -122,6 +122,10 @@ class _ContainerDetailViewState extends State<_ContainerDetailView>
         ],
         bottom: TabBar(
           controller: _tabController,
+          indicatorPadding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: 6,
+          ),
           tabs: [
             Tab(text: l10n.containerTabInfo),
             Tab(text: l10n.containerTabLogs),

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
-import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/containers/dialogs/template_create_dialog.dart';
 import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
-import 'package:onepanel_client/shared/widgets/app_card.dart';
-import 'package:onepanel_client/shared/widgets/forms/app_form_panel.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:provider/provider.dart';
+
 import '../containers_provider.dart';
 
 class TemplatesTab extends StatelessWidget {
@@ -17,12 +15,21 @@ class TemplatesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final bottomPad = shellListBottomPadding(context);
 
     return Consumer<ContainersProvider>(
       builder: (context, provider, _) {
         final templates = provider.data.templates;
         if (provider.templatesState.isLoading && templates.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return AdaptiveWidthContainer(
+            maxWidth: spec.contentMaxWidth,
+            child: AppSkeletonList(
+              itemCount: 4,
+              linesPerCard: 2,
+              padding: spec.pagePadding + bottomPad,
+            ),
+          );
         }
 
         if (provider.templatesState.error != null && templates.isEmpty) {
@@ -33,7 +40,20 @@ class TemplatesTab extends StatelessWidget {
         }
 
         if (templates.isEmpty) {
-          return Center(child: Text(l10n.commonEmpty));
+          return RefreshIndicator(
+            onRefresh: provider.loadTemplates,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: spec.pagePadding + bottomPad,
+              children: [
+                const SizedBox(height: AppDesignTokens.spacingXl),
+                ModuleEmptyStateWidget(
+                  icon: Icons.description_outlined,
+                  title: l10n.commonEmpty,
+                ),
+              ],
+            ),
+          );
         }
 
         return PartialErrorToastListener(
@@ -42,20 +62,29 @@ class TemplatesTab extends StatelessWidget {
           onRetry: provider.loadTemplates,
           child: RefreshIndicator(
             onRefresh: provider.loadTemplates,
-            child: ListView.separated(
-              padding:
-                  AppDesignTokens.cardPadding + shellListBottomPadding(context),
-              itemCount: templates.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final template = templates[index];
-                return AppCard(
-                  title: template.name,
-                  child: ListTile(
-                    leading: const Icon(Icons.description),
-                    title: Text(template.name),
-                    subtitle: Text(template.description),
+            child: AdaptiveWidthContainer(
+              maxWidth: spec.contentMaxWidth,
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: spec.pagePadding + bottomPad,
+                itemCount: templates.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: AppDesignTokens.spacingMd),
+                itemBuilder: (context, index) {
+                  final template = templates[index];
+                  return AppCard(
+                    leading: const SectionEntryIconBadge(
+                      icon: Icons.description_outlined,
+                      color: AppDesignTokens.accentPurple,
+                    ),
+                    title: template.name,
+                    subtitle: Text(
+                      template.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: PopupMenuButton<String>(
+                      tooltip: l10n.commonMore,
                       onSelected: (value) async {
                         if (value == 'edit') {
                           await showAdaptiveFormPanel<void>(
@@ -93,9 +122,9 @@ class TemplatesTab extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         );
