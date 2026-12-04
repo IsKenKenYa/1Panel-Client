@@ -81,9 +81,16 @@ void main(List<String> args) {
         ..._readFiles(Directory(p.join(root, dir))),
     ];
     final missing = <String>[];
+    final typePattern = RegExp(r'(?:class|struct|enum)\s+([A-Za-z_][A-Za-z0-9_]*)');
     for (final page in pages) {
-      final key = p.basenameWithoutExtension(page);
-      final hit = testContents.any((content) => content.contains(key));
+      final declaredNames = <String>{p.basenameWithoutExtension(page)};
+      final source = File(page).readAsStringSync();
+      for (final match in typePattern.allMatches(source)) {
+        declaredNames.add(match.group(1)!);
+      }
+      final hit = testContents.any(
+        (content) => declaredNames.any(content.contains),
+      );
       if (!hit) {
         missing.add(page);
       }
