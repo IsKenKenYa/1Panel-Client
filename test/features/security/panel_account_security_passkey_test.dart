@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/core/services/passkey_service.dart';
 import 'package:onepanel_client/features/security/panel_account_security_provider.dart';
 
