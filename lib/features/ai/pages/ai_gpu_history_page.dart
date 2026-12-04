@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/ai/ai_repository.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// AI GPU monitor history page.
 /// Mirrors frontend's gpu/history page: shows GPU utilization time-series chart.
@@ -71,68 +74,66 @@ class _AiGpuHistoryPageState extends State<AiGpuHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title:  Text(context.l10n.aiGpuHistoryTitle),
-        actions: [
-          IconButton(tooltip: context.l10n.commonRefresh, icon: const Icon(Icons.refresh_outlined), onPressed: _loadGpuHistory),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_error!),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: _loadGpuHistory,
-                        child:  Text(context.l10n.commonRetry),
-                      ),
-                    ],
-                  ),
-                )
-              : _gpuData.isEmpty || _sampleCount == 0
-                  ?  Center(child: Text(context.l10n.aiGpuHistoryEmpty))
-                  : _seriesList(context),
-    );
-  }
-
-  /// 把 `{memoryActivity, computeUtil, ...}` 序列逐项列出最后采样值。
-  Widget _seriesList(BuildContext context) {
+    final l10n = context.l10n;
     final entries = <MapEntry<String, dynamic>>[
       for (final entry in _gpuData.entries)
         if (entry.value is List && (entry.value as List).isNotEmpty) entry,
     ];
-    if (entries.isEmpty) {
-      return Center(child: Text(context.l10n.aiGpuHistoryEmpty));
-    }
-    return ListView.separated(
-      itemCount: entries.length + 1,
-      separatorBuilder: (_, _) => const Divider(height: 1),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return ListTile(
-            title: Text(_deviceLabel),
-            subtitle: Text('$_sampleCount samples'),
-            dense: true,
-          );
-        }
-        final entry = entries[index - 1];
-        final list = entry.value as List;
-        final latest = list.last;
-        return ListTile(
-          title: Text(_seriesLabel(entry.key)),
-          trailing: Text(
-            latest == null ? '--' : '$latest',
-            style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+    final isEmpty = _gpuData.isEmpty || _sampleCount == 0 || entries.isEmpty;
+
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: AppBar(
+        title: Text(l10n.aiGpuHistoryTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.commonRefresh,
+            icon: const Icon(Icons.refresh_outlined),
+            onPressed: _loadGpuHistory,
           ),
-          dense: true,
-        );
-      },
+        ],
+      ),
+      body: AsyncStatePageBodyWidget(
+        isLoading: _isLoading,
+        isEmpty: isEmpty,
+        errorMessage: _error,
+        onRetry: _loadGpuHistory,
+        emptyIcon: Icons.memory_outlined,
+        emptyTitle: l10n.aiGpuHistoryEmpty,
+        child: _seriesList(context, entries),
+      ),
+    );
+  }
+
+  /// 把 `{memoryActivity, computeUtil, ...}` 序列逐项列出最后采样值。
+  Widget _seriesList(
+    BuildContext context,
+    List<MapEntry<String, dynamic>> entries,
+  ) {
+    final spec = AdaptiveLayoutSpec.of(context);
+    return RefreshIndicator(
+      onRefresh: _loadGpuHistory,
+      child: AdaptiveWidthContainer(
+        maxWidth: spec.contentMaxWidth,
+        child: ListView(
+          padding: AppDesignTokens.scrollPagePadding(context),
+          children: [
+            SectionPropertyList(
+              title: _deviceLabel,
+              description: '$_sampleCount samples',
+              properties: [
+                for (final entry in entries)
+                  SectionProperty(
+                    label: _seriesLabel(entry.key),
+                    value: (entry.value as List).last == null
+                        ? '--'
+                        : '${(entry.value as List).last}',
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 

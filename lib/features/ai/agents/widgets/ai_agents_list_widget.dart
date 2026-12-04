@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'ai_agent_create_dialog.dart';
 import 'ai_agents_detail_widget.dart';
-import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 
 class AIAgentsListWidget extends StatefulWidget {
   const AIAgentsListWidget({super.key});
@@ -28,53 +28,108 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
 
     return Consumer<AgentsProvider>(
       builder: (context, provider, _) {
-        return Padding(
-          padding: AppDesignTokens.cardPadding,
+        return AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
+          padding: EdgeInsets.fromLTRB(
+            spec.pagePadding.left,
+            AppDesignTokens.spacingSm,
+            spec.pagePadding.right,
+            AppDesignTokens.spacingLg,
+          ),
           child: Column(
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: ModuleSearchField(
-                      controller: _searchController,
-                      textInputAction: TextInputAction.search,
-                      labelText: l10n.aiAgentsSearchHint,
-                      border: const OutlineInputBorder(),
-                      onSubmitted: provider.searchAgents,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton.icon(
-                    onPressed: provider.isMutating
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isWide = constraints.maxWidth >= 580;
+                  final searchField = ModuleSearchField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    hintText: l10n.aiAgentsSearchHint,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: provider.searchAgents,
+                    suffixIcon: _searchController.text.isEmpty
                         ? null
-                        : () => _showCreateDialog(context),
-                    icon: const Icon(Icons.add_outlined),
-                    label: Text(l10n.commonCreate),
-                  ),
-                  const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: provider.isLoading
-                        ? null
-                        : () => provider.searchAgents(
-                            _searchController.text.trim(),
+                        : IconButton(
+                            tooltip: l10n.commonClear,
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {});
+                              provider.searchAgents('');
+                            },
+                            icon: const Icon(Icons.close_rounded, size: 18),
                           ),
-                    icon: const Icon(Icons.refresh_outlined),
-                    label: Text(l10n.commonRefresh),
-                  ),
-                ],
+                  );
+                  final actions = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: provider.isMutating
+                            ? null
+                            : () => _showCreateDialog(context),
+                        icon: const Icon(Icons.add_outlined, size: 18),
+                        label: Text(l10n.commonCreate),
+                      ),
+                      const SizedBox(width: AppDesignTokens.spacingSm),
+                      IconButton.filledTonal(
+                        tooltip: l10n.commonRefresh,
+                        onPressed: provider.isLoading
+                            ? null
+                            : () => provider.searchAgents(
+                                  _searchController.text.trim(),
+                                ),
+                        icon: const Icon(Icons.refresh_outlined),
+                      ),
+                    ],
+                  );
+                  if (isWide) {
+                    return Row(
+                      children: [
+                        Expanded(child: searchField),
+                        const SizedBox(width: AppDesignTokens.spacingSm),
+                        actions,
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      searchField,
+                      const SizedBox(height: AppDesignTokens.spacingSm),
+                      Align(alignment: Alignment.centerRight, child: actions),
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppDesignTokens.spacingMd),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
+                    if (provider.isLoading && provider.agents.isEmpty) {
+                      return const AppSkeletonList(
+                        itemCount: 3,
+                        linesPerCard: 2,
+                        padding: EdgeInsets.zero,
+                      );
+                    }
+
                     if (provider.agents.isEmpty && !provider.isLoading) {
                       return ModuleEmptyStateWidget(
                         title: l10n.aiAgentsNoAgents,
                         description: l10n.aiAgentsNoAgentsDesc,
                         icon: Icons.smart_toy_outlined,
+                        actions: [
+                          FilledButton.icon(
+                            onPressed: provider.isMutating
+                                ? null
+                                : () => _showCreateDialog(context),
+                            icon: const Icon(Icons.add_outlined),
+                            label: Text(l10n.commonCreate),
+                          ),
+                        ],
                       );
                     }
 
@@ -86,8 +141,8 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
                     if (constraints.maxWidth < 900) {
                       return Column(
                         children: <Widget>[
-                          SizedBox(height: 260, child: list),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 240, child: list),
+                          const SizedBox(height: AppDesignTokens.spacingSm),
                           Expanded(child: detail),
                         ],
                       );
@@ -96,12 +151,10 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
                     return Row(
                       children: <Widget>[
                         SizedBox(
-                          width: AdaptiveLayoutSpec.of(
-                            context,
-                          ).dialogConstraints.maxWidth,
+                          width: spec.dialogConstraints.maxWidth,
                           child: list,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppDesignTokens.spacingMd),
                         Expanded(child: detail),
                       ],
                     );
@@ -117,28 +170,33 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
 
   Widget _buildAgentList(BuildContext context, AgentsProvider provider) {
     final l10n = context.l10n;
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    final scheme = Theme.of(context).colorScheme;
+    return SectionCard(
+      padding: EdgeInsets.zero,
       child: ListView.separated(
         itemCount: provider.agents.length,
-        separatorBuilder: (_, __) => const Divider(height: 1),
+        separatorBuilder: (_, __) => Divider(
+          height: 1,
+          color: scheme.outlineVariant.withValues(alpha: 0.45),
+        ),
         itemBuilder: (context, index) {
           final item = provider.agents[index];
           final selected = provider.selectedAgent?.id == item.id;
-          return ListTile(
-            selected: selected,
-            title: Text(item.name ?? '-'),
-            subtitle: Text(
-              '${item.agentType ?? '-'}  ·  ${item.status ?? '-'}',
-            ),
-            onTap: () => provider.selectAgent(item),
+          return ExpressiveRow(
+            leadingIcon: Icons.smart_toy_outlined,
+            title: item.name ?? '-',
+            subtitle: '${item.agentType ?? '-'}  ·  ${item.status ?? '-'}',
             trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
+              icon: Icon(
+                Icons.delete_outline,
+                color: selected ? scheme.primary : scheme.error,
+              ),
               tooltip: l10n.commonDelete,
               onPressed: provider.isMutating || item.id == null
                   ? null
                   : () => _confirmDelete(context, item.id!),
             ),
+            onTap: () => provider.selectAgent(item),
           );
         },
       ),

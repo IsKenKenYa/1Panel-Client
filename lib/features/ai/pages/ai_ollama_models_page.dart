@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/ai/ai_repository.dart';
 import 'package:onepanel_client/data/models/ai_models.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
+import 'package:onepanel_client/features/ai/ai_repository.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// Ollama model management page (deep).
 /// Mirrors frontend's ai/model/ollama page: list/load/delete/sync models.
@@ -27,12 +29,25 @@ class _AiOllamaModelsPageState extends State<AiOllamaModelsPage> {
   }
 
   Future<void> _load() async {
-    setState(() { _isLoading = true; _error = null; });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final result = await _repo.searchOllamaModels(page: 1, pageSize: 100);
-      if (mounted) setState(() { _models = result.items; _isLoading = false; });
+      if (mounted) {
+        setState(() {
+          _models = result.items;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
+      if (mounted) {
+        setState(() {
+          _error = e.toString();
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -43,7 +58,9 @@ class _AiOllamaModelsPageState extends State<AiOllamaModelsPage> {
       SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
       _load();
     } catch (e) {
-      if (mounted) SnackBarUtils.showError(context, context.l10n.commonDeleteFailed);
+      if (mounted) {
+        SnackBarUtils.showError(context, context.l10n.commonDeleteFailed);
+      }
     }
   }
 
@@ -53,7 +70,9 @@ class _AiOllamaModelsPageState extends State<AiOllamaModelsPage> {
       if (!mounted) return;
       SnackBarUtils.showSuccess(context, context.l10n.aiOllamaLoading);
     } catch (e) {
-      if (mounted) SnackBarUtils.showError(context, context.l10n.aiOllamaLoadFailed);
+      if (mounted) {
+        SnackBarUtils.showError(context, context.l10n.aiOllamaLoadFailed);
+      }
     }
   }
 
@@ -64,54 +83,84 @@ class _AiOllamaModelsPageState extends State<AiOllamaModelsPage> {
       SnackBarUtils.showSuccess(context, context.l10n.aiOllamaSynced);
       _load();
     } catch (e) {
-      if (mounted) SnackBarUtils.showError(context, context.l10n.aiOllamaSyncFailed);
+      if (mounted) {
+        SnackBarUtils.showError(context, context.l10n.aiOllamaSyncFailed);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: scheme.surface,
       appBar: AppBar(
-        title:  Text(context.l10n.aiOllamaTitle),
+        title: Text(l10n.aiOllamaTitle),
         actions: [
-          IconButton(icon: const Icon(Icons.sync), onPressed: _syncModels, tooltip: context.l10n.aiOllamaSync),
-          IconButton(tooltip: context.l10n.commonRefresh, icon: const Icon(Icons.refresh_outlined), onPressed: _load),
+          IconButton(
+            icon: const Icon(Icons.sync),
+            onPressed: _syncModels,
+            tooltip: l10n.aiOllamaSync,
+          ),
+          IconButton(
+            tooltip: l10n.commonRefresh,
+            icon: const Icon(Icons.refresh_outlined),
+            onPressed: _load,
+          ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? ModuleErrorStateWidget(message: _error, onRetry: _load)
-              : _models.isEmpty
-                  ?  Center(child: Text(context.l10n.aiOllamaEmpty))
-                  : ListView.builder(
-                      itemCount: _models.length,
-                      itemBuilder: (context, index) {
-                        final m = _models[index];
-                        return Card(
-                          child: ListTile(
-                            title: Text(m.name ?? 'Unknown'),
-                            subtitle: Text('${context.l10n.aiOllamaSizeWith(m.size ?? 'N/A')} | ${context.l10n.aiOllamaModified}: ${m.modified ?? 'N/A'}'),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.download_for_offline),
-                                  tooltip: context.l10n.commonLoad,
-                                  onPressed: () => _loadModel(m.name ?? ''),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.delete_outline),
-                                  tooltip: context.l10n.commonDelete,
-                                  onPressed: () => _deleteModel(m.id ?? 0),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+      body: AsyncStatePageBodyWidget(
+        isLoading: _isLoading,
+        isEmpty: _models.isEmpty,
+        errorMessage: _error,
+        onRetry: _load,
+        emptyIcon: Icons.memory_outlined,
+        emptyTitle: l10n.aiOllamaEmpty,
+        child: RefreshIndicator(
+          onRefresh: _load,
+          child: AdaptiveWidthContainer(
+            maxWidth: spec.contentMaxWidth,
+            child: ListView.separated(
+              padding: AppDesignTokens.scrollPagePadding(context),
+              itemCount: _models.length,
+              separatorBuilder: (_, __) =>
+                  const SizedBox(height: AppDesignTokens.spacingMd),
+              itemBuilder: (context, index) {
+                final m = _models[index];
+                return AppCard(
+                  leading: const SectionEntryIconBadge(
+                    icon: Icons.smart_toy_outlined,
+                    color: AppDesignTokens.accentIndigo,
+                  ),
+                  title: m.name ?? 'Unknown',
+                  subtitle: Text(
+                    '${l10n.aiOllamaSizeWith(m.size ?? 'N/A')} · '
+                    '${l10n.aiOllamaModified}: ${m.modified ?? 'N/A'}',
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.download_for_offline_outlined),
+                        tooltip: l10n.commonLoad,
+                        onPressed: () => _loadModel(m.name ?? ''),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.delete_outline, color: scheme.error),
+                        tooltip: l10n.commonDelete,
+                        onPressed: () => _deleteModel(m.id ?? 0),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

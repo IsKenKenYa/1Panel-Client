@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
-import 'package:provider/provider.dart';
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
+import 'package:provider/provider.dart';
 
 import 'ai_agent_accounts_widget.dart';
 import 'ai_agents_list_widget.dart';
@@ -14,16 +16,9 @@ class AIAgentsTabWidget extends StatefulWidget {
   State<AIAgentsTabWidget> createState() => _AIAgentsTabWidgetState();
 }
 
-class _AIAgentsTabWidgetState extends State<AIAgentsTabWidget>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
+class _AIAgentsTabWidgetState extends State<AIAgentsTabWidget> {
+  int _selectedIndex = 0;
   bool _loaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
 
   @override
   void didChangeDependencies() {
@@ -41,14 +36,9 @@ class _AIAgentsTabWidgetState extends State<AIAgentsTabWidget>
   }
 
   @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
 
     return Consumer<AgentsProvider>(
       builder: (context, provider, _) {
@@ -57,31 +47,52 @@ class _AIAgentsTabWidgetState extends State<AIAgentsTabWidget>
           hasCachedData: true,
           onRetry: provider.clearError,
           child: Column(
-          children: <Widget>[
-            if (provider.isLoading)
-              const LinearProgressIndicator(minHeight: 2),
-            TabBar(
-              controller: _tabController,
-              // 次级标签：左对齐滚动，避免与页面级标签形成两条全宽标签栏。
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              dividerColor: Colors.transparent,
-              tabs: <Widget>[
-                Tab(text: l10n.aiAgentsSubTabAgent),
-                Tab(text: l10n.aiAgentsSubTabModel),
-              ],
-            ),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: const <Widget>[
-                  AIAgentsListWidget(),
-                  AIAgentAccountsWidget(),
-                ],
+            children: <Widget>[
+              if (provider.isLoading)
+                const LinearProgressIndicator(minHeight: 2),
+              AdaptiveWidthContainer(
+                maxWidth: spec.contentMaxWidth,
+                padding: EdgeInsets.fromLTRB(
+                  spec.pagePadding.left,
+                  AppDesignTokens.spacingMd,
+                  spec.pagePadding.right,
+                  AppDesignTokens.spacingXs,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: <ButtonSegment<int>>[
+                      ButtonSegment<int>(
+                        value: 0,
+                        icon: const Icon(Icons.smart_toy_outlined, size: 18),
+                        label: Text(l10n.aiAgentsSubTabAgent),
+                      ),
+                      ButtonSegment<int>(
+                        value: 1,
+                        icon: const Icon(Icons.key_outlined, size: 18),
+                        label: Text(l10n.aiAgentsSubTabModel),
+                      ),
+                    ],
+                    selected: <int>{_selectedIndex},
+                    onSelectionChanged: (selection) {
+                      if (selection.isEmpty) return;
+                      setState(() => _selectedIndex = selection.first);
+                    },
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
+              Expanded(
+                child: IndexedStack(
+                  index: _selectedIndex,
+                  children: const <Widget>[
+                    AIAgentsListWidget(),
+                    AIAgentAccountsWidget(),
+                  ],
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

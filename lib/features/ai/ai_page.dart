@@ -60,6 +60,11 @@ class _AIPageState extends State<AIPage> with SingleTickerProviderStateMixin {
             // 第六个「模型下载」完全不可见。
             isScrollable: true,
             tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            indicatorPadding: const EdgeInsets.symmetric(
+              horizontal: 3,
+              vertical: 6,
+            ),
             tabs: [
               Tab(text: l10n.aiTabModels),
               Tab(text: l10n.aiTabGpu),

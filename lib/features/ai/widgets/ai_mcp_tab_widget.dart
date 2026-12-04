@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/mcp_models.dart';
 import 'package:onepanel_client/features/ai/mcp_server_provider.dart';
+import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 class AIMcpTabWidget extends StatefulWidget {
@@ -40,147 +42,116 @@ class _AIMcpTabWidgetState extends State<AIMcpTabWidget> {
     super.dispose();
   }
 
+  void _triggerSearch(McpServerProvider provider) {
+    provider.updateSearchQuery(_searchController.text.trim());
+    provider.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final bottomPad = shellListBottomPadding(context);
+
     return Consumer<McpServerProvider>(
       builder: (context, provider, _) {
+        final hasBinding = (provider.binding.domain ?? '').trim().isNotEmpty;
         return PartialErrorToastListener(
           errorMessage: provider.error,
-          hasCachedData:
-              provider.servers.isNotEmpty || provider.binding.domain != null,
+          hasCachedData: provider.servers.isNotEmpty || hasBinding,
           onRetry: provider.load,
           child: RefreshIndicator(
             onRefresh: provider.load,
-            child: ListView(
-              padding: AppDesignTokens.cardPadding,
-              children: <Widget>[
-                ModuleSearchField(
-                  controller: _searchController,
-                  labelText: l10n.aiMcpSearchHint,
-                  border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    tooltip: context.l10n.commonSearch,
-                    onPressed: provider.isLoading
-                        ? null
-                        : () {
-                            provider.updateSearchQuery(
-                              _searchController.text.trim(),
-                            );
-                            provider.load();
-                          },
-                    icon: const Icon(Icons.search),
-                  ),
-                  onSubmitted: (String value) {
-                    provider.updateSearchQuery(value.trim());
-                    provider.load();
-                  },
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    FilledButton.icon(
-                      onPressed: provider.isMutating
-                          ? null
-                          : () => _showServerDialog(context),
-                      icon: const Icon(Icons.add_outlined),
-                      label: Text(l10n.aiMcpCreate),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: provider.isMutating
-                          ? null
-                          : () => _showDomainDialog(context),
-                      icon: const Icon(Icons.public_outlined),
-                      label: Text(l10n.aiMcpBindDomain),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: provider.isLoading ? null : provider.load,
-                      icon: const Icon(Icons.refresh_outlined),
-                      label: Text(l10n.commonRefresh),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.public_outlined),
-                    title: Text(l10n.aiMcpBindingTitle),
-                    subtitle: Text(
-                      (provider.binding.domain ?? '').trim().isEmpty
-                          ? l10n.commonEmpty
-                          : '${provider.binding.domain}\n${provider.binding.connUrl ?? ''}'
-                                .trim(),
-                    ),
-                    isThreeLine: (provider.binding.domain ?? '')
-                        .trim()
-                        .isNotEmpty,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (provider.servers.isEmpty && !provider.isLoading)
+            child: AdaptiveWidthContainer(
+              maxWidth: spec.contentMaxWidth,
+              child: Column(
+                children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: ModuleEmptyStateWidget(
-                      title: l10n.aiMcpNoServers,
-                      description: l10n.aiMcpNoServersDesc,
-                      icon: Icons.dns_outlined,
+                    padding: EdgeInsets.fromLTRB(
+                      spec.pagePadding.left,
+                      AppDesignTokens.spacingMd,
+                      spec.pagePadding.right,
+                      AppDesignTokens.spacingSm,
                     ),
-                  )
-                else
-                  ...provider.servers.map(
-                    (McpServerDTO server) => Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.fromLTRB(
-                          16,
-                          12,
-                          8,
-                          12,
-                        ),
-                        title: Text(server.name ?? '-'),
-                        subtitle: Text(_subtitle(context, provider, server)),
-                        isThreeLine: true,
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (String value) =>
-                              _handleAction(context, provider, server, value),
-                          itemBuilder: (_) => <PopupMenuEntry<String>>[
-                            PopupMenuItem<String>(
-                              value: 'config',
-                              child: Text(l10n.aiMcpConfigPreviewTitle),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'edit',
-                              child: Text(l10n.aiMcpEdit),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'start',
-                              child: Text(l10n.commonStart),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'stop',
-                              child: Text(l10n.commonStop),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'restart',
-                              child: Text(l10n.commonRestart),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'delete',
-                              child: Text(
-                                l10n.commonDelete,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 680;
+                        final searchField = ModuleSearchField(
+                          controller: _searchController,
+                          hintText: l10n.aiMcpSearchHint,
+                          textInputAction: TextInputAction.search,
+                          onChanged: (_) => setState(() {}),
+                          onSubmitted: (_) => _triggerSearch(provider),
+                          suffixIcon: _searchController.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.commonClear,
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                    _triggerSearch(provider);
+                                  },
+                                  icon: const Icon(Icons.close_rounded, size: 18),
                                 ),
-                              ),
+                        );
+                        final actions = Wrap(
+                          spacing: AppDesignTokens.spacingSm,
+                          runSpacing: AppDesignTokens.spacingSm,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            FilledButton.icon(
+                              onPressed: provider.isMutating
+                                  ? null
+                                  : () => _showServerDialog(context),
+                              icon: const Icon(Icons.add_outlined, size: 18),
+                              label: Text(l10n.aiMcpCreate),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: provider.isMutating
+                                  ? null
+                                  : () => _showDomainDialog(context),
+                              icon: const Icon(Icons.public_outlined, size: 18),
+                              label: Text(l10n.aiMcpBindDomain),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: l10n.commonRefresh,
+                              onPressed: provider.isLoading ? null : provider.load,
+                              icon: const Icon(Icons.refresh_outlined),
                             ),
                           ],
-                        ),
-                      ),
+                        );
+                        if (isWide) {
+                          return Row(
+                            children: [
+                              Expanded(child: searchField),
+                              const SizedBox(width: AppDesignTokens.spacingSm),
+                              actions,
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            searchField,
+                            const SizedBox(height: AppDesignTokens.spacingSm),
+                            actions,
+                          ],
+                        );
+                      },
                     ),
                   ),
-              ],
+                  Expanded(
+                    child: _buildBody(
+                      context,
+                      provider,
+                      spec,
+                      bottomPad,
+                      l10n,
+                      hasBinding,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -188,19 +159,211 @@ class _AIMcpTabWidgetState extends State<AIMcpTabWidget> {
     );
   }
 
-  String _subtitle(
+  Widget _buildBody(
+    BuildContext context,
+    McpServerProvider provider,
+    AdaptiveLayoutSpec spec,
+    EdgeInsets bottomPad,
+    AppLocalizations l10n,
+    bool hasBinding,
+  ) {
+    if (provider.isLoading && provider.servers.isEmpty) {
+      return AppSkeletonList(
+        itemCount: 4,
+        linesPerCard: 3,
+        padding: spec.pagePadding + bottomPad,
+      );
+    }
+
+    final bindingCard = SectionCard(
+      padding: AppDesignTokens.cardPadding,
+      child: ExpressiveRow(
+        leadingIcon: Icons.public_outlined,
+        title: l10n.aiMcpBindingTitle,
+        subtitle: !hasBinding
+            ? l10n.commonEmpty
+            : '${provider.binding.domain}\n${provider.binding.connUrl ?? ''}'
+                  .trim(),
+        trailing: OutlinedButton(
+          onPressed: provider.isMutating ? null : () => _showDomainDialog(context),
+          child: Text(l10n.commonEdit),
+        ),
+      ),
+    );
+
+    if (provider.servers.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          spec.pagePadding.left,
+          AppDesignTokens.spacingXs,
+          spec.pagePadding.right,
+          AppDesignTokens.spacingXl + bottomPad.bottom,
+        ),
+        children: [
+          bindingCard,
+          const SizedBox(height: AppDesignTokens.spacingLg),
+          ModuleEmptyStateWidget(
+            title: l10n.aiMcpNoServers,
+            description: l10n.aiMcpNoServersDesc,
+            icon: Icons.dns_outlined,
+            actions: [
+              FilledButton.icon(
+                onPressed: provider.isMutating
+                    ? null
+                    : () => _showServerDialog(context),
+                icon: const Icon(Icons.add_outlined),
+                label: Text(l10n.aiMcpCreate),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 720 ? 2 : 1;
+        final servers = provider.servers;
+        final rowCount = (servers.length + columns - 1) ~/ columns;
+        const gap = AppDesignTokens.spacingMd;
+
+        return ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            spec.pagePadding.left,
+            AppDesignTokens.spacingXs,
+            spec.pagePadding.right,
+            AppDesignTokens.spacingXl + bottomPad.bottom,
+          ),
+          itemCount: rowCount + 1,
+          itemBuilder: (context, rowIndex) {
+            if (rowIndex == 0) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: gap),
+                child: bindingCard,
+              );
+            }
+            final start = (rowIndex - 1) * columns;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: gap),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var col = 0; col < columns; col++) ...[
+                    if (col > 0) const SizedBox(width: gap),
+                    Expanded(
+                      child: start + col < servers.length
+                          ? _buildServerCard(
+                              context,
+                              provider,
+                              servers[start + col],
+                              l10n,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildServerCard(
     BuildContext context,
     McpServerProvider provider,
     McpServerDTO server,
+    AppLocalizations l10n,
   ) {
-    final l10n = context.l10n;
-    final lines = <String>[
-      '${l10n.aiMcpStatusLabel}: ${server.status ?? '-'}',
-      '${l10n.aiMcpPortLabel}: ${server.port?.toString() ?? '-'}',
-      '${l10n.aiMcpTransportLabel}: ${server.outputTransport ?? '-'}',
-      '${l10n.aiMcpExternalUrl}: ${provider.buildExternalUrl(server).isEmpty ? '-' : provider.buildExternalUrl(server)}',
-    ];
-    return lines.join('\n');
+    final scheme = Theme.of(context).colorScheme;
+    final statusText = (server.status ?? '-').trim();
+    final isRunning = statusText.toLowerCase() == 'running';
+    final statusColor =
+        isRunning ? AppDesignTokens.success : scheme.onSurfaceVariant;
+    final externalUrl = provider.buildExternalUrl(server);
+
+    return AppCard(
+      leading: const SectionEntryIconBadge(
+        icon: Icons.hub_outlined,
+        color: AppDesignTokens.accentTeal,
+      ),
+      title: server.name ?? '-',
+      subtitle: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          StatusLabelWidget(
+            label: statusText,
+            color: statusColor,
+            backgroundColor: statusColor.withValues(alpha: 0.12),
+            radius: 999,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          ),
+          if (server.port != null)
+            StatusLabelWidget(
+              label: '${l10n.aiMcpPortLabel}: ${server.port}',
+              color: scheme.onSecondaryContainer,
+              backgroundColor: scheme.secondaryContainer,
+              radius: AppDesignTokens.radiusSm,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            ),
+        ],
+      ),
+      trailing: PopupMenuButton<String>(
+        tooltip: l10n.commonMore,
+        onSelected: (String value) =>
+            _handleAction(context, provider, server, value),
+        itemBuilder: (_) => <PopupMenuEntry<String>>[
+          PopupMenuItem<String>(
+            value: 'config',
+            child: Text(l10n.aiMcpConfigPreviewTitle),
+          ),
+          PopupMenuItem<String>(
+            value: 'edit',
+            child: Text(l10n.aiMcpEdit),
+          ),
+          PopupMenuItem<String>(
+            value: 'start',
+            child: Text(l10n.commonStart),
+          ),
+          PopupMenuItem<String>(
+            value: 'stop',
+            child: Text(l10n.commonStop),
+          ),
+          PopupMenuItem<String>(
+            value: 'restart',
+            child: Text(l10n.commonRestart),
+          ),
+          PopupMenuItem<String>(
+            value: 'delete',
+            child: Text(
+              l10n.commonDelete,
+              style: TextStyle(color: scheme.error),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LabelValueRow(
+            label: l10n.aiMcpTransportLabel,
+            value: server.outputTransport ?? '-',
+            labelWidth: 88,
+            padding: const EdgeInsets.only(bottom: AppDesignTokens.spacingXs),
+          ),
+          LabelValueRow(
+            label: l10n.aiMcpExternalUrl,
+            value: externalUrl.isEmpty ? '-' : externalUrl,
+            labelWidth: 88,
+            padding: EdgeInsets.zero,
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _handleAction(

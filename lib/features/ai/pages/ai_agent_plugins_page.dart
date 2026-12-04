@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// AI Agent 插件管理页。
@@ -151,128 +152,144 @@ class _AiAgentPluginsPageState extends State<AiAgentPluginsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: scheme.surface,
       appBar: AppBar(
         title: Text(l10n.aiAgentPluginsTitle),
         actions: [
           IconButton(
-            tooltip: context.l10n.commonRefresh,
+            tooltip: l10n.commonRefresh,
             icon: const Icon(Icons.refresh_outlined),
             onPressed: _load,
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_error!),
-                  TextButton(onPressed: _load, child: Text(l10n.commonRetry)),
-                ],
-              ),
-            )
-          : ListView(
-              padding: AppDesignTokens.cardPadding,
-              children: [
-                Text(
-                  l10n.aiAgentInstalledPlugins,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                if (_plugins.isEmpty) Text(l10n.commonEmpty),
-                for (final plugin in _plugins)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(plugin['name']?.toString() ?? '-'),
-                      subtitle: Text(
-                        'v${plugin['version'] ?? '-'} · ${plugin['origin'] ?? ''}',
-                      ),
-                      trailing: PopupMenuButton<String>(
-                        onSelected: (value) => _confirmOperate(
-                          value,
-                          () => _operate(plugin, value),
-                        ),
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: (plugin['enabled'] == true)
-                                ? 'disable'
-                                : 'enable',
-                            child: Text(
-                              (plugin['enabled'] == true)
-                                  ? l10n.aiAgentsDisabled
-                                  : l10n.aiAgentsEnabled,
+      body: AsyncStatePageBodyWidget(
+        isLoading: _isLoading,
+        errorMessage: _error,
+        onRetry: _load,
+        child: AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
+          child: ListView(
+            padding: AppDesignTokens.scrollPagePadding(context),
+            children: [
+              SectionCard(
+                title: l10n.aiAgentInstalledPlugins,
+                padding: AppDesignTokens.cardPadding,
+                child: _plugins.isEmpty
+                    ? ModuleEmptyStateWidget(
+                        icon: Icons.extension_off_outlined,
+                        title: l10n.commonEmpty,
+                      )
+                    : Column(
+                        children: [
+                          for (var i = 0; i < _plugins.length; i++) ...[
+                            if (i > 0)
+                              Divider(
+                                height: 1,
+                                color: scheme.outlineVariant
+                                    .withValues(alpha: 0.45),
+                              ),
+                            ExpressiveRow(
+                              leadingIcon: Icons.extension_outlined,
+                              title: _plugins[i]['name']?.toString() ?? '-',
+                              subtitle:
+                                  'v${_plugins[i]['version'] ?? '-'} · ${_plugins[i]['origin'] ?? ''}',
+                              trailing: PopupMenuButton<String>(
+                                tooltip: l10n.commonMore,
+                                onSelected: (value) => _confirmOperate(
+                                  value,
+                                  () => _operate(_plugins[i], value),
+                                ),
+                                itemBuilder: (context) => [
+                                  PopupMenuItem(
+                                    value: (_plugins[i]['enabled'] == true)
+                                        ? 'disable'
+                                        : 'enable',
+                                    child: Text(
+                                      (_plugins[i]['enabled'] == true)
+                                          ? l10n.aiAgentsDisabled
+                                          : l10n.aiAgentsEnabled,
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'upgrade',
+                                    child: Text(l10n.aiAgentPluginUpgrade),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'uninstall',
+                                    child: Text(l10n.aiAgentPluginUninstall),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          PopupMenuItem(
-                            value: 'upgrade',
-                            child: Text(l10n.aiAgentPluginUpgrade),
-                          ),
-                          PopupMenuItem(
-                            value: 'uninstall',
-                            child: Text(l10n.aiAgentPluginUninstall),
-                          ),
+                          ],
                         ],
                       ),
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.aiAgentPluginMarket,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Row(
+              ),
+              const SizedBox(height: AppDesignTokens.spacingLg),
+              SectionCard(
+                title: l10n.aiAgentPluginMarket,
+                padding: AppDesignTokens.cardPadding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _keywordController,
-                        decoration: InputDecoration(
-                          hintText: l10n.aiAgentPluginSearchHint,
-                          isDense: true,
-                          border: const OutlineInputBorder(),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ModuleSearchField(
+                            controller: _keywordController,
+                            hintText: l10n.aiAgentPluginSearchHint,
+                            textInputAction: TextInputAction.search,
+                            onSubmitted: (_) => _searchMarket(),
+                          ),
                         ),
-                        onSubmitted: (_) => _searchMarket(),
-                      ),
+                        const SizedBox(width: AppDesignTokens.spacingSm),
+                        FilledButton.tonalIcon(
+                          icon: const Icon(Icons.search, size: 18),
+                          label: Text(l10n.commonSearch),
+                          onPressed: _isMutating ? null : _searchMarket,
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.search),
-                      tooltip: context.l10n.commonSearch,
-                      onPressed: _isMutating ? null : _searchMarket,
-                    ),
+                    const SizedBox(height: AppDesignTokens.spacingMd),
+                    if (_market.isEmpty)
+                      ModuleEmptyStateWidget(
+                        icon: Icons.storefront_outlined,
+                        title: l10n.aiAgentPluginMarketEmpty,
+                      )
+                    else
+                      for (var i = 0; i < _market.length; i++) ...[
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            color: scheme.outlineVariant.withValues(alpha: 0.45),
+                          ),
+                        ExpressiveRow(
+                          leadingIcon: Icons.cloud_download_outlined,
+                          title: _market[i]['name']?.toString() ?? '-',
+                          subtitle: _market[i]['description']?.toString() ?? '',
+                          trailing: IconButton.filledTonal(
+                            icon: const Icon(Icons.download_outlined),
+                            tooltip: l10n.imageOpsPush,
+                            onPressed: _isMutating
+                                ? null
+                                : () => _confirmOperate(
+                                      l10n.aiAgentPluginInstallConfirm,
+                                      () => _installMarket(_market[i]),
+                                    ),
+                          ),
+                        ),
+                      ],
                   ],
                 ),
-                const SizedBox(height: 8),
-                if (_market.isEmpty) Text(l10n.aiAgentPluginMarketEmpty),
-                for (final item in _market)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(item['name']?.toString() ?? '-'),
-                      subtitle: Text(
-                        item['description']?.toString() ?? '',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      isThreeLine: true,
-                      trailing: IconButton(
-                        icon: const Icon(Icons.download_outlined),
-                        tooltip: l10n.imageOpsPush,
-                        onPressed: _isMutating
-                            ? null
-                            : () => _confirmOperate(
-                                l10n.aiAgentPluginInstallConfirm,
-                                () => _installMarket(item),
-                              ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

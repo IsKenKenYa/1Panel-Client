@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/ai/mcp_server_service.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// MCP Server detail page.
 /// Mirrors frontend's mcp/server/config page: shows server config, connection test, status sync.
@@ -69,6 +71,13 @@ class _McpServerDetailPageState extends State<McpServerDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final status = _detail?['status']?.toString() ?? 'unknown';
+    final isRunning = status.toLowerCase() == 'running';
+    final statusColor =
+        isRunning ? AppDesignTokens.success : AppDesignTokens.warning;
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
@@ -76,58 +85,67 @@ class _McpServerDetailPageState extends State<McpServerDetailPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.wifi_protected_setup),
-            tooltip: context.l10n.mcpServerDetailSyncStatus,
+            tooltip: l10n.mcpServerDetailSyncStatus,
             onPressed: _syncStatus,
           ),
           IconButton(
             icon: const Icon(Icons.plagiarism_outlined),
-            tooltip: context.l10n.commonTestConnection,
+            tooltip: l10n.commonTestConnection,
             onPressed: _testConnection,
           ),
-          IconButton(tooltip: context.l10n.commonRefresh, icon: const Icon(Icons.refresh_outlined), onPressed: _loadDetail),
+          IconButton(
+            tooltip: l10n.commonRefresh,
+            icon: const Icon(Icons.refresh_outlined),
+            onPressed: _loadDetail,
+          ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: Text(_error!))
-              : _detail == null
-                  ?  Center(child: Text(context.l10n.commonEmpty))
-                  : ListView(
-                      padding: AppDesignTokens.cardPadding,
-                      children: [
-                        Card(
-                          child: Column(
-                            children: [
-                              ListTile(
-                                title:  Text(context.l10n.mcpServerDetailServerName),
-                                subtitle: Text(_detail?['name']?.toString() ?? ''),
-                              ),
-                              ListTile(
-                                title:  Text(context.l10n.aiMcpStatusLabel),
-                                subtitle: Text(_detail?['status']?.toString() ?? 'unknown'),
-                                trailing: Icon(
-                                  _detail?['status'] == 'running'
-                                      ? Icons.check_circle
-                                      : Icons.error_outline,
-                                  color: _detail?['status'] == 'running'
-                                      ? Colors.green
-                                      : Colors.orange,
-                                ),
-                              ),
-                              ListTile(
-                                title:  Text(context.l10n.commonUrl),
-                                subtitle: Text(_detail?['url']?.toString() ?? ''),
-                              ),
-                              ListTile(
-                                title:  Text(context.l10n.aiMcpTransportLabel),
-                                subtitle: Text(_detail?['transport']?.toString() ?? ''),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+      body: AsyncStatePageBodyWidget(
+        isLoading: _isLoading,
+        isEmpty: _detail == null,
+        errorMessage: _error,
+        onRetry: _loadDetail,
+        child: RefreshIndicator(
+          onRefresh: _loadDetail,
+          child: AdaptiveWidthContainer(
+            maxWidth: spec.contentMaxWidth,
+            child: ListView(
+              padding: AppDesignTokens.scrollPagePadding(context),
+              children: [
+                SectionPropertyList(
+                  title: _detail?['name']?.toString() ?? widget.serverName,
+                  actions: [
+                    StatusLabelWidget(
+                      label: status,
+                      color: statusColor,
+                      backgroundColor: statusColor.withValues(alpha: 0.12),
+                      radius: 999,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                     ),
+                  ],
+                  properties: [
+                    SectionProperty(
+                      label: l10n.mcpServerDetailServerName,
+                      value: _detail?['name']?.toString() ?? '-',
+                    ),
+                    SectionProperty(
+                      label: l10n.commonUrl,
+                      value: _detail?['url']?.toString() ?? '-',
+                    ),
+                    SectionProperty(
+                      label: l10n.aiMcpTransportLabel,
+                      value: _detail?['transport']?.toString() ?? '-',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

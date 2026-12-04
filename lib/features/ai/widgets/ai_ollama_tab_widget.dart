@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/data/models/ai_models.dart';
 import 'package:onepanel_client/features/ai/ai_provider.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_ollama_tab_actions.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
+import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 class AIOllamaTabWidget extends StatefulWidget {
@@ -35,161 +37,315 @@ class _AIOllamaTabWidgetState extends State<AIOllamaTabWidget> {
     super.dispose();
   }
 
+  Future<void> _search(AIProvider provider) {
+    final query = _searchController.text.trim();
+    return provider.searchOllamaModels(info: query.isEmpty ? null : query);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final bottomPad = shellListBottomPadding(context);
 
     return Consumer<AIProvider>(
       builder: (context, provider, _) {
-        return RefreshIndicator(
-          onRefresh: () => provider.searchOllamaModels(
-            info: _searchController.text.trim().isEmpty
-                ? null
-                : _searchController.text.trim(),
-          ),
-          child: ListView(
-            padding: AppDesignTokens.cardPadding,
-            children: [
-              ModuleSearchField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                suffixIcon: IconButton(
-                  tooltip: context.l10n.commonSearch,
-                  onPressed: () => provider.searchOllamaModels(
-                    info: _searchController.text.trim().isEmpty
-                        ? null
-                        : _searchController.text.trim(),
-                  ),
-                  icon: const Icon(Icons.search),
-                ),
-                labelText: l10n.commonSearch,
-                border: const OutlineInputBorder(),
-                onSubmitted: (value) => provider.searchOllamaModels(
-                  info: value.trim().isEmpty ? null : value.trim(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+        return PartialErrorToastListener(
+          errorMessage: provider.errorMessage,
+          hasCachedData: provider.ollamaModelList.isNotEmpty,
+          onRetry: () => _search(provider),
+          child: RefreshIndicator(
+            onRefresh: () => _search(provider),
+            child: AdaptiveWidthContainer(
+              maxWidth: spec.contentMaxWidth,
+              child: Column(
                 children: [
-                  FilledButton.icon(
-                    onPressed: provider.isLoading
-                        ? null
-                        : () =>
-                            AIOllamaTabActions.handleCreate(context, provider),
-                    icon: const Icon(Icons.add_outlined),
-                    label: Text(l10n.aiModelCreate),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: provider.isLoading
-                        ? null
-                        : () => AIOllamaTabActions.runAction(
-                              context,
-                              provider,
-                              provider.syncOllamaModels,
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      spec.pagePadding.left,
+                      AppDesignTokens.spacingMd,
+                      spec.pagePadding.right,
+                      AppDesignTokens.spacingSm,
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 600;
+                        final searchField = ModuleSearchField(
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
+                          hintText: l10n.commonSearch,
+                          onChanged: (_) => setState(() {}),
+                          onSubmitted: (_) => _search(provider),
+                          suffixIcon: _searchController.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.commonClear,
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                    _search(provider);
+                                  },
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                ),
+                        );
+                        final actions = Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: provider.isLoading
+                                  ? null
+                                  : () => AIOllamaTabActions.handleCreate(
+                                        context,
+                                        provider,
+                                      ),
+                              icon: const Icon(Icons.add_outlined, size: 18),
+                              label: Text(l10n.aiModelCreate),
                             ),
-                    icon: const Icon(Icons.sync),
-                    label: Text(l10n.aiModelSync),
+                            const SizedBox(width: AppDesignTokens.spacingSm),
+                            IconButton.filledTonal(
+                              tooltip: l10n.aiModelSync,
+                              onPressed: provider.isLoading
+                                  ? null
+                                  : () => AIOllamaTabActions.runAction(
+                                        context,
+                                        provider,
+                                        provider.syncOllamaModels,
+                                      ),
+                              icon: const Icon(Icons.sync_rounded),
+                            ),
+                          ],
+                        );
+                        if (isWide) {
+                          return Row(
+                            children: [
+                              Expanded(child: searchField),
+                              const SizedBox(width: AppDesignTokens.spacingSm),
+                              actions,
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            searchField,
+                            const SizedBox(height: AppDesignTokens.spacingSm),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: actions,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildListBody(context, provider, spec, bottomPad, l10n),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              if (provider.ollamaModelList.isEmpty && !provider.isLoading)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: ModuleEmptyStateWidget(
-                    title: l10n.aiOllamaEmpty,
-                    description: l10n.aiOllamaEmptyDesc,
-                    icon: Icons.memory_outlined,
-                  ),
-                )
-              else
-                ...provider.ollamaModelList.map((model) {
-                  final modelName = model.name ?? '-';
-                  final modelId = model.id ?? 0;
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
-                      title: Text(modelName),
-                      subtitle: Text(
-                        '${model.size ?? '-'}  ${model.modified ?? ''}'.trim(),
-                      ),
-                      trailing: PopupMenuButton<String>(
-                        tooltip: l10n.commonMore,
-                        onSelected: (value) {
-                          if (value == 'load') {
-                            AIOllamaTabActions.runAction(
-                              context,
-                              provider,
-                              () => provider.loadOllamaModel(name: modelName),
-                            );
-                          }
-                          if (value == 'close') {
-                            AIOllamaTabActions.runAction(
-                              context,
-                              provider,
-                              () => provider.closeOllamaModel(name: modelName),
-                            );
-                          }
-                          if (value == 'recreate') {
-                            AIOllamaTabActions.runAction(
-                              context,
-                              provider,
-                              () =>
-                                  provider.recreateOllamaModel(name: modelName),
-                            );
-                          }
-                          if (value == 'delete' && modelId > 0) {
-                            AIOllamaTabActions.handleDelete(
-                              context,
-                              provider,
-                              modelId,
-                            );
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            value: 'load',
-                            child: Text(l10n.commonLoad),
-                          ),
-                          PopupMenuItem(
-                            value: 'close',
-                            child: Text(l10n.commonClose),
-                          ),
-                          PopupMenuItem(
-                            value: 'recreate',
-                            child: Text(l10n.aiModelRecreate),
-                          ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Text(l10n.commonDelete),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              if (provider.lastOperationMessage != null &&
-                  provider.lastOperationMessage!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.info_outlined),
-                    title: Text(l10n.aiOperationResult),
-                    subtitle: SelectableText(provider.lastOperationMessage!),
-                    trailing: IconButton(
-                      tooltip: context.l10n.commonClose,
-                      onPressed: provider.clearLastOperationMessage,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildListBody(
+    BuildContext context,
+    AIProvider provider,
+    AdaptiveLayoutSpec spec,
+    EdgeInsets bottomPad,
+    AppLocalizations l10n,
+  ) {
+    if (provider.isLoading && provider.ollamaModelList.isEmpty) {
+      return AppSkeletonList(
+        itemCount: 4,
+        linesPerCard: 2,
+        padding: spec.pagePadding + bottomPad,
+      );
+    }
+
+    if (provider.errorMessage != null && provider.ollamaModelList.isEmpty) {
+      return ModuleErrorStateWidget(
+        message: provider.errorMessage,
+        onRetry: () => _search(provider),
+      );
+    }
+
+    if (provider.ollamaModelList.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: spec.pagePadding + bottomPad,
+        children: [
+          const SizedBox(height: AppDesignTokens.spacingLg),
+          ModuleEmptyStateWidget(
+            title: l10n.aiOllamaEmpty,
+            description: l10n.aiOllamaEmptyDesc,
+            icon: Icons.memory_outlined,
+            actions: [
+              FilledButton.icon(
+                onPressed: provider.isLoading
+                    ? null
+                    : () => AIOllamaTabActions.handleCreate(context, provider),
+                icon: const Icon(Icons.add_outlined),
+                label: Text(l10n.aiModelCreate),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: provider.isLoading
+                    ? null
+                    : () => AIOllamaTabActions.runAction(
+                          context,
+                          provider,
+                          provider.syncOllamaModels,
+                        ),
+                icon: const Icon(Icons.sync_rounded),
+                label: Text(l10n.aiModelSync),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    final models = provider.ollamaModelList;
+    final hasOpMessage = (provider.lastOperationMessage ?? '').isNotEmpty;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 720 ? 2 : 1;
+        final rowCount = (models.length + columns - 1) ~/ columns;
+        const gap = AppDesignTokens.spacingMd;
+
+        return ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            spec.pagePadding.left,
+            AppDesignTokens.spacingXs,
+            spec.pagePadding.right,
+            AppDesignTokens.spacingXl + bottomPad.bottom,
+          ),
+          itemCount: rowCount + (hasOpMessage ? 1 : 0),
+          itemBuilder: (context, rowIndex) {
+            if (hasOpMessage && rowIndex == 0) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: gap),
+                child: SectionCard(
+                  title: l10n.aiOperationResult,
+                  padding: AppDesignTokens.cardPadding,
+                  action: IconButton(
+                    tooltip: l10n.commonClose,
+                    onPressed: provider.clearLastOperationMessage,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                  child: SelectableText(provider.lastOperationMessage!),
+                ),
+              );
+            }
+            final dataRowIndex = hasOpMessage ? rowIndex - 1 : rowIndex;
+            final start = dataRowIndex * columns;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: gap),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var col = 0; col < columns; col++) ...[
+                    if (col > 0) const SizedBox(width: gap),
+                    Expanded(
+                      child: start + col < models.length
+                          ? _buildModelCard(
+                              context,
+                              provider,
+                              models[start + col],
+                              l10n,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildModelCard(
+    BuildContext context,
+    AIProvider provider,
+    OllamaModel model,
+    AppLocalizations l10n,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final modelName = model.name ?? '-';
+    final modelId = model.id ?? 0;
+
+    return AppCard(
+      leading: const SectionEntryIconBadge(
+        icon: Icons.smart_toy_outlined,
+        color: AppDesignTokens.accentIndigo,
+      ),
+      title: modelName,
+      subtitle: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          if ((model.size ?? '').trim().isNotEmpty)
+            StatusLabelWidget(
+              label: model.size!,
+              color: scheme.onSecondaryContainer,
+              backgroundColor: scheme.secondaryContainer,
+              radius: AppDesignTokens.radiusSm,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            ),
+          if ((model.modified ?? '').trim().isNotEmpty)
+            Text(
+              model.modified!,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+            ),
+        ],
+      ),
+      trailing: PopupMenuButton<String>(
+        tooltip: l10n.commonMore,
+        onSelected: (value) {
+          if (value == 'load') {
+            AIOllamaTabActions.runAction(
+              context,
+              provider,
+              () => provider.loadOllamaModel(name: modelName),
+            );
+          } else if (value == 'close') {
+            AIOllamaTabActions.runAction(
+              context,
+              provider,
+              () => provider.closeOllamaModel(name: modelName),
+            );
+          } else if (value == 'recreate') {
+            AIOllamaTabActions.runAction(
+              context,
+              provider,
+              () => provider.recreateOllamaModel(name: modelName),
+            );
+          } else if (value == 'delete' && modelId > 0) {
+            AIOllamaTabActions.handleDelete(context, provider, modelId);
+          }
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(value: 'load', child: Text(l10n.commonLoad)),
+          PopupMenuItem(value: 'close', child: Text(l10n.commonClose)),
+          PopupMenuItem(value: 'recreate', child: Text(l10n.aiModelRecreate)),
+          PopupMenuItem(
+            value: 'delete',
+            child: Text(
+              l10n.commonDelete,
+              style: TextStyle(color: scheme.error),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

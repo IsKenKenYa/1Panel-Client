@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/ai/agent_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -27,16 +28,24 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
+    final scheme = Theme.of(context).colorScheme;
 
     return Consumer<AgentsProvider>(
       builder: (context, provider, _) {
-        return Padding(
-          padding: AppDesignTokens.cardPadding,
+        return AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
+          padding: EdgeInsets.fromLTRB(
+            spec.pagePadding.left,
+            AppDesignTokens.spacingSm,
+            spec.pagePadding.right,
+            AppDesignTokens.spacingLg,
+          ),
           child: Column(
             children: <Widget>[
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppDesignTokens.spacingSm,
+                runSpacing: AppDesignTokens.spacingSm,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   SizedBox(
@@ -50,7 +59,6 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                           : provider.accountProvider,
                       decoration: InputDecoration(
                         labelText: l10n.aiAgentsProvider,
-                        border: const OutlineInputBorder(),
                       ),
                       items: <DropdownMenuItem<String>>[
                         DropdownMenuItem(
@@ -71,77 +79,133 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                     ),
                   ),
                   SizedBox(
-                    width: 260,
-                    child: TextField(
+                    width: 240,
+                    child: ModuleSearchField(
                       controller: _searchController,
+                      hintText: l10n.commonSearch,
                       textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        labelText: l10n.commonSearch,
-                        border: const OutlineInputBorder(),
-                      ),
+                      onChanged: (_) => setState(() {}),
                       onSubmitted: (value) =>
                           provider.filterAccounts(keyword: value),
+                      suffixIcon: _searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: l10n.commonClear,
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {});
+                                provider.filterAccounts(keyword: '');
+                              },
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                            ),
                     ),
                   ),
                   FilledButton.icon(
                     onPressed: () => _showAccountDialog(context),
-                    icon: const Icon(Icons.add_outlined),
+                    icon: const Icon(Icons.add_outlined, size: 18),
                     label: Text(l10n.commonCreate),
                   ),
-                  OutlinedButton.icon(
+                  IconButton.filledTonal(
+                    tooltip: l10n.commonRefresh,
                     onPressed: provider.isLoading
                         ? null
                         : () => provider.filterAccounts(
-                            keyword: _searchController.text.trim(),
-                          ),
+                              keyword: _searchController.text.trim(),
+                            ),
                     icon: const Icon(Icons.refresh_outlined),
-                    label: Text(l10n.commonRefresh),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppDesignTokens.spacingMd),
               Expanded(
-                child: provider.accounts.isEmpty && !provider.isLoading
-                    ? Center(child: Text(l10n.commonEmpty))
-                    : Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: ListView.separated(
-                          itemCount: provider.accounts.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
-                          itemBuilder: (context, index) {
-                            final item = provider.accounts[index];
-                            return ListTile(
-                              title: Text(item.name),
-                              subtitle: Text(
-                                '${item.providerName} · ${item.apiType} · '
-                                '${item.verified ? l10n.aiAgentsVerified : l10n.aiAgentsUnverified}',
+                child: provider.isLoading && provider.accounts.isEmpty
+                    ? const AppSkeletonList(
+                        itemCount: 3,
+                        linesPerCard: 2,
+                        padding: EdgeInsets.zero,
+                      )
+                    : provider.accounts.isEmpty
+                        ? ModuleEmptyStateWidget(
+                            icon: Icons.key_outlined,
+                            title: l10n.commonEmpty,
+                            actions: [
+                              FilledButton.icon(
+                                onPressed: () => _showAccountDialog(context),
+                                icon: const Icon(Icons.add_outlined),
+                                label: Text(l10n.commonCreate),
                               ),
-                              trailing: PopupMenuButton<String>(
-                                onSelected: (action) => _handleAction(
-                                  context,
-                                  provider,
-                                  item,
-                                  action,
-                                ),
-                                itemBuilder: (_) => <PopupMenuEntry<String>>[
-                                  PopupMenuItem<String>(
-                                    value: 'verify',
-                                    child: Text(l10n.aiAgentsVerify),
-                                  ),
-                                  PopupMenuItem<String>(
-                                    value: 'edit',
-                                    child: Text(l10n.commonEdit),
-                                  ),
-                                  PopupMenuItem<String>(
-                                    value: 'delete',
-                                    child: Text(l10n.commonDelete),
-                                  ),
-                                ],
+                            ],
+                          )
+                        : SectionCard(
+                            padding: EdgeInsets.zero,
+                            child: ListView.separated(
+                              itemCount: provider.accounts.length,
+                              separatorBuilder: (_, __) => Divider(
+                                height: 1,
+                                color: scheme.outlineVariant
+                                    .withValues(alpha: 0.45),
                               ),
-                            );
-                          },
-                        ),
-                      ),
+                              itemBuilder: (context, index) {
+                                final item = provider.accounts[index];
+                                final verifiedColor = item.verified
+                                    ? AppDesignTokens.success
+                                    : AppDesignTokens.warning;
+                                return ExpressiveRow(
+                                  leadingIcon: Icons.vpn_key_outlined,
+                                  title: item.name,
+                                  subtitle:
+                                      '${item.providerName} · ${item.apiType}',
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      StatusLabelWidget(
+                                        label: item.verified
+                                            ? l10n.aiAgentsVerified
+                                            : l10n.aiAgentsUnverified,
+                                        color: verifiedColor,
+                                        backgroundColor: verifiedColor
+                                            .withValues(alpha: 0.12),
+                                        radius: 999,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                      ),
+                                      PopupMenuButton<String>(
+                                        tooltip: l10n.commonMore,
+                                        onSelected: (action) => _handleAction(
+                                          context,
+                                          provider,
+                                          item,
+                                          action,
+                                        ),
+                                        itemBuilder: (_) =>
+                                            <PopupMenuEntry<String>>[
+                                          PopupMenuItem<String>(
+                                            value: 'verify',
+                                            child: Text(l10n.aiAgentsVerify),
+                                          ),
+                                          PopupMenuItem<String>(
+                                            value: 'edit',
+                                            child: Text(l10n.commonEdit),
+                                          ),
+                                          PopupMenuItem<String>(
+                                            value: 'delete',
+                                            child: Text(
+                                              l10n.commonDelete,
+                                              style: TextStyle(
+                                                color: scheme.error,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
               ),
             ],
           ),
