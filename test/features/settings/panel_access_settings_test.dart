@@ -64,6 +64,14 @@ class _FakeSettingsService extends SettingsService {
     lastTerminalAiAccountId = accountId;
   }
 
+  bool localSshConnectionResult = true;
+
+  @override
+  Future<bool> checkLocalSshConnection() async {
+    if (failUpdate) throw StateError('local ssh check failed');
+    return localSshConnectionResult;
+  }
+
   bool? lastFilesAiEnable;
   String? lastFilesAiAccountId;
 
@@ -207,5 +215,22 @@ void main() {
     expect(service.lastFilesAiEnable, isFalse);
     expect(service.lastFilesAiAccountId, '4');
     expect(provider.filesAiAccountId, '3');
+  });
+
+  test('本地 SSH 连接检查返回服务层结果', () async {
+    final service = _FakeSettingsService();
+    final provider = SettingsProvider(service: service);
+
+    expect(await provider.checkLocalSshConnection(), isTrue);
+    service.localSshConnectionResult = false;
+    expect(await provider.checkLocalSshConnection(), isFalse);
+  });
+
+  test('本地 SSH 连接检查失败时返回 false', () async {
+    final service = _FakeSettingsService()
+      ..failUpdate = true;
+    final provider = SettingsProvider(service: service);
+
+    expect(await provider.checkLocalSshConnection(), isFalse);
   });
 }
