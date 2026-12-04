@@ -26,7 +26,7 @@
 
 ### 2.1 工具箱与主机工具批
 
-本批 10 条路径已在 I-141 恢复：`/toolbox/clean`、`/toolbox/scan`、`/toolbox/device/update/byconf`、`/toolbox/device/update/host`、`/toolbox/fail2ban/update/byconf`、`/toolbox/ftp/log/search`、`/toolbox/clam/status/update`、`/hosts/ssh/log/clean`、`/hosts/tool/config/set`、`/hosts/tool/supervisor/process/file/get`。界面入口已接线的有系统清理页与设备按原文保存，其余四项界面入口在 I-142 补。
+本批 10 条路径已在 I-141 恢复、I-142 接到界面：`/toolbox/clean`、`/toolbox/scan`、`/toolbox/device/update/byconf`、`/toolbox/device/update/host`、`/toolbox/fail2ban/update/byconf`、`/toolbox/ftp/log/search`、`/toolbox/clam/status/update`、`/hosts/ssh/log/clean`、`/hosts/tool/config/set`、`/hosts/tool/supervisor/process/file/get`。界面入口分别是系统清理页、设备按原文保存、Fail2ban 按原文保存、FTP 日志查看、Clam 状态更新、SSH 登录日志清理、Supervisor 进程文件读取。
 
 ### 2.2 容器与编排批
 
