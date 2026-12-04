@@ -10058,6 +10058,18 @@ abstract class AppLocalizations {
   /// **'Clean logs for {name}?'**
   String orchestrationComposeCleanLogConfirm(String name);
 
+  /// Action that pins a compose project
+  ///
+  /// In en, this message translates to:
+  /// **'Pin Compose'**
+  String get orchestrationComposePin;
+
+  /// Action that unpins a compose project
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin Compose'**
+  String get orchestrationComposeUnpin;
+
   /// No description provided for @orchestrationComposeDelete.
   ///
   /// In en, this message translates to:
@@ -16914,6 +16926,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resource limit'**
   String get dockerResourceLimit;
+
+  /// Action that searches image repositories
+  ///
+  /// In en, this message translates to:
+  /// **'Search image repositories'**
+  String get dockerRepoSearch;
+
+  /// Action that checks an image repository status
+  ///
+  /// In en, this message translates to:
+  /// **'Check repository status'**
+  String get dockerRepoStatus;
+
+  /// Action that opens Docker IPv6 options
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6 options'**
+  String get dockerIpv6Option;
 
   /// No description provided for @containerMaintenanceTitle.
   ///

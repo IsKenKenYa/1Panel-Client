@@ -5180,6 +5180,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get orchestrationComposePin => '置顶编排';
+
+  @override
+  String get orchestrationComposeUnpin => '取消置顶';
+
+  @override
   String get orchestrationComposeDelete => '删除编排';
 
   @override
@@ -8725,6 +8731,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dockerResourceLimit => '资源限制';
+
+  @override
+  String get dockerRepoSearch => '搜索镜像仓库';
+
+  @override
+  String get dockerRepoStatus => '检查仓库状态';
+
+  @override
+  String get dockerIpv6Option => 'IPv6 选项';
 
   @override
   String get containerMaintenanceTitle => '容器维护';

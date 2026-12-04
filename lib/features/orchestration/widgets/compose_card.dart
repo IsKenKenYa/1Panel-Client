@@ -174,6 +174,16 @@ class ComposeCard extends StatelessWidget {
                         compose: compose,
                       );
                     }
+                    if (value == 'pin') {
+                      ComposeCardActions.runAction(
+                        context,
+                        provider,
+                        () => provider.pinCompose(
+                          compose,
+                          pinned: !(compose.isPinned ?? false),
+                        ),
+                      );
+                    }
                   },
                   itemBuilder: (context) => [
                     PopupMenuItem(
@@ -187,6 +197,14 @@ class ComposeCard extends StatelessWidget {
                     PopupMenuItem(
                       value: 'cleanLog',
                       child: Text(l10n.orchestrationComposeCleanLog),
+                    ),
+                    PopupMenuItem(
+                      value: 'pin',
+                      child: Text(
+                        compose.isPinned == true
+                            ? l10n.orchestrationComposeUnpin
+                            : l10n.orchestrationComposePin,
+                      ),
                     ),
                     PopupMenuItem(
                       value: 'delete',

@@ -2201,6 +2201,8 @@
       }
     }
   },
+  "orchestrationComposePin": "置顶编排",
+  "orchestrationComposeUnpin": "取消置顶",
   "orchestrationComposeDelete": "删除编排",
   "orchestrationComposeDeleteConfirm": "停止并删除 {name} 中的所有容器？",
   "@orchestrationComposeDeleteConfirm": {
@@ -3738,6 +3740,9 @@
   "dockerLogMaxSize": "日志文件上限",
   "dockerLogMaxFile": "日志保留个数",
   "dockerResourceLimit": "资源限制",
+  "dockerRepoSearch": "搜索镜像仓库",
+  "dockerRepoStatus": "检查仓库状态",
+  "dockerIpv6Option": "IPv6 选项",
   "containerMaintenanceTitle": "容器维护",
   "containerMaintenanceCommitTitle": "提交容器",
   "containerMaintenanceCommitMessage": "提交信息（可选）",

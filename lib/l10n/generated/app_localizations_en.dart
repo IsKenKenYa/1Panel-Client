@@ -5356,6 +5356,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get orchestrationComposePin => 'Pin Compose';
+
+  @override
+  String get orchestrationComposeUnpin => 'Unpin Compose';
+
+  @override
   String get orchestrationComposeDelete => 'Delete Compose';
 
   @override
@@ -8965,6 +8971,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dockerResourceLimit => 'Resource limit';
+
+  @override
+  String get dockerRepoSearch => 'Search image repositories';
+
+  @override
+  String get dockerRepoStatus => 'Check repository status';
+
+  @override
+  String get dockerIpv6Option => 'IPv6 options';
 
   @override
   String get containerMaintenanceTitle => 'Container Maintenance';

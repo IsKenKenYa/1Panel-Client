@@ -2254,6 +2254,14 @@
       }
     }
   },
+  "orchestrationComposePin": "Pin Compose",
+  "@orchestrationComposePin": {
+    "description": "Action that pins a compose project"
+  },
+  "orchestrationComposeUnpin": "Unpin Compose",
+  "@orchestrationComposeUnpin": {
+    "description": "Action that unpins a compose project"
+  },
   "orchestrationComposeDelete": "Delete Compose",
   "orchestrationComposeDeleteConfirm": "Stop and remove all containers in {name}?",
   "@orchestrationComposeDeleteConfirm": {
@@ -3812,6 +3820,18 @@
   "dockerResourceLimit": "Resource limit",
   "@dockerResourceLimit": {
     "description": "Section title of container resource limit"
+  },
+  "dockerRepoSearch": "Search image repositories",
+  "@dockerRepoSearch": {
+    "description": "Action that searches image repositories"
+  },
+  "dockerRepoStatus": "Check repository status",
+  "@dockerRepoStatus": {
+    "description": "Action that checks an image repository status"
+  },
+  "dockerIpv6Option": "IPv6 options",
+  "@dockerIpv6Option": {
+    "description": "Action that opens Docker IPv6 options"
   },
   "containerMaintenanceTitle": "Container Maintenance",
   "containerMaintenanceCommitTitle": "Commit Container",

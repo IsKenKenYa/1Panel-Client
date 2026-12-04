@@ -126,6 +126,54 @@ class _DockerConfigPageState extends State<DockerConfigPage> {
     }
   }
 
+  Future<void> _showRepoSearch() async {
+    final l10n = context.l10n;
+    final keyword = await showAdaptiveFormPanel<String>(
+      context,
+      builder: (_) => _SingleTextForm(title: l10n.dockerRepoSearch),
+    );
+    if (keyword == null || !mounted) return;
+    try {
+      final result = await ContainerService().searchRepos(keyword: keyword);
+      if (!mounted) return;
+      final content = result.items
+          .map((repo) => '${repo.name}  ${repo.status}')
+          .join('\n');
+      await TextPreviewSheet.show(
+        context,
+        title: l10n.dockerRepoSearch,
+        content: content.isEmpty ? '-' : content,
+      );
+    } catch (e) {
+      if (mounted) SnackBarUtils.showError(context, l10n.commonOperationFailed);
+    }
+  }
+
+  Future<void> _showRepoStatus() async {
+    final l10n = context.l10n;
+    final idText = await showAdaptiveFormPanel<String>(
+      context,
+      builder: (_) => _SingleTextForm(title: l10n.dockerRepoStatus),
+    );
+    if (idText == null || !mounted) return;
+    final id = int.tryParse(idText.trim());
+    if (id == null) {
+      SnackBarUtils.showError(context, l10n.commonOperationFailed);
+      return;
+    }
+    try {
+      final status = await ContainerService().checkRepoStatus(id);
+      if (!mounted) return;
+      await TextPreviewSheet.show(
+        context,
+        title: l10n.dockerRepoStatus,
+        content: status.toString(),
+      );
+    } catch (e) {
+      if (mounted) SnackBarUtils.showError(context, l10n.commonOperationFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -152,6 +200,10 @@ class _DockerConfigPageState extends State<DockerConfigPage> {
                   _showKeyValue();
                 case 'limit':
                   _showResourceLimit();
+                case 'repoSearch':
+                  _showRepoSearch();
+                case 'repoStatus':
+                  _showRepoStatus();
               }
             },
             itemBuilder: (context) => <PopupMenuEntry<String>>[
@@ -161,7 +213,7 @@ class _DockerConfigPageState extends State<DockerConfigPage> {
               ),
               PopupMenuItem<String>(
                 value: 'ipv6',
-                child: Text(context.l10n.dockerLogMaxFile),
+                child: Text(context.l10n.dockerIpv6Option),
               ),
               PopupMenuItem<String>(
                 value: 'keyvalue',
@@ -170,6 +222,14 @@ class _DockerConfigPageState extends State<DockerConfigPage> {
               PopupMenuItem<String>(
                 value: 'limit',
                 child: Text(context.l10n.dockerResourceLimit),
+              ),
+              PopupMenuItem<String>(
+                value: 'repoSearch',
+                child: Text(context.l10n.dockerRepoSearch),
+              ),
+              PopupMenuItem<String>(
+                value: 'repoStatus',
+                child: Text(context.l10n.dockerRepoStatus),
               ),
             ],
           ),
@@ -348,6 +408,40 @@ class _KeyValueFormState extends State<_KeyValueForm> {
       onConfirm: () async => Navigator.of(context).pop(
         (key: _keyController.text.trim(), value: _valueController.text.trim()),
       ),
+    );
+  }
+}
+
+/// 单个文本输入表单。
+class _SingleTextForm extends StatefulWidget {
+  const _SingleTextForm({required this.title});
+
+  final String title;
+
+  @override
+  State<_SingleTextForm> createState() => _SingleTextFormState();
+}
+
+class _SingleTextFormState extends State<_SingleTextForm> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppFormPanel(
+      title: widget.title,
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'value'),
+      ),
+      onConfirm: () async =>
+          Navigator.of(context).pop(_controller.text.trim()),
     );
   }
 }
