@@ -55,6 +55,26 @@ class _FakeWebsiteConfigService extends WebsiteConfigService {
   int? lastRuntimeId;
   int crossSiteCallCount = 0;
   bool? lastCrossSiteEnabled;
+  int composerCallCount = 0;
+  String? lastComposerCommand;
+  String? lastComposerDir;
+  String? lastComposerUser;
+  String? lastComposerExt;
+
+  @override
+  Future<void> executeComposer({
+    required int websiteId,
+    required String command,
+    required String dir,
+    required String user,
+    String? extCommand,
+  }) async {
+    composerCallCount += 1;
+    lastComposerCommand = command;
+    lastComposerDir = dir;
+    lastComposerUser = user;
+    lastComposerExt = extCommand;
+  }
 
   @override
   Future<void> changeCrossSiteAccess({
@@ -174,5 +194,35 @@ void main() {
     final disabled = await provider.toggleCrossSite(false);
     expect(disabled, isTrue);
     expect(configService.lastCrossSiteEnabled, isFalse);
+  });
+
+  test('WebsiteConfigProvider forwards composer parameters', () async {
+    final websiteRepository = _FakeWebsiteRepository(
+      currentRuntimeId: 11,
+      runtimes: const <RuntimeInfo>[RuntimeInfo(id: 11, name: 'php-8.2')],
+    );
+    final configService = _FakeWebsiteConfigService(
+      onUpdatePhpVersion: websiteRepository.switchRuntime,
+    );
+    final provider = WebsiteConfigProvider(
+      websiteId: 1,
+      service: configService,
+      websiteRepository: websiteRepository,
+    );
+
+    final ok = await provider.executeComposer(
+      command: 'install',
+      dir: '/var/www/example',
+      user: 'www-data',
+      extCommand: '--no-dev',
+    );
+
+    expect(ok, isTrue);
+    expect(configService.composerCallCount, 1);
+    expect(configService.lastComposerCommand, 'install');
+    expect(configService.lastComposerDir, '/var/www/example');
+    expect(configService.lastComposerUser, 'www-data');
+    expect(configService.lastComposerExt, '--no-dev');
+    expect(provider.isExecutingComposer, isFalse);
   });
 }
