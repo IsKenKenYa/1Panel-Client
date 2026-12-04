@@ -112,6 +112,7 @@ void main(List<String> args) {
 
 List<String> _dartPages(String root) {
   final pages = <String>{};
+  final pageClassPattern = RegExp(r'class\s+\w+Page\b');
   for (final entity in Directory(p.join(root, 'lib/features'))
       .listSync(recursive: true)
       .whereType<File>()) {
@@ -119,9 +120,15 @@ List<String> _dartPages(String root) {
       continue;
     }
     final name = p.basename(entity.path);
-    if (name.endsWith('_page.dart') || entity.path.contains('/pages/')) {
-      pages.add(entity.path);
+    final looksLikePage =
+        name.endsWith('_page.dart') || entity.path.contains('/pages/');
+    if (!looksLikePage) {
+      continue;
     }
+    if (!pageClassPattern.hasMatch(entity.readAsStringSync())) {
+      continue;
+    }
+    pages.add(entity.path);
   }
   for (final entity in Directory(p.join(root, 'lib/ui'))
       .listSync(recursive: true)
