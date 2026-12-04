@@ -611,11 +611,11 @@
 
 - 对应问题：`/websites/batch/ssl` 没有客户端与界面。
 - 前置：无。
-- 状态：待领取（I-148 登记；`/websites/rewrite/custom` 已在 I-149 完成，`/websites/crosssite` 已在 I-150 完成，`/websites/exec/composer` 已在 I-151 完成）。
-- 现象：上游前端在 `views/website/website/batch-op/https.vue`，从网站列表勾选多个站点后批量启用或关闭 HTTPS，涉及证书选择与协议参数。
-- 处理方式：在网站列表批量操作里加入批量 HTTPS 入口，先复用现有证书选择组件，再补请求模型与服务方法。
-- 验收：批量 HTTPS 可用；`check_flutter_ui_guards` 通过；至少一条 widget 用例覆盖证书选择与提交。
-- 风险：请求体字段较多（`SSLProtocol`、`algorithm`、`httpConfig`、`httpsPorts` 等），需要先确认默认值来源；证书选择组件的复用位置尚未确认。
+- 状态：已完成（I-148 登记，I-152 完成；同批的 `/websites/rewrite/custom` 在 I-149、`/websites/crosssite` 在 I-150、`/websites/exec/composer` 在 I-151 完成）。
+- 交付：模型 `WebsiteBatchHttps`、客户端 `batchSetHttps`、仓库与状态层方法、网站列表批量操作里的「设置 HTTPS」入口；表单含启用开关、证书选择与 HTTP 配置模式。
+- 验收：`flutter analyze` 通过；状态层用例覆盖证书编号与模式透传；`check_flutter_ui_guards` 通过。
+- 残留：协议列表、加密算法与 HSTS 子域开关沿用默认值，界面没有给出编辑入口；批量任务日志没有接任务面板。
+- 风险：证书列表取全部证书的第一页，证书很多时需要加分页或搜索。
 
 ### T-B36 网站分组迁移的产品确认
 
