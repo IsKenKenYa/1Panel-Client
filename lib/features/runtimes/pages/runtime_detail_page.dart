@@ -83,6 +83,10 @@ class _RuntimeDetailPageState extends State<RuntimeDetailPage> {
               ),
             ],
             bottom: TabBar(
+              indicatorPadding: const EdgeInsets.symmetric(
+                horizontal: 3,
+                vertical: 6,
+              ),
               tabs: <Tab>[
                 Tab(text: l10n.runtimeOverviewTab),
                 Tab(text: l10n.runtimeConfigTab),

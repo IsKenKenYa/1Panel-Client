@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/providers/node_scripts_provider.dart';
 import 'package:onepanel_client/features/runtimes/utils/runtime_l10n_helper.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
-import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/snackbar_utils.dart';
@@ -62,33 +63,48 @@ class _NodeScriptsPageState extends State<NodeScriptsPage> {
             emptyDescription: provider.codeDir.isEmpty
                 ? l10n.runtimeFormCodeDirRequired
                 : l10n.runtimeEmptyDescription,
-            child: ListView(
-              padding: AppDesignTokens.cardPadding,
-              children: <Widget>[
-                if (provider.codeDir.isNotEmpty)
-                  Text('${l10n.runtimeFieldCodeDir}: ${provider.codeDir}'),
-                if (provider.isRunning ||
-                    provider.hasExecutionFeedback ||
-                    provider.runErrorMessage != null) ...<Widget>[
-                  const SizedBox(height: 12),
-                  _buildExecutionFeedbackCard(context, provider),
-                ],
-                const SizedBox(height: 8),
-                ...provider.items.map(
-                  (item) => Card(
-                    child: ListTile(
-                      title: Text(item.name),
-                      subtitle: Text(item.script),
-                      trailing: FilledButton.tonal(
-                        onPressed: provider.isRunning
-                            ? null
-                            : () => _runScript(item.name),
-                        child: Text(l10n.scriptLibraryRunAction),
+            child: AdaptiveWidthContainer(
+              maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+              child: ListView(
+                padding: AppDesignTokens.scrollPagePadding(context),
+                children: <Widget>[
+                  if (provider.codeDir.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppDesignTokens.spacingSm,
+                      ),
+                      child: Text(
+                        '${l10n.runtimeFieldCodeDir}: ${provider.codeDir}',
                       ),
                     ),
-                  ),
-                ),
-              ],
+                  if (provider.isRunning ||
+                      provider.hasExecutionFeedback ||
+                      provider.runErrorMessage != null) ...<Widget>[
+                    _buildExecutionFeedbackCard(context, provider),
+                    const SizedBox(height: AppDesignTokens.spacingMd),
+                  ],
+                  for (final item in provider.items)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppDesignTokens.spacingSm,
+                      ),
+                      child: AppCard(
+                        leading: const SectionEntryIconBadge(
+                          icon: Icons.terminal_outlined,
+                          color: AppDesignTokens.accentOrange,
+                        ),
+                        title: item.name,
+                        subtitle: Text(item.script),
+                        trailing: FilledButton.tonal(
+                          onPressed: provider.isRunning
+                              ? null
+                              : () => _runScript(item.name),
+                          child: Text(l10n.scriptLibraryRunAction),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         );

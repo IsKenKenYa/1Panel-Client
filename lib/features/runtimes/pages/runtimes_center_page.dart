@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -81,96 +83,140 @@ class _RuntimesCenterPageState extends State<RuntimesCenterPage> {
               tooltip: l10n.commonCreate,
             ),
           ],
-          body: Column(
-            children: <Widget>[
-              Padding(
-                padding: AppDesignTokens.cardPadding,
-                child: Column(
-                  children: <Widget>[
-                    RuntimeTypeSelectorWidget(
-                      selectedType: provider.selectedType,
-                      onChanged: (value) async {
-                        provider.updateType(value);
-                        await provider.load();
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    ModuleSearchField(
-                      controller: _searchController,
-                      onChanged: provider.updateKeyword,
-                      onSubmitted: (_) => provider.load(),
-                      hintText: l10n.runtimeSearchHint,
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: <Widget>[
-                        _statusChip(provider, '', runtimeStatusLabel(l10n, '')),
-                        _statusChip(
-                          provider,
-                          'Running',
-                          runtimeStatusLabel(l10n, 'Running'),
-                        ),
-                        _statusChip(
-                          provider,
-                          'Stopped',
-                          runtimeStatusLabel(l10n, 'Stopped'),
-                        ),
-                        _statusChip(
-                          provider,
-                          'Error',
-                          runtimeStatusLabel(l10n, 'Error'),
-                        ),
-                      ],
-                    ),
-                  ],
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    children: <Widget>[
+                      RuntimeTypeSelectorWidget(
+                        selectedType: provider.selectedType,
+                        onChanged: (value) async {
+                          provider.updateType(value);
+                          await provider.load();
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      ModuleSearchField(
+                        controller: _searchController,
+                        onChanged: provider.updateKeyword,
+                        onSubmitted: (_) => provider.load(),
+                        hintText: l10n.runtimeSearchHint,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: <Widget>[
+                          _statusChip(provider, '', runtimeStatusLabel(l10n, '')),
+                          _statusChip(
+                            provider,
+                            'Running',
+                            runtimeStatusLabel(l10n, 'Running'),
+                          ),
+                          _statusChip(
+                            provider,
+                            'Stopped',
+                            runtimeStatusLabel(l10n, 'Stopped'),
+                          ),
+                          _statusChip(
+                            provider,
+                            'Error',
+                            runtimeStatusLabel(l10n, 'Error'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage:
-                      localizeRuntimeError(l10n, provider.errorMessage),
-                  onRetry: provider.load,
-                  emptyTitle: l10n.runtimeEmptyTitle,
-                  emptyDescription: l10n.runtimeEmptyDescription,
-                  child: RefreshIndicator(
-                    onRefresh: provider.load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.items[index];
-                        return RuntimeSummaryCardWidget(
-                          item: item,
-                          onOpenDetail: () => Navigator.pushNamed(
-                            context,
-                            AppRoutes.runtimeDetail,
-                            arguments:
-                                RuntimeDetailArgs(runtimeId: item.id ?? 0),
-                          ),
-                          onEdit: () => Navigator.pushNamed(
-                            context,
-                            AppRoutes.runtimeForm,
-                            arguments: RuntimeFormArgs(runtimeId: item.id),
-                          ),
-                          onDelete: () => _delete(item),
-                          onStart: () => _operate(item, 'up'),
-                          onStop: () => _operate(item, 'down'),
-                          onRestart: () => _operate(item, 'restart'),
-                          canEdit: provider.canEdit(item),
-                          canStart: provider.canStart(item),
-                          canStop: provider.canStop(item),
-                          canRestart: provider.canRestart(item),
-                        );
-                      },
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage:
+                        localizeRuntimeError(l10n, provider.errorMessage),
+                    onRetry: provider.load,
+                    emptyTitle: l10n.runtimeEmptyTitle,
+                    emptyDescription: l10n.runtimeEmptyDescription,
+                    child: RefreshIndicator(
+                      onRefresh: provider.load,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns = constraints.maxWidth >= 820 ? 2 : 1;
+                          final rowCount =
+                              (provider.items.length + columns - 1) ~/ columns;
+                          const gap = AppDesignTokens.spacingMd;
+                          final bottomPad = shellListBottomPadding(context);
+
+                          Widget buildCard(RuntimeInfo item) =>
+                              RuntimeSummaryCardWidget(
+                                item: item,
+                                onOpenDetail: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.runtimeDetail,
+                                  arguments:
+                                      RuntimeDetailArgs(runtimeId: item.id ?? 0),
+                                ),
+                                onEdit: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.runtimeForm,
+                                  arguments: RuntimeFormArgs(runtimeId: item.id),
+                                ),
+                                onDelete: () => _delete(item),
+                                onStart: () => _operate(item, 'up'),
+                                onStop: () => _operate(item, 'down'),
+                                onRestart: () => _operate(item, 'restart'),
+                                canEdit: provider.canEdit(item),
+                                canStart: provider.canStart(item),
+                                canStop: provider.canStop(item),
+                                canRestart: provider.canRestart(item),
+                              );
+
+                          return ListView.builder(
+                            padding: EdgeInsets.fromLTRB(
+                              16,
+                              0,
+                              16,
+                              16 + bottomPad.bottom,
+                            ),
+                            itemCount: rowCount,
+                            itemBuilder: (context, rowIndex) {
+                              final start = rowIndex * columns;
+                              if (columns == 1) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: gap),
+                                  child: buildCard(provider.items[start]),
+                                );
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: gap),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (var col = 0; col < columns; col++) ...[
+                                      if (col > 0) const SizedBox(width: gap),
+                                      Expanded(
+                                        child: start + col <
+                                                provider.items.length
+                                            ? buildCard(
+                                                provider.items[start + col],
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

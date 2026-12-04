@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
 import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/providers/php_extensions_provider.dart';
 import 'package:onepanel_client/features/runtimes/utils/runtime_l10n_helper.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
-import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
-import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
-import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/snackbar_utils.dart';
@@ -70,65 +69,72 @@ class _PhpExtensionsPageState extends State<PhpExtensionsPage> {
               tooltip: l10n.commonCreate,
             ),
           ],
-          body: Column(
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: ModuleSearchField(
-                  controller: _searchController,
-                  onChanged: provider.updateKeyword,
-                  hintText: l10n.commonSearch,
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: ModuleSearchField(
+                    controller: _searchController,
+                    onChanged: provider.updateKeyword,
+                    hintText: l10n.commonSearch,
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage:
-                      localizeRuntimeError(l10n, provider.errorMessage),
-                  onRetry: provider.load,
-                  emptyTitle: l10n.runtimeEmptyTitle,
-                  emptyDescription: l10n.runtimeEmptyDescription,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    children: <Widget>[
-                      for (final item in provider.filteredItems) ...<Widget>[
-                        _buildItemCard(context, provider, item),
-                        const SizedBox(height: 10),
-                      ],
-                      const SizedBox(height: 8),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage:
+                        localizeRuntimeError(l10n, provider.errorMessage),
+                    onRetry: provider.load,
+                    emptyTitle: l10n.runtimeEmptyTitle,
+                    emptyDescription: l10n.runtimeEmptyDescription,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      children: <Widget>[
+                        for (final item in provider.filteredItems) ...<Widget>[
+                          _buildItemCard(context, provider, item),
+                          const SizedBox(height: 10),
+                        ],
+                        const SizedBox(height: 8),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                l10n.phpExtensionsRecordsTitle(
+                                  l10n.operationsPhpExtensionsTitle,
+                                ),
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: provider.isOperating
+                                  ? null
+                                  : () => _showRecordDialog(),
+                              icon: const Icon(Icons.add_outlined),
+                              label: Text(l10n.commonCreate),
+                            ),
+                          ],
+                        ),
+                        if (provider.extensionRecords.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
                             child: Text(
-                              l10n.phpExtensionsRecordsTitle(l10n.operationsPhpExtensionsTitle),
-                              style: Theme.of(context).textTheme.titleMedium,
+                              l10n.runtimeEmptyDescription,
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ),
-                          TextButton.icon(
-                            onPressed: provider.isOperating
-                                ? null
-                                : () => _showRecordDialog(),
-                            icon: const Icon(Icons.add_outlined),
-                            label: Text(l10n.commonCreate),
-                          ),
-                        ],
-                      ),
-                      if (provider.extensionRecords.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            l10n.runtimeEmptyDescription,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                      for (final record in provider.extensionRecords) ...<Widget>[
-                        Card(
-                          child: ListTile(
-                            title: Text(record.name),
+                        for (final record in provider.extensionRecords) ...<Widget>[
+                          AppCard(
+                            leading: const SectionEntryIconBadge(
+                              icon: Icons.extension_outlined,
+                              color: AppDesignTokens.accentIndigo,
+                            ),
+                            title: record.name,
                             subtitle: Text(record.extensions),
                             trailing: Wrap(
-                              spacing: 8,
+                              spacing: 4,
                               children: <Widget>[
                                 IconButton(
                                   onPressed: provider.isOperating
@@ -141,20 +147,23 @@ class _PhpExtensionsPageState extends State<PhpExtensionsPage> {
                                   onPressed: provider.isOperating
                                       ? null
                                       : () => _deleteRecord(record),
-                                  icon: const Icon(Icons.delete_outline),
+                                  icon: Icon(
+                                    Icons.delete_outline,
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
                                   tooltip: l10n.commonDelete,
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
+                          const SizedBox(height: 10),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
