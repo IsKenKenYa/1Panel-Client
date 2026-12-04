@@ -65,11 +65,11 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 71 | 需要在后续批次接到界面或删除；端口、绑定地址、文件历史、终端 AI 与文件 AI 设置已在 I-171 至 I-174 接到界面；单键读取与描述保存已在 I-175 删除 |
+| 无调用方方法 | 70 | 需要在后续批次接到界面或删除；`setting_v2` 只剩全量设置读取一条 |
 
 ## 4. `setting_v2` 抽查记录
 
-抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点里，10 条是「服务端提供、客户端没有界面入口」的能力，2 条（单键读取、描述保存）上游前端也没有调用方。I-171 至 I-174 把端口设置、绑定地址、文件历史、终端 AI 与文件 AI 接到界面，I-175 删除单键读取与描述保存两个客户端方法，剩下 2 条（全量设置读取、SSH 连接检查）归 T-B42。
+抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点里，10 条是「服务端提供、客户端没有界面入口」的能力，2 条（单键读取、描述保存）上游前端也没有调用方。I-171 至 I-174 把端口设置、绑定地址、文件历史、终端 AI 与文件 AI 接到界面，I-175 删除单键读取与描述保存两个客户端方法，I-176 把 SSH 连接检查接到终端设置页；`setting_v2` 只剩全量设置读取一条待处理。
 
 | 方法 | 路径 | 判定 | 处理 |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@
 | `updateFilesAi` | `/settings/files/ai/update` | 同上 | 已完成 |
 | `searchTerminalAi` | `/settings/terminal/ai/search` | 终端 AI 设置已在 I-173 接到终端设置页 | 已完成 |
 | `updateTerminalAi` | `/settings/terminal/ai/update` | 同上 | 已完成 |
-| `checkSshConnection` | `/settings/ssh/check` | SSH 连接检查无界面入口；`ssh_v2` 只有 `/settings/ssh/check/info`，这条路径没有第二处定义 | 归入 T-B42 |
+| `checkSshConnection` | `/settings/ssh/check` | 终端设置页的「测试已保存的连接」已在 I-176 接到界面，返回类型改为布尔 | 已完成 |
 
 重名导致的误判风险：`deleteBackupAccount`、`getBackupAccountOptions` 这类方法名在备份模块也存在，按名字查调用方会误判为「有调用方」。抽查时逐个看 `lib/` 里调用点使用的 API 实例类型，`setting_v2` 的聚合读取只保留设置页与原生通道真实使用的那几个。
 
