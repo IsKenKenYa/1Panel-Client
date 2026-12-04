@@ -61,14 +61,6 @@ extension FilesProviderFavoritesTransferMixin on FilesProvider {
     }
   }
 
-  Future<void> toggleFavorite(FileInfo file) async {
-    if (_data.isFavorite(file.path)) {
-      await removeFromFavorites(file.path);
-    } else {
-      await addToFavorites(file);
-    }
-  }
-
   Future<void> wgetDownload({
     required String url,
     required String name,
@@ -127,11 +119,6 @@ extension FilesProviderFavoritesTransferMixin on FilesProvider {
         ),
       );
     }
-    _emitChange();
-  }
-
-  void clearWgetStatus() {
-    _data = _data.copyWith(wgetStatus: null);
     _emitChange();
   }
 

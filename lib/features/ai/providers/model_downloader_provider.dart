@@ -154,14 +154,13 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     });
   }
 
-  Future<void> setFeaturedSync(bool enabled) async {
-    await _mutate(() => _service.updateFeaturedSyncStatus(enabled));
-  }
-
   Future<void> downloadFeatured(FeaturedModel model, {String? source}) async {
     final sourceKey = source ??
         (model.sources.isEmpty ? 'hf' : model.sources.first);
-    final repoID = model.sourceModelIds[sourceKey] ?? model.repoID;
+    final repoID = model.sourceModelIds[sourceKey] ??
+        model.sourceModelIds[
+            sourceKey.toLowerCase() == 'huggingface' ? 'hf' : sourceKey] ??
+        model.repoID;
     await _mutate(() => _download(repoID, sourceKey));
   }
 
@@ -216,12 +215,6 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     await search(source: _searchSource, sort: sort);
   }
 
-  Future<ModelInfo> loadModelInfo(String repoID, {String source = 'hf'}) async {
-    return source == 'hf'
-        ? _service.getHuggingFaceInfo(repoID)
-        : _service.getModelScopeInfo(repoID);
-  }
-
   Future<void> downloadModel({
     required String repoID,
     required String source,
@@ -235,7 +228,8 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     String source, {
     String downloadType = 'all',
   }) async {
-    if (source == 'hf') {
+    final normalized = source.trim().toLowerCase();
+    if (normalized == 'hf' || normalized == 'huggingface') {
       await _service.downloadHuggingFace(
         repoID: repoID,
         downloadType: downloadType,

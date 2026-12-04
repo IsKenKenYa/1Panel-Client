@@ -50,10 +50,6 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
     }
   }
 
-  bool isOperatingKey(String key) {
-    return _operationKeys.contains(key);
-  }
-
   Future<bool> createDnsAccount({
     required String name,
     required String type,

@@ -159,15 +159,6 @@ class SecurityGatewayCenterProvider extends ChangeNotifier with SafeChangeNotifi
     }
   }
 
-  String recentSnapshotSummary(String scopePrefix) {
-    for (final snapshot in recentSnapshots) {
-      if (snapshot.scope.startsWith(scopePrefix)) {
-        return snapshot.summary;
-      }
-    }
-    return 'No recent local snapshot';
-  }
-
   bool _isExpiringSoon(String? expiration) {
     final days = daysUntilExpiration(expiration);
     return days != null && days >= 0 && days <= 30;

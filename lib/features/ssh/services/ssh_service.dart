@@ -118,12 +118,4 @@ class SSHService {
   Future<void> disconnectSession(int pid) => _repository.disconnectSession(pid);
 
   Future<void> closeSessions() => _repository.closeSessions();
-
-  String listenAddressLabel(SshInfo info) {
-    final listenAddress = info.listenAddress.trim();
-    if (listenAddress.isEmpty || listenAddress == '0.0.0.0,::') {
-      return '0.0.0.0,:::${info.port}';
-    }
-    return listenAddress;
-  }
 }

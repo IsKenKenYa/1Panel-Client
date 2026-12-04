@@ -223,11 +223,6 @@ class CronjobFormProvider extends ChangeNotifier with SafeChangeNotifier, AsyncS
     notifyListeners();
   }
 
-  void updateScopes(List<String> scopes) {
-    _draft = _draft.copyWith(scopes: scopes);
-    notifyListeners();
-  }
-
   void updateBackupAccounts({
     List<int>? sourceAccountItems,
     int? downloadAccountID,

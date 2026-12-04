@@ -196,10 +196,6 @@ extension FilesProviderBrowserMixin on FilesProvider {
   Future<String> getFileContent(String path) async =>
       _service.getFileContent(path);
 
-  Future<void> saveFileContent(String path, String content) async {
-    await _service.updateFileContent(path, content);
-  }
-
   Future<Map<String, String>> loadFileRemarks(List<String> paths) async {
     appLogger.dWithPackage(
         'files_provider', 'loadFileRemarks: paths=${paths.length}');

@@ -34,6 +34,11 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
   String? _error;
 
   List<AppInstallInfo> get installedApps => _installedApps;
+  List<AppInstallInfo> get updatableApps => _installedApps
+      .where((app) => app.canUpdate == true)
+      .toList(growable: false);
+  int get updatableCount =>
+      _installedApps.where((app) => app.canUpdate == true).length;
   AppStats get stats => _stats;
   bool get isLoading => _isLoading;
   String? get error => _error;
@@ -54,19 +59,6 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
   void dispose() {
     stopPolling();
     super.dispose();
-  }
-
-  void startPolling() {
-    if (isDisposed) return;
-    stopPolling();
-    // 立即加载一次
-    loadInstalledApps(silent: true);
-    // 每5秒轮询一次
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!isDisposed) {
-        loadInstalledApps(silent: true);
-      }
-    });
   }
 
   void stopPolling() {

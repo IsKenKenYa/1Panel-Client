@@ -83,11 +83,6 @@ class WebsiteSiteSslProvider extends ChangeNotifier with SafeChangeNotifier {
     );
   }
 
-  void selectCertificate(WebsiteSSL? certificate) {
-    selectedCertificate = certificate;
-    stageHttpsStrategy(certificate: certificate);
-  }
-
   void stageHttpsStrategy({
     bool? enable,
     String? httpConfig,

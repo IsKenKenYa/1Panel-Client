@@ -138,10 +138,4 @@ class WebsiteSslRepository {
     final api = await _ensureSslApi();
     return api.downloadSSLBytes(id);
   }
-
-  Future<List<Map<String, dynamic>>> getSslOptions() async {
-    final api = await _ensureSslApi();
-    final response = await api.getSSLOptions();
-    return response.data ?? const <Map<String, dynamic>>[];
-  }
 }

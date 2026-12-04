@@ -132,12 +132,6 @@ abstract final class LogSanitizer {
   }
 
   /// 保留回环、未指定、链路本地与唯一本地地址；其余（含公网单播）都脱敏。
-  static bool isPrivateIpv6(String ip) {
-    final groups = _parseIpv6(ip);
-    if (groups == null) return true;
-    return isPrivateIpv6Groups(groups);
-  }
-
   static bool isPrivateIpv6Groups(List<int> groups) {
     if (groups.length != 8) return true;
     final first = groups[0];
