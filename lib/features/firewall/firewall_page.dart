@@ -47,7 +47,13 @@ class FirewallPage extends StatelessWidget {
             ),
           ),
         ],
-        bottom: TabBar(tabs: tabs),
+        bottom: TabBar(
+          indicatorPadding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: 6,
+          ),
+          tabs: tabs,
+        ),
         body: KeyedSubtree(
           key: ValueKey('firewall:${serverId ?? 'none'}'),
           child: MultiProvider(
