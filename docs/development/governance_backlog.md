@@ -702,8 +702,8 @@ flowchart TD
 
 - 对应问题：`xcodebuild build-for-testing` 报 `Unable to resolve module dependency: 'Runner'`，RunnerTests 目标无法编译，原生用例（含 I-163 的 iOS 页面清单用例）在本机无法运行。
 - 前置：无。
-- 状态：待领取（I-163 登记）。
-- 现象：宿主应用构建成功，测试目标在模块解析阶段失败；CI 现有命令只跑 `build`，不编译测试目标，因此问题长期未暴露。
-- 处理方式：核对 RunnerTests 的 `TEST_HOST`、模块名与 `@testable import` 配置，修复后把 `build-for-testing` 接入 iOS 与 macOS 工作流。
-- 验收：`xcodebuild build-for-testing` 通过；iOS 页面清单用例至少运行一次并输出通过记录。
-- 风险：苹果平台测试运行依赖模拟器运行环境，修复与验证需要在本机 macOS 完成；macOS 侧同一问题需要一并复核。
+- 状态：已完成（I-163 登记，I-164 完成）。
+- 根因：`-destination 'generic/platform=iOS Simulator'` 在 Xcode 27 上无法解析宿主模块；换成具体模拟器后测试目标正常编译。macOS 侧测试目标还需要先生成 `macos/Flutter/ephemeral` 文件。
+- 交付：新增 `test/scripts/run_ios_native_tests.sh`，从 `simctl` 动态选第一台可用 iPhone，不写死机型；iOS 工作流增加页面清单用例步骤并把脚本加入 `paths`；macOS 命令写进页面覆盖清单。
+- 验收：`ModulePageInventoryTests` 实际运行并 `TEST SUCCEEDED`；macOS `build-for-testing` 成功。
+- 残留：macOS 尚未接入测试步骤；Windows 与鸿蒙仍受本机环境限制无法执行。

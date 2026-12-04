@@ -39,7 +39,7 @@
 | 零引用代码清理 | I-128 至 I-133 | 逐批删除共享、服务、Provider、客户端与功能层的零引用方法，路径从 850 条降到 836 条 |
 | 台账与 ROI 与地图刷新 | I-134 至 I-137 | 任务池与 ROI 表按实测数字更新；迭代记录加主题索引；架构地图的分层规模、依赖计数、原生树规模、模块规模与单一来源条目数字按实测改写 |
 | 在途提交与端点合并与覆盖清单 | I-138 至 I-139 | 161 个在途文件按依赖层分批提交；docker 客户端并入容器客户端，重复端点 57 降到 43；新增接口覆盖清单脚本与文档，模块口径改为按 swagger tags 统计 58 个 |
-| 页面覆盖与端点恢复 | I-140 至 I-163 | 新增页面覆盖清单脚本与文档（Dart 163 个页面、163 个有用例，缺口归零；页面判定要求文件里声明以 `Page` 结尾的类）；恢复工具箱与主机工具十个端点并接到界面，容器与编排批八个端点恢复、其中七个接到界面，认证批七条归一会话传输并补通行密钥登录，终端与虚拟机批收口，覆盖脚本复核到能识别辅助函数与插值写法，自定义伪静态与防跨站攻击与执行 Composer 接到站点配置页，批量设置 HTTPS 接到网站列表，通知渠道改为分页列表，Dart 页面用例从 73 个缺口补到 0；两个覆盖脚本接入 unit 与 CI 阻断，端点排除清单登记 2 条确定路径；iOS 41 个页面加编译期清单用例，原生统计口径改为按声明类名匹配；未覆盖路径从 42 条降到 2 条 |
+| 页面覆盖与端点恢复 | I-140 至 I-164 | 新增页面覆盖清单脚本与文档（Dart 163 个页面、163 个有用例，缺口归零；页面判定要求文件里声明以 `Page` 结尾的类）；恢复工具箱与主机工具十个端点并接到界面，容器与编排批八个端点恢复、其中七个接到界面，认证批七条归一会话传输并补通行密钥登录，终端与虚拟机批收口，覆盖脚本复核到能识别辅助函数与插值写法，自定义伪静态与防跨站攻击与执行 Composer 接到站点配置页，批量设置 HTTPS 接到网站列表，通知渠道改为分页列表，Dart 页面用例从 73 个缺口补到 0；两个覆盖脚本接入 unit 与 CI 阻断，端点排除清单登记 2 条确定路径；iOS 41 个页面加编译期清单用例并在模拟器上跑通，iOS 工作流接入该用例，原生统计口径改为按声明类名匹配；未覆盖路径从 42 条降到 2 条 |
 
 ## I-01 删除无引用实现与未使用依赖
 
@@ -8758,3 +8758,34 @@ Dart 页面缺口归零后，`report_page_coverage.dart --strict` 可以按既�
 - iOS 清单用例只保证页面类型存在，不渲染页面；测试目标当前无法编译，这条用例在本机未实际运行。
 - macOS、Windows 与鸿蒙页面仍未覆盖；Windows 本机没有 dotnet，鸿蒙本机没有 Flutter-OH，两地门禁无法本地执行。
 - Pods 重新生成只影响本机环境，`ios/Pods` 已被 gitignore。
+
+## I-164 修复苹果测试目标并跑通 iOS 页面清单用例
+
+- 日期：2026-12-04
+- 主题：定位并修复 iOS 与 macOS 测试目标无法编译的问题，让 I-163 的页面清单用例真正运行。
+- 对应问题：T-B38。
+
+### 根因与修复
+
+| 平台 | 根因 | 修复 |
+| --- | --- | --- |
+| iOS | `-destination 'generic/platform=iOS Simulator'` 在 Xcode 27 上无法解析宿主模块 | 新增 `test/scripts/run_ios_native_tests.sh`，从 `simctl` 动态选第一台可用 iPhone，再按 `id` 运行测试 |
+| macOS | 缺少 `macos/Flutter/ephemeral` 生成文件 | 先执行 `flutter build macos --debug` 生成，再执行 `build-for-testing` |
+
+iOS 工作流增加「Run iOS page inventory tests」步骤，并把脚本路径加入 `paths` 过滤，避免只改脚本不触发验证。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| iOS 页面清单用例 | `xcodebuild test` 输出 `TEST SUCCEEDED` |
+| iOS 脚本 | `bash test/scripts/run_ios_native_tests.sh -only-testing:RunnerTests/ModulePageInventoryTests` 通过 |
+| macOS 测试目标 | `flutter build macos --debug` 后 `build-for-testing` 输出 `TEST BUILD SUCCEEDED` |
+| `check_workflow_triggers` | 通过：8 个工作流 |
+| `test_runner unit` | 见下一段结果 |
+
+### 已知局限
+
+- macOS 测试步骤尚未接入工作流，下一轮补 macOS 页面清单用例时一并接入。
+- 测试运行依赖本机模拟器与 Xcode 版本，CI 上机型集合不同，脚本已按「第一台可用 iPhone」避免机型漂移。
+- Windows 与鸿蒙仍无本机执行环境。

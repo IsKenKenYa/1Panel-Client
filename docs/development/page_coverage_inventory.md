@@ -38,8 +38,8 @@ Dart 页面从 73 个缺口逐步补到 0，iOS 页面缺口在 I-163 归零；m
 
 | 平台 | 用例所在目录 | 可运行的验证命令 |
 | --- | --- | --- |
-| iOS | `ios/RunnerTests`（XCTest） | `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'generic/platform=iOS Simulator' build` 之后跑测试 scheme |
-| macOS | `macos/RunnerTests`（XCTest） | `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug build` 之后跑测试 scheme |
+| iOS | `ios/RunnerTests`（XCTest） | `bash test/scripts/run_ios_native_tests.sh -only-testing:RunnerTests/ModulePageInventoryTests`（脚本从 simctl 动态选可用 iPhone；generic 目标无法编译测试目标） |
+| macOS | `macos/RunnerTests`（XCTest） | `flutter build macos --debug` 生成 ephemeral 文件后执行 `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'platform=macOS' build-for-testing` |
 | Windows | `windows/runner/native_host/OnePanelNativeHost.Tests`（dotnet test） | `dotnet test windows/runner/native_host/OnePanelNativeHost.Tests/OnePanelNativeHost.Tests.csproj -c Debug` |
 | HarmonyOS | `ohos/entry/src/ohosTest`（ArkTS 测试） | `hvigorw test` 或 DevEco 的 Test 运行；本机未安装 Flutter-OH 与 DevEco 时记为未验证 |
 
