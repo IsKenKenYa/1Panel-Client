@@ -1,5 +1,4 @@
 
-import '../network/api_client_manager.dart';
 import '../../data/models/backup_request_models.dart';
 import '../../data/repositories/backup_repository.dart';
 import '../../data/repositories/cronjob_repository.dart';
@@ -41,9 +40,7 @@ class NativeChannelAutomationReadHandlers {
     if (id == null) {
       throw ArgumentError('id is required');
     }
-    final api = await ApiClientManager.instance.getCronjobApi();
-    final response = await api.loadCronjobInfo(id);
-    final info = response.data;
+    final info = await CronjobRepository().loadCronjobInfo(id);
     if (info == null) {
       return <String, dynamic>{};
     }

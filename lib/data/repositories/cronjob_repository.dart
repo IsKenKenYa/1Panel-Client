@@ -2,6 +2,7 @@ import 'package:onepanel_client/api/v2/cronjob_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/cronjob_form_request_models.dart';
+import 'package:onepanel_client/data/models/cronjob_form_response_models.dart';
 import 'package:onepanel_client/data/models/cronjob_list_models.dart';
 import 'package:onepanel_client/data/models/cronjob_record_models.dart';
 import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
@@ -128,5 +129,11 @@ class CronjobRepository {
     final api = await _ensureApi();
     final response = await api.getScriptOptions();
     return response.data ?? const <CronjobScriptOption>[];
+  }
+
+  /// 计划任务详情（编辑表单回写用）。
+  Future<CronjobOperateResponse?> loadCronjobInfo(int id) async {
+    final api = await _ensureApi();
+    return (await api.loadCronjobInfo(id)).data;
   }
 }

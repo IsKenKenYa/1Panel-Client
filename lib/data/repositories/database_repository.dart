@@ -77,6 +77,11 @@ class DatabaseRepository {
     return (await api.checkRemoteDatabase(request)).data ?? false;
   }
 
+  Future<void> createRemoteDatabase(Map<String, dynamic> request) async {
+    final api = await _getApi();
+    await api.createRemoteDatabase(request);
+  }
+
   Future<void> updateRemoteDatabase(Map<String, dynamic> request) async {
     final api = await _getApi();
     await api.updateRemoteDatabase(request);

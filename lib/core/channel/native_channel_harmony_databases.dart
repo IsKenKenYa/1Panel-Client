@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import '../../api/v2/database_v2.dart';
 import '../../data/models/backup_account_models.dart' as backup;
 import '../../data/models/database_models.dart';
 import '../../data/models/file_models.dart';
@@ -10,7 +9,6 @@ import '../../features/databases/databases_service.dart';
 import '../../features/databases/services/database_backup_service.dart';
 import '../../features/databases/services/database_user_service.dart';
 import '../config/api_config.dart';
-import '../network/api_client_manager.dart';
 
 class HarmonyDatabaseHandlers {
   static DatabaseScope _scope(Map arguments) =>
@@ -137,9 +135,7 @@ class HarmonyDatabaseHandlers {
 
   static Future<Map<String, dynamic>> getRemoteConfig(dynamic value) async {
     final arguments = value as Map;
-    final api = await ApiClientManager.instance.getDatabaseApi();
-    final response = await api.getRemoteDatabase(arguments['name'] as String);
-    return response.data!;
+    return DatabaseRepository().getRemoteDatabase(arguments['name'] as String);
   }
 
   static Future<void> submitForm(dynamic value) async {
@@ -148,21 +144,19 @@ class HarmonyDatabaseHandlers {
       await DatabasesService().submitForm(_input(arguments));
       return;
     }
-    final DatabaseV2Api api = await ApiClientManager.instance.getDatabaseApi();
+    final repository = DatabaseRepository();
     final request = _remoteInput(arguments);
     if (request['id'] == null) {
       request.remove('id');
-      await api.createRemoteDatabase(request);
+      await repository.createRemoteDatabase(request);
     } else {
-      await api.updateRemoteDatabase(request);
+      await repository.updateRemoteDatabase(request);
     }
   }
 
   static Future<bool> testConnection(dynamic value) async {
     final arguments = value as Map;
-    final api = await ApiClientManager.instance.getDatabaseApi();
-    final response = await api.checkRemoteDatabase(_remoteInput(arguments));
-    return response.data!;
+    return DatabaseRepository().checkRemoteDatabase(_remoteInput(arguments));
   }
 
   static Future<void> updateDescription(dynamic value) {
