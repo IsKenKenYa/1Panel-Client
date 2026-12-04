@@ -7,6 +7,7 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/host_tool_repository.dart';
 import 'package:onepanel_client/data/models/host_tool_models.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/features/toolbox/services/toolbox_host_tool_service.dart';
 
 /// Supervisor process management page.
 /// Mirrors frontend's toolbox/supervisor page: list/create/operate/config/file.
@@ -56,6 +57,26 @@ class _ToolboxSupervisorPageState extends State<ToolboxSupervisorPage> {
       _load();
     } catch (e) {
       if (mounted) SnackBarUtils.showError(context, context.l10n.commonOperationFailed);
+    }
+  }
+
+  Future<void> _readProcessFile(String name) async {
+    final l10n = context.l10n;
+    try {
+      final content = await ToolboxHostToolService().readProcessFile(
+        name: name,
+        file: 'config',
+      );
+      if (!mounted) return;
+      await TextPreviewSheet.show(
+        context,
+        title: l10n.toolboxProcessFileRead,
+        content: content.isEmpty ? '-' : content,
+      );
+    } catch (e) {
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.commonOperationFailed);
+      }
     }
   }
 
@@ -186,6 +207,15 @@ class _ToolboxSupervisorPageState extends State<ToolboxSupervisorPage> {
                                                   name,
                                                   'restart',
                                                 ),
+                                              ),
+                                              IconButton(
+                                                icon: const Icon(
+                                                  Icons.description_outlined,
+                                                ),
+                                                tooltip:
+                                                    l10n.toolboxProcessFileRead,
+                                                onPressed: () =>
+                                                    _readProcessFile(name),
                                               ),
                                             ],
                                           ),

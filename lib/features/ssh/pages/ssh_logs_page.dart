@@ -10,6 +10,7 @@ import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffol
 import 'package:onepanel_client/features/ssh/providers/ssh_logs_provider.dart';
 import 'package:onepanel_client/features/ssh/widgets/ssh_log_card_widget.dart';
 import 'package:onepanel_client/features/ssh/widgets/ssh_section_nav_widget.dart';
+import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -55,6 +56,11 @@ class _SshLogsPageState extends State<SshLogsPage> {
               onPressed: provider.isExporting ? null : _exportLogs,
               icon: const Icon(Icons.download_outlined),
               tooltip: l10n.commonExport,
+            ),
+            IconButton(
+              onPressed: provider.isLoading ? null : _cleanLogs,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              tooltip: l10n.sshLogsClean,
             ),
             IconButton(
               onPressed: provider.isLoading ? null : provider.load,
@@ -158,6 +164,25 @@ class _SshLogsPageState extends State<SshLogsPage> {
     );
     if (!mounted) return;
     SnackBarUtils.showSuccess(context, context.l10n.sshLogCopied);
+  }
+
+  Future<void> _cleanLogs() async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.sshLogsClean,
+      message: l10n.sshLogsClean,
+      confirmLabel: l10n.commonConfirm,
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await context.read<SshLogsProvider>().cleanLogs();
+    if (!mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonOperationSuccess);
+    } else {
+      SnackBarUtils.showError(context, l10n.commonOperationFailed);
+    }
   }
 
   Future<void> _exportLogs() async {

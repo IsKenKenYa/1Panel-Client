@@ -47,6 +47,15 @@ class _ToolboxFtpPageState extends State<ToolboxFtpPage>
     return ServerAwarePageScaffold(
       title: l10n.toolboxFtpTitle,
       onServerChanged: () => context.read<ToolboxFtpProvider>().load(),
+      actions: <Widget>[
+        IconButton(
+          onPressed: provider.isBusy
+              ? null
+              : () => _showLogs(context, provider),
+          icon: const Icon(Icons.receipt_long_outlined),
+          tooltip: l10n.toolboxFtpLogs,
+        ),
+      ],
       body: PartialErrorToastListener(
         errorMessage: provider.error,
         hasCachedData: provider.users.isNotEmpty || base.status != null,

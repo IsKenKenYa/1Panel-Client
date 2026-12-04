@@ -62,6 +62,55 @@ mixin _ToolboxFtpPageActionsPart on State<ToolboxFtpPage> {
           : (provider.error ?? l10n.commonSaveFailed),
     );
   }
+
+  Future<void> _showLogs(
+    BuildContext context,
+    ToolboxFtpProvider provider,
+  ) async {
+    final l10n = context.l10n;
+    if (provider.users.isEmpty) {
+      SnackBarUtils.showError(context, l10n.toolboxFtpLogs);
+      return;
+    }
+    final selected = await showAppSelectionDialog<FtpInfo>(
+      context,
+      title: l10n.toolboxFtpLogs,
+      builder: (dialogContext) => ListView(
+        shrinkWrap: true,
+        children: <Widget>[
+          for (final user in provider.users)
+            ListTile(
+              title: Text(user.user ?? user.path ?? ''),
+              onTap: () => Navigator.of(dialogContext).pop(user),
+            ),
+        ],
+      ),
+    );
+    if (selected == null || !context.mounted) return;
+    final id = selected.id;
+    if (id == null) {
+      SnackBarUtils.showError(context, l10n.commonOperationFailed);
+      return;
+    }
+    final ok = await provider.loadLogs(id);
+    if (!context.mounted) return;
+    if (!ok) {
+      SnackBarUtils.showError(
+        context,
+        provider.error ?? l10n.commonOperationFailed,
+      );
+      return;
+    }
+    final logs = provider.ftpLogs?.items ?? const <Map<String, dynamic>>[];
+    final content = logs
+        .map((item) => '${item['createdAt'] ?? ''}  ${item['status'] ?? ''}')
+        .join('\n');
+    await TextPreviewSheet.show(
+      context,
+      title: l10n.toolboxFtpLogs,
+      content: content.isEmpty ? '-' : content,
+    );
+  }
 }
 
 class _FtpUserForm extends StatefulWidget {

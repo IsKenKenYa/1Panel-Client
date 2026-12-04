@@ -8,6 +8,7 @@ import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_provider.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_device_info_widget.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/shared/widgets/forms/raw_config_form.dart';
 import 'package:provider/provider.dart';
 
 part 'toolbox_device_page_actions_part.dart';

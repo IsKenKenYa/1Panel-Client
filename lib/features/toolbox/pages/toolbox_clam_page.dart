@@ -50,6 +50,15 @@ class _ToolboxClamPageState extends State<ToolboxClamPage>
 
     return ServerAwarePageScaffold(
       title: l10n.toolboxClamTitle,
+      actions: <Widget>[
+        IconButton(
+          onPressed: provider.isMutating || provider.isLoading
+              ? null
+              : () => _updateStatus(context, provider),
+          icon: const Icon(Icons.tune_outlined),
+          tooltip: l10n.toolboxClamUpdateStatus,
+        ),
+      ],
       body: ToolboxSnapshotList(
         hasSnapshot: provider.hasSnapshot,
         isLoading: provider.isLoading,

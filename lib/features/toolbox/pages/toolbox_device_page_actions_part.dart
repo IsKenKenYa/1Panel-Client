@@ -135,7 +135,10 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
         .join('\n');
     final result = await showAdaptiveFormPanel<String>(
       context,
-      builder: (_) => _RawConfigForm(initial: initial),
+      builder: (_) => RawConfigForm(
+        title: l10n.toolboxDeviceSaveRawConfig,
+        initial: initial,
+      ),
     );
     if (result == null || !context.mounted) return;
     final ok = await provider.saveRawConfig(result);
@@ -148,40 +151,6 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
         provider.error ?? l10n.commonOperationFailed,
       );
     }
-  }
-}
-
-/// 按配置文件原文编辑设备配置。
-class _RawConfigForm extends StatefulWidget {
-  const _RawConfigForm({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_RawConfigForm> createState() => _RawConfigFormState();
-}
-
-class _RawConfigFormState extends State<_RawConfigForm> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AppFormPanel(
-      title: context.l10n.toolboxDeviceSaveRawConfig,
-      content: TextField(
-        controller: _controller,
-        maxLines: 12,
-        minLines: 8,
-      ),
-      onConfirm: () async => Navigator.of(context).pop(_controller.text),
-    );
   }
 }
 

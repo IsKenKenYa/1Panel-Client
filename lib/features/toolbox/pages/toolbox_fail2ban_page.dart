@@ -7,6 +7,7 @@ import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffol
 import 'package:onepanel_client/features/toolbox/providers/toolbox_fail2ban_provider.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_sections_widget.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/shared/widgets/forms/raw_config_form.dart';
 import 'package:provider/provider.dart';
 
 part 'toolbox_fail2ban_page_actions_part.dart';
@@ -38,6 +39,15 @@ class _ToolboxFail2banPageState extends State<ToolboxFail2banPage>
 
     return ServerAwarePageScaffold(
       title: l10n.toolboxFail2banTitle,
+      actions: <Widget>[
+        IconButton(
+          onPressed: provider.isBusy
+              ? null
+              : () => _showRawConfigDialog(context, provider),
+          icon: const Icon(Icons.code_outlined),
+          tooltip: l10n.toolboxFail2banSaveRawConfig,
+        ),
+      ],
       body: ToolboxSnapshotList(
         hasSnapshot: provider.hasSnapshot,
         isLoading: provider.isLoading,

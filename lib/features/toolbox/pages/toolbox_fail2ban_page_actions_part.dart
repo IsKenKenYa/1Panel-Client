@@ -76,6 +76,28 @@ mixin _ToolboxFail2banPageActionsPart on State<ToolboxFail2banPage> {
       SnackBarUtils.showError(context, provider.error ?? l10n.commonSaveFailed);
     }
   }
+
+  Future<void> _showRawConfigDialog(
+    BuildContext context,
+    ToolboxFail2banProvider provider,
+  ) async {
+    final l10n = context.l10n;
+    final result = await showAdaptiveFormPanel<String>(
+      context,
+      builder: (_) => RawConfigForm(
+        title: l10n.toolboxFail2banSaveRawConfig,
+        initial: provider.configText,
+      ),
+    );
+    if (result == null || !context.mounted) return;
+    final ok = await provider.saveRawConfig(result);
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(context, provider.error ?? l10n.commonSaveFailed);
+    }
+  }
 }
 
 class _Fail2banConfigForm extends StatefulWidget {
