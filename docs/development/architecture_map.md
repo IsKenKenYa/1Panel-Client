@@ -297,7 +297,7 @@ flowchart LR
 | 说法 | 含义 | 权威来源 |
 | --- | --- | --- |
 | 功能模块 | `lib/features` 下的一级目录，共 33 个 | `check_doc_metrics.dart` 的目录统计 |
-| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 34 个，对应 `lib/api/v2` 下的 38 个客户端文件 | `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json` 的分组 |
+| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 58 个，对应 `lib/api/v2` 下的 38 个客户端文件 | `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json` 的分组 |
 
 33 个功能模块全部位于 `lib/features`，按业务归属可以分成四组：
 

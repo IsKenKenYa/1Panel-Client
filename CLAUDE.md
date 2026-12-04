@@ -10,7 +10,7 @@ Flutter Web 复用 Dart 业务核心与 MDUI3，通过 Cloudflare 分发静态�
 
 ### 已完成能力
 - AI 管理模块（Ollama 模型、GPU 监控、域名绑定）
-- 1Panel API 覆盖：34 个 V2 API 模块、38 个客户端文件，836+ 个不同路径、944 处调用
+- 1Panel API 覆盖：58 个 V2 API 模块、38 个客户端文件，836+ 个不同路径、944 处调用
 - 数据模型：125 个模型文件，含 JSON 序列化
 - 多服务器支持，1Panel API Key 认证与 DPanel 账号会话
 - DPanel 面板概览与容器工作区
@@ -19,7 +19,7 @@ Flutter Web 复用 Dart 业务核心与 MDUI3，通过 Cloudflare 分发静态�
 - Shell 架构：自适应壳 + 模块切换 + 服务器感知导航
 - HarmonyOS 平台适配（ArkUI 原生主页面、API26 沉浸光感、Flutter 混合宿主和平台桥接；复用 Dart 业务核心。官方 Flutter 3.44.9 与 Flutter-OH 3.44.9+ohos-1.0.0 双轨，环境准备见 `docs/development/harmonyos_build_and_sideload.md`）
 - 统一消息提示系统（SnackBarUtils，替换 272 处内联调用）
-- 1Panel V2 的 34 个 API 模块完整覆盖，应用侧功能模块目录 33 个
+- 1Panel V2 的 58 个 API 模块完整覆盖，应用侧功能模块目录 33 个
 
 ## 开发命令
 
