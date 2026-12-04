@@ -8715,6 +8715,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dockerConfigTitle => 'Docker 配置';
 
   @override
+  String get dockerAdvancedOptions => '高级选项';
+
+  @override
+  String get dockerLogMaxSize => '日志文件上限';
+
+  @override
+  String get dockerLogMaxFile => '日志保留个数';
+
+  @override
+  String get dockerResourceLimit => '资源限制';
+
+  @override
   String get containerMaintenanceTitle => '容器维护';
 
   @override

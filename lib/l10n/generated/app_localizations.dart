@@ -16891,6 +16891,30 @@ abstract class AppLocalizations {
   /// **'Docker Configuration'**
   String get dockerConfigTitle;
 
+  /// Action that opens Docker advanced options
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced options'**
+  String get dockerAdvancedOptions;
+
+  /// Label of Docker log max size
+  ///
+  /// In en, this message translates to:
+  /// **'Log file max size'**
+  String get dockerLogMaxSize;
+
+  /// Label of Docker log retained file count
+  ///
+  /// In en, this message translates to:
+  /// **'Log files to keep'**
+  String get dockerLogMaxFile;
+
+  /// Section title of container resource limit
+  ///
+  /// In en, this message translates to:
+  /// **'Resource limit'**
+  String get dockerResourceLimit;
+
   /// No description provided for @containerMaintenanceTitle.
   ///
   /// In en, this message translates to:

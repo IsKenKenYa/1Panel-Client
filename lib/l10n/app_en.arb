@@ -3797,6 +3797,22 @@
   "containerInspectWorkingDir": "Working Dir",
   "containerInspectGateway": "Gateway",
   "dockerConfigTitle": "Docker Configuration",
+  "dockerAdvancedOptions": "Advanced options",
+  "@dockerAdvancedOptions": {
+    "description": "Action that opens Docker advanced options"
+  },
+  "dockerLogMaxSize": "Log file max size",
+  "@dockerLogMaxSize": {
+    "description": "Label of Docker log max size"
+  },
+  "dockerLogMaxFile": "Log files to keep",
+  "@dockerLogMaxFile": {
+    "description": "Label of Docker log retained file count"
+  },
+  "dockerResourceLimit": "Resource limit",
+  "@dockerResourceLimit": {
+    "description": "Section title of container resource limit"
+  },
   "containerMaintenanceTitle": "Container Maintenance",
   "containerMaintenanceCommitTitle": "Commit Container",
   "containerMaintenanceCommitMessage": "Commit Message (optional)",

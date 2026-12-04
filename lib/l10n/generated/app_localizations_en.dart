@@ -8955,6 +8955,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dockerConfigTitle => 'Docker Configuration';
 
   @override
+  String get dockerAdvancedOptions => 'Advanced options';
+
+  @override
+  String get dockerLogMaxSize => 'Log file max size';
+
+  @override
+  String get dockerLogMaxFile => 'Log files to keep';
+
+  @override
+  String get dockerResourceLimit => 'Resource limit';
+
+  @override
   String get containerMaintenanceTitle => 'Container Maintenance';
 
   @override

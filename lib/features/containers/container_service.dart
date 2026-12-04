@@ -481,6 +481,29 @@ class ContainerService extends BaseComponent {
     });
   }
 
+  /// 以键值对更新 Daemon 配置。
+  Future<void> updateDaemonJsonEntry(Map<String, dynamic> request) {
+    return runGuarded(() async {
+      await ContainerRepository().updateDaemonJson(request);
+    });
+  }
+
+  Future<void> updateIpv6Option(Ipv6Option request) {
+    return runGuarded(() async {
+      await ContainerRepository().updateIpv6Option(request);
+    });
+  }
+
+  Future<void> updateLogOption(LogOption request) {
+    return runGuarded(() async {
+      await ContainerRepository().updateLogOption(request);
+    });
+  }
+
+  Future<ContainerResourceLimit> loadResourceLimit() {
+    return runGuarded(() => ContainerRepository().loadResourceLimit());
+  }
+
   Future<ContainerStatus> getContainerStatus() {
     return runGuarded(() async {
       final api = await _ensureApi();
