@@ -3,13 +3,13 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 51 个，`ai_v2` 占 28 个，其中令牌重置已在 I-182 接到界面。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 50 个，`ai_v2` 占 27 个，令牌重置与模型配置已在 I-182、I-183 接到界面。
 
 ## 1. 按客户端分布
 
 | 客户端 | 无调用方方法数 |
 | --- | ---: |
-| `ai_v2.dart` | 28 |
+| `ai_v2.dart` | 27 |
 | `database_v2.dart` | 7 |
 | `file_v2.dart` | 4 |
 | `ssl_v2.dart` | 2 |
@@ -23,7 +23,7 @@
 
 | 能力簇 | 方法 | 现状 | 处理 |
 | --- | --- | --- | --- |
-| 智能体令牌与模型 | `resetAgentToken`、`updateAgentModelConfig` | 令牌重置已在 I-182 接到智能体页；模型配置仍缺入口 | T-B43 |
+| 智能体令牌与模型 | `resetAgentToken`、`updateAgentModelConfig` | 令牌重置与模型配置都已在 I-182、I-183 接到智能体页 | 已完成 |
 | 账户模型 | `createAgentAccountModel`、`updateAgentAccountModel`、`deleteAgentAccountModel` | AI 账户页只有账户本身，没有模型档位管理 | T-B43 |
 | 渠道配置 | `updateAgentFeishuConfig`、`updateAgentTelegramConfig`、`updateAgentDiscordConfig`、`updateAgentWecomConfig`、`updateAgentDingTalkConfig`、`updateAgentQQBotConfig` | 智能体页展示渠道快照，没有编辑入口 | T-B44 |
 | 微信渠道 | `loginAgentWeixinChannel`、`getWeixinChannel`、`deleteAgentChannel` | 微信扫码登录与渠道解绑没有入口 | T-B44 |

@@ -65,7 +65,7 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 51 | 需要在后续批次接到界面或删除；`ai_v2` 的令牌重置已在 I-182 接到界面 |
+| 无调用方方法 | 50 | 需要在后续批次接到界面或删除；`ai_v2` 的令牌与模型配置已在 I-182、I-183 接到界面 |
 
 ## 4. `setting_v2` 抽查记录
 
