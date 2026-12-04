@@ -6,12 +6,14 @@ on:
       - dev-v2
     paths:
       - "ios/**"
+      - "test/scripts/run_ios_native_tests.sh"
       - ".github/workflows/ios-build.yml"
   pull_request:
     branches:
       - dev-v2
     paths:
       - "ios/**"
+      - "test/scripts/run_ios_native_tests.sh"
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
@@ -62,3 +64,10 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             build
+
+      # 测试目标需要具体模拟器：generic 目标在 Xcode 27 上无法解析宿主模块。
+      # 脚本从 simctl 动态选第一台可用 iPhone，避免写死机型名称。
+      - name: Run iOS page inventory tests
+        run: |
+          bash test/scripts/run_ios_native_tests.sh \
+            -only-testing:RunnerTests/ModulePageInventoryTests
