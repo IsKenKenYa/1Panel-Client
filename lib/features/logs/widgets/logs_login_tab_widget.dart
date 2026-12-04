@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -23,9 +24,11 @@ class LogsLoginTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
     return Column(
       children: <Widget>[
-        Padding(
+        AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
           padding: AppDesignTokens.cardPadding,
           child: Column(
             children: <Widget>[
@@ -56,23 +59,26 @@ class LogsLoginTabWidget extends StatelessWidget {
             emptyDescription: l10n.logsLoginEmptyDescription,
             child: RefreshIndicator(
               onRefresh: provider.loadLoginLogs,
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                itemCount: provider.loginItems.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final item = provider.loginItems[index];
-                  return LoginLogCardWidget(
-                    item: item,
-                    onCopy: () => onCopy(
-                      '${item.ip ?? '-'}\n'
-                      '${item.address ?? '-'}\n'
-                      '${item.agent ?? '-'}\n'
-                      '${item.status ?? '-'}\n'
-                      '${item.message ?? '-'}',
-                    ),
-                  );
-                },
+              child: AdaptiveWidthContainer(
+                maxWidth: spec.contentMaxWidth,
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  itemCount: provider.loginItems.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final item = provider.loginItems[index];
+                    return LoginLogCardWidget(
+                      item: item,
+                      onCopy: () => onCopy(
+                        '${item.ip ?? '-'}\n'
+                        '${item.address ?? '-'}\n'
+                        '${item.agent ?? '-'}\n'
+                        '${item.status ?? '-'}\n'
+                        '${item.message ?? '-'}',
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

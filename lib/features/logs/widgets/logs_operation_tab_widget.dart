@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -25,9 +26,11 @@ class LogsOperationTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
     return Column(
       children: <Widget>[
-        Padding(
+        AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
           padding: AppDesignTokens.cardPadding,
           child: Column(
             children: <Widget>[
@@ -68,22 +71,25 @@ class LogsOperationTabWidget extends StatelessWidget {
             emptyDescription: l10n.logsOperationEmptyDescription,
             child: RefreshIndicator(
               onRefresh: provider.loadOperationLogs,
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                itemCount: provider.operationItems.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final item = provider.operationItems[index];
-                  return OperationLogCardWidget(
-                    item: item,
-                    onCopy: () => onCopy(
-                      '${item.detailZh ?? item.detailEn ?? item.message ?? '-'}\n'
-                      '${item.method ?? '-'} ${item.path ?? ''}\n'
-                      '${item.status ?? '-'}\n'
-                      '${item.createdAt ?? '-'}',
-                    ),
-                  );
-                },
+              child: AdaptiveWidthContainer(
+                maxWidth: spec.contentMaxWidth,
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  itemCount: provider.operationItems.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final item = provider.operationItems[index];
+                    return OperationLogCardWidget(
+                      item: item,
+                      onCopy: () => onCopy(
+                        '${item.detailZh ?? item.detailEn ?? item.message ?? '-'}\n'
+                        '${item.method ?? '-'} ${item.path ?? ''}\n'
+                        '${item.status ?? '-'}\n'
+                        '${item.createdAt ?? '-'}',
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

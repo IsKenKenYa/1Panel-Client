@@ -73,23 +73,30 @@ class _LogsCenterPageState extends State<LogsCenterPage> {
       child: ServerAwarePageScaffold(
         title: l10n.operationsLogsTitle,
         onServerChanged: _loadAll,
-        body: Column(
-          children: <Widget>[
-            Material(
-              color: Theme.of(context).colorScheme.surface,
-              child: TabBar(
-                isScrollable: true,
-                tabs: <Tab>[
-                  Tab(text: l10n.logsCenterTabOperation),
-                  Tab(text: l10n.logsCenterTabLogin),
-                  Tab(text: l10n.logsCenterTabTask),
-                  Tab(text: l10n.logsCenterTabSystem),
-                  Tab(text: l10n.logsCenterTabWebsite),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.commonRefresh,
+            icon: const Icon(Icons.refresh_outlined),
+            onPressed: _loadAll,
+          ),
+        ],
+        bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          indicatorPadding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: 6,
+          ),
+          tabs: <Tab>[
+            Tab(text: l10n.logsCenterTabOperation),
+            Tab(text: l10n.logsCenterTabLogin),
+            Tab(text: l10n.logsCenterTabTask),
+            Tab(text: l10n.logsCenterTabSystem),
+            Tab(text: l10n.logsCenterTabWebsite),
+          ],
+        ),
+        body: TabBarView(
                 children: <Widget>[
                   Consumer<LogsProvider>(
                     builder: (context, provider, _) => LogsOperationTabWidget(
@@ -120,9 +127,6 @@ class _LogsCenterPageState extends State<LogsCenterPage> {
                   const WebsiteLogTabWidget(),
                 ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

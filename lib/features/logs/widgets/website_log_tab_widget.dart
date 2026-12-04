@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/website_log_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
 import 'package:onepanel_client/features/websites/services/websites_service.dart';
+import 'package:onepanel_client/shared/widgets/app_skeleton.dart';
+import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 /// Website log viewer tab for the logs center.
 /// Mirrors frontend's `log/website` page: website selector + log list.
@@ -44,7 +49,10 @@ class _WebsiteLogTabWidgetState extends State<WebsiteLogTabWidget> {
   }
 
   Future<void> _loadWebsites() async {
-    setState(() { _isLoadingWebsites = true; _error = null; });
+    setState(() {
+      _isLoadingWebsites = true;
+      _error = null;
+    });
     try {
       final websites = await _websiteService.fetchWebsites();
       if (!mounted) return;
@@ -75,14 +83,20 @@ class _WebsiteLogTabWidgetState extends State<WebsiteLogTabWidget> {
       }
       return;
     }
-    setState(() { _isLoading = true; _error = null; });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final content = await _repo.loadWebsiteLog(
         websiteId: websiteId,
         logType: _logType,
       );
       if (mounted) {
-        setState(() { _logContent = content; _isLoading = false; });
+        setState(() {
+          _logContent = content;
+          _isLoading = false;
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -97,90 +111,106 @@ class _WebsiteLogTabWidgetState extends State<WebsiteLogTabWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spec = AdaptiveLayoutSpec.of(context);
     if (_isLoadingWebsites) {
-      return const Center(child: CircularProgressIndicator());
+      return AdaptiveWidthContainer(
+        maxWidth: spec.contentMaxWidth,
+        child: const AppSkeletonList(),
+      );
     }
+    final isEmpty = !_logContent.enable || _logContent.lines.isEmpty;
     return Column(
       children: [
-        if (_standalone)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: DropdownButtonFormField<int>(
-              initialValue: _selectedWebsiteId,
-              decoration: InputDecoration(
-                labelText: l10n.logsWebsiteSelectorLabel,
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-              items: _websites
-                  .where((w) => w.id != null)
-                  .map((w) => DropdownMenuItem<int>(
-                        value: w.id,
-                        child: Text(w.alias ?? w.primaryDomain ?? w.id.toString()),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                if (value == null || value == _selectedWebsiteId) return;
-                setState(() => _selectedWebsiteId = value);
-                _load();
-              },
-            ),
+        AdaptiveWidthContainer(
+          maxWidth: spec.contentMaxWidth,
+          padding: const EdgeInsets.fromLTRB(
+            AppDesignTokens.spacingLg,
+            AppDesignTokens.spacingMd,
+            AppDesignTokens.spacingLg,
+            AppDesignTokens.spacingSm,
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'access.log', label: Text('access.log')),
-              ButtonSegment(value: 'error.log', label: Text('error.log')),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_standalone) ...[
+                DropdownButtonFormField<int>(
+                  initialValue: _selectedWebsiteId,
+                  decoration: InputDecoration(
+                    labelText: l10n.logsWebsiteSelectorLabel,
+                    isDense: true,
+                  ),
+                  items: _websites
+                      .where((w) => w.id != null)
+                      .map(
+                        (w) => DropdownMenuItem<int>(
+                          value: w.id,
+                          child: Text(
+                            w.alias ?? w.primaryDomain ?? w.id.toString(),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null || value == _selectedWebsiteId) return;
+                    setState(() => _selectedWebsiteId = value);
+                    _load();
+                  },
+                ),
+                const SizedBox(height: AppDesignTokens.spacingSm),
+              ],
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(
+                    value: 'access.log',
+                    label: Text('access.log'),
+                  ),
+                  ButtonSegment(
+                    value: 'error.log',
+                    label: Text('error.log'),
+                  ),
+                ],
+                selected: {_logType},
+                onSelectionChanged: (selection) {
+                  final type = selection.first;
+                  if (type == _logType) return;
+                  setState(() => _logType = type);
+                  _load();
+                },
+              ),
             ],
-            selected: {_logType},
-            onSelectionChanged: (selection) {
-              final type = selection.first;
-              if (type == _logType) return;
-              setState(() => _logType = type);
-              _load();
-            },
           ),
         ),
         Expanded(
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _error != null
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(_error!),
-                          const SizedBox(height: 8),
-                          ElevatedButton(
-                            onPressed: _load,
-                            child: Text(l10n.commonRetry),
-                          ),
-                        ],
+          child: AsyncStatePageBodyWidget(
+            isLoading: _isLoading,
+            isEmpty: isEmpty,
+            errorMessage: _error,
+            onRetry: _load,
+            emptyIcon: Icons.article_outlined,
+            emptyTitle: l10n.websiteLogEmpty,
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: AdaptiveWidthContainer(
+                maxWidth: spec.contentMaxWidth,
+                child: ListView(
+                  padding: AppDesignTokens.scrollPagePadding(context),
+                  children: [
+                    SectionCard(
+                      padding: AppDesignTokens.cardPadding,
+                      child: SelectableText(
+                        _logContent.lines.join('\n'),
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 12,
+                          height: 1.5,
+                        ),
                       ),
-                    )
-                  : !_logContent.enable
-                      ? Center(child: Text(l10n.websiteLogEmpty))
-                      : _logContent.lines.isEmpty
-                          ? Center(child: Text(l10n.websiteLogEmpty))
-                          : RefreshIndicator(
-                              onRefresh: _load,
-                              child: ListView.builder(
-                                itemCount: _logContent.lines.length,
-                                itemBuilder: (context, index) {
-                                  return ListTile(
-                                    title: Text(
-                                      _logContent.lines[index],
-                                      style: const TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                    dense: true,
-                                  );
-                                },
-                              ),
-                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
