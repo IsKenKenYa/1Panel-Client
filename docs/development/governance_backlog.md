@@ -707,3 +707,13 @@ flowchart TD
 - 交付：新增 `test/scripts/run_ios_native_tests.sh`，从 `simctl` 动态选第一台可用 iPhone，不写死机型；iOS 工作流增加页面清单用例步骤并把脚本加入 `paths`；macOS 命令写进页面覆盖清单。
 - 验收：`ModulePageInventoryTests` 实际运行并 `TEST SUCCEEDED`；macOS `build-for-testing` 成功。
 - 残留：macOS 尚未接入测试步骤；Windows 与鸿蒙仍受本机环境限制无法执行。
+
+### T-B39 Windows 原生用例等待首次 CI 通过记录
+
+- 对应问题：I-166 新增的 Windows 页面清单用例只能在 Windows 运行，本机没有 dotnet 与 Windows 运行时，尚无用例通过记录。
+- 前置：`windows-native-build.yml` 在 `windows-latest` 上执行 `dotnet test`。
+- 状态：待验证（I-166 登记）。
+- 现象：本机无法编译 `net8.0-windows10.0.19041.0` 目标；页面覆盖脚本按类型名匹配已记为覆盖。
+- 处理方式：首次推送后查看 Windows 工作流结果；失败时按报错修 C# 用例或项目引用，不降级为注释式登记。
+- 验收：Windows 工作流的 `dotnet test` 步骤通过，并把结果日期写进页面覆盖清单。
+- 风险：Windows 工作流只在 `dev-v2` 分支触发，验证时机取决于合并节奏。
