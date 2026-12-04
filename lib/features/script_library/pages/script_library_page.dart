@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -65,68 +66,71 @@ class _ScriptLibraryPageState extends State<ScriptLibraryPage> {
               tooltip: l10n.commonRefresh,
             ),
           ],
-          body: Column(
-            children: <Widget>[
-              Padding(
-                padding: AppDesignTokens.cardPadding,
-                child: Column(
-                  children: <Widget>[
-                    ModuleSearchField(
-                      controller: _searchController,
-                      onChanged: provider.updateSearchQuery,
-                      onSubmitted: (_) => provider.load(),
-                      hintText: l10n.scriptLibrarySearchHint,
-                    ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilterChip(
-                        label: Text(
-                          provider.selectedGroupId == null
-                              ? l10n.scriptLibraryFilterAllGroups
-                              : _groupName(provider),
-                        ),
-                        selected: provider.selectedGroupId != null,
-                        onSelected: (_) => _pickGroupFilter(provider),
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    children: <Widget>[
+                      ModuleSearchField(
+                        controller: _searchController,
+                        onChanged: provider.updateSearchQuery,
+                        onSubmitted: (_) => provider.load(),
+                        hintText: l10n.scriptLibrarySearchHint,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          label: Text(
+                            provider.selectedGroupId == null
+                                ? l10n.scriptLibraryFilterAllGroups
+                                : _groupName(provider),
+                          ),
+                          selected: provider.selectedGroupId != null,
+                          onSelected: (_) => _pickGroupFilter(provider),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: provider.errorMessage,
-                  onRetry: provider.load,
-                  emptyTitle: l10n.scriptLibraryEmptyTitle,
-                  emptyDescription: l10n.scriptLibraryEmptyDescription,
-                  child: RefreshIndicator(
-                    onRefresh: provider.load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.items[index];
-                        return ScriptLibraryCardWidget(
-                          item: item,
-                          interactiveLabel: item.isInteractive
-                              ? context.l10n.scriptLibraryInteractiveYes
-                              : context.l10n.scriptLibraryInteractiveNo,
-                          onViewCode: () => _viewCode(item),
-                          onRun: () => _runScript(item),
-                          onSync: _syncScripts,
-                          onDelete: item.isSystem
-                              ? null
-                              : () => _deleteScript(item),
-                        );
-                      },
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: provider.errorMessage,
+                    onRetry: provider.load,
+                    emptyTitle: l10n.scriptLibraryEmptyTitle,
+                    emptyDescription: l10n.scriptLibraryEmptyDescription,
+                    child: RefreshIndicator(
+                      onRefresh: provider.load,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: provider.items.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final item = provider.items[index];
+                          return ScriptLibraryCardWidget(
+                            item: item,
+                            interactiveLabel: item.isInteractive
+                                ? context.l10n.scriptLibraryInteractiveYes
+                                : context.l10n.scriptLibraryInteractiveNo,
+                            onViewCode: () => _viewCode(item),
+                            onRun: () => _runScript(item),
+                            onSync: _syncScripts,
+                            onDelete: item.isSystem
+                                ? null
+                                : () => _deleteScript(item),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
