@@ -150,6 +150,16 @@ class ToolboxV2Api {
     );
   }
 
+  /// 更新Clam扫描状态
+  ///
+  /// 上游 `/toolbox/clam/status/update` 的请求体是 `dto.ClamUpdateStatus`。
+  Future<Response<void>> updateClamStatus(ClamUpdateStatus request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/clam/status/update'),
+      data: request.toJson(),
+    );
+  }
+
   // ==================== 系统清理 ====================
 
   /// 获取清理数据列表
@@ -199,6 +209,25 @@ class ToolboxV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
+    );
+  }
+
+  // ==================== 系统清理 ====================
+
+  /// 执行系统清理
+  ///
+  /// 上游 `/toolbox/clean` 的请求体是 `dto.Clean` 数组，一次清理多项。
+  Future<Response<void>> cleanSystem(List<Clean> items) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/clean'),
+      data: items.map((item) => item.toJson()).toList(),
+    );
+  }
+
+  /// 执行系统扫描
+  Future<Response<void>> scanSystem() async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/scan'),
     );
   }
 
@@ -254,6 +283,22 @@ class ToolboxV2Api {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/device/update/conf'),
       data: request.toJson(),
+    );
+  }
+
+  /// 按配置文件原文更新设备配置
+  Future<Response<void>> updateDeviceByConf(String conf) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/device/update/byconf'),
+      data: <String, dynamic>{'conf': conf},
+    );
+  }
+
+  /// 更新设备主机名
+  Future<Response<void>> updateDeviceHostname(String hostname) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/device/update/host'),
+      data: <String, dynamic>{'hostname': hostname},
     );
   }
 
@@ -375,6 +420,14 @@ class ToolboxV2Api {
     );
   }
 
+  /// 按配置文件原文更新 Fail2ban
+  Future<Response<void>> updateFail2banByConf(String conf) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/fail2ban/update/byconf'),
+      data: <String, dynamic>{'conf': conf},
+    );
+  }
+
   // ==================== FTP 管理 ====================
 
   /// 创建FTP账户
@@ -429,6 +482,21 @@ class ToolboxV2Api {
         ApiResponseParser.asMap(response.data),
         (json) => FtpInfo.fromJson(json as Map<String, dynamic>),
       ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 搜索 FTP 日志
+  Future<Response<PageResult<Map<String, dynamic>>>> searchFtpLogs(
+      FtpLogSearch request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/toolbox/ftp/log/search'),
+      data: request.toJson(),
+    );
+    return Response(
+      data: ApiResponseParser.extractPageData(response, (json) => json),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

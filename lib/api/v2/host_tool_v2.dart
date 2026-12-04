@@ -117,4 +117,28 @@ class HostToolV2Api {
       requestOptions: response.requestOptions,
     );
   }
+
+  /// 保存 supervisord 配置文件
+  Future<Response<void>> setHostToolConfig(HostToolConfigUpdate request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/hosts/tool/config/set'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 读取 supervisor 进程文件（按文件类型读取）
+  Future<Response<String>> getSupervisorProcessFile(
+    HostSupervisorProcessFileGetRequest request,
+  ) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/tool/supervisor/process/file/get'),
+      data: request.toJson(),
+    );
+    return Response<String>(
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
 }

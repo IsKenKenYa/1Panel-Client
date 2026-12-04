@@ -139,6 +139,13 @@ class SshV2Api {
     );
   }
 
+  /// 清理 SSH 登录日志
+  Future<Response<void>> cleanSshLog() async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/hosts/ssh/log/clean'),
+    );
+  }
+
   // ==================== SSH 设置模块 ====================
 
   /// 加载本地 SSH 连接信息
