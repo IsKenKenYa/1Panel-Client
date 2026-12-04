@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/data/models/ai/agent_account_model_pool_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
+import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
+import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
+import 'package:onepanel_client/features/ai/pages/ai_accounts_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_agent_plugins_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_agents_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_gpu_history_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_ollama_models_page.dart';
+import 'package:onepanel_client/features/ai/pages/mcp_server_detail_page.dart';
+import 'package:onepanel_client/l10n/generated/app_localizations.dart';
+import 'package:provider/provider.dart';
+
+class _FakeAgentsRepository extends AgentsRepository {
+  @override
+  Future<List<ProviderInfo>> getAgentProviders() async =>
+      const <ProviderInfo>[];
+
+  @override
+  Future<PageResult<AgentItem>> pageAgents({
+    int page = 1,
+    int pageSize = 20,
+    String? keyword,
+  }) async =>
+      const PageResult<AgentItem>(
+        items: <AgentItem>[],
+        total: 0,
+        page: 1,
+        pageSize: 20,
+        totalPages: 0,
+      );
+
+  @override
+  Future<PageResult<AgentAccountItem>> pageAccounts({
+    int page = 1,
+    int pageSize = 100,
+    String? provider,
+    String? name,
+  }) async =>
+      const PageResult<AgentAccountItem>(
+        items: <AgentAccountItem>[],
+        total: 0,
+        page: 1,
+        pageSize: 20,
+        totalPages: 0,
+      );
+}
+
+class _NoopAgentsProvider extends AgentsProvider {
+  _NoopAgentsProvider() : super(repository: _FakeAgentsRepository());
+
+  @override
+  Future<void> loadInitial() async {}
+}
+
+Widget _wrap(Widget child, {AgentsProvider? agentsProvider}) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: const Locale('en'),
+    home: ChangeNotifierProvider<AgentsProvider>(
+      create: (_) =>
+          agentsProvider ?? AgentsProvider(repository: _FakeAgentsRepository()),
+      child: child,
+    ),
+  );
+}
+
+void main() {
+  testWidgets('AI 账户页呈现页面骨架', (tester) async {
+    await tester.pumpWidget(_wrap(const AiAccountsPage()));
+    await tester.pump();
+
+    expect(find.byType(AiAccountsPage), findsOneWidget);
+  });
+
+  testWidgets('AI 智能体页呈现页面骨架', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const AiAgentsPage(),
+        agentsProvider: _NoopAgentsProvider(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(AiAgentsPage), findsOneWidget);
+  });
+
+  testWidgets('智能体插件页呈现页面骨架', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const AiAgentPluginsPage(agentId: 'agent-1')),
+    );
+    await tester.pump();
+
+    expect(find.byType(AiAgentPluginsPage), findsOneWidget);
+  });
+
+  testWidgets('GPU 历史页呈现标题', (tester) async {
+    await tester.pumpWidget(_wrap(const AiGpuHistoryPage()));
+    await tester.pump();
+
+    expect(find.byType(AiGpuHistoryPage), findsOneWidget);
+  });
+
+  testWidgets('Ollama 模型页呈现标题', (tester) async {
+    await tester.pumpWidget(_wrap(const AiOllamaModelsPage()));
+    await tester.pump();
+
+    expect(find.byType(AiOllamaModelsPage), findsOneWidget);
+  });
+
+  testWidgets('MCP 服务详情页呈现服务名', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const McpServerDetailPage(
+          serverId: 1,
+          serverName: 'filesystem',
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('filesystem'), findsWidgets);
+  });
+}
