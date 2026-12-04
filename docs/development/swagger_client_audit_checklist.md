@@ -65,7 +65,7 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 41 | 需要在后续批次接到界面或删除；`ai_v2` 六个机器人渠道已在 I-185、I-186 接到渠道页 |
+| 无调用方方法 | 38 | 需要在后续批次接到界面或删除；`ai_v2` 七个渠道已在 I-185 至 I-187 接到渠道页 |
 
 ## 4. `setting_v2` 抽查记录
 
