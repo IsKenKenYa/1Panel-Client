@@ -65,11 +65,11 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 75 | 需要在后续批次接到界面或删除；端口、绑定地址、文件历史与终端 AI 设置已在 I-171 至 I-173 接到界面 |
+| 无调用方方法 | 73 | 需要在后续批次接到界面或删除；端口、绑定地址、文件历史、终端 AI 与文件 AI 设置已在 I-171 至 I-174 接到界面 |
 
 ## 4. `setting_v2` 抽查记录
 
-抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点都是「服务端提供、客户端没有界面入口」的能力，路径只出现在 `setting_v2`，删除会让接口覆盖缺口扩大，处理方式是补状态层与界面入口。I-171 已把端口设置与绑定地址接到面板设置页，I-172 已把文件历史设置接到同一页，I-173 把终端 AI 设置接到终端设置页，剩下 6 条归 T-B42 后续批次。
+抽查范围：54 条路径、12 个无调用方方法。结论是这 12 条端点都是「服务端提供、客户端没有界面入口」的能力，路径只出现在 `setting_v2`，删除会让接口覆盖缺口扩大，处理方式是补状态层与界面入口。I-171 已把端口设置与绑定地址接到面板设置页，I-172 已把文件历史设置接到同一页，I-173 把终端 AI 设置接到终端设置页，I-174 把文件 AI 设置接到面板设置页，剩下 4 条归 T-B42 后续批次。
 
 | 方法 | 路径 | 判定 | 处理 |
 | --- | --- | --- | --- |
@@ -80,8 +80,8 @@
 | `saveDescription` | `/settings/description/save` | 面板描述保存无界面入口 | 归入 T-B42 |
 | `searchFileHistory` | `/settings/file-history/search` | 文件历史设置已在 I-172 接到面板设置页 | 已完成 |
 | `updateFileHistory` | `/settings/file-history/update` | 同上 | 已完成 |
-| `searchFilesAi` | `/settings/files/ai/search` | 文件 AI 设置读取无界面入口 | 归入 T-B42 |
-| `updateFilesAi` | `/settings/files/ai/update` | 文件 AI 设置保存无界面入口 | 归入 T-B42 |
+| `searchFilesAi` | `/settings/files/ai/search` | 文件 AI 设置已在 I-174 接到面板设置页 | 已完成 |
+| `updateFilesAi` | `/settings/files/ai/update` | 同上 | 已完成 |
 | `searchTerminalAi` | `/settings/terminal/ai/search` | 终端 AI 设置已在 I-173 接到终端设置页 | 已完成 |
 | `updateTerminalAi` | `/settings/terminal/ai/update` | 同上 | 已完成 |
 | `checkSshConnection` | `/settings/ssh/check` | SSH 连接检查无界面入口；`ssh_v2` 只有 `/settings/ssh/check/info`，这条路径没有第二处定义 | 归入 T-B42 |
