@@ -640,6 +640,19 @@ class ContainerV2Api {
     );
   }
 
+  /// 删除卷
+  ///
+  /// 上游 `/containers/volume/del` 的请求体是 `dto.BatchDelete`，`names` 为必填。
+  Future<Response<void>> deleteVolume(
+    List<String> names, {
+    bool force = false,
+  }) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/volume/del'),
+      data: <String, dynamic>{'names': names, 'force': force},
+    );
+  }
+
   // 仓库管理
   /// 获取仓库列表
   Future<Response<List<ContainerRepo>>> getRepos() async {

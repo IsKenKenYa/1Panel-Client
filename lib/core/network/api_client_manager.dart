@@ -10,7 +10,6 @@ import '../../api/v2/cronjob_v2.dart';
 import '../../api/v2/dashboard_v2.dart';
 import '../../api/v2/database_v2.dart';
 import '../../api/v2/disk_management_v2.dart';
-import '../../api/v2/docker_v2.dart';
 import '../../api/v2/file_v2.dart';
 import '../../api/v2/firewall_v2.dart';
 import '../../api/v2/host_v2.dart';
@@ -131,9 +130,6 @@ class ApiClientManager {
 
   Future<DiskManagementV2Api> getDiskManagementApi({String? serverId}) async =>
       DiskManagementV2Api(await _resolveClient(serverId));
-
-  Future<DockerV2Api> getDockerApi() async =>
-      DockerV2Api(await getCurrentClient());
 
   Future<FileV2Api> getFileApi() async => FileV2Api(await getCurrentClient());
 

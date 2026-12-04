@@ -1,7 +1,6 @@
 import 'package:onepanel_client/api/v2/compose_v2.dart';
 import 'package:onepanel_client/api/v2/container_v2.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
-import 'package:onepanel_client/api/v2/docker_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
@@ -15,8 +14,6 @@ class OrchestrationRepository {
   final ApiClientManager _clientManager;
 
   Future<ComposeV2Api> _getComposeApi() => _clientManager.getComposeApi();
-
-  Future<DockerV2Api> _getDockerApi() => _clientManager.getDockerApi();
 
   Future<ContainerV2Api> _getContainerApi() => _clientManager.getContainerApi();
 
@@ -84,84 +81,90 @@ class OrchestrationRepository {
   }
 
   Future<List<DockerImage>> loadImages() async {
-    final api = await _getDockerApi();
-    final response = await api.listImages();
-    return response.data ?? const <DockerImage>[];
+    final api = await _getContainerApi();
+    final response = await api.getAllImages();
+    return (response.data ?? const <Map<String, dynamic>>[])
+        .map(DockerImage.fromJson)
+        .toList(growable: false);
   }
 
   Future<void> pullImage(ImagePull request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.pullImage(request);
   }
 
   Future<void> removeImage(String imageId, {bool force = false}) async {
-    final api = await _getDockerApi();
-    await api.removeImage(imageId, force: force);
+    final api = await _getContainerApi();
+    await api.removeImage(<String>[imageId], force: force);
   }
 
   Future<void> buildImage(ImageBuild request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.buildImage(request);
   }
 
   Future<void> loadImage(ImageLoad request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.loadImage(request);
   }
 
   Future<void> saveImage(ImageSave request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.saveImage(request);
   }
 
   Future<void> tagImage(ImageTag request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.tagImage(request);
   }
 
   Future<void> pushImage(ImagePush request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.pushImage(request);
   }
 
   Future<PageResult<Map<String, dynamic>>> searchImages(
     SearchWithPage request,
   ) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     final response = await api.searchImages(request);
     return response.data ?? emptyPageResult<Map<String, dynamic>>();
   }
 
   Future<List<DockerNetwork>> loadNetworks() async {
-    final api = await _getDockerApi();
-    final response = await api.listNetworks();
-    return response.data ?? const <DockerNetwork>[];
+    final api = await _getContainerApi();
+    final response = await api.getNetworkOptions();
+    return (response.data ?? const <Map<String, dynamic>>[])
+        .map(DockerNetwork.fromJson)
+        .toList(growable: false);
   }
 
   Future<void> createNetwork(NetworkCreate request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.createNetwork(request);
   }
 
   Future<void> removeNetwork(String networkId) async {
-    final api = await _getDockerApi();
-    await api.removeNetwork(networkId);
+    final api = await _getContainerApi();
+    await api.deleteNetwork(<String>[networkId]);
   }
 
   Future<List<DockerVolume>> loadVolumes() async {
-    final api = await _getDockerApi();
-    final response = await api.listVolumes();
-    return response.data ?? const <DockerVolume>[];
+    final api = await _getContainerApi();
+    final response = await api.getVolumeOptions();
+    return (response.data ?? const <Map<String, dynamic>>[])
+        .map(DockerVolume.fromJson)
+        .toList(growable: false);
   }
 
   Future<void> createVolume(VolumeCreate request) async {
-    final api = await _getDockerApi();
+    final api = await _getContainerApi();
     await api.createVolume(request);
   }
 
   Future<void> removeVolume(String volumeName) async {
-    final api = await _getDockerApi();
-    await api.removeVolume(volumeName);
+    final api = await _getContainerApi();
+    await api.deleteVolume(<String>[volumeName]);
   }
 
   Future<List<ContainerTemplate>> loadTemplates() async {
