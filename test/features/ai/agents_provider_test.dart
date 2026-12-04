@@ -177,6 +177,19 @@ class _FakeAgentsRepository extends AgentsRepository {
     if (failReset) throw StateError('install plugin failed');
     lastInstalledPluginType = type;
   }
+
+  String? lastPairingCode;
+
+  @override
+  Future<void> approveChannelPairing({
+    required int agentId,
+    required String type,
+    required String pairingCode,
+    String? accountId,
+  }) async {
+    if (failReset) throw StateError('approve pairing failed');
+    lastPairingCode = pairingCode;
+  }
 }
 
 void main() {
@@ -415,5 +428,35 @@ void main() {
     await provider.loadInitial();
 
     expect(await provider.installChannelPlugin(1, 'feishu', 'task-3'), isNull);
+  });
+
+  test('批准配对码调用仓库', () async {
+    final repository = _FakeAgentsRepository();
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    final ok = await provider.approveChannelPairing(
+      agentId: 1,
+      type: 'telegram',
+      pairingCode: '123456',
+    );
+
+    expect(ok, isTrue);
+    expect(repository.lastPairingCode, '123456');
+  });
+
+  test('批准配对码失败返回 false', () async {
+    final repository = _FakeAgentsRepository()..failReset = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(
+      await provider.approveChannelPairing(
+        agentId: 1,
+        type: 'telegram',
+        pairingCode: '123456',
+      ),
+      isFalse,
+    );
   });
 }
