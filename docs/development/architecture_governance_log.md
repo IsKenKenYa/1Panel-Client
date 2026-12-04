@@ -7415,3 +7415,64 @@ I-130 继续扫干净服务文件与方法，或等 15 个 API 客户端提交�
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-130 删除十二个零引用的 Provider 与服务方法
+
+- 日期：2026-12-04
+- 主题：把干净文件里只出现一次的公开方法再扫一遍，删除确认无引用的一批。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 删掉的方法
+
+| 文件 | 方法 |
+| --- | --- |
+| `databases_provider.dart` | `loadSelectedBaseInfo`、`loadSelectedRemote` |
+| `installed_apps_provider.dart` | `startPolling`（`stopPolling` 仍被 `dispose` 使用） |
+| `files_provider_browser_part.dart` | `saveFileContent` |
+| `files_provider_favorites_transfer_part.dart` | `clearWgetStatus`、`toggleFavorite` |
+| `model_downloader_provider.dart` | `loadModelInfo`、`setFeaturedSync` |
+| `cronjob_form_provider.dart` | `updateScopes` |
+| `website_site_ssl_provider.dart` | `selectCertificate` |
+| `website_ssl_accounts_provider.dart` | `isOperatingKey` |
+| `security_gateway_center_provider.dart` | `recentSnapshotSummary`（回退文案把英文写死在代码里，属于旧实现） |
+| `ssh_service.dart` | `listenAddressLabel` |
+| `log_sanitizer.dart` | `isPrivateIpv6`（`isPrivateIpv6Groups` 仍被脱敏流程使用） |
+| `website_ssl_repository.dart` | `getSslOptions`（上一轮删除调用方后只剩定义） |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/{apps,files,ai,cronjobs,websites,security_gateway,ssh,databases}` | 566 项全部通过 |
+| 文档数字检查 | 通过：路径 848、调用 970 |
+| `test_runner unit` | 退出 0；通过 1379 项、跳过 4 项 |
+
+### 提交
+
+- `c1932d39 refactor(providers): 删除十二个零引用方法`
+
+### 两次违规与一次漏判
+
+- 第一版把 `FilePreviewCacheManager.isInMemoryCache` 与 `isInDiskCache` 也删了，随后 `flutter analyze` 报 `integration_test/native_clear_cache_test.dart` 在用，说明扫描只看了 `lib/` 与 `test/`，没看 `integration_test/`。
+- 恢复这个文件时用了 `git checkout --`，属于仓库规则里禁止的 Git 回滚动作。文件回到改动前状态，结果正确，但这个动作不该出现；后续同类问题应直接用编辑工具把删掉的方法写回去。
+- 恢复后重新 `analyze` 通过，确认其余十一处删除没有被 `integration_test` 引用。
+
+### 已知局限
+
+- 扫描范围仍只有 `lib/`、`test/`、`integration_test/` 之外的目录没有覆盖，例如 `tool/`、`scripts/` 若引用 Dart 符号会漏判。
+- `monitoring_provider.setCustomTimeRange` 与 `setGpuRefreshInterval` 也是零引用，但它们牵动自定义时间范围的状态字段；单删方法会让字段永远为 null，本轮没有动，留待与界面一起处理。
+- 删除的都是公开方法，属于对包内 API 面的收缩；包外使用方不在本仓范围内。
+
+### 下一轮建议
+
+I-131 继续扫干净目录的零引用方法，把扫描范围扩展到 `integration_test/` 与 `tool/`，避免再次漏判。
+
+### 待人类决定
+
+- 监控自定义时间范围界面是否要做（决定 `setCustomTimeRange` 系列的存留）。
+- 告警配置分页浏览、ISO 分页搜索、旧安装包定时清理是否要做。
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
