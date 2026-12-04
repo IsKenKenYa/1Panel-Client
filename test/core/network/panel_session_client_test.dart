@@ -365,6 +365,50 @@ void main() {
       expect(client.hasSessionCookie, isFalse);
     });
 
+    test('passkey login begins and finishes with session cookie', () async {
+      String? capturedSessionHeader;
+      server.listen((request) async {
+        final path = request.uri.path;
+        if (path == '/api/v2/core/auth/passkey/begin') {
+          writeJson(request, <String, dynamic>{
+            'sessionId': 'pk-login-sess',
+            'publicKey': <String, dynamic>{
+              'challenge': 'challenge-value',
+              'rpId': '127.0.0.1',
+            },
+          });
+        } else if (path == '/api/v2/core/auth/passkey/finish') {
+          capturedSessionHeader = request.headers.value('Passkey-Session');
+          writeJson(
+            request,
+            <String, dynamic>{'name': 'admin', 'role': 'ADMIN'},
+            setCookies: [
+              'psession=sess-token-xyz; Path=/; HttpOnly',
+              'pcsrftoken=csrf-token-xyz; Path=/',
+            ],
+          );
+        } else {
+          request.response.statusCode = 404;
+        }
+        await request.response.close();
+      });
+
+      final client = PanelSessionClient(baseUrl: baseUri.toString());
+      addTearDown(client.close);
+
+      final begin = await client.beginPasskeyLogin();
+      expect(begin.sessionId, 'pk-login-sess');
+      expect(begin.publicKey, isA<Map>());
+
+      final login = await client.finishPasskeyLogin(
+        sessionId: begin.sessionId!,
+        credential: <String, dynamic>{'id': 'cred-login'},
+      );
+      expect(login.authenticated, isTrue);
+      expect(capturedSessionHeader, 'pk-login-sess');
+      expect(client.hasSessionCookie, isTrue);
+    });
+
     test('parses panel language and refuses plaintext or browser-runtime login',
         () async {
       server.listen((request) async {

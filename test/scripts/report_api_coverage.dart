@@ -73,6 +73,18 @@ void main(List<String> args) {
     }
   }
 
+  final sessionClientFile =
+      File(p.join(root, 'lib', 'core', 'network', 'panel_session_client.dart'));
+  if (sessionClientFile.existsSync()) {
+    final sessionPathPattern = RegExp(r"'(/core/auth/[^']*)'");
+    for (final match
+        in sessionPathPattern.allMatches(sessionClientFile.readAsStringSync())) {
+      final path = _normalize(match.group(1)!);
+      clientPaths.add(path);
+      pathSource.putIfAbsent(path, () => 'panel_session_client.dart');
+    }
+  }
+
   final covered = swaggerPaths.intersection(clientPaths);
   final uncovered = swaggerPaths.difference(clientPaths);
   final notInSwagger = clientPaths.difference(swaggerPaths);
