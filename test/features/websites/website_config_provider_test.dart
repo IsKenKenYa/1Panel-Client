@@ -53,6 +53,17 @@ class _FakeWebsiteConfigService extends WebsiteConfigService {
 
   int updatePhpVersionCallCount = 0;
   int? lastRuntimeId;
+  int crossSiteCallCount = 0;
+  bool? lastCrossSiteEnabled;
+
+  @override
+  Future<void> changeCrossSiteAccess({
+    required int websiteId,
+    required bool enabled,
+  }) async {
+    crossSiteCallCount += 1;
+    lastCrossSiteEnabled = enabled;
+  }
 
   @override
   Future<FileInfo> fetchNginxConfigFile(int websiteId) async {
@@ -139,5 +150,29 @@ void main() {
     expect(configService.lastRuntimeId, 12);
     expect(provider.website?.runtimeId, 12);
     expect(provider.website?.runtimeName, 'php-8.3');
+  });
+
+  test('WebsiteConfigProvider toggles cross-site protection', () async {
+    final websiteRepository = _FakeWebsiteRepository(
+      currentRuntimeId: 11,
+      runtimes: const <RuntimeInfo>[RuntimeInfo(id: 11, name: 'php-8.2')],
+    );
+    final configService = _FakeWebsiteConfigService(
+      onUpdatePhpVersion: websiteRepository.switchRuntime,
+    );
+    final provider = WebsiteConfigProvider(
+      websiteId: 1,
+      service: configService,
+      websiteRepository: websiteRepository,
+    );
+
+    final enabled = await provider.toggleCrossSite(true);
+    expect(enabled, isTrue);
+    expect(configService.crossSiteCallCount, 1);
+    expect(configService.lastCrossSiteEnabled, isTrue);
+
+    final disabled = await provider.toggleCrossSite(false);
+    expect(disabled, isTrue);
+    expect(configService.lastCrossSiteEnabled, isFalse);
   });
 }
