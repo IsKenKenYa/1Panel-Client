@@ -283,6 +283,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get websitesTabRewrite => 'Rewrite';
 
   @override
+  String get websitesCustomRewriteSave => 'Save as custom rewrite';
+
+  @override
+  String get websitesCustomRewriteDelete => 'Delete custom rewrite';
+
+  @override
   String get websitesTabProxy => 'Proxy';
 
   @override

@@ -116,6 +116,14 @@
   "websitesTabSsl": "SSL",
   "websitesTabCertificates": "Certificates",
   "websitesTabRewrite": "Rewrite",
+  "websitesCustomRewriteSave": "Save as custom rewrite",
+  "@websitesCustomRewriteSave": {
+    "description": "Action that saves the current rewrite content as a custom rewrite"
+  },
+  "websitesCustomRewriteDelete": "Delete custom rewrite",
+  "@websitesCustomRewriteDelete": {
+    "description": "Action that deletes a custom rewrite"
+  },
   "websitesTabProxy": "Proxy",
   "websitesSslInfoTitle": "Certificate",
   "websitesSslNoCert": "No certificate bound",

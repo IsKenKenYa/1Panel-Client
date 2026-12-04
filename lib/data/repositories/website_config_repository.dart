@@ -111,6 +111,35 @@ class WebsiteConfigRepository {
     );
   }
 
+  /// 自定义伪静态名称列表。
+  Future<List<String>> listCustomRewriteNames() async {
+    final api = await _ensureApi();
+    return (await api.listCustomRewrite()).data ?? const <String>[];
+  }
+
+  /// 新建自定义伪静态。
+  Future<void> createCustomRewrite({
+    required String name,
+    required String content,
+  }) async {
+    final api = await _ensureApi();
+    await api.operateCustomRewrite(
+      WebsiteCustomRewrite(
+        operate: 'create',
+        name: name,
+        content: content,
+      ),
+    );
+  }
+
+  /// 删除自定义伪静态。
+  Future<void> deleteCustomRewrite(String name) async {
+    final api = await _ensureApi();
+    await api.operateCustomRewrite(
+      WebsiteCustomRewrite(operate: 'delete', name: name, content: ''),
+    );
+  }
+
   Future<Map<String, dynamic>> getProxy({
     required int websiteId,
   }) async {

@@ -8,6 +8,7 @@ import 'package:onepanel_client/shared/widgets/section_card.dart';
 import '../providers/website_routing_rules_provider.dart';
 import '../website_config_page.dart';
 import 'website_routing_rules_batch_actions.dart';
+import 'website_routing_rules_custom_actions.dart';
 import 'website_routing_rules_single_actions.dart';
 
 class WebsiteRoutingRulesPage extends StatelessWidget {
@@ -74,6 +75,27 @@ class _WebsiteRoutingRulesBody extends StatelessWidget {
                   websiteId: websiteId,
                 ),
                 icon: const Icon(Icons.playlist_add_check_circle_outlined),
+              ),
+              PopupMenuButton<String>(
+                tooltip: l10n.websitesTabRewrite,
+                onSelected: (value) {
+                  if (value == 'saveCustom') {
+                    WebsiteRoutingRulesCustomActions.save(context, provider);
+                  }
+                  if (value == 'deleteCustom') {
+                    WebsiteRoutingRulesCustomActions.delete(context, provider);
+                  }
+                },
+                itemBuilder: (context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'saveCustom',
+                    child: Text(l10n.websitesCustomRewriteSave),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'deleteCustom',
+                    child: Text(l10n.websitesCustomRewriteDelete),
+                  ),
+                ],
               ),
             ],
             bottom: provider.isLoading || provider.isSubmitting

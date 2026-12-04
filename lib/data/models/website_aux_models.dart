@@ -713,3 +713,25 @@ class WebsiteResource extends Equatable {
   @override
   List<Object?> get props => [id, type, name];
 }
+
+/// 自定义伪静态操作。上游 `request.CustomRewriteOperate`。
+class WebsiteCustomRewrite extends Equatable {
+  final String operate;
+  final String name;
+  final String content;
+
+  const WebsiteCustomRewrite({
+    required this.operate,
+    required this.name,
+    required this.content,
+  });
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'operate': operate,
+        'name': name,
+        'content': content,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[operate, name, content];
+}

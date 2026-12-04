@@ -405,6 +405,28 @@ class WebsiteV2Api {
     );
   }
 
+  /// 读取自定义伪静态列表。
+  Future<Response<List<String>>> listCustomRewrite() async {
+    final response = await _client.get<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/websites/rewrite/custom'),
+    );
+    return ApiResponseParser.withData(
+      response,
+      ApiResponseParser.extractListDataFromMap(
+        response,
+        (json) => json['name']?.toString() ?? json.toString(),
+      ),
+    );
+  }
+
+  /// 新增或删除自定义伪静态。
+  Future<void> operateCustomRewrite(WebsiteCustomRewrite request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/rewrite/custom'),
+      data: request.toJson(),
+    );
+  }
+
   Future<Map<String, dynamic>> getWebsiteProxy({required int id}) async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/proxies'),

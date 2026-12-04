@@ -281,6 +281,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get websitesTabRewrite => '伪静态';
 
   @override
+  String get websitesCustomRewriteSave => '保存为自定义伪静态';
+
+  @override
+  String get websitesCustomRewriteDelete => '删除自定义伪静态';
+
+  @override
   String get websitesTabProxy => '反向代理';
 
   @override

@@ -626,6 +626,18 @@ abstract class AppLocalizations {
   /// **'Rewrite'**
   String get websitesTabRewrite;
 
+  /// Action that saves the current rewrite content as a custom rewrite
+  ///
+  /// In en, this message translates to:
+  /// **'Save as custom rewrite'**
+  String get websitesCustomRewriteSave;
+
+  /// Action that deletes a custom rewrite
+  ///
+  /// In en, this message translates to:
+  /// **'Delete custom rewrite'**
+  String get websitesCustomRewriteDelete;
+
   /// No description provided for @websitesTabProxy.
   ///
   /// In en, this message translates to:

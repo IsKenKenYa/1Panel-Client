@@ -92,6 +92,24 @@ class WebsiteConfigService {
     );
   }
 
+  /// 自定义伪静态名称列表。
+  Future<List<String>> listCustomRewriteNames() {
+    return _repository.listCustomRewriteNames();
+  }
+
+  /// 新建自定义伪静态。
+  Future<void> createCustomRewrite({
+    required String name,
+    required String content,
+  }) {
+    return _repository.createCustomRewrite(name: name, content: content);
+  }
+
+  /// 删除自定义伪静态。
+  Future<void> deleteCustomRewrite(String name) {
+    return _repository.deleteCustomRewrite(name);
+  }
+
   Future<String> loadProxy({
     required int websiteId,
     required String name,
