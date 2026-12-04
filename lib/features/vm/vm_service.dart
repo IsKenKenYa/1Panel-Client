@@ -284,6 +284,31 @@ class VMService extends BaseComponent {
     });
   }
 
+  /// 按关键字分页搜索 ISO 记录。
+  Future<PageResult<VMIsoItem>> searchIso({
+    String? keyword,
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    return runGuarded(() async {
+      final response = await (await _ensureApi()).searchVMIso(
+        SearchWithPage(
+          info: keyword,
+          page: page,
+          pageSize: pageSize,
+        ),
+      );
+      return response.data ??
+          const PageResult<VMIsoItem>(
+            items: <VMIsoItem>[],
+            total: 0,
+            page: 1,
+            pageSize: 20,
+            totalPages: 0,
+          );
+    });
+  }
+
   Future<void> createIso(VMIsoCreate request) {
     return runGuarded(() async {
       await (await _ensureApi()).createVMIso(request);

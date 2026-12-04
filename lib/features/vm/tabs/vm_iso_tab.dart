@@ -29,7 +29,13 @@ class VmIsoTab extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              const Spacer(),
+              Expanded(
+                child: ModuleSearchField(
+                  hintText: l10n.commonSearch,
+                  onSubmitted: provider.searchIsos,
+                ),
+              ),
+              const SizedBox(width: AppDesignTokens.spacingSm),
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
                 tooltip: l10n.commonRefresh,

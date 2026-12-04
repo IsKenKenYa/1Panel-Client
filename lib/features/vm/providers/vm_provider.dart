@@ -326,6 +326,35 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  /// 按关键字搜索 ISO，空关键字回到完整列表。
+  Future<void> searchIsos(String keyword) async {
+    final trimmed = keyword.trim();
+    if (trimmed.isEmpty) {
+      await loadIsos();
+      return;
+    }
+    if (isDisposed) return;
+    _isoState = const VmSectionState(isLoading: true);
+    notifyListeners();
+    try {
+      final page = await _service.searchIso(keyword: trimmed);
+      _isos = page.items;
+      _isoState = const VmSectionState();
+    } catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'features.vm.provider',
+        'searchIsos failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _isoState = VmSectionState(
+        error: ErrorMessageUtils.userFacingMessage(error),
+      );
+    } finally {
+      if (!isDisposed) notifyListeners();
+    }
+  }
+
   Future<void> createIso(VMIsoCreate request) async {
     await _mutate(() async {
       await _service.createIso(request);
