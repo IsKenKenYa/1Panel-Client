@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 
@@ -180,12 +181,15 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
             hasCachedData: data.websites.isNotEmpty,
             onRetry: provider.loadWebsites,
             child: RefreshIndicator(
-            onRefresh: provider.refresh,
-            child: ListView.separated(
-              padding: AppDesignTokens.cardPadding +
-                  shellListBottomPadding(context),
-              itemCount: data.websites.isEmpty ? 3 : data.websites.length + 2,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              onRefresh: provider.refresh,
+              child: AdaptiveWidthContainer(
+                maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+                child: ListView.separated(
+                  padding: AppDesignTokens.cardPadding +
+                      shellListBottomPadding(context),
+                  itemCount:
+                      data.websites.isEmpty ? 3 : data.websites.length + 2,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return WebsitesStatsCard(stats: data.stats);
@@ -335,6 +339,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                 return content;
               },
             ),
+              ),
           ),
           );
         },

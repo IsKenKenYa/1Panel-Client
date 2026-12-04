@@ -73,6 +73,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       subtitle: provider.website?.sitePath ??
                           l10n.websitesConfigPageSubtitle,
                       icon: Icons.dashboard_customize_outlined,
+                      iconColor: AppDesignTokens.accentBlue,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => WebsiteBasicConfigPage(
@@ -88,6 +89,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                           '${l10n.websitesTabProxy} / ${l10n.websitesTabRewrite}',
                       subtitle: l10n.websitesConfigScopeTitle,
                       icon: Icons.alt_route,
+                      iconColor: AppDesignTokens.accentTeal,
                       onTap: () => openRouteRespectingShell(
                         context,
                         AppRoutes.websiteRoutingRules,
@@ -101,6 +103,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       title: l10n.securitySettingsAccessControl,
                       subtitle: l10n.websitesConfigPageSubtitle,
                       icon: Icons.shield_outlined,
+                      iconColor: AppDesignTokens.success,
                       onTap: () => openRouteRespectingShell(
                         context,
                         AppRoutes.websiteSecurityAccess,
@@ -115,6 +118,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       subtitle: provider.website?.runtimeName ??
                           l10n.websitesConfigPageSubtitle,
                       icon: Icons.code_off,
+                      iconColor: AppDesignTokens.accentPurple,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => WebsiteConfigPage(
@@ -129,6 +133,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       subtitle: provider.configFile?.path ??
                           l10n.websitesConfigPageSubtitle,
                       icon: Icons.code,
+                      iconColor: AppDesignTokens.accentIndigo,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => WebsiteConfigPage(
@@ -142,6 +147,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       title: 'HTTPS',
                       subtitle: 'SSL/TLS configuration',
                       icon: Icons.lock_outlined,
+                      iconColor: AppDesignTokens.success,
                       onTap: () => openRouteRespectingShell(
                         context,
                         AppRoutes.websiteHttps,
@@ -155,6 +161,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       title: 'Redirect',
                       subtitle: 'URL redirect rules',
                       icon: Icons.shuffle,
+                      iconColor: AppDesignTokens.accentCyan,
                       onTap: () => openRouteRespectingShell(
                         context,
                         AppRoutes.websiteRedirect,
@@ -168,6 +175,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       title: 'CORS',
                       subtitle: 'Cross-origin resource sharing',
                       icon: Icons.sync_alt,
+                      iconColor: AppDesignTokens.accentOrange,
                       onTap: () => openRouteRespectingShell(
                         context,
                         AppRoutes.websiteCors,
@@ -181,6 +189,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       title: 'Anti-Leech',
                       subtitle: 'Hotlink protection',
                       icon: Icons.block,
+                      iconColor: AppDesignTokens.danger,
                       onTap: () => openRouteRespectingShell(
                         context,
                         AppRoutes.websiteLeech,
@@ -194,6 +203,7 @@ class _WebsiteConfigCenterBody extends StatelessWidget {
                       title: 'Logs',
                       subtitle: 'Access & error logs',
                       icon: Icons.article_outlined,
+                      iconColor: AppDesignTokens.accentPink,
                       onTap: () => openRouteRespectingShell(
                         context,
                         AppRoutes.websiteLog,

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 enum WebsiteListAction { start, stop, restart, delete }
 
@@ -32,71 +33,82 @@ class WebsiteListItemCard extends StatelessWidget {
     final statusText =
         isRunning ? l10n.websitesStatusRunning : l10n.websitesStatusStopped;
     final statusColor =
-        isRunning ? colorScheme.tertiary : colorScheme.secondary;
-        
+        isRunning ? AppDesignTokens.success : colorScheme.onSurfaceVariant;
+
     final isDesktop = PlatformUtils.isDesktop(context);
 
-    return Card(
-      color: selected && isDesktop ? colorScheme.primaryContainer : null,
-      child: ListTile(
-        onTap: onTap,
-        leading: selectionMode && !isDesktop
-            ? Checkbox(
-                value: selected,
-                onChanged: (value) => onSelectedChanged(value ?? false),
-              )
-            : Container(
-                width: 12,
-                height: 12,
-                decoration:
-                    BoxDecoration(color: statusColor, shape: BoxShape.circle),
-              ),
-        title: Text(
-          website.displayDomain ?? l10n.websitesUnknownDomain,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          '$statusText'
-          '${website.type?.isNotEmpty == true ? ' · ${website.type}' : ''}'
-          '${website.group?.isNotEmpty == true ? ' · ${website.group}' : ''}'
-          '${website.remark?.isNotEmpty == true ? ' · ${website.remark}' : ''}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: (selectionMode && !isDesktop) || isDesktop
-            ? null
-            : PopupMenuButton<WebsiteListAction>(
-                tooltip: l10n.commonMore,
-                onSelected: onAction,
-                itemBuilder: (_) => [
-                  if (!isRunning)
-                    PopupMenuItem(
-                      value: WebsiteListAction.start,
-                      child: Text(l10n.websitesActionStart),
-                    ),
-                  if (isRunning)
-                    PopupMenuItem(
-                      value: WebsiteListAction.stop,
-                      child: Text(l10n.websitesActionStop),
-                    ),
-                  if (isRunning)
-                    PopupMenuItem(
-                      value: WebsiteListAction.restart,
-                      child: Text(l10n.websitesActionRestart),
-                    ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: WebsiteListAction.delete,
-                    child: Text(
-                      l10n.websitesActionDelete,
-                      style:
-                          TextStyle(color: Theme.of(context).colorScheme.error),
-                    ),
-                  ),
-                ],
-              ),
+    return AppCard(
+      backgroundColor:
+          selected && isDesktop ? colorScheme.primaryContainer : null,
+      onTap: onTap,
+      leading: selectionMode && !isDesktop
+          ? Checkbox(
+              value: selected,
+              onChanged: (value) => onSelectedChanged(value ?? false),
+            )
+          : SectionEntryIconBadge(
+              icon: Icons.language_outlined,
+              color: isRunning ? AppDesignTokens.accentBlue : null,
+            ),
+      title: website.displayDomain ?? l10n.websitesUnknownDomain,
+      subtitle: Text(
+        '$statusText'
+        '${website.type?.isNotEmpty == true ? ' · ${website.type}' : ''}'
+        '${website.group?.isNotEmpty == true ? ' · ${website.group}' : ''}'
+        '${website.remark?.isNotEmpty == true ? ' · ${website.remark}' : ''}',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
       ),
+      trailing: (selectionMode && !isDesktop) || isDesktop
+          ? StatusLabelWidget(
+              label: statusText,
+              color: statusColor,
+              backgroundColor: statusColor.withValues(alpha: 0.12),
+              radius: 999,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StatusLabelWidget(
+                  label: statusText,
+                  color: statusColor,
+                  backgroundColor: statusColor.withValues(alpha: 0.12),
+                  radius: 999,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                ),
+                PopupMenuButton<WebsiteListAction>(
+                  tooltip: l10n.commonMore,
+                  onSelected: onAction,
+                  itemBuilder: (_) => [
+                    if (!isRunning)
+                      PopupMenuItem(
+                        value: WebsiteListAction.start,
+                        child: Text(l10n.websitesActionStart),
+                      ),
+                    if (isRunning)
+                      PopupMenuItem(
+                        value: WebsiteListAction.stop,
+                        child: Text(l10n.websitesActionStop),
+                      ),
+                    if (isRunning)
+                      PopupMenuItem(
+                        value: WebsiteListAction.restart,
+                        child: Text(l10n.websitesActionRestart),
+                      ),
+                    const PopupMenuDivider(),
+                    PopupMenuItem(
+                      value: WebsiteListAction.delete,
+                      child: Text(
+                        l10n.websitesActionDelete,
+                        style: TextStyle(color: colorScheme.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
     );
   }
 }
