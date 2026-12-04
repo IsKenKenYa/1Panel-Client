@@ -7476,3 +7476,60 @@ I-131 继续扫干净目录的零引用方法，把扫描范围扩展到 `integr
 - Passkey 登录、密码过期重置、API 密钥修订是否要做（AD-14 / T-B29）。
 - AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
 - 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
+
+## I-131 删除四个客户端里无人调用的十三个端点
+
+- 日期：2026-12-04
+- 主题：在四个没有在途改动的客户端里删掉只有定义、没有调用方的端点方法。
+- 对应问题：P1-6（无用接口堆积）。
+
+### 删掉的端点
+
+| 客户端 | 方法 | 端点 |
+| --- | --- | --- |
+| `host_v2.dart` | `cleanSshLog` | `/hosts/ssh/log/clean` |
+| `toolbox_v2.dart` | `cleanSystem` | `/toolbox/clean` |
+| `toolbox_v2.dart` | `scanSystem` | `/toolbox/scan` |
+| `toolbox_v2.dart` | `searchFtpLogs` | `/toolbox/ftp/log/search` |
+| `toolbox_v2.dart` | `updateClamStatus` | `/toolbox/clam/status/update` |
+| `toolbox_v2.dart` | `updateDeviceByConf` | `/toolbox/device/update/byconf` |
+| `toolbox_v2.dart` | `updateDeviceHostname` | `/toolbox/device/update/host` |
+| `toolbox_v2.dart` | `updateFail2banByConf` | `/toolbox/fail2ban/update/byconf` |
+| `auth_v2.dart` | `beginPasskeyRegisterAuth` | `/core/auth/passkey/register/begin` |
+| `auth_v2.dart` | `finishPasskeyRegisterAuth` | `/core/auth/passkey/register/finish` |
+| `auth_v2.dart` | `deletePasskeyAuth` | `/core/auth/passkey/del` |
+| `website_v2.dart` | `listCustomRewrite` | `/websites/rewrite/custom` |
+
+`ssl_v2.dart` 里还有四个零引用端点，该文件带别的会话的在途改动，本轮没有动。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/api_client test/features/toolbox test/features/ssh test/features/websites` | 574 项通过、240 项跳过（跳过的依赖真实面板） |
+| 文档数字检查 | 通过：路径 836、调用 958 |
+| `test_runner unit` | 退出 0；通过 1379 项、跳过 4 项 |
+
+### 提交
+
+- `433a6b4a refactor(api): 删除四个客户端里无人调用的十三个端点`
+
+### 已知局限
+
+- 系统清理、系统扫描、FTP 日志、Clam 状态更新、设备主机名、Fail2ban 配置更新、网站自定义伪静态列表、SSH 登录日志清理、Passkey 注册与删除这些能力，删除后客户端不再覆盖。它们本来也没有界面入口；要做需要重新加回端点并补界面。
+- 通行密钥相关三个端点与 I-118 删除的登录三件套同属一个未接线功能（AD-14 / T-B29），整体是否要做仍待人类确认。
+- 扫描脚本的「未提交文件」判断在解析 `git status --porcelain` 时把路径截断，导致把带在途改动的客户端也纳入候选；本轮逐个用 `git status` 核对后只动了四个干净文件。
+
+### 下一轮建议
+
+I-132 覆盖 `lib/core` 与 `lib/shared` 里零引用的方法（`api_client_manager` 的五个客户端取用入口、`transfer_manager` 的四个任务方法、`platform_utils.isMobile` 等），逐项核对后再删。
+
+### 待人类决定
+
+- 通行密钥注册与删除、Passkey 登录是否要做（AD-14 / T-B29）。
+- 系统清理、系统扫描、FTP 日志、Clam 状态、主机名修改、Fail2ban 配置、自定义伪静态列表、SSH 登录日志清理是否要做（T-B30）。
+- 监控自定义时间范围界面是否要做。
+- 容器日志下载、模版批量创建、主机 supervisor 配置文件读取是否要做（AD-15 / T-B30）。
+- AD-13 客户端划分原则；T-B27 镜像端点归属；T-B25 状态写法统一方向；T-B26 桌面壳是否合并；T-B24 大文件顺序。
+- 覆盖率下限下调到 8.0 是否接受（见 I-91）；是否把变更文件覆盖率纳入提交前检查（T-B23）。
