@@ -21,6 +21,7 @@ void main() {
     registerFallbackValue(const AlertLogSearch());
     registerFallbackValue(const OperateByID(id: 1));
     registerFallbackValue(const AlertConfigFilterReq());
+    registerFallbackValue(const AlertConfigPageReq());
     registerFallbackValue(const AlertConfigUpdate(id: 1));
     registerFallbackValue(const AlertConfigTest());
     registerFallbackValue(const AlertCronJobReq());
@@ -28,6 +29,18 @@ void main() {
 
   setUp(() {
     service = _MockAlertService();
+    when(() => service.searchConfigs(
+          page: any(named: 'page'),
+          pageSize: any(named: 'pageSize'),
+        )).thenAnswer(
+      (_) async => const PageResult<AlertConfigInfo>(
+        items: <AlertConfigInfo>[],
+        total: 0,
+        page: 1,
+        pageSize: 20,
+        totalPages: 0,
+      ),
+    );
     provider = AlertProvider(service: service);
   });
 
@@ -318,6 +331,41 @@ void main() {
       verify(() => service.resetForServerChange()).called(1);
       expect(provider.rules, isEmpty);
       expect(provider.channels, isEmpty);
+    });
+
+    test('loadChannelPage appends pages until total is reached', () async {
+      const channel = AlertConfigInfo(
+        id: 1,
+        createdAt: '',
+        updatedAt: '',
+        type: 'mail',
+        title: 'mail-a',
+        config: '',
+        status: 'Enable',
+      );
+      when(() => service.searchConfigs(
+            page: any(named: 'page'),
+            pageSize: any(named: 'pageSize'),
+          )).thenAnswer(
+        (invocation) async {
+          final page = invocation.namedArguments[#page] as int;
+          return PageResult<AlertConfigInfo>(
+            items: page == 1 ? const <AlertConfigInfo>[channel] : const <AlertConfigInfo>[],
+            total: 3,
+            page: page,
+            pageSize: 20,
+            totalPages: 1,
+          );
+        },
+      );
+
+      await provider.loadChannelPage(reset: true);
+      expect(provider.channelPageItems, hasLength(1));
+      expect(provider.channelPage, 1);
+      expect(provider.channelTotal, 3);
+
+      await provider.loadChannelPage();
+      expect(provider.channelPage, 2);
     });
   });
 }
