@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -86,84 +88,131 @@ class _BackupAccountsPageState extends State<BackupAccountsPage> {
             icon: const Icon(Icons.add_outlined),
             label: Text(l10n.commonCreate),
           ),
-          body: Column(
-            children: <Widget>[
-              Padding(
-                padding: AppDesignTokens.cardPadding,
-                child: Column(
-                  children: <Widget>[
-                    ModuleSearchField(
-                      controller: _searchController,
-                      onChanged: provider.updateSearchQuery,
-                      onSubmitted: (_) => provider.load(),
-                      hintText: l10n.backupAccountsSearchHint,
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _openRecords,
-                            icon: const Icon(Icons.article_outlined),
-                            label: Text(l10n.operationsBackupRecordsTitle),
+          body: AdaptiveWidthContainer(
+            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: AppDesignTokens.cardPadding,
+                  child: Column(
+                    children: <Widget>[
+                      ModuleSearchField(
+                        controller: _searchController,
+                        onChanged: provider.updateSearchQuery,
+                        onSubmitted: (_) => provider.load(),
+                        hintText: l10n.backupAccountsSearchHint,
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _openRecords,
+                              icon: const Icon(Icons.article_outlined),
+                              label: Text(l10n.operationsBackupRecordsTitle),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _openRecover,
-                            icon: const Icon(Icons.restore_outlined),
-                            label: Text(l10n.operationsBackupRecoverTitle),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _openRecover,
+                              icon: const Icon(Icons.restore_outlined),
+                              label: Text(l10n.operationsBackupRecoverTitle),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: AsyncStatePageBodyWidget(
-                  isLoading: provider.isLoading,
-                  isEmpty: provider.isEmpty,
-                  errorMessage: localizeBackupError(
-                    l10n,
-                    provider.errorMessage,
-                  ),
-                  onRetry: provider.load,
-                  emptyTitle: l10n.backupAccountsEmptyTitle,
-                  emptyDescription: l10n.backupAccountsEmptyDescription,
-                  child: RefreshIndicator(
-                    onRefresh: provider.load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final account = provider.items[index];
-                        final readOnly = _accountService.isReadOnlyLocal(
-                          account,
-                        );
-                        return BackupAccountCardWidget(
-                          account: account,
-                          endpoint: _accountService.endpointText(account),
-                          scopeLabel: account.isPublic
-                              ? l10n.backupAccountsScopePublic
-                              : l10n.backupAccountsScopePrivate,
-                          onEdit: readOnly ? null : () => _openEdit(account),
-                          onTest: () => _test(account),
-                          onBrowseFiles: () => _browseFiles(account),
-                          onDelete: readOnly ? null : () => _delete(account),
-                          onRefreshToken:
-                              _accountService.supportsRefreshToken(account.type)
-                              ? () => _refreshToken(account)
-                              : null,
-                        );
-                      },
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: AsyncStatePageBodyWidget(
+                    isLoading: provider.isLoading,
+                    isEmpty: provider.isEmpty,
+                    errorMessage: localizeBackupError(
+                      l10n,
+                      provider.errorMessage,
+                    ),
+                    onRetry: provider.load,
+                    emptyTitle: l10n.backupAccountsEmptyTitle,
+                    emptyDescription: l10n.backupAccountsEmptyDescription,
+                    child: RefreshIndicator(
+                      onRefresh: provider.load,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns = constraints.maxWidth >= 820 ? 2 : 1;
+                          final rowCount =
+                              (provider.items.length + columns - 1) ~/ columns;
+                          const gap = AppDesignTokens.spacingMd;
+                          final bottomPad = shellListBottomPadding(context);
+
+                          Widget buildCard(BackupAccountInfo account) {
+                            final readOnly =
+                                _accountService.isReadOnlyLocal(account);
+                            return BackupAccountCardWidget(
+                              account: account,
+                              endpoint: _accountService.endpointText(account),
+                              scopeLabel: account.isPublic
+                                  ? l10n.backupAccountsScopePublic
+                                  : l10n.backupAccountsScopePrivate,
+                              onEdit: readOnly
+                                  ? null
+                                  : () => _openEdit(account),
+                              onTest: () => _test(account),
+                              onBrowseFiles: () => _browseFiles(account),
+                              onDelete:
+                                  readOnly ? null : () => _delete(account),
+                              onRefreshToken: _accountService
+                                      .supportsRefreshToken(account.type)
+                                  ? () => _refreshToken(account)
+                                  : null,
+                            );
+                          }
+
+                          return ListView.builder(
+                            padding: EdgeInsets.fromLTRB(
+                              16,
+                              0,
+                              16,
+                              16 + bottomPad.bottom,
+                            ),
+                            itemCount: rowCount,
+                            itemBuilder: (context, rowIndex) {
+                              final start = rowIndex * columns;
+                              if (columns == 1) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: gap),
+                                  child: buildCard(provider.items[start]),
+                                );
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: gap),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (var col = 0; col < columns; col++) ...[
+                                      if (col > 0) const SizedBox(width: gap),
+                                      Expanded(
+                                        child: start + col <
+                                                provider.items.length
+                                            ? buildCard(
+                                                provider.items[start + col],
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

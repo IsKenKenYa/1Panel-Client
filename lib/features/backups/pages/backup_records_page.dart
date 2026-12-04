@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -65,9 +66,11 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
             emptyDescription: l10n.backupRecordsEmptyDescription,
             child: RefreshIndicator(
               onRefresh: provider.load,
-              child: ListView.separated(
-                padding: AppDesignTokens.cardPadding,
-                itemCount: provider.items.length,
+              child: AdaptiveWidthContainer(
+                maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+                child: ListView.separated(
+                  padding: AppDesignTokens.scrollPagePadding(context),
+                  itemCount: provider.items.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final item = provider.items[index];
@@ -87,6 +90,7 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
                     ),
                   );
                 },
+              ),
               ),
             ),
           ),
