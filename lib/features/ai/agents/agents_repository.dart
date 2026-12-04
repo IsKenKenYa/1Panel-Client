@@ -19,6 +19,25 @@ class AgentsRepository {
     return (await api.listAgentPlugins(request)).data ?? [];
   }
 
+  Future<bool> checkAgentPlugin(int agentId, String type) async {
+    final api = await _getApi();
+    final response = await api.checkAgentPlugin(
+      AgentPluginCheckReq(agentId: agentId, type: type),
+    );
+    return response.data?.installed ?? false;
+  }
+
+  Future<void> installAgentPlugin(
+    int agentId,
+    String type,
+    String taskId,
+  ) async {
+    final api = await _getApi();
+    await api.installAgentPlugin(
+      AgentPluginInstallReq(agentId: agentId, type: type, taskID: taskId),
+    );
+  }
+
   Future<List<Map<String, dynamic>>> searchAgentPlugins(
     Map<String, dynamic> request,
   ) async {

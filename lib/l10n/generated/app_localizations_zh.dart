@@ -8913,6 +8913,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentChannelsWeixinUnbindConfirm => '把这个智能体的微信渠道解绑？';
 
   @override
+  String get aiAgentChannelsInstallPlugin => '安装渠道插件';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

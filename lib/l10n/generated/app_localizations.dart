@@ -17287,6 +17287,12 @@ abstract class AppLocalizations {
   /// **'Unbind the WeChat channel from this agent?'**
   String get aiAgentChannelsWeixinUnbindConfirm;
 
+  /// No description provided for @aiAgentChannelsInstallPlugin.
+  ///
+  /// In en, this message translates to:
+  /// **'Install channel plugin'**
+  String get aiAgentChannelsInstallPlugin;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

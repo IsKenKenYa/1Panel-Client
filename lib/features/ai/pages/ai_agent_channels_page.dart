@@ -47,6 +47,16 @@ class AiAgentChannelsPage extends StatefulWidget {
 }
 
 class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
+  static const List<String> _channelTypes = <String>[
+    'feishu',
+    'telegram',
+    'discord',
+    'wecom',
+    'dingtalk',
+    'qqbot',
+    'weixin',
+  ];
+
   AgentFeishuConfig _feishu = const AgentFeishuConfig();
   AgentTelegramConfig _telegram = const AgentTelegramConfig();
   AgentDiscordConfig _discord = const AgentDiscordConfig();
@@ -54,6 +64,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
   AgentDingTalkConfig _dingtalk = const AgentDingTalkConfig();
   AgentQQBotConfig _qqbot = const AgentQQBotConfig();
   bool _weixinEnabled = false;
+  Map<String, bool> _plugins = const <String, bool>{};
   bool _isLoading = true;
   String? _error;
 
@@ -78,6 +89,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
         provider.fetchDingTalkConfig(widget.agentId),
         provider.fetchQQBotConfig(widget.agentId),
         provider.fetchWeixinChannelEnabled(widget.agentId),
+        provider.fetchChannelPlugins(widget.agentId, _channelTypes),
       ]);
       if (!mounted) return;
       setState(() {
@@ -88,6 +100,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
         _dingtalk = results[4] as AgentDingTalkConfig;
         _qqbot = results[5] as AgentQQBotConfig;
         _weixinEnabled = results[6] as bool;
+        _plugins = results[7] as Map<String, bool>;
         _isLoading = false;
       });
     } catch (error) {
@@ -511,14 +524,42 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
     }
   }
 
+  Future<void> _installPlugin(String type) async {
+    final l10n = context.l10n;
+    final taskId = const Uuid().v4();
+    final started = await context.read<AgentsProvider>().installChannelPlugin(
+          widget.agentId,
+          type,
+          taskId,
+        );
+    if (!mounted) return;
+    if (started == null) {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
+      return;
+    }
+    Navigator.pushNamed(
+      context,
+      AppRoutes.taskLogDetail,
+      arguments: TaskLogDetailArgs(
+        taskId: taskId,
+        taskName: l10n.aiAgentChannelsInstallPlugin,
+        taskType: type,
+        status: 'Running',
+      ),
+    );
+    await _load();
+  }
+
   Widget _channelCard({
     required AppLocalizations l10n,
+    required String type,
     required IconData icon,
     required String title,
     required bool enabled,
     required String policy,
     required VoidCallback onEdit,
   }) {
+    final installed = _plugins[type] ?? true;
     return AppCard(
       leading: SectionEntryIconBadge(
         icon: icon,
@@ -530,10 +571,21 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
             ? '${l10n.aiAgentChannelsEnabled} · $policy'
             : l10n.aiAgentChannelsDisabled,
       ),
-      trailing: IconButton(
-        icon: const Icon(Icons.edit_outlined),
-        tooltip: l10n.commonEdit,
-        onPressed: onEdit,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!installed)
+            IconButton(
+              icon: const Icon(Icons.download_outlined),
+              tooltip: l10n.aiAgentChannelsInstallPlugin,
+              onPressed: () => _installPlugin(type),
+            ),
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: l10n.commonEdit,
+            onPressed: installed ? onEdit : null,
+          ),
+        ],
       ),
     );
   }
@@ -569,6 +621,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
             children: [
               _channelCard(
                 l10n: l10n,
+                type: 'feishu',
                 icon: Icons.chat_outlined,
                 title: l10n.aiAgentChannelsFeishu,
                 enabled: _feishu.enabled,
@@ -578,6 +631,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
               const SizedBox(height: AppDesignTokens.spacingMd),
               _channelCard(
                 l10n: l10n,
+                type: 'telegram',
                 icon: Icons.send_outlined,
                 title: l10n.aiAgentChannelsTelegram,
                 enabled: _telegram.enabled,
@@ -587,6 +641,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
               const SizedBox(height: AppDesignTokens.spacingMd),
               _channelCard(
                 l10n: l10n,
+                type: 'discord',
                 icon: Icons.forum_outlined,
                 title: l10n.aiAgentChannelsDiscord,
                 enabled: _discord.enabled,
@@ -596,6 +651,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
               const SizedBox(height: AppDesignTokens.spacingMd),
               _channelCard(
                 l10n: l10n,
+                type: 'wecom',
                 icon: Icons.groups_outlined,
                 title: l10n.aiAgentChannelsWecom,
                 enabled: _wecom.enabled,
@@ -605,6 +661,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
               const SizedBox(height: AppDesignTokens.spacingMd),
               _channelCard(
                 l10n: l10n,
+                type: 'dingtalk',
                 icon: Icons.business_outlined,
                 title: l10n.aiAgentChannelsDingTalk,
                 enabled: _dingtalk.enabled,
@@ -614,6 +671,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
               const SizedBox(height: AppDesignTokens.spacingMd),
               _channelCard(
                 l10n: l10n,
+                type: 'qqbot',
                 icon: Icons.pets_outlined,
                 title: l10n.aiAgentChannelsQQBot,
                 enabled: _qqbot.enabled,
@@ -635,16 +693,24 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.qr_code_scanner_outlined),
-                      tooltip: l10n.aiAgentChannelsWeixinLogin,
-                      onPressed: _loginWeixin,
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.link_off, color: scheme.error),
-                      tooltip: l10n.aiAgentChannelsWeixinUnbind,
-                      onPressed: _weixinEnabled ? _unbindWeixin : null,
-                    ),
+                    if (!(_plugins['weixin'] ?? true))
+                      IconButton(
+                        icon: const Icon(Icons.download_outlined),
+                        tooltip: l10n.aiAgentChannelsInstallPlugin,
+                        onPressed: () => _installPlugin('weixin'),
+                      )
+                    else ...[
+                      IconButton(
+                        icon: const Icon(Icons.qr_code_scanner_outlined),
+                        tooltip: l10n.aiAgentChannelsWeixinLogin,
+                        onPressed: _loginWeixin,
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.link_off, color: scheme.error),
+                        tooltip: l10n.aiAgentChannelsWeixinUnbind,
+                        onPressed: _weixinEnabled ? _unbindWeixin : null,
+                      ),
+                    ],
                   ],
                 ),
               ),

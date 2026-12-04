@@ -9158,6 +9158,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unbind the WeChat channel from this agent?';
 
   @override
+  String get aiAgentChannelsInstallPlugin => 'Install channel plugin';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

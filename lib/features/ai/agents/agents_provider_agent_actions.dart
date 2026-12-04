@@ -239,6 +239,42 @@ extension AgentsProviderAgentActions on AgentsProvider {
     );
   }
 
+  Future<Map<String, bool>> fetchChannelPlugins(
+    int agentId,
+    List<String> types,
+  ) async {
+    final results = <String, bool>{};
+    for (final type in types) {
+      try {
+        results[type] = await _repository.checkAgentPlugin(agentId, type);
+      } catch (error, stackTrace) {
+        _captureError(error, stackTrace, 'check channel plugin failed');
+        results[type] = false;
+      }
+    }
+    return results;
+  }
+
+  Future<String?> installChannelPlugin(
+    int agentId,
+    String type,
+    String taskId,
+  ) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.installAgentPlugin(agentId, type, taskId);
+      return taskId;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'install channel plugin failed');
+      return null;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,

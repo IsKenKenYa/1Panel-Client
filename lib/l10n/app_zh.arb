@@ -3800,6 +3800,7 @@
   "aiAgentChannelsWeixinLogin": "扫码登录",
   "aiAgentChannelsWeixinUnbind": "解绑",
   "aiAgentChannelsWeixinUnbindConfirm": "把这个智能体的微信渠道解绑？",
+  "aiAgentChannelsInstallPlugin": "安装渠道插件",
   "databaseMongodbEmpty": "暂无数据库",
   "databaseMysqlVariablesTitle": "MySQL 变量",
   "databaseMysqlVariablesEmpty": "暂无变量",

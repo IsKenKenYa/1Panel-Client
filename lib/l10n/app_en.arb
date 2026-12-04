@@ -3896,6 +3896,7 @@
   "aiAgentChannelsWeixinLogin": "Scan to log in",
   "aiAgentChannelsWeixinUnbind": "Unbind",
   "aiAgentChannelsWeixinUnbindConfirm": "Unbind the WeChat channel from this agent?",
+  "aiAgentChannelsInstallPlugin": "Install channel plugin",
   "databaseMongodbEmpty": "No databases",
   "databaseMysqlVariablesTitle": "MySQL Variables",
   "databaseMysqlVariablesEmpty": "No variables",
