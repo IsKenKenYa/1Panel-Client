@@ -3755,6 +3755,8 @@
   "aiOllamaLoading": "加载中",
   "aiOllamaModified": "修改时间",
   "aiAgentsTitle": "AI 智能体",
+  "aiAgentsResetToken": "重置令牌",
+  "aiAgentsResetTokenConfirmMessage": "现有令牌会立即失效，确认继续？",
   "databaseMongodbEmpty": "暂无数据库",
   "databaseMysqlVariablesTitle": "MySQL 变量",
   "databaseMysqlVariablesEmpty": "暂无变量",

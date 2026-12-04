@@ -62,6 +62,26 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
     }
   }
 
+  Future<void> _resetToken(int agentId) async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.aiAgentsResetToken,
+      message: l10n.aiAgentsResetTokenConfirmMessage,
+      confirmLabel: l10n.aiAgentsResetToken,
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await context.read<AgentsProvider>().resetAgentToken(agentId);
+    if (!mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+      _load();
+    } else {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -114,6 +134,13 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          IconButton(
+                            icon: const Icon(Icons.key_outlined),
+                            tooltip: l10n.aiAgentsResetToken,
+                            onPressed: agent.id == null
+                                ? null
+                                : () => _resetToken(agent.id!),
+                          ),
                           IconButton(
                             icon: const Icon(Icons.extension_outlined),
                             tooltip: l10n.aiAgentPluginsTitle,

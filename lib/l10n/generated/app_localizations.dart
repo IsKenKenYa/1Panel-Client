@@ -17017,6 +17017,18 @@ abstract class AppLocalizations {
   /// **'AI Agents'**
   String get aiAgentsTitle;
 
+  /// No description provided for @aiAgentsResetToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset token'**
+  String get aiAgentsResetToken;
+
+  /// No description provided for @aiAgentsResetTokenConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The existing token will stop working immediately. Continue?'**
+  String get aiAgentsResetTokenConfirmMessage;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

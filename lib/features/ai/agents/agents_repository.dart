@@ -63,6 +63,11 @@ class AgentsRepository {
     await api.deleteAgent(request);
   }
 
+  Future<void> resetAgentToken(int id) async {
+    final api = await _getApi();
+    await api.resetAgentToken(AgentTokenResetReq(id: id));
+  }
+
   Future<AgentOverview> getAgentOverview(int agentId) async {
     final api = await _getApi();
     final response = await api.getAgentOverview(AgentOverviewReq(agentId: agentId));

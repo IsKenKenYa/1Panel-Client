@@ -3851,6 +3851,8 @@
   "aiOllamaLoading": "Loading",
   "aiOllamaModified": "Modified",
   "aiAgentsTitle": "AI Agents",
+  "aiAgentsResetToken": "Reset token",
+  "aiAgentsResetTokenConfirmMessage": "The existing token will stop working immediately. Continue?",
   "databaseMongodbEmpty": "No databases",
   "databaseMysqlVariablesTitle": "MySQL Variables",
   "databaseMysqlVariablesEmpty": "No variables",

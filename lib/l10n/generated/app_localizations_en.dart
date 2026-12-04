@@ -9020,6 +9020,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentsTitle => 'AI Agents';
 
   @override
+  String get aiAgentsResetToken => 'Reset token';
+
+  @override
+  String get aiAgentsResetTokenConfirmMessage =>
+      'The existing token will stop working immediately. Continue?';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

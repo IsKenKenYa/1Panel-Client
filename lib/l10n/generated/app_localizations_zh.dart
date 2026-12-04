@@ -8778,6 +8778,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentsTitle => 'AI 智能体';
 
   @override
+  String get aiAgentsResetToken => '重置令牌';
+
+  @override
+  String get aiAgentsResetTokenConfirmMessage => '现有令牌会立即失效，确认继续？';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

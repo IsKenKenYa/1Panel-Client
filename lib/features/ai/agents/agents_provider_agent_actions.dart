@@ -84,6 +84,23 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
+  Future<bool> resetAgentToken(int id) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.resetAgentToken(id);
+      await _loadAgents();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'reset agent token failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,
