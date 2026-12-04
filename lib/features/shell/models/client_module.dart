@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
@@ -187,6 +188,30 @@ extension ClientModuleX on ClientModule {
         return l10n.settingsPageTitle;
       case ClientModule.verification:
         return l10n.serverActionSecurity;
+    }
+  }
+
+  /// 模块统一语义色调，供入口卡片、抽屉与底栏定制共用。
+  Color get accentColor {
+    switch (this) {
+      case ClientModule.files:
+        return AppDesignTokens.accentBlue;
+      case ClientModule.containers:
+        return AppDesignTokens.accentCyan;
+      case ClientModule.apps:
+        return AppDesignTokens.accentIndigo;
+      case ClientModule.websites:
+        return AppDesignTokens.success;
+      case ClientModule.ai:
+        return AppDesignTokens.accentPurple;
+      case ClientModule.vm:
+        return AppDesignTokens.accentTeal;
+      case ClientModule.verification:
+        return AppDesignTokens.danger;
+      case ClientModule.servers:
+        return AppDesignTokens.accentBlue;
+      case ClientModule.settings:
+        return const Color(0xFF475569);
     }
   }
 }

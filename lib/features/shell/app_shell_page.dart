@@ -10,6 +10,7 @@ import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/module_page_factory.dart';
 import 'package:onepanel_client/features/shell/module_registry.dart';
 import 'package:onepanel_client/features/shell/server_route_observer.dart';
+import 'package:onepanel_client/features/shell/shell_navigation.dart';
 import 'package:onepanel_client/features/shell/widgets/adaptive_shell_navigation_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/mobile_more_modules_drawer.dart';
@@ -165,31 +166,36 @@ class _AppShellPageState extends State<AppShellPage> {
             ),
         ];
 
-        return _wrapWithChannelWatermark(
-          Scaffold(
-            key: _mobileScaffoldKey,
-            drawerEnableOpenDragGesture: true,
-            // 玻璃底栏需要内容从栏下穿透可采样，否则玻璃后面是纯色背景，
-            // 视觉上与实色无异（液态玻璃模式的前提条件）。
-            extendBody: glass,
-            drawer: moreModules.isEmpty ? null : MobileMoreModulesDrawer(
-              modules: moreModules,
-              pinnedModules: pinnedModules.pins,
-              selectedModule: selectedModule,
-              hasServer: currentServer.hasServer,
-              onClose: () => Navigator.of(context).maybePop(),
-              onManageServers: () {
-                Navigator.of(context).maybePop();
-                _handleModuleSelection(ClientModule.servers);
-              },
-              onModuleTap: (module) {
-                Navigator.of(context).maybePop();
-                ServerSwitcherAction.openModule(
-                  context, module, _openStandaloneModule,
-                );
-              },
-            ),
-            body: Builder(
+        return Scaffold(
+          key: _mobileScaffoldKey,
+          drawerEnableOpenDragGesture: true,
+          // 玻璃底栏需要内容从栏下穿透可采样，否则玻璃后面是纯色背景，
+          // 视觉上与实色无异（液态玻璃模式的前提条件）。
+          extendBody: glass,
+          drawer: moreModules.isEmpty ? null : MobileMoreModulesDrawer(
+            modules: moreModules,
+            pinnedModules: pinnedModules.pins,
+            selectedModule: selectedModule,
+            hasServer: currentServer.hasServer,
+            currentServer: currentServer.currentServer,
+            onClose: () => Navigator.of(context).maybePop(),
+            onManageServers: () {
+              Navigator.of(context).maybePop();
+              _handleModuleSelection(ClientModule.servers);
+            },
+            onModuleTap: (module) {
+              Navigator.of(context).maybePop();
+              ServerSwitcherAction.openModule(
+                context, module, _openStandaloneModule,
+              );
+            },
+            onRouteTap: (route) {
+              Navigator.of(context).maybePop();
+              openRouteRespectingShell(context, route);
+            },
+          ),
+          body: _wrapWithChannelWatermark(
+            Builder(
               builder: (_) {
                 final chrome = AppBottomNavigationBar.glassBarExtentOf(
                   context,
@@ -225,11 +231,11 @@ class _AppShellPageState extends State<AppShellPage> {
                 );
               },
             ),
-            bottomNavigationBar: AppBottomNavigationBar(
-              currentIndex: selectedIndex,
-              onTap: (index) => _handleModuleSelection(modules[index]),
-              items: items,
-            ),
+          ),
+          bottomNavigationBar: AppBottomNavigationBar(
+            currentIndex: selectedIndex,
+            onTap: (index) => _handleModuleSelection(modules[index]),
+            items: items,
           ),
         );
       },

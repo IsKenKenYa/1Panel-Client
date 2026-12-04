@@ -41,8 +41,11 @@ class ModuleSubnav extends StatelessWidget {
         .toList(growable: false);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maxVisible = controller.maxVisibleItems;
-        final visibleCount = constraints.maxWidth < 440 && maxVisible > 1
+        final maxVisible = controller.maxVisibleItems.clamp(1, orderedItems.length);
+        final visibleCount =
+            constraints.maxWidth < 440 &&
+                maxVisible > 2 &&
+                orderedItems.length > 2
             ? maxVisible - 1
             : maxVisible;
         return _buildNavigation(context, orderedItems, visibleCount);
@@ -91,11 +94,12 @@ class ModuleSubnav extends StatelessWidget {
           ),
         ),
         if (overflow.isNotEmpty) _buildOverflow(context, overflow),
-        IconButton(
-          onPressed: () => _showCustomize(context, orderedItems, visibleCount),
-          tooltip: l10n.moduleSubnavCustomize,
-          icon: const Icon(Icons.tune_rounded),
-        ),
+        if (orderedItems.length > 2)
+          IconButton(
+            onPressed: () => _showCustomize(context, orderedItems, visibleCount),
+            tooltip: l10n.moduleSubnavCustomize,
+            icon: const Icon(Icons.tune_rounded),
+          ),
       ],
     );
   }
