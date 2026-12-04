@@ -38,7 +38,7 @@
 | 原生通道分层收口 | I-120 至 I-127 | 通道直接取用从 31 处降到 5 处，网站与文件两个客户端辅助函数删除 |
 | 零引用代码清理 | I-128 至 I-133 | 逐批删除共享、服务、Provider、客户端与功能层的零引用方法，路径从 850 条降到 836 条 |
 | 台账与 ROI 与地图刷新 | I-134 至 I-137 | 任务池与 ROI 表按实测数字更新；迭代记录加主题索引；架构地图的分层规模、依赖计数、原生树规模、模块规模与单一来源条目数字按实测改写 |
-| 在途提交与端点合并与覆盖清单 | I-138 至 I-139 | 161 个在途文件按依赖层分批提交；docker 客户端并入容器客户端，重复端点 57 降到 43；新增接口覆盖清单脚本与文档，模块口径改为按 swagger tags 统计 58 个 |
+| 在途提交与端点合并与覆盖清单 | I-138 至 I-139、I-168 | 161 个在途文件按依赖层分批提交；docker 客户端并入容器客户端，重复端点 57 降到 43；新增接口覆盖清单脚本与文档，模块口径改为按 swagger tags 统计 58 个；设置客户端删掉归备份与仪表盘的两个重复端点，重复端点降到 41 |
 | 页面覆盖与端点恢复 | I-140 至 I-167 | 新增页面覆盖清单脚本与文档（Dart 163 个页面、163 个有用例，缺口归零；页面判定要求文件里声明以 `Page` 结尾的类）；恢复工具箱与主机工具十个端点并接到界面，容器与编排批八个端点恢复、其中七个接到界面，认证批七条归一会话传输并补通行密钥登录，终端与虚拟机批收口，覆盖脚本复核到能识别辅助函数与插值写法，自定义伪静态与防跨站攻击与执行 Composer 接到站点配置页，批量设置 HTTPS 接到网站列表，通知渠道改为分页列表，Dart 页面用例从 73 个缺口补到 0；两个覆盖脚本接入 unit 与 CI 阻断，端点排除清单登记 2 条确定路径；iOS、macOS 与 Windows 页面各加编译期清单用例，苹果两侧已实际跑通，Windows 由 CI 的 `dotnet test` 验证；鸿蒙页面清单用例配本机一致性门禁；未覆盖路径从 42 条降到 2 条 |
 
 ## I-01 删除无引用实现与未使用依赖
@@ -8877,3 +8877,36 @@ iOS 工作流增加「Run iOS page inventory tests」步骤，并把脚本路径
 - 鸿蒙清单用例只核对页面名与数量，不渲染页面。
 - 本机没有 Flutter-OH 与 DevEco，`ohosTest` 未执行；清单一致性门禁在本机与 CI 都能执行，属于可验证部分。
 - 鸿蒙页面与 `native_ui` 目录的对应关系由本机脚本保证，CI 没有鸿蒙构建步骤。
+
+## I-168 清理设置客户端里的两处跨模块重复端点
+
+- 日期：2026-12-04
+- 主题：从 `setting_v2` 删除归备份模块与仪表盘模块的重复端点，白名单用例迁到权威客户端；重复端点基线从 43 下调到 41。
+- 对应问题：T-B28 的聚合型客户端重复实现。
+
+### 改动
+
+| 内容 | 说明 |
+| --- | --- |
+| `lib/api/v2/setting_v2.dart` | 删除 `deleteBackupAccount`（`/backups/del`）与 `getSystemInfo`（`/dashboard/base/os`），同时移除只服务于前者的请求模型 `BackupAccountDelete` |
+| `test/api_client/whitelist_endpoints_alignment_test.dart` | 备份删除用例改用 `BackupAccountV2Api.deleteBackupAccount`，请求体改用 `OperateByID` |
+| `test/scripts/duplicate_endpoint_baseline.txt` | 下调两条基线 |
+| `docs/development/duplicate_endpoint_inventory.md` | 状态改为 41 条，补本批记录 |
+
+`setting_v2` 里的 `/backups/options` 聚合并发读取有真实调用方（设置页与原生通道），保留并在方法注释里写明归属，没有当作无用代码删除。
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_duplicate_endpoints` | 通过：41 个已知重复 |
+| `report_api_coverage` | 接口路径 810 条，覆盖 808 条，未覆盖 2 条都在排除清单 |
+| 客户端无调用方方法 | 从 81 个降到 80 个 |
+| 白名单用例 | 21 项通过 |
+| `test_runner unit` | 退出 0；1382 项通过、4 项跳过 |
+
+### 已知局限
+
+- `setting_v2` 里 `/hosts/monitor/setting`、`/hosts/monitor/setting/update`、`/core/settings/terminal/*` 等聚合端点仍与权威客户端重复；它们有既有集成用例直接使用 `SettingV2Api`，迁移调用方后单独成一轮。
+- 本批只改客户端与用例，没有新增界面入口。
