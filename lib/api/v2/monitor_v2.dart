@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
+import 'api_response_parser.dart';
 
 /// 监控搜索请求
 ///
@@ -313,8 +314,11 @@ class MonitorV2Api {
       data: request.toJson(),
     );
     return Response(
-      data:
-          MonitorSearchResponse.fromJson(response.data as Map<String, dynamic>),
+      data: MonitorSearchResponse.fromJson(
+        response.data is Map
+            ? Map<String, dynamic>.from(response.data as Map)
+            : const <String, dynamic>{},
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -330,7 +334,11 @@ class MonitorV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: MonitorGPUData.fromJson(response.data as Map<String, dynamic>),
+      data: MonitorGPUData.fromJson(
+        response.data is Map
+            ? Map<String, dynamic>.from(response.data as Map)
+            : const <String, dynamic>{},
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -354,10 +362,10 @@ class MonitorV2Api {
     final response = await _client.get(
       ApiConstants.buildApiPath('/hosts/monitor/setting'),
     );
-    final data = response.data as Map<String, dynamic>;
-    final payload = data['data'] as Map<String, dynamic>? ?? data;
     return Response(
-      data: MonitorSetting.fromJson(payload),
+      data: MonitorSetting.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -451,15 +459,10 @@ class MonitorV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/hosts/monitor/iooptions'),
     );
-    final raw = response.data;
-    List<String> items = [];
-    if (raw is Map && raw['data'] is List) {
-      items = (raw['data'] as List).map((e) => e.toString()).toList();
-    } else if (raw is List) {
-      items = raw.map((e) => e.toString()).toList();
-    }
     return Response<List<String>>(
-      data: items,
+      data: ApiResponseParser.asList(response.data)
+          .map((e) => e.toString())
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -471,15 +474,10 @@ class MonitorV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/hosts/monitor/netoptions'),
     );
-    final raw = response.data;
-    List<String> items = [];
-    if (raw is Map && raw['data'] is List) {
-      items = (raw['data'] as List).map((e) => e.toString()).toList();
-    } else if (raw is List) {
-      items = raw.map((e) => e.toString()).toList();
-    }
     return Response<List<String>>(
-      data: items,
+      data: ApiResponseParser.asList(response.data)
+          .map((e) => e.toString())
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

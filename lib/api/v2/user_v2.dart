@@ -3,6 +3,7 @@ import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/user_models.dart';
 import '../../data/models/common_models.dart';
+import 'api_response_parser.dart';
 
 class UserV2Api {
   final DioClient _client;
@@ -20,7 +21,9 @@ class UserV2Api {
       data: login.toJson(),
     );
     return Response(
-      data: UserLoginResponse.fromJson(response.data as Map<String, dynamic>),
+      data: UserLoginResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -48,7 +51,9 @@ class UserV2Api {
       data: mfaLogin.toJson(),
     );
     return Response(
-      data: UserLoginResponse.fromJson(response.data as Map<String, dynamic>),
+      data: UserLoginResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -64,7 +69,9 @@ class UserV2Api {
       ApiConstants.buildApiPath('/core/auth/captcha'),
     );
     return Response(
-      data: CaptchaResponse.fromJson(response.data as Map<String, dynamic>),
+      data: CaptchaResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -80,7 +87,9 @@ class UserV2Api {
       ApiConstants.buildApiPath('/core/auth/setting'),
     );
     return Response(
-      data: AuthSettings.fromJson(response.data as Map<String, dynamic>),
+      data: AuthSettings.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -116,8 +125,8 @@ class UserV2Api {
     );
     return Response(
       data: PageResult.fromJson(
-        response.data as Map<String, dynamic>,
-        (json) => UserInfo.fromJson(json as Map<String, dynamic>),
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+        (json) => UserInfo.fromJson(Map<String, dynamic>.from(json as Map)),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -147,7 +156,9 @@ class UserV2Api {
       ApiConstants.buildApiPath('/users/$id'),
     );
     return Response(
-      data: UserInfo.fromJson(response.data as Map<String, dynamic>),
+      data: UserInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -254,7 +265,9 @@ class UserV2Api {
       ApiConstants.buildApiPath('/users/current'),
     );
     return Response(
-      data: UserInfo.fromJson(response.data as Map<String, dynamic>),
+      data: UserInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -282,10 +295,10 @@ class UserV2Api {
       ApiConstants.buildApiPath('/users/roles'),
     );
     return Response(
-      data: (response.data as List?)
-              ?.map((item) => Role.fromJson(item as Map<String, dynamic>))
-              .toList() ??
-          [],
+      data: ApiResponseParser.asList(response.data)
+          .whereType<Map>()
+          .map((item) => Role.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -301,10 +314,10 @@ class UserV2Api {
       ApiConstants.buildApiPath('/users/permissions'),
     );
     return Response(
-      data: (response.data as List?)
-              ?.map((item) => Permission.fromJson(item as Map<String, dynamic>))
-              .toList() ??
-          [],
+      data: ApiResponseParser.asList(response.data)
+          .whereType<Map>()
+          .map((item) => Permission.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -334,8 +347,8 @@ class UserV2Api {
     );
     return Response(
       data: PageResult.fromJson(
-        response.data as Map<String, dynamic>,
-        (json) => UserSession.fromJson(json as Map<String, dynamic>),
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+        (json) => UserSession.fromJson(Map<String, dynamic>.from(json as Map)),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,

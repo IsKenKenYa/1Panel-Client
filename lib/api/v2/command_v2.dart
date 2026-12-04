@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/command_models.dart';
+import 'api_response_parser.dart';
 
 class CommandV2Api {
   CommandV2Api(this._client);
@@ -284,9 +285,7 @@ class CommandV2Api {
       options: Options(contentType: 'multipart/form-data'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

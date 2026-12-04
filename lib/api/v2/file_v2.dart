@@ -23,7 +23,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileSearchResponse.fromJson(response.data as Map<String, dynamic>),
+      data: FileSearchResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -40,8 +42,9 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/search'),
       data: request.toJson(),
     );
-    final fileResponse =
-        FileSearchResponse.fromJson(response.data as Map<String, dynamic>);
+    final fileResponse = FileSearchResponse.fromJson(
+      ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+    );
     return Response(
       data: fileResponse.items,
       statusCode: response.statusCode,
@@ -297,7 +300,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileCheckResult.fromJson(response.data as Map<String, dynamic>),
+      data: FileCheckResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -316,7 +321,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileChunkData.fromJson(response.data as Map<String, dynamic>),
+      data: FileChunkData.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -403,10 +410,14 @@ class FileV2Api {
       data: request.toJson(),
     );
     final files = ApiResponseParser.asList(response.data, nestedItemsKey: 'items')
-        .map((item) => FileInfo.fromJson({
-              ...item as Map<String, dynamic>,
-              if (item['id'] != null) 'favoriteID': item['id'],
-            }))
+        .whereType<Map>()
+        .map((raw) {
+          final item = Map<String, dynamic>.from(raw);
+          return FileInfo.fromJson({
+            ...item,
+            if (item['id'] != null) 'favoriteID': item['id'],
+          });
+        })
         .toList();
     return Response(
       data: files,
@@ -458,10 +469,10 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/read/$type'),
       data: request.toJson(),
     );
-    final wrapper = response.data ?? const <String, dynamic>{};
-    final data = wrapper['data'] as Map<String, dynamic>? ?? wrapper;
     return Response<FileReadByLineResponse>(
-      data: FileReadByLineResponse.fromJson(data),
+      data: FileReadByLineResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -490,7 +501,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileRecycleResult.fromJson(response.data as Map<String, dynamic>),
+      data: FileRecycleResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -520,31 +533,17 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/recycle/search'),
       data: request.toJson(),
     );
-    final data = response.data;
-    List<FileInfo> files = [];
-    if (data is List) {
-      files = data
-          .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } else if (data is Map<String, dynamic>) {
-      final dataWrapper = data['data'];
-      if (dataWrapper is Map<String, dynamic>) {
-        final itemsRaw = dataWrapper['items'];
-        if (itemsRaw is List) {
-          files = itemsRaw
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-      if (files.isEmpty) {
-        final itemsRaw = data['items'] ?? data['files'];
-        if (itemsRaw is List) {
-          files = itemsRaw
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-    }
+    final items = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    );
+    final resolved = items.isNotEmpty
+        ? items
+        : ApiResponseParser.asList(response.data, nestedItemsKey: 'files');
+    final files = resolved
+        .whereType<Map>()
+        .map((item) => FileInfo.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
     return Response(
       data: files,
       statusCode: response.statusCode,
@@ -596,7 +595,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileSizeInfo.fromJson(response.data as Map<String, dynamic>),
+      data: FileSizeInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -666,34 +667,13 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/upload/search'),
       data: request.toJson(),
     );
-    // 处理API返回可能是Map或List的情况
-    final data = response.data;
-    List<FileInfo> files = [];
-    if (data is List) {
-      files = data
-          .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } else if (data is Map<String, dynamic>) {
-      var itemsRaw = data['items'] ?? data['data'];
-
-      if (itemsRaw is List) {
-        files = itemsRaw
-            .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-            .toList();
-      } else if (itemsRaw is Map<String, dynamic>) {
-        // Handle case where items might be wrapped in another object or pagination
-        // Try to find a list inside
-        if (itemsRaw['items'] is List) {
-          files = (itemsRaw['items'] as List)
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        } else if (itemsRaw['data'] is List) {
-          files = (itemsRaw['data'] as List)
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-    }
+    final files = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    )
+        .whereType<Map>()
+        .map((item) => FileInfo.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
     return Response(
       data: files,
       statusCode: response.statusCode,
@@ -713,7 +693,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileWgetResult.fromJson(response.data as Map<String, dynamic>),
+      data: FileWgetResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -849,7 +831,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileDepthSizeInfo.fromJson(response.data as Map<String, dynamic>),
+      data: FileDepthSizeInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -864,20 +848,13 @@ class FileV2Api {
     final response = await _client.post(
       ApiConstants.buildApiPath('/files/mount'),
     );
-    final data = response.data;
-    List<FileMountInfo> mounts = [];
-    if (data is List) {
-      mounts = data
-          .map((item) => FileMountInfo.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } else if (data is Map<String, dynamic>) {
-      final items = data['items'] as List? ?? data['data'] as List?;
-      mounts = items
-              ?.map((item) =>
-                  FileMountInfo.fromJson(item as Map<String, dynamic>))
-              .toList() ??
-          [];
-    }
+    final mounts = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    )
+        .whereType<Map>()
+        .map((item) => FileMountInfo.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
     return Response(
       data: mounts,
       statusCode: response.statusCode,
@@ -929,8 +906,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data:
-          FileBatchCheckResult.fromJson(response.data as Map<String, dynamic>),
+      data: FileBatchCheckResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -945,16 +923,15 @@ class FileV2Api {
       ApiConstants.buildApiPath('/containers/files/search'),
       data: request.toJson(),
     );
-    final payload = response.data?['data'];
-    final rawItems = switch (payload) {
-      Map<String, dynamic> map => map['items'] as List<dynamic>? ?? const [],
-      List<dynamic> list => list,
-      _ => const <dynamic>[],
-    };
+    final rawItems = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    );
     return Response<List<ContainerFileInfo>>(
       data: rawItems
-          .whereType<Map<String, dynamic>>()
-          .map(ContainerFileInfo.fromJson)
+          .whereType<Map>()
+          .map((item) =>
+              ContainerFileInfo.fromJson(Map<String, dynamic>.from(item)))
           .toList(growable: false),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -970,9 +947,10 @@ class FileV2Api {
       ApiConstants.buildApiPath('/containers/files/content'),
       data: request.toJson(),
     );
-    final data = response.data?['data'] as Map<String, dynamic>? ?? const {};
     return Response<ContainerFileContent>(
-      data: ContainerFileContent.fromJson(data),
+      data: ContainerFileContent.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1040,7 +1018,7 @@ class FileV2Api {
       ApiConstants.buildApiPath('/backups/search/files'),
       data: request.toJson(),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<String>>(
       data: rawItems.map((dynamic item) => item.toString()).toList(
             growable: false,
@@ -1056,7 +1034,7 @@ class FileV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/logs/system/files'),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<String>>(
       data: rawItems.map((dynamic item) => item.toString()).toList(
             growable: false,
@@ -1257,9 +1235,7 @@ class FileV2Api {
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

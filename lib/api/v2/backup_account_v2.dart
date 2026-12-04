@@ -6,6 +6,7 @@ import '../../data/models/backup_account_models.dart';
 import '../../data/models/backup_request_models.dart';
 import '../../data/models/common_models.dart'
     hide CommonBackup, CommonRecover, RecordSearch;
+import 'api_response_parser.dart';
 
 /// 1Panel backup account and record management API client.
 ///
@@ -370,9 +371,7 @@ class BackupAccountV2Api {
       ApiConstants.buildApiPath('/backups/check/$type'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

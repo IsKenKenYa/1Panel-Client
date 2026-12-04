@@ -402,8 +402,13 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/core/settings/ssl/download'),
       options: DioClient.sensitiveOptions.copyWith(responseType: ResponseType.bytes),
     );
+    final raw = response.data;
     return Response(
-      data: response.data as List<int>,
+      data: raw is List<int>
+          ? raw
+          : raw is List
+              ? raw.whereType<num>().map((e) => e.toInt()).toList(growable: false)
+              : const <int>[],
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -483,10 +488,15 @@ class SettingV2Api {
     final response = await _client.get(
       ApiConstants.buildApiPath('/backups/options'),
     );
-    final data = response.data as Map<String, dynamic>;
-    final items = data['data'] as List<dynamic>?;
+    final items = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    );
     return Response(
-      data: items?.cast<Map<String, dynamic>>() ?? [],
+      data: items
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList(growable: false),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -747,9 +757,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/settings/file-history/search'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -770,9 +778,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/settings/files/ai/search'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -793,9 +799,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/settings/terminal/ai/search'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -818,9 +822,7 @@ class SettingV2Api {
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -833,9 +835,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/core/settings/search/base'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

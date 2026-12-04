@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/terminal_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel terminal session API client.
 ///
@@ -11,7 +12,7 @@ class TerminalV2Api {
 
   TerminalV2Api(this._client);
 
-  // Terminal endpoints return the object directly (no `{data}` envelope).
+  // Supports both unwrapped objects (unit tests) and `{data}` envelopes.
   Future<Response<TerminalSessionInfo>> createTerminalSession(
       TerminalSessionCreate request) async {
     final response = await _client.post(
@@ -19,7 +20,9 @@ class TerminalV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: TerminalSessionInfo.fromJson(response.data as Map<String, dynamic>),
+      data: TerminalSessionInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -31,11 +34,11 @@ class TerminalV2Api {
       ApiConstants.buildApiPath('/terminal/sessions'),
     );
     return Response(
-      data: (response.data as List?)
-              ?.map((item) =>
-                  TerminalSessionInfo.fromJson(item as Map<String, dynamic>))
-              .toList() ??
-          [],
+      data: ApiResponseParser.asList(response.data)
+          .whereType<Map>()
+          .map((item) =>
+              TerminalSessionInfo.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -48,7 +51,9 @@ class TerminalV2Api {
       ApiConstants.buildApiPath('/terminal/sessions/$sessionId'),
     );
     return Response(
-      data: TerminalSessionInfo.fromJson(response.data as Map<String, dynamic>),
+      data: TerminalSessionInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -73,8 +78,9 @@ class TerminalV2Api {
       data: request.toJson(),
     );
     return Response(
-      data:
-          TerminalCommandResult.fromJson(response.data as Map<String, dynamic>),
+      data: TerminalCommandResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

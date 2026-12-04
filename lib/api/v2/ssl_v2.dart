@@ -211,10 +211,10 @@ class SSLV2Api {
       ApiConstants.buildApiPath('/websites/ssl/options'),
     );
     return Response(
-      data: (response.data as List?)
-              ?.map((item) => item as Map<String, dynamic>)
-              .toList() ??
-          [],
+      data: ApiResponseParser.asList(response.data)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -233,7 +233,7 @@ class SSLV2Api {
       data: sslConfig,
     );
     return Response(
-      data: response.data as Map<String, dynamic>,
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -263,7 +263,7 @@ class SSLV2Api {
       ApiConstants.buildApiPath('/websites/ssl/application/$id/status'),
     );
     return Response(
-      data: response.data as Map<String, dynamic>,
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -296,7 +296,7 @@ class SSLV2Api {
       ApiConstants.buildApiPath('/core/settings/ssl/info'),
     );
     return Response(
-      data: response.data as Map<String, dynamic>,
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

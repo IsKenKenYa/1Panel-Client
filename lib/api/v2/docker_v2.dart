@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../data/models/docker_models.dart';
 import '../../data/models/container_models.dart';
 import '../../data/models/common_models.dart';
+import 'api_response_parser.dart';
 
 class DockerV2Api {
   final DioClient _client;
@@ -14,40 +15,16 @@ class DockerV2Api {
 
   List<T> _parseList<T>(
       dynamic data, T Function(Map<String, dynamic>) fromJson) {
-    if (data is List) {
-      return data.map((e) => fromJson(e as Map<String, dynamic>)).toList();
-    }
-    if (data is Map<String, dynamic>) {
-      if (data['data'] is List) {
-        return (data['data'] as List)
-            .map((e) => fromJson(e as Map<String, dynamic>))
-            .toList();
-      }
-      if (data['items'] is List) {
-        return (data['items'] as List)
-            .map((e) => fromJson(e as Map<String, dynamic>))
-            .toList();
-      }
-    }
-    return [];
+    return ApiResponseParser.asList(data, nestedItemsKey: 'items')
+        .whereType<Map>()
+        .map((e) => fromJson(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   List<T> _parsePageItems<T>(
     dynamic data,
     T Function(Map<String, dynamic>) fromJson,
   ) {
-    if (data is Map<String, dynamic>) {
-      final payload = data['data'];
-      if (payload is Map<String, dynamic>) {
-        final items = payload['items'];
-        if (items is List) {
-          return items
-              .whereType<Map<String, dynamic>>()
-              .map(fromJson)
-              .toList();
-        }
-      }
-    }
     return _parseList(data, fromJson);
   }
 
@@ -127,7 +104,9 @@ class DockerV2Api {
     );
     return Response(
       data: PageResult.fromJson(
-          response.data?['data'] ?? {}, (json) => json as Map<String, dynamic>),
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+        (json) => Map<String, dynamic>.from(json as Map),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

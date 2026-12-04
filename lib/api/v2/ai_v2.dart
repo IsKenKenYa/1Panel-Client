@@ -1262,14 +1262,15 @@ class AIV2Api {
   }
 
   /// Get AI account counts (summary statistics).
-  Future<Response<Map<String, dynamic>>> getAccountCounts() async {
+  Future<Response<Map<String, dynamic>>> getAccountCounts({
+    Map<String, dynamic> request = const <String, dynamic>{},
+  }) async {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/accounts/counts'),
+      data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1285,14 +1286,15 @@ class AIV2Api {
   }
 
   /// Get WeChat channel config.
-  Future<Response<Map<String, dynamic>>> getWeixinChannel() async {
+  Future<Response<Map<String, dynamic>>> getWeixinChannel({
+    Map<String, dynamic> request = const <String, dynamic>{},
+  }) async {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/channel/weixin/get'),
+      data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1302,14 +1304,12 @@ class AIV2Api {
   /// Check if an agent can be safely deleted.
   Future<Response<Map<String, dynamic>>> checkAgentDelete(
       Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/delete/check'),
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1335,14 +1335,12 @@ class AIV2Api {
   /// Get MCP server detail.
   Future<Response<Map<String, dynamic>>> getMcpServerDetail(
       Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/mcp/server/detail'),
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1352,14 +1350,12 @@ class AIV2Api {
   /// Test MCP server connection.
   Future<Response<Map<String, dynamic>>> testMcpServerConnection(
       Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/mcp/server/connection/test'),
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

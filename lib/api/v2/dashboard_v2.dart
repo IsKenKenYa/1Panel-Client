@@ -103,7 +103,7 @@ class DashboardV2Api {
             '/dashboard/current/${Uri.encodeComponent(ioOption)}/${Uri.encodeComponent(netOption)}',
           ))
           .then((response) => MonitorMetricsSnapshot.fromDashboard(
-                ApiResponseParser.unwrap(response.data) as Map<String, dynamic>,
+                ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
               ))
           .whenComplete(() { requests.remove(key); }),
     );
@@ -140,8 +140,10 @@ class DashboardV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/dashboard/current/top/cpu'),
     );
-    final rawData = ApiResponseParser.extractDynamicData(response);
-    final list = (rawData as List?)?.map((e) => ProcessInfo.fromJson(e as Map<String, dynamic>)).toList() ?? [];
+    final list = ApiResponseParser.asList(response.data)
+        .whereType<Map>()
+        .map((e) => ProcessInfo.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
     return Response(
       data: list,
       statusCode: response.statusCode,
@@ -158,10 +160,11 @@ class DashboardV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/dashboard/current/top/mem'),
     );
-    final rawData = ApiResponseParser.extractDynamicData(response);
-    final list = (rawData as List?)
-        ?.map((item) => ProcessInfo.fromJson(item as Map<String, dynamic>, byMemory: true))
-        .toList(growable: false) ?? const <ProcessInfo>[];
+    final list = ApiResponseParser.asList(response.data)
+        .whereType<Map>()
+        .map((item) =>
+            ProcessInfo.fromJson(Map<String, dynamic>.from(item), byMemory: true))
+        .toList(growable: false);
     return Response(
       data: list,
       statusCode: response.statusCode,

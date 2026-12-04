@@ -6,6 +6,7 @@ import '../../data/models/common_models.dart';
 import '../../data/models/ssh_cert_models.dart';
 import '../../data/models/ssh_log_models.dart';
 import '../../data/models/ssh_settings_models.dart';
+import 'api_response_parser.dart';
 
 class SshV2Api {
   SshV2Api(this._client);
@@ -16,12 +17,10 @@ class SshV2Api {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/ssh/search'),
       data: const <String, dynamic>{},
+      options: Options(receiveTimeout: const Duration(seconds: 40)),
     );
     return Response<SshInfo>(
-      data: SshInfo.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
-      ),
+      data: SshInfo.fromJson(ApiResponseParser.asMap(response.data)),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -113,6 +112,7 @@ class SshV2Api {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/ssh/log'),
       data: request.toJson(),
+      options: Options(receiveTimeout: const Duration(seconds: 30)),
     );
     return Response<PageResult<SshLogEntry>>(
       data: PageResult<SshLogEntry>.fromJson(

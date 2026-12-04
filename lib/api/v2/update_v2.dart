@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
+import 'api_response_parser.dart';
 
 class UpdateV2Api {
   final DioClient _client;
@@ -22,7 +23,7 @@ class UpdateV2Api {
       data: <String, dynamic>{'version': version},
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.asStringOrNull(response.data) ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -36,9 +37,12 @@ class UpdateV2Api {
       // 升级版本列表需要远端查询，慢主机上可能超过全局 8 秒接收超时。
       options: Options(receiveTimeout: const Duration(minutes: 2)),
     );
-    final data = response.data?['data'] as List?;
+    final items = ApiResponseParser.asList(response.data);
     return Response(
-      data: data?.map((e) => e as Map<String, dynamic>).toList() ?? [],
+      data: items
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList(growable: false),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
