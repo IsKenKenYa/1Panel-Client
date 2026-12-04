@@ -158,6 +158,25 @@ class _FakeAgentsRepository extends AgentsRepository {
     if (failReset) throw StateError('delete weixin failed');
     weixinDeletes++;
   }
+
+  final Map<String, bool> pluginStates = <String, bool>{};
+  String? lastInstalledPluginType;
+
+  @override
+  Future<bool> checkAgentPlugin(int agentId, String type) async {
+    if (failReset) throw StateError('check plugin failed');
+    return pluginStates[type] ?? false;
+  }
+
+  @override
+  Future<void> installAgentPlugin(
+    int agentId,
+    String type,
+    String taskId,
+  ) async {
+    if (failReset) throw StateError('install plugin failed');
+    lastInstalledPluginType = type;
+  }
 }
 
 void main() {
@@ -370,5 +389,31 @@ void main() {
     await provider.loadInitial();
 
     expect(await provider.loginWeixinChannel(1, 'task-1'), isNull);
+  });
+
+  test('渠道插件检查与安装调用仓库', () async {
+    final repository = _FakeAgentsRepository()
+      ..pluginStates['feishu'] = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    final plugins = await provider.fetchChannelPlugins(
+      1,
+      <String>['feishu', 'telegram'],
+    );
+    final taskId = await provider.installChannelPlugin(1, 'telegram', 'task-2');
+
+    expect(plugins['feishu'], isTrue);
+    expect(plugins['telegram'], isFalse);
+    expect(taskId, 'task-2');
+    expect(repository.lastInstalledPluginType, 'telegram');
+  });
+
+  test('插件安装失败返回 null', () async {
+    final repository = _FakeAgentsRepository()..failReset = true;
+    final provider = AgentsProvider(repository: repository);
+    await provider.loadInitial();
+
+    expect(await provider.installChannelPlugin(1, 'feishu', 'task-3'), isNull);
   });
 }
