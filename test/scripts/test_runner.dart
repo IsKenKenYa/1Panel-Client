@@ -490,6 +490,11 @@ class TestRunner {
       Platform.resolvedExecutable,
       ['run', 'test/scripts/report_page_coverage.dart', '--strict'],
     );
+    printHeader('鸿蒙页面清单检查');
+    final harmonyPageInventoryExitCode = await runCommand(
+      Platform.resolvedExecutable,
+      ['run', 'test/scripts/check_harmony_page_inventory.dart'],
+    );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
     if (harmonyDesignExitCode != 0) failures++;
@@ -518,6 +523,7 @@ class TestRunner {
     if (l10nGeneratedTextExitCode != 0) failures++;
     if (apiCoverageExitCode != 0) failures++;
     if (pageCoverageExitCode != 0) failures++;
+    if (harmonyPageInventoryExitCode != 0) failures++;
 
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
       final okApi = await runTests('test/api/', description: 'API单元测试');

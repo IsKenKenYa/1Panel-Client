@@ -110,6 +110,7 @@ jobs:
           dart run test/scripts/check_l10n_generated_text.dart
           dart run test/scripts/report_api_coverage.dart --strict
           dart run test/scripts/report_page_coverage.dart --strict
+          dart run test/scripts/check_harmony_page_inventory.dart
           dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary
