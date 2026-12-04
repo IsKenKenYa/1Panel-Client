@@ -3,15 +3,15 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 67 个，`ai_v2` 占 29 个。本份文档先完成 `ai_v2` 的分类，其余客户端在后续批次逐批分类。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 63 个，`ai_v2` 占 29 个。`ai_v2` 已完成分类，`database_v2` 与 `file_v2` 已删除「同一路径的重复方法」，其余客户端在后续批次逐批分类。
 
 ## 1. 按客户端分布
 
 | 客户端 | 无调用方方法数 |
 | --- | ---: |
 | `ai_v2.dart` | 29 |
-| `database_v2.dart` | 9 |
-| `file_v2.dart` | 7 |
+| `database_v2.dart` | 7 |
+| `file_v2.dart` | 4 |
 | `monitor_v2.dart` | 5 |
 | `ssl_v2.dart`、`command_v2.dart`、`backup_account_v2.dart` | 各 4 |
 | `app_v2.dart`、`ssh_v2.dart`、`host_v2.dart`、`dashboard_v2.dart`、`cronjob_v2.dart` | 各 1 |
@@ -48,3 +48,17 @@
 | T-B43 | 智能体令牌、模型配置、账户模型 |
 | T-B44 | 六个渠道配置与微信渠道登录/解绑 |
 | T-B45 | 插件、配对、批量安装、Hermes 会话、TensorRT、网站解绑、技能卸载、删除检查 |
+
+## 5. `database_v2` 与 `file_v2` 删除记录（I-179）
+
+两条重复路径在同一客户端里各写了两个方法，删除没有调用方的那一份，路径仍由另一个方法覆盖，接口覆盖数字不变。
+
+| 客户端 | 删除方法 | 路径 | 保留的权威方法 |
+| --- | --- | --- | --- |
+| `file_v2` | `downloadFileWithRequest`（已标注废弃） | `/files/download` | `downloadFile`（GET 字节流，SSH 与文件浏览在用） |
+| `file_v2` | `batchDeleteFiles` | `/files/batch/del` | `deleteFiles` |
+| `file_v2` | `reduceRecycleBin` | `/files/recycle/reduce` | `restoreRecycleBinFile`（上游用同一路径做恢复） |
+| `database_v2` | `checkDatabaseExists` | 无独立路径（包装 `searchDatabases`） | `searchDatabases` |
+| `database_v2` | `getDatabaseTypes` | 无请求（直接返回枚举） | `DatabaseType.values` |
+
+`database_v2` 剩下的 7 个方法都是独立能力（账户密码保存、授权概览、三类删除前置检查、Redis 命令行安装），路径各只有一份，登记为 T-B46；`file_v2` 剩下的 4 个是解压、分片下载、回收站压缩、日志转换与分享检查，登记为 T-B47。
