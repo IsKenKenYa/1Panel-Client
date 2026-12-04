@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
@@ -7,8 +8,10 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_enterprise_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
+import 'package:onepanel_client/shared/models/task_log_detail_args.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
 class _ChannelField {
   const _ChannelField({
@@ -50,6 +53,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
   AgentWecomConfig _wecom = const AgentWecomConfig();
   AgentDingTalkConfig _dingtalk = const AgentDingTalkConfig();
   AgentQQBotConfig _qqbot = const AgentQQBotConfig();
+  bool _weixinEnabled = false;
   bool _isLoading = true;
   String? _error;
 
@@ -73,6 +77,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
         provider.fetchWecomConfig(widget.agentId),
         provider.fetchDingTalkConfig(widget.agentId),
         provider.fetchQQBotConfig(widget.agentId),
+        provider.fetchWeixinChannelEnabled(widget.agentId),
       ]);
       if (!mounted) return;
       setState(() {
@@ -82,6 +87,7 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
         _wecom = results[3] as AgentWecomConfig;
         _dingtalk = results[4] as AgentDingTalkConfig;
         _qqbot = results[5] as AgentQQBotConfig;
+        _weixinEnabled = results[6] as bool;
         _isLoading = false;
       });
     } catch (error) {
@@ -458,6 +464,53 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
     );
   }
 
+  Future<void> _loginWeixin() async {
+    final l10n = context.l10n;
+    final taskId = const Uuid().v4();
+    final started = await context.read<AgentsProvider>().loginWeixinChannel(
+          widget.agentId,
+          taskId,
+        );
+    if (!mounted) return;
+    if (started == null) {
+      SnackBarUtils.showError(context, l10n.commonSaveFailed);
+      return;
+    }
+    Navigator.pushNamed(
+      context,
+      AppRoutes.taskLogDetail,
+      arguments: TaskLogDetailArgs(
+        taskId: taskId,
+        taskName: l10n.aiAgentChannelsWeixinLogin,
+        taskType: 'weixin',
+        status: 'Running',
+      ),
+    );
+    await _load();
+  }
+
+  Future<void> _unbindWeixin() async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.aiAgentChannelsWeixinUnbind,
+      message: l10n.aiAgentChannelsWeixinUnbindConfirm,
+      confirmLabel: l10n.aiAgentChannelsWeixinUnbind,
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await context.read<AgentsProvider>().deleteWeixinChannel(
+          widget.agentId,
+        );
+    if (!mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonDeleted);
+      await _load();
+    } else {
+      SnackBarUtils.showError(context, l10n.commonDeleteFailed);
+    }
+  }
+
   Widget _channelCard({
     required AppLocalizations l10n,
     required IconData icon,
@@ -566,6 +619,34 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
                 enabled: _qqbot.enabled,
                 policy: '',
                 onEdit: _editQQBot,
+              ),
+              const SizedBox(height: AppDesignTokens.spacingMd),
+              AppCard(
+                leading: const SectionEntryIconBadge(
+                  icon: Icons.qr_code_outlined,
+                  color: AppDesignTokens.accentBlue,
+                ),
+                title: l10n.aiAgentChannelsWeixin,
+                subtitle: Text(
+                  _weixinEnabled
+                      ? l10n.aiAgentChannelsEnabled
+                      : l10n.aiAgentChannelsDisabled,
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.qr_code_scanner_outlined),
+                      tooltip: l10n.aiAgentChannelsWeixinLogin,
+                      onPressed: _loginWeixin,
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.link_off, color: scheme.error),
+                      tooltip: l10n.aiAgentChannelsWeixinUnbind,
+                      onPressed: _weixinEnabled ? _unbindWeixin : null,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

@@ -9145,6 +9145,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentChannelsSecret => 'Secret';
 
   @override
+  String get aiAgentChannelsWeixin => 'WeChat';
+
+  @override
+  String get aiAgentChannelsWeixinLogin => 'Scan to log in';
+
+  @override
+  String get aiAgentChannelsWeixinUnbind => 'Unbind';
+
+  @override
+  String get aiAgentChannelsWeixinUnbindConfirm =>
+      'Unbind the WeChat channel from this agent?';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

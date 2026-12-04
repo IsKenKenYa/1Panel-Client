@@ -212,6 +212,33 @@ extension AgentsProviderAgentActions on AgentsProvider {
     );
   }
 
+  Future<bool> fetchWeixinChannelEnabled(int agentId) {
+    return _repository.getWeixinChannelEnabled(agentId);
+  }
+
+  Future<String?> loginWeixinChannel(int agentId, String taskId) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.loginWeixinChannel(agentId, taskId);
+      return taskId;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'login weixin channel failed');
+      return null;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<bool> deleteWeixinChannel(int agentId) {
+    return _updateChannelConfig(
+      apply: () => _repository.deleteWeixinChannel(agentId),
+      label: 'delete weixin channel failed',
+    );
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,

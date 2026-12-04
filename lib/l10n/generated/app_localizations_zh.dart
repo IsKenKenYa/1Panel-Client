@@ -8901,6 +8901,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentChannelsSecret => '密钥';
 
   @override
+  String get aiAgentChannelsWeixin => '微信';
+
+  @override
+  String get aiAgentChannelsWeixinLogin => '扫码登录';
+
+  @override
+  String get aiAgentChannelsWeixinUnbind => '解绑';
+
+  @override
+  String get aiAgentChannelsWeixinUnbindConfirm => '把这个智能体的微信渠道解绑？';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

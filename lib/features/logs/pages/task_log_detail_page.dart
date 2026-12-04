@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/logs/models/task_log_detail_args.dart';
+import 'package:onepanel_client/shared/models/task_log_detail_args.dart';
 import 'package:onepanel_client/features/logs/providers/task_logs_provider.dart';
 import 'package:onepanel_client/features/logs/utils/logs_l10n_helper.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';

@@ -17263,6 +17263,30 @@ abstract class AppLocalizations {
   /// **'Secret'**
   String get aiAgentChannelsSecret;
 
+  /// No description provided for @aiAgentChannelsWeixin.
+  ///
+  /// In en, this message translates to:
+  /// **'WeChat'**
+  String get aiAgentChannelsWeixin;
+
+  /// No description provided for @aiAgentChannelsWeixinLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to log in'**
+  String get aiAgentChannelsWeixinLogin;
+
+  /// No description provided for @aiAgentChannelsWeixinUnbind.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind'**
+  String get aiAgentChannelsWeixinUnbind;
+
+  /// No description provided for @aiAgentChannelsWeixinUnbindConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind the WeChat channel from this agent?'**
+  String get aiAgentChannelsWeixinUnbindConfirm;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

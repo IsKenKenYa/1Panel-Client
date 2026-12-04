@@ -107,7 +107,7 @@ import 'package:onepanel_client/features/host_assets/pages/host_assets_page.dart
 import 'package:onepanel_client/features/host_assets/providers/host_asset_form_provider.dart';
 import 'package:onepanel_client/features/host_assets/providers/host_assets_provider.dart';
 import 'package:onepanel_client/features/logs/models/system_log_viewer_args.dart';
-import 'package:onepanel_client/features/logs/models/task_log_detail_args.dart';
+import 'package:onepanel_client/shared/models/task_log_detail_args.dart';
 import 'package:onepanel_client/features/logs/pages/logs_center_page.dart';
 import 'package:onepanel_client/features/logs/pages/system_log_entries_page.dart';
 import 'package:onepanel_client/features/logs/pages/system_log_viewer_page.dart';

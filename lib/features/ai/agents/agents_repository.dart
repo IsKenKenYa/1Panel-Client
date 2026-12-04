@@ -265,6 +265,29 @@ class AgentsRepository {
     await api.updateAgentQQBotConfig(request);
   }
 
+  Future<bool> getWeixinChannelEnabled(int agentId) async {
+    final api = await _getApi();
+    final response = await api.getWeixinChannel(
+      request: <String, dynamic>{'agentId': agentId},
+    );
+    return response.data?['enabled'] == true;
+  }
+
+  Future<void> loginWeixinChannel(int agentId, String taskId) async {
+    final api = await _getApi();
+    await api.loginAgentWeixinChannel(
+      AgentWeixinLoginReq(agentId: agentId, taskID: taskId),
+    );
+  }
+
+  Future<void> deleteWeixinChannel(int agentId) async {
+    final api = await _getApi();
+    await api.deleteAgentChannel(<String, dynamic>{
+      'agentId': agentId,
+      'type': 'weixin',
+    });
+  }
+
   Future<AgentDiscordConfig> getDiscordConfig(int agentId) async {
     final api = await _getApi();
     final response =
