@@ -12,15 +12,15 @@
 | --- | --- | --- |
 | V2 接口模块 | 58 | swagger 每个接口的 `tags` 去重 |
 | 接口路径 | 810 | swagger `paths` 去重，路径参数统一归一为 `{}` |
-| 客户端路径 | 902 | `lib/` 内所有 `buildApiPath` 与 `primaryPath`/`legacyPath`，含会话传输与终端与进程的传输层，去重 |
-| 已覆盖 | 803 | 两边路径集合的交集，覆盖率 99.1% |
-| 未覆盖 | 7 | 见第 2 节 |
+| 客户端路径 | 903 | `lib/` 内所有 `buildApiPath` 与 `primaryPath`/`legacyPath`，含会话传输与终端与进程的传输层，去重 |
+| 已覆盖 | 804 | 两边路径集合的交集，覆盖率 99.3% |
+| 未覆盖 | 6 | 见第 2 节 |
 | 客户端有、接口定义没有 | 80 | 见第 4 节 |
 | 客户端方法无调用方 | 81 | 方法名在 `lib/`（去掉 `lib/api/v2`）、`test/`、`integration_test/` 里没有出现，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 162 个。
 
-## 2. 未覆盖的 7 条路径
+## 2. 未覆盖的 6 条路径
 
 按恢复批次归类，批次顺序与治理记录 I-133 的删除顺序一致。
 
@@ -42,7 +42,7 @@
 
 ### 2.5 告警与网站批
 
-告警与网站合计 6 条路径还没有实现：`/alert/config/search` 需要通知渠道管理页才有界面，登记为 T-B35；网站的五条（`/websites/batch/ssl`、`/crosssite`、`/exec/composer`、`/group/change`、`/rewrite/custom`）分别对应批量 HTTPS、跨站访问、执行 Composer、分组迁移与自定义伪静态，登记为 T-B34。
+`/websites/rewrite/custom` 在 I-149 接入伪静态配置页（保存为自定义伪静态、删除自定义伪静态，名称列表走同一条路径的读取）。剩余 6 条：告警 `/alert/config/search` 需要通知渠道管理页，登记为 T-B35；网站四条（`/websites/batch/ssl`、`/crosssite`、`/exec/composer`、`/group/change`）分别对应批量 HTTPS、跨站访问、执行 Composer 与分组迁移，登记为 T-B34；`/vms/console/ws` 按确定做法不建客户端。
 
 ### 2.6 数据库与监控批
 
@@ -52,7 +52,7 @@
 
 | 未覆盖条数 | 模块 |
 | --- | --- |
-| 5 | Website |
+| 4 | Website |
 | 1 | Alert、VirtualMachine |
 
 虚拟机的 1 条是 `/vms/console/ws`，按第 2.4 节的确定做法不建客户端；告警的 1 条是 `/alert/config/search`，等通知渠道管理页一起接。
