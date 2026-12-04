@@ -435,6 +435,14 @@ class WebsiteV2Api {
     );
   }
 
+  /// 执行 Composer 命令。
+  Future<void> executeComposer(WebsiteExecuteComposer request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/exec/composer'),
+      data: request.toJson(),
+    );
+  }
+
   Future<Map<String, dynamic>> getWebsiteProxy({required int id}) async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/proxies'),

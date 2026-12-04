@@ -154,6 +154,29 @@ class WebsiteConfigRepository {
     );
   }
 
+  /// 执行 Composer 命令。
+  Future<void> executeComposer({
+    required int websiteId,
+    required String command,
+    required String dir,
+    required String user,
+    String? extCommand,
+    String mirror = 'https://mirrors.aliyun.com/composer/',
+  }) async {
+    final api = await _ensureApi();
+    await api.executeComposer(
+      WebsiteExecuteComposer(
+        websiteID: websiteId,
+        command: command,
+        mirror: mirror,
+        dir: dir,
+        user: user,
+        taskID: DateTime.now().millisecondsSinceEpoch.toString(),
+        extCommand: extCommand,
+      ),
+    );
+  }
+
   Future<Map<String, dynamic>> getProxy({
     required int websiteId,
   }) async {

@@ -142,4 +142,34 @@ class WebsiteConfigProvider extends ChangeNotifier with SafeChangeNotifier {
       notifyListeners();
     }
   }
+
+  bool isExecutingComposer = false;
+
+  /// 执行 Composer 命令。
+  Future<bool> executeComposer({
+    required String command,
+    required String dir,
+    required String user,
+    String? extCommand,
+  }) async {
+    isExecutingComposer = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _service.executeComposer(
+        websiteId: websiteId,
+        command: command,
+        dir: dir,
+        user: user,
+        extCommand: extCommand,
+      );
+      return true;
+    } catch (e) {
+      error = ErrorMessageUtils.userFacingMessage(e);
+      return false;
+    } finally {
+      isExecutingComposer = false;
+      notifyListeners();
+    }
+  }
 }

@@ -292,6 +292,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get websitesCrossSiteProtection => 'Prevent cross-site access';
 
   @override
+  String get websitesComposerTitle => 'Run Composer';
+
+  @override
+  String get websitesComposerCommand => 'Composer command';
+
+  @override
+  String get websitesComposerExtCommand => 'Extra parameters';
+
+  @override
+  String get websitesComposerUser => 'Run as user';
+
+  @override
+  String get websitesComposerDir => 'Working directory';
+
+  @override
   String get websitesTabProxy => 'Proxy';
 
   @override

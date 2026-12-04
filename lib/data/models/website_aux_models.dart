@@ -754,3 +754,48 @@ class WebsiteCrossSiteOp extends Equatable {
   @override
   List<Object?> get props => <Object?>[websiteID, operation];
 }
+
+/// 执行 Composer 命令。上游 `request.ExecComposerReq`。
+class WebsiteExecuteComposer extends Equatable {
+  final int websiteID;
+  final String command;
+  final String mirror;
+  final String dir;
+  final String user;
+  final String taskID;
+  final String? extCommand;
+
+  const WebsiteExecuteComposer({
+    required this.websiteID,
+    required this.command,
+    required this.mirror,
+    required this.dir,
+    required this.user,
+    required this.taskID,
+    this.extCommand,
+  });
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'websiteID': websiteID,
+      'command': command,
+      'mirror': mirror,
+      'dir': dir,
+      'user': user,
+      'taskID': taskID,
+      if (extCommand != null && extCommand!.isNotEmpty)
+        'extCommand': extCommand,
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[
+        websiteID,
+        command,
+        mirror,
+        dir,
+        user,
+        taskID,
+        extCommand,
+      ];
+}

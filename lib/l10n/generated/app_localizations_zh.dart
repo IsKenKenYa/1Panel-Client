@@ -290,6 +290,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get websitesCrossSiteProtection => '防跨站攻击';
 
   @override
+  String get websitesComposerTitle => '执行 Composer';
+
+  @override
+  String get websitesComposerCommand => '执行参数';
+
+  @override
+  String get websitesComposerExtCommand => '附加参数';
+
+  @override
+  String get websitesComposerUser => '执行用户';
+
+  @override
+  String get websitesComposerDir => '执行目录';
+
+  @override
   String get websitesTabProxy => '反向代理';
 
   @override

@@ -121,6 +121,23 @@ class WebsiteConfigService {
     );
   }
 
+  /// 执行 Composer 命令。
+  Future<void> executeComposer({
+    required int websiteId,
+    required String command,
+    required String dir,
+    required String user,
+    String? extCommand,
+  }) {
+    return _repository.executeComposer(
+      websiteId: websiteId,
+      command: command,
+      dir: dir,
+      user: user,
+      extCommand: extCommand,
+    );
+  }
+
   Future<String> loadProxy({
     required int websiteId,
     required String name,

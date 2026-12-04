@@ -128,6 +128,26 @@
   "@websitesCrossSiteProtection": {
     "description": "Toggle that enables open_basedir protection for the website"
   },
+  "websitesComposerTitle": "Run Composer",
+  "@websitesComposerTitle": {
+    "description": "Action that runs a Composer command for the website"
+  },
+  "websitesComposerCommand": "Composer command",
+  "@websitesComposerCommand": {
+    "description": "Label of the Composer command selector"
+  },
+  "websitesComposerExtCommand": "Extra parameters",
+  "@websitesComposerExtCommand": {
+    "description": "Label of extra Composer command parameters"
+  },
+  "websitesComposerUser": "Run as user",
+  "@websitesComposerUser": {
+    "description": "Label of the user that runs the Composer command"
+  },
+  "websitesComposerDir": "Working directory",
+  "@websitesComposerDir": {
+    "description": "Label of the Composer working directory"
+  },
   "websitesTabProxy": "Proxy",
   "websitesSslInfoTitle": "Certificate",
   "websitesSslNoCert": "No certificate bound",

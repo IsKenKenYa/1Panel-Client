@@ -644,6 +644,36 @@ abstract class AppLocalizations {
   /// **'Prevent cross-site access'**
   String get websitesCrossSiteProtection;
 
+  /// Action that runs a Composer command for the website
+  ///
+  /// In en, this message translates to:
+  /// **'Run Composer'**
+  String get websitesComposerTitle;
+
+  /// Label of the Composer command selector
+  ///
+  /// In en, this message translates to:
+  /// **'Composer command'**
+  String get websitesComposerCommand;
+
+  /// Label of extra Composer command parameters
+  ///
+  /// In en, this message translates to:
+  /// **'Extra parameters'**
+  String get websitesComposerExtCommand;
+
+  /// Label of the user that runs the Composer command
+  ///
+  /// In en, this message translates to:
+  /// **'Run as user'**
+  String get websitesComposerUser;
+
+  /// Label of the Composer working directory
+  ///
+  /// In en, this message translates to:
+  /// **'Working directory'**
+  String get websitesComposerDir;
+
   /// No description provided for @websitesTabProxy.
   ///
   /// In en, this message translates to:

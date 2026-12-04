@@ -9,6 +9,7 @@ import '../../../data/models/runtime_models.dart';
 import '../../../data/models/website_models.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import '../providers/website_config_provider.dart';
+import '../widgets/website_composer_form.dart';
 import '../widgets/website_common_widgets.dart';
 
 class WebsiteConfigPage extends StatelessWidget {
@@ -96,6 +97,21 @@ class _WebsiteConfigBodyState extends State<_WebsiteConfigBody> {
                 icon: const Icon(Icons.refresh_outlined),
                 onPressed: provider.loadAll,
                 tooltip: l10n.commonRefresh,
+              ),
+              PopupMenuButton<String>(
+                tooltip: l10n.websitesComposerTitle,
+                icon: const Icon(Icons.terminal_outlined),
+                onSelected: (value) {
+                  if (value == 'composer') {
+                    _runComposer(context, provider);
+                  }
+                },
+                itemBuilder: (context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'composer',
+                    child: Text(l10n.websitesComposerTitle),
+                  ),
+                ],
               ),
             ],
           ),
@@ -432,6 +448,38 @@ class _CrossSiteCard extends StatelessWidget {
         value: enabled,
         onChanged: isUpdating ? null : onChanged,
       ),
+    );
+  }
+}
+
+Future<void> _runComposer(
+  BuildContext context,
+  WebsiteConfigProvider provider,
+) async {
+  final l10n = context.l10n;
+  final result = await showAdaptiveFormPanel<
+      ({String command, String dir, String user, String extCommand})>(
+    context,
+    builder: (_) => const WebsiteComposerForm(),
+  );
+  if (result == null || !context.mounted) return;
+  if (result.dir.isEmpty) {
+    SnackBarUtils.showError(context, l10n.websitesComposerDir);
+    return;
+  }
+  final ok = await provider.executeComposer(
+    command: result.command,
+    dir: result.dir,
+    user: result.user,
+    extCommand: result.extCommand.isEmpty ? null : result.extCommand,
+  );
+  if (!context.mounted) return;
+  if (ok) {
+    SnackBarUtils.showSuccess(context, l10n.commonOperationSuccess);
+  } else {
+    SnackBarUtils.showError(
+      context,
+      provider.error ?? l10n.commonOperationFailed,
     );
   }
 }
