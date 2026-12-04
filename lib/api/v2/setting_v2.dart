@@ -264,22 +264,6 @@ class SettingV2Api {
     );
   }
 
-  /// 搜索设置
-  ///
-  /// 搜索系统设置
-  /// @return 设置信息
-  Future<Response<dynamic>> searchSettings() async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/settings/search'),
-    );
-    return Response(
-      data: _extractDataRaw(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// 检查设置可用性
   ///
   /// 检查设置是否可用
