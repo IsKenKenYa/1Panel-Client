@@ -760,31 +760,6 @@ class DatabaseV2Api {
     );
   }
 
-  Future<Response<bool>> checkDatabaseExists(String name, String type) async {
-    final request = DatabaseSearch(
-      name: name,
-      type: type,
-      database: '',
-      page: 1,
-      pageSize: 1,
-    );
-    final response = await searchDatabases(request);
-
-    final databases = response.data?.items ?? [];
-    final exists = databases.any((db) => db.name == name && db.type == type);
-
-    return Response(
-      data: exists,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  Future<List<DatabaseType>> getDatabaseTypes() async {
-    return DatabaseType.values;
-  }
-
   Future<Response<List<DatabaseItemOption>>> listDbItems(String type) async {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/databases/db/item/$type'),

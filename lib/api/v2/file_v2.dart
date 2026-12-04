@@ -159,15 +159,6 @@ class FileV2Api {
     );
   }
 
-  /// 下载文件 (POST 方法，兼容旧版本)
-  @Deprecated('Use downloadFile with path parameter instead')
-  Future<Response<void>> downloadFileWithRequest(FileDownload request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/files/download'),
-      data: request.toJson(),
-    );
-  }
-
   /// 获取文件内容
   ///
   /// 获取指定文件的内容
@@ -261,18 +252,6 @@ class FileV2Api {
   Future<Response<void>> updateFileOwner(FileOwnerChange request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/files/owner'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 批量删除文件
-  ///
-  /// 批量删除文件或目录
-  /// @param request 批量删除请求
-  /// @return 删除结果
-  Future<Response<void>> batchDeleteFiles(FileBatchOperate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/files/batch/del'),
       data: request.toJson(),
     );
   }
@@ -486,27 +465,6 @@ class FileV2Api {
   Future<Response<void>> clearRecycleBin() async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/files/recycle/clear'),
-    );
-  }
-
-  /// 减少回收站
-  ///
-  /// 减少回收站大小（删除最旧的文件）
-  /// @param request 减少请求
-  /// @return 减少结果
-  Future<Response<FileRecycleResult>> reduceRecycleBin(
-      FileRecycleReduce request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/files/recycle/reduce'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: FileRecycleResult.fromJson(
-        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
     );
   }
 
