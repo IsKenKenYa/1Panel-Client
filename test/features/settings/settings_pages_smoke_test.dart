@@ -54,6 +54,24 @@ class _FakeSettingsService extends SettingsService {
   }) async {}
 
   @override
+  Future<Map<String, dynamic>?> getTerminalAiSetting() async {
+    return const <String, dynamic>{
+      'aiStatus': 'Disable',
+      'aiAccountId': '1',
+      'aiPrefix': '',
+      'aiRiskCommands': '',
+    };
+  }
+
+  @override
+  Future<void> updateTerminalAiSetting({
+    required bool enable,
+    String? accountId,
+    String? prefix,
+    String? riskCommands,
+  }) async {}
+
+  @override
   Future<dynamic> getAppStoreConfig() async {
     return const <String, dynamic>{'storeUrl': 'https://store.example.com'};
   }

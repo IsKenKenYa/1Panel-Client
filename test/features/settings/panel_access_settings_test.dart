@@ -39,6 +39,31 @@ class _FakeSettingsService extends SettingsService {
     lastFileHistoryDiskQuotaMB = diskQuotaMB;
   }
 
+  bool? lastTerminalAiEnable;
+  String? lastTerminalAiAccountId;
+
+  @override
+  Future<Map<String, dynamic>?> getTerminalAiSetting() async {
+    return const <String, dynamic>{
+      'aiStatus': 'Disable',
+      'aiAccountId': '1',
+      'aiPrefix': '',
+      'aiRiskCommands': 'rm',
+    };
+  }
+
+  @override
+  Future<void> updateTerminalAiSetting({
+    required bool enable,
+    String? accountId,
+    String? prefix,
+    String? riskCommands,
+  }) async {
+    if (failUpdate) throw StateError('terminal ai update failed');
+    lastTerminalAiEnable = enable;
+    lastTerminalAiAccountId = accountId;
+  }
+
   @override
   Future<void> updatePanelPort(int port) async {
     if (failUpdate) throw StateError('port update failed');
@@ -114,5 +139,29 @@ void main() {
     expect(service.lastFileHistoryMaxPerPath, 8);
     expect(service.lastFileHistoryDiskQuotaMB, 80);
     expect(provider.fileHistoryMaxPerPath, 5);
+  });
+
+  test('加载终端 AI 设置填充字段', () async {
+    final provider = SettingsProvider(service: _FakeSettingsService());
+
+    expect(await provider.loadTerminalAiSetting(), isTrue);
+    expect(provider.terminalAiEnabled, isFalse);
+    expect(provider.terminalAiAccountId, '1');
+    expect(provider.terminalAiRiskCommands, 'rm');
+  });
+
+  test('更新终端 AI 设置后重新加载', () async {
+    final service = _FakeSettingsService();
+    final provider = SettingsProvider(service: service);
+
+    final ok = await provider.updateTerminalAiSetting(
+      enable: true,
+      accountId: '2',
+    );
+
+    expect(ok, isTrue);
+    expect(service.lastTerminalAiEnable, isTrue);
+    expect(service.lastTerminalAiAccountId, '2');
+    expect(provider.terminalAiAccountId, '1');
   });
 }
