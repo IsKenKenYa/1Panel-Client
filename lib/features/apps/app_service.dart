@@ -139,6 +139,19 @@ class AppService extends BaseComponent {
     });
   }
 
+  Future<void> updateInstalledSort(List<int> installIds) {
+    return runGuarded(() async {
+      if (installIds.isEmpty) return;
+      final api = await _ensureApi();
+      await api.updateInstalledAppSort(<String, dynamic>{
+        'items': <Map<String, dynamic>>[
+          for (var i = 0; i < installIds.length; i++)
+            <String, dynamic>{'installID': installIds[i], 'sortOrder': i},
+        ],
+      });
+    });
+  }
+
   Future<void> ignoreAppVersion({required int appId, required String scope, int? detailId}) {
     return runGuarded(() async {
       final api = await _ensureApi();

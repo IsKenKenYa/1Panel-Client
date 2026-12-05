@@ -384,7 +384,26 @@ class _InstalledAppsViewState extends State<InstalledAppsView> {
       onRestart: () => _handleOperate(app.id.toString(), 'restart'),
       onUninstall: () => _showUninstallDialog(app),
       onUpgrade: app.canUpdate == true ? () => _handleUpgrade(app) : null,
+      onMoveToTop: widget.updatableOnly
+          ? null
+          : () => _handleMoveToTop(context, app),
     );
+  }
+
+  Future<void> _handleMoveToTop(
+    BuildContext context,
+    AppInstallInfo app,
+  ) async {
+    final id = app.id;
+    if (id == null) return;
+    try {
+      await context.read<InstalledAppsProvider>().moveToTop(id);
+      if (!context.mounted) return;
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } catch (_) {
+      if (!context.mounted) return;
+      SnackBarUtils.showError(context, context.l10n.commonSaveFailed);
+    }
   }
 
   Widget _buildEmptyState(BuildContext context, AppLocalizations l10n) {

@@ -158,6 +158,25 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  /// 把已安装应用移到列表首位并提交新的排序。
+  Future<void> moveToTop(int installId) async {
+    if (isDisposed) return;
+    final currentIds = _installedApps
+        .where((app) => app.id != null)
+        .map((app) => app.id!)
+        .toList(growable: false);
+    if (currentIds.isEmpty || currentIds.first == installId) {
+      return;
+    }
+    final reordered = <int>[
+      installId,
+      ...currentIds.where((id) => id != installId),
+    ];
+    await _appService.updateInstalledSort(reordered);
+    if (isDisposed) return;
+    await loadInstalledApps(silent: true);
+  }
+
   Future<void> updateAppParams(AppInstalledParamsUpdateRequest request) async {
     if (isDisposed) return;
     try {

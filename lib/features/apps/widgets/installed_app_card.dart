@@ -21,6 +21,7 @@ class InstalledAppCard extends StatelessWidget {
   final VoidCallback onRestart;
   final VoidCallback onUninstall;
   final VoidCallback? onUpgrade;
+  final VoidCallback? onMoveToTop;
 
   const InstalledAppCard({
     super.key,
@@ -30,6 +31,7 @@ class InstalledAppCard extends StatelessWidget {
     required this.onRestart,
     required this.onUninstall,
     this.onUpgrade,
+    this.onMoveToTop,
   });
 
   @override
@@ -106,15 +108,35 @@ class InstalledAppCard extends StatelessWidget {
           ),
         ],
       ),
-      trailing: StatusLabelWidget(
-        label: isRunning ? l10n.appStatusRunning : l10n.appStatusStopped,
-        color: statusColor,
-        backgroundColor: statusColor.withValues(alpha: 0.12),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        radius: 999,
-        textStyle: theme.textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusLabelWidget(
+            label: isRunning ? l10n.appStatusRunning : l10n.appStatusStopped,
+            color: statusColor,
+            backgroundColor: statusColor.withValues(alpha: 0.12),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            radius: 999,
+            textStyle: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (onMoveToTop != null)
+            PopupMenuButton<String>(
+              tooltip: l10n.commonMore,
+              onSelected: (value) {
+                if (value == 'top') {
+                  onMoveToTop?.call();
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'top',
+                  child: Text(l10n.appMoveToTop),
+                ),
+              ],
+            ),
+        ],
       ),
       onTap: () {
         Navigator.pushNamed(
