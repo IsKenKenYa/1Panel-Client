@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/app_models.dart';
+import '../../data/models/common_models.dart';
 import '../../core/config/api_constants.dart';
 
 import '../../data/models/app_config_models.dart';

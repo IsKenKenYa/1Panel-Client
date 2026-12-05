@@ -5,6 +5,7 @@ import '../../api/v2/app_v2.dart';
 import '../../core/services/base_component.dart';
 import '../../core/services/cache/app_icon_cache.dart';
 import '../../data/models/app_models.dart';
+import '../../data/models/common_models.dart';
 
 import '../../data/models/app_config_models.dart';
 import '../../data/repositories/app_repository.dart';

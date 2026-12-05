@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../test_helper.dart';
 import 'package:onepanel_client/api/v2/dashboard_v2.dart';
 import 'package:onepanel_client/api/v2/monitor_v2.dart';
+import 'package:onepanel_client/data/models/monitoring_runtime_models.dart';
 import 'package:onepanel_client/api/v2/logs_v2.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/logs_models.dart';

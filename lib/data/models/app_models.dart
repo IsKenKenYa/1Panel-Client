@@ -929,30 +929,3 @@ class AppVersion {
   Map<String, dynamic> toJson() => _$AppVersionToJson(this);
 }
 
-/// 分页结果模型
-@JsonSerializable(
-  genericArgumentFactories: true,
-)
-class PageResult<T> {
-  @JsonKey(defaultValue: [])
-  final List<T> items;
-  
-  @JsonKey(defaultValue: 0)
-  final int total;
-
-  PageResult({
-    required this.items,
-    required this.total,
-  });
-
-  factory PageResult.fromJson(
-    Map<String, dynamic> json,
-    T Function(Object? json) fromJsonT,
-  ) {
-    return _$PageResultFromJson(json, fromJsonT);
-  }
-
-  Map<String, dynamic> toJson(Object Function(T value) toJsonT) {
-    return _$PageResultToJson(this, toJsonT);
-  }
-}

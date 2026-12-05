@@ -664,15 +664,6 @@ class SettingV2Api {
 
 // ==================== 请求模型 ====================
 
-class SettingUpdate {
-  final String key;
-  final String value;
-
-  const SettingUpdate({required this.key, required this.value});
-
-  Map<String, dynamic> toJson() => {'key': key, 'value': value};
-}
-
 class TerminalUpdate {
   final String? lineTheme;
   final String? fontSize;

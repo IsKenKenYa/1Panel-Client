@@ -247,7 +247,7 @@ class SettingsService {
 
   Future<void> updateSystemSetting(String key, String value) async {
     final apiClient = await _getApi();
-    await apiClient.updateSystemSetting(api.SettingUpdate(key: key, value: value));
+    await apiClient.updateSystemSetting(SettingUpdate(key: key, value: value));
   }
 
   Future<dynamic> checkSettingsAvailable() async {

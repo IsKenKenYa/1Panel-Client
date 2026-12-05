@@ -520,19 +520,3 @@ Map<String, dynamic> _$AppVersionToJson(AppVersion instance) =>
       'releaseDate': instance.releaseDate,
       'isPrerelease': instance.isPrerelease,
     };
-
-PageResult<T> _$PageResultFromJson<T>(
-  Map<String, dynamic> json,
-  T Function(Object? json) fromJsonT,
-) => PageResult<T>(
-  items: (json['items'] as List<dynamic>?)?.map(fromJsonT).toList() ?? [],
-  total: (json['total'] as num?)?.toInt() ?? 0,
-);
-
-Map<String, dynamic> _$PageResultToJson<T>(
-  PageResult<T> instance,
-  Object? Function(T value) toJsonT,
-) => <String, dynamic>{
-  'items': instance.items.map(toJsonT).toList(),
-  'total': instance.total,
-};
