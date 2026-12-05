@@ -3,7 +3,7 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 11 个，`ai_v2` 剩 1 个（批量安装待产品决策）。私有方法与客户端内部互相调用都不计入统计。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 7 个，`ai_v2` 剩 1 个（批量安装待产品决策）。私有方法与客户端内部互相调用都不计入统计。
 
 ## 1. 按客户端分布
 
@@ -13,7 +13,7 @@
 | `database_v2.dart` | 0 |
 | `file_v2.dart` | 0 |
 | `ssl_v2.dart` | 2 |
-| `backup_account_v2.dart` | 4 |
+| `backup_account_v2.dart` | 0 |
 | `command_v2.dart` | 1 |
 | `app_v2.dart`、`ssh_v2.dart`、`host_v2.dart`、`dashboard_v2.dart`、`cronjob_v2.dart` | 各 1 |
 
@@ -86,4 +86,4 @@
 | `command_v2` | 删除 | `getCommandByType` | 与 `getCommand` 访问同一路径 `/core/commands/command`，且该路径不在 swagger 里 |
 | `command_v2` | 删除 | `syncScript` | 与 `script_library_v2` 的同步方法重复，后者有调用方 |
 | `command_v2` | 保留 | `uploadCommands` | 上游前端有 CSV 导入命令的操作，应用侧缺入口，登记 T-B49 |
-| `backup_account_v2` | 保留 | `createBackupAccountCore`、`deleteBackupAccountCore`、`updateBackupAccountCore`、`refreshOneDriveToken` | 上游前端有公共备份账户管理操作，应用侧缺入口，登记 T-B50 |
+| `backup_account_v2` | 删除 | `createBackupAccountCore`、`deleteBackupAccountCore`、`updateBackupAccountCore`、`refreshOneDriveToken` | 与类型化的公共账户方法访问同一路径，公共账户操作已经在备份账户页使用类型化方法，这四个映射式方法在 I-202 删除 |

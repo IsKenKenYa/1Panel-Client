@@ -80,18 +80,12 @@
 
 ## 5. 客户端方法无调用方
 
-共 81 个，按客户端分布：
+共 7 个，按客户端分布：
 
 | 客户端 | 数量 |
 | --- | --- |
-| `ai_v2.dart` | 29 |
-| `setting_v2.dart` | 13 |
-| `database_v2.dart` | 9 |
-| `file_v2.dart` | 7 |
-| `monitor_v2.dart` | 5 |
-| `ssl_v2.dart`、`command_v2.dart`、`backup_account_v2.dart` | 各 4 |
-| `app_v2.dart` | 2 |
-| `ssh_v2.dart`、`host_v2.dart`、`dashboard_v2.dart`、`cronjob_v2.dart` | 各 1 |
+| `ssl_v2.dart` | 2 |
+| `ai_v2.dart`、`app_v2.dart`、`command_v2.dart`、`cronjob_v2.dart`、`ssh_v2.dart` | 各 1 |
 
 这些方法分两类：一类是「补回批次要接回界面的端点方法的集合」，另一类是「接口定义里没有、只存在于客户端的旧方法」。恢复批次完成后这一列应下降到 0；每批完成后重跑脚本核对。
 
