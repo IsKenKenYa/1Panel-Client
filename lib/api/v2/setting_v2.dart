@@ -217,35 +217,6 @@ class SettingV2Api {
     );
   }
 
-  /// 获取应用商店配置
-  ///
-  /// 获取应用商店配置信息
-  /// @return 应用商店配置
-  Future<Response<dynamic>> getAppStoreConfig() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/core/settings/apps/store/config'),
-    );
-    return Response(
-      data: _extractDataRaw(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新应用商店配置
-  ///
-  /// 更新应用商店配置
-  /// @param request 应用商店配置更新请求
-  /// @return 更新结果
-  Future<Response<void>> updateAppStoreConfig(
-      AppStoreConfigUpdate request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/core/settings/apps/store/update'),
-      data: request.toJson(),
-    );
-  }
-
   // ==================== 快照相关API ====================
 
   /// 获取基础目录设置
@@ -913,14 +884,6 @@ class ExpiredHandle {
   const ExpiredHandle({this.method});
 
   Map<String, dynamic> toJson() => {if (method != null) 'method': method};
-}
-
-class AppStoreConfigUpdate {
-  final String? storeUrl;
-
-  const AppStoreConfigUpdate({this.storeUrl});
-
-  Map<String, dynamic> toJson() => {if (storeUrl != null) 'storeUrl': storeUrl};
 }
 
 // ==================== SSL请求模型 ====================

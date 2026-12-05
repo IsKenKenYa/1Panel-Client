@@ -126,13 +126,6 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               onTap: () => _navigateTo(context, const PanelSettingsPage()),
             ),
             SectionEntryItem(
-              icon: Icons.storefront_outlined,
-              iconColor: AppDesignTokens.accentTeal,
-              title: l10n.appStoreTitle,
-              subtitle: _extractAppStoreUrl(provider.data.appStoreConfig),
-              onTap: () => _showAppStoreConfigDialog(context, provider, l10n),
-            ),
-            SectionEntryItem(
               icon: Icons.view_sidebar_outlined,
               iconColor: AppDesignTokens.accentIndigo,
               title: l10n.menuSettingsTitle,
@@ -315,19 +308,6 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
     );
   }
 
-  // Server API uses inconsistent field names across versions for the store URL.
-  String? _extractAppStoreUrl(dynamic config) {
-    if (config is! Map) {
-      return null;
-    }
-    final map = config.cast<dynamic, dynamic>();
-    final value = map['storeUrl'] ?? map['url'] ?? map['storeURL'];
-    if (value is String && value.trim().isNotEmpty) {
-      return value.trim();
-    }
-    return null;
-  }
-
   String _formatNetworkInterfacesSummary(
     List<String>? interfaces,
     AppLocalizations l10n,
@@ -398,48 +378,6 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           }
         },
       ),
-    );
-  }
-
-  Future<void> _showAppStoreConfigDialog(
-    BuildContext context,
-    SettingsProvider provider,
-    AppLocalizations l10n,
-  ) async {
-    final loaded = await provider.loadAppStoreConfig();
-    if (!context.mounted) {
-      return;
-    }
-
-    if (!loaded) {
-      SnackBarUtils.showError(
-        context,
-        provider.data.error ?? l10n.systemSettingsLoadFailed,
-      );
-      return;
-    }
-    final initialUrl = _extractAppStoreUrl(provider.data.appStoreConfig) ?? '';
-    await showAppTextInputDialog(
-      context,
-      title: l10n.appStoreTitle,
-      initialValue: initialUrl,
-      labelText: l10n.appStoreTitle,
-      hintText: 'https://',
-      autofocus: false,
-      allowEmpty: true,
-      confirmLabel: l10n.commonSave,
-      onSubmit: (value) async {
-        final ok = await provider.updateAppStoreConfig(
-          value.isEmpty ? null : value,
-        );
-        if (!context.mounted) return ok;
-        if (ok) {
-          SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
-        } else {
-          SnackBarUtils.showError(context, l10n.commonSaveFailed);
-        }
-        return ok;
-      },
     );
   }
 

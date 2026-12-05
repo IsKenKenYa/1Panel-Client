@@ -46,11 +46,6 @@ class NativeChannelHarmonyPanel {
         return null;
       case 'getHarmonyPanelInterfaces':
         return service.getNetworkInterfaces();
-      case 'getHarmonyPanelAppStore':
-        return service.getAppStoreConfig();
-      case 'updateHarmonyPanelAppStore':
-        await service.updateAppStoreConfig(args['storeUrl'] as String?);
-        return null;
       case 'updateHarmonyPanelProxy':
         await service.saveProxySettings(
           proxyUrl: args['proxyUrl'] as String?,

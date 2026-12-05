@@ -303,18 +303,6 @@ class SettingsService {
     await apiClient.updateMenuSettings(api.MenuUpdate(menus: menus));
   }
 
-  Future<dynamic> getAppStoreConfig() async {
-    final apiClient = await _getApi();
-    final response = await apiClient.getAppStoreConfig();
-    return response.data;
-  }
-
-  Future<void> updateAppStoreConfig(String? storeUrl) async {
-    final apiClient = await _getApi();
-    await apiClient.updateAppStoreConfig(
-        api.AppStoreConfigUpdate(storeUrl: storeUrl));
-  }
-
   Future<dynamic> getAuthSetting() async {
     final apiClient = await _getApi();
     final response = await apiClient.getAuthSetting();

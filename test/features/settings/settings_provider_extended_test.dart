@@ -42,9 +42,6 @@ class _FakeSettingsService extends SettingsService {
   }
 
   @override
-  Future<dynamic> getAppStoreConfig() async => <String, dynamic>{};
-
-  @override
   Future<dynamic> getAuthSetting() async => <String, dynamic>{};
 
   @override

@@ -5,7 +5,6 @@ import 'package:onepanel_client/features/settings/settings_provider.dart';
 import 'package:onepanel_client/features/settings/settings_service.dart';
 
 class _FakeSettingsService extends SettingsService {
-  String? lastStoreUrl;
   String? lastSshAddr;
   int? lastSshPort;
   String? lastSystemSettingKey;
@@ -13,7 +12,6 @@ class _FakeSettingsService extends SettingsService {
   dynamic settingsAvailability = true;
   int checkSettingsAvailableCallCount = 0;
 
-  dynamic _appStoreConfig = <String, dynamic>{'storeUrl': 'https://store.old'};
   SshLocalConnectionInfo _sshConnection = const SshLocalConnectionInfo(
     addr: '10.0.0.1',
     port: 22,
@@ -36,11 +34,6 @@ class _FakeSettingsService extends SettingsService {
   }
 
   @override
-  Future<dynamic> getAppStoreConfig() async {
-    return _appStoreConfig;
-  }
-
-  @override
   Future<dynamic> getAuthSetting() async {
     return const <String, dynamic>{'captcha': true};
   }
@@ -48,12 +41,6 @@ class _FakeSettingsService extends SettingsService {
   @override
   Future<SshLocalConnectionInfo> getSSHConnection() async {
     return _sshConnection;
-  }
-
-  @override
-  Future<void> updateAppStoreConfig(String? storeUrl) async {
-    lastStoreUrl = storeUrl;
-    _appStoreConfig = <String, dynamic>{'storeUrl': storeUrl};
   }
 
   @override
@@ -104,31 +91,15 @@ void main() {
       await provider.load();
 
       expect(provider.data.systemSettings?.panelName, 'Demo Panel');
-      expect(provider.data.appStoreConfig, isNull);
       expect(provider.data.authSetting, isNull);
       expect(provider.data.sshConnection, isNull);
       expect(provider.data.networkInterfaces, isNull);
       await provider.loadNetworkInterfaces();
-      await provider.loadAppStoreConfig();
       await provider.loadAuthSetting();
       await provider.loadSSHConnection();
       expect(provider.data.networkInterfaces, contains('eth0'));
-      expect((provider.data.appStoreConfig as Map)['storeUrl'],
-          'https://store.old');
       expect((provider.data.authSetting as Map)['captcha'], isTrue);
       expect(provider.data.sshConnection?.addr, '10.0.0.1');
-    });
-
-    test('updateAppStoreConfig writes and reloads latest value', () async {
-      final service = _FakeSettingsService();
-      final provider = SettingsProvider(service: service);
-
-      final ok = await provider.updateAppStoreConfig('https://store.new');
-
-      expect(ok, isTrue);
-      expect(service.lastStoreUrl, 'https://store.new');
-      expect((provider.data.appStoreConfig as Map)['storeUrl'],
-          'https://store.new');
     });
 
     test('saveSSHConnection writes and reloads latest summary', () async {

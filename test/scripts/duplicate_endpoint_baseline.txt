@@ -20,8 +20,6 @@
 /core/auth/setting
 /core/script/del
 /core/script/search
-/core/settings/apps/store/config
-/core/settings/apps/store/update
 /cronjobs/script/options
 /groups/search
 /hosts/monitor/setting

@@ -86,11 +86,6 @@ class _FakeSettingsService extends SettingsService {
   }) async {}
 
   @override
-  Future<dynamic> getAppStoreConfig() async {
-    return const <String, dynamic>{'storeUrl': 'https://store.example.com'};
-  }
-
-  @override
   Future<dynamic> getAuthSetting() async {
     return const <String, dynamic>{'captcha': false};
   }

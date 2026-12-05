@@ -347,18 +347,6 @@ class SettingsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<bool> loadAppStoreConfig() async {
-    try {
-      final config = await _service.getAppStoreConfig();
-      _data = _data.copyWith(appStoreConfig: config);
-      notifyListeners();
-      return true;
-    } catch (e, stackTrace) {
-      _setError('加载应用商店配置', e, stackTrace: stackTrace);
-      return false;
-    }
-  }
-
   Future<void> loadAuthSetting() async {
     try {
       final setting = await _service.getAuthSetting();
@@ -497,17 +485,6 @@ class SettingsProvider extends ChangeNotifier with SafeChangeNotifier {
       return await _service.checkLocalSshConnection();
     } catch (e, stackTrace) {
       _setError('测试本地 SSH 连接', e, stackTrace: stackTrace);
-      return false;
-    }
-  }
-
-  Future<bool> updateAppStoreConfig(String? storeUrl) async {
-    try {
-      await _service.updateAppStoreConfig(storeUrl);
-      await loadAppStoreConfig();
-      return true;
-    } catch (e, stackTrace) {
-      _setError('更新应用商店配置', e, stackTrace: stackTrace);
       return false;
     }
   }

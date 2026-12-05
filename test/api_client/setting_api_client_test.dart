@@ -140,52 +140,6 @@ void main() {
         );
       });
 
-      test('getAppStoreConfig 应匹配真实对象返回体', () async {
-        if (!canRun) {
-          appLogger.wWithPackage(_pkg, '跳过测试: ${_integrationSkipReason()}');
-          return;
-        }
-
-        final raw = await _rawGet(client, '/core/settings/apps/store/config');
-        _logSection('Raw /core/settings/apps/store/config',
-            method: 'GET',
-            path: '/core/settings/apps/store/config',
-            response: raw.data);
-
-        expect(raw.statusCode, equals(200));
-        final response = await api.getAppStoreConfig();
-        expect(response.statusCode, equals(200));
-        if (_isSecureLoginHtml(raw.data)) {
-          expect(response.data, isNull);
-        } else {
-          expect(raw.data, isA<Map<String, dynamic>>());
-          expect(raw.data, containsPair('code', 200));
-          expect(raw.data, contains('data'));
-
-          final rawConfig = Map<String, dynamic>.from(
-              (raw.data as Map<String, dynamic>)['data'] as Map);
-          expect(
-              rawConfig.keys,
-              containsAll(<String>[
-                'upgradeBackup',
-                'uninstallDeleteBackup',
-                'uninstallDeleteImage',
-              ]));
-          for (final key in <String>[
-            'upgradeBackup',
-            'uninstallDeleteBackup',
-            'uninstallDeleteImage',
-          ]) {
-            expect(rawConfig[key], isA<String>());
-            expect((rawConfig[key] as String).isNotEmpty, isTrue);
-          }
-
-          expect(response.data, isA<Map>());
-          final parsed = Map<String, dynamic>.from(response.data as Map);
-          expect(parsed, equals(rawConfig));
-        }
-      });
-
       test('getBaseDir 应匹配真实路径字符串返回体', () async {
         if (!canRun) {
           appLogger.wWithPackage(_pkg, '跳过测试: ${_integrationSkipReason()}');
