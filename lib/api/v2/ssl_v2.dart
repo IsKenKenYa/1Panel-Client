@@ -316,12 +316,4 @@ class SSLV2Api {
   }
 
   // ==================== New SSL endpoints (R5 API adaptation) ====================
-
-  /// Push an SSL certificate to a specific website.
-  Future<void> pushSslCertificate(Map<String, dynamic> request) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/websites/ssl/push'),
-      data: request,
-    );
-  }
 }
