@@ -298,3 +298,4 @@ class _HeaderBadge extends StatelessWidget {
     );
   }
 }
+

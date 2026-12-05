@@ -22,6 +22,11 @@ class _FakeDatabaseDetailService extends DatabasesService {
 
   @override
   Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async => detail;
+
+  @override
+  Future<List<String>> loadGrantedUsers(DatabaseListItem item) async {
+    return const <String>[];
+  }
 }
 
 class _FakeDatabaseBackupPageService extends DatabaseBackupService {
@@ -168,10 +173,12 @@ void main() {
         home: DatabaseDetailPage(item: mysqlItem, service: service),
       ),
     );
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
-    expect(find.text('Backups'), findsOneWidget);
-    expect(find.text('Users'), findsOneWidget);
+    expect(find.text('Backups', skipOffstage: false), findsOneWidget);
+    expect(find.text('Users', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('DatabaseBackupPage renders empty state', (tester) async {
