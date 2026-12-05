@@ -3,13 +3,13 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 27 个，`ai_v2` 占 4 个，令牌、模型配置、账户模型、七个渠道、渠道插件、配对批准与 Hermes 会话已在 I-182 至 I-190 接到界面。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 24 个，`ai_v2` 占 1 个，其余为批量安装（待产品决策 T-B51）。
 
 ## 1. 按客户端分布
 
 | 客户端 | 无调用方方法数 |
 | --- | ---: |
-| `ai_v2.dart` | 4 |
+| `ai_v2.dart` | 1 |
 | `database_v2.dart` | 7 |
 | `file_v2.dart` | 4 |
 | `ssl_v2.dart` | 2 |
@@ -33,7 +33,7 @@
 | Hermes 会话 | `searchHermesChatSessions`、`deleteHermesChatSessions`、`renameHermesChatSession` | 已在 I-190 接到会话管理页 | 已完成 |
 | TensorRT 模型 | `createTensorRtLlm`、`deleteTensorRtLlm`、`operateTensorRtLlm`、`searchTensorRtLlm`、`updateTensorRtLlm` | 五个端点既不在接口定义里，上游前端也没有调用方，I-191 删除客户端方法 | 已完成 |
 
-| 其他 | `unbindAgentWebsite`、`uninstallAgentSkill`、`checkAgentDelete` | 解绑网站、卸载技能、删除前检查没有入口 | T-B45 |
+| 其他 | `unbindAgentWebsite`、`uninstallAgentSkill`、`checkAgentDelete` | 已在 I-192 接到智能体页：解绑网站、技能卸载页、删除前依赖检查 | 已完成 |
 
 说明：`app_v2` 里与配对批准路径重复的 `approveChannelPairing` 已在 I-178 删除，端点由 `ai_v2.approveAgentChannelPairing` 保留。
 
