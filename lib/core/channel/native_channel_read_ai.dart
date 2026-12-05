@@ -3,7 +3,9 @@ import '../../data/models/ai/agent_account_models.dart';
 import '../../data/models/ai/agent_core_models.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/mcp_models.dart';
+import '../../data/repositories/monitor_repository.dart';
 import '../../features/ai/ai_repository.dart';
+import '../network/api_client_manager.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道 AI 域：模型列表、GPU 负载与历史、智能体渠道、MCP、智能体实例与
@@ -46,7 +48,8 @@ class NativeChannelAIReadHandlers {
   /// 返回 `{chartHide: [...], chartSelect: [...]}` 原始对象。
   static Future<dynamic> getGpuOptions(dynamic arguments) async {
     try {
-      return await AIRepository().getGpuOptions();
+      final client = await ApiClientManager.instance.getCurrentClient();
+      return await MonitorRepository().getGpuOptionsRaw(client);
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'Failed to get gpu options for native: $e');
       return <String, dynamic>{};
@@ -64,19 +67,21 @@ class NativeChannelAIReadHandlers {
       if (startTime.isEmpty || endTime.isEmpty) {
         return <String, dynamic>{};
       }
-      final repository = AIRepository();
+      final repository = MonitorRepository();
+      final client = await ApiClientManager.instance.getCurrentClient();
       var deviceId = arguments?['deviceID'] as String? ?? '';
       var productName = arguments?['productName'] as String? ?? '';
       var legacy = arguments?['legacy'] as bool? ?? false;
       if (deviceId.isEmpty && productName.isEmpty) {
-        final device =
-            AIRepository.firstGpuDevice(await repository.getGpuOptions());
+        final device = MonitorRepository.firstGpuDevice(
+          await repository.getGpuOptionsRaw(client),
+        );
         if (device == null) return <String, dynamic>{};
         deviceId = device.deviceId;
         productName = device.productName;
         legacy = device.legacy;
       }
-      return await repository.searchGpu(<String, dynamic>{
+      return await repository.searchGpuRaw(client, <String, dynamic>{
         'deviceID': deviceId,
         'productName': productName,
         'legacy': legacy,

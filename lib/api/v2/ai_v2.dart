@@ -1169,55 +1169,6 @@ class AIV2Api {
     );
   }
 
-  /// Get GPU options (CPU type list for monitor chart).
-  Future<Response<List<Map<String, dynamic>>>> getGpuOptions() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/ai/gpu/options'),
-    );
-    final raw = _unwrapDataList(response.data);
-    return Response<List<Map<String, dynamic>>>(
-      data: raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 读取 GPU 设备选项原始对象。
-  ///
-  /// 上游返回 `{chartHide: [...], chartSelect: [...]}`，设备列表在
-  /// `chartHide` 内；按数组解析拿不到设备。
-  Future<Map<String, dynamic>> getGpuOptionsRaw() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/ai/gpu/options'),
-    );
-    final payload = response.data;
-    if (payload is Map) {
-      final body = Map<String, dynamic>.from(payload);
-      final data = body['data'];
-      if (data is Map) return Map<String, dynamic>.from(data);
-      return body;
-    }
-    return const <String, dynamic>{};
-  }
-
-  /// Search GPU monitor data (chart time-series).
-  ///
-  /// 响应外层是 `{code, message, data}`，采样数与序列都在 `data` 内。
-  Future<Response<Map<String, dynamic>>> searchGpu(
-      Map<String, dynamic> request) async {
-    final response = await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/ai/gpu/search'),
-      data: request,
-    );
-    return Response<Map<String, dynamic>>(
-      data: _unwrapDataMap(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// Get AI account counts (summary statistics).
   Future<Response<Map<String, dynamic>>> getAccountCounts({
     Map<String, dynamic> request = const <String, dynamic>{},

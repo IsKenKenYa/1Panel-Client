@@ -7,6 +7,7 @@ import 'package:onepanel_client/api/v2/cronjob_v2.dart';
 import 'package:onepanel_client/api/v2/firewall_v2.dart';
 import 'package:onepanel_client/data/repositories/firewall_repository.dart';
 import 'package:onepanel_client/api/v2/host_v2.dart';
+import 'package:onepanel_client/api/v2/monitor_v2.dart';
 import 'package:onepanel_client/api/v2/process_v2.dart';
 import 'package:onepanel_client/api/v2/runtime_v2.dart';
 import 'package:onepanel_client/api/v2/script_library_v2.dart';
@@ -104,7 +105,7 @@ Future<void> main() async {
       final aiApi = AIV2Api(client);
       await aiApi.searchOllamaModels(SearchWithPage(page: 1, pageSize: 20));
       await aiApi.loadGpuInfo();
-      await aiApi.getGpuOptionsRaw();
+      await MonitorV2Api(client).getGpuOptionsRaw();
       await aiApi.searchMcpServers(McpServerSearch(page: 1, pageSize: 20));
       await aiApi.getMcpBindDomain();
       await aiApi.pageAgents(SearchWithPage(page: 1, pageSize: 20));

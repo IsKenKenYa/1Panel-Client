@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/ai/ai_repository.dart';
+import 'package:onepanel_client/core/network/api_client_manager.dart';
+import 'package:onepanel_client/data/repositories/monitor_repository.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// AI GPU monitor history page.
@@ -15,7 +16,7 @@ class AiGpuHistoryPage extends StatefulWidget {
 }
 
 class _AiGpuHistoryPageState extends State<AiGpuHistoryPage> {
-  final AIRepository _repo = AIRepository();
+  final MonitorRepository _repo = MonitorRepository();
   Map<String, dynamic> _gpuData = const <String, dynamic>{};
   String _deviceLabel = '';
   int _sampleCount = 0;
@@ -33,8 +34,9 @@ class _AiGpuHistoryPageState extends State<AiGpuHistoryPage> {
     try {
       // 服务端要求 history 查询必须带设备，先取设备再查序列；
       // 没有 GPU 时直接显示空态，不发起必然失败的请求。
-      final options = await _repo.getGpuOptions();
-      final device = AIRepository.firstGpuDevice(options);
+      final client = await ApiClientManager.instance.getCurrentClient();
+      final options = await _repo.getGpuOptionsRaw(client);
+      final device = MonitorRepository.firstGpuDevice(options);
       if (device == null) {
         if (mounted) {
           setState(() {
@@ -48,7 +50,7 @@ class _AiGpuHistoryPageState extends State<AiGpuHistoryPage> {
       }
       final now = DateTime.now();
       final startTime = now.subtract(const Duration(hours: 1));
-      final result = await _repo.searchGpu(<String, dynamic>{
+      final result = await _repo.searchGpuRaw(client, <String, dynamic>{
         'startTime': startTime.toUtc().toIso8601String(),
         'endTime': now.toUtc().toIso8601String(),
         'deviceID': device.deviceId,
