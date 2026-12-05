@@ -68,6 +68,13 @@ class CronjobsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStat
     });
   }
 
+  Future<bool> updateGroup(CronjobSummary item, int groupId) async {
+    return _runMutation(() async {
+      await _repository.updateGroup(id: item.id, groupId: groupId);
+      await load(forceRefresh: true);
+    });
+  }
+
   Future<bool> handleOnce(CronjobSummary item) async {
     return _runMutation(() async {
       await _repository.handleOnce(item.id);

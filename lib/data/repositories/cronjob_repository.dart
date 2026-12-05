@@ -76,6 +76,11 @@ class CronjobRepository {
     await api.updateCronjobStatus(request);
   }
 
+  Future<void> updateGroup({required int id, required int groupId}) async {
+    final api = await _ensureApi();
+    await api.updateCronjobGroup(id: id, groupId: groupId);
+  }
+
   Future<void> handleOnce(int id) async {
     final api = await _ensureApi();
     await api.handleCronjobOnce(CronjobHandleRequest(id: id));

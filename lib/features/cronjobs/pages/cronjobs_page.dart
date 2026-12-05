@@ -5,6 +5,7 @@ import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/cronjob_list_models.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_form_args.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_records_args.dart';
@@ -142,6 +143,7 @@ class _CronjobsPageState extends State<CronjobsPage>
                                 ),
                                 onEdit: () => _openEdit(item),
                                 onDelete: () => _delete(item),
+                                onMoveGroup: () => _moveGroup(item),
                                 onStop: item.status == 'Pending'
                                     ? () => _stop(item)
                                     : null,
@@ -260,6 +262,23 @@ class _CronjobsPageState extends State<CronjobsPage>
     if (!mounted) return;
     provider.updateGroupFilter(groupId);
     await provider.load();
+  }
+
+  Future<void> _moveGroup(CronjobSummary item) async {
+    final provider = context.read<CronjobsProvider>();
+    final groupId = await GroupSelectorSheetWidget.show(
+      context,
+      groupType: 'cronjob',
+      initialSelectedGroupId: item.groupId,
+    );
+    if (groupId == null || !mounted) return;
+    final ok = await provider.updateGroup(item, groupId);
+    if (!mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(context, context.l10n.commonSaveFailed);
+    }
   }
 
   Future<void> _toggleStatus(CronjobSummary item) async {

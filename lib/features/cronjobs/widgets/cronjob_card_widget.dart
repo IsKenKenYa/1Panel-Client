@@ -16,6 +16,7 @@ class CronjobCardWidget extends StatelessWidget {
     required this.onOpenRecords,
     required this.onEdit,
     required this.onDelete,
+    required this.onMoveGroup,
     this.onStop,
   });
 
@@ -28,6 +29,7 @@ class CronjobCardWidget extends StatelessWidget {
   final VoidCallback onOpenRecords;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onMoveGroup;
   final VoidCallback? onStop;
 
   @override
@@ -85,6 +87,8 @@ class CronjobCardWidget extends StatelessWidget {
               onEdit();
             case 'stop':
               onStop?.call();
+            case 'move':
+              onMoveGroup();
             case 'delete':
               onDelete();
           }
@@ -92,6 +96,10 @@ class CronjobCardWidget extends StatelessWidget {
         itemBuilder: (_) => [
           PopupMenuItem(value: 'toggle', child: Text(toggleStatusLabel)),
           PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
+          PopupMenuItem(
+            value: 'move',
+            child: Text(l10n.cronjobsMoveGroup),
+          ),
           if (onStop != null)
             PopupMenuItem(value: 'stop', child: Text(l10n.cronjobsStopAction)),
           PopupMenuItem(
