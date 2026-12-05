@@ -288,27 +288,6 @@ class FileV2Api {
     );
   }
 
-  /// 分块下载文件
-  ///
-  /// 分块下载大文件
-  /// @param request 分块下载请求
-  /// @return 分块内容
-  Future<Response<FileChunkData>> chunkDownload(
-      FileChunkDownload request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/files/chunkdownload'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: FileChunkData.fromJson(
-        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// 分块上传文件
   ///
   /// 服务端接收 multipart 表单：`uploadID`、`filename`、`path`、
@@ -1048,21 +1027,6 @@ class FileV2Api {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/files/share/detail'),
       data: {'path': path},
-    );
-    return Response<Map<String, dynamic>>(
-      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// Check share access.
-  Future<Response<Map<String, dynamic>>> checkShare(
-      Map<String, dynamic> request) async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/files/share/check'),
-      queryParameters: request,
     );
     return Response<Map<String, dynamic>>(
       data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),

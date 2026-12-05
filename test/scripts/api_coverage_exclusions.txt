@@ -7,3 +7,5 @@
 /settings/search | 与 `/core/settings/search` 重复的全量设置读取；应用以类型化的 `/core/settings/search` 为唯一入口，这个方法在 I-177 删除（AD-09）。
 /websites/ssl/import | 上游前端没有调用方，证书导入走上传与推送两条链路；客户端方法在 I-180 删除。
 /core/settings/ssl/reload | 上游前端没有调用方，证书更新通过上传与推送完成；客户端方法在 I-180 删除。
+/files/chunkdownload | 上游前端没有调用方，应用下载走系统下载器，不做分块下载；客户端方法与两个分块模型在 I-198 删除。
+/files/share/check | 公开分享落地页由浏览器承载，应用内只管理分享链接不承载访问校验；客户端方法在 I-198 删除。
