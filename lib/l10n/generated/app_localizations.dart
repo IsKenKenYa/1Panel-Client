@@ -12572,6 +12572,24 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get backupRecordsFilterAction;
 
+  /// No description provided for @backupRecordsEditDescriptionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get backupRecordsEditDescriptionAction;
+
+  /// No description provided for @backupRecordsEditDescriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit backup note'**
+  String get backupRecordsEditDescriptionTitle;
+
+  /// No description provided for @backupRecordsDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get backupRecordsDescriptionLabel;
+
   /// No description provided for @backupRecordsDeleteConfirm.
   ///
   /// In en, this message translates to:

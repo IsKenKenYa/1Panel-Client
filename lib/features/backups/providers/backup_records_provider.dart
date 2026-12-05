@@ -82,6 +82,18 @@ class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
     return result ?? false;
   }
 
+  Future<bool> updateDescription(
+    BackupRecordListItem item,
+    String description,
+  ) async {
+    final result = await _runMutation(() async {
+      await _service.updateRecordDescription(item.record, description);
+      await load();
+      return true;
+    });
+    return result ?? false;
+  }
+
   Future<T?> _runMutation<T>(Future<T> Function() action) async {
     _isMutating = true;
     clearError(notify: false);

@@ -78,6 +78,7 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
                     item: item,
                     onDownload: () => provider.download(item),
                     onDelete: () => _delete(item),
+                    onEditDescription: () => _editDescription(item),
                     onRecover: () => Navigator.pushNamed(
                       context,
                       AppRoutes.backupRecover,
@@ -138,5 +139,20 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
       return;
     }
     await context.read<BackupRecordsProvider>().delete(item);
+  }
+
+  Future<void> _editDescription(BackupRecordListItem item) async {
+    final value = await showAppTextInputDialog(
+      context,
+      title: context.l10n.backupRecordsEditDescriptionTitle,
+      labelText: context.l10n.backupRecordsDescriptionLabel,
+      initialValue: item.record.description ?? '',
+      allowEmpty: true,
+      confirmLabel: context.l10n.commonSave,
+    );
+    if (!mounted || value == null) {
+      return;
+    }
+    await context.read<BackupRecordsProvider>().updateDescription(item, value);
   }
 }

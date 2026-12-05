@@ -13,12 +13,14 @@ class BackupRecordCardWidget extends StatelessWidget {
     required this.onDownload,
     required this.onDelete,
     required this.onRecover,
+    required this.onEditDescription,
   });
 
   final BackupRecordListItem item;
   final VoidCallback onDownload;
   final VoidCallback onDelete;
   final VoidCallback onRecover;
+  final VoidCallback onEditDescription;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +106,11 @@ class BackupRecordCardWidget extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.restore_rounded, size: 16),
                 label: Text(l10n.backupRecordsRecoverAction),
+              ),
+              IconButton.outlined(
+                tooltip: l10n.backupRecordsEditDescriptionAction,
+                onPressed: onEditDescription,
+                icon: const Icon(Icons.edit_note_rounded, size: 18),
               ),
               IconButton.outlined(
                 tooltip: l10n.commonDelete,

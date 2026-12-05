@@ -77,6 +77,10 @@ class BackupRecordService {
     return _repository.deleteRecords(<int>[record.id ?? 0]);
   }
 
+  Future<void> updateRecordDescription(BackupRecord record, String description) {
+    return _repository.updateRecordDescription(record.id ?? 0, description);
+  }
+
   Future<List<String>> listFiles(int accountId) {
     return _repository.listFiles(accountId);
   }

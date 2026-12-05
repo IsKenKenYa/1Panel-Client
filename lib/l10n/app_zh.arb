@@ -2672,6 +2672,9 @@
   "backupRecordsEmptyTitle": "暂无备份记录",
   "backupRecordsEmptyDescription": "执行备份后，会在这里展示记录。",
   "backupRecordsFilterAction": "筛选",
+  "backupRecordsEditDescriptionAction": "编辑备注",
+  "backupRecordsEditDescriptionTitle": "编辑备份备注",
+  "backupRecordsDescriptionLabel": "备注",
   "backupRecordsDeleteConfirm": "确认删除备份记录 {name} 吗？",
   "@backupRecordsDeleteConfirm": {
     "placeholders": {

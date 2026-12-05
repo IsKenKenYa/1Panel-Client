@@ -6457,6 +6457,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRecordsFilterAction => '筛选';
 
   @override
+  String get backupRecordsEditDescriptionAction => '编辑备注';
+
+  @override
+  String get backupRecordsEditDescriptionTitle => '编辑备份备注';
+
+  @override
+  String get backupRecordsDescriptionLabel => '备注';
+
+  @override
   String backupRecordsDeleteConfirm(String name) {
     return '确认删除备份记录 $name 吗？';
   }

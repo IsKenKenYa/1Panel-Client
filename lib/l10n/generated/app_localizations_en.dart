@@ -6651,6 +6651,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRecordsFilterAction => 'Filter';
 
   @override
+  String get backupRecordsEditDescriptionAction => 'Edit note';
+
+  @override
+  String get backupRecordsEditDescriptionTitle => 'Edit backup note';
+
+  @override
+  String get backupRecordsDescriptionLabel => 'Note';
+
+  @override
   String backupRecordsDeleteConfirm(String name) {
     return 'Delete backup record $name?';
   }
