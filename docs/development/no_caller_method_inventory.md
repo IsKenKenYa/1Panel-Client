@@ -3,7 +3,7 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 2 个，一个是批量安装（待产品决策），另一个是当前用户资料更新（接口定义要求保留客户端方法）。私有方法与客户端内部互相调用都不计入统计。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 4 个，全部是契约保留项：上游前端使用或接口定义要求存在客户端方法，应用内界面尚未建设。私有方法与客户端内部互相调用都不计入统计。契约保留项登记在 `test/scripts/no_caller_exclusions.txt`，未登记的无调用方方法会使 `report_api_coverage --strict` 失败。
 
 ## 1. 按客户端分布
 
@@ -11,6 +11,7 @@
 | --- | ---: |
 | `ai_v2.dart` | 1 |
 | `auth_v2.dart` | 1 |
+| `script_library_v2.dart` | 2 |
 | `database_v2.dart` | 0 |
 | `file_v2.dart` | 0 |
 | `ssl_v2.dart` | 0 |
@@ -90,3 +91,11 @@
 | `command_v2` | 删除 | `syncScript` | 与 `script_library_v2` 的同步方法重复，后者有调用方 |
 | `command_v2` | 保留 | `uploadCommands` | 上游前端有 CSV 导入命令的操作，应用侧缺入口，登记 T-B49 |
 | `backup_account_v2` | 删除 | `createBackupAccountCore`、`deleteBackupAccountCore`、`updateBackupAccountCore`、`refreshOneDriveToken` | 与类型化的公共账户方法访问同一路径，公共账户操作已经在备份账户页使用类型化方法，这四个映射式方法在 I-202 删除 |
+
+## 3. 契约保留项
+
+| 客户端 | 方法 | 原因 |
+| --- | --- | --- |
+| `script_library_v2` | `createScript`、`updateScript` | 脚本创建与更新由上游前端使用，应用内脚本库暂无创建与编辑入口；接口定义要求存在客户端方法 |
+| `auth_v2` | `updateCurrentUser` | 当前用户资料更新由上游前端使用，应用内暂无资料编辑入口 |
+| `ai_v2` | `batchInstallAgent` | 批量安装上游前端没有调用方，按 AD-13 保留不实现 |

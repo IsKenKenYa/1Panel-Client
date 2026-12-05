@@ -1,0 +1,6 @@
+# 契约保留方法登记。每行「客户端文件.方法名|原因」，接口定义要求存在客户端方法，
+# 但应用内界面尚未使用。守卫读取后不计入未登记无调用方。
+script_library_v2.dart.createScript|脚本创建由上游前端使用，应用内脚本库暂无创建入口
+script_library_v2.dart.updateScript|脚本更新由上游前端使用，应用内脚本库暂无编辑入口
+auth_v2.dart.updateCurrentUser|当前用户资料更新由上游前端使用，应用内暂无资料编辑入口
+ai_v2.dart.batchInstallAgent|批量安装待产品决策，见 AD-13

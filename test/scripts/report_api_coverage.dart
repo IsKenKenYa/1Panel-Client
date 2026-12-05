@@ -161,6 +161,7 @@ void main(List<String> args) {
     }
   }
 
+  final excludedCallers = _loadNoCallerExclusions(root);
   final callers = <String>[];
   final methodPattern = RegExp(
     r'Future<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(',
@@ -179,7 +180,10 @@ void main(List<String> args) {
       }
     }
   }
-  stdout.writeln('客户端方法无调用方：${callers.length} 个');
+  final unexplainedCallers =
+      callers.where((entry) => !excludedCallers.contains(entry)).toList();
+  stdout.writeln('客户端方法无调用方：${callers.length} 个'
+      '（其中契约保留 ${excludedCallers.length} 个）');
   for (final entry in callers) {
     stdout.writeln('  无调用方 $entry');
   }
@@ -188,10 +192,29 @@ void main(List<String> args) {
   if (remaining.isNotEmpty) {
     failures.add('还有 ${remaining.length} 条接口路径没有客户端方法');
   }
+  if (unexplainedCallers.isNotEmpty) {
+    failures.add('还有 ${unexplainedCallers.length} 个客户端方法没有调用方且未登记');
+  }
   if (strict && failures.isNotEmpty) {
     stderr.writeln(failures.join('；'));
     exitCode = 1;
   }
+}
+
+Set<String> _loadNoCallerExclusions(String root) {
+  final file = File(p.join(root, 'test/scripts/no_caller_exclusions.txt'));
+  if (!file.existsSync()) {
+    return const <String>{};
+  }
+  final entries = <String>{};
+  for (final line in file.readAsLinesSync()) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty || trimmed.startsWith('#')) {
+      continue;
+    }
+    entries.add(trimmed.split('|').first.trim());
+  }
+  return entries;
 }
 
 Map<String, String> _loadExclusions(String root) {
