@@ -10,11 +10,13 @@
 `class`、`enum`、`mixin`、`typedef` 声明。同一名字出现在两个及以上文件即计入，
 以下划线开头的文件私有类型不计入。
 
-当前结果：**4 个名字、8 处定义**（I-47 时为 17 个名字、34 处定义；I-48 删除了
+当前结果：**0 个名字、0 处定义**（I-47 时为 17 个名字、34 处定义；I-48 删除了
 `ContainerComposeLogSearch`、`FileType`、`SSLCertificateInfo`、`SecurityConfig` 四组；
 I-49 删除了 `LogLevel` 与 `SSLApply` 各一份无人使用的副本；I-223 删除公共模型里的
 `GroupCreate`、`GroupSearch`、`GroupUpdate`，监控客户端里的 `MonitorSetting`，设置客户端的
-`SettingUpdate`，应用模型里的 `PageResult`，同名类型从 10 个降到 4 个）。另有 5 个条件导入对与
+`SettingUpdate`，应用模型里的 `PageResult`；I-224 删除公共模型里的 `RecordSearch`、
+`CommonBackup`、`CommonRecover` 与设置模型里无人使用的 `SystemInfo`，并把数据库备份记录搜索
+改名为 `DatabaseRecordSearch`，同名类型清零）。另有 5 个条件导入对与
 4 个文件私有类型，分别处理见后两节。
 
 ## 判定分类
