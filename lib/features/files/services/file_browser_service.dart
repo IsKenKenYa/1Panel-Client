@@ -188,11 +188,23 @@ class FileBrowserService {
     required String dst,
     required String type,
     String? secret,
+    String? taskId,
   }) async {
     final api = await _repository.getApi();
     await api.decompressFile(
-      FileExtract(path: path, dst: dst, type: type, secret: secret),
+      FileExtract(
+        path: path,
+        dst: dst,
+        type: type,
+        secret: secret,
+        taskID: taskId,
+      ),
     );
+  }
+
+  Future<void> stopDecompress(String taskId) async {
+    final api = await _repository.getApi();
+    await api.stopDecompress(taskId: taskId);
   }
 
   Future<void> changeFileMode(String path, int mode, {bool? sub}) async {

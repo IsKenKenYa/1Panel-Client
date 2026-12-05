@@ -76,12 +76,14 @@ class FileExtract extends Equatable {
   final String dst;
   final String type;
   final String? secret;
+  final String? taskID;
 
   const FileExtract({
     required this.path,
     required this.dst,
     required this.type,
     this.secret,
+    this.taskID,
   });
 
   factory FileExtract.fromJson(Map<String, dynamic> json) {
@@ -90,6 +92,7 @@ class FileExtract extends Equatable {
       dst: json['dst'] as String? ?? '',
       type: json['type'] as String? ?? '',
       secret: json['secret'] as String?,
+      taskID: json['taskID'] as String?,
     );
   }
 
@@ -100,9 +103,10 @@ class FileExtract extends Equatable {
       'type': type,
     };
     if (secret != null) json['secret'] = secret;
+    if (taskID != null) json['taskID'] = taskID;
     return json;
   }
 
   @override
-  List<Object?> get props => [path, dst, type, secret];
+  List<Object?> get props => [path, dst, type, secret, taskID];
 }

@@ -297,6 +297,7 @@ class MockFilesService extends _i1.Mock implements _i3.FilesService {
     required String? dst,
     required String? type,
     String? secret,
+    String? taskId,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#extractFile, [], {
@@ -304,7 +305,17 @@ class MockFilesService extends _i1.Mock implements _i3.FilesService {
               #dst: dst,
               #type: type,
               #secret: secret,
+              #taskId: taskId,
             }),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<void> stopDecompress(String? taskId) =>
+      (super.noSuchMethod(
+            Invocation.method(#stopDecompress, [taskId]),
             returnValue: _i4.Future<void>.value(),
             returnValueForMissingStub: _i4.Future<void>.value(),
           )

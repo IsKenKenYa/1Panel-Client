@@ -142,13 +142,19 @@ class FilesService {
     required String dst,
     required String type,
     String? secret,
+    String? taskId,
   }) async {
     await _browser.extractFile(
       path: path,
       dst: dst,
       type: type,
       secret: secret,
+      taskId: taskId,
     );
+  }
+
+  Future<void> stopDecompress(String taskId) {
+    return _browser.stopDecompress(taskId);
   }
 
   Future<void> changeFileMode(String path, int mode, {bool? sub}) async {

@@ -2117,6 +2117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesExtractFailed => 'Extract failed';
 
   @override
+  String get filesDecompressing =>
+      'Extracting files, you can cancel from the notice.';
+
+  @override
   String get filesCreateFailed => 'Create failed';
 
   @override

@@ -4052,6 +4052,12 @@ abstract class AppLocalizations {
   /// **'Extract failed'**
   String get filesExtractFailed;
 
+  /// No description provided for @filesDecompressing.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting files, you can cancel from the notice.'**
+  String get filesDecompressing;
+
   /// No description provided for @filesCreateFailed.
   ///
   /// In en, this message translates to:

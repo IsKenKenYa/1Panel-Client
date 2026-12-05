@@ -2062,6 +2062,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesExtractFailed => '解压失败';
 
   @override
+  String get filesDecompressing => '正在解压文件，可在提示条中取消。';
+
+  @override
   String get filesCreateFailed => '创建失败';
 
   @override

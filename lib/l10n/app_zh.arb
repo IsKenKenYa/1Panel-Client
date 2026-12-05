@@ -918,6 +918,7 @@
   "filesCompressFailed": "压缩失败",
   "filesCompressing": "正在压缩文件，可在提示条中取消。",
   "filesExtractFailed": "解压失败",
+  "filesDecompressing": "正在解压文件，可在提示条中取消。",
   "filesCreateFailed": "创建失败",
   "filesDownloadFailed": "下载失败",
   "filesDownloadSuccess": "下载成功",

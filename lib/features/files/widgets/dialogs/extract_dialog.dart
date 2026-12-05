@@ -45,10 +45,23 @@ void showExtractDialog(
     onConfirm: () async {
       appLogger.dWithPackage('extract_dialog',
           'showExtractDialog: 用户选择目标路径=$targetPath, type=$type');
-      try {
-        await provider.extractFile(file.path, targetPath, type);
+      final taskId = 'decompress-${DateTime.now().microsecondsSinceEpoch}';
+      SnackBarUtils.showInfo(
+        context,
+        l10n.filesDecompressing,
+        action: SnackBarAction(
+          label: l10n.commonCancel,
+          onPressed: () => provider.stopDecompress(taskId),
+        ),
+      );
+      provider
+          .extractFile(file.path, targetPath, type, taskId: taskId)
+          .then((_) {
         appLogger.iWithPackage('extract_dialog', 'showExtractDialog: 解压成功');
-      } catch (e, stackTrace) {
+        if (context.mounted) {
+          SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+        }
+      }).catchError((Object e, StackTrace stackTrace) {
         appLogger.eWithPackage('extract_dialog', 'showExtractDialog: 解压失败',
             error: e, stackTrace: stackTrace);
         if (context.mounted) {
@@ -56,8 +69,7 @@ void showExtractDialog(
               context, l10n.filesExtractFailed,
               error: e, stackTrace: stackTrace);
         }
-        rethrow;
-      }
+      });
     },
   );
 }

@@ -371,12 +371,12 @@ extension FilesProviderBrowserMixin on FilesProvider {
   }
 
   Future<void> extractFile(String path, String dst, String type,
-      {String? secret}) async {
+      {String? secret, String? taskId}) async {
     appLogger.dWithPackage(
         'files_provider', 'extractFile: 解压$path到$dst, type=$type');
     try {
       await _service.extractFile(
-          path: path, dst: dst, type: type, secret: secret);
+          path: path, dst: dst, type: type, secret: secret, taskId: taskId);
       appLogger.iWithPackage('files_provider', 'extractFile: 成功');
       await refresh();
     } catch (e, stackTrace) {
@@ -384,6 +384,10 @@ extension FilesProviderBrowserMixin on FilesProvider {
           error: e, stackTrace: stackTrace);
       rethrow;
     }
+  }
+
+  Future<void> stopDecompress(String taskId) async {
+    await _service.stopDecompress(taskId);
   }
 
   Future<FileSizeInfo> getFileSize(String path) async {

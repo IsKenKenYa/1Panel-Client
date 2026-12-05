@@ -942,6 +942,7 @@
   "filesCompressFailed": "Compress failed",
   "filesCompressing": "Compressing files, you can cancel from the notice.",
   "filesExtractFailed": "Extract failed",
+  "filesDecompressing": "Extracting files, you can cancel from the notice.",
   "filesCreateFailed": "Create failed",
   "filesDownloadFailed": "Download failed",
   "filesDownloadSuccess": "Download successful",
