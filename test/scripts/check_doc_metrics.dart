@@ -21,7 +21,7 @@ void main() {
   };
 
   final expected = <String, String>{
-    '125': metrics.modelFiles.toString(),
+    '124': metrics.modelFiles.toString(),
     '36': metrics.apiClientFiles.toString(),
     '58': metrics.swaggerModules.toString(),
     '33': metrics.featureModules.toString(),
@@ -38,7 +38,7 @@ void main() {
     }
   }
 
-  if (metrics.modelFiles != 125 ||
+  if (metrics.modelFiles != 124 ||
       metrics.apiClientFiles != 36 ||
       metrics.swaggerModules != 58 ||
       metrics.featureModules != 33 ||
@@ -62,7 +62,7 @@ void main() {
   }
 
   stdout.writeln(
-    '文档数字校验通过：模型 125、客户端 36、V2 接口模块 58、功能模块 33、'
+    '文档数字校验通过：模型 124、客户端 36、V2 接口模块 58、功能模块 33、'
     '路径 830、调用 885。',
   );
 }

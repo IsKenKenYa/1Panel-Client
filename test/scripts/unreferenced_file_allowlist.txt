@@ -1,9 +1,7 @@
 # 允许保留的孤立文件清单。
 # 每行「文件路径|保留原因」，新增条目必须写清理由。
-lib/api/v2/user_v2.dart|I-52 已核实为旧认证实现，该文件当前有在途改动，等提交后删除
-lib/data/models/snapshot_models.dart|文件自带 part 'snapshot_models.g.dart'，当前有在途改动
-lib/features/apps/app_store_page.dart|只有界面测试引用，是否为调试入口待人类决定
-lib/features/settings/api_test_page.dart|只有界面测试引用，是否为调试入口待人类决定
+lib/features/apps/app_store_page.dart|只有界面测试引用，是否为调试入口待人类决定（T-B57）
+lib/features/settings/api_test_page.dart|只有界面测试引用，是否为调试入口待人类决定（T-B57）
 lib/core/channel/windows/windows_shell_bridge.dart|原生侧 windows/runner 已注册 onepanel/windows_bridge 通道，Dart 侧尚未接线
 lib/ui/desktop/macos/bridge/macos_shell_channel.dart|原生侧 macos/Runner 已注册 onepanel/macos_shell 通道，Dart 侧尚未接线
 lib/features/shell/platform/macos/macos_appearance_channel.dart|原生侧 macos/Runner/MainFlutterWindow.swift 已注册 onepanel/macos_appearance 通道，Dart 侧尚未接线
