@@ -133,20 +133,6 @@ void main() {
       });
     });
 
-    test('aligns /logs/system/files route and parses list', () async {
-      responseBuilder = () => <String, dynamic>{
-            'code': 200,
-            'data': <String>['system.log', 'audit.log'],
-          };
-
-      final api = FileV2Api(client);
-      final response = await api.listSystemLogFiles();
-
-      expect(requestMethod, 'GET');
-      expect(requestPath, '/api/v2/logs/system/files');
-      expect(response.data, <String>['system.log', 'audit.log']);
-    });
-
     test('aligns /files/wget/stop route and payload', () async {
       final api = FileV2Api(client);
 

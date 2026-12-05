@@ -41,6 +41,20 @@ void main(List<String> args) {
       if (entry.value.length > 1) entry.key,
   };
 
+  final exclusionsFile =
+      File(p.join(root, 'test', 'scripts', 'duplicate_endpoint_exclusions.txt'));
+  final excluded = <String>{};
+  if (exclusionsFile.existsSync()) {
+    for (final line in exclusionsFile.readAsLinesSync()) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty || trimmed.startsWith('#')) {
+        continue;
+      }
+      excluded.add(trimmed.split('|').first.trim());
+    }
+  }
+  duplicates.removeAll(excluded);
+
   final baselineFile = File(p.join(root, 'test', 'scripts', 'duplicate_endpoint_baseline.txt'));
   final known = <String>{};
   if (baselineFile.existsSync()) {

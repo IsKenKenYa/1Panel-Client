@@ -191,22 +191,6 @@ class CommandV2Api {
     return const <CommandTree>[];
   }
 
-  Future<Response<List<ScriptOptions>>> getScriptOptions() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/cronjobs/script/options'),
-    );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
-    return Response<List<ScriptOptions>>(
-      data: rawItems
-          .whereType<Map<String, dynamic>>()
-          .map(ScriptOptions.fromJson)
-          .toList(growable: false),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// Upload command CSV file (POST /core/commands/upload).
   Future<Response<Map<String, dynamic>>> uploadCommands(
       FormData formData) async {

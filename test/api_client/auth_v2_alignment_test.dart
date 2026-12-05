@@ -100,24 +100,6 @@ void main() {
       expect(response.data, 'zh');
     });
 
-    test('getLoginSettings unwraps settings map', () async {
-      responseBuilder = () => <String, dynamic>{
-            'code': 200,
-            'data': <String, dynamic>{
-              'captcha': true,
-              'mfa': false,
-              'title': '1Panel',
-            },
-          };
-
-      final response = await api.getLoginSettings();
-
-      expect(requestMethod, 'GET');
-      expect(requestPath, '/api/v2/core/auth/setting');
-      expect(response.data?['captcha'], isTrue);
-      expect(response.data?['title'], '1Panel');
-    });
-
     test('logout tolerates empty data payload', () async {
       responseBuilder = () => <String, dynamic>{
             'code': 200,

@@ -835,22 +835,6 @@ class FileV2Api {
     );
   }
 
-  /// 查询系统日志文件列表
-  Future<Response<List<String>>> listSystemLogFiles() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/logs/system/files'),
-    );
-    final rawItems = ApiResponseParser.asList(response.data);
-    return Response<List<String>>(
-      data: rawItems.map((dynamic item) => item.toString()).toList(
-            growable: false,
-          ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   // ==================== New file endpoints (R5 API adaptation) ====================
 
   /// Create file share link.

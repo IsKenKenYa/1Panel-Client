@@ -215,12 +215,6 @@ Future<void> main() async {
       expect(response.data, isNotNull);
     });
 
-    test('应该能够获取脚本选项', skip: SkipConditions.skipIntegration(), () async {
-      final response = await commandApi.getScriptOptions();
-
-      expect(response.statusCode, equals(200));
-      expect(response.data, isA<List>());
-    });
   });
 
   group('MCP Server API集成测试', () {

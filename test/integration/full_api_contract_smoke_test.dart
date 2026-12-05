@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onepanel_client/api/v2/dashboard_v2.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
-import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
 import 'package:onepanel_client/api/v2/backup_account_v2.dart';
 import 'package:onepanel_client/core/config/api_constants.dart';
@@ -1205,14 +1204,6 @@ void main() {
         expect(db.name, isNotEmpty, reason: 'DatabaseInfo.name should not be empty');
         expect(db.type, isNotEmpty, reason: 'DatabaseInfo.type should not be empty');
       }
-    });
-
-    test('AuthV2Api.getLoginSettings - 登录设置解析', () async {
-      if (skip() != null) return;
-      final api = AuthV2Api(client);
-      final resp = await api.getLoginSettings();
-      _log('Auth typed/setting', response: resp.data);
-      expect(resp.statusCode, equals(200));
     });
 
     test('FileV2Api.getRecycleBinStatus - 回收站状态解析', () async {

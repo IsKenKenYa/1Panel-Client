@@ -139,32 +139,5 @@ void main() {
       }
     });
 
-    test('GET /core/auth/setting 应该返回登录设置结构', skip: liveSkip, () async {
-      dynamic response;
-      try {
-        response = await api.getLoginSettings();
-      } catch (e) {
-        if (e.toString().contains('不支持') ||
-            e.toString().contains('用户未登录') ||
-            e.toString().contains('当前会话已过期')) {
-          debugPrint('⚠️  跳过: 当前面板状态不支持该端点（${e.toString().split('\n').first}）');
-          return;
-        }
-        rethrow;
-      }
-
-      expect(response.statusCode, equals(200));
-      expect(response.data, isNotNull);
-      final data = response.data as Map<String, dynamic>;
-      expect(
-        data.containsKey('captcha') ||
-            data.containsKey('needCaptcha') ||
-            data.containsKey('mfa') ||
-            data.containsKey('panelName') ||
-            data.containsKey('title') ||
-            data.containsKey('logo'),
-        isTrue,
-      );
-    });
   });
 }

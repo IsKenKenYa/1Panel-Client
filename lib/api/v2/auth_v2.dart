@@ -226,26 +226,6 @@ class AuthV2Api {
     );
   }
 
-  /// 获取登录设置
-  ///
-  /// 获取系统登录相关设置信息
-  /// @return 登录设置
-  Future<Response<Map<String, dynamic>>> getLoginSettings() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/core/auth/setting'),
-    );
-    return Response<Map<String, dynamic>>(
-      data: _extractDataMap(response.data) ?? const <String, dynamic>{},
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
   // ==================== New auth endpoints (R5 API adaptation) ====================
 
   /// Load current user info.
