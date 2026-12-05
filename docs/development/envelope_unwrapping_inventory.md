@@ -54,16 +54,15 @@
 
 | 文件 | 处数 | 状态 |
 | --- | --- | --- |
-| `backup_account_v2.dart` | 11 | 有在途改动 |
-| `command_v2.dart` | 8 | 有在途改动 |
-| `cronjob_v2.dart` | 6 | 有在途改动 |
-| `ssh_v2.dart` | 6 | 有在途改动 |
-| `file_v2.dart` | 3 | 有在途改动 |
-| `ssl_v2.dart` | 2 | 有在途改动 |
-| `monitor_v2.dart` | 2 | 有在途改动 |
-| `docker_v2.dart` | 1 | 有在途改动 |
+| `backup_account_v2.dart` | 11 | 按批次收敛 |
+| `command_v2.dart` | 5 | 按批次收敛 |
+| `cronjob_v2.dart` | 6 | 按批次收敛 |
+| `ssh_v2.dart` | 6 | 按批次收敛 |
+| `file_v2.dart` | 1 | 按批次收敛 |
+| `ssl_v2.dart` | 2 | 按批次收敛 |
+| `monitor_v2.dart` | 1 | 按批次收敛 |
 
-八个文件全部有在途改动，手工解信封总量 39 处。`task_log_v2` 的最后一处在 I-55 处理完毕，该文件已清零。
+七个文件手工解信封合计 32 处。`docker_v2` 与 `task_log_v2` 已清零；`task_log_v2` 的最后一处在 I-55 处理完毕。
 
 ## 两个不纳入统一入口的实现
 
