@@ -40,6 +40,20 @@ class ScriptLibraryV2Api {
     );
   }
 
+  Future<Response<void>> createScript(ScriptOperate request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/core/script'),
+      data: request.toJson(),
+    );
+  }
+
+  Future<Response<void>> updateScript(ScriptOperate request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/core/script/update'),
+      data: request.toJson(),
+    );
+  }
+
   Future<Response<void>> deleteScripts(ScriptDeleteRequest request) {
     return _client.post<void>(
       ApiConstants.buildApiPath('/core/script/del'),

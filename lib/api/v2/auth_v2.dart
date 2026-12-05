@@ -226,32 +226,6 @@ class AuthV2Api {
     );
   }
 
-  /// 多因素认证登录
-  ///
-  /// 使用MFA码进行登录验证
-  /// @param request MFA登录请求
-  /// @return 登录结果
-  Future<Response<Map<String, dynamic>>> mfaLogin(
-    Map<String, dynamic> request, {
-    String? entranceCode,
-  }) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/auth/mfalogin'),
-      data: request,
-      options: _withEntranceCode(entranceCode),
-    );
-    return Response(
-      data: _extractDataMap(response.data) ?? const <String, dynamic>{},
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
   /// 获取登录设置
   ///
   /// 获取系统登录相关设置信息
@@ -292,7 +266,7 @@ class AuthV2Api {
     );
   }
 
-  /// Update current user info.
+  /// 更新当前用户资料
   Future<Response<Map<String, dynamic>>> updateCurrentUser(
       Map<String, dynamic> request) async {
     final response = await _client.post<Map<String, dynamic>>(
