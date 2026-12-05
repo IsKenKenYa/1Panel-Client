@@ -183,7 +183,7 @@ class FileBrowserService {
     String? secret,
   }) async {
     final api = await _repository.getApi();
-    await api.extractFile(
+    await api.decompressFile(
       FileExtract(path: path, dst: dst, type: type, secret: secret),
     );
   }

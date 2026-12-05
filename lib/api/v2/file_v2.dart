@@ -224,12 +224,6 @@ class FileV2Api {
     );
   }
 
-  /// 解压文件 (兼容旧方法名)
-  @Deprecated('Use decompressFile instead')
-  Future<Response> extractFile(FileExtract request) async {
-    return decompressFile(request);
-  }
-
   /// 更新文件权限模式
   ///
   /// 更新指定文件的权限模式
