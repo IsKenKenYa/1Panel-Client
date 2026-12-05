@@ -7,6 +7,7 @@ import '../../data/models/cronjob_form_request_models.dart';
 import '../../data/models/cronjob_form_response_models.dart';
 import '../../data/models/cronjob_list_models.dart';
 import '../../data/models/cronjob_record_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel cron job management API client.
 ///
@@ -46,7 +47,7 @@ class CronjobV2Api {
     );
     return Response<PageResult<CronjobSummary>>(
       data: PageResult<CronjobSummary>.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => CronjobSummary.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -62,7 +63,7 @@ class CronjobV2Api {
       ApiConstants.buildApiPath('/cronjobs/next'),
       data: request.toJson(),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<String>>(
       data: rawItems
           .map((dynamic item) => item.toString())
@@ -80,8 +81,7 @@ class CronjobV2Api {
     );
     return Response<CronjobOperateResponse>(
       data: CronjobOperateResponse.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -129,7 +129,7 @@ class CronjobV2Api {
     );
     return Response<PageResult<CronjobRecordInfo>>(
       data: PageResult<CronjobRecordInfo>.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) =>
             CronjobRecordInfo.fromJson(item as Map<String, dynamic>),
       ),
@@ -145,7 +145,7 @@ class CronjobV2Api {
       data: <String, dynamic>{'id': id},
     );
     return Response<String>(
-      data: response.data?['data'] as String? ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -163,7 +163,7 @@ class CronjobV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/cronjobs/script/options'),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<CronjobScriptOption>>(
       data: rawItems
           .whereType<Map<String, dynamic>>()
