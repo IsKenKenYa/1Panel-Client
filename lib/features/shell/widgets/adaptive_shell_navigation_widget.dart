@@ -8,7 +8,7 @@ import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
-import 'package:onepanel_client/widgets/navigation/app_navigation_icon.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_navigation_icon.dart';
 import 'package:provider/provider.dart';
 
 List<NavigationRailDestination> shellRailDestinations(

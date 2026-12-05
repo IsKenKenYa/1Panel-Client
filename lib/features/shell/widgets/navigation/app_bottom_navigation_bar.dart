@@ -4,8 +4,8 @@ import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
-import 'package:onepanel_client/widgets/navigation/app_navigation_icon.dart';
-import 'package:onepanel_client/widgets/navigation/glass_chrome_settings.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_navigation_icon.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/glass_chrome_settings.dart';
 
 class AppNavigationBarItem {
   const AppNavigationBarItem({

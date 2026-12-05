@@ -64,6 +64,7 @@
 | 压缩任务取消 | I-234 | 压缩请求携带任务标识，进行中可在提示条取消，接上压缩停止方法 |
 | 解压任务取消 | I-235 | 解压请求携带任务标识，进行中可在提示条取消，接上解压停止方法；T-B47 收尾 |
 | 通道下载归口 | I-236 | Wget 下载改走文件仓库，删除通道里的 API 客户端辅助函数；通道直接取用基线从 5 下调到 4 |
+| 导航组件归位 | I-237 | 根级 `lib/widgets/navigation` 三个组件迁入外壳模块，删除根级残留目录，引用全部同步 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11035,3 +11036,29 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 镜像推送与防火墙两处仍受请求模型与仓库在途改动限制。
+
+## I-237 导航组件归入外壳模块
+
+- 日期：2026-12-05
+- 主题：目录归一：根级 `lib/widgets/navigation` 三个导航组件迁入外壳模块，删除根级残留目录。
+- 对应问题：根级 `lib/widgets` 与 `lib/shared/widgets`、模块内 `widgets` 并存，导航组件归属不清晰。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 目录 | 三个导航组件迁入 `lib/features/shell/widgets/navigation` |
+| 引用 | 外壳页面、自适应导航、集成测试与四处界面测试的导入路径同步更新 |
+| 清理 | 删除空的 `lib/widgets` 目录 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/shell test/bugfix/glass_navigation_disabled_destination_test.dart` | 89 项通过 |
+| `test_runner unit` | 待本轮收尾复核 |
+
+### 已知局限
+
+- `docs/development/modules/阶段总计划.md` 的历史条目仍记录旧路径，属于批次证据不改写。

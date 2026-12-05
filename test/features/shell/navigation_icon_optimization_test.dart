@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/widgets/navigation/app_bottom_navigation_bar.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_bottom_navigation_bar.dart';
 
 void main() {
   group('Navigation Icon Optimization Tests', () {

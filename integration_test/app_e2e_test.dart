@@ -22,7 +22,7 @@ import 'package:onepanel_client/features/server/widgets/server_card.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/main.dart' as app;
 import 'package:onepanel_client/shared/widgets/section_card.dart';
-import 'package:onepanel_client/widgets/navigation/app_bottom_navigation_bar.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_bottom_navigation_bar.dart';
 
 // 底部导航/通用文案（中文优先，英文兜底）。
 const kNavServers = ['服务器', 'Servers'];

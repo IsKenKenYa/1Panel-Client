@@ -16,7 +16,7 @@ import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_w
 import 'package:onepanel_client/features/shell/widgets/mobile_more_modules_drawer.dart';
 import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
 import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
-import 'package:onepanel_client/widgets/navigation/app_bottom_navigation_bar.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_bottom_navigation_bar.dart';
 import 'package:onepanel_client/ui/routing/ui_target.dart';
 import 'package:onepanel_client/ui/tablet/app/tablet_shell_page.dart';
 

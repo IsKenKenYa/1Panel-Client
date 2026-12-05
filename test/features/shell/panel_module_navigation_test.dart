@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
-import 'package:onepanel_client/widgets/navigation/app_navigation_icon.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_navigation_icon.dart';
 
 void main() {
   testWidgets('navigation icons follow the system motion preference',

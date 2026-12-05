@@ -11,7 +11,7 @@ import 'package:onepanel_client/features/shell/controllers/current_server_contro
 import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/ui/routing/ui_target.dart';
-import 'package:onepanel_client/widgets/navigation/app_bottom_navigation_bar.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_bottom_navigation_bar.dart';
 
 void main() {
   Future<void> pumpShell(

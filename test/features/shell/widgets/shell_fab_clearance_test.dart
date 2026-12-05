@@ -12,7 +12,7 @@ import 'package:onepanel_client/features/shell/app_shell_page.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/widgets/navigation/app_bottom_navigation_bar.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_bottom_navigation_bar.dart';
 
 /// 液态玻璃壳层必须给页面 FAB 留出底栏让位，否则按钮被玻璃栏覆盖。
 void main() {
