@@ -3,7 +3,7 @@
 > 生成方式：`dart run test/scripts/report_api_coverage.dart` 第 5 节
 > 记录日期：2026-12-05（迭代 I-178）
 
-清单记录「客户端有方法、代码里没有调用方」的存量。总数 7 个，`ai_v2` 剩 1 个（批量安装待产品决策）。私有方法与客户端内部互相调用都不计入统计。
+清单记录「客户端有方法、代码里没有调用方」的存量。总数 6 个，`ai_v2` 剩 1 个（批量安装待产品决策）。私有方法与客户端内部互相调用都不计入统计。
 
 ## 1. 按客户端分布
 
@@ -15,7 +15,9 @@
 | `ssl_v2.dart` | 2 |
 | `backup_account_v2.dart` | 0 |
 | `command_v2.dart` | 1 |
-| `app_v2.dart`、`ssh_v2.dart`、`host_v2.dart`、`dashboard_v2.dart`、`cronjob_v2.dart` | 各 1 |
+| `app_v2.dart` | 1 |
+| `ssh_v2.dart` | 1 |
+| `cronjob_v2.dart` | 0 |
 
 ## 2. `ai_v2` 分类
 

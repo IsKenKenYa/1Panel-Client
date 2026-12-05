@@ -2550,6 +2550,7 @@
   "cronjobsSearchHint": "Search cronjobs",
   "cronjobsFilterAllGroups": "All groups",
   "cronjobsGroupFilterAction": "Filter by group",
+  "cronjobsMoveGroup": "Move to group",
   "cronjobsEmptyTitle": "No cronjobs",
   "cronjobsEmptyDescription": "Your cronjobs will appear here once created.",
   "cronjobsSpecLabel": "Spec",

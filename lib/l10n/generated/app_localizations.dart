@@ -11534,6 +11534,12 @@ abstract class AppLocalizations {
   /// **'Filter by group'**
   String get cronjobsGroupFilterAction;
 
+  /// No description provided for @cronjobsMoveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to group'**
+  String get cronjobsMoveGroup;
+
   /// No description provided for @cronjobsEmptyTitle.
   ///
   /// In en, this message translates to:

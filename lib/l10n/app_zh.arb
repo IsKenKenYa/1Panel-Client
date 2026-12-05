@@ -2454,6 +2454,7 @@
   "cronjobsSearchHint": "搜索计划任务",
   "cronjobsFilterAllGroups": "全部分组",
   "cronjobsGroupFilterAction": "按分组筛选",
+  "cronjobsMoveGroup": "移入分组",
   "cronjobsEmptyTitle": "暂无计划任务",
   "cronjobsEmptyDescription": "创建计划任务后，将在这里展示任务列表与执行记录。",
   "cronjobsSpecLabel": "计划表达式",

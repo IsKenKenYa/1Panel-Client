@@ -6115,6 +6115,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cronjobsGroupFilterAction => 'Filter by group';
 
   @override
+  String get cronjobsMoveGroup => 'Move to group';
+
+  @override
   String get cronjobsEmptyTitle => 'No cronjobs';
 
   @override

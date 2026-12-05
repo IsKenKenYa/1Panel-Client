@@ -5926,6 +5926,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cronjobsGroupFilterAction => '按分组筛选';
 
   @override
+  String get cronjobsMoveGroup => '移入分组';
+
+  @override
   String get cronjobsEmptyTitle => '暂无计划任务';
 
   @override
