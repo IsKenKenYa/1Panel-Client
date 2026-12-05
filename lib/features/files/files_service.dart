@@ -121,6 +121,7 @@ class FilesService {
     required String name,
     required String type,
     String? secret,
+    String? taskId,
   }) async {
     await _browser.compressFiles(
       files: files,
@@ -128,7 +129,12 @@ class FilesService {
       name: name,
       type: type,
       secret: secret,
+      taskId: taskId,
     );
+  }
+
+  Future<void> stopCompress(String taskId) {
+    return _browser.stopCompress(taskId);
   }
 
   Future<void> extractFile({

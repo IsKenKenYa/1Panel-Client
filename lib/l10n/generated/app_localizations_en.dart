@@ -2110,6 +2110,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesCompressFailed => 'Compress failed';
 
   @override
+  String get filesCompressing =>
+      'Compressing files, you can cancel from the notice.';
+
+  @override
   String get filesExtractFailed => 'Extract failed';
 
   @override

@@ -163,6 +163,7 @@ class FileBrowserService {
     required String name,
     required String type,
     String? secret,
+    String? taskId,
   }) async {
     final api = await _repository.getApi();
     await api.compressFiles(
@@ -172,8 +173,14 @@ class FileBrowserService {
         name: name,
         type: type,
         secret: secret,
+        taskID: taskId,
       ),
     );
+  }
+
+  Future<void> stopCompress(String taskId) async {
+    final api = await _repository.getApi();
+    await api.stopCompress(taskId: taskId);
   }
 
   Future<void> extractFile({

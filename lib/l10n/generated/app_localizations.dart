@@ -4040,6 +4040,12 @@ abstract class AppLocalizations {
   /// **'Compress failed'**
   String get filesCompressFailed;
 
+  /// No description provided for @filesCompressing.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressing files, you can cancel from the notice.'**
+  String get filesCompressing;
+
   /// No description provided for @filesExtractFailed.
   ///
   /// In en, this message translates to:

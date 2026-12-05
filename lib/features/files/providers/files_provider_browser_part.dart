@@ -344,6 +344,7 @@ extension FilesProviderBrowserMixin on FilesProvider {
     String name,
     String type, {
     String? secret,
+    String? taskId,
   }) async {
     appLogger.dWithPackage('files_provider',
         'compressFiles: 压缩${files.length}个文件到$dst/$name, type=$type');
@@ -354,6 +355,7 @@ extension FilesProviderBrowserMixin on FilesProvider {
         name: name,
         type: type,
         secret: secret,
+        taskId: taskId,
       );
       appLogger.iWithPackage('files_provider', 'compressFiles: 成功');
       await refresh();
@@ -362,6 +364,10 @@ extension FilesProviderBrowserMixin on FilesProvider {
           error: e, stackTrace: stackTrace);
       rethrow;
     }
+  }
+
+  Future<void> stopCompress(String taskId) async {
+    await _service.stopCompress(taskId);
   }
 
   Future<void> extractFile(String path, String dst, String type,

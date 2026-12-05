@@ -940,6 +940,7 @@
   "filesRenameFailed": "Rename failed",
   "filesDeleteFailed": "Delete failed",
   "filesCompressFailed": "Compress failed",
+  "filesCompressing": "Compressing files, you can cancel from the notice.",
   "filesExtractFailed": "Extract failed",
   "filesCreateFailed": "Create failed",
   "filesDownloadFailed": "Download failed",
