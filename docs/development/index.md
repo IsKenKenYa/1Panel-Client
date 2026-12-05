@@ -25,7 +25,7 @@
 | `duplicate_type_inventory.md` | 86 | 同名类型清单 |
 | `envelope_unwrapping_inventory.md` | 72 | 信封解包清单 |
 | `error_presentation_inventory.md` | 64 | 错误文案呈现清单 |
-| `governance_backlog.md` | 859 | 治理任务池 |
+| `governance_backlog.md` | 860 | 治理任务池 |
 | `guard_reference.md` | 95 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |

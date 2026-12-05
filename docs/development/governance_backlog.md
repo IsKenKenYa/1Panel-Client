@@ -190,6 +190,7 @@
 ### T-B05 信封解包收口
 
 - 对应问题：P1-7。
+- 状态：已完成（I-242 至 I-245 分批归口，手工解信封存量清零，基线为空）。
 - 前置：T-A01（工作区已有部分迁移）。
 - 范围：以 `ApiEnvelope` 与 `ApiResponseParser` 为唯一入口；删除 170 处私有 `_unwrap` / `_extract`；处理 48 处根映射回退与 96 处直接 `as Map`；`ai_v2`、`panel_session_client`、`dpanel_adapter` 的独立逻辑改为复用。
 - 验收：`lib/api/v2` 中私有解包为 0；四种信封场景（正常、空数据、根映射、HTML 回退）有接口约定测试；解析失败抛出明确异常。
