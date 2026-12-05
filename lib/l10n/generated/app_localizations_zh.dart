@@ -595,6 +595,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get websitesSslUploadTypeLocal => '本地路径';
 
   @override
+  String get websitesSslUploadTypeFile => '上传文件';
+
+  @override
+  String get websitesSslCertificateFileLabel => '选择证书文件';
+
+  @override
+  String get websitesSslPrivateKeyFileLabel => '选择私钥文件';
+
+  @override
   String get websitesSslUploadTypeDeviceFiles => '设备文件';
 
   @override

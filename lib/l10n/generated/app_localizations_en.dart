@@ -600,6 +600,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get websitesSslUploadTypeLocal => 'Local path';
 
   @override
+  String get websitesSslUploadTypeFile => 'Upload files';
+
+  @override
+  String get websitesSslCertificateFileLabel => 'Choose certificate file';
+
+  @override
+  String get websitesSslPrivateKeyFileLabel => 'Choose private key file';
+
+  @override
   String get websitesSslUploadTypeDeviceFiles => 'Device files';
 
   @override

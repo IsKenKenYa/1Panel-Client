@@ -1238,6 +1238,24 @@ abstract class AppLocalizations {
   /// **'Local path'**
   String get websitesSslUploadTypeLocal;
 
+  /// No description provided for @websitesSslUploadTypeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files'**
+  String get websitesSslUploadTypeFile;
+
+  /// No description provided for @websitesSslCertificateFileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose certificate file'**
+  String get websitesSslCertificateFileLabel;
+
+  /// No description provided for @websitesSslPrivateKeyFileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose private key file'**
+  String get websitesSslPrivateKeyFileLabel;
+
   /// No description provided for @websitesSslUploadTypeDeviceFiles.
   ///
   /// In en, this message translates to:
