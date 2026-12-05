@@ -162,14 +162,6 @@ class SshV2Api {
     );
   }
 
-  /// 更新 SSH 设置
-  Future<Response<void>> updateSshSettings(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/settings/ssh'),
-      data: request,
-    );
-  }
-
   /// 检查 SSH 基础信息
   Future<Response<bool>> checkSshInfo({
     SshLocalConnectionInfo? request,
