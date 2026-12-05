@@ -16,15 +16,10 @@ void main(List<String> args) {
   }
 
   final violations = <String>[];
-  final pending = <String>[];
   final directories = libDir.listSync(followLinks: false).whereType<Directory>();
   for (final directory in directories) {
     final name = p.basename(directory.path);
     if (_allowedTopLevelDirectories.contains(name)) {
-      continue;
-    }
-    if (_pendingMigrationDirectories.containsKey(name)) {
-      pending.add('lib/$name：${_pendingMigrationDirectories[name]}');
       continue;
     }
     violations.add('lib/$name 不在允许的顶层目录清单内');
@@ -46,9 +41,6 @@ void main(List<String> args) {
     return;
   }
 
-  for (final entry in pending) {
-    stdout.writeln('待迁移目录：$entry');
-  }
   stdout.writeln(
     'lib 目录布局检查通过：顶层目录 ${directories.length} 个。',
   );
@@ -66,13 +58,9 @@ const Set<String> _allowedTopLevelDirectories = <String>{
   'ui',
 };
 
-/// 尚未迁移完成的历史目录，迁移后从本表删除并加入 `_forbiddenPaths`。
-const Map<String, String> _pendingMigrationDirectories = <String, String>{
-  'widgets': '按用途迁入 shared/widgets 或所属 feature，见 T-B01',
-};
-
-/// 已经删除的目录，出现即视为回归。
+/// 已删除的历史目录，出现即视为回归。
 const List<String> _forbiddenPaths = <String>[
   'lib/pages',
   'lib/ui/mobile',
+  'lib/widgets',
 ];
