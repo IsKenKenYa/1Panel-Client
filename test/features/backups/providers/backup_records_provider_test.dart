@@ -56,6 +56,11 @@ void main() {
           const FileSaveResult(success: true, filePath: '/tmp/dump.tar.gz'),
     );
     when(() => service.deleteRecord(any())).thenAnswer((_) async {});
+    when(() => service.runBackup(
+          type: any(named: 'type'),
+          name: any(named: 'name'),
+          detailName: any(named: 'detailName'),
+        )).thenAnswer((_) async {});
     when(() => service.updateRecordDescription(any(), any()))
         .thenAnswer((_) async {});
     provider = BackupRecordsProvider(service: service);
@@ -73,6 +78,15 @@ void main() {
 
     expect(result, isTrue);
     verify(() => service.deleteRecord(item.record)).called(1);
+  });
+
+  test('runBackup triggers service and reloads list', () async {
+    await provider.initialize(const BackupRecordsArgs(type: 'app'));
+    final result = await provider.runBackup();
+
+    expect(result, isTrue);
+    verify(() => service.runBackup(type: 'app', name: '', detailName: ''))
+        .called(1);
   });
 
   test('updateDescription reloads list', () async {

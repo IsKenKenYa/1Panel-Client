@@ -155,4 +155,48 @@ void main() {
 
     expect(find.text('Edit backup note'), findsOneWidget);
   });
+
+  testWidgets('BackupRecordsPage opens backup confirmation from toolbar',
+      (tester) async {
+    final service = _MockBackupRecordService();
+    when(() => service.loadRecords(
+          args: any(named: 'args'),
+          type: any(named: 'type'),
+          name: any(named: 'name'),
+          detailName: any(named: 'detailName'),
+        )).thenAnswer((_) async => <BackupRecordListItem>[item]);
+    when(() => service.downloadRecord(any()))
+        .thenAnswer((_) async => throw UnimplementedError());
+    when(() => service.deleteRecord(any())).thenAnswer((_) async {});
+    when(() => service.runBackup(
+          type: any(named: 'type'),
+          name: any(named: 'name'),
+          detailName: any(named: 'detailName'),
+        )).thenAnswer((_) async {});
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<CurrentServerController>.value(
+            value: _FakeCurrentServerController(),
+          ),
+          ChangeNotifierProvider<BackupRecordsProvider>(
+            create: (_) => BackupRecordsProvider(service: service),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const BackupRecordsPage(args: BackupRecordsArgs(type: 'app')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Backup now'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Backup type'), findsOneWidget);
+  });
 }
