@@ -3942,6 +3942,25 @@
   "databaseUserListTitle": "数据库用户",
   "databaseUserChangePassword": "修改密码",
   "databaseUserDeleteConfirm": "删除用户 {name} ？",
+  "databaseDeleteConfirmMessage": "确认删除数据库 {name} 吗？此操作不可撤销。",
+  "@databaseDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseDeleteDependenciesMessage": "该数据库有 {count} 个依赖对象：{names}。删除数据库会一并移除这些依赖。",
+  "@databaseDeleteDependenciesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "databaseUserNewPasswordLabel": "新密码",
   "aiAgentPluginsTitle": "智能体插件",
   "aiAgentInstalledPlugins": "已安装插件",

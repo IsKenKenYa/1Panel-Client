@@ -9316,6 +9316,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String databaseDeleteConfirmMessage(String name) {
+    return '确认删除数据库 $name 吗？此操作不可撤销。';
+  }
+
+  @override
+  String databaseDeleteDependenciesMessage(int count, String names) {
+    return '该数据库有 $count 个依赖对象：$names。删除数据库会一并移除这些依赖。';
+  }
+
+  @override
   String get databaseUserNewPasswordLabel => '新密码';
 
   @override

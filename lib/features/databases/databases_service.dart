@@ -71,6 +71,10 @@ class DatabasesService {
     return _repository.deleteDatabase(item);
   }
 
+  Future<List<String>> checkDeleteDatabase(DatabaseListItem item) {
+    return _repository.checkDeleteDatabase(item);
+  }
+
   Future<void> updateDescription(DatabaseListItem item, String description) {
     return _repository.updateDescription(item, description);
   }

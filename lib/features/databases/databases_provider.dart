@@ -236,6 +236,25 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
+  Future<List<String>> checkDelete() async {
+    try {
+      return await _service.checkDeleteDatabase(item);
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
+  Future<bool> delete() async {
+    try {
+      await _service.deleteDatabase(item);
+      return true;
+    } catch (error) {
+      _error = ErrorMessageUtils.userFacingMessage(error);
+      notifyListeners();
+      return false;
+    }
+  }
+
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _error;

@@ -4129,6 +4129,25 @@
   "databaseUserListTitle": "Database Users",
   "databaseUserChangePassword": "Change Password",
   "databaseUserDeleteConfirm": "Delete user {name}?",
+  "databaseDeleteConfirmMessage": "Delete database {name}? This action cannot be undone.",
+  "@databaseDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseDeleteDependenciesMessage": "This database has {count} dependent items: {names}. Deleting the database also removes them.",
+  "@databaseDeleteDependenciesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "databaseUserNewPasswordLabel": "New Password",
   "@databaseUserDeleteConfirm": {
     "placeholders": {

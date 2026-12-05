@@ -18037,6 +18037,18 @@ abstract class AppLocalizations {
   /// **'Delete user {name}?'**
   String databaseUserDeleteConfirm(String name);
 
+  /// No description provided for @databaseDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete database {name}? This action cannot be undone.'**
+  String databaseDeleteConfirmMessage(String name);
+
+  /// No description provided for @databaseDeleteDependenciesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This database has {count} dependent items: {names}. Deleting the database also removes them.'**
+  String databaseDeleteDependenciesMessage(int count, String names);
+
   /// No description provided for @databaseUserNewPasswordLabel.
   ///
   /// In en, this message translates to:

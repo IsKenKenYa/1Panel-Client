@@ -9565,6 +9565,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String databaseDeleteConfirmMessage(String name) {
+    return 'Delete database $name? This action cannot be undone.';
+  }
+
+  @override
+  String databaseDeleteDependenciesMessage(int count, String names) {
+    return 'This database has $count dependent items: $names. Deleting the database also removes them.';
+  }
+
+  @override
   String get databaseUserNewPasswordLabel => 'New Password';
 
   @override

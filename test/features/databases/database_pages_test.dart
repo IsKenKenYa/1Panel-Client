@@ -27,6 +27,14 @@ class _FakeDatabaseDetailService extends DatabasesService {
   Future<List<String>> loadGrantedUsers(DatabaseListItem item) async {
     return const <String>[];
   }
+
+  @override
+  Future<List<String>> checkDeleteDatabase(DatabaseListItem item) async {
+    return const <String>['app_users'];
+  }
+
+  @override
+  Future<void> deleteDatabase(DatabaseListItem item) async {}
 }
 
 class _FakeDatabaseBackupPageService extends DatabaseBackupService {
@@ -128,6 +136,46 @@ void main() {
 
     expect(find.text('Change Password'), findsNothing);
     expect(find.text('Bind User'), findsNothing);
+  });
+
+  testWidgets('DatabaseDetailPage opens delete confirmation with dependencies',
+      (tester) async {
+    const mysqlItem = DatabaseListItem(
+      id: 7,
+      scope: DatabaseScope.mysql,
+      name: 'shop',
+      engine: 'mysql',
+      source: 'local',
+      database: 'shop',
+    );
+
+    final service = _FakeDatabaseDetailService(
+      const DatabaseDetailData(
+        item: mysqlItem,
+        baseInfo: DatabaseBaseInfo(containerName: 'mysql'),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DatabaseDetailPage(
+          item: mysqlItem,
+          service: service,
+        ),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    await tester.tap(find.byTooltip('Delete'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.textContaining('dependent'), findsOneWidget);
   });
 
   testWidgets('DatabaseFormPage excludes redis from creatable scopes',

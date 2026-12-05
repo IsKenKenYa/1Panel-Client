@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/app_skeleton.dart';
+import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/data/models/database_models.dart';
@@ -50,7 +54,16 @@ class _DatabaseDetailPageView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(title: Text(item.name)),
+      appBar: AppBar(
+        title: Text(item.name),
+        actions: <Widget>[
+          IconButton(
+            onPressed: () => _deleteDatabase(context, provider),
+            tooltip: context.l10n.commonDelete,
+            icon: const Icon(Icons.delete_outline_rounded),
+          ),
+        ],
+      ),
       body: provider.isLoading && detail == null
           ? AdaptiveWidthContainer(
               maxWidth: spec.contentMaxWidth,
@@ -299,3 +312,42 @@ class _HeaderBadge extends StatelessWidget {
   }
 }
 
+Future<void> _deleteDatabase(
+  BuildContext context,
+  DatabaseDetailProvider provider,
+) async {
+  final l10n = context.l10n;
+  final dependencies = await provider.checkDelete();
+  final message = dependencies.isEmpty
+      ? l10n.databaseDeleteConfirmMessage(provider.item.name)
+      : l10n.databaseDeleteDependenciesMessage(
+          dependencies.length,
+          dependencies.join('、'),
+        );
+  if (!context.mounted) {
+    return;
+  }
+  final confirmed = await ConfirmActionSheetWidget.show(
+    context,
+    title: l10n.commonDelete,
+    message: message,
+    confirmLabel: l10n.commonDelete,
+    confirmIcon: Icons.delete_outline_rounded,
+    isDestructive: true,
+  );
+  if (!confirmed) {
+    return;
+  }
+  final deleted = await provider.delete();
+  if (!context.mounted) {
+    return;
+  }
+  if (deleted) {
+    Navigator.of(context).pop();
+    return;
+  }
+  SnackBarUtils.showError(
+    context,
+    ErrorMessageUtils.userFacingMessage(provider.error ?? ''),
+  );
+}
