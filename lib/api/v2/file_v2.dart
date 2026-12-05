@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
-import '../../data/models/container_models.dart';
 import '../../data/models/file_models.dart';
 import 'api_response_parser.dart';
 
@@ -647,26 +646,6 @@ class FileV2Api {
     );
   }
 
-  /// 上传容器文件
-  Future<Response<void>> uploadContainerFile({
-    required String containerId,
-    required String path,
-    required MultipartFile file,
-  }) {
-    final formData = FormData.fromMap(
-      <String, dynamic>{
-        'containerID': containerId,
-        'path': path,
-        'file': file,
-      },
-    );
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/containers/files/upload'),
-      data: formData,
-      options: Options(contentType: 'multipart/form-data'),
-    );
-  }
-
   /// 创建文件链接
   ///
   /// 创建文件或目录的符号链接
@@ -851,103 +830,6 @@ class FileV2Api {
       data: FileBatchCheckResult.fromJson(
         ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 搜索容器文件
-  Future<Response<List<ContainerFileInfo>>> searchContainerFiles(
-    ContainerFileRequest request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/files/search'),
-      data: request.toJson(),
-    );
-    final rawItems = ApiResponseParser.asList(
-      response.data,
-      nestedItemsKey: 'items',
-    );
-    return Response<List<ContainerFileInfo>>(
-      data: rawItems
-          .whereType<Map>()
-          .map((item) =>
-              ContainerFileInfo.fromJson(Map<String, dynamic>.from(item)))
-          .toList(growable: false),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取容器文件内容
-  Future<Response<ContainerFileContent>> getContainerFileContent(
-    ContainerFileRequest request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/files/content'),
-      data: request.toJson(),
-    );
-    return Response<ContainerFileContent>(
-      data: ContainerFileContent.fromJson(
-        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取容器文件大小
-  Future<Response<int>> getContainerFileSize(ContainerFileRequest request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/files/size'),
-      data: request.toJson(),
-    );
-    final raw = response.data?['data'];
-    return Response<int>(
-      data: raw is num ? raw.toInt() : 0,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 删除容器文件
-  Future<Response<void>> deleteContainerFiles(
-    ContainerFileBatchDeleteRequest request,
-  ) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/containers/files/del'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 下载容器文件
-  Future<Response<List<int>>> downloadContainerFile(
-    ContainerFileRequest request,
-  ) async {
-    final response = await _client.post<List<int>>(
-      ApiConstants.buildApiPath('/containers/files/download'),
-      data: request.toJson(),
-      options: Options(responseType: ResponseType.bytes),
-    );
-    return Response<List<int>>(
-      data: response.data ?? const [],
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 读取 Docker daemon.json 文件
-  Future<Response<String>> getContainerDaemonJsonFile() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/daemonjson/file'),
-    );
-    return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

@@ -6,13 +6,6 @@
 /alert/cronjob/list
 /backups/options
 /backups/search/files
-/containers/daemonjson/file
-/containers/files/content
-/containers/files/del
-/containers/files/download
-/containers/files/search
-/containers/files/size
-/containers/files/upload
 /core/auth/captcha
 /core/auth/login
 /core/auth/logout
