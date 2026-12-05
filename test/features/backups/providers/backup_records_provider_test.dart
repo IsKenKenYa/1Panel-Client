@@ -56,6 +56,8 @@ void main() {
           const FileSaveResult(success: true, filePath: '/tmp/dump.tar.gz'),
     );
     when(() => service.deleteRecord(any())).thenAnswer((_) async {});
+    when(() => service.updateRecordDescription(any(), any()))
+        .thenAnswer((_) async {});
     provider = BackupRecordsProvider(service: service);
   });
 
@@ -71,5 +73,14 @@ void main() {
 
     expect(result, isTrue);
     verify(() => service.deleteRecord(item.record)).called(1);
+  });
+
+  test('updateDescription reloads list', () async {
+    await provider.initialize(const BackupRecordsArgs(type: 'app'));
+    final result = await provider.updateDescription(item, 'nightly dump');
+
+    expect(result, isTrue);
+    verify(() => service.updateRecordDescription(item.record, 'nightly dump'))
+        .called(1);
   });
 }
