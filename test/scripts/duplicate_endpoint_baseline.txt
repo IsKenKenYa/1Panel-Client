@@ -22,9 +22,6 @@
 /core/script/search
 /core/settings/apps/store/config
 /core/settings/apps/store/update
-/core/settings/ssl/download
-/core/settings/ssl/info
-/core/settings/ssl/update
 /core/settings/terminal/search
 /core/settings/terminal/update
 /core/settings/upgrade

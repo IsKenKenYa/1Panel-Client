@@ -270,50 +270,5 @@ class SSLV2Api {
     );
   }
 
-  // 系统 SSL 证书管理相关方法
-  /// 下载系统证书
-  ///
-  /// 下载系统 SSL 证书文件
-  /// @return 证书下载链接
-  Future<Response<String>> downloadSystemCert() async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/core/settings/ssl/download'),
-    );
-    return Response(
-      data: response.data.toString(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取系统证书信息
-  ///
-  /// 获取系统 SSL 证书的详细信息
-  /// @return 系统证书信息
-  Future<Response<Map<String, dynamic>>> loadSystemCertInfo() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/core/settings/ssl/info'),
-    );
-    return Response(
-      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新系统SSL证书
-  ///
-  /// 更新系统 SSL 证书
-  /// @param certData 证书数据
-  /// @return 更新结果
-  Future<Response<void>> updateSystemSSL(Map<String, dynamic> certData) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/settings/ssl/update'),
-      data: certData,
-    );
-  }
-
   // ==================== New SSL endpoints (R5 API adaptation) ====================
 }
