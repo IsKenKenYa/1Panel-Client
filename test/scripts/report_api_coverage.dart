@@ -244,6 +244,7 @@ String _normalize(String path) {
 
 bool _methodUsedOutsideApi(String root, String method) {
   final pattern = RegExp(r'\b' + RegExp.escape(method) + r'\b');
+  final callPattern = RegExp(RegExp.escape(method) + r'\(');
   for (final base in <String>['lib', 'test', 'integration_test']) {
     final dir = Directory(p.join(root, base));
     if (!dir.existsSync()) {
@@ -253,10 +254,18 @@ bool _methodUsedOutsideApi(String root, String method) {
       if (!entity.path.endsWith('.dart')) {
         continue;
       }
-      if (entity.path.contains('/api/v2/') || entity.path.endsWith('.g.dart')) {
+      if (entity.path.endsWith('.g.dart')) {
         continue;
       }
-      if (pattern.hasMatch(entity.readAsStringSync())) {
+      final source = entity.readAsStringSync();
+      if (entity.path.contains('/api/v2/')) {
+        // 客户端内部互相调用也算有调用方，声明本身计一次。
+        if (callPattern.allMatches(source).length > 1) {
+          return true;
+        }
+        continue;
+      }
+      if (pattern.hasMatch(source)) {
         return true;
       }
     }

@@ -65,7 +65,7 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 21 | 需要在后续批次接到界面或删除；私有方法不计入统计 |
+| 无调用方方法 | 17 | 客户端内部互相调用与私有方法都不计入；剩余按模块逐批接界面 |
 
 ## 4. `setting_v2` 抽查记录
 
