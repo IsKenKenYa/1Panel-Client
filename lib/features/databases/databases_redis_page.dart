@@ -48,6 +48,16 @@ class _DatabaseRedisPageViewState extends State<_DatabaseRedisPageView> {
   final _saveController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<DatabaseDetailProvider>().loadRedisCliStatus();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _timeoutController.dispose();
     _maxClientsController.dispose();
@@ -108,6 +118,12 @@ class _DatabaseRedisPageViewState extends State<_DatabaseRedisPageView> {
               const SizedBox(height: AppDesignTokens.spacingMd),
               _RedisStatusCard(status: detail?.status),
               const SizedBox(height: AppDesignTokens.spacingMd),
+              _RedisCliCard(
+                available: provider.redisCliAvailable,
+                isSubmitting: provider.isSubmitting,
+                onInstall: () => _installRedisCli(provider),
+              ),
+              const SizedBox(height: AppDesignTokens.spacingMd),
               _RedisConfigCard(
                 timeoutController: _timeoutController,
                 maxClientsController: _maxClientsController,
@@ -166,6 +182,14 @@ class _DatabaseRedisPageViewState extends State<_DatabaseRedisPageView> {
       ),
       ),
     );
+  }
+
+  Future<void> _installRedisCli(DatabaseDetailProvider provider) async {
+    final ok = await provider.installRedisCli();
+    if (!mounted) {
+      return;
+    }
+    _showSaveResult(ok);
   }
 
   Future<void> _submitRedisConfig(
@@ -457,6 +481,50 @@ class _RedisMetricTile extends StatelessWidget {
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: DatabaseTileContent.metric(icon: icon, title: label, subtitle: value),
+    );
+  }
+}
+
+class _RedisCliCard extends StatelessWidget {
+  const _RedisCliCard({
+    required this.available,
+    required this.isSubmitting,
+    required this.onInstall,
+  });
+
+  final bool available;
+  final bool isSubmitting;
+  final VoidCallback onInstall;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SectionCard(
+      title: l10n.databaseRedisCliTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Row(
+        children: [
+          Icon(
+            available ? Icons.check_circle_outline : Icons.error_outline,
+            color: available
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.error,
+          ),
+          const SizedBox(width: AppDesignTokens.spacingSm),
+          Expanded(
+            child: Text(
+              available
+                  ? l10n.databaseRedisCliInstalled
+                  : l10n.databaseRedisCliMissing,
+            ),
+          ),
+          if (!available)
+            FilledButton.tonal(
+              onPressed: isSubmitting ? null : onInstall,
+              child: Text(l10n.databaseRedisCliInstall),
+            ),
+        ],
+      ),
     );
   }
 }

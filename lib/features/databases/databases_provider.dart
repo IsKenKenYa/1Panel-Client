@@ -214,6 +214,28 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   final DatabaseListItem item;
   final DatabasesService _service;
 
+  bool? _redisCliAvailable;
+  bool get redisCliAvailable => _redisCliAvailable ?? true;
+
+  Future<void> loadRedisCliStatus() async {
+    try {
+      _redisCliAvailable = await _service.checkRedisCliAvailable();
+      notifyListeners();
+    } catch (_) {
+      _redisCliAvailable = true;
+    }
+  }
+
+  Future<bool> installRedisCli() async {
+    try {
+      await _service.installRedisCli();
+      await loadRedisCliStatus();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _error;

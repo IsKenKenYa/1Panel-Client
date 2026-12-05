@@ -1471,6 +1471,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseRedisConfigTitle => 'Redis 配置';
 
   @override
+  String get databaseRedisCliTitle => 'Redis 命令行';
+
+  @override
+  String get databaseRedisCliInstalled => 'Redis 命令行已就绪';
+
+  @override
+  String get databaseRedisCliMissing => 'Redis 命令行未安装';
+
+  @override
+  String get databaseRedisCliInstall => '安装';
+
+  @override
   String get databaseRedisTimeoutLabel => '超时时间';
 
   @override

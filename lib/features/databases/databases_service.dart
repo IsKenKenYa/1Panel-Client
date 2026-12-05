@@ -9,6 +9,14 @@ class DatabasesService {
 
   final DatabaseRepository _repository;
 
+  Future<bool> checkRedisCliAvailable() {
+    return _repository.checkRedisCliAvailable();
+  }
+
+  Future<void> installRedisCli() {
+    return _repository.installRedisCli();
+  }
+
   Future<List<String>> checkRemoteDatabaseUnbind(int id) {
     return _repository.checkRemoteDatabaseUnbind(id);
   }

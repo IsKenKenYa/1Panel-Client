@@ -1505,6 +1505,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get databaseRedisConfigTitle => 'Redis Config';
 
   @override
+  String get databaseRedisCliTitle => 'Redis CLI';
+
+  @override
+  String get databaseRedisCliInstalled => 'Redis CLI is ready';
+
+  @override
+  String get databaseRedisCliMissing => 'Redis CLI is not installed';
+
+  @override
+  String get databaseRedisCliInstall => 'Install';
+
+  @override
   String get databaseRedisTimeoutLabel => 'Timeout';
 
   @override

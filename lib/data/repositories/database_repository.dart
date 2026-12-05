@@ -448,6 +448,16 @@ class DatabaseRepository {
     await api.updateMysqlPassword(payload);
   }
 
+  Future<bool> checkRedisCliAvailable() async {
+    final api = await _getApi();
+    return (await api.checkRedisCli()).data ?? false;
+  }
+
+  Future<void> installRedisCli() async {
+    final api = await _getApi();
+    await api.installRedisCli();
+  }
+
   Future<void> bindUser(
     DatabaseListItem item, {
     required String username,

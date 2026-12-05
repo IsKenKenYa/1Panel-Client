@@ -2906,6 +2906,30 @@ abstract class AppLocalizations {
   /// **'Redis Config'**
   String get databaseRedisConfigTitle;
 
+  /// No description provided for @databaseRedisCliTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Redis CLI'**
+  String get databaseRedisCliTitle;
+
+  /// No description provided for @databaseRedisCliInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Redis CLI is ready'**
+  String get databaseRedisCliInstalled;
+
+  /// No description provided for @databaseRedisCliMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Redis CLI is not installed'**
+  String get databaseRedisCliMissing;
+
+  /// No description provided for @databaseRedisCliInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get databaseRedisCliInstall;
+
   /// No description provided for @databaseRedisTimeoutLabel.
   ///
   /// In en, this message translates to:
