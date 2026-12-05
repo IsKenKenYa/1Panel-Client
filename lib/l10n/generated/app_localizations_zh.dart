@@ -1414,6 +1414,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseOverviewTitle => '概览';
 
   @override
+  String get databaseGrantedUsersTitle => '授权用户';
+
+  @override
+  String get databaseGrantedUsersEmpty => '该数据库没有授权用户';
+
+  @override
   String get databaseConfigTitle => '配置文件';
 
   @override

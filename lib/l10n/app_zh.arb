@@ -648,6 +648,8 @@
   "databaseRemoteUnbindServerChanged": "当前服务器已切换，请刷新数据库列表后重试。",
   "databaseMongodbTab": "MongoDB",
   "databaseOverviewTitle": "概览",
+  "databaseGrantedUsersTitle": "授权用户",
+  "databaseGrantedUsersEmpty": "该数据库没有授权用户",
   "databaseConfigTitle": "配置文件",
   "databaseBaseInfoTitle": "基础信息",
   "databaseStatusTitle": "状态",

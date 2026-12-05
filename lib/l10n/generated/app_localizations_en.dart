@@ -1448,6 +1448,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get databaseOverviewTitle => 'Overview';
 
   @override
+  String get databaseGrantedUsersTitle => 'Authorized users';
+
+  @override
+  String get databaseGrantedUsersEmpty =>
+      'No user is authorized for this database';
+
+  @override
   String get databaseConfigTitle => 'Config File';
 
   @override

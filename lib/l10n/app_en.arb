@@ -675,6 +675,8 @@
   "databaseRemoteUnbindServerChanged": "The active server changed. Refresh the database list and try again.",
   "databaseMongodbTab": "MongoDB",
   "databaseOverviewTitle": "Overview",
+  "databaseGrantedUsersTitle": "Authorized users",
+  "databaseGrantedUsersEmpty": "No user is authorized for this database",
   "databaseConfigTitle": "Config File",
   "databaseBaseInfoTitle": "Base Info",
   "databaseStatusTitle": "Status",

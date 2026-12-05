@@ -246,12 +246,24 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   String? get error => _error;
   DatabaseDetailData? get detail => _detail;
 
+  List<String> _grantedUsers = const <String>[];
+  List<String> get grantedUsers => _grantedUsers;
+
   Future<void> load() async {
     _isLoading = true;
     _error = null;
     notifyListeners();
     try {
       _detail = await _service.loadDetail(item);
+      if (item.scope == DatabaseScope.mysql) {
+        try {
+          _grantedUsers = await _service.loadGrantedUsers(item);
+        } catch (_) {
+          _grantedUsers = const <String>[];
+        }
+      } else {
+        _grantedUsers = const <String>[];
+      }
     } catch (e) {
       _error = ErrorMessageUtils.userFacingMessage(e);
     } finally {

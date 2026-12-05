@@ -17,6 +17,10 @@ class DatabasesService {
     return _repository.installRedisCli();
   }
 
+  Future<List<String>> loadGrantedUsers(DatabaseListItem item) {
+    return _repository.loadGrantedUsers(item);
+  }
+
   Future<List<String>> checkRemoteDatabaseUnbind(int id) {
     return _repository.checkRemoteDatabaseUnbind(id);
   }

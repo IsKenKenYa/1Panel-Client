@@ -80,6 +80,7 @@ class _DatabaseDetailPageView extends StatelessWidget {
                         DatabaseScope.mysql => _MysqlDetailSections(
                             item: item,
                             detail: detail,
+                            grantedUsers: provider.grantedUsers,
                           ),
                         DatabaseScope.postgresql => _PostgresqlDetailSections(
                             item: item,
@@ -145,16 +146,19 @@ class _MysqlDetailSections extends StatelessWidget {
   const _MysqlDetailSections({
     required this.item,
     required this.detail,
+    this.grantedUsers = const <String>[],
   });
 
   final DatabaseListItem item;
   final DatabaseDetailData? detail;
+  final List<String> grantedUsers;
 
   @override
   Widget build(BuildContext context) {
     final sections = DatabaseDetailSectionsWidget(
       item: item,
       detail: detail,
+      grantedUsers: grantedUsers,
     );
     return Column(
       children: [

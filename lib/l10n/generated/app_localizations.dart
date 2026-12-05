@@ -2792,6 +2792,18 @@ abstract class AppLocalizations {
   /// **'Overview'**
   String get databaseOverviewTitle;
 
+  /// No description provided for @databaseGrantedUsersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized users'**
+  String get databaseGrantedUsersTitle;
+
+  /// No description provided for @databaseGrantedUsersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No user is authorized for this database'**
+  String get databaseGrantedUsersEmpty;
+
   /// No description provided for @databaseConfigTitle.
   ///
   /// In en, this message translates to:

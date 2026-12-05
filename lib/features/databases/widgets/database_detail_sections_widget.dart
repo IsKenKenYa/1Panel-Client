@@ -13,10 +13,12 @@ class DatabaseDetailSectionsWidget extends StatelessWidget {
     super.key,
     required this.item,
     required this.detail,
+    this.grantedUsers = const <String>[],
   });
 
   final DatabaseListItem item;
   final DatabaseDetailData? detail;
+  final List<String> grantedUsers;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +92,34 @@ class DatabaseDetailSectionsWidget extends StatelessWidget {
                     ),
               ),
             ),
+          ),
+        ],
+        if (item.scope == DatabaseScope.mysql) ...[
+          const SizedBox(height: AppDesignTokens.spacingMd),
+          SectionCard(
+            title: l10n.databaseGrantedUsersTitle,
+            padding: AppDesignTokens.cardPadding,
+            child: grantedUsers.isEmpty
+                ? Text(l10n.databaseGrantedUsersEmpty)
+                : Wrap(
+                    spacing: AppDesignTokens.spacingSm,
+                    runSpacing: AppDesignTokens.spacingSm,
+                    children: [
+                      for (final username in grantedUsers)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: scheme.surface,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: scheme.outlineVariant),
+                          ),
+                          child: Text(username),
+                        ),
+                    ],
+                  ),
           ),
         ],
         if (detail?.baseInfo != null) ...[

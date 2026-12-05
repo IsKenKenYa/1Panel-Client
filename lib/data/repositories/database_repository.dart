@@ -458,6 +458,23 @@ class DatabaseRepository {
     await api.installRedisCli();
   }
 
+  Future<List<String>> loadGrantedUsers(DatabaseListItem item) async {
+    final api = await _getApi();
+    final response = await api.searchDatabaseGrantSummary(<String, dynamic>{
+      'database': item.database ?? item.engine,
+      'dbs': <String>[item.lookupName],
+    });
+    final raw = response.data?[item.lookupName];
+    if (raw is! List) {
+      return const <String>[];
+    }
+    return raw
+        .whereType<Map>()
+        .map((entry) => '${entry['username'] ?? ''}')
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
+  }
+
   Future<void> bindUser(
     DatabaseListItem item, {
     required String username,
