@@ -52,14 +52,7 @@
 
 ## 剩余存量
 
-| 文件 | 处数 | 状态 |
-| --- | --- | --- |
-| `ssh_v2.dart` | 6 | 按批次收敛 |
-| `file_v2.dart` | 1 | 按批次收敛 |
-| `ssl_v2.dart` | 2 | 按批次收敛 |
-| `monitor_v2.dart` | 1 | 按批次收敛 |
-
-四个文件手工解信封合计 10 处。`backup_account_v2`（I-242）、`command_v2`（I-243）、`cronjob_v2`（I-244）、`docker_v2` 与 `task_log_v2` 已清零；`task_log_v2` 的最后一处在 I-55 处理完毕。
+手工解信封已全部清零（I-245）。`backup_account_v2`、`command_v2`、`cronjob_v2`、`ssh_v2`、`ssl_v2`、`file_v2`、`monitor_v2`、`docker_v2` 与 `task_log_v2` 的取值都经统一解析入口；`task_log_v2` 的最后一处在 I-55 处理完毕。
 
 ## 两个不纳入统一入口的实现
 

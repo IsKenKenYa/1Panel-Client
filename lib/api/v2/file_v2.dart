@@ -1017,9 +1017,7 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/wget/process'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

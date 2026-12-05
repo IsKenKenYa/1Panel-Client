@@ -256,9 +256,7 @@ class MonitorV2Api {
     );
     return Response(
       data: MonitorSearchResponse.fromJson(
-        response.data is Map
-            ? Map<String, dynamic>.from(response.data as Map)
-            : const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,

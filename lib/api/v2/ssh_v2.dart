@@ -47,7 +47,7 @@ class SshV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data'] as String? ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -84,8 +84,7 @@ class SshV2Api {
     );
     return Response<PageResult<SshCertInfo>>(
       data: PageResult<SshCertInfo>.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => SshCertInfo.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -116,8 +115,7 @@ class SshV2Api {
     );
     return Response<PageResult<SshLogEntry>>(
       data: PageResult<SshLogEntry>.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => SshLogEntry.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -132,7 +130,7 @@ class SshV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data'] as String? ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -153,9 +151,9 @@ class SshV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/settings/ssh/conn'),
     );
-    final data = response.data?['data'] as Map<String, dynamic>?;
+    final data = ApiResponseParser.asMap(response.data);
     return Response<SshLocalConnectionInfo>(
-      data: SshLocalConnectionInfo.fromJson(data ?? const <String, dynamic>{}),
+      data: SshLocalConnectionInfo.fromJson(data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -178,7 +176,7 @@ class SshV2Api {
       ApiConstants.buildApiPath('/settings/ssh/check/info'),
       data: request?.toJson(),
     );
-    final data = response.data?['data'] as bool?;
+    final data = ApiResponseParser.unwrap(response.data) as bool?;
     return Response<bool>(
       data: data,
       statusCode: response.statusCode,

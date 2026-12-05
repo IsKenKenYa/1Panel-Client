@@ -122,9 +122,7 @@ class SSLV2Api {
     );
     // 解业务信封 {code,message,data}：response.data 是信封本体，
     // 分页字段在 data 子对象里（与 listWebsiteSSL/getInstalledApps 同规则）。
-    final envelope = response.data as Map<String, dynamic>? ?? {};
-    final payload = envelope['data'] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final payload = ApiResponseParser.asMap(response.data);
     return Response(
       data: PageResult.fromJson(
         payload,
@@ -142,7 +140,7 @@ class SSLV2Api {
       ApiConstants.buildApiPath('/websites/ssl/list'),
       data: request.toJson(),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<WebsiteSSL>>(
       data: rawItems
           .whereType<Map<String, dynamic>>()
