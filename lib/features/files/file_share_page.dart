@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/files/services/file_transfer_service.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// File share management page.
 /// Mirrors frontend's file share list: create/delete/search shared links.
@@ -46,6 +46,43 @@ class _FileSharePageState extends State<FileSharePage> {
     }
   }
 
+  Future<void> _showShareDetail(String path) async {
+    final detail = await _service.getShareDetail(path);
+    if (!mounted) {
+      return;
+    }
+    final rows = detail.entries
+        .map(
+          (entry) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    entry.key,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                Expanded(
+                  child: Text(entry.value?.toString() ?? ''),
+                ),
+              ],
+            ),
+          ),
+        )
+        .toList(growable: false);
+    await showAppFormSheet<void>(
+      context,
+      title: context.l10n.fileShareTitle,
+      builder: (_) => SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: rows,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,6 +107,8 @@ class _FileSharePageState extends State<FileSharePage> {
                           child: ListTile(
                             title: Text(share['name']?.toString() ?? ''),
                             subtitle: Text(share['path']?.toString() ?? ''),
+                            onTap: () =>
+                                _showShareDetail(share['path'] as String),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete_outline),
                               tooltip: context.l10n.commonDelete,

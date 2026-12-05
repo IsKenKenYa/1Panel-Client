@@ -220,6 +220,13 @@ class FileTransferService {
     await api.deleteShare({'path': path});
   }
 
+  /// Read one share's detail by path.
+  Future<Map<String, dynamic>> getShareDetail(String path) async {
+    final api = await _repository.getApi();
+    final response = await api.getShareDetail(path);
+    return response.data ?? const <String, dynamic>{};
+  }
+
   Future<Map<String, dynamic>> createShare({
     required String path,
     required int expireMinutes,
