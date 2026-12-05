@@ -171,6 +171,8 @@ class _DatabaseRedisPageViewState extends State<_DatabaseRedisPageView> {
                         children[4],
                         children[5],
                         children[6],
+                        children[7],
+                        children[8],
                       ],
                     ),
                   ),

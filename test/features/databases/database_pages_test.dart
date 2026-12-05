@@ -291,7 +291,7 @@ void main() {
 
   testWidgets('DatabaseRedisPage save actions trigger write requests',
       (tester) async {
-    tester.view.physicalSize = const Size(1200, 1400);
+    tester.view.physicalSize = const Size(2400, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -327,8 +327,7 @@ void main() {
     await tester.tap(saveButtons.first);
     await _pumpWithFrameCap(tester);
 
-    final secondSaveButton = saveButtons.last;
-    await tester.tap(secondSaveButton);
+    await tester.tap(saveButtons.last);
     await _pumpWithFrameCap(tester);
 
     expect(service.updateRedisConfigCallCount, 1);
