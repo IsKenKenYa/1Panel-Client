@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:onepanel_client/api/v2/backup_account_v2.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
+import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
 import 'package:onepanel_client/data/models/backup_request_models.dart';
@@ -15,14 +16,25 @@ class BackupRepository {
     FileV2Api? fileApi,
   })  : _clientManager = clientManager ?? ApiClientManager.instance,
         _backupApi = backupApi,
-        _fileApi = fileApi;
+        _fileApi = fileApi,
+        _server = null;
+
+  /// 绑定指定服务器的仓库，供设置页按服务器读取备份选项。
+  BackupRepository.forServer(ApiConfig server)
+      : _clientManager = ApiClientManager.instance,
+        _server = server;
 
   final ApiClientManager _clientManager;
+  final ApiConfig? _server;
   BackupAccountV2Api? _backupApi;
   FileV2Api? _fileApi;
 
   Future<BackupAccountV2Api> _ensureBackupApi() async {
-    return _backupApi ??= await _clientManager.getBackupAccountApi();
+    final server = _server;
+    _backupApi ??= server == null
+        ? await _clientManager.getBackupAccountApi()
+        : BackupAccountV2Api(await _clientManager.getClientForServer(server));
+    return _backupApi!;
   }
 
   Future<FileV2Api> _ensureFileApi() async {

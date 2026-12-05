@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
-import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 
 void main() {
@@ -132,21 +131,6 @@ void main() {
         'path': '/tmp/demo.mp4',
         'remark': 'updated',
       });
-    });
-
-    test('aligns /backups/search/files route and payload', () async {
-      responseBuilder = () => <String, dynamic>{
-            'code': 200,
-            'data': <String>['backup-1.tar.gz', 'backup-2.tar.gz'],
-          };
-
-      final api = FileV2Api(client);
-      final response = await api.listBackupFiles(const OperateByID(id: 7));
-
-      expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/backups/search/files');
-      expect(requestBody, <String, dynamic>{'id': 7});
-      expect(response.data, <String>['backup-1.tar.gz', 'backup-2.tar.gz']);
     });
 
     test('aligns /logs/system/files route and parses list', () async {

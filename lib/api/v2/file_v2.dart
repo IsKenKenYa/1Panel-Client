@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
-import '../../data/models/common_models.dart';
 import '../../data/models/file_models.dart';
 import 'api_response_parser.dart';
 
@@ -830,23 +829,6 @@ class FileV2Api {
       data: FileBatchCheckResult.fromJson(
         ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 查询备份文件列表
-  Future<Response<List<String>>> listBackupFiles(OperateByID request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/backups/search/files'),
-      data: request.toJson(),
-    );
-    final rawItems = ApiResponseParser.asList(response.data);
-    return Response<List<String>>(
-      data: rawItems.map((dynamic item) => item.toString()).toList(
-            growable: false,
-          ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

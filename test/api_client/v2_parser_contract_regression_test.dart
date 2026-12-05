@@ -361,9 +361,6 @@ void main() {
     final baseSettings = await settingApi.searchBaseSettings();
     expect(baseSettings.data?['panelName'], '1Panel');
 
-    final backupOptions = await settingApi.getBackupAccountOptions();
-    expect(backupOptions.data?.single['name'], 'localhost');
-
     final releases = await settingApi.getUpgradeReleases();
     expect((releases.data?.single as Map)['version'], 'v2.5.1');
 

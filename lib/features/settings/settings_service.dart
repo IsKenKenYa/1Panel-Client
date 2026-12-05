@@ -2,6 +2,7 @@ import 'package:onepanel_client/api/v2/setting_v2.dart' as api;
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
+import 'package:onepanel_client/data/repositories/backup_repository.dart';
 import 'package:onepanel_client/data/repositories/setting_repository.dart';
 import 'package:onepanel_client/data/repositories/ssh_repository.dart';
 
@@ -12,16 +13,22 @@ import 'package:onepanel_client/data/repositories/ssh_repository.dart';
 /// State layer (Provider) never imports `setting_v2.dart`. This keeps the seam
 /// between State and API/Infra intact — see AGENTS.md architecture rules.
 class SettingsService {
-  SettingsService({SettingRepository? repository, SSHRepository? sshRepository})
-      : _repository = repository ?? SettingRepository(),
-        _sshRepository = sshRepository ?? SSHRepository();
+  SettingsService({
+    SettingRepository? repository,
+    SSHRepository? sshRepository,
+    BackupRepository? backupRepository,
+  })  : _repository = repository ?? SettingRepository(),
+        _sshRepository = sshRepository ?? SSHRepository(),
+        _backupRepository = backupRepository ?? BackupRepository();
 
   SettingsService.forServer(ApiConfig server)
       : _repository = SettingRepository.forServer(server),
-        _sshRepository = SSHRepository.forServer(server);
+        _sshRepository = SSHRepository.forServer(server),
+        _backupRepository = BackupRepository.forServer(server);
 
   final SettingRepository _repository;
   final SSHRepository _sshRepository;
+  final BackupRepository _backupRepository;
 
   Future<api.SettingV2Api> _getApi() async {
     return _repository.ensureApi();
@@ -234,9 +241,8 @@ class SettingsService {
   }
 
   Future<List<Map<String, dynamic>>?> getBackupAccountOptions() async {
-    final apiClient = await _getApi();
-    final response = await apiClient.getBackupAccountOptions();
-    return response.data;
+    final options = await _backupRepository.getOptions();
+    return options.map((item) => item.toJson()).toList(growable: false);
   }
 
   Future<void> updateSystemSetting(String key, String value) async {

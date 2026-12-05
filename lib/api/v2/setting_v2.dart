@@ -388,28 +388,6 @@ class SettingV2Api {
     );
   }
 
-  /// 获取备份账户选项
-  ///
-  /// 备份账户的选项由备份模块提供；这里保留聚合读取，供设置页与原生通道共用。
-  Future<Response<List<Map<String, dynamic>>>> getBackupAccountOptions() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/backups/options'),
-    );
-    final items = ApiResponseParser.asList(
-      response.data,
-      nestedItemsKey: 'items',
-    );
-    return Response(
-      data: items
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList(growable: false),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   // ==================== 快照相关API ====================
 
   /// 创建快照

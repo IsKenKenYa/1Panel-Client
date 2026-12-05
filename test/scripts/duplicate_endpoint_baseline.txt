@@ -1,8 +1,6 @@
 # 同一个端点在多个客户端里重复定义的存量基线。
 # 每行一个端点路径，只允许下调。
 # 分类与处理方式见 docs/development/duplicate_endpoint_inventory.md。
-/backups/options
-/backups/search/files
 /core/auth/setting
 /cronjobs/script/options
 /groups/search
