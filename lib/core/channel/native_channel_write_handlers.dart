@@ -16,8 +16,6 @@ import 'native_alert_payloads.dart';
 import 'cronjob_operate_payload.dart';
 
 import '../../features/ai/ai_repository.dart';
-import '../../api/v2/file_v2.dart';
-import '../../data/models/file/file_wget.dart';
 import '../../data/models/ai/agent_account_models.dart';
 import '../../data/models/ai/agent_core_models.dart';
 import '../../data/models/mcp_models.dart';
@@ -26,6 +24,7 @@ import '../../features/commands/services/command_service.dart';
 import '../../features/script_library/services/script_library_service.dart';
 import '../services/group_service.dart';
 import '../../features/backups/services/backup_record_service.dart';
+import '../../data/repositories/files_repository.dart';
 import '../../data/repositories/backup_repository.dart';
 import '../../features/containers/container_service.dart';
 import '../../features/databases/databases_service.dart';
@@ -81,9 +80,6 @@ import 'dart:ui' show Locale;
 /// 统一返回结构：成功 `{success: true}`，失败 `{success: false, error: String}`。
 Map<String, dynamic> _ok() => {'success': true};
 Map<String, dynamic> _err(Object e) => {'success': false, 'error': e.toString()};
-
-/// 文件管理深度写通道使用的文件 V2 API（按需构造）。
-Future<FileV2Api> _fileApi() => ApiClientManager.instance.getFileApi();
 
 /// 所有 Native Channel 写操作 handlers 的集中实现。
 /// 被 [NativeChannelManager] 的 dispatch switch 调用。
@@ -2025,8 +2021,10 @@ class NativeChannelWriteHandlers {
       if (url.isEmpty || path.isEmpty || name.isEmpty) {
         return {'success': false, 'error': 'url, path and name are required'};
       }
-      await (await _fileApi()).wgetDownload(
-        FileWgetRequest(url: url, path: path, name: name),
+      await FilesRepository().wgetDownload(
+        url: url,
+        path: path,
+        name: name,
       );
       return _ok();
     } catch (e) {

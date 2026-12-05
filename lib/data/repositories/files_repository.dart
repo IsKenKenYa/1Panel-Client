@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
+import 'package:onepanel_client/data/models/file/file_wget.dart';
 
 class FilesRepository {
   FilesRepository({FileV2Api? api}) : _api = api;
@@ -39,6 +40,17 @@ class FilesRepository {
 
   Future<ApiConfig?> getCurrentServer() async {
     return ApiConfigManager.getCurrentConfig();
+  }
+
+  Future<void> wgetDownload({
+    required String url,
+    required String path,
+    required String name,
+  }) async {
+    final api = await getApi();
+    await api.wgetDownload(
+      FileWgetRequest(url: url, path: path, name: name),
+    );
   }
 
   void clearCache() {
