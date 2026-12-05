@@ -215,14 +215,6 @@ Future<void> main() async {
       expect(response.data, isNotNull);
     });
 
-    test('应该能够搜索脚本', skip: SkipConditions.skipIntegration(), () async {
-      final request = PageRequest(page: 1, pageSize: 10);
-      final response = await commandApi.searchScript(request);
-
-      expect(response.statusCode, equals(200));
-      expect(response.data, isNotNull);
-    });
-
     test('应该能够获取脚本选项', skip: SkipConditions.skipIntegration(), () async {
       final response = await commandApi.getScriptOptions();
 

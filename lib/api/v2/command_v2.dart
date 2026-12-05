@@ -191,45 +191,6 @@ class CommandV2Api {
     return const <CommandTree>[];
   }
 
-  Future<Response<void>> createScript(ScriptOperate request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<void>> deleteScript(OperateByIDs request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script/del'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<PageResult<ScriptOperate>>> searchScript(
-    PageRequest request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/script/search'),
-      data: request.toJson(),
-    );
-    return Response<PageResult<ScriptOperate>>(
-      data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
-        (dynamic item) => ScriptOperate.fromJson(item as Map<String, dynamic>),
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  Future<Response<void>> updateScript(ScriptOperate request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script/update'),
-      data: request.toJson(),
-    );
-  }
-
   Future<Response<List<ScriptOptions>>> getScriptOptions() async {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/cronjobs/script/options'),

@@ -7,7 +7,6 @@ import '../../data/models/cronjob_form_request_models.dart';
 import '../../data/models/cronjob_form_response_models.dart';
 import '../../data/models/cronjob_list_models.dart';
 import '../../data/models/cronjob_record_models.dart';
-import 'api_response_parser.dart';
 
 /// 1Panel cron job management API client.
 ///
@@ -191,17 +190,4 @@ class CronjobV2Api {
     );
   }
 
-  /// Get alert-related cron job list (POST /alert/cronjob/list).
-  Future<Response<List<dynamic>>> getAlertCronjobList() async {
-    final response = await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/alert/cronjob/list'),
-      data: const <String, dynamic>{},
-    );
-    return Response<List<dynamic>>(
-      data: ApiResponseParser.asList(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
 }

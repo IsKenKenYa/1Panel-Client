@@ -290,52 +290,6 @@ void main() {
         expect(requestBody, isNotNull);
       });
 
-      test('searchScript aligns POST /core/script/search (legacy)',
-          () async {
-        responseBuilder = () => <String, dynamic>{
-              'code': 200,
-              'data': <String, dynamic>{
-                'total': 0,
-                'items': <dynamic>[],
-              },
-            };
-
-        final api = CommandV2Api(client);
-        await api.searchScript(const PageRequest(page: 1, pageSize: 10));
-
-        expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/core/script/search');
-        expect(requestBody, isNotNull);
-        expect(requestBody!['page'], 1);
-      });
-
-      test('createScript aligns POST /core/script (legacy)', () async {
-        final api = CommandV2Api(client);
-        await api.createScript(const ScriptOperate(
-          name: 'test-script',
-          script: 'echo hello',
-        ));
-
-        expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/core/script');
-        expect(requestBody, isNotNull);
-        expect(requestBody!['name'], 'test-script');
-      });
-
-      test('updateScript aligns POST /core/script/update (legacy)', () async {
-        final api = CommandV2Api(client);
-        await api.updateScript(const ScriptOperate(
-          id: 1,
-          name: 'updated-script',
-          script: 'echo updated',
-        ));
-
-        expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/core/script/update');
-        expect(requestBody, isNotNull);
-        expect(requestBody!['id'], 1);
-        expect(requestBody!['name'], 'updated-script');
-      });
     });
 
     group('ScriptLibrary - core/script endpoints', () {

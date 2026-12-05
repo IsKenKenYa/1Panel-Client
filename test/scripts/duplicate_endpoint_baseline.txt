@@ -3,12 +3,9 @@
 # 分类与处理方式见 docs/development/duplicate_endpoint_inventory.md。
 /ai/gpu/options
 /ai/gpu/search
-/alert/cronjob/list
 /backups/options
 /backups/search/files
 /core/auth/setting
-/core/script/del
-/core/script/search
 /cronjobs/script/options
 /groups/search
 /hosts/monitor/setting
