@@ -25,8 +25,8 @@ void main() {
     '38': metrics.apiClientFiles.toString(),
     '58': metrics.swaggerModules.toString(),
     '33': metrics.featureModules.toString(),
-    '848': metrics.distinctPaths.toString(),
-    '949': metrics.pathCalls.toString(),
+    '846': metrics.distinctPaths.toString(),
+    '947': metrics.pathCalls.toString(),
   };
 
   final failures = <String>[];
@@ -42,8 +42,8 @@ void main() {
       metrics.apiClientFiles != 38 ||
       metrics.swaggerModules != 58 ||
       metrics.featureModules != 33 ||
-      metrics.distinctPaths != 848 ||
-      metrics.pathCalls != 949) {
+      metrics.distinctPaths != 846 ||
+      metrics.pathCalls != 947) {
     failures.add(
       '代码统计已变化：模型 ${metrics.modelFiles}、客户端 ${metrics.apiClientFiles}、'
       'V2 接口模块 ${metrics.swaggerModules}、功能模块 ${metrics.featureModules}、'
@@ -63,7 +63,7 @@ void main() {
 
   stdout.writeln(
     '文档数字校验通过：模型 126、客户端 38、V2 接口模块 58、功能模块 33、'
-    '路径 848、调用 949。',
+    '路径 846、调用 947。',
   );
 }
 
