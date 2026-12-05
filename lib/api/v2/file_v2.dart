@@ -743,13 +743,18 @@ class FileV2Api {
   /// 获取文件转换日志
   /// @param request 转换日志请求
   /// @return 转换日志
-  Future<Response<String>> convertFileLog(FileConvertLogRequest request) async {
+  Future<Response<List<FileConvertLogEntry>>> convertFileLog(
+      FileConvertLogRequest request) async {
     final response = await _client.post(
       ApiConstants.buildApiPath('/files/convert/log'),
       data: request.toJson(),
     );
     return Response(
-      data: response.data?.toString() ?? '',
+      data: ApiResponseParser.asList(response.data, nestedItemsKey: 'items')
+          .whereType<Map>()
+          .map((item) =>
+              FileConvertLogEntry.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
