@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
-import 'package:onepanel_client/api/v2/ssh_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
@@ -49,17 +48,6 @@ void main() {
 
     tearDown(() async {
       await server.close(force: true);
-    });
-
-    test('SshV2Api fail2ban status should align to POST with operate body',
-        () async {
-      final api = SshV2Api(client);
-      await api.getFail2banSshdStatus();
-
-      expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/toolbox/fail2ban/operate/sshd');
-      expect(requestBody, isNotNull);
-      expect(requestBody?['operate'], isNotNull);
     });
 
     test('SettingV2Api recreate should send OperateByID payload', () async {

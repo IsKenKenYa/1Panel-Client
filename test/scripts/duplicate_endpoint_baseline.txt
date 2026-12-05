@@ -7,7 +7,3 @@
 /cronjobs/script/options
 /groups/search
 /logs/system/files
-/settings/ssh/check/info
-/settings/ssh/conn
-/settings/ssh/default
-/toolbox/fail2ban/operate/sshd

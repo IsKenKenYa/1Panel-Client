@@ -3,6 +3,7 @@ import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
 import 'package:onepanel_client/data/repositories/setting_repository.dart';
+import 'package:onepanel_client/data/repositories/ssh_repository.dart';
 
 /// Settings business service.
 ///
@@ -11,13 +12,16 @@ import 'package:onepanel_client/data/repositories/setting_repository.dart';
 /// State layer (Provider) never imports `setting_v2.dart`. This keeps the seam
 /// between State and API/Infra intact — see AGENTS.md architecture rules.
 class SettingsService {
-  SettingsService({SettingRepository? repository})
-      : _repository = repository ?? SettingRepository();
+  SettingsService({SettingRepository? repository, SSHRepository? sshRepository})
+      : _repository = repository ?? SettingRepository(),
+        _sshRepository = sshRepository ?? SSHRepository();
 
   SettingsService.forServer(ApiConfig server)
-      : _repository = SettingRepository.forServer(server);
+      : _repository = SettingRepository.forServer(server),
+        _sshRepository = SSHRepository.forServer(server);
 
   final SettingRepository _repository;
+  final SSHRepository _sshRepository;
 
   Future<api.SettingV2Api> _getApi() async {
     return _repository.ensureApi();
@@ -310,9 +314,7 @@ class SettingsService {
   }
 
   Future<SshLocalConnectionInfo> getSSHConnection() async {
-    final apiClient = await _getApi();
-    final response = await apiClient.getSSHConnection();
-    return response.data ?? const SshLocalConnectionInfo();
+    return _sshRepository.getLocalConnection();
   }
 
   Future<void> saveSSHConnection({
@@ -325,8 +327,7 @@ class SettingsService {
     String? passPhrase,
     String? localSSHConnShow,
   }) async {
-    final apiClient = await _getApi();
-    await apiClient.saveSSHConnection(api.SSHConnectionSave(
+    await _sshRepository.saveLocalConnection(SSHConnectionSave(
       addr: addr,
       port: port,
       user: user,
@@ -347,28 +348,25 @@ class SettingsService {
     String? privateKey,
     String? passPhrase,
   }) async {
-    final apiClient = await _getApi();
-    final response = await apiClient.checkSSHConnection(api.SSHConnectionCheck(
-      addr: addr,
-      port: port,
-      user: user,
-      authMode: authMode,
+    return _sshRepository.checkLocalConnection(SshLocalConnectionInfo(
+      addr: addr ?? '',
+      port: port ?? 22,
+      user: user ?? '',
+      authMode: authMode ?? 'password',
       password: password,
       privateKey: privateKey,
       passPhrase: passPhrase,
     ));
-    return response.data ?? false;
   }
 
   Future<void> updateDefaultSSHConnection({
     required bool visible,
     bool withReset = false,
   }) async {
-    final apiClient = await _getApi();
-    await apiClient.updateDefaultSSHConnection(api.SSHDefaultUpdate(
+    await _sshRepository.updateLocalConnectionVisibility(
+      visible: visible,
       withReset: withReset,
-      defaultConn: visible ? 'Enable' : 'Disable',
-    ));
+    );
   }
 
 }

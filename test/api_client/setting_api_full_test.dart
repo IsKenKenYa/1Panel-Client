@@ -219,27 +219,6 @@ void main() {
       }
     });
 
-    test('getSSHConnection - 获取SSH连接信息', skip: liveSkip, () async {
-      try {
-        final response = await api.getSSHConnection();
-
-        debugPrint('\n========================================');
-        debugPrint('getSSHConnection 响应');
-        debugPrint('========================================');
-        debugPrint('状态码: ${response.statusCode}');
-        debugPrint('数据是否为null: ${response.data == null}');
-
-        if (response.data != null) {
-          final jsonStr =
-              const JsonEncoder.withIndent('  ').convert(response.data);
-          debugPrint('SSH连接信息:\n$jsonStr');
-        }
-        expect(response.statusCode, equals(200));
-        debugPrint('========================================\n');
-      } catch (e) {
-        debugPrint('⚠️  getSSHConnection 测试失败: $e');
-      }
-    });
   });
 
   group('API性能测试', () {

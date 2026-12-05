@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:onepanel_client/api/v2/ssh_v2.dart';
+import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/process_ws_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
@@ -19,9 +20,17 @@ class SSHRepository {
     ProcessWsClient? wsClient,
   })  : _clientManager = clientManager ?? ApiClientManager.instance,
         _api = api,
+        _server = null,
         _wsClient = wsClient ?? ProcessWsClient();
 
+  /// 绑定指定服务器的仓库，供设置页按服务器读取本地 SSH 连接。
+  SSHRepository.forServer(ApiConfig server)
+      : _clientManager = ApiClientManager.instance,
+        _server = server,
+        _wsClient = ProcessWsClient();
+
   final ApiClientManager _clientManager;
+  final ApiConfig? _server;
   SshV2Api? _api;
   final ProcessWsClient _wsClient;
   final StreamController<List<SshSessionInfo>> _sessionController =
@@ -30,7 +39,11 @@ class SSHRepository {
   StreamSubscription<dynamic>? _sessionSubscription;
 
   Future<SshV2Api> _ensureApi() async {
-    return _api ??= await _clientManager.getSshApi();
+    final server = _server;
+    _api ??= server == null
+        ? await _clientManager.getSshApi()
+        : SshV2Api(await _clientManager.getClientForServer(server));
+    return _api!;
   }
 
   Future<SshInfo> getSshInfo() async {
@@ -112,6 +125,11 @@ class SSHRepository {
     final api = await _ensureApi();
     final response = await api.getSshConn();
     return response.data ?? const SshLocalConnectionInfo();
+  }
+
+  Future<void> saveLocalConnection(SSHConnectionSave request) async {
+    final api = await _ensureApi();
+    await api.saveSshConn(request);
   }
 
   Future<bool> checkLocalConnection([SshLocalConnectionInfo? request]) async {

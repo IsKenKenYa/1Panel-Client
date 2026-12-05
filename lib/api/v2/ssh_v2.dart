@@ -162,6 +162,14 @@ class SshV2Api {
     );
   }
 
+  /// 保存本地 SSH 连接信息
+  Future<Response<void>> saveSshConn(SSHConnectionSave request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/settings/ssh'),
+      data: request.toJson(),
+    );
+  }
+
   /// 检查 SSH 基础信息
   Future<Response<bool>> checkSshInfo({
     SshLocalConnectionInfo? request,
@@ -189,19 +197,4 @@ class SshV2Api {
     );
   }
 
-  /// 获取Fail2ban SSHD运行状态
-  Future<Response<void>> getFail2banSshdStatus() async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/toolbox/fail2ban/operate/sshd'),
-      data: const <String, dynamic>{'operate': 'status'},
-    );
-  }
-
-  /// 启动/停止 Fail2ban SSHD (操作: start, stop, restart)
-  Future<Response<void>> operateFail2banSshd(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/toolbox/fail2ban/operate/sshd'),
-      data: request,
-    );
-  }
 }

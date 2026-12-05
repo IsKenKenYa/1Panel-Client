@@ -242,21 +242,6 @@ void main() {
         expect(requestPath, '/api/v2/core/settings/reset');
       });
 
-      test('saveSSHConnection aligns POST /settings/ssh', () async {
-        final api = SettingV2Api(client);
-        await api.saveSSHConnection(const SSHConnectionSave(
-          addr: '192.168.1.1',
-          port: 22,
-          user: 'root',
-          authMode: 'password',
-        ));
-
-        expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/settings/ssh');
-        expect(requestBody, isNotNull);
-        expect(requestBody!['addr'], '192.168.1.1');
-        expect(requestBody!['port'], 22);
-      });
     });
 
     group('Host - testHostById with legacy fallback', () {

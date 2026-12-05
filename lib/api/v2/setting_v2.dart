@@ -4,7 +4,6 @@ import '../../core/network/dio_client.dart';
 import '../../core/network/network_exceptions.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/setting_models.dart';
-import '../../data/models/ssh_settings_models.dart';
 import 'api_response_parser.dart';
 
 class SettingV2Api {
@@ -532,71 +531,6 @@ class SettingV2Api {
     );
   }
 
-  // ==================== SSH相关API ====================
-
-  /// 保存SSH连接信息
-  ///
-  /// 保存本地SSH连接信息
-  /// @param request SSH连接请求
-  /// @return 保存结果
-  Future<Response<void>> saveSSHConnection(SSHConnectionSave request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/settings/ssh'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 检查SSH连接信息
-  ///
-  /// 检查本地SSH连接信息
-  /// @param request 检查请求
-  /// @return 检查结果
-  Future<Response<bool>> checkSSHConnection(
-      SSHConnectionCheck request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/settings/ssh/check/info'),
-      data: request.toJson(),
-    );
-    return Response<bool>(
-      data: _extractDataRaw(response.data) as bool?,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取SSH连接
-  ///
-  /// 获取本地SSH连接信息
-  /// @return SSH连接信息
-  Future<Response<SshLocalConnectionInfo>> getSSHConnection() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/settings/ssh/conn'),
-    );
-    final data = _extractDataRaw(response.data);
-    return Response<SshLocalConnectionInfo>(
-      data: SshLocalConnectionInfo.fromJson(
-        data is Map<String, dynamic> ? data : const <String, dynamic>{},
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新默认SSH连接
-  ///
-  /// 更新本地默认SSH连接
-  /// @param request 更新请求
-  /// @return 更新结果
-  Future<Response<void>> updateDefaultSSHConnection(
-      SSHDefaultUpdate request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/settings/ssh/default'),
-      data: request.toJson(),
-    );
-  }
-
   // ==================== 认证相关API ====================
 
   /// 获取登录设置
@@ -1005,84 +939,5 @@ class SnapshotSearch {
         'pageSize': pageSize,
         'orderBy': orderBy,
         'order': order,
-      };
-}
-
-// ==================== SSH请求模型 ====================
-
-class SSHConnectionSave {
-  final String? addr;
-  final int? port;
-  final String? user;
-  final String? authMode;
-  final String? password;
-  final String? privateKey;
-  final String? passPhrase;
-  final String? localSSHConnShow;
-
-  const SSHConnectionSave(
-      {this.addr,
-      this.port,
-      this.user,
-      this.authMode,
-      this.password,
-      this.privateKey,
-      this.passPhrase,
-      this.localSSHConnShow});
-
-  Map<String, dynamic> toJson() => {
-        if (addr != null) 'addr': addr,
-        if (port != null) 'port': port,
-        if (user != null) 'user': user,
-        if (authMode != null) 'authMode': authMode,
-        if (password != null) 'password': password,
-        if (privateKey != null) 'privateKey': privateKey,
-        if (passPhrase != null) 'passPhrase': passPhrase,
-        if (localSSHConnShow != null) 'localSSHConnShow': localSSHConnShow,
-      };
-}
-
-class SSHConnectionCheck {
-  final String? addr;
-  final int? port;
-  final String? user;
-  final String? authMode;
-  final String? password;
-  final String? privateKey;
-  final String? passPhrase;
-
-  const SSHConnectionCheck({
-    this.addr,
-    this.port,
-    this.user,
-    this.authMode,
-    this.password,
-    this.privateKey,
-    this.passPhrase,
-  });
-
-  Map<String, dynamic> toJson() => {
-        if (addr != null) 'addr': addr,
-        if (port != null) 'port': port,
-        if (user != null) 'user': user,
-        if (authMode != null) 'authMode': authMode,
-        if (password != null) 'password': password,
-        if (privateKey != null) 'privateKey': privateKey,
-        if (passPhrase != null) 'passPhrase': passPhrase,
-      };
-}
-
-class SSHDefaultUpdate {
-  final bool withReset;
-  final String defaultConn;
-
-  const SSHDefaultUpdate({
-    required this.withReset,
-    required this.defaultConn,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'withReset': withReset,
-        'defaultConn': defaultConn,
       };
 }
