@@ -73,6 +73,19 @@ class BackupRecordService {
     );
   }
 
+  Future<void> runBackup({
+    required String type,
+    String name = '',
+    String detailName = '',
+  }) {
+    return _repository.backup(BackupRunRequest(
+      type: type,
+      name: name,
+      detailName: detailName,
+      taskID: 'backup-${DateTime.now().millisecondsSinceEpoch}',
+    ));
+  }
+
   Future<void> deleteRecord(BackupRecord record) {
     return _repository.deleteRecords(<int>[record.id ?? 0]);
   }

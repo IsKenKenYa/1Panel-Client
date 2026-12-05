@@ -6457,6 +6457,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRecordsFilterAction => '筛选';
 
   @override
+  String get backupRecordsRunAction => '立即备份';
+
+  @override
+  String backupRecordsRunConfirmMessage(String type, String name) {
+    return '备份类型 $type，名称 $name？';
+  }
+
+  @override
   String get backupRecordsEditDescriptionAction => '编辑备注';
 
   @override

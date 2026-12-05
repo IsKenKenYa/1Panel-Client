@@ -2768,6 +2768,18 @@
   "backupRecordsEmptyTitle": "No backup records",
   "backupRecordsEmptyDescription": "Backup records will appear here after backups run.",
   "backupRecordsFilterAction": "Filter",
+  "backupRecordsRunAction": "Backup now",
+  "backupRecordsRunConfirmMessage": "Backup type {type} for {name}?",
+  "@backupRecordsRunConfirmMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "backupRecordsEditDescriptionAction": "Edit note",
   "backupRecordsEditDescriptionTitle": "Edit backup note",
   "backupRecordsDescriptionLabel": "Note",

@@ -6651,6 +6651,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRecordsFilterAction => 'Filter';
 
   @override
+  String get backupRecordsRunAction => 'Backup now';
+
+  @override
+  String backupRecordsRunConfirmMessage(String type, String name) {
+    return 'Backup type $type for $name?';
+  }
+
+  @override
   String get backupRecordsEditDescriptionAction => 'Edit note';
 
   @override

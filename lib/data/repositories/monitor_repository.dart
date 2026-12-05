@@ -44,41 +44,6 @@ class MonitorRepository {
     }
   }
 
-  /// Fetches a time series for [param]/[valueKey] over [duration].
-  Future<MonitorTimeSeries> getTimeSeries(
-    DioClient client,
-    String param,
-    String valueKey, {
-    String? io,
-    String? network,
-    Duration duration = const Duration(hours: 1),
-  }) async {
-    try {
-      final now = DateTime.now();
-      final startTime = now.subtract(duration);
-
-      final response = await monitor_api.MonitorV2Api(client).searchRaw(
-        monitor_api.MonitorSearch(
-          param: 'all',
-          io: io,
-          network: network,
-          startTime: startTime.toUtc().toIso8601String(),
-          endTime: now.toUtc().toIso8601String(),
-        ),
-      );
-
-      return parseTimeSeriesResponse(response.data, param, valueKey);
-    } catch (e, stack) {
-      appLogger.eWithPackage(
-        _monitorRepoPackage,
-        'getTimeSeries failed: param=$param valueKey=$valueKey',
-        error: e,
-        stackTrace: stack,
-      );
-      return MonitorTimeSeries.empty(param);
-    }
-  }
-
   /// Batch-fetches all monitoring data (current metrics + time series).
   Future<MonitorDataPackage> getMonitorData(
     DioClient client, {

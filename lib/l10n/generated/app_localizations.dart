@@ -12572,6 +12572,18 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get backupRecordsFilterAction;
 
+  /// No description provided for @backupRecordsRunAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup now'**
+  String get backupRecordsRunAction;
+
+  /// No description provided for @backupRecordsRunConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup type {type} for {name}?'**
+  String backupRecordsRunConfirmMessage(String type, String name);
+
   /// No description provided for @backupRecordsEditDescriptionAction.
   ///
   /// In en, this message translates to:

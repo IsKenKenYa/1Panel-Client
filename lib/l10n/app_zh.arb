@@ -2672,6 +2672,18 @@
   "backupRecordsEmptyTitle": "暂无备份记录",
   "backupRecordsEmptyDescription": "执行备份后，会在这里展示记录。",
   "backupRecordsFilterAction": "筛选",
+  "backupRecordsRunAction": "立即备份",
+  "backupRecordsRunConfirmMessage": "备份类型 {type}，名称 {name}？",
+  "@backupRecordsRunConfirmMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "backupRecordsEditDescriptionAction": "编辑备注",
   "backupRecordsEditDescriptionTitle": "编辑备份备注",
   "backupRecordsDescriptionLabel": "备注",

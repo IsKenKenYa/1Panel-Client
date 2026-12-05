@@ -82,6 +82,19 @@ class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
     return result ?? false;
   }
 
+  Future<bool> runBackup() async {
+    final result = await _runMutation(() async {
+      await _service.runBackup(
+        type: _type,
+        name: _name,
+        detailName: _detailName,
+      );
+      await load();
+      return true;
+    });
+    return result ?? false;
+  }
+
   Future<bool> updateDescription(
     BackupRecordListItem item,
     String description,

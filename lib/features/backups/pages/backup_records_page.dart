@@ -47,6 +47,11 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
               context.read<BackupRecordsProvider>().initialize(widget.args),
           actions: <Widget>[
             IconButton(
+              onPressed: provider.isMutating ? null : _runBackup,
+              icon: const Icon(Icons.backup_outlined),
+              tooltip: l10n.backupRecordsRunAction,
+            ),
+            IconButton(
               onPressed: _openFilter,
               icon: const Icon(Icons.filter_alt_outlined),
               tooltip: l10n.backupRecordsFilterAction,
@@ -139,6 +144,25 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
       return;
     }
     await context.read<BackupRecordsProvider>().delete(item);
+  }
+
+  Future<void> _runBackup() async {
+    final provider = context.read<BackupRecordsProvider>();
+    final name = provider.name.isEmpty ? provider.detailName : provider.name;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: context.l10n.backupRecordsRunAction,
+      message: context.l10n.backupRecordsRunConfirmMessage(
+        provider.type,
+        name,
+      ),
+      confirmLabel: context.l10n.backupRecordsRunAction,
+      confirmIcon: Icons.backup_outlined,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    await provider.runBackup();
   }
 
   Future<void> _editDescription(BackupRecordListItem item) async {
