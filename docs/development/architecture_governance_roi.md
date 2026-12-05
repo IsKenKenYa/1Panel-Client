@@ -1,4 +1,4 @@
-# 架构治理 ROI 排序（2026-12-04，I-80 更新）
+# 架构治理 ROI 排序（2026-12-05，I-238 更新）
 
 这份表回答一个问题：剩下的治理任务里，先做哪些能用较少投入换来较大结构收益。
 
@@ -19,21 +19,21 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 项目 | 数值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 info、0 warning、0 error | `flutter analyze --no-pub` |
-| 单元门禁 | 通过 1379 项、跳过 4 项 | `test_runner unit` |
-| UI 门禁 | 通过 655 项、跳过 0 项 | `test_runner ui` |
-| 架构边界 | `feature_to_shell` 157/157、`core_to_features` 146/146、`feature_reexport_core` 0/0 | `check_architecture_boundaries.dart` |
-| 横向依赖 | 41 条边、51 处 import 冻结 | `check_cross_feature_imports.dart` |
-| 同名类型 | 10 个名字、20 处定义 | `check_duplicate_types.dart` |
+| 单元门禁 | 通过 1368 项、跳过 4 项 | `test_runner unit` |
+| UI 门禁 | 通过 | `test_runner ui` |
+| 架构边界 | 通过（`feature_to_shell`、`core_to_features`、`feature_reexport_core` 均在冻结基线内） | `check_architecture_boundaries.dart` |
+| 横向依赖 | 通过（边数与 import 处数在冻结基线内） | `check_cross_feature_imports.dart` |
+| 同名类型 | 0 个名字、0 处定义 | `check_duplicate_types.dart` |
 | 重复函数 | 1 组、3 处实现 | `check_duplicate_functions.dart` |
-| 手工解信封 | 39 处 | `check_envelope_unwrapping.dart` |
+| 手工解信封 | 通过 | `check_envelope_unwrapping.dart` |
 | 请求体缺字段 | 19 条 | `check_api_request_bodies.dart` |
-| 孤立文件 | 7 个已登记、0 个未登记 | `check_unreferenced_files.dart` |
-| 空捕获 | 3 处 | `check_empty_catches.dart` |
+| 孤立文件 | 5 个已登记、0 个未登记 | `check_unreferenced_files.dart` |
+| 空捕获 | 通过 | `check_empty_catches.dart` |
 | 裸日志调用 | 0 处 | `check_log_packages.dart` |
 | 代码规模 | 33 个功能模块、124 个模型文件、36 个客户端、830 条路径、885 处调用 | `check_doc_metrics.dart` |
 | 行覆盖率 | 已退出门禁（I-143）；需要时手动 `flutter test --coverage` 后用 `report_changed_coverage.dart` 查看 | `flutter-coverage.yml` 已删除 |
-| 接口覆盖 | 808/810（99.8%），剩余 2 条在排除清单里有理由 | `report_api_coverage.dart --strict` |
-| 页面覆盖 | Dart 163/163（缺口 0）；原生页面不在本门禁内 | `report_page_coverage.dart --strict` |
+| 接口覆盖 | 801/810，9 条在排除清单里有理由；客户端方法无调用方 4 个全部登记为契约保留 | `report_api_coverage.dart --strict` |
+| 页面覆盖 | Dart 167/167（缺口 0）；原生页面对应用例齐全 | `report_page_coverage.dart --strict` |
 | 门禁脚本 | 26 个接入 unit；CI 的 `flutter-ci.yml` 与 unit 用同一批命令 | `test_runner.dart`、`flutter-ci.yml` |
 
 ## 已完成的迭代（按主题归并）
@@ -87,13 +87,13 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 4 | T-C13 统一文档里的「API 模块数」与「功能模块数」两种口径 | 2 | 1 | 1 | 2.00 | 待人类决定措辞 |
 | 5 | T-B20 策略用例改为行为断言（`test/features` 下的 `*_policy_test.dart`） | 2 | 2 | 1 | 1.00 | 需要 T-B19 先决定门禁范围 |
 | 5 | T-C14 孤立文件中三条未接线原生通道的处理 | 3 | 2 | 2 | 0.75 | 待人类决定接线还是两侧一起删 |
-| 6 | T-B31 原生通道剩余 5 处直接取用 | 2 | 2 | 2 | 0.50 | `native_channel_write_handlers.dart` 3 处里的镜像推送依赖请求体模型改写，防火墙一处依赖带在途改动的 `FirewallRepository`；`native_channel_database_deep_handlers.dart` 2 处是测试注入工厂，保留 |
+| 6 | T-B31 原生通道剩余 4 处直接取用 | 2 | 2 | 2 | 0.50 | `native_channel_write_handlers.dart` 2 处：镜像推送依赖请求体模型改写，防火墙一处依赖 `FirewallRepository` 改造；`native_channel_database_deep_handlers.dart` 2 处是测试注入工厂，保留 |
 | 6 | T-B12 超时与重试策略表收尾（6 处在途文件的字面量） | 3 | 2 | 2 | 0.75 | 需要 `app_v2`、`setting_v2`、`update_v2`、`ssh_v2` 的在途改动提交 |
-| 7 | 请求体缺字段剩余批次（基线 19 条：备份 5、容器镜像 5、`user_v2` 旧实现 2、`ai` 与 `file` 各 1，其余为 `docker_v2` 与 `container_v2` 的重复端点） | 3 | 3 | 2 | 0.50 | 需要备份页与容器页确认参数来源；`docker_v2` 一侧端点归属见 T-B27 |
+| 7 | 请求体缺字段剩余批次（基线 19 条：备份 5、容器镜像 5、`ai` 与 `file` 各 1，其余为 `docker_v2` 与 `container_v2` 的重复端点） | 3 | 3 | 2 | 0.50 | 需要备份页与容器页确认参数来源；`docker_v2` 一侧端点归属见 T-B27 |
 | 8 | T-B05 信封解包剩余 39 处 | 3 | 3 | 2 | 0.50 | 8 个 api 客户端文件当前由另一会话批量改写 |
 | 9 | T-B08 超大 Provider 分离 | 3 | 4 | 2 | 0.38 | 会牵动在途的 Provider 文件 |
 | 10 | T-B09 模块清单单一来源 | 3 | 3 | 3 | 0.33 | 需要 `client_module.dart` 的在途改动提交 |
-| 11 | T-B06 模型单一来源（同名类型剩余 10 组） | 4 | 3 | 4 | 0.33 | 需要 `common_models.dart`、`app_models.dart`、`monitor_v2.dart`、`setting_v2.dart` 的在途改动提交 |
+| 11 | T-B06 模型单一来源 | 4 | 3 | 4 | 0.33 | 同名类型已清零（I-223、I-224），该项收尾 |
 | 12 | T-B03 Repository 与 Service 职责统一 | 4 | 5 | 4 | 0.20 | 容器与网站两个模块已收口，剩 3 处按配置取客户端的调用需要先定规则 |
 | 13 | T-B01 Shell 共享设施上移 | 5 | 5 | 5 | 0.20 | 需要 157 条反向依赖与 100 余处 import 一起改 |
 | 14 | T-B15 容器与编排归属 | 3 | 4 | 4 | 0.19 | 待产品决策 |
@@ -103,29 +103,24 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 
 | 前置条件 | 受影响任务 | 当前状态 |
 | --- | --- | --- |
-| T-A01 处理 161 个在途文件 | T-B01、T-B06、T-B09、T-B12、T-B05 的大部分 | 未解决；这是结构治理的总前置。I-80 期间另一会话正在批量改写 `lib/api/v2/`、`lib/features/*/widgets/` 与壳页面，同一批文件不能提交 |
-| `user_v2.dart` 与 `snapshot_models.dart` 的在途改动提交 | 删除旧认证客户端与孤立模型 | 已核实可删，等文件提交 |
-| `app_shell_page.dart` 与 `adaptive_shell_navigation_widget.dart` 的在途改动提交 | `lib/widgets` 迁移（本轮已验证步骤后暂停，见 I-80） | 未提交 |
+| 无在途文件阻塞 | T-B01、T-B06、T-B09、T-B12、T-B05 | 工作区无在途文件；各任务剩余项以台账为准 |
 | 仓库配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets | 手动集成工作流实跑 | 未配置 |
 | Docker 与 Container 的 API 归属 | T-B15 | 待产品决策 |
 | 三条原生通道的处理决定 | T-C14 | 待人类决定 |
 
 ## 建议执行顺序
 
-1. 先做 T-B19、T-C13、T-B16 三项，它们只改门禁或文档，不碰在途文件。
-2. 在途文件提交后，按 T-B12、T-B05、T-B06、T-B09 的顺序推进，每完成一项下调对应基线。
-3. 结构治理的深水区（T-B01、T-B03、T-B14）放在基线全绿且工作区干净之后。
-4. T-B15、T-B17 需要产品口径，先记录不排期。
+1. 先收 T-B31 剩余两处：镜像推送随 `ImagePush` 请求模型改写归口，防火墙随 `FirewallRepository` 补方法归口。
+2. 再核对 T-B12 与 T-B05 的剩余字面量、信封解包项，每完成一项同步下调基线。
+3. 平台门禁项（T-B38 至 T-B40）需要对应构建环境与 CI 记录，按环境可用时推进。
+4. T-B15、T-B17、T-B57 与原生通道去留需要产品口径，记录不排期。
 
 ## 待人类决定
 
-- 161 个在途文件如何分组提交或隔离；其中 `lib/api/v2/` 十余个客户端与 `lib/features/*/widgets/` 正由另一会话批量改写。
 - `unit` 门禁是否覆盖 `test/features` 顶层用例（T-B19），以及是否单独建 `features` 目标。
-- 文档里「34 个 V2 API 模块」与「33 个功能模块」两种口径是否要在措辞上明确区分。
 - 三条未接线原生通道（`onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance`）是接线还是两侧一起删。
-- `lib/widgets/navigation` 的 3 个组件最终归到 `lib/features/shell/widgets/navigation/` 还是 `lib/shared/widgets/navigation/`。
 - `lib/config` 与 `lib/core/config` 合并后的唯一目录。
-- `app_store_page.dart` 与 `api_test_page.dart` 是否保留为调试入口。
+- `app_store_page.dart` 与 `api_test_page.dart` 是否保留为调试入口（T-B57）。
 - iOS、macOS、Windows、Linux 的下载能力是否补齐。
 - 是否配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets。
 - Docker 与 Container 的 API 客户端归属。
