@@ -12,6 +12,7 @@ import 'package:onepanel_client/features/ai/pages/ai_accounts_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_account_models_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_channels_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_hermes_sessions_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_agent_skills_page.dart';
 import 'package:onepanel_client/data/models/ai/agent_hermes_session_models.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_plugins_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agents_page.dart';
@@ -90,6 +91,13 @@ class _FakeAgentsRepository extends AgentsRepository {
 
   @override
   Future<bool> checkAgentPlugin(int agentId, String type) async => true;
+
+  @override
+  Future<List<AgentDeleteCheckResource>> checkAgentDelete(int agentId) async =>
+      const <AgentDeleteCheckResource>[];
+
+  @override
+  Future<void> unbindAgentWebsite(int agentId) async {}
 
   @override
   Future<List<AgentHermesChatSessionItem>> listHermesChatSessions(
@@ -213,5 +221,15 @@ void main() {
 
     expect(find.byType(AiHermesSessionsPage), findsOneWidget);
     expect(find.textContaining('Session one'), findsOneWidget);
+  });
+
+  testWidgets('已安装技能页呈现页面骨架', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const AiAgentSkillsPage(agentName: 'Agent A')),
+    );
+    await tester.pump();
+
+    expect(find.byType(AiAgentSkillsPage), findsOneWidget);
+    expect(find.textContaining('Agent A'), findsOneWidget);
   });
 }
