@@ -87,20 +87,6 @@ class TerminalV2Api {
     );
   }
 
-  Future<Response<void>> searchTerminalSettings(Map<String, dynamic> data) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/settings/terminal/search'),
-      data: data,
-    );
-  }
-
-  Future<Response<void>> updateTerminalSettings(Map<String, dynamic> data) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/settings/terminal/update'),
-      data: data,
-    );
-  }
-
   Future<Response> getTerminalOutput(String sessionId,
       {int lines = 100}) async {
     final data = {

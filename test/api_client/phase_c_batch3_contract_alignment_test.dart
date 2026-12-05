@@ -6,7 +6,6 @@ import 'package:onepanel_client/api/v2/database_v2.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/api/v2/ssh_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
-import 'package:onepanel_client/api/v2/update_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
@@ -61,29 +60,6 @@ void main() {
       expect(requestPath, '/api/v2/toolbox/fail2ban/operate/sshd');
       expect(requestBody, isNotNull);
       expect(requestBody?['operate'], isNotNull);
-    });
-
-    test('UpdateV2Api release notes should align to POST with version body',
-        () async {
-      responseBuilder = () => <String, dynamic>{'code': 200, 'data': 'notes'};
-
-      final api = UpdateV2Api(client);
-      await api.getUpgradeNotes();
-
-      expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/core/settings/upgrade/notes');
-      expect(requestBody, isNotNull);
-      expect(requestBody?['version'], isNotNull);
-    });
-
-    test('UpdateV2Api upgrade should send version body payload', () async {
-      final api = UpdateV2Api(client);
-      await api.systemUpgrade();
-
-      expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/core/settings/upgrade');
-      expect(requestBody, isNotNull);
-      expect(requestBody?['version'], isNotNull);
     });
 
     test('SettingV2Api recreate should send OperateByID payload', () async {

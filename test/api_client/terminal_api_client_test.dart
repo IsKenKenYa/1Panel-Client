@@ -209,40 +209,6 @@ void main() {
       });
     });
 
-    group('searchTerminalSettings', () {
-      test('should send search settings request', () async {
-        when(mockClient.post<void>(
-          any,
-          data: anyNamed('data'),
-        )).thenAnswer((_) async => Response(
-              statusCode: 200,
-              requestOptions:
-                  opts('/api/v2/core/settings/terminal/search'),
-            ));
-
-        final response = await api.searchTerminalSettings({'key': 'value'});
-
-        expect(response.statusCode, 200);
-      });
-    });
-
-    group('updateTerminalSettings', () {
-      test('should send update settings request', () async {
-        when(mockClient.post<void>(
-          any,
-          data: anyNamed('data'),
-        )).thenAnswer((_) async => Response(
-              statusCode: 200,
-              requestOptions:
-                  opts('/api/v2/core/settings/terminal/update'),
-            ));
-
-        final response = await api.updateTerminalSettings({'key': 'newValue'});
-
-        expect(response.statusCode, 200);
-      });
-    });
-
     group('getTerminalOutput', () {
       test('should return output with default lines', () async {
         when(mockClient.post(

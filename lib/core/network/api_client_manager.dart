@@ -26,7 +26,6 @@ import '../../api/v2/system_group_v2.dart';
 import '../../api/v2/task_log_v2.dart';
 import '../../api/v2/terminal_v2.dart';
 import '../../api/v2/toolbox_v2.dart';
-import '../../api/v2/update_v2.dart';
 import '../../api/v2/vm_v2.dart';
 import '../../api/v2/website_v2.dart';
 import '../../api/v2/xpack_model_downloader_v2.dart';
@@ -180,9 +179,6 @@ class ApiClientManager {
 
   Future<ToolboxV2Api> getToolboxApi({String? serverId}) async =>
       ToolboxV2Api(await _resolveClient(serverId));
-
-  Future<UpdateV2Api> getUpdateApi() async =>
-      UpdateV2Api(await getCurrentClient());
 
   Future<WebsiteV2Api> getWebsiteApi() async =>
       WebsiteV2Api(await getCurrentClient());

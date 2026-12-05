@@ -22,11 +22,6 @@
 /core/script/search
 /core/settings/apps/store/config
 /core/settings/apps/store/update
-/core/settings/terminal/search
-/core/settings/terminal/update
-/core/settings/upgrade
-/core/settings/upgrade/notes
-/core/settings/upgrade/releases
 /cronjobs/script/options
 /groups/search
 /hosts/monitor/setting
