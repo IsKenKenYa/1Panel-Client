@@ -35,7 +35,6 @@
 /hosts/monitor/setting
 /hosts/monitor/setting/update
 /logs/system/files
-/settings/ssh
 /settings/ssh/check/info
 /settings/ssh/conn
 /settings/ssh/default
