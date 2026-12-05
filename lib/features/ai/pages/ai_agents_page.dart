@@ -6,9 +6,9 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
-import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_channels_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_plugins_page.dart';
+import 'package:onepanel_client/features/ai/pages/ai_agent_skills_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_hermes_sessions_page.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
@@ -52,16 +52,35 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
   }
 
   Future<void> _deleteAgent(int agentId) async {
+    final l10n = context.l10n;
+    final provider = context.read<AgentsProvider>();
+    List<AgentDeleteCheckResource> blockers = const <AgentDeleteCheckResource>[];
     try {
-      final repo = AgentsRepository();
-      await repo.deleteAgent(AgentDeleteReq(id: agentId, taskID: ''));
-      if (!mounted) return;
-      SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
-      _load();
-    } catch (e) {
-      if (mounted) {
-        SnackBarUtils.showError(context, context.l10n.commonDeleteFailed);
-      }
+      blockers = await provider.fetchAgentDeleteBlockers(agentId);
+    } catch (_) {
+      blockers = const <AgentDeleteCheckResource>[];
+    }
+    if (!mounted) return;
+    final force = blockers.isNotEmpty;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.commonDelete,
+      message: force
+          ? l10n.aiAgentsDeleteWithDependencies(
+              blockers.map((e) => e.name).join('、'),
+            )
+          : l10n.aiAgentsDeleteConfirm,
+      confirmLabel: l10n.commonDelete,
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await provider.deleteAgent(agentId, forceDelete: force);
+    if (!mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonDeleted);
+      await _load();
+    } else {
+      SnackBarUtils.showError(context, l10n.commonDeleteFailed);
     }
   }
 
@@ -158,6 +177,51 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
     }
   }
 
+  Future<void> _handleMoreAction(
+    BuildContext context,
+    AgentsProvider provider,
+    AgentItem agent,
+    String action,
+  ) async {
+    final l10n = context.l10n;
+    final agentId = agent.id;
+    if (agentId == null) return;
+    switch (action) {
+      case 'sessions':
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => AiHermesSessionsPage(agentId: agentId),
+          ),
+        );
+      case 'skills':
+        await provider.selectAgent(agent);
+        if (!context.mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => AiAgentSkillsPage(
+              agentName: agent.name ?? '',
+            ),
+          ),
+        );
+      case 'unbind-website':
+        final confirmed = await ConfirmActionSheetWidget.show(
+          context,
+          title: l10n.aiAgentsUnbindWebsite,
+          message: l10n.aiAgentsUnbindWebsiteConfirm,
+          confirmLabel: l10n.aiAgentsUnbindWebsite,
+          isDestructive: true,
+        );
+        if (!confirmed || !context.mounted) return;
+        final ok = await provider.unbindAgentWebsite(agentId);
+        if (!context.mounted) return;
+        if (ok) {
+          SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+        } else {
+          SnackBarUtils.showError(context, l10n.commonSaveFailed);
+        }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -210,18 +274,25 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(
-                            icon: const Icon(Icons.forum_outlined),
-                            tooltip: l10n.aiHermesSessionsTitle,
-                            onPressed: agent.id == null
-                                ? null
-                                : () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => AiHermesSessionsPage(
-                                          agentId: agent.id!,
-                                        ),
-                                      ),
-                                    ),
+                          PopupMenuButton<String>(
+                            tooltip: l10n.aiAgentsMoreActions,
+                            icon: const Icon(Icons.more_horiz),
+                            onSelected: (value) =>
+                                _handleMoreAction(context, provider, agent, value),
+                            itemBuilder: (menuContext) => <PopupMenuEntry<String>>[
+                              PopupMenuItem<String>(
+                                value: 'sessions',
+                                child: Text(l10n.aiHermesSessionsTitle),
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'skills',
+                                child: Text(l10n.aiAgentSkillsTitle),
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'unbind-website',
+                                child: Text(l10n.aiAgentsUnbindWebsite),
+                              ),
+                            ],
                           ),
                           IconButton(
                             icon: const Icon(Icons.hub_outlined),

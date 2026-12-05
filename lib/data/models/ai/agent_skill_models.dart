@@ -40,6 +40,23 @@ class AgentSkillSearchReq {
   }
 }
 
+class AgentSkillUninstallReq {
+  final int agentId;
+  final String name;
+
+  const AgentSkillUninstallReq({
+    required this.agentId,
+    required this.name,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'agentId': agentId,
+      'name': name,
+    };
+  }
+}
+
 class AgentSkillItem {
   final String name;
   final String description;

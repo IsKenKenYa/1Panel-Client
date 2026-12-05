@@ -8044,6 +8044,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentsDeleteConfirm => '确定要删除此项吗？';
 
   @override
+  String aiAgentsDeleteWithDependencies(Object items) {
+    return '该智能体还有 $items，删除会一并移除。确认继续？';
+  }
+
+  @override
+  String get aiAgentsMoreActions => '更多操作';
+
+  @override
+  String get aiAgentsUnbindWebsite => '解绑网站';
+
+  @override
+  String get aiAgentsUnbindWebsiteConfirm => '解除这个智能体与网站的绑定？';
+
+  @override
+  String get aiAgentSkillsTitle => '已安装技能';
+
+  @override
+  String get aiAgentSkillsEmpty => '没有已安装技能';
+
+  @override
+  String get aiAgentSkillsUninstall => '卸载技能';
+
+  @override
+  String get aiAgentSkillsUninstallConfirm => '从这个智能体卸载该技能？';
+
+  @override
   String get aiAgentsNoAgents => '暂无 Agent';
 
   @override

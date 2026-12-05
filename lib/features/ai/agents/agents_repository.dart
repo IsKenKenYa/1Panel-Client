@@ -355,6 +355,24 @@ class AgentsRepository {
     );
   }
 
+  Future<List<AgentDeleteCheckResource>> checkAgentDelete(int agentId) async {
+    final api = await _getApi();
+    return (await api.checkAgentDelete(AgentIdReq(agentId: agentId))).data ??
+        const <AgentDeleteCheckResource>[];
+  }
+
+  Future<void> unbindAgentWebsite(int agentId) async {
+    final api = await _getApi();
+    await api.unbindAgentWebsite(AgentIdReq(agentId: agentId));
+  }
+
+  Future<void> uninstallAgentSkill(int agentId, String name) async {
+    final api = await _getApi();
+    await api.uninstallAgentSkill(
+      AgentSkillUninstallReq(agentId: agentId, name: name),
+    );
+  }
+
   Future<AgentDiscordConfig> getDiscordConfig(int agentId) async {
     final api = await _getApi();
     final response =

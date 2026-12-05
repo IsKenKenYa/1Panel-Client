@@ -8273,6 +8273,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to delete this item?';
 
   @override
+  String aiAgentsDeleteWithDependencies(Object items) {
+    return 'This agent still has $items. Deleting removes them together. Continue?';
+  }
+
+  @override
+  String get aiAgentsMoreActions => 'More actions';
+
+  @override
+  String get aiAgentsUnbindWebsite => 'Unbind website';
+
+  @override
+  String get aiAgentsUnbindWebsiteConfirm =>
+      'Remove the website binding from this agent?';
+
+  @override
+  String get aiAgentSkillsTitle => 'Installed skills';
+
+  @override
+  String get aiAgentSkillsEmpty => 'No installed skills';
+
+  @override
+  String get aiAgentSkillsUninstall => 'Uninstall skill';
+
+  @override
+  String get aiAgentSkillsUninstallConfirm =>
+      'Uninstall this skill from the agent?';
+
+  @override
   String get aiAgentsNoAgents => 'No agents found';
 
   @override

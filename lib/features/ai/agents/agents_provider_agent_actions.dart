@@ -331,6 +331,34 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
+  Future<List<AgentDeleteCheckResource>> fetchAgentDeleteBlockers(
+    int agentId,
+  ) {
+    return _repository.checkAgentDelete(agentId);
+  }
+
+  Future<bool> unbindAgentWebsite(int agentId) {
+    return _updateChannelConfig(
+      apply: () => _repository.unbindAgentWebsite(agentId),
+      label: 'unbind agent website failed',
+    );
+  }
+
+  Future<bool> uninstallAgentSkill(String name) async {
+    final agentId = _selectedAgent?.id;
+    if (agentId == null || agentId <= 0) {
+      return false;
+    }
+    try {
+      await _repository.uninstallAgentSkill(agentId, name);
+      await refreshSelectedAgent();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'uninstall agent skill failed');
+      return false;
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,

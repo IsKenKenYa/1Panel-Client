@@ -1259,14 +1259,19 @@ class AIV2Api {
   }
 
   /// Check if an agent can be safely deleted.
-  Future<Response<Map<String, dynamic>>> checkAgentDelete(
-      Map<String, dynamic> request) async {
+  Future<Response<List<AgentDeleteCheckResource>>> checkAgentDelete(
+      AgentIdReq request) async {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/delete/check'),
-      data: request,
+      data: request.toJson(),
     );
-    return Response<Map<String, dynamic>>(
-      data: _unwrapDataMap(response.data),
+    final data = _unwrapDataList(response.data);
+    return Response<List<AgentDeleteCheckResource>>(
+      data: data
+          .whereType<Map>()
+          .map((item) =>
+              AgentDeleteCheckResource.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1274,18 +1279,18 @@ class AIV2Api {
   }
 
   /// Unbind a website from an agent.
-  Future<void> unbindAgentWebsite(Map<String, dynamic> request) async {
+  Future<void> unbindAgentWebsite(AgentIdReq request) async {
     await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/website/unbind'),
-      data: request,
+      data: request.toJson(),
     );
   }
 
   /// Uninstall an agent skill.
-  Future<void> uninstallAgentSkill(Map<String, dynamic> request) async {
+  Future<void> uninstallAgentSkill(AgentSkillUninstallReq request) async {
     await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/skills/uninstall'),
-      data: request,
+      data: request.toJson(),
     );
   }
 

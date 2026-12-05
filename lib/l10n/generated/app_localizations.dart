@@ -15583,6 +15583,54 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete this item?'**
   String get aiAgentsDeleteConfirm;
 
+  /// No description provided for @aiAgentsDeleteWithDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent still has {items}. Deleting removes them together. Continue?'**
+  String aiAgentsDeleteWithDependencies(Object items);
+
+  /// No description provided for @aiAgentsMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get aiAgentsMoreActions;
+
+  /// No description provided for @aiAgentsUnbindWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind website'**
+  String get aiAgentsUnbindWebsite;
+
+  /// No description provided for @aiAgentsUnbindWebsiteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the website binding from this agent?'**
+  String get aiAgentsUnbindWebsiteConfirm;
+
+  /// No description provided for @aiAgentSkillsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed skills'**
+  String get aiAgentSkillsTitle;
+
+  /// No description provided for @aiAgentSkillsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No installed skills'**
+  String get aiAgentSkillsEmpty;
+
+  /// No description provided for @aiAgentSkillsUninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall skill'**
+  String get aiAgentSkillsUninstall;
+
+  /// No description provided for @aiAgentSkillsUninstallConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall this skill from the agent?'**
+  String get aiAgentSkillsUninstallConfirm;
+
   /// No description provided for @aiAgentsNoAgents.
   ///
   /// In en, this message translates to:

@@ -296,6 +296,23 @@ class AgentOverviewReq {
   }
 }
 
+class AgentDeleteCheckResource {
+  final String name;
+  final String type;
+
+  const AgentDeleteCheckResource({
+    this.name = '',
+    this.type = '',
+  });
+
+  factory AgentDeleteCheckResource.fromJson(Map<String, dynamic> json) {
+    return AgentDeleteCheckResource(
+      name: json['name'] as String? ?? '',
+      type: json['type'] as String? ?? '',
+    );
+  }
+}
+
 class AgentIdReq {
   final int agentId;
 
