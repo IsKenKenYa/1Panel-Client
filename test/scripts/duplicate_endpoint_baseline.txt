@@ -8,8 +8,6 @@
 /core/auth/setting
 /cronjobs/script/options
 /groups/search
-/hosts/monitor/setting
-/hosts/monitor/setting/update
 /logs/system/files
 /settings/ssh/check/info
 /settings/ssh/conn

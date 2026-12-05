@@ -622,28 +622,6 @@ class SettingV2Api {
     );
   }
 
-  /// 获取监控设置
-  Future<Response<Map<String, dynamic>>> getMonitorSetting() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/hosts/monitor/setting'),
-    );
-    final data = ApiResponseParser.asMapOrNull(response.data);
-    return Response(
-      data: data,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新监控设置
-  Future<Response<void>> updateMonitorSetting(String key, String value) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/hosts/monitor/setting/update'),
-      data: {'key': key, 'value': value},
-    );
-  }
-
   // ==================== New settings endpoints (R5 API adaptation) ====================
 
   /// Search file history settings.
