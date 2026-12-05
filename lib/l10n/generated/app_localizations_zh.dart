@@ -4368,6 +4368,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesEncodingConvert => '转换编码';
 
   @override
+  String get filesConvertLogs => '转换记录';
+
+  @override
+  String get filesConvertLogsEmpty => '没有转换记录';
+
+  @override
   String get filesEncodingFrom => '源编码';
 
   @override

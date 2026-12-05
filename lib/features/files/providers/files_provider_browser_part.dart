@@ -230,6 +230,13 @@ extension FilesProviderBrowserMixin on FilesProvider {
     }
   }
 
+  Future<List<FileConvertLogEntry>> loadConvertLogs({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    return _service.loadConvertLogs(page: page, pageSize: pageSize);
+  }
+
   Future<void> convertFile(
     FileInfo file, {
     required String outputFormat,

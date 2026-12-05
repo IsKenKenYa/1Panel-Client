@@ -301,6 +301,13 @@ class FilesService {
     );
   }
 
+  Future<List<FileConvertLogEntry>> loadConvertLogs({
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    return _browser.loadConvertLogs(page: page, pageSize: pageSize);
+  }
+
   Future<Map<String, String>> getFileRemarks(List<String> paths) async {
     return _browser.getFileRemarks(paths);
   }

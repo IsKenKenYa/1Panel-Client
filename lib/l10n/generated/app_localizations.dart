@@ -8498,6 +8498,18 @@ abstract class AppLocalizations {
   /// **'Convert Encoding'**
   String get filesEncodingConvert;
 
+  /// No description provided for @filesConvertLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion records'**
+  String get filesConvertLogs;
+
+  /// No description provided for @filesConvertLogsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversion records'**
+  String get filesConvertLogsEmpty;
+
   /// No description provided for @filesEncodingFrom.
   ///
   /// In en, this message translates to:

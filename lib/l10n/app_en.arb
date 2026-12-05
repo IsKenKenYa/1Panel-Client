@@ -1913,6 +1913,8 @@
   "filesReload": "Reload",
   "filesEditorReloadConfirm": "Switching encoding will reload the file and discard unsaved changes. Continue?",
   "filesEncodingConvert": "Convert Encoding",
+  "filesConvertLogs": "Conversion records",
+  "filesConvertLogsEmpty": "No conversion records",
   "filesEncodingFrom": "From encoding",
   "filesEncodingTo": "To encoding",
   "filesEncodingBackup": "Backup original file",

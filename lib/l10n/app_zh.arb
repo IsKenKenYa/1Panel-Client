@@ -1833,6 +1833,8 @@
   "filesReload": "重新加载",
   "filesEditorReloadConfirm": "切换编码将重新加载文件内容，未保存修改将丢失，是否继续？",
   "filesEncodingConvert": "转换编码",
+  "filesConvertLogs": "转换记录",
+  "filesConvertLogsEmpty": "没有转换记录",
   "filesEncodingFrom": "源编码",
   "filesEncodingTo": "目标编码",
   "filesEncodingBackup": "备份原文件",

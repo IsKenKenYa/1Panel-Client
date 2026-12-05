@@ -4533,6 +4533,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesEncodingConvert => 'Convert Encoding';
 
   @override
+  String get filesConvertLogs => 'Conversion records';
+
+  @override
+  String get filesConvertLogsEmpty => 'No conversion records';
+
+  @override
   String get filesEncodingFrom => 'From encoding';
 
   @override
