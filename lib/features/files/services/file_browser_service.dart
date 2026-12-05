@@ -385,6 +385,17 @@ class FileBrowserService {
     );
   }
 
+  Future<List<FileConvertLogEntry>> loadConvertLogs({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final api = await _repository.getApi();
+    final response = await api.convertFileLog(
+      FileConvertLogRequest(page: page, pageSize: pageSize),
+    );
+    return response.data ?? const <FileConvertLogEntry>[];
+  }
+
   Future<Map<String, String>> getFileRemarks(List<String> paths) async {
     if (paths.isEmpty) {
       return const <String, String>{};
