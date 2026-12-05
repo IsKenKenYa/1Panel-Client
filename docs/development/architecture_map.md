@@ -50,7 +50,7 @@ flowchart TD
     Models[data/models]
   end
   subgraph A[接口与基础设施层]
-    Api[api/v2 的 38 个客户端]
+    Api[api/v2 的 37 个客户端]
     Network[core/network 的 DioClient 与拦截器]
     Storage[core/storage]
     Channel[core/channel 原生桥接]
@@ -87,7 +87,7 @@ flowchart TD
 | 状态层 | `lib/features/*/providers`、`controllers` | 加载、筛选、分页、错误、选择与开关状态；多数继承 `ChangeNotifier` 并混入 `SafeChangeNotifier` | 90 个 provider 文件、3 个 controller 文件 |
 | 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | 46 个功能模块服务文件；`lib/core/services` 下 29 个文件，放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
 | 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库当前多数只负责“取到当前连接的 API 客户端”，少数带缓存与解析；模型 126 个文件 | 仓库 4,123 行；模型 28,975 行 |
-| 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 38 个客户端文件，11,305 行；core 23,961 行，其中 channel 单目录 14,203 行 |
+| 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 37 个客户端文件；core 23,961 行，其中 channel 单目录 14,203 行 |
 | 核心配置层 | `lib/config`、`lib/core/theme`、`lib/l10n`、`lib/core/services/logger` | 路由、主题、国际化、日志 | 路由四文件 2,068 行；生成 l10n 53,998 行 |
 
 ### 2.2 依赖方向的真实情况
@@ -297,7 +297,7 @@ flowchart LR
 | 说法 | 含义 | 权威来源 |
 | --- | --- | --- |
 | 功能模块 | `lib/features` 下的一级目录，共 33 个 | `check_doc_metrics.dart` 的目录统计 |
-| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 58 个，对应 `lib/api/v2` 下的 38 个客户端文件 | `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json` 的分组 |
+| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 58 个，对应 `lib/api/v2` 下的 37 个客户端文件 | `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json` 的分组 |
 
 33 个功能模块全部位于 `lib/features`，按业务归属可以分成四组：
 
@@ -343,7 +343,7 @@ flowchart LR
 | 概念 | 权威位置 | 现状 |
 | --- | --- | --- |
 | 接口信封 | `lib/core/network/api_envelope.dart` | 唯一成功码与 HTML 回退判定；统一解包入口在 `lib/api/v2/api_response_parser.dart`，仍有 39 处手工解信封，登记在 `envelope_unwrapping_baseline.txt` |
-| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 938 处调用；路径字符串本身分散在 38 个客户端 |
+| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 933 处调用；路径字符串本身分散在 37 个客户端 |
 | 路由 | `lib/config/app_route_constants.dart` + `RouteRegistry` | 144 个常量，注册表集中；仍有 2 处字符串字面量路由 |
 | 模块标识 | `features/shell/models/client_module.dart` | 9 个壳内模块的枚举唯一，但展示元数据与面板能力也混在这个文件 |
 | 主题与设计令牌 | `lib/core/theme/app_theme.dart`、`app_design_tokens.dart` | 单一主题入口；页面中仍有直接写颜色的 5 个文件 |

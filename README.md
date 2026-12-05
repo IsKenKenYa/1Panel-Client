@@ -193,7 +193,7 @@ The app uses a Dio-based network layer and routes each panel through `PanelRegis
 
 ### 🎯 **API Implementation Status: Production Ready (845+ API Paths)**
 
-After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 938 call sites across 845 distinct paths:
+After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 933 call sites across 845 distinct paths:
 
 #### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
@@ -275,9 +275,9 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 ### API Integration Status
 
 #### ✅ **Complete Implementation Overview**
-**Total Coverage**: 845+ distinct API paths (938 call sites) across all functional areas from official 1Panel V2 documentation
+**Total Coverage**: 845+ distinct API paths (933 call sites) across all functional areas from official 1Panel V2 documentation
 
-**API Files**: 58 V2 API modules with 38 client files and complete implementation
+**API Files**: 58 V2 API modules with 37 client files and complete implementation
 **Data Models**: 126 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 

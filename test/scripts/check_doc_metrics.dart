@@ -22,11 +22,11 @@ void main() {
 
   final expected = <String, String>{
     '126': metrics.modelFiles.toString(),
-    '38': metrics.apiClientFiles.toString(),
+    '37': metrics.apiClientFiles.toString(),
     '58': metrics.swaggerModules.toString(),
     '33': metrics.featureModules.toString(),
     '845': metrics.distinctPaths.toString(),
-    '938': metrics.pathCalls.toString(),
+    '933': metrics.pathCalls.toString(),
   };
 
   final failures = <String>[];
@@ -39,11 +39,11 @@ void main() {
   }
 
   if (metrics.modelFiles != 126 ||
-      metrics.apiClientFiles != 38 ||
+      metrics.apiClientFiles != 37 ||
       metrics.swaggerModules != 58 ||
       metrics.featureModules != 33 ||
       metrics.distinctPaths != 845 ||
-      metrics.pathCalls != 938) {
+      metrics.pathCalls != 933) {
     failures.add(
       '代码统计已变化：模型 ${metrics.modelFiles}、客户端 ${metrics.apiClientFiles}、'
       'V2 接口模块 ${metrics.swaggerModules}、功能模块 ${metrics.featureModules}、'
@@ -62,8 +62,8 @@ void main() {
   }
 
   stdout.writeln(
-    '文档数字校验通过：模型 126、客户端 38、V2 接口模块 58、功能模块 33、'
-    '路径 845、调用 938。',
+    '文档数字校验通过：模型 126、客户端 37、V2 接口模块 58、功能模块 33、'
+    '路径 845、调用 933。',
   );
 }
 
