@@ -1050,54 +1050,6 @@ class AIV2Api {
     );
   }
 
-  /// 创建 TensorRT LLM。
-  Future<Response<void>> createTensorRtLlm(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/create'),
-      data: request,
-    );
-  }
-
-  /// 删除 TensorRT LLM。
-  Future<Response<void>> deleteTensorRtLlm(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/delete'),
-      data: request,
-    );
-  }
-
-  /// 操作 TensorRT LLM。
-  Future<Response<void>> operateTensorRtLlm(
-      Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/operate'),
-      data: request,
-    );
-  }
-
-  /// 搜索 TensorRT LLM 列表。
-  Future<Response<Map<String, dynamic>>> searchTensorRtLlm(
-      Map<String, dynamic> request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/ai/tensorrt/search'),
-      data: request,
-    );
-    return Response(
-      data: _unwrapDataMap(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新 TensorRT LLM。
-  Future<Response<void>> updateTensorRtLlm(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/update'),
-      data: request,
-    );
-  }
-
   // ==================== MCP 服务器管理 ====================
 
   /// 绑定MCP域名
