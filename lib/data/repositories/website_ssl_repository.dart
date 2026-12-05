@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:onepanel_client/api/v2/ssl_v2.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/api/v2/website_v2.dart';
@@ -121,6 +124,30 @@ class WebsiteSslRepository {
   Future<void> uploadCertificate(WebsiteSSLUpload request) async {
     final api = await _ensureSslApi();
     await api.uploadSSL(request);
+  }
+
+  Future<void> uploadCertificateFiles({
+    required Uint8List certificateBytes,
+    required String certificateFileName,
+    required Uint8List privateKeyBytes,
+    required String privateKeyFileName,
+    String? description,
+  }) async {
+    final api = await _ensureSslApi();
+    final formData = FormData.fromMap(<String, dynamic>{
+      'type': 'upload',
+      if (description != null && description.isNotEmpty)
+        'description': description,
+      'certificateFile': MultipartFile.fromBytes(
+        certificateBytes,
+        filename: certificateFileName,
+      ),
+      'privateKeyFile': MultipartFile.fromBytes(
+        privateKeyBytes,
+        filename: privateKeyFileName,
+      ),
+    });
+    await api.uploadSSLFile(formData);
   }
 
   Future<void> deleteCertificate(int id) async {

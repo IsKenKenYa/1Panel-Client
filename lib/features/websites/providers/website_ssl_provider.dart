@@ -90,6 +90,23 @@ class WebsiteSslProvider extends ChangeNotifier with SafeChangeNotifier {
     await searchCertificates();
   }
 
+  Future<void> uploadCertificateFiles({
+    required Uint8List certificateBytes,
+    required String certificateFileName,
+    required Uint8List privateKeyBytes,
+    required String privateKeyFileName,
+    String? description,
+  }) async {
+    await _service.uploadCertificateFiles(
+      certificateBytes: certificateBytes,
+      certificateFileName: certificateFileName,
+      privateKeyBytes: privateKeyBytes,
+      privateKeyFileName: privateKeyFileName,
+      description: description,
+    );
+    await searchCertificates();
+  }
+
   Future<void> deleteCertificate(int id) async {
     await _service.deleteCertificate(id);
     await searchCertificates();

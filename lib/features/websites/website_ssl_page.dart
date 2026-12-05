@@ -233,6 +233,7 @@ class _WebsiteSslBody extends StatelessWidget {
       context,
       builder: (_) => WebsiteSslUploadDialog(
         onUpload: provider.uploadCertificate,
+        onUploadFiles: provider.uploadCertificateFiles,
         includeDescription: true,
       ),
     );

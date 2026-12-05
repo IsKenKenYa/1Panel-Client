@@ -237,8 +237,10 @@ class _WebsiteSslCenterBody extends StatelessWidget {
     final provider = context.read<WebsiteSslCenterProvider>();
     await showAdaptiveFormPanel<bool>(
       context,
-      builder: (_) =>
-          WebsiteSslUploadDialog(onUpload: provider.uploadCertificate),
+      builder: (_) => WebsiteSslUploadDialog(
+        onUpload: provider.uploadCertificate,
+        onUploadFiles: provider.uploadCertificateFiles,
+      ),
     );
   }
 

@@ -142,6 +142,24 @@ class WebsiteSslCenterProvider extends ChangeNotifier with SafeChangeNotifier {
     await load();
   }
 
+  Future<void> uploadCertificateFiles({
+    required Uint8List certificateBytes,
+    required String certificateFileName,
+    required Uint8List privateKeyBytes,
+    required String privateKeyFileName,
+    String? description,
+  }) async {
+    await _ensureService();
+    await _service!.uploadCertificateFiles(
+      certificateBytes: certificateBytes,
+      certificateFileName: certificateFileName,
+      privateKeyBytes: privateKeyBytes,
+      privateKeyFileName: privateKeyFileName,
+      description: description,
+    );
+    await load();
+  }
+
   void setSearchQuery(String value) {
     searchQuery = value.trim();
     _applyFilters();

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../data/models/ssl_models.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import '../../../data/repositories/website_ssl_repository.dart';
@@ -66,6 +68,22 @@ class WebsiteSslService {
 
   Future<void> uploadCertificate(WebsiteSSLUpload request) async {
     await _repository.uploadCertificate(request);
+  }
+
+  Future<void> uploadCertificateFiles({
+    required Uint8List certificateBytes,
+    required String certificateFileName,
+    required Uint8List privateKeyBytes,
+    required String privateKeyFileName,
+    String? description,
+  }) {
+    return _repository.uploadCertificateFiles(
+      certificateBytes: certificateBytes,
+      certificateFileName: certificateFileName,
+      privateKeyBytes: privateKeyBytes,
+      privateKeyFileName: privateKeyFileName,
+      description: description,
+    );
   }
 
   Future<void> deleteCertificate(int id) async {
