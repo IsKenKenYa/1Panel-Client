@@ -12,7 +12,7 @@
 | `api_timeout_policy.md` | 110 | 接口超时策略 |
 | `architecture_audit_20261203.md` | 687 | KenPanel 项目全景与架构体检报告 |
 | `architecture_decisions.md` | 194 | 架构决策记录 |
-| `architecture_governance_log.md` | 10552 | 架构治理迭代记录 |
+| `architecture_governance_log.md` | 10590 | 架构治理迭代记录 |
 | `architecture_governance_roi.md` | 132 | 架构治理 ROI 排序（2026-12-04，I-80 更新） |
 | `architecture_map.md` | 399 | KenPanel 架构地图与数据流 |
 | `cross_feature_dependencies.md` | 88 | 功能模块之间的横向依赖 |
@@ -20,7 +20,7 @@
 | `developer_knowledge_mcp.md` | 61 | Developer Knowledge MCP 使用指南 |
 | `development_environment_setup.md` | 476 | 1Panel 移动端APP - 开发环境设置文档 |
 | `documentation_map.md` | 229 | 文档体系现状 |
-| `duplicate_endpoint_inventory.md` | 77 | 重复端点清单 |
+| `duplicate_endpoint_inventory.md` | 81 | 重复端点清单 |
 | `duplicate_function_inventory.md` | 54 | 重复函数清单 |
 | `duplicate_type_inventory.md` | 82 | 同名类型清单 |
 | `envelope_unwrapping_inventory.md` | 83 | 信封解包清单 |
