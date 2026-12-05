@@ -618,6 +618,22 @@ class MockFilesService extends _i1.Mock implements _i3.FilesService {
           as _i4.Future<void>);
 
   @override
+  _i4.Future<List<_i2.FileConvertLogEntry>> loadConvertLogs({
+    int? page = 1,
+    int? pageSize = 20,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#loadConvertLogs, [], {
+              #page: page,
+              #pageSize: pageSize,
+            }),
+            returnValue: _i4.Future<List<_i2.FileConvertLogEntry>>.value(
+              <_i2.FileConvertLogEntry>[],
+            ),
+          )
+          as _i4.Future<List<_i2.FileConvertLogEntry>>);
+
+  @override
   _i4.Future<Map<String, String>> getFileRemarks(List<String>? paths) =>
       (super.noSuchMethod(
             Invocation.method(#getFileRemarks, [paths]),
