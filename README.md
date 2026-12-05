@@ -68,7 +68,7 @@ The client adapts 1Panel and DPanel at different depths; the available capabilit
 
 ### 1Panel (Full Adaptation)
 
-1Panel coverage includes **58 V2 API modules and 845+ distinct API paths**.
+1Panel coverage includes **58 V2 API modules and 831+ distinct API paths**.
 
 #### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
@@ -191,9 +191,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 The app uses a Dio-based network layer and routes each panel through `PanelRegistry`: 1Panel uses the signed V2 OpenAPI with HMAC-SHA256, while DPanel uses account login and a session token. Both share retries, timeouts, interceptors, and logging.
 
-### 🎯 **API Implementation Status: Production Ready (845+ API Paths)**
+### 🎯 **API Implementation Status: Production Ready (831+ API Paths)**
 
-After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 924 call sites across 845 distinct paths:
+After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 904 call sites across 831 distinct paths:
 
 #### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
@@ -252,7 +252,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Round 2**: Deep module analysis and gap identification
 - ✅ **Round 3**: Final integrity verification - Production ready status confirmed
 - ✅ **Round 4**: OpenAPI V2 specification analysis with 100% coverage verification
-- ✅ **Current Status**: All 58 API modules implemented with 126 data models
+- ✅ **Current Status**: All 58 API modules implemented with 125 data models
 
 ### Network Features
 
@@ -263,22 +263,22 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **DPanel Session**: Account login, access token, safety entrance cookie, and TOTP verification
 - ✅ **API Path Management**: Automatic `/api/v2` prefix handling for 1Panel endpoints
 - ✅ **Constants Management**: Unified API configuration and path management
-- ✅ **Complete Type Safety**: All 845+ distinct API paths with strongly-typed models
+- ✅ **Complete Type Safety**: All 831+ distinct API paths with strongly-typed models
 - ✅ **Unified Architecture**: Consistent patterns across all API clients
 - ✅ **Build Integration**: Automated code generation for models and serialization
 - ✅ **Timeout Management**: Configurable timeouts for all operations
 - ✅ **Multi-server Support**: Manage multiple 1Panel and DPanel instances
 - ✅ **Complete V2 API Coverage**: All documented endpoints across 58 V2 API modules
-- ✅ **Strong-Typed Models**: 126 comprehensive data model files with JSON serialization
+- ✅ **Strong-Typed Models**: 125 comprehensive data model files with JSON serialization
 - ✅ **Privacy Protection**: Automatic public IP masking in logs
 
 ### API Integration Status
 
 #### ✅ **Complete Implementation Overview**
-**Total Coverage**: 845+ distinct API paths (924 call sites) across all functional areas from official 1Panel V2 documentation
+**Total Coverage**: 831+ distinct API paths (904 call sites) across all functional areas from official 1Panel V2 documentation
 
-**API Files**: 58 V2 API modules with 37 client files and complete implementation
-**Data Models**: 126 comprehensive model files covering all functional areas with JSON serialization
+**API Files**: 58 V2 API modules with 36 client files and complete implementation
+**Data Models**: 125 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
 #### ✅ **Complete API Implementation (All 58 V2 API modules)**
@@ -316,7 +316,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 
 #### 🔧 **Architecture Highlights**
 
-**Complete Data Model Coverage** (126 files):
+**Complete Data Model Coverage** (125 files):
 - `common_models.dart` - Shared models (OperateByID, PageResult, etc.)
 - `ai_models.dart` - AI and Ollama management models
 - `app_models.dart`, `app_config_models.dart`, `app_store_models.dart` - Application management
@@ -465,7 +465,7 @@ lib/
 │       └── app_localizations.dart   # Localizations ✅
 ├── data/               # Data layer
 │   ├── panels/         # Panel adapters and registry (1Panel, DPanel)
-│   └── models/         # Strong-typed data models (126 files)
+│   └── models/         # Strong-typed data models (125 files)
 │       ├── common_models.dart       # Shared models ✅
 │       ├── ai_models.dart           # AI management models ✅
 │       ├── app_models.dart          # Application models ✅
