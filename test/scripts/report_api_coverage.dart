@@ -170,6 +170,9 @@ void main(List<String> args) {
     final source = file.readAsStringSync();
     for (final match in methodPattern.allMatches(source)) {
       final method = match.group(1)!;
+      if (method.startsWith('_')) {
+        continue;
+      }
       final used = _methodUsedOutsideApi(root, method);
       if (!used) {
         callers.add('$name.$method');

@@ -780,10 +780,6 @@ class DatabaseV2Api {
     );
   }
 
-  Future<List<DatabaseStatus>> getDatabaseStatuses() async {
-    return DatabaseStatus.values;
-  }
-
   Map<String, dynamic> _unwrapData(Map<String, dynamic>? response) {
     return ApiResponseParser.asMap(response, fallbackToRootMap: true);
   }

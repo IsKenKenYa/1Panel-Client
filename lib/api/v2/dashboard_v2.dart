@@ -110,12 +110,6 @@ class DashboardV2Api {
   }
 
   /// 获取仪表盘基础信息 (带详细)
-  Future<Response<void>> getDashboardBaseDetailed(String ioOption, String netOption) async {
-    return await _client.get<void>(
-      ApiConstants.buildApiPath('/dashboard/base/$ioOption/$netOption'),
-    );
-  }
-
   /// 获取当前节点信息
   ///
   /// GET /dashboard/current/node
