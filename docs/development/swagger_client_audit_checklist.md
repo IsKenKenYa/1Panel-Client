@@ -65,7 +65,7 @@
 | 已覆盖路径 | 808 | 剩余 2 条在 `test/scripts/api_coverage_exclusions.txt` |
 | 客户端路径 | 907 | 同一路径被多个客户端定义时重复计入 |
 | 重复端点 | 41 | `test/scripts/duplicate_endpoint_baseline.txt` |
-| 无调用方方法 | 5 | 客户端内部互相调用与私有方法都不计入；SSH 连接保存的映射式别名已按类型化实现删除 |
+| 无调用方方法 | 4 | 客户端内部互相调用与私有方法都不计入；命令导入已改为服务端解析 |
 
 ## 4. `setting_v2` 抽查记录
 
