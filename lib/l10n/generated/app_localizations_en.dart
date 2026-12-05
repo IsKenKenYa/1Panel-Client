@@ -4921,6 +4921,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appStoreSearchHint => 'Search apps';
 
   @override
+  String get appMoveToTop => 'Move to top';
+
+  @override
   String get appStoreSync => 'Sync Apps';
 
   @override

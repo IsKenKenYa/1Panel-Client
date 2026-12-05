@@ -9230,6 +9230,12 @@ abstract class AppLocalizations {
   /// **'Search apps'**
   String get appStoreSearchHint;
 
+  /// No description provided for @appMoveToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to top'**
+  String get appMoveToTop;
+
   /// No description provided for @appStoreSync.
   ///
   /// In en, this message translates to:

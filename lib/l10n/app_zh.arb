@@ -2004,6 +2004,7 @@
   "appDetailSupported": "支持",
   "appDetailUnsupported": "不支持",
   "appStoreSearchHint": "搜索应用",
+  "appMoveToTop": "置顶显示",
   "appStoreSync": "同步应用",
   "appStoreSyncSuccess": "同步应用列表成功",
   "appStoreSyncFailed": "同步应用列表失败",

@@ -4748,6 +4748,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appStoreSearchHint => '搜索应用';
 
   @override
+  String get appMoveToTop => '置顶显示';
+
+  @override
   String get appStoreSync => '同步应用';
 
   @override

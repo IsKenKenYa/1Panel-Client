@@ -2084,6 +2084,7 @@
   "appDetailSupported": "Supported",
   "appDetailUnsupported": "Not Supported",
   "appStoreSearchHint": "Search apps",
+  "appMoveToTop": "Move to top",
   "appStoreSync": "Sync Apps",
   "appStoreSyncSuccess": "Apps synced successfully",
   "appStoreSyncFailed": "Failed to sync apps",
