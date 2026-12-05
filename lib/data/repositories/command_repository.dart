@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:onepanel_client/api/v2/command_v2.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
@@ -44,6 +47,29 @@ class CommandRepository {
   Future<void> importCommands(List<CommandOperate> items) async {
     final api = await _ensureApi();
     await api.importCommand(items);
+  }
+
+  Future<List<CommandInfo>> uploadCommandsCsv({
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    if (bytes.isEmpty) {
+      return const <CommandInfo>[];
+    }
+    final api = await _ensureApi();
+    final formData = FormData.fromMap(<String, dynamic>{
+      'file': MultipartFile.fromBytes(bytes, filename: fileName),
+    });
+    final response = await api.uploadCommands(formData);
+    final data = response.data;
+    final items = data?['items'];
+    if (items is! List) {
+      return const <CommandInfo>[];
+    }
+    return items
+        .whereType<Map>()
+        .map((item) => CommandInfo.fromJson(Map<String, dynamic>.from(item)))
+        .toList(growable: false);
   }
 
   Future<String> exportCommandsPath() async {
