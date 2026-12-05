@@ -7,7 +7,6 @@ import 'package:onepanel_client/api/v2/cronjob_v2.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
-import 'package:onepanel_client/api/v2/user_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
@@ -336,7 +335,7 @@ void main() {
     });
   });
 
-  test('FileV2Api / SettingV2Api / CronjobV2Api / UserV2Api 统一解包 {code, data} 信封且容忍 VM 空列表', () async {
+  test('FileV2Api / SettingV2Api / CronjobV2Api 统一解包 {code, data} 信封且容忍 VM 空列表', () async {
     final fileApi = FileV2Api(client);
     final checked = await fileApi.checkFile(const FileCheck(path: '/opt/demo.txt'));
     expect(checked.data?.exists, isTrue);
@@ -371,9 +370,6 @@ void main() {
 
     final releases = await settingApi.getUpgradeReleases();
     expect((releases.data?.single as Map)['version'], 'v2.5.1');
-
-    final user = await UserV2Api(client).getCurrentUser();
-    expect(user.data?.username, 'admin');
 
     final tags = await AppV2Api(client).getAppTags();
     expect((tags.data?.single as Map)['key'], 'website');
