@@ -171,55 +171,6 @@ class SystemSettings extends Equatable {
       ];
 }
 
-/// 系统信息
-@JsonSerializable()
-class SystemInfo extends Equatable {
-  final String? version;
-  final String? build;
-  final String? arch;
-  final String? os;
-  final String? goVersion;
-  final String? dockerVersion;
-  final String? uptime;
-  final int? totalMemory;
-  final int? usedMemory;
-  final int? totalDisk;
-  final int? usedDisk;
-
-  const SystemInfo({
-    this.version,
-    this.build,
-    this.arch,
-    this.os,
-    this.goVersion,
-    this.dockerVersion,
-    this.uptime,
-    this.totalMemory,
-    this.usedMemory,
-    this.totalDisk,
-    this.usedDisk,
-  });
-
-  factory SystemInfo.fromJson(Map<String, dynamic> json) =>
-      _$SystemInfoFromJson(json);
-  Map<String, dynamic> toJson() => _$SystemInfoToJson(this);
-
-  @override
-  List<Object?> get props => [
-        version,
-        build,
-        arch,
-        os,
-        goVersion,
-        dockerVersion,
-        uptime,
-        totalMemory,
-        usedMemory,
-        totalDisk,
-        usedDisk
-      ];
-}
-
 /// 系统时间
 @JsonSerializable()
 class SystemTime extends Equatable {

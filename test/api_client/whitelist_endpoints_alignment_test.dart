@@ -91,7 +91,7 @@ void main() {
         final api = DatabaseV2Api(client);
         await api.searchDatabaseBackups(
           7,
-          const RecordSearch(page: 1, pageSize: 10),
+          const DatabaseRecordSearch(page: 1, pageSize: 10),
         );
 
         expect(requestMethod, 'POST');

@@ -1,7 +1,3 @@
 # 同名公开类型存量基线。
-# 每行「类型名 定义文件数」，只允许下调。
+# 每行「类型名 定义文件数」，只允许下调。当前没有存量同名类型。
 # 处理方案见 docs/development/duplicate_type_inventory.md。
-CommonBackup 2
-CommonRecover 2
-RecordSearch 2
-SystemInfo 2

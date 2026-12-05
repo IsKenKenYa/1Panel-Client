@@ -232,7 +232,7 @@ class DatabaseV2Api {
 
   Future<Response<PageResult<Map<String, dynamic>>>> searchDatabaseBackups(
     int id,
-    RecordSearch request,
+    DatabaseRecordSearch request,
   ) async {
     final response = await _client.post<Map<String, dynamic>>(
       '${ApiConstants.buildApiPath('/databases')}/$id/backups',

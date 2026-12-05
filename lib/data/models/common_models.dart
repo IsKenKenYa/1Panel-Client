@@ -309,12 +309,13 @@ class OperationWithName extends Equatable {
 }
 
 /// 记录搜索模型
-class RecordSearch extends PageRequest {
+/// 数据库备份记录搜索模型
+class DatabaseRecordSearch extends PageRequest {
   final String? info;
   final String? startTime;
   final String? endTime;
 
-  const RecordSearch({
+  const DatabaseRecordSearch({
     this.info,
     this.startTime,
     this.endTime,
@@ -322,8 +323,8 @@ class RecordSearch extends PageRequest {
     super.pageSize,
   });
 
-  factory RecordSearch.fromJson(Map<String, dynamic> json) {
-    return RecordSearch(
+  factory DatabaseRecordSearch.fromJson(Map<String, dynamic> json) {
+    return DatabaseRecordSearch(
       info: json['info'] as String?,
       startTime: json['startTime'] as String?,
       endTime: json['endTime'] as String?,
@@ -343,82 +344,6 @@ class RecordSearch extends PageRequest {
 
   @override
   List<Object?> get props => [...super.props, info, startTime, endTime];
-}
-
-/// 通用备份模型
-class CommonBackup extends Equatable {
-  final String type;
-  final String name;
-  final String? detailName;
-  final String? secret;
-
-  const CommonBackup({
-    required this.type,
-    required this.name,
-    this.detailName,
-    this.secret,
-  });
-
-  factory CommonBackup.fromJson(Map<String, dynamic> json) {
-    return CommonBackup(
-      type: json['type'] as String,
-      name: json['name'] as String,
-      detailName: json['detailName'] as String?,
-      secret: json['secret'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'type': type,
-      'name': name,
-      if (detailName != null) 'detailName': detailName,
-      if (secret != null) 'secret': secret,
-    };
-  }
-
-  @override
-  List<Object?> get props => [type, name, detailName, secret];
-}
-
-/// 通用恢复模型
-class CommonRecover extends Equatable {
-  final String type;
-  final String name;
-  final String? detailName;
-  final String? secret;
-  final String? file;
-
-  const CommonRecover({
-    required this.type,
-    required this.name,
-    this.detailName,
-    this.secret,
-    this.file,
-  });
-
-  factory CommonRecover.fromJson(Map<String, dynamic> json) {
-    return CommonRecover(
-      type: json['type'] as String,
-      name: json['name'] as String,
-      detailName: json['detailName'] as String?,
-      secret: json['secret'] as String?,
-      file: json['file'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'type': type,
-      'name': name,
-      if (detailName != null) 'detailName': detailName,
-      if (secret != null) 'secret': secret,
-      if (file != null) 'file': file,
-    };
-  }
-
-  @override
-  List<Object?> get props => [type, name, detailName, secret, file];
 }
 
 /// 状态枚举
