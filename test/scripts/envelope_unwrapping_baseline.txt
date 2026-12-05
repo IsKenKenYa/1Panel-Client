@@ -1,7 +1,6 @@
 # 手工解信封存量基线。
 # 每行「文件 数量」，只允许下调。
 # 统一入口见 lib/api/v2/api_response_parser.dart，规则见 docs/development/envelope_unwrapping_inventory.md。
-lib/api/v2/command_v2.dart 5
 lib/api/v2/cronjob_v2.dart 6
 lib/api/v2/ssh_v2.dart 6
 lib/api/v2/file_v2.dart 1

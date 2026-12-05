@@ -90,7 +90,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 6 | T-B31 原生通道剩余 4 处直接取用 | 2 | 2 | 2 | 0.50 | `native_channel_write_handlers.dart` 2 处：镜像推送依赖请求体模型改写，防火墙一处依赖 `FirewallRepository` 改造；`native_channel_database_deep_handlers.dart` 2 处是测试注入工厂，保留 |
 | 6 | T-B12 超时与重试策略表收尾（6 处在途文件的字面量） | 3 | 2 | 2 | 0.75 | 需要 `app_v2`、`setting_v2`、`update_v2`、`ssh_v2` 的在途改动提交 |
 | 7 | 请求体缺字段剩余批次（基线 19 条：备份 5、容器镜像 5、`ai` 与 `file` 各 1，其余为 `docker_v2` 与 `container_v2` 的重复端点） | 3 | 3 | 2 | 0.50 | 需要备份页与容器页确认参数来源；`docker_v2` 一侧端点归属见 T-B27 |
-| 8 | T-B05 信封解包剩余 21 处 | 3 | 3 | 2 | 0.50 | 六个客户端按批次收敛；统一入口见 `api_response_parser.dart` |
+| 8 | T-B05 信封解包剩余 16 处 | 3 | 3 | 2 | 0.50 | 五个客户端按批次收敛；统一入口见 `api_response_parser.dart` |
 | 9 | T-B08 超大 Provider 分离 | 3 | 4 | 2 | 0.38 | 会牵动在途的 Provider 文件 |
 | 10 | T-B09 模块清单单一来源 | 3 | 3 | 3 | 0.33 | 需要 `client_module.dart` 的在途改动提交 |
 | 11 | T-B06 模型单一来源 | 4 | 3 | 4 | 0.33 | 同名类型已清零（I-223、I-224），该项收尾 |

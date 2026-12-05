@@ -25,7 +25,9 @@ class CommandV2Api {
       ApiConstants.buildApiPath('/core/commands/list'),
       data: <String, dynamic>{'type': type},
     );
-    final items = _parseCommandInfoList(response.data?['data']);
+    final items = _parseCommandInfoList(
+      ApiResponseParser.unwrap(response.data),
+    );
     return Response<List<CommandInfo>>(
       data: items,
       statusCode: response.statusCode,
@@ -45,7 +47,9 @@ class CommandV2Api {
       ApiConstants.buildApiPath('/core/commands/list'),
       data: payload,
     );
-    final items = _parseCommandInfoList(response.data?['data']);
+    final items = _parseCommandInfoList(
+      ApiResponseParser.unwrap(response.data),
+    );
 
     var command = const CommandInfo();
     var found = false;
@@ -95,7 +99,7 @@ class CommandV2Api {
       data: request?.toJson(),
     );
     return Response<String>(
-      data: response.data?['data'] as String? ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -120,7 +124,7 @@ class CommandV2Api {
     );
     return Response<PageResult<CommandInfo>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => CommandInfo.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -148,7 +152,9 @@ class CommandV2Api {
       data: <String, dynamic>{'type': type},
     );
     return Response<List<CommandTree>>(
-      data: _parseCommandTreeList(response.data?['data']),
+      data: _parseCommandTreeList(
+        ApiResponseParser.unwrap(response.data),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
