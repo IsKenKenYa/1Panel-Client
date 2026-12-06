@@ -37,6 +37,17 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.9"
+          channel: stable
+
+      - name: Build Flutter Windows bundle
+        run: |
+          flutter pub get
+          flutter build windows --debug
+
       - name: Build Native Host
         run: dotnet build windows/runner/native_host/OnePanelNativeHost/OnePanelNativeHost.csproj -c Debug
 

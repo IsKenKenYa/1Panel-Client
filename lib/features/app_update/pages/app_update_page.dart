@@ -413,6 +413,10 @@ class AppUpdatePage extends StatelessWidget {
       TargetPlatform.windows => 'Windows',
       TargetPlatform.linux => 'Linux',
       TargetPlatform.fuchsia => 'Fuchsia',
+      // Flutter-OH adds TargetPlatform.ohos; official Flutter considers this
+      // case unreachable.
+      // ignore: unreachable_switch_case
+      _ => snapshot.isOhos ? 'HarmonyOS' : 'Unknown',
     };
   }
 
