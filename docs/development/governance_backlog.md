@@ -161,9 +161,9 @@
 ### T-B02 模块目录模板迁移
 
 - 对应问题：P1-19。
-- 状态：进行中（公共残留目录已合并；I-237 完成导航组件归入外壳模块；模块内部模板尚未统一）。
-- 完成内容：I-41 删除 `lib/pages`（设置页 3 个文件迁入 `lib/features/settings/`，2 个 13 行薄转发页因无调用方直接删除）与 `lib/ui/mobile`；新增 `test/scripts/check_directory_layout.dart` 规定 `lib/` 顶层 8 个允许目录，`lib/widgets` 列为待迁移项；I-237 将 `lib/widgets/navigation` 三个组件迁入 `lib/features/shell/widgets/navigation` 并删除根级目录。
-- 剩余范围：定义模块模板文档并按模块逐批迁移内部布局。
+- 状态：进行中（I-255 完成模块目录模板文档；模块内部布局按批次迁移）。
+- 完成内容：I-41 删除 `lib/pages`（设置页 3 个文件迁入 `lib/features/settings/`，2 个 13 行薄转发页因无调用方直接删除）与 `lib/ui/mobile`；新增 `test/scripts/check_directory_layout.dart` 规定 `lib/` 顶层 8 个允许目录，`lib/widgets` 列为待迁移项；I-237 将 `lib/widgets/navigation` 三个组件迁入 `lib/features/shell/widgets/navigation` 并删除根级目录；I-255 新增 `docs/development/module_layout_template.md`，定义标准四级目录、规模规则、依赖方向与现有例外。
+- 剩余范围：按模板逐模块迁移内部布局（`ai` Provider 位置、`settings` 页面位置）。
 - 验收：每个迁移后的模块目录结构一致；旧路径全部删除；测试 import 同步更新；`lib/` 顶层目录与守卫清单一致。
 - 风险：纯目录搬迁没有价值，迁移时必须同时解决该模块的一个具体问题。
 
