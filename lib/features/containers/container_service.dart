@@ -396,6 +396,10 @@ class ContainerService extends BaseComponent {
     });
   }
 
+  Future<void> pushImage(ImagePush request) {
+    return runGuarded(() => _repository.pushImage(request));
+  }
+
   Future<void> createRepo(ContainerRepoOperate request) {
     return runGuarded(() async {
       final api = await _ensureApi();

@@ -1183,22 +1183,20 @@ class NativeChannelWriteHandlers {
           'error': 'image, name and repository are required',
         };
       }
-      final api = await ApiClientManager.instance.getContainerApi();
-      final repos = (await api.getRepos()).data ?? const <ContainerRepo>[];
+      final service = ContainerService();
+      final repos = await service.listRepos();
       final repo = repos.firstWhere(
         (item) => '${item.id}' == repository || item.name == repository,
         orElse: () => throw StateError('repository not found: $repository'),
       );
       final taskID = DateTime.now().millisecondsSinceEpoch.toString();
-      final client = await ApiClientManager.instance.getCurrentClient();
-      await client.post<Map<String, dynamic>>(
-        ApiConstants.buildApiPath('/containers/image/push'),
-        data: {
-          'name': name,
-          'repoID': repo.id,
-          'tagName': image,
-          'taskID': taskID,
-        },
+      await service.pushImage(
+        ImagePush(
+          taskID: taskID,
+          repoID: repo.id,
+          tagName: image,
+          name: name,
+        ),
       );
       return {'success': true, 'taskId': taskID};
     } catch (e) {

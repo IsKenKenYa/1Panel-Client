@@ -87,7 +87,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 4 | T-C13 统一文档里的「API 模块数」与「功能模块数」两种口径 | 2 | 1 | 1 | 2.00 | 待人类决定措辞 |
 | 5 | T-B20 策略用例改为行为断言（`test/features` 下的 `*_policy_test.dart`） | 2 | 2 | 1 | 1.00 | 需要 T-B19 先决定门禁范围 |
 | 5 | T-C14 孤立文件中三条未接线原生通道的处理 | 3 | 2 | 2 | 0.75 | 待人类决定接线还是两侧一起删 |
-| 6 | T-B31 原生通道剩余 4 处直接取用 | 2 | 2 | 2 | 0.50 | `native_channel_write_handlers.dart` 2 处：镜像推送依赖请求体模型改写，防火墙一处依赖 `FirewallRepository` 改造；`native_channel_database_deep_handlers.dart` 2 处是测试注入工厂，保留 |
+| 6 | T-B31 原生通道剩余 3 处直接取用 | 2 | 2 | 2 | 0.50 | `native_channel_write_handlers.dart` 1 处为防火墙，需要 `FirewallRepository` 补方法；`native_channel_database_deep_handlers.dart` 2 处是测试注入工厂，保留 |
 | 6 | T-B12 超时与重试策略表收尾（6 处在途文件的字面量） | 3 | 2 | 2 | 0.75 | 需要 `app_v2`、`setting_v2`、`update_v2`、`ssh_v2` 的在途改动提交 |
 | 7 | 请求体缺字段剩余批次（基线 7 条：智能体账户验证 1、渠道更新 6） | 3 | 3 | 2 | 0.50 | 需要智能体渠道表单参数来源 |
 | 9 | T-B08 超大 Provider 分离 | 3 | 4 | 2 | 0.38 | 会牵动在途的 Provider 文件 |

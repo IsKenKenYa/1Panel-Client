@@ -2,4 +2,4 @@
 # 每行「文件路径|直接取用次数」，只允许下调。
 # 处理方向见 docs/development/governance_backlog.md 的 T-B31。
 lib/core/channel/native_channel_database_deep_handlers.dart|2
-lib/core/channel/native_channel_write_handlers.dart|2
+lib/core/channel/native_channel_write_handlers.dart|1

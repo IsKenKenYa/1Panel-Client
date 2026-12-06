@@ -58,6 +58,12 @@ class ContainerRepository {
     return response.data ?? const <Map<String, dynamic>>[];
   }
 
+  /// 推送镜像到仓库。
+  Future<void> pushImage(ImagePush request) async {
+    final api = await ensureApi();
+    await api.pushImage(request);
+  }
+
   /// 容器网络列表（分页）。
   Future<PageResult<Map<String, dynamic>>> searchContainerNetworks({
     int page = 1,
