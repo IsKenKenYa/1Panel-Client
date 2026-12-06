@@ -43,7 +43,7 @@ import 'package:onepanel_client/features/settings/cache_settings_page.dart';
 import 'package:onepanel_client/features/app_update/pages/app_update_page.dart';
 import 'package:onepanel_client/features/settings/about_page.dart';
 import 'package:onepanel_client/features/settings/app_lock_settings_page.dart';
-import 'package:onepanel_client/features/settings/screens/theme_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/theme_settings_page.dart';
 import 'package:onepanel_client/features/settings/system_settings_page.dart';
 import 'package:onepanel_client/features/settings/feedback_center_page.dart';
 import 'package:onepanel_client/features/settings/language_settings_page.dart';

@@ -85,6 +85,7 @@
 | 模块目录模板 | I-255 | 新增模块目录模板，定义标准四级目录、规模规则、依赖方向与现有例外；T-B02 剩余范围收敛 |
 | AI Provider 归一 | I-256 | AI 两个根级 Provider 迁入 `providers/`，引用与导出同步；T-B02 只剩 `settings` 页面位置 |
 | settings Provider 归一 | I-257 | 设置模块两个根级 Provider 迁入 `providers/`，引用与横向依赖基线同步；T-B02 只剩 `settings` 页面 |
+| 主题页归位 | I-258 | 主题设置页从 `screens/` 迁入 `pages/`，`screens` 目录删除；设置其余页面后续批次迁移 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11646,3 +11647,29 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - `settings` 页面仍分散在模块根目录，下一批迁移到 `pages/`。
+
+## I-258 settings 主题页迁入 pages
+
+- 日期：2026-12-06
+- 主题：目录归一：设置模块 `screens/theme_settings_page.dart` 迁入 `pages/`，`screens` 目录删除。
+- 对应问题：同一模块内页面目录出现 `screens/` 与计划中的 `pages/` 并存。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 目录 | 主题设置页迁入 `lib/features/settings/pages/`，删除空 `screens/` 目录 |
+| 引用 | 路由入口与三处测试导入同步 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/settings test/features/shell/server_module_route_factory_test.dart` | 86 项通过 |
+| `report_page_coverage --strict`、`check_unreferenced_files` | 通过 |
+| `test_runner unit` | 待本轮收尾复核 |
+
+### 已知局限
+
+- 设置模块其余 17 个页面仍在根目录，后续批次迁入 `pages/`。

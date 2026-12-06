@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/theme/app_text_scale.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
-import 'package:onepanel_client/features/settings/screens/theme_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/theme_settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

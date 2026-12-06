@@ -25,7 +25,7 @@ import 'package:onepanel_client/features/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/app_update/pages/app_update_page.dart';
 import 'package:onepanel_client/features/settings/about_page.dart';
 import 'package:onepanel_client/features/settings/app_lock_settings_page.dart';
-import 'package:onepanel_client/features/settings/screens/theme_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/theme_settings_page.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/shell_navigation.dart';
 import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.dart';
