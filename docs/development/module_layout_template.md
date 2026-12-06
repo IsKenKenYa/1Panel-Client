@@ -55,7 +55,6 @@ pages -> providers -> services -> lib/data/repositories -> lib/api/v2
 | `shell` | 无 `pages/`，壳页面位于 `lib/features/shell/` 根目录与 `widgets/` | 桌面壳与导航组件归 shell 模块，保留现状 |
 | `monitoring` / `security` / `server` | 只有 `widgets/` | 组件被其他模块复用，保留现状 |
 | `onboarding` | 无子目录 | 单页流程，允许根目录文件 |
-| `ai` | Provider 在 `pages/` 与 `providers/` 并存 | 后续批次统一到 `providers/` |
 | `settings` | 页面分散在 `lib/features/settings/` 根目录 | 后续批次按页面拆分到 `pages/` |
 
 ## 检查方式

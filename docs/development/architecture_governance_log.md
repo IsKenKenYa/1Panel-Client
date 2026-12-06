@@ -83,6 +83,7 @@
 | 防火墙通道归口 | I-253 | 十项防火墙写操作改走服务与仓库，写通道直接取用清零；T-B31 只有两处门禁例外 |
 | 端点超时归一 | I-254 | 应用安装、应用图标、升级版本与 SSH 查询改用命名超时常量，端点级字面量清零 |
 | 模块目录模板 | I-255 | 新增模块目录模板，定义标准四级目录、规模规则、依赖方向与现有例外；T-B02 剩余范围收敛 |
+| AI Provider 归一 | I-256 | AI 两个根级 Provider 迁入 `providers/`，引用与导出同步；T-B02 只剩 `settings` 页面位置 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11590,3 +11591,30 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 模板是评审依据，尚未接入机器校验；模块内部布局仍按批次人工核对。
+
+## I-256 AI Provider 迁入标准目录
+
+- 日期：2026-12-06
+- 主题：目录归一：AI 模块两个根级 Provider 迁入 `providers/`，引用与导出同步。
+- 对应问题：AI 模块的 `ai_provider.dart` 与 `mcp_server_provider.dart` 位于模块根目录，与模板的 `providers/` 约定不一致。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 目录 | 两个 Provider 迁入 `lib/features/ai/providers/`，内部相对导入同步 |
+| 引用 | 模块注册、AI 页面、四个 Tab 组件、模块导出与七处测试导入同步 |
+| 文档 | 模板例外表移除 AI；T-B02 剩余范围只保留 `settings` 页面位置 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/ai test/widget_test/ai_page_scaffold_test.dart` | 78 项通过 |
+| `report_page_coverage --strict`、`check_unreferenced_files` | 通过 |
+| `test_runner unit` | 1368 项通过、4 项跳过 |
+
+### 已知局限
+
+- 模块内部布局仍以模板人工核对为主，尚未接入机器校验。

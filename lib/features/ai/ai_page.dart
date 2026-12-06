@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/features/ai/agents/widgets/ai_agents_tab_widget.dart';
-import 'package:onepanel_client/features/ai/mcp_server_provider.dart';
+import 'package:onepanel_client/features/ai/providers/mcp_server_provider.dart';
 import 'package:onepanel_client/features/ai/providers/model_downloader_provider.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_domain_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_gpu_tab_widget.dart';
@@ -13,7 +13,7 @@ import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_li
 
 import 'package:provider/provider.dart';
 
-import 'ai_provider.dart';
+import 'providers/ai_provider.dart';
 
 class AIPage extends StatefulWidget {
   const AIPage({super.key});

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/mcp_models.dart';
-import 'package:onepanel_client/features/ai/mcp_server_provider.dart';
+import 'package:onepanel_client/features/ai/providers/mcp_server_provider.dart';
 import 'package:onepanel_client/features/ai/mcp_server_service.dart';
 
 class MockMcpServerService extends Mock implements McpServerService {}

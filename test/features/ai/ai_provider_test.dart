@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/ai_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
-import 'package:onepanel_client/features/ai/ai_provider.dart';
+import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/features/ai/ai_repository.dart';
 
 class MockAIRepository extends Mock implements AIRepository {}
