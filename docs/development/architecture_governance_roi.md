@@ -1,4 +1,4 @@
-# 架构治理 ROI 排序（2026-12-05，I-238 更新）
+# 架构治理 ROI 排序（2026-12-06，I-265 更新）
 
 这份表回答一个问题：剩下的治理任务里，先做哪些能用较少投入换来较大结构收益。
 
@@ -19,22 +19,22 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 项目 | 数值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 info、0 warning、0 error | `flutter analyze --no-pub` |
-| 单元门禁 | 通过 1368 项、跳过 4 项 | `test_runner unit` |
+| 单元门禁 | 通过 1875 项、跳过 4 项 | `test_runner unit` |
 | UI 门禁 | 通过 | `test_runner ui` |
 | 架构边界 | 通过（`feature_to_shell`、`core_to_features`、`feature_reexport_core` 均在冻结基线内） | `check_architecture_boundaries.dart` |
 | 横向依赖 | 通过（边数与 import 处数在冻结基线内） | `check_cross_feature_imports.dart` |
 | 同名类型 | 0 个名字、0 处定义 | `check_duplicate_types.dart` |
-| 重复函数 | 1 组、3 处实现 | `check_duplicate_functions.dart` |
-| 手工解信封 | 通过 | `check_envelope_unwrapping.dart` |
-| 请求体缺字段 | 19 条 | `check_api_request_bodies.dart` |
-| 孤立文件 | 5 个已登记、0 个未登记 | `check_unreferenced_files.dart` |
+| 重复函数 | 1 组、2 处实现 | `check_duplicate_functions.dart` |
+| 手工解信封 | 通过（0 处） | `check_envelope_unwrapping.dart` |
+| 请求体缺字段 | 6 条 | `check_api_request_bodies.dart` |
+| 孤立文件 | 2 个已登记、0 个未登记 | `check_unreferenced_files.dart` |
 | 空捕获 | 通过 | `check_empty_catches.dart` |
 | 裸日志调用 | 0 处 | `check_log_packages.dart` |
-| 代码规模 | 33 个功能模块、124 个模型文件、36 个客户端、830 条路径、885 处调用 | `check_doc_metrics.dart` |
+| 代码规模 | 33 个功能模块、124 个模型文件、36 个客户端、830 条路径、884 处调用 | `check_doc_metrics.dart` |
 | 行覆盖率 | 已退出门禁（I-143）；需要时手动 `flutter test --coverage` 后用 `report_changed_coverage.dart` 查看 | `flutter-coverage.yml` 已删除 |
-| 接口覆盖 | 801/810，9 条在排除清单里有理由；客户端方法无调用方 4 个全部登记为契约保留 | `report_api_coverage.dart --strict` |
+| 接口覆盖 | 801/810，9 条在排除清单里有理由；客户端方法无调用方 4 个全部登记保留 | `report_api_coverage.dart --strict` |
 | 页面覆盖 | Dart 167/167（缺口 0）；原生页面对应用例齐全 | `report_page_coverage.dart --strict` |
-| 门禁脚本 | 26 个接入 unit；CI 的 `flutter-ci.yml` 与 unit 用同一批命令 | `test_runner.dart`、`flutter-ci.yml` |
+| 门禁脚本 | 27 个接入 unit；CI 的 `flutter-ci.yml` 与 unit 用同一批命令，另含提交消息复查与基线防上调校验 | `test_runner.dart`、`flutter-ci.yml` |
 
 ## 已完成的迭代（按主题归并）
 
@@ -55,7 +55,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 重复函数收口 | I-63 至 I-71 | 重复函数扫描接入门禁，6 组降到 2 组；防火墙页签、发布通道文案、运行态初始化、容器汇总类型与文件工具共 15 处实现合并或改名 |
 | Provider 状态骨架 | I-81 | 近似重复扫描找出编排模块五个 Provider 的同构状态流转，收进基类；五个文件从 384 行减到 241 行，70 项用例通过 |
 | 同构页面合并 | I-82 | 防盗链与 CORS 两个 96 行页面合并成一个按参数配置的页面，顺带修正开关请求体里 `enable` 被旧值覆盖的问题，新增四条页面用例 |
-| 错误文案治理 | I-83 至 I-87 | 文件、数据库、虚拟机、网站与五个小模块共 45 处原始异常文本清零，剩 `ai` 页面 5 处；新增 `check_raw_error_strings` 门禁与逐次下调的基线，清单见 `error_presentation_inventory.md` |
+| 错误文案治理 | I-83 至 I-87、I-262 | 文件、数据库、虚拟机、网站、AI 与五个小模块原始异常文本全部清零（0 处）；新增 `check_raw_error_strings` 门禁与空基线，清单见 `error_presentation_inventory.md` |
 | 异常类型化 | I-90 | 「未配置服务器」从比对异常文本改为 `NoServerConfiguredException`：7 处抛出、14 处判断、6 段仓库翻译代码删除；新增 `check_no_server_magic_string` 门禁 |
 | 门禁复测 | I-91 | 十七个守卫全绿，`unit` 1389 项、`ui` 655 项；覆盖率重新测量为 8.5%，下限按实测下调到 8.0 并记录原因 |
 | 取消判定类型化 | I-92 | 下载取消从比对 `cancelled` 文本改为 `isRequestCancelled`（内部用 `CancelToken.isCancel`），新增三例覆盖旧实现的误判场景 |
@@ -82,7 +82,7 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 排名 | 任务 | 收益 | 投入 | 风险 | ROI | 阻塞原因 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | T-B23 覆盖率口径 | 3 | 2 | 2 | 0.75 | 已定：行覆盖率退出门禁，完成度改由接口端点覆盖与页面用例覆盖驱动（I-143）；T-B23 只剩「变更文件覆盖率是否进门禁」一项 |
-| 3 | T-B19 门禁用例发现范围（顶层页面与 provider 用例是否并入 `unit`） | 2 | 1 | 1 | 2.00 | 待人类决定并入 `unit` 还是单独建 `features` 目标 |
+| 3 | T-B19 门禁用例发现范围（`test/features` 纯 Dart 用例已并入 `unit`） | 2 | 1 | 1 | 2.00 | 已完成：全部 `test/features` 纯 Dart 用例已纳入 `unit` 门禁 |
 | 5 | T-B20 策略用例改为行为断言（`test/features` 下的 `*_policy_test.dart`） | 2 | 2 | 1 | 1.00 | 需要 T-B19 先决定门禁范围 |
 | 7 | 请求体缺字段剩余批次（基线 6 条：智能体渠道更新） | 3 | 3 | 2 | 0.50 | 需要智能体渠道表单参数来源 |
 | 9 | T-B08 超大 Provider 分离 | 3 | 4 | 2 | 0.38 | 会牵动在途的 Provider 文件 |
@@ -98,23 +98,20 @@ ROI = 收益 / (投入 × 风险)。分数是工程判断，仅用于排序参�
 | 前置条件 | 受影响任务 | 当前状态 |
 | --- | --- | --- |
 | 无在途文件阻塞 | T-B01、T-B06、T-B09、T-B12、T-B05 | 工作区无在途文件；各任务剩余项以台账为准 |
-| 仓库配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets | 手动集成工作流实跑 | 未配置 |
+| 仓库配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets | 手动集成工作流实际运行 | 未配置 |
 | Docker 与 Container 的 API 归属 | T-B15 | 待产品决策 |
-| 三条原生通道的处理决定 | T-C14 | 待人类决定 |
+| 三条原生通道的处理决定 | T-C14 | 已完成（I-248 已接线，I-264 收尾） |
 
 ## 建议执行顺序
 
-1. 先收 T-B31 剩余两处：镜像推送随 `ImagePush` 请求模型改写归口，防火墙随 `FirewallRepository` 补方法归口。
-2. 再核对 T-B12 与 T-B05 的剩余字面量、信封解包项，每完成一项同步下调基线。
-3. 平台门禁项（T-B38 至 T-B40）需要对应构建环境与 CI 记录，按环境可用时推进。
-4. T-B15、T-B17、T-B57 与原生通道去留需要产品口径，记录不排期。
+1. 镜像推送、防火墙通道收口、T-B12 与 T-B05 均已完成，后续按需要推进智能体渠道 6 组表单字段补齐。
+2. 平台门禁项（T-B38 至 T-B40）按对应构建环境与 CI 记录推进。
+3. T-B15、T-B17 需要产品口径，记录不排期；T-B57 已确认保留 2 项调试入口。
 
 ## 待人类决定
 
-- `unit` 门禁是否覆盖 `test/features` 顶层用例（T-B19），以及是否单独建 `features` 目标。
-- 三条未接线原生通道（`onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance`）是接线还是两侧一起删。
+- 变更文件覆盖率是否进入门禁（T-B23 剩余项）。
 - `lib/config` 与 `lib/core/config` 合并后的唯一目录。
-- `app_store_page.dart` 与 `api_test_page.dart` 是否保留为调试入口（T-B57）。
 - iOS、macOS、Windows、Linux 的下载能力是否补齐。
 - 是否配置 `PANEL_BASE_URL` 与 `PANEL_API_KEY` secrets。
 - Docker 与 Container 的 API 客户端归属。

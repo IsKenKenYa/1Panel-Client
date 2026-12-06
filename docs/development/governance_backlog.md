@@ -27,6 +27,7 @@
 
 - 对应问题：P0-1。
 - 前置：无。
+- 状态：已完成（工作区在途改动已按主题分组提交）。
 - 范围：164 个修改文件、3 个未跟踪文件。按主题分成 4 到 6 个提交：API 解包迁移与模型默认值、应用商店与应用详情界面、Shell 抽屉与移动导航、应用锁与设置、应用更新、测试与 golden。
 - 验收：`git status` 干净；每个提交只包含一个主题；台账中 4 个 `in_progress` 批次更新为真实状态；提交后至少运行 `flutter analyze --no-pub lib` 与 `dart run test/scripts/test_runner.dart unit`，结果写入台账。
 - 风险：部分改动互相依赖，无法完全分组。遇到这种情况，用临时工作树隔离，不在当前分支制造半成品提交。
@@ -90,7 +91,7 @@
 ### T-A05 建立覆盖率基线
 
 - 对应问题：P0-3、P1-17。
-- 状态：已退役（2026-12-04，迭代 I-143）。
+- 状态：已完成（2026-12-04，迭代 I-143 决策退役）。
 - 完成内容：曾新增 `test/scripts/check_coverage_baseline.dart`、`test/scripts/coverage_baseline.txt` 与 `.github/workflows/flutter-coverage.yml`；2026-12-04 按人类决策整体退役，完成度改由「接口端点覆盖」与「页面用例覆盖」两个清单驱动，行覆盖率只在需要时手动查看。
 - 验收：`flutter-coverage.yml`、`check_coverage_baseline.dart`、`coverage_baseline.txt` 已删除；`check_workflow_triggers` 通过（8 个工作流）；`guard_reference.md` 记录退役原因。
 - 风险：行覆盖率仍能提示「某处改动没有被任何用例跑到」，退出门禁后需要靠评审与变更覆盖率展示脚本补位。
@@ -126,7 +127,7 @@
 ### T-A09 仓库卫生清理
 
 - 对应问题：P1-16、P2-6。
-- 状态：进行中（日志与根目录分析文档已清理；design 与 技术图 的归属待决定）。
+- 状态：待决策（日志与根目录分析文档已清理；`design` 与 `技术图` 的归属待决定）。
 - 完成内容：删除根目录 55 个 `flutter_*.log` 与 `analyze-output.txt`；`module-adapter-deep-analysis.md`、`module-feature-planning.md` 移入 `docs/development/archive/` 并加历史标注；确认 `.zcode-middle-result/` 与 `.harmony-probe/` 已被忽略。
 - 剩余范围：`技术图/` 与 `design/` 明确归属；`git status --ignored` 中仍有其他临时产物需要逐项确认。
 - 验收：根目录只剩项目级文件；本地临时目录不会再生成跟踪文件；`git status --ignored` 中不再出现大量临时产物。
@@ -154,6 +155,7 @@
 
 - 对应问题：P1-1。
 - 前置：阶段 A 完成。
+- 状态：可开始。
 - 范围：把 `server_aware_page_scaffold.dart`、`current_server_controller.dart`、`shell_navigation.dart`、`shell_list_bottom_padding.dart` 从 `features/shell` 上移到 `lib/shared/` 或 `lib/core/` 的明确归属目录；更新 100 余处调用方；`features/shell` 只保留壳与组合。
 - 验收：功能模块不再 import `features/shell` 的页面骨架与服务器控制器；shell 到功能的依赖保持单向；架构守卫增加反向依赖检查。
 - 风险：移动会改大量 import，需要分批按目录提交；先移动最常用的两个文件，验证可行后再移动其余。
@@ -171,7 +173,7 @@
 
 - 对应问题：P1-5。
 - 前置：T-B01。
-- 状态：进行中（容器与网站两个模块已收口，见 I-72、I-73）。
+- 状态：待决策（容器与网站两个模块已收口，见 I-72、I-73；剩余 3 处按配置取客户端需先定规则）。
 - 范围：选 3 个代表模块（`containers`、`settings`、`website_ssl`）先定职责：Repository 负责取数、解析、缓存、错误映射；Service 负责业务编排。禁止 Service 直接 `ApiClientManager.instance`，禁止 Widget 直接 `PanelSession`。对只做转发的仓库，合并进 Service 或补齐真实能力。
 - 交付（I-72）：`ContainerRepository` 接管 Compose 项目分页查询与容器日志流，`ContainerService` 不再直接取客户端；仓库负责 Compose 客户端的缓存与服务器切换时的清理。
 - 交付（I-73）：`WebsiteAccountService` 与 `WebsiteTemplateService` 改为注入 `WebsiteRepository`，共用公开的 `ensureWebsiteApi()`，不再各自缓存客户端。
@@ -183,6 +185,7 @@
 
 - 对应问题：P1-5、P1-9。
 - 前置：T-B03。
+- 状态：依赖中（等待 T-B03）。
 - 范围：`dpanel_module_sections.dart` 的直接 `PanelSession` 调用迁入 Provider/Service；`_safeLoad` 的静默兜底改为显式错误状态；能力矩阵建立单一声明。
 - 验收：DPanel 页面不再直接调用会话；失败时界面显示错误态，不应显示空列表；能力判断只有一个入口。
 - 风险：DPanel 会话结构特殊，可能需要先补一层适配 Service。
@@ -200,6 +203,7 @@
 
 - 对应问题：P1-6。
 - 前置：T-B05。
+- 状态：可开始（同名类型已于 I-223、I-224 清零，试点模块合并待推进）。
 - 范围：选一个重复最集中的模块（建议设置或容器），把重复类合并为一份；API 客户端内的模型定义迁到 `data/models`；调用方统一 import。
 - 验收：该模块无跨文件重名类；JSON 字段与上游 swagger 对照有测试；旧类删除。
 - 风险：合并字段时需要确认上游是否真的同义，不能因为名字相同就合并。
@@ -208,6 +212,7 @@
 
 - 对应问题：P1-6、P2-2。
 - 前置：T-B06。
+- 状态：依赖中（等待 T-B06）。
 - 范围：先定策略（建议以 `json_serializable` 为主），把一个中等模块的 10 到 20 个模型迁移为生成式；为集合字段统一默认值，避免服务端 `null` 导致崩溃；保留手写解析的例外清单。
 - 验收：该模块模型全部使用同一方式；`build_runner` 产物与源文件一致；空值回归测试通过。
 - 风险：生成式模型会改变部分字段的 `fromJson` 行为，需要逐字段对照。
@@ -216,6 +221,7 @@
 
 - 对应问题：P1-4。
 - 前置：T-B03。
+- 状态：依赖中（等待 T-B03）。
 - 范围：按业务域划分 `ContainersProvider`、`MonitoringProvider`、`PanelAccountSecurityProvider`。先分离容器（容器/镜像/仓库/模板/daemon），再分离监控（数据抓取/历史缓存/页面可见性），最后分离安全（登录/MFA/Passkey/会话）。
 - 验收：每个状态对象不超过两个业务域；原 Provider 的公开方法有迁移映射；页面行为不变；单元测试可按域独立运行。
 - 风险：页面改动面大，需要先建立行为基线测试。
@@ -224,6 +230,7 @@
 
 - 对应问题：P1-10。
 - 前置：T-B01、T-B02。
+- 状态：依赖中（等待 T-B01）。
 - 范围：定义模块清单文件（标识、标签、图标、强调色、主路由、是否可固定、是否需要服务器、面板支持、原生入口标识）；Dart 侧从清单读取或生成 `ClientModule` 元数据；增加一致性守卫，检查枚举、路由、注册表、面板分区是否齐全。
 - 验收：新增一个测试模块时，守卫能列出缺失的登记点；删除一个模块时，守卫能发现残留引用；四套原生入口使用同一标识。
 - 风险：生成代码会影响现有 import，需要保留稳定的公开类型。
@@ -232,6 +239,7 @@
 
 - 对应问题：P1-2。
 - 前置：T-A06。
+- 状态：可开始。
 - 范围：把 macOS 与 Windows 的 shell 内容页抽成公共基类或共享 Widget，只保留平台差异；合并 `AppShellPage` 中平板的两条渲染分支；确认 `ui/mobile` 空目录是否保留。
 - 验收：同一交互只有一处实现；两平台差异集中在明确的平台适配文件；平板导航测试覆盖两条宽度区间。
 - 风险：macOS 标题栏与 Windows 宿主行为不同，抽象时保留可覆盖点。
@@ -240,6 +248,7 @@
 
 - 对应问题：P1-3。
 - 前置：T-B09。
+- 状态：依赖中（等待 T-B09）。
 - 范围：路由表不再创建模块级 Provider；页面构造统一走 `ModuleRegistry`；为 `WebsiteTemplateProvider`、`GroupCenterProvider`、`SystemLogsProvider` 等多入口实例建立单一作用域。
 - 验收：同一页面从路由与壳入口进入，状态一致；重复创建点清零；相关测试覆盖“进入、返回、再次进入”。
 - 风险：作用域提升可能让页面之间共享超出预期的状态，需要逐页确认。
@@ -257,6 +266,7 @@
 
 - 对应问题：P1-9。
 - 前置：无。
+- 状态：待决策（`PlatformMediaService` 与 `PlatformDownloadService` 已清理，其余非 HarmonyOS 下载能力去留待决定）。
 - 范围：`PlatformFileService` 与下载能力的实现逐个核对实现与调用方；补齐非 HarmonyOS 实现，或删除没有真实调用方的接口；MDUI3 下载在 iOS、macOS、Windows、Linux 至少可用。
 - 验收：每个 facade 方法要么有真实实现，要么不存在；界面不再靠捕获 `UnsupportedError` 判断能力。
 - 风险：平台文件保存涉及权限，需要按平台验证。
@@ -266,6 +276,7 @@
 
 - 对应问题：P1-13。
 - 前置：T-B03。
+- 状态：依赖中（等待 T-B03）。
 - 范围：`native_channel_write_handlers.dart` 按业务域分成多个文件；桥接层只调用 facade 或 Repository 接口；保留通道名与返回结构；增加“core 不得 import features”的守卫，先建立豁免清单再逐步清零。
 - 验收：写通道单文件低于 800 行；core 反向依赖数量下降到豁免清单内；原生轨道不需要同步改动。
 - 风险：大文件分文件容易产生遗漏，先用脚本统计每个 handler 的归属再移动。
@@ -274,6 +285,7 @@
 
 - 对应问题：P1 中的模块双向依赖。
 - 前置：待决策 D2。
+- 状态：待决策（等待产品决策 D2）。
 - 范围：如果合并，把 `orchestration` 的页面与 Provider 并入 `containers`，保留路由兼容；如果不合并，把共享对话框与 Provider 上移到 `shared`，消除双向 import。
 - 验收：两个模块之间没有双向 import；路由与原生入口行为保持。
 - 风险：涉及产品入口与用户习惯，先决策再动。
@@ -282,7 +294,7 @@
 
 - 对应问题：P1-9。
 - 前置：无。
-- 状态：完成（I-64）。
+- 状态：已完成（I-64）。
 - 范围：把 `PlatformCapabilities` 里每个能力开关与界面上的提示或隐藏行为写成一份对照表，说明哪些能力当前不可用、界面如何表达；覆盖下载、媒体预览、Passkey、系统文件选择、日志导出。
 - 交付：新增 `docs/development/platform_capability_matrix.md`，列出 9 个开关的判定条件、生产调用方与界面行为；删除 `supportsSecureStorage`、`supportsNativeLogExport`、`supportsNativeMediaPreview`、`supportsPasskeys` 四个零调用方开关；新增 `test/scripts/check_platform_capability_consumers.dart`，要求每个开关都有调用方且登记在表里；`lib/main.dart` 的桌面判定从本地的 `Platform.isMacOS` 组合改为调用能力对象。
 - 验收：每个能力开关在文档里有对应界面行为；新增能力时必须同时登记表格。
@@ -293,7 +305,7 @@
 ### T-C01 严格静态检查
 
 - 对应问题：P0-2、P1-19。
-- 状态：进行中（core、shared、test/api_client、data/repositories、data/panels、test/scripts 已启用 strict-casts 并清零；data/models 与 features 待推进）。
+- 状态：可开始（core、shared、test/api_client、data/repositories、data/panels、test/scripts 已启用 strict-casts 并清零；data/models 与 features 待推进）。
 - 完成内容：新增 `lib/core/`、`lib/shared/`、`lib/data/repositories/`、`lib/data/panels/`、`test/api_client/`、`test/scripts/` 六处 `analysis_options.yaml`，启用 `strict-casts`；共修正 24 处类型转换错误，当前 `flutter analyze --no-pub` 为 0 issue。
 - 存量测量：根层启用 strict-casts 时共有 174 个错误，其中 `lib/features` 121 个、`lib/data` 29 个、`test/api_client` 16 个、`lib/shared` 4 个、`lib/core` 4 个；core、shared、test/api_client 与 data 的非模型子目录已在 I-21、I-22、I-23、I-31 清零。
 - 剩余范围：`lib/data/models` 的 29 个错误集中在 `ai_models.dart`（28 个）与 `common_models.dart`（1 个），两个文件都处于在途修改；`lib/features` 121 个需等干净工作区。
@@ -304,6 +316,7 @@
 
 - 对应问题：P2-2、P2-4。
 - 前置：T-C01。
+- 状态：依赖中（等待 T-C01）。
 - 范围：把页面中的固定颜色、字号、间距、圆角纳入守卫；为间距与圆角补语义令牌；保留合理的例外清单。
 - 验收：新增页面不能直接写 `Color(0xFF...)` 或魔法数字间距；例外有记录。
 - 风险：令牌过多会制造新抽象，只为高频语义建令牌。
@@ -312,6 +325,7 @@
 
 - 对应问题：P1-17。
 - 前置：T-A05。
+- 状态：可开始。
 - 范围：为关键页面（登录、仪表盘、容器列表、文件列表、设置、网站详情）补中英双语与浅色/深色 golden；CI 运行 golden 测试。
 - 验收：关键视觉变化会在 CI 中体现；golden 失败有可读的差异产物。
 - 风险：golden 对字体与平台敏感，需要固定测试环境。
@@ -320,6 +334,7 @@
 
 - 对应问题：P2-4。
 - 前置：无。
+- 状态：可开始。
 - 范围：按 `flutter-a11y-audit` 的检查项，先做 10 个高频页面：语义标签、48×48 触控目标、对比度与焦点指示器；补相应 widget 测试。
 - 验收：10 个页面通过检查；新增页面评审清单包含三项检查。
 - 风险：原生轨道的无障碍需要各自平台的测试工具。
@@ -328,6 +343,7 @@
 
 - 对应问题：P2-4。
 - 前置：T-C03。
+- 状态：依赖中（等待 T-C03）。
 - 范围：记录冷启动耗时、首屏渲染耗时、页面切换耗时、长列表滚动帧率；建立阈值与回归对比方式。
 - 验收：每次发布前有性能报告；明显回退能被发现。
 - 风险：不同机器差异大，需要固定测试设备或归一化。
@@ -336,6 +352,7 @@
 
 - 对应问题：P1-13、P1-9。
 - 前置：T-B14。
+- 状态：依赖中（等待 T-B14）。
 - 范围：为原生轨道定义“视图数据”结构，通道返回界面直接可用的数据，不返回业务实体与内部实现；每条轨道建立功能覆盖清单。
 - 验收：原生页面不再通过多个通道拼装业务逻辑；覆盖清单能看出哪些能力缺失。
 - 风险：会改变部分通道返回结构，需要原生侧同步。
@@ -344,6 +361,7 @@
 
 - 对应问题：P1-14。
 - 前置：待决策 D6。
+- 状态：待决策（等待决策 D6）。
 - 范围：macOS 回到 Keychain 或对凭据文件加密；HarmonyOS 接系统加密存储；迁移旧数据并在失败时保留原数据。
 - 验收：凭据不以明文写入文件；迁移有回退与错误提示；相关测试覆盖损坏文件与解密失败。
 - 风险：会影响已有安装的登录状态，需要兼容迁移。
@@ -351,7 +369,7 @@
 ### T-C08 崩溃上报与日志集中
 
 - 对应问题：P1-15。
-- 状态：进行中（空捕获、IP 脱敏、URL 脱敏、日志包名与 Web 日志持久化已完成；崩溃上报待做）。
+- 状态：可开始（空捕获、IP 脱敏、URL 脱敏、日志包名与 Web 日志持久化已完成；崩溃上报待做）。
 - 完成内容：新增 `test/scripts/check_empty_catches.dart` 与 `test/scripts/empty_catch_baseline.txt`，禁止新增空捕获，接入 CI 与 `unit` 门禁；4 个文件里 7 处空捕获补上带包名日志，存量 10 → 3。新增 `lib/core/services/logger/log_sanitizer.dart`，把脱敏从私有实现提取为可测模块：公网 IPv6 与 IPv4 一并掩码，内网、回环、链路本地、唯一本地与组播保留；URL 的账号密码与查询参数值遮蔽，主机与路径保留。累计新增 15 项单元测试。新增 `test/scripts/check_log_packages.dart` 与 `test/scripts/log_package_baseline.txt`，禁止新增不带包名的日志调用；13 个文件共 275 处 `appLogger.d/i/w/e/t/f` 改为 `xWithPackage`，存量 275 → 0。新增 `lib/core/services/logger/web_log_buffer.dart` 与 `web_log_store.dart`，Web 日志按行数与字符数双重上限缓冲并节流写入 IndexedDB，刷新后从持久化恢复，新增 10 项单元测试。
 - 剩余范围：接入可脱敏的崩溃上报。
 - 验收：线上异常有可定位记录；日志中不出现密钥、完整 IP、查询参数；每条日志都能按模块过滤；浏览器刷新后日志不丢。
@@ -361,6 +379,7 @@
 
 - 对应问题：P1-18。
 - 前置：T-A03。
+- 状态：可开始。
 - 范围：增加 `flutter test --platform chrome test/web/`、`pnpm build:web`、`pnpm check:web`；增加 `hflutter build hap --release`；工作流 paths 包含自身文件。
 - 验收：Web 与 HAP 构建在 PR 阶段可验证；失败阻断合并。
 - 风险：HarmonyOS 构建环境依赖 DevEco 与 Flutter-OH，CI 配置成本较高。
@@ -369,6 +388,7 @@
 
 - 对应问题：P1-16。
 - 前置：待决策 D10。
+- 状态：待决策（等待决策 D10）。
 - 范围：评估 `.agents` 是否改为按需安装或独立仓库；清理根目录临时文件；设计稿归档；保留 OpenSource 子模块只读。
 - 验收：克隆体积与文件数明显下降；技能升级不再产生大量项目 diff；只读镜像规则不变。
 - 风险：Agent 技能的可发现性会变化，需要同步更新使用说明。
@@ -376,7 +396,7 @@
 ### T-C11 文档自动生成
 
 - 对应问题：P1-11。
-- 状态：进行中（关键数字与文档索引已自动化；API 覆盖清单与内容键校验待做）。
+- 状态：可开始（关键数字与文档索引已自动化；API 覆盖清单与内容键校验待做）。
 - 完成内容：新增 `test/scripts/check_doc_metrics.dart`，校验模型数 125、客户端 39、功能模块 33、API 路径 870、调用 1,029；新增 `test/scripts/generate_doc_index.dart`，从目录结构生成 `docs/development/index.md`（现行文档、模块文档聚合、归档统计），`--check` 模式在索引过期时退出 1。两者都接入 CI 架构守卫与 `unit` 门禁。
 - 剩余范围：API 覆盖清单与模型清单的生成；文档同步检查改为内容键校验。
 - 验收：数字类声明无法手写漂移；文档索引自动更新；CI 能阻止过期数字与过期索引。
@@ -386,6 +406,7 @@
 
 - 对应问题：P1-10、P1-11。
 - 前置：T-B09。
+- 状态：依赖中（等待 T-B09）。
 - 范围：用脚本从代码生成模块清单与端点清单，与上游 `swagger.json` 对照；把缺口与客户端增强分别列出。
 - 验收：模块数、端点数、缺口数有可重复输出；README 与台账引用同一份结果。
 - 风险：不同统计口径需要先统一，避免再次出现 425 与 861 并存。
@@ -394,7 +415,7 @@
 
 - 对应问题：P1-11。
 - 前置：无。
-- 状态：完成（I-63）。README、README.zh、CLAUDE 里指 API 模块的措辞统一加「V2 API」限定，指目录数量的措辞写明「功能模块目录」；`architecture_map.md` 的模块地图开头增加两种口径的定义表。
+- 状态：已完成（I-63）。README、README.zh、CLAUDE 里指 API 模块的措辞统一加「V2 API」限定，指目录数量的措辞写明「功能模块目录」；`architecture_map.md` 的模块地图开头增加两种口径的定义表。
 - 验收：文档里单独出现「34 个模块」时读者能判断指哪一类；`check_doc_metrics.dart` 只校验目录数量这一个口径。
 - 风险：措辞改动会碰到 README 与 CLAUDE 的多处行，需要重新跑文档数字检查。
 
@@ -410,6 +431,7 @@
 
 - 对应问题：P1-2。
 - 前置：`website_config_center_page.dart` 的在途改动提交。
+- 状态：可开始。
 - 范围：`WebsiteConfigPage` 有 4 处相同的路由构造（2 处在 `website_config_center_page.dart`、1 处 `website_routing_rules_page.dart`、1 处 `website_security_access_page.dart`），在页面类上增加静态 `open` 方法后统一调用；`updateHttpsConfig` 在两个 service 里的重复实现与 `_channelLabel` 的两份映射一并处理。
 - 验收：`WebsiteConfigPage` 的路由构造只剩页面类里的一个方法；相关重复函数从扫描报告中消失。
 - 风险：路由构造改动会影响页面跳转，需要跑 UI 门禁与网站模块测试。
@@ -418,7 +440,7 @@
 
 - 对应问题：P1-2、P1-17。
 - 前置：无。
-- 状态：完成（I-67）。
+- 状态：已完成（I-67）。
 - 范围：把 `architecture-review-20261203/dup_funcs.py` 的判定逻辑整理成 `test/scripts/check_duplicate_functions.dart`，用允许清单登记框架结构（`initState`、`dispose`、`toJson`）与确有必要的成对实现，其余逐字符相同的函数直接失败。
 - 交付：新增检查脚本与基线 `duplicate_function_baseline.txt`（14 组、42 处实现），框架固定方法按名字排除；新增 `docs/development/duplicate_function_inventory.md` 逐组写出出现位置与处理优先级；检查接入 CI 与 `unit` 门禁。
 - 验收：新增的重复函数在提交前就会被拦下；清单条目在重复消失后提醒移除。
@@ -428,7 +450,7 @@
 
 - 对应问题：P1-17。
 - 前置：无。
-- 状态：待决策。
+- 状态：已完成（2026-12-06：`test_runner.dart` 的 `unit` 门禁已覆盖 `test/features/` 下全部非 `testWidgets(` / 非 `matchesGoldenFile(` 的纯 Dart 用例，消除 66 个漏跑文件）。
 - 现象：`unit` 门禁只发现 `test/features/**/providers` 与 `test/features/**/services` 两个子目录的用例（`test/scripts/test_runner.dart` 的 `_discoverFeatureUnitDirs`），`test/features/<模块>/` 顶层的 provider、页面与策略用例都不执行。`test/features/databases/database_layout_policy_test.dart` 因为页面换成共享列表组件而失败（见 I-75、I-76），长期为红，没有任何门禁报出。
 - 范围：二选一。把顶层用例并入 `unit`，会显著增加门禁时长；为顶层用例单独建一个 `features` 目标，需要同步 CI 与文档。两个方向都要在 `test_runner` 与 CI 里保持一致。
 - 验收：`test/features` 下的用例都有门禁在执行，失败会在 CI 里报出；门禁时长与现有基线相比有记录。
@@ -438,6 +460,7 @@
 
 - 对应问题：P1-17。
 - 前置：T-B19。
+- 状态：可开始。
 - 范围：`database_layout_policy_test.dart` 这类用例通过读取源文件、断言文本片段来保护设计决定，重构一次就失效。逐个检查 `test/features` 下所有 `*_policy_test.dart`，把断言改成对渲染结果或对外行为的检查；无法改成行为断言的用例，明确写出它保护的设计决定并缩短断言范围。
 - 验收：`test/features` 下的策略用例在页面实现变化后仍然有效，或者被替换成行为用例。
 - 风险：部分设计决定只能通过源码文本表达（例如断点数值），改写时容易把检查变弱。
@@ -456,7 +479,7 @@
 
 - 对应问题：P1-17。
 - 前置：无。
-- 状态：完成（I-89）。
+- 状态：已完成（I-89）。
 - 现象：`test/features/security/security_verification_page_test.dart` 单独运行时 22 项全部通过；与 `test/features/settings` 或 `test/features/toolbox` 一起运行（默认并发）时有 1 项失败；加 `--concurrency=1` 后两者都通过。
 - 根因（I-89）：失败点是登录提交之后的 `pumpAndSettle`。请求进行中界面上有一直在转的进度指示器，`pumpAndSettle` 要等所有动画停下，负载升高后前一步 80 毫秒的固定等待不够，请求没结束，于是等到超时。
 - 交付（I-89）：新增 `pumpUntilText` 有界推进辅助函数，替换两处等待真实异步结果的 `pumpAndSettle`；`security` 与 `settings`、`toolbox` 以及五个目录并行运行全部通过（64、50、135 项）。
@@ -467,7 +490,7 @@
 
 - 对应问题：P1-17。
 - 前置：无。
-- 状态：部分完成（I-95 提供展示脚本，是否入门禁仍待决策）。
+- 状态：待决策（I-95 已提供变更文件覆盖率展示脚本，是否进入门禁待决策）。
 - 现象：现有覆盖率只有一个比值：子集用例覆盖的行除以 `lib/` 全部逻辑行。功能代码一增长，比值就会被压低，I-91 实测从 9.9% 掉到 8.5%，下限被迫从 9.0 下调到 8.0。这个指标无法回答「本次改动有没有被用例覆盖」。
 - 交付（I-95）：`test/scripts/report_changed_coverage.dart` 把 `lcov.info` 与变更文件求交后逐个打印覆盖率；实测 197 个变更文件里 70 个有覆盖、120 个零覆盖、7 个无数据。脚本不参与门禁。
 - 范围：口径定下来之后，把展示脚本接成提交前检查；保留全仓比值作为长期趋势指标。
@@ -536,7 +559,7 @@
 
 - 对应问题：P1-2（平行实现）、P1-5（模块边界）。
 - 前置：无。
-- 状态：待决策（先定客户端划分原则，见 AD-13）。
+- 状态：已完成（I-109 至 I-119、I-212 至 I-221 已将跨客户端重复端点全部清零，`duplicate_endpoint_baseline.txt` 为空）。
 - 现象：`dart run test/scripts/check_duplicate_endpoints.dart` 报告 79 个端点出现在两个及以上客户端里；清单与分类见 `duplicate_endpoint_inventory.md`。
 - 范围与顺序：
 
@@ -589,7 +612,7 @@
 
 - 对应问题：端点 `/containers/template/batch` 已有客户端与仓库方法，缺界面入口。
 - 前置：无。
-- 状态：待领取（I-145 登记）。
+- 状态：可开始（I-145 登记）。
 - 现象：上游前端 `views/container/template/import` 的用法是先选目标面板、再勾选远端模版列表、最后批量创建到当前面板。本仓多服务器模型已经具备，缺的是「远端模版列表选择」这一层界面与会话切换配合。
 - 处理方式：在编排模版页加入「从其他服务器导入」入口，先选服务器、再勾选远端模版，确认后按当前服务器调用 `batchCreateTemplates`；远端读取走 `searchComposeTemplate`，不新增端点。
 - 验收：导入流程可用；`check_flutter_ui_guards` 通过；至少一条 widget 用例覆盖「未选择服务器时的空态」与「选择后确认导入」。
@@ -599,7 +622,7 @@
 
 - 对应问题：`/core/auth/api/update` 与 `/core/auth/expired/reset` 已在会话传输实现，缺界面入口。
 - 前置：无。
-- 状态：待领取（I-146 登记）。
+- 状态：可开始（I-146 登记）。
 - 现象：账号安全设置页目前只有生成 API 密钥与通行密钥管理；密码到期后的重置流程在登录阶段没有接续界面。
 - 处理方式：在账号安全设置页加「API 接口配置」表单（提交 `updateApiConfig`）；在登录阶段识别密码到期状态，弹出重置表单并提交 `resetExpiredPassword`，成功后回到登录。
 - 验收：两个入口可用；`check_flutter_ui_guards` 通过；至少一条 widget 用例覆盖提交成功与失败提示。
@@ -619,7 +642,7 @@
 
 - 对应问题：`/websites/group/change`（上游 `dto.UpdateGroup`，参数为 `group` 与 `newGroup`）在接口定义里存在，本仓没有客户端。
 - 前置：产品确认分组改名流程。
-- 状态：待确认（I-151 登记）。
+- 状态：待决策（I-151 登记，待产品确认）。
 - 现象：I-151 核对上游前端全部源码后确认没有任何调用方；`terminal.groupChange` 属于终端命令模块的文案，与本路径无关。
 - 处理方式：产品确认是否保留分组改名能力；确认要做时在分组管理页加入改名入口，并补客户端、仓库、服务与用例。
 - 验收：有调用方或明确删除结论；不得为了覆盖率新建没有界面的客户端方法。
@@ -720,7 +743,7 @@ flowchart TD
 
 - 对应问题：I-167 新增的 `PageInventory.test.ets` 需要 Flutter-OH 与 DevEco 环境执行 `ohosTest`，本机没有这两套工具，CI 也没有鸿蒙工作流。
 - 前置：安装 Flutter-OH 与 DevEco Studio，配置 `DEVECO_SDK_HOME`，或新增鸿蒙 CI 工作流。
-- 状态：部分完成（I-249 用本机 Flutter-OH 与 DevEco 26.0.0 完成 `hflutter build hap --release`，产物 `build/ohos/hap/entry-default-signed.hap`；`ohosTest` 仍未执行）。
+- 状态：依赖中（I-249 已用本机 Flutter-OH 与 DevEco 26.0.0 完成 `hflutter build hap --release`，`ohosTest` 依赖可执行验证环境）。
 - 现象：页面清单用例已登记在 `List.test.ets`，本机只能验证清单与目录一致，无法执行 ArkTS 用例。
 - 处理方式：按 `docs/development/harmonyos_build_and_sideload.md` 准备环境后执行 `hvigorw test`；或在 CI 增加鸿蒙测试步骤。
 - 验收：`ohosTest` 至少运行一次并输出通过记录，结果日期写进页面覆盖清单。
@@ -814,7 +837,7 @@ flowchart TD
 ### T-B51 智能体批量安装的产品决策
 
 - 对应问题：`ai_v2.batchInstallAgent` 没有调用方，上游前端源码里也没有调用方；请求体与单个创建几乎同字段。
-- 状态：deferred（I-189 登记，I-209 定稿为唯一保留项）。
+- 状态：待决策（I-189 登记，I-209 定稿延后，待产品决策）。
 - 重新评估条件：上游前端出现批量安装入口，或产品确认多智能体一键部署属于本应用范围。
 - 待确认：批量安装的入口场景（多智能体一键部署还是模板批量复制）、名称与端口分配规则、失败回滚策略。
 - 风险：没有上游交互参照，直接实现容易偏离真实产品流程。
