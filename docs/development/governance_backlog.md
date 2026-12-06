@@ -247,10 +247,9 @@
 ### T-B12 超时与重试策略表
 
 - 对应问题：P1-8。
-- 状态：进行中（超时表与策略模块已完成，15 处覆盖已迁移；6 处覆盖受在途修改阻塞；重试策略已核对）。
+- 状态：已完成（I-254 完成最后 6 处端点级覆盖迁移；`update_v2` 已删除）。
 - 完成内容：新增 `lib/core/network/api_timeout_policy.dart` 与 `docs/development/api_timeout_policy.md`，按等待原因给出 11 组命名常量；默认超时从 `ApiConstants` 的三个整数常量迁移为 `Duration` 常量并删除旧常量；`dio_client`、`panel_http_client`、`onepanel_websocket_connector`、`process_ws_client`、`vm_v2`、`toolbox_v2`、`xpack_model_downloader_v2`、`container_log_stream_v2`、`native_channel_read_operations`、`app_update_service`、`github_release_api` 与 `dio_client_test` 共 15 处改为引用常量，数值不变。
 - 重试核对：`retry_interceptor` 已限定只有无请求体的 `GET`/`HEAD`、非流式、单次重试、尊重 `Retry-After`；写操作默认不重试，需要时用 `disableRetryKey` 显式关闭。
-- 剩余范围：`app_v2`（2 处）、`setting_v2`（1 处）、`update_v2`（1 处）、`ssh_v2`（2 处）仍是字面量，这些文件正在被另一批改动编辑，等那些改动提交后迁移。目标常量与当前字面量已登记在策略文档的「待迁移」表。
 - 验收：新增端点不再各自写超时；例外集中可查；重试行为有测试覆盖。
 - 风险：放宽或收紧超时会影响真实面板体验，需要真机验证。
 

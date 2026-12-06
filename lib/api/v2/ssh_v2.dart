@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../core/config/api_constants.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/ssh_cert_models.dart';
@@ -17,7 +18,7 @@ class SshV2Api {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/ssh/search'),
       data: const <String, dynamic>{},
-      options: Options(receiveTimeout: const Duration(seconds: 40)),
+      options: Options(receiveTimeout: ApiTimeoutPolicy.systemStatusReceive),
     );
     return Response<SshInfo>(
       data: SshInfo.fromJson(ApiResponseParser.asMap(response.data)),
@@ -111,7 +112,7 @@ class SshV2Api {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/ssh/log'),
       data: request.toJson(),
-      options: Options(receiveTimeout: const Duration(seconds: 30)),
+      options: Options(receiveTimeout: ApiTimeoutPolicy.logQueryReceive),
     );
     return Response<PageResult<SshLogEntry>>(
       data: PageResult<SshLogEntry>.fromJson(

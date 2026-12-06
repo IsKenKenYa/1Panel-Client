@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart'
     show Response, Options, ResponseType, DioException;
 import '../../core/network/dio_client.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/network_exceptions.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/setting_models.dart';
@@ -378,7 +379,9 @@ class SettingV2Api {
   Future<Response<List<dynamic>>> getUpgradeReleases() async {
     final response = await _client.get(
       ApiConstants.buildApiPath('/core/settings/upgrade/releases'),
-      options: Options(receiveTimeout: const Duration(minutes: 2)),
+      options: Options(
+        receiveTimeout: ApiTimeoutPolicy.aggregateQueryReceive,
+      ),
     );
     return Response(
       data: ApiResponseParser.asListOrNull(response.data),

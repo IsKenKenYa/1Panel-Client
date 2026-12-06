@@ -9,11 +9,11 @@
 | --- | --- | --- |
 | `api_coverage_inventory.md` | 113 | V2 接口覆盖清单 |
 | `api_request_body_inventory.md` | 60 | 请求体字段清单 |
-| `api_timeout_policy.md` | 110 | 接口超时策略 |
+| `api_timeout_policy.md` | 101 | 接口超时策略 |
 | `architecture_audit_20261203.md` | 687 | KenPanel 项目全景与架构体检报告 |
 | `architecture_decisions.md` | 199 | 架构决策记录 |
-| `architecture_governance_log.md` | 11540 | 架构治理迭代记录 |
-| `architecture_governance_roi.md` | 125 | 架构治理 ROI 排序（2026-12-05，I-238 更新） |
+| `architecture_governance_log.md` | 11566 | 架构治理迭代记录 |
+| `architecture_governance_roi.md` | 124 | 架构治理 ROI 排序（2026-12-05，I-238 更新） |
 | `architecture_map.md` | 399 | KenPanel 架构地图与数据流 |
 | `cross_feature_dependencies.md` | 88 | 功能模块之间的横向依赖 |
 | `cross_platform_ui_governance.md` | 316 | Cross-Platform UI Governance |
@@ -25,7 +25,7 @@
 | `duplicate_type_inventory.md` | 86 | 同名类型清单 |
 | `envelope_unwrapping_inventory.md` | 72 | 信封解包清单 |
 | `error_presentation_inventory.md` | 64 | 错误文案呈现清单 |
-| `governance_backlog.md` | 858 | 治理任务池 |
+| `governance_backlog.md` | 857 | 治理任务池 |
 | `guard_reference.md` | 95 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |

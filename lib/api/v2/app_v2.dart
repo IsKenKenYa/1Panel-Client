@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/app_models.dart';
 import '../../data/models/common_models.dart';
@@ -108,8 +109,8 @@ class AppV2Api {
         ApiConstants.buildApiPath('/apps/install'),
         data: request.toJson(),
         options: Options(
-          receiveTimeout: const Duration(minutes: 5),
-          sendTimeout: const Duration(minutes: 1),
+          receiveTimeout: ApiTimeoutPolicy.asyncTaskReceive,
+          sendTimeout: ApiTimeoutPolicy.asyncTaskSend,
         ),
       );
 
@@ -275,7 +276,7 @@ class AppV2Api {
       ApiConstants.buildApiPath('/apps/icon/$appKey'),
       options: Options(
         responseType: ResponseType.bytes,
-        receiveTimeout: const Duration(seconds: 30),
+        receiveTimeout: ApiTimeoutPolicy.externalServiceReceive,
       ),
     );
   }

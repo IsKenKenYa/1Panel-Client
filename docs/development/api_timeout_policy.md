@@ -67,18 +67,9 @@ WebSocket 与流式响应复用同一组默认常量：`onepanel_websocket_conne
 | `lib/api/v2/container_log_stream_v2.dart` | 等待面板返回日志响应 | `defaultReceive` |
 | `test/core/network/dio_client_test.dart` | 默认超时断言 | `defaultConnect`、`defaultReceive`、`defaultSend` |
 
-## 待迁移的端点级覆盖
+## 端点级覆盖
 
-以下位置的超时仍然是字面量。这些文件正在被另一批改动编辑，本轮只记录目标常量，等那些改动提交后再迁移。
-
-| 文件 | 端点 | 目标常量 | 当前字面量 |
-| --- | --- | --- | --- |
-| `lib/api/v2/app_v2.dart` | `POST /apps/install` | `asyncTaskSend`、`asyncTaskReceive` | 5 分钟 / 1 分钟 |
-| `lib/api/v2/app_v2.dart` | `GET /apps/icon/:key` | `externalServiceReceive` | 30 秒 |
-| `lib/api/v2/setting_v2.dart` | `getUpgradeReleases` | `aggregateQueryReceive` | 2 分钟 |
-| `lib/api/v2/update_v2.dart` | `getUpgradeReleases` | `aggregateQueryReceive` | 2 分钟 |
-| `lib/api/v2/ssh_v2.dart` | `POST /hosts/ssh/search` | `systemStatusReceive` | 40 秒 |
-| `lib/api/v2/ssh_v2.dart` | `POST /hosts/ssh/log` | `logQueryReceive` | 30 秒 |
+端点级超时已全部迁移到命名常量（I-254）：应用安装使用 `asyncTaskSend` 与 `asyncTaskReceive`，应用图标使用 `externalServiceReceive`，升级版本列表使用 `aggregateQueryReceive`，SSH 信息查询使用 `systemStatusReceive`，SSH 登录日志使用 `logQueryReceive`。
 
 ## 重试策略
 
