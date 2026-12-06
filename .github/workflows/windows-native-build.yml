@@ -37,9 +37,6 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
-      - name: Install Windows App SDK
-        run: dotnet workload install windowsdesktop
-
       - name: Build Native Host
         run: dotnet build windows/runner/native_host/OnePanelNativeHost/OnePanelNativeHost.csproj -c Debug
 
