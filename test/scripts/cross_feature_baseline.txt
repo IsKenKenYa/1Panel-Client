@@ -20,10 +20,10 @@ containers|terminal/models/terminal_runtime_models.dart 1
 containers|terminal/terminal_page.dart 1
 cronjobs|group/widgets/group_selector_sheet_widget.dart 2
 dashboard|settings/providers/settings_provider.dart 1
-dashboard|settings/upgrade_page.dart 1
+dashboard|settings/pages/upgrade_page.dart 1
 host_assets|group/widgets/group_selector_sheet_widget.dart 2
 logs|websites/services/websites_service.dart 1
-monitoring|settings/monitor_settings_page.dart 1
+monitoring|settings/pages/monitor_settings_page.dart 1
 onboarding|server/panels/panel_presentation.dart 1
 orchestration|containers/containers_page_create_dialogs.dart 1
 orchestration|containers/containers_page_image_dialogs.dart 1
@@ -39,7 +39,7 @@ settings|monitoring/monitoring_provider.dart 1
 settings|security/app_lock_controller.dart 2
 settings|security/app_lock_gate.dart 1
 settings|terminal/services/terminal_appearance.dart 1
-terminal|settings/terminal_settings_page.dart 1
+terminal|settings/pages/terminal_settings_page.dart 1
 terminal|ssh/services/ssh_service.dart 1
 vm|files/services/file_transfer_service.dart 1
 websites|security_gateway/providers/security_gateway_center_provider.dart 1

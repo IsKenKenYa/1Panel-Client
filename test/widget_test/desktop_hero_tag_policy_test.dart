@@ -21,7 +21,7 @@ void main() {
       'lib/features/backups/pages/backup_accounts_page.dart',
       'lib/features/cronjobs/pages/cronjobs_page.dart',
       'lib/features/ssh/pages/ssh_certs_page.dart',
-      'lib/features/settings/snapshot_page.dart',
+      'lib/features/settings/pages/snapshot_page.dart',
       'lib/features/files/file_preview_page.dart',
       'lib/shared/widgets/log_viewer/log_theme_editor.dart',
       'lib/features/orchestration/orchestration_page.dart',

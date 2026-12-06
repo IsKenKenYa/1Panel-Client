@@ -87,6 +87,7 @@
 | settings Provider 归一 | I-257 | 设置模块两个根级 Provider 迁入 `providers/`，引用与横向依赖基线同步；T-B02 只剩 `settings` 页面 |
 | 主题页归位 | I-258 | 主题设置页从 `screens/` 迁入 `pages/`，`screens` 目录删除；设置其余页面后续批次迁移 |
 | 设置页面迁移 | I-259 | 关于、法律中心、反馈中心、语言与大陆 SDK 披露五页迁入 `pages/`；设置剩余 12 页待迁移 |
+| 子系统页面迁移 | I-260 | 缓存、监控、快照、升级、终端与代理六页迁入 `pages/`，横向依赖基线同步；设置剩余 7 页 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11701,3 +11702,30 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 设置模块仍有 12 个页面位于根目录，后续批次继续迁移。
+
+## I-260 settings 六个子系统页面迁入 pages
+
+- 日期：2026-12-06
+- 主题：目录归一：缓存、监控、快照、升级、终端与代理六个设置页面迁入 `pages/`。
+- 对应问题：设置模块系统设置页依赖的六个子系统页面仍在根目录。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 目录 | 六个页面迁入 `lib/features/settings/pages/` |
+| 引用 | 路由、系统设置页、监控页、终端页、Dashboard 快捷卡片与五处测试同步 |
+| 策略用例 | 快照页路径字符串同步到 `pages/` |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/settings test/features/monitoring test/features/terminal test/features/shared/remaining_pages_smoke_test.dart test/features/shell/server_module_route_factory_test.dart test/widget_test/cache_settings_overflow_test.dart test/widget_test/desktop_hero_tag_policy_test.dart` | 135 项通过 |
+| `report_page_coverage --strict`、`check_unreferenced_files` | 通过 |
+| `test_runner unit` | 待本轮收尾复核 |
+
+### 已知局限
+
+- 设置模块仍有 7 个页面位于根目录，后续批次继续迁移。

@@ -11,7 +11,7 @@ import 'package:onepanel_client/features/runtimes/pages/php_extensions_page.dart
 import 'package:onepanel_client/features/runtimes/pages/php_supervisor_page.dart';
 import 'package:onepanel_client/features/settings/pages/feedback_center_page.dart';
 import 'package:onepanel_client/features/settings/menu_settings_page.dart';
-import 'package:onepanel_client/features/settings/upgrade_page.dart';
+import 'package:onepanel_client/features/settings/pages/upgrade_page.dart';
 import 'package:onepanel_client/features/logs/providers/system_log_entries_provider.dart';
 import 'package:onepanel_client/features/openresty/providers/openresty_provider.dart';
 import 'package:onepanel_client/features/runtimes/providers/node_modules_provider.dart';

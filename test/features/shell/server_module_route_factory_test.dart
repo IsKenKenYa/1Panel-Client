@@ -34,7 +34,7 @@ import 'package:onepanel_client/features/terminal/terminal_page.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_center_page.dart';
 import 'package:onepanel_client/features/websites/websites_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/features/settings/cache_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/cache_settings_page.dart';
 import 'package:onepanel_client/ui/routing/ui_route_host.dart';
 import 'package:provider/provider.dart';
 
