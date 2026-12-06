@@ -23,9 +23,9 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | 项目 | 数量 |
 | --- | --- |
 | 客户端方法总数（含 `buildApiPath` 与 `data:`） | 850 |
-| 完成比对 | 187 |
-| 跳过（请求体为列表、字符串、经变量传递，或端点不在上游 Go 代码里） | 663 |
-| 基线内待修 | 11 |
+| 完成比对 | 263 |
+| 跳过（请求体为列表、字符串、经变量传递，或端点不在上游 Go 代码里） | 587 |
+| 基线内待修 | 7 |
 
 ## 待修清单
 
@@ -33,27 +33,25 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 
 | 客户端 | 方法 | 端点 | 缺少的必填字段 | 外部调用方 | 初步判定 |
 | --- | --- | --- | --- | --- | --- |
-| `container_v2` | `buildImage` | `/containers/image/build` | `from`、`name` | 7 | 模型字段整体不符，需要按上游结构重写 |
-| `container_v2` | `loadImage` | `/containers/image/load` | `paths` | 8 | 模型用 `filePath`，上游要 `paths` 数组 |
-| `container_v2` | `pushImage` | `/containers/image/push` | `repoID`、`tagName`、`name` | 8 | 模型字段整体不符 |
-| `container_v2` | `saveImage` | `/containers/image/save` | `tagName`、`path`、`name` | 9 | 模型字段整体不符 |
-| `container_v2` | `tagImage` | `/containers/image/tag` | `sourceID`、`tags` | 9 | 模型字段整体不符 |
 | `ai_v2` | `verifyAgentAccount` | `/ai/accounts/verify` | `apiType` | 1 | 需补齐字段 |
-| `backup_account_v2` | `backupSystemData` | `/backups/backup` | `type` | 2 | 需补齐字段 |
-| `backup_account_v2` | `recoverSystemData` | `/backups/recover` | `downloadAccountID`、`type` | 2 | 需补齐字段 |
-| `backup_account_v2` | `recoverSystemDataFromUpload` | `/backups/recover/byupload` | `downloadAccountID`、`type` | 1 | 需补齐字段 |
-| `backup_account_v2` | `downloadBackupRecord` | `/backups/record/download` | `downloadAccountID`、`fileDir`、`fileName` | 3 | 需补齐字段 |
-| `backup_account_v2` | `searchBackupRecords` | `/backups/record/search` | `type`、`page`、`pageSize` | 3 | 需补齐字段 |
+| `ai_v2` | `updateAgentFeishuConfig` | `/ai/agents/channel/feishu/update` | `replyMode`、`requireMention`、`groupPolicy`、`bots` | 1 | 渠道表单字段不完整 |
+| `ai_v2` | `updateAgentTelegramConfig` | `/ai/agents/channel/telegram/update` | `groupPolicy`、`streaming`、`defaultAccount`、`bots` | 1 | 渠道表单字段不完整 |
+| `ai_v2` | `updateAgentDiscordConfig` | `/ai/agents/channel/discord/update` | `defaultAccount`、`bots` | 1 | 渠道表单字段不完整 |
+| `ai_v2` | `updateAgentWecomConfig` | `/ai/agents/channel/wecom/update` | `groupPolicy` | 1 | 渠道表单字段不完整 |
+| `ai_v2` | `updateAgentDingTalkConfig` | `/ai/agents/channel/dingtalk/update` | `groupSessionScope`、`bots` | 1 | 渠道表单字段不完整 |
+| `ai_v2` | `updateAgentQQBotConfig` | `/ai/agents/channel/qqbot/update` | `bots` | 1 | 渠道表单字段不完整 |
 
-镜像 5 组来自 `container_image_models.dart` 的 `ImageBuild`、`ImageLoad`、`ImageSave`、`ImageTag`、`ImagePush`。这些模型的字段与上游 `dto/image.go` 的结构体属于两套定义，按原样发出去会被上游的 `validate:"required"` 拦下。备份 5 组需要确认页面参数来源后补齐。
+镜像 5 组已按上游 `dto/image.go` 重写：`ImageBuild` 使用 `from`、`name`、`dockerfile`、`tags`、`args`；`ImageLoad` 使用 `paths`；`ImageSave` 使用 `tagName`、`path`、`name`；`ImageTag` 使用 `sourceID`、`tags`；`ImagePush` 使用 `repoID`、`tagName`、`name`。备份 5 组字段已在请求模型中存在，此前的缺失来自守卫解析误判。
+
+智能体渠道 6 组是守卫修正解析后新增发现的真实缺口，来自渠道更新表单只提交部分字段。
 
 ## 修复顺序
 
 | 批次 | 范围 | 前置条件 | 状态 |
 | --- | --- | --- | --- |
-| 第一批 | 镜像 5 组模型按 `dto/image.go` 重写，编排页与镜像操作页同步 | 需要确认编排页现有表单字段与上游字段的对应关系 | 待核对 |
-| 第二批 | `backup_account_v2` 5 个方法补齐 `type`、`downloadAccountID` 等字段 | 需要确认备份页面的参数来源 | 待核对 |
-| 第三批 | `ai_v2.verifyAgentAccount` 补齐 `apiType` | 需要确认账户验证页参数来源 | 待核对 |
+| 第一批 | 镜像 5 组模型按 `dto/image.go` 重写，编排页与镜像操作页同步 | 无 | 已完成（I-250） |
+| 第二批 | `backup_account_v2` 5 个方法补齐 `type`、`downloadAccountID` 等字段，备份页自动带入 | 无 | 已完成（请求模型已含字段，守卫解析修正后确认） |
+| 第三批 | 智能体 7 组补齐 `apiType`、渠道策略与 `bots` 字段 | 需要确认渠道表单参数来源 | 待核对 |
 
 ## 守卫
 
