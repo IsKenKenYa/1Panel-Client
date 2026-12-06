@@ -1,4 +1,4 @@
 # 允许保留的孤立文件清单。
 # 每行「文件路径|保留原因」，新增条目必须写清理由。
 lib/features/apps/app_store_page.dart|保留为应用商店调试与联调入口，已有界面用例（T-B57 已确认保留）
-lib/features/settings/api_test_page.dart|保留为接口联调入口，已有界面用例（T-B57 已确认保留）
+lib/features/settings/pages/api_test_page.dart|保留为接口联调入口，已有界面用例（T-B57 已确认保留）

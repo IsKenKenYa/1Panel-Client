@@ -17,7 +17,7 @@ import 'package:onepanel_client/features/shell/controllers/current_server_contro
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/shell_navigation.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/features/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/settings_page.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_content_host.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_routed_module_host.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/shell_content_host.dart';

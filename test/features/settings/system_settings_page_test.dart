@@ -4,7 +4,7 @@ import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 import 'package:onepanel_client/features/settings/settings_service.dart';
-import 'package:onepanel_client/features/settings/system_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/system_settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 class _FakeSettingsService extends SettingsService {

@@ -80,10 +80,10 @@ void main() {
       'lib/features/dashboard/widgets/quick_actions_card.dart',
     ).readAsString();
     final settingsPage = await File(
-      'lib/features/settings/settings_page.dart',
+      'lib/features/settings/pages/settings_page.dart',
     ).readAsString();
     final systemSettings = await File(
-      'lib/features/settings/system_settings_page.dart',
+      'lib/features/settings/pages/system_settings_page.dart',
     ).readAsString();
     final legalCenter = await File(
       'lib/features/settings/pages/legal_center_page.dart',

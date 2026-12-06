@@ -88,6 +88,7 @@
 | 主题页归位 | I-258 | 主题设置页从 `screens/` 迁入 `pages/`，`screens` 目录删除；设置其余页面后续批次迁移 |
 | 设置页面迁移 | I-259 | 关于、法律中心、反馈中心、语言与大陆 SDK 披露五页迁入 `pages/`；设置剩余 12 页待迁移 |
 | 子系统页面迁移 | I-260 | 缓存、监控、快照、升级、终端与代理六页迁入 `pages/`，横向依赖基线同步；设置剩余 7 页 |
+| 设置页面清零 | I-261 | 剩余七个设置页面迁入 `pages/`，模块根目录页面清零，T-B02 收尾 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11729,3 +11730,33 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 设置模块仍有 7 个页面位于根目录，后续批次继续迁移。
+
+## I-261 settings 剩余七个页面迁入 pages
+
+- 日期：2026-12-06
+- 主题：目录归一：设置模块剩余七个页面迁入 `pages/`，模块根目录页面清零，T-B02 收尾。
+- 对应问题：主设置页、系统设置、面板设置、安全设置、菜单设置、应用锁与接口测试页仍在模块根目录。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 目录 | 七个页面迁入 `lib/features/settings/pages/`，模块根目录不再有 `*_page.dart` |
+| 引用 | 路由、模块注册、安全页相对导入、策略用例路径与七处测试同步 |
+| 允许清单 | 接口测试页路径同步到 `pages/` |
+| 文档 | 模块模板移除 settings 例外；T-B02 标记完成 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/settings test/features/shared/remaining_pages_smoke_test.dart test/widget_test/api_test_page_overflow_test.dart test/widget_test/settings_logs_golden_test.dart test/widget_test/desktop_shell_stability_policy_test.dart test/ui/routing/ui_route_host_test.dart` | 84 项通过 |
+| `report_page_coverage --strict` | 退出 0 |
+| `check_unreferenced_files` | 2 个已登记、0 个未登记 |
+| `check_cross_feature_imports` | 通过，41 条边、51 处 import |
+| `test_runner unit` | 待本轮收尾复核 |
+
+### 已知局限
+
+- 模块内部布局仍以模板人工核对为主，尚未接入机器校验。

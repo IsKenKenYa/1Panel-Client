@@ -8,7 +8,7 @@ import 'package:onepanel_client/features/shell/controllers/current_server_contro
 import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/features/shell/app_shell_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/features/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/settings_page.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_sidebar.dart';
 import 'package:onepanel_client/ui/tablet/app/tablet_shell_page.dart';
 import 'package:onepanel_client/ui/routing/ui_target.dart';
