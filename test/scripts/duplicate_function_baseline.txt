@@ -1,4 +1,4 @@
 # 逐字符相同的函数体存量基线。
 # 每行「函数名 组内文件数」，只允许下调。
 # 处理方案见 docs/development/duplicate_function_inventory.md。
-_selectModule 3
+_selectModule 2

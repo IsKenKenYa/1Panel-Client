@@ -401,7 +401,7 @@
 ### T-C14 三条未接线原生通道的处理
 
 - 对应问题：P1-9、P1-15。
-- 前置：待决策 D11。
+- 状态：已完成（I-248 三条通道分别接线：Windows 窗口置顶、macOS 原生标题、macOS 外观上下文；允许清单已移除通道文件）。
 - 范围：`onepanel/windows_bridge`、`onepanel/macos_shell`、`onepanel/macos_appearance` 三条通道的原生侧已有处理器，Dart 侧类没有任何引用。二选一：接线到界面，或两侧一起删除并把能力缺口写进台账。
 - 验收：每条通道只有「已接线且有调用方」或「两侧都不存在」两种状态，不再存在单侧实现。
 - 风险：删除要同时改 `windows/runner` 与 `macos/Runner` 的原生代码，需要跑 Windows 与 Apple 构建门禁。
