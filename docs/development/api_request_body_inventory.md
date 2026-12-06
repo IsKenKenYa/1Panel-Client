@@ -25,7 +25,7 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | 客户端方法总数（含 `buildApiPath` 与 `data:`） | 850 |
 | 完成比对 | 263 |
 | 跳过（请求体为列表、字符串、经变量传递，或端点不在上游 Go 代码里） | 587 |
-| 基线内待修 | 7 |
+| 基线内待修 | 6 |
 
 ## 待修清单
 
@@ -33,7 +33,6 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 
 | 客户端 | 方法 | 端点 | 缺少的必填字段 | 外部调用方 | 初步判定 |
 | --- | --- | --- | --- | --- | --- |
-| `ai_v2` | `verifyAgentAccount` | `/ai/accounts/verify` | `apiType` | 1 | 需补齐字段 |
 | `ai_v2` | `updateAgentFeishuConfig` | `/ai/agents/channel/feishu/update` | `replyMode`、`requireMention`、`groupPolicy`、`bots` | 1 | 渠道表单字段不完整 |
 | `ai_v2` | `updateAgentTelegramConfig` | `/ai/agents/channel/telegram/update` | `groupPolicy`、`streaming`、`defaultAccount`、`bots` | 1 | 渠道表单字段不完整 |
 | `ai_v2` | `updateAgentDiscordConfig` | `/ai/agents/channel/discord/update` | `defaultAccount`、`bots` | 1 | 渠道表单字段不完整 |
@@ -51,7 +50,7 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | --- | --- | --- | --- |
 | 第一批 | 镜像 5 组模型按 `dto/image.go` 重写，编排页与镜像操作页同步 | 无 | 已完成（I-250） |
 | 第二批 | `backup_account_v2` 5 个方法补齐 `type`、`downloadAccountID` 等字段，备份页自动带入 | 无 | 已完成（请求模型已含字段，守卫解析修正后确认） |
-| 第三批 | 智能体 7 组补齐 `apiType`、渠道策略与 `bots` 字段 | 需要确认渠道表单参数来源 | 待核对 |
+| 第三批 | 智能体渠道 6 组补齐渠道策略与 `bots` 字段 | 需要确认渠道表单参数来源 | 待核对 |
 
 ## 守卫
 

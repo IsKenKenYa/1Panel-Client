@@ -250,6 +250,7 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
           provider: item.provider,
           apiKey: item.apiKey,
           baseURL: item.baseUrl,
+          apiType: item.apiType,
         ),
       );
       if (context.mounted) {

@@ -205,11 +205,13 @@ class AgentAccountVerifyReq {
   final String provider;
   final String apiKey;
   final String baseURL;
+  final String apiType;
 
   const AgentAccountVerifyReq({
     required this.provider,
     required this.apiKey,
     required this.baseURL,
+    this.apiType = '',
   });
 
   factory AgentAccountVerifyReq.fromJson(Map<String, dynamic> json) {
@@ -217,6 +219,7 @@ class AgentAccountVerifyReq {
       provider: json['provider'] as String? ?? '',
       apiKey: json['apiKey'] as String? ?? '',
       baseURL: json['baseURL'] as String? ?? '',
+      apiType: json['apiType'] as String? ?? '',
     );
   }
 
@@ -225,6 +228,7 @@ class AgentAccountVerifyReq {
       'provider': provider,
       'apiKey': apiKey,
       'baseURL': baseURL,
+      'apiType': apiType,
     };
   }
 }
