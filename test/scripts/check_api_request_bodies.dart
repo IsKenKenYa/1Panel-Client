@@ -274,18 +274,18 @@ class _ClientCall {
   });
 
   Set<String>? payloadKeys(Map<String, Set<String>> models) {
+    final type = requestType;
+    final modelKeys = type == null ? null : models[type];
+    if (literalKeys != null && modelKeys != null) {
+      return <String>{...literalKeys!, ...modelKeys};
+    }
     if (literalKeys != null) {
       return literalKeys;
     }
-    final type = requestType;
-    if (type == null) {
+    if (modelKeys == null || modelKeys.isEmpty) {
       return null;
     }
-    final keys = models[type];
-    if (keys == null || keys.isEmpty) {
-      return null;
-    }
-    return keys;
+    return modelKeys;
   }
 }
 
@@ -346,7 +346,7 @@ List<_ClientCall> _parseClientCalls(Directory clientsRoot) {
         continue;
       }
 
-      final requestType = _requestTypeOf(block.first);
+      final requestType = _requestTypeOf(_signatureOf(block));
       Set<String>? literalKeys;
       final dataLine = _dataLineOf(block);
       if (dataLine != null) {
@@ -369,6 +369,31 @@ List<_ClientCall> _parseClientCalls(Directory clientsRoot) {
     }
   }
   return calls;
+}
+
+/// 方法签名可能跨多行，拼到括号配平为止，避免漏掉请求参数类型。
+String _signatureOf(List<String> block) {
+  final buffer = StringBuffer(block.first);
+  var index = 1;
+  while (_parenBalance(buffer.toString()) > 0 && index < block.length) {
+    buffer.write('\n');
+    buffer.write(block[index]);
+    index++;
+  }
+  return buffer.toString();
+}
+
+int _parenBalance(String text) {
+  var depth = 0;
+  for (var i = 0; i < text.length; i++) {
+    final char = text[i];
+    if (char == '(') {
+      depth++;
+    } else if (char == ')') {
+      depth--;
+    }
+  }
+  return depth;
 }
 
 /// 从方法签名里取第一个非空请求参数的类型，例如 `NetworkCreate request`。

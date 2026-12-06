@@ -96,7 +96,9 @@ class ContainersPageImageDialogs {
 
       if (result != null && result.isNotEmpty && context.mounted) {
         final provider = context.read<DockerImageProvider>();
-        final success = await provider.loadImage(ImageLoad(filePath: result));
+        final success = await provider.loadImage(
+          ImageLoad(paths: <String>[result]),
+        );
         if (context.mounted) {
           if (success) {
             SnackBarUtils.showSuccess(context, l10n.containerOperateSuccess);
@@ -153,14 +155,15 @@ class _ImageBuildForm extends StatefulWidget {
 }
 
 class _ImageBuildFormState extends State<_ImageBuildForm> {
-  final _contextController = TextEditingController();
+  final _nameController = TextEditingController();
   final _dockerfileController = TextEditingController();
   final _tagsController = TextEditingController();
   final _buildArgsController = TextEditingController();
+  bool _editDockerfile = true;
 
   @override
   void dispose() {
-    _contextController.dispose();
+    _nameController.dispose();
     _dockerfileController.dispose();
     _tagsController.dispose();
     _buildArgsController.dispose();
@@ -176,17 +179,43 @@ class _ImageBuildFormState extends State<_ImageBuildForm> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-            controller: _contextController,
+            controller: _nameController,
             decoration: InputDecoration(
-              labelText: l10n.containerBuildContext,
+              labelText: l10n.containerBuildName,
               border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
+          DropdownButtonFormField<bool>(
+            initialValue: _editDockerfile,
+            decoration: InputDecoration(
+              labelText: l10n.containerBuildDockerfileSource,
+              border: const OutlineInputBorder(),
+            ),
+            items: <DropdownMenuItem<bool>>[
+              DropdownMenuItem(
+                value: true,
+                child: Text(l10n.containerBuildSourceEdit),
+              ),
+              DropdownMenuItem(
+                value: false,
+                child: Text(l10n.containerBuildSourcePath),
+              ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                setState(() => _editDockerfile = value);
+              }
+            },
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: _dockerfileController,
+            maxLines: _editDockerfile ? 6 : 1,
             decoration: InputDecoration(
-              labelText: l10n.containerBuildDockerfile,
+              labelText: _editDockerfile
+                  ? l10n.containerBuildDockerfileContent
+                  : l10n.containerBuildDockerfile,
               border: const OutlineInputBorder(),
             ),
           ),
@@ -214,16 +243,18 @@ class _ImageBuildFormState extends State<_ImageBuildForm> {
             .map((e) => e.trim())
             .where((e) => e.isNotEmpty)
             .toList();
+        final args = _buildArgsController.text
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
         Navigator.of(context).pop(
           ImageBuild(
-            contextDir: _contextController.text,
-            dockerfile: _dockerfileController.text.isEmpty
-                ? null
-                : _dockerfileController.text,
+            from: _editDockerfile ? 'edit' : 'path',
+            name: _nameController.text.trim(),
+            dockerfile: _dockerfileController.text.trim(),
             tags: tags.isEmpty ? null : tags,
-            buildArgs: _buildArgsController.text.isEmpty
-                ? null
-                : _buildArgsController.text,
+            args: args.isEmpty ? null : args,
           ),
         );
       },

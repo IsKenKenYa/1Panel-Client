@@ -96,8 +96,9 @@ void main() {
 
       final response = await api.buildImage(
         const ImageBuild(
-          contextDir: '/tmp',
-          dockerfile: 'Dockerfile',
+          from: 'path',
+          name: 'app',
+          dockerfile: '/tmp/Dockerfile',
           tags: <String>['app:v1'],
         ),
       );
@@ -119,19 +120,26 @@ void main() {
         )).thenAnswer((_) async => voidResponse(path: path));
       }
 
-      await api.loadImage(const ImageLoad(filePath: '/tmp/image.tar'));
+      await api.loadImage(const ImageLoad(paths: <String>['/tmp/image.tar']));
       await api.saveImage(
-        const ImageSave(images: <String>['nginx:latest'], filePath: '/tmp/a.tar'),
+        const ImageSave(
+          tagName: 'nginx:latest',
+          path: '/tmp',
+          name: 'a.tar',
+        ),
       );
       await api.tagImage(
         const ImageTag(
-          sourceImage: 'nginx:latest',
-          targetImage: 'registry/nginx',
-          tag: 'v1',
+          sourceID: 'sha256:abc',
+          tags: <String>['registry/nginx:v1'],
         ),
       );
       await api.pushImage(
-        const ImagePush(image: 'registry/nginx', tag: 'v1'),
+        const ImagePush(
+          repoID: 1,
+          tagName: 'registry/nginx:v1',
+          name: 'nginx',
+        ),
       );
 
       expect(

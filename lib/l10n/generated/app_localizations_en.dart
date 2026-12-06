@@ -5339,6 +5339,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get containerBuildTagsHelper => 'One value per line';
 
   @override
+  String get containerBuildName => 'Image Name';
+
+  @override
+  String get containerBuildDockerfileSource => 'Dockerfile Source';
+
+  @override
+  String get containerBuildSourceEdit => 'Edit content';
+
+  @override
+  String get containerBuildSourcePath => 'Select path';
+
+  @override
+  String get containerBuildDockerfileContent => 'Dockerfile Content';
+
+  @override
   String get containerActionSave => 'Save';
 
   @override
@@ -5420,6 +5435,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get containerImageLoadPath => 'Image File Path';
+
+  @override
+  String get containerImageRepo => 'Repository';
+
+  @override
+  String get containerImageRepoEmpty => 'No image repository configured';
+
+  @override
+  String get containerImageTagName => 'Image Tag';
+
+  @override
+  String get containerImageTags => 'Target Tags (comma separated)';
+
+  @override
+  String get containerPushTargetName => 'Target Name';
+
+  @override
+  String get containerSaveName => 'File Name';
 
   @override
   String get containerTagLabel => 'Target Image';

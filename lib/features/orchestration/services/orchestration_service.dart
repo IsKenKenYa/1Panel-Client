@@ -70,6 +70,10 @@ class OrchestrationService {
     return _repository.loadImages();
   }
 
+  Future<List<ContainerRepo>> loadRepos() {
+    return _repository.loadRepos();
+  }
+
   Future<void> pullImage(ImagePull request) {
     return _repository.pullImage(request);
   }

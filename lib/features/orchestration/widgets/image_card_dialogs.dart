@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_sheet.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:intl/intl.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
 import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
@@ -64,16 +67,11 @@ class ImageCardDialogs {
     if (value == null || value.trim().isEmpty || !context.mounted) return;
 
     final targetRef = value.trim();
-    final sourceImage = ImageCardActions.imageReference(image);
     await ImageCardActions.runAction(
       context,
       provider,
       () => provider.tagImage(
-        ImageTag(
-          sourceImage: sourceImage,
-          targetImage: ImageCardActions.imageName(targetRef),
-          tag: ImageCardActions.imageTag(targetRef),
-        ),
+        ImageTag(sourceID: image.id, tags: <String>[targetRef]),
       ),
     );
   }
@@ -93,15 +91,49 @@ class ImageCardDialogs {
 
     if (confirm != true || !context.mounted) return;
 
+    if (provider.repos.isEmpty) {
+      await provider.loadRepos();
+    }
+    if (!context.mounted) return;
+    if (provider.repos.isEmpty) {
+      SnackBarUtils.showError(context, l10n.containerImageRepoEmpty);
+      return;
+    }
+
+    final repoID = await showAppSelectionDialog<int>(
+      context,
+      title: l10n.containerImageRepo,
+      builder: (dialogContext) => SectionEntryList(
+        items: <SectionEntryItem>[
+          for (final repo in provider.repos)
+            SectionEntryItem(
+              title: repo.name,
+              icon: Icons.inventory_2_outlined,
+              onTap: () => Navigator.of(dialogContext).pop(repo.id),
+            ),
+        ],
+      ),
+    );
+    if (repoID == null || !context.mounted) return;
+
     final imageRef = ImageCardActions.imageReference(image);
+    final name = await showAppTextInputDialog(
+      context,
+      title: l10n.containerActionPush,
+      labelText: l10n.containerPushTargetName,
+      initialValue: ImageCardActions.imageName(imageRef),
+      allowEmpty: false,
+    );
+    if (name == null || name.trim().isEmpty || !context.mounted) return;
 
     await ImageCardActions.runAction(
       context,
       provider,
       () => provider.pushImage(
         ImagePush(
-          image: ImageCardActions.imageName(imageRef),
-          tag: ImageCardActions.imageTag(imageRef),
+          repoID: repoID,
+          tagName: imageRef,
+          name: name.trim(),
         ),
       ),
     );
@@ -113,20 +145,32 @@ class ImageCardDialogs {
     required DockerImage image,
   }) async {
     final l10n = context.l10n;
-    final value = await ImageCardPrompts.showTextInputDialog(
+    final imageRef = ImageCardActions.imageReference(image);
+    final path = await ImageCardPrompts.showTextInputDialog(
       context,
       title: l10n.containerActionSave,
       label: l10n.containerSavePath,
     );
+    if (path == null || path.trim().isEmpty || !context.mounted) return;
 
-    if (value == null || value.trim().isEmpty || !context.mounted) return;
+    final name = await showAppTextInputDialog(
+      context,
+      title: l10n.containerActionSave,
+      labelText: l10n.containerSaveName,
+      initialValue: '${ImageCardActions.imageName(imageRef)}.tar',
+      allowEmpty: false,
+    );
+    if (name == null || name.trim().isEmpty || !context.mounted) return;
 
-    final imageRef = ImageCardActions.imageReference(image);
     await ImageCardActions.runAction(
       context,
       provider,
       () => provider.saveImage(
-        ImageSave(images: [imageRef], filePath: value.trim()),
+        ImageSave(
+          tagName: imageRef,
+          path: path.trim(),
+          name: name.trim(),
+        ),
       ),
     );
   }

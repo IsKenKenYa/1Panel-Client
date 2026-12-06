@@ -5161,6 +5161,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get containerBuildTagsHelper => '每行一个值';
 
   @override
+  String get containerBuildName => '镜像名称';
+
+  @override
+  String get containerBuildDockerfileSource => 'Dockerfile 来源';
+
+  @override
+  String get containerBuildSourceEdit => '编辑内容';
+
+  @override
+  String get containerBuildSourcePath => '选择路径';
+
+  @override
+  String get containerBuildDockerfileContent => 'Dockerfile 内容';
+
+  @override
   String get containerActionSave => '保存';
 
   @override
@@ -5242,6 +5257,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get containerImageLoadPath => '镜像文件路径';
+
+  @override
+  String get containerImageRepo => '镜像仓库';
+
+  @override
+  String get containerImageRepoEmpty => '没有可用的镜像仓库';
+
+  @override
+  String get containerImageTagName => '镜像标签';
+
+  @override
+  String get containerImageTags => '目标标签（逗号分隔）';
+
+  @override
+  String get containerPushTargetName => '目标名称';
+
+  @override
+  String get containerSaveName => '文件名';
 
   @override
   String get containerTagLabel => '目标镜像';

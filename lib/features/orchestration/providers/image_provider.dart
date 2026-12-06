@@ -15,6 +15,19 @@ class DockerImageProvider extends OrchestrationProviderBase {
 
   List<DockerImage> get images => _images;
 
+  List<ContainerRepo> _repos = const <ContainerRepo>[];
+
+  List<ContainerRepo> get repos => _repos;
+
+  Future<void> loadRepos() async {
+    try {
+      _repos = await _service.loadRepos();
+      notifyListeners();
+    } catch (e) {
+      recordError(e);
+    }
+  }
+
   Future<void> onServerChanged({bool reload = false}) async {
     _images = [];
     resetStateForServer();

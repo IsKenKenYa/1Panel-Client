@@ -3,13 +3,9 @@
 # 只允许下调。核对来源是 docs/OpenSource/1Panel 下的 Go 结构体与 handler。
 # 逐条判定与修复顺序见 docs/development/api_request_body_inventory.md。
 ai_v2|verifyAgentAccount -> /ai/accounts/verify
-backup_account_v2|backupSystemData -> /backups/backup
-backup_account_v2|recoverSystemData -> /backups/recover
-backup_account_v2|recoverSystemDataFromUpload -> /backups/recover/byupload
-backup_account_v2|downloadBackupRecord -> /backups/record/download
-backup_account_v2|searchBackupRecords -> /backups/record/search
-container_v2|buildImage -> /containers/image/build
-container_v2|loadImage -> /containers/image/load
-container_v2|saveImage -> /containers/image/save
-container_v2|tagImage -> /containers/image/tag
-container_v2|pushImage -> /containers/image/push
+ai_v2|updateAgentFeishuConfig -> /ai/agents/channel/feishu/update
+ai_v2|updateAgentTelegramConfig -> /ai/agents/channel/telegram/update
+ai_v2|updateAgentDiscordConfig -> /ai/agents/channel/discord/update
+ai_v2|updateAgentWecomConfig -> /ai/agents/channel/wecom/update
+ai_v2|updateAgentDingTalkConfig -> /ai/agents/channel/dingtalk/update
+ai_v2|updateAgentQQBotConfig -> /ai/agents/channel/qqbot/update

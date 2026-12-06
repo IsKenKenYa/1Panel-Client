@@ -94,6 +94,12 @@ class OrchestrationRepository {
         .toList(growable: false);
   }
 
+  Future<List<ContainerRepo>> loadRepos() async {
+    final api = await _getContainerApi();
+    final response = await api.getRepos();
+    return response.data ?? const <ContainerRepo>[];
+  }
+
   Future<void> pullImage(ImagePull request) async {
     final api = await _getContainerApi();
     await api.pullImage(request);

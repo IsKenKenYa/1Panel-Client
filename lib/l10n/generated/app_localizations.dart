@@ -10028,6 +10028,36 @@ abstract class AppLocalizations {
   /// **'One value per line'**
   String get containerBuildTagsHelper;
 
+  /// No description provided for @containerBuildName.
+  ///
+  /// In en, this message translates to:
+  /// **'Image Name'**
+  String get containerBuildName;
+
+  /// No description provided for @containerBuildDockerfileSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Dockerfile Source'**
+  String get containerBuildDockerfileSource;
+
+  /// No description provided for @containerBuildSourceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit content'**
+  String get containerBuildSourceEdit;
+
+  /// No description provided for @containerBuildSourcePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Select path'**
+  String get containerBuildSourcePath;
+
+  /// No description provided for @containerBuildDockerfileContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Dockerfile Content'**
+  String get containerBuildDockerfileContent;
+
   /// No description provided for @containerActionSave.
   ///
   /// In en, this message translates to:
@@ -10189,6 +10219,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image File Path'**
   String get containerImageLoadPath;
+
+  /// No description provided for @containerImageRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository'**
+  String get containerImageRepo;
+
+  /// No description provided for @containerImageRepoEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No image repository configured'**
+  String get containerImageRepoEmpty;
+
+  /// No description provided for @containerImageTagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Image Tag'**
+  String get containerImageTagName;
+
+  /// No description provided for @containerImageTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Tags (comma separated)'**
+  String get containerImageTags;
+
+  /// No description provided for @containerPushTargetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Name'**
+  String get containerPushTargetName;
+
+  /// No description provided for @containerSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'File Name'**
+  String get containerSaveName;
 
   /// No description provided for @containerTagLabel.
   ///
