@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_channel_bot_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_enterprise_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
@@ -347,10 +348,10 @@ void main() {
       const AgentFeishuConfigUpdateReq(
         agentId: 1,
         enabled: true,
-        dmPolicy: 'open',
-        botName: 'bot',
-        appId: 'cli_x',
-        appSecret: 'secret',
+        replyMode: 'auto',
+        requireMention: 'open',
+        groupPolicy: 'open',
+        bots: <AgentFeishuBot>[],
       ),
     );
     final telegramOk = await provider.updateTelegramConfig(
@@ -358,8 +359,10 @@ void main() {
         agentId: 1,
         enabled: true,
         dmPolicy: 'open',
-        botToken: 'token',
-        proxy: '',
+        groupPolicy: 'open',
+        streaming: 'off',
+        defaultAccount: 'default',
+        bots: <AgentTelegramBot>[],
       ),
     );
 
@@ -379,10 +382,10 @@ void main() {
         const AgentFeishuConfigUpdateReq(
           agentId: 1,
           enabled: true,
-          dmPolicy: '',
-          botName: '',
-          appId: '',
-          appSecret: '',
+          replyMode: 'auto',
+          requireMention: 'open',
+          groupPolicy: 'open',
+          bots: <AgentFeishuBot>[],
         ),
       ),
       isFalse,
@@ -402,8 +405,8 @@ void main() {
           enabled: true,
           dmPolicy: 'open',
           groupPolicy: 'open',
-          token: 'token',
-          proxy: '',
+          defaultAccount: 'default',
+          bots: <AgentDiscordBot>[],
         ),
       ),
       isTrue,
@@ -414,6 +417,7 @@ void main() {
           agentId: agentId,
           enabled: true,
           dmPolicy: 'open',
+          groupPolicy: 'open',
           botId: 'bot',
           secret: 'secret',
         ),
@@ -425,12 +429,12 @@ void main() {
         const AgentDingTalkConfigUpdateReq(
           agentId: agentId,
           enabled: true,
-          clientId: 'id',
-          clientSecret: 'secret',
           dmPolicy: 'open',
           allowFrom: <String>[],
           groupPolicy: 'open',
           groupAllowFrom: <String>[],
+          groupSessionScope: 'group',
+          bots: <AgentDingTalkBot>[],
         ),
       ),
       isTrue,
@@ -440,8 +444,7 @@ void main() {
         const AgentQQBotConfigUpdateReq(
           agentId: agentId,
           enabled: true,
-          appId: 'app',
-          clientSecret: 'secret',
+          bots: <AgentQQBotBot>[],
         ),
       ),
       isTrue,

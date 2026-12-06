@@ -1,3 +1,5 @@
+import 'package:onepanel_client/data/models/ai/agent_channel_bot_models.dart';
+
 class AgentFeishuConfigReq {
   final int agentId;
 
@@ -13,37 +15,81 @@ class AgentFeishuConfigReq {
 }
 
 class AgentFeishuConfig {
+  final bool builtinManaged;
+  final bool builtinAvailable;
+  final bool installed;
+  final bool legacy;
+  final bool legacyConfigured;
   final bool enabled;
-  final String dmPolicy;
-  final String botName;
-  final String appId;
-  final String appSecret;
+  final bool threadSession;
+  final String replyMode;
+  final bool streaming;
+  final String requireMention;
+  final String groupSessionScope;
+  final String groupPolicy;
+  final List<String> groupAllowFrom;
+  final String domain;
+  final String connectionMode;
+  final List<AgentFeishuBot> bots;
 
   const AgentFeishuConfig({
+    this.builtinManaged = false,
+    this.builtinAvailable = false,
+    this.installed = false,
+    this.legacy = false,
+    this.legacyConfigured = false,
     this.enabled = false,
-    this.dmPolicy = '',
-    this.botName = '',
-    this.appId = '',
-    this.appSecret = '',
+    this.threadSession = true,
+    this.replyMode = 'auto',
+    this.streaming = false,
+    this.requireMention = 'open',
+    this.groupSessionScope = 'group',
+    this.groupPolicy = 'open',
+    this.groupAllowFrom = const <String>[],
+    this.domain = '',
+    this.connectionMode = '',
+    this.bots = const <AgentFeishuBot>[],
   });
 
   factory AgentFeishuConfig.fromJson(Map<String, dynamic> json) {
     return AgentFeishuConfig(
+      builtinManaged: json['builtinManaged'] as bool? ?? false,
+      builtinAvailable: json['builtinAvailable'] as bool? ?? false,
+      installed: json['installed'] as bool? ?? false,
+      legacy: json['legacy'] as bool? ?? false,
+      legacyConfigured: json['legacyConfigured'] as bool? ?? false,
       enabled: json['enabled'] as bool? ?? false,
-      dmPolicy: json['dmPolicy'] as String? ?? '',
-      botName: json['botName'] as String? ?? '',
-      appId: json['appId'] as String? ?? '',
-      appSecret: json['appSecret'] as String? ?? '',
+      threadSession: json['threadSession'] as bool? ?? true,
+      replyMode: json['replyMode'] as String? ?? 'auto',
+      streaming: json['streaming'] as bool? ?? false,
+      requireMention: json['requireMention'] as String? ?? 'open',
+      groupSessionScope: json['groupSessionScope'] as String? ?? 'group',
+      groupPolicy: json['groupPolicy'] as String? ?? 'open',
+      groupAllowFrom: _stringList(json['groupAllowFrom']),
+      domain: json['domain'] as String? ?? '',
+      connectionMode: json['connectionMode'] as String? ?? '',
+      bots: AgentFeishuBot.fromJsonList(json['bots']),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      'builtinManaged': builtinManaged,
+      'builtinAvailable': builtinAvailable,
+      'installed': installed,
+      'legacy': legacy,
+      'legacyConfigured': legacyConfigured,
       'enabled': enabled,
-      'dmPolicy': dmPolicy,
-      'botName': botName,
-      'appId': appId,
-      'appSecret': appSecret,
+      'threadSession': threadSession,
+      'replyMode': replyMode,
+      'streaming': streaming,
+      'requireMention': requireMention,
+      'groupSessionScope': groupSessionScope,
+      'groupPolicy': groupPolicy,
+      'groupAllowFrom': groupAllowFrom,
+      'domain': domain,
+      'connectionMode': connectionMode,
+      'bots': bots.map((bot) => bot.toJson()).toList(growable: false),
     };
   }
 }
@@ -51,28 +97,46 @@ class AgentFeishuConfig {
 class AgentFeishuConfigUpdateReq {
   final int agentId;
   final bool enabled;
-  final String dmPolicy;
-  final String botName;
-  final String appId;
-  final String appSecret;
+  final bool threadSession;
+  final String replyMode;
+  final bool streaming;
+  final String requireMention;
+  final String groupSessionScope;
+  final String groupPolicy;
+  final List<String> groupAllowFrom;
+  final String domain;
+  final String connectionMode;
+  final List<AgentFeishuBot> bots;
 
   const AgentFeishuConfigUpdateReq({
     required this.agentId,
     required this.enabled,
-    required this.dmPolicy,
-    required this.botName,
-    required this.appId,
-    required this.appSecret,
+    required this.replyMode,
+    required this.requireMention,
+    required this.groupPolicy,
+    required this.bots,
+    this.threadSession = true,
+    this.streaming = false,
+    this.groupSessionScope = 'group',
+    this.groupAllowFrom = const <String>[],
+    this.domain = '',
+    this.connectionMode = '',
   });
 
   factory AgentFeishuConfigUpdateReq.fromJson(Map<String, dynamic> json) {
     return AgentFeishuConfigUpdateReq(
       agentId: json['agentId'] as int? ?? 0,
       enabled: json['enabled'] as bool? ?? false,
-      dmPolicy: json['dmPolicy'] as String? ?? '',
-      botName: json['botName'] as String? ?? '',
-      appId: json['appId'] as String? ?? '',
-      appSecret: json['appSecret'] as String? ?? '',
+      threadSession: json['threadSession'] as bool? ?? true,
+      replyMode: json['replyMode'] as String? ?? 'auto',
+      streaming: json['streaming'] as bool? ?? false,
+      requireMention: json['requireMention'] as String? ?? 'open',
+      groupSessionScope: json['groupSessionScope'] as String? ?? 'group',
+      groupPolicy: json['groupPolicy'] as String? ?? 'open',
+      groupAllowFrom: _stringList(json['groupAllowFrom']),
+      domain: json['domain'] as String? ?? '',
+      connectionMode: json['connectionMode'] as String? ?? '',
+      bots: AgentFeishuBot.fromJsonList(json['bots']),
     );
   }
 
@@ -80,10 +144,16 @@ class AgentFeishuConfigUpdateReq {
     return {
       'agentId': agentId,
       'enabled': enabled,
-      'dmPolicy': dmPolicy,
-      'botName': botName,
-      'appId': appId,
-      'appSecret': appSecret,
+      'threadSession': threadSession,
+      'replyMode': replyMode,
+      'streaming': streaming,
+      'requireMention': requireMention,
+      'groupSessionScope': groupSessionScope,
+      'groupPolicy': groupPolicy,
+      'groupAllowFrom': groupAllowFrom,
+      'domain': domain,
+      'connectionMode': connectionMode,
+      'bots': bots.map((bot) => bot.toJson()).toList(growable: false),
     };
   }
 }
@@ -166,22 +236,43 @@ class AgentTelegramConfigReq {
 class AgentTelegramConfig {
   final bool enabled;
   final String dmPolicy;
-  final String botToken;
+  final List<String> allowFrom;
+  final bool requireMention;
+  final String groupPolicy;
+  final List<String> groupAllowFrom;
   final String proxy;
+  final String streaming;
+  final String defaultAccount;
+  final List<AgentTelegramBot> bots;
 
   const AgentTelegramConfig({
     this.enabled = false,
-    this.dmPolicy = '',
-    this.botToken = '',
+    this.dmPolicy = 'pairing',
+    this.allowFrom = const <String>[],
+    this.requireMention = false,
+    this.groupPolicy = 'open',
+    this.groupAllowFrom = const <String>[],
     this.proxy = '',
+    this.streaming = 'off',
+    this.defaultAccount = '',
+    this.bots = const <AgentTelegramBot>[],
   });
 
   factory AgentTelegramConfig.fromJson(Map<String, dynamic> json) {
+    final streaming = json['streaming'];
     return AgentTelegramConfig(
       enabled: json['enabled'] as bool? ?? false,
-      dmPolicy: json['dmPolicy'] as String? ?? '',
-      botToken: json['botToken'] as String? ?? '',
+      dmPolicy: json['dmPolicy'] as String? ?? 'pairing',
+      allowFrom: _stringList(json['allowFrom']),
+      requireMention: json['requireMention'] as bool? ?? false,
+      groupPolicy: json['groupPolicy'] as String? ?? 'open',
+      groupAllowFrom: _stringList(json['groupAllowFrom']),
       proxy: json['proxy'] as String? ?? '',
+      streaming: streaming is Map
+          ? streaming['mode'] as String? ?? 'off'
+          : streaming as String? ?? 'off',
+      defaultAccount: json['defaultAccount'] as String? ?? '',
+      bots: AgentTelegramBot.fromJsonList(json['bots']),
     );
   }
 
@@ -189,8 +280,14 @@ class AgentTelegramConfig {
     return {
       'enabled': enabled,
       'dmPolicy': dmPolicy,
-      'botToken': botToken,
+      'allowFrom': allowFrom,
+      'requireMention': requireMention,
+      'groupPolicy': groupPolicy,
+      'groupAllowFrom': groupAllowFrom,
       'proxy': proxy,
+      'streaming': streaming,
+      'defaultAccount': defaultAccount,
+      'bots': bots.map((bot) => bot.toJson()).toList(growable: false),
     };
   }
 }
@@ -199,24 +296,42 @@ class AgentTelegramConfigUpdateReq {
   final int agentId;
   final bool enabled;
   final String dmPolicy;
-  final String botToken;
+  final List<String> allowFrom;
+  final bool requireMention;
+  final String groupPolicy;
+  final List<String> groupAllowFrom;
   final String proxy;
+  final String streaming;
+  final String defaultAccount;
+  final List<AgentTelegramBot> bots;
 
   const AgentTelegramConfigUpdateReq({
     required this.agentId,
     required this.enabled,
     required this.dmPolicy,
-    required this.botToken,
-    required this.proxy,
+    required this.groupPolicy,
+    required this.streaming,
+    required this.defaultAccount,
+    required this.bots,
+    this.allowFrom = const <String>[],
+    this.requireMention = false,
+    this.groupAllowFrom = const <String>[],
+    this.proxy = '',
   });
 
   factory AgentTelegramConfigUpdateReq.fromJson(Map<String, dynamic> json) {
     return AgentTelegramConfigUpdateReq(
       agentId: json['agentId'] as int? ?? 0,
       enabled: json['enabled'] as bool? ?? false,
-      dmPolicy: json['dmPolicy'] as String? ?? '',
-      botToken: json['botToken'] as String? ?? '',
+      dmPolicy: json['dmPolicy'] as String? ?? 'pairing',
+      allowFrom: _stringList(json['allowFrom']),
+      requireMention: json['requireMention'] as bool? ?? false,
+      groupPolicy: json['groupPolicy'] as String? ?? 'open',
+      groupAllowFrom: _stringList(json['groupAllowFrom']),
       proxy: json['proxy'] as String? ?? '',
+      streaming: json['streaming'] as String? ?? 'off',
+      defaultAccount: json['defaultAccount'] as String? ?? '',
+      bots: AgentTelegramBot.fromJsonList(json['bots']),
     );
   }
 
@@ -225,8 +340,14 @@ class AgentTelegramConfigUpdateReq {
       'agentId': agentId,
       'enabled': enabled,
       'dmPolicy': dmPolicy,
-      'botToken': botToken,
+      'allowFrom': allowFrom,
+      'requireMention': requireMention,
+      'groupPolicy': groupPolicy,
+      'groupAllowFrom': groupAllowFrom,
       'proxy': proxy,
+      'streaming': streaming,
+      'defaultAccount': defaultAccount,
+      'bots': bots.map((bot) => bot.toJson()).toList(growable: false),
     };
   }
 }
@@ -248,25 +369,34 @@ class AgentDiscordConfigReq {
 class AgentDiscordConfig {
   final bool enabled;
   final String dmPolicy;
+  final List<String> allowFrom;
+  final bool requireMention;
   final String groupPolicy;
-  final String token;
   final String proxy;
+  final String defaultAccount;
+  final List<AgentDiscordBot> bots;
 
   const AgentDiscordConfig({
     this.enabled = false,
-    this.dmPolicy = '',
-    this.groupPolicy = '',
-    this.token = '',
+    this.dmPolicy = 'pairing',
+    this.allowFrom = const <String>[],
+    this.requireMention = false,
+    this.groupPolicy = 'open',
     this.proxy = '',
+    this.defaultAccount = '',
+    this.bots = const <AgentDiscordBot>[],
   });
 
   factory AgentDiscordConfig.fromJson(Map<String, dynamic> json) {
     return AgentDiscordConfig(
       enabled: json['enabled'] as bool? ?? false,
-      dmPolicy: json['dmPolicy'] as String? ?? '',
-      groupPolicy: json['groupPolicy'] as String? ?? '',
-      token: json['token'] as String? ?? '',
+      dmPolicy: json['dmPolicy'] as String? ?? 'pairing',
+      allowFrom: _stringList(json['allowFrom']),
+      requireMention: json['requireMention'] as bool? ?? false,
+      groupPolicy: json['groupPolicy'] as String? ?? 'open',
       proxy: json['proxy'] as String? ?? '',
+      defaultAccount: json['defaultAccount'] as String? ?? '',
+      bots: AgentDiscordBot.fromJsonList(json['bots']),
     );
   }
 
@@ -274,9 +404,12 @@ class AgentDiscordConfig {
     return {
       'enabled': enabled,
       'dmPolicy': dmPolicy,
+      'allowFrom': allowFrom,
+      'requireMention': requireMention,
       'groupPolicy': groupPolicy,
-      'token': token,
       'proxy': proxy,
+      'defaultAccount': defaultAccount,
+      'bots': bots.map((bot) => bot.toJson()).toList(growable: false),
     };
   }
 }
@@ -285,27 +418,36 @@ class AgentDiscordConfigUpdateReq {
   final int agentId;
   final bool enabled;
   final String dmPolicy;
+  final List<String> allowFrom;
+  final bool requireMention;
   final String groupPolicy;
-  final String token;
   final String proxy;
+  final String defaultAccount;
+  final List<AgentDiscordBot> bots;
 
   const AgentDiscordConfigUpdateReq({
     required this.agentId,
     required this.enabled,
     required this.dmPolicy,
     required this.groupPolicy,
-    required this.token,
-    required this.proxy,
+    required this.defaultAccount,
+    required this.bots,
+    this.allowFrom = const <String>[],
+    this.requireMention = false,
+    this.proxy = '',
   });
 
   factory AgentDiscordConfigUpdateReq.fromJson(Map<String, dynamic> json) {
     return AgentDiscordConfigUpdateReq(
       agentId: json['agentId'] as int? ?? 0,
       enabled: json['enabled'] as bool? ?? false,
-      dmPolicy: json['dmPolicy'] as String? ?? '',
-      groupPolicy: json['groupPolicy'] as String? ?? '',
-      token: json['token'] as String? ?? '',
+      dmPolicy: json['dmPolicy'] as String? ?? 'pairing',
+      allowFrom: _stringList(json['allowFrom']),
+      requireMention: json['requireMention'] as bool? ?? false,
+      groupPolicy: json['groupPolicy'] as String? ?? 'open',
       proxy: json['proxy'] as String? ?? '',
+      defaultAccount: json['defaultAccount'] as String? ?? '',
+      bots: AgentDiscordBot.fromJsonList(json['bots']),
     );
   }
 
@@ -314,9 +456,17 @@ class AgentDiscordConfigUpdateReq {
       'agentId': agentId,
       'enabled': enabled,
       'dmPolicy': dmPolicy,
+      'allowFrom': allowFrom,
+      'requireMention': requireMention,
       'groupPolicy': groupPolicy,
-      'token': token,
       'proxy': proxy,
+      'defaultAccount': defaultAccount,
+      'bots': bots.map((bot) => bot.toJson()).toList(growable: false),
     };
   }
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) return const <String>[];
+  return value.map((item) => '$item').where((item) => item.isNotEmpty).toList(growable: false);
 }

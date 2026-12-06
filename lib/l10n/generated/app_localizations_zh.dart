@@ -9058,6 +9058,96 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentChannelsPairingCode => '配对码';
 
   @override
+  String get aiAgentChannelsAddBot => '添加机器人';
+
+  @override
+  String get aiAgentChannelsEditBot => '编辑机器人';
+
+  @override
+  String get aiAgentChannelsAccountId => '账号标识';
+
+  @override
+  String get aiAgentChannelsDefaultAccount => '默认账号';
+
+  @override
+  String get aiAgentChannelsListHelper => '多项之间用逗号或换行分隔';
+
+  @override
+  String get aiAgentChannelsStreaming => '流式回复';
+
+  @override
+  String get aiAgentChannelsThreadSession => '话题会话';
+
+  @override
+  String get aiAgentChannelsReplyMode => '回复模式';
+
+  @override
+  String get aiAgentChannelsRequireMention => '需要 @ 提及';
+
+  @override
+  String get aiAgentChannelsGroupSessionScope => '群会话粒度';
+
+  @override
+  String get aiAgentChannelsSeparateSession => '按会话分开';
+
+  @override
+  String get aiAgentChannelsSharedMemory => '跨会话共享记忆';
+
+  @override
+  String get aiAgentChannelsAsyncMode => '异步模式';
+
+  @override
+  String get aiAgentChannelsAckText => '确认文案';
+
+  @override
+  String get aiAgentChannelsBots => '机器人';
+
+  @override
+  String get aiAgentChannelsPolicyPairing => '配对';
+
+  @override
+  String get aiAgentChannelsPolicyOpen => '开放';
+
+  @override
+  String get aiAgentChannelsPolicyAllowlist => '白名单';
+
+  @override
+  String get aiAgentChannelsPolicyDisabled => '禁用';
+
+  @override
+  String get aiAgentChannelsMentionTrue => '必须';
+
+  @override
+  String get aiAgentChannelsMentionFalse => '不需要';
+
+  @override
+  String get aiAgentChannelsMentionOpen => '继承';
+
+  @override
+  String get aiAgentChannelsScopeGroup => '群组';
+
+  @override
+  String get aiAgentChannelsScopeGroupSender => '群组加发送者';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopic => '群组加话题';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopicSender => '群组加话题加发送者';
+
+  @override
+  String get aiAgentChannelsStreamOff => '关闭';
+
+  @override
+  String get aiAgentChannelsStreamPartial => '部分';
+
+  @override
+  String get aiAgentChannelsStreamBlock => '整段';
+
+  @override
+  String get aiAgentChannelsStreamProgress => '进度';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override

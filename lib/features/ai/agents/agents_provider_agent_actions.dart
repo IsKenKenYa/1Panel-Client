@@ -415,7 +415,7 @@ extension AgentsProviderAgentActions on AgentsProvider {
         'feishu': AgentChannelSnapshot(
           key: 'feishu',
           enabled: feishu.enabled,
-          policy: feishu.dmPolicy,
+          policy: feishu.groupPolicy,
         ),
         'telegram': AgentChannelSnapshot(
           key: 'telegram',

@@ -25,20 +25,18 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | 客户端方法总数（含 `buildApiPath` 与 `data:`） | 850 |
 | 完成比对 | 263 |
 | 跳过（请求体为列表、字符串、经变量传递，或端点不在上游 Go 代码里） | 587 |
-| 基线内待修 | 6 |
+| 基线内待修 | 0 |
 
-## 待修清单
+## 已完成批次
 
-「外部调用方」是 `lib/api/v2` 之外出现该方法名的次数，用于判断是否仍在业务路径里。
-
-| 客户端 | 方法 | 端点 | 缺少的必填字段 | 外部调用方 | 初步判定 |
-| --- | --- | --- | --- | --- | --- |
-| `ai_v2` | `updateAgentFeishuConfig` | `/ai/agents/channel/feishu/update` | `replyMode`、`requireMention`、`groupPolicy`、`bots` | 1 | 渠道表单字段不完整 |
-| `ai_v2` | `updateAgentTelegramConfig` | `/ai/agents/channel/telegram/update` | `groupPolicy`、`streaming`、`defaultAccount`、`bots` | 1 | 渠道表单字段不完整 |
-| `ai_v2` | `updateAgentDiscordConfig` | `/ai/agents/channel/discord/update` | `defaultAccount`、`bots` | 1 | 渠道表单字段不完整 |
-| `ai_v2` | `updateAgentWecomConfig` | `/ai/agents/channel/wecom/update` | `groupPolicy` | 1 | 渠道表单字段不完整 |
-| `ai_v2` | `updateAgentDingTalkConfig` | `/ai/agents/channel/dingtalk/update` | `groupSessionScope`、`bots` | 1 | 渠道表单字段不完整 |
-| `ai_v2` | `updateAgentQQBotConfig` | `/ai/agents/channel/qqbot/update` | `bots` | 1 | 渠道表单字段不完整 |
+| 客户端 | 方法 | 端点 | 已补齐字段 |
+| --- | --- | --- | --- |
+| `ai_v2` | `updateAgentFeishuConfig` | `/ai/agents/channel/feishu/update` | 渠道策略、回复模式与机器人列表 |
+| `ai_v2` | `updateAgentTelegramConfig` | `/ai/agents/channel/telegram/update` | 组策略、流式模式、默认账号与机器人列表 |
+| `ai_v2` | `updateAgentDiscordConfig` | `/ai/agents/channel/discord/update` | 默认账号与机器人列表 |
+| `ai_v2` | `updateAgentWecomConfig` | `/ai/agents/channel/wecom/update` | 群策略与名单 |
+| `ai_v2` | `updateAgentDingTalkConfig` | `/ai/agents/channel/dingtalk/update` | 会话粒度与机器人列表 |
+| `ai_v2` | `updateAgentQQBotConfig` | `/ai/agents/channel/qqbot/update` | 机器人列表 |
 
 镜像 5 组已按上游 `dto/image.go` 重写：`ImageBuild` 使用 `from`、`name`、`dockerfile`、`tags`、`args`；`ImageLoad` 使用 `paths`；`ImageSave` 使用 `tagName`、`path`、`name`；`ImageTag` 使用 `sourceID`、`tags`；`ImagePush` 使用 `repoID`、`tagName`、`name`。备份 5 组字段已在请求模型中存在，此前的缺失来自守卫解析误判。
 
@@ -50,7 +48,7 @@ swagger 只作参考。I-50 已发现 `/containers/template/del` 的 swagger 注
 | --- | --- | --- | --- |
 | 第一批 | 镜像 5 组模型按 `dto/image.go` 重写，编排页与镜像操作页同步 | 无 | 已完成（I-250） |
 | 第二批 | `backup_account_v2` 5 个方法补齐 `type`、`downloadAccountID` 等字段，备份页自动带入 | 无 | 已完成（请求模型已含字段，守卫解析修正后确认） |
-| 第三批 | 智能体渠道 6 组补齐渠道策略与 `bots` 字段 | 需要确认渠道表单参数来源 | 待核对 |
+| 第三批 | 智能体渠道 6 组补齐渠道策略与 `bots` 字段 | 无 | 已完成（I-266） |
 
 ## 守卫
 

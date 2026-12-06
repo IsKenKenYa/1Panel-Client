@@ -9308,6 +9308,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentChannelsPairingCode => 'Pairing code';
 
   @override
+  String get aiAgentChannelsAddBot => 'Add bot';
+
+  @override
+  String get aiAgentChannelsEditBot => 'Edit bot';
+
+  @override
+  String get aiAgentChannelsAccountId => 'Account ID';
+
+  @override
+  String get aiAgentChannelsDefaultAccount => 'Default account';
+
+  @override
+  String get aiAgentChannelsListHelper =>
+      'Separate entries with commas or new lines';
+
+  @override
+  String get aiAgentChannelsStreaming => 'Streaming';
+
+  @override
+  String get aiAgentChannelsThreadSession => 'Thread session';
+
+  @override
+  String get aiAgentChannelsReplyMode => 'Reply mode';
+
+  @override
+  String get aiAgentChannelsRequireMention => 'Require mention';
+
+  @override
+  String get aiAgentChannelsGroupSessionScope => 'Group session scope';
+
+  @override
+  String get aiAgentChannelsSeparateSession =>
+      'Separate session by conversation';
+
+  @override
+  String get aiAgentChannelsSharedMemory =>
+      'Shared memory across conversations';
+
+  @override
+  String get aiAgentChannelsAsyncMode => 'Async mode';
+
+  @override
+  String get aiAgentChannelsAckText => 'Acknowledgment text';
+
+  @override
+  String get aiAgentChannelsBots => 'Bots';
+
+  @override
+  String get aiAgentChannelsPolicyPairing => 'Pairing';
+
+  @override
+  String get aiAgentChannelsPolicyOpen => 'Open';
+
+  @override
+  String get aiAgentChannelsPolicyAllowlist => 'Allowlist';
+
+  @override
+  String get aiAgentChannelsPolicyDisabled => 'Disabled';
+
+  @override
+  String get aiAgentChannelsMentionTrue => 'True';
+
+  @override
+  String get aiAgentChannelsMentionFalse => 'False';
+
+  @override
+  String get aiAgentChannelsMentionOpen => 'Inherit';
+
+  @override
+  String get aiAgentChannelsScopeGroup => 'Group';
+
+  @override
+  String get aiAgentChannelsScopeGroupSender => 'Group sender';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopic => 'Group topic';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopicSender => 'Group topic sender';
+
+  @override
+  String get aiAgentChannelsStreamOff => 'Off';
+
+  @override
+  String get aiAgentChannelsStreamPartial => 'Partial';
+
+  @override
+  String get aiAgentChannelsStreamBlock => 'Block';
+
+  @override
+  String get aiAgentChannelsStreamProgress => 'Progress';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override

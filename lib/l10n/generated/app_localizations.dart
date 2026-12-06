@@ -17569,6 +17569,186 @@ abstract class AppLocalizations {
   /// **'Pairing code'**
   String get aiAgentChannelsPairingCode;
 
+  /// No description provided for @aiAgentChannelsAddBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bot'**
+  String get aiAgentChannelsAddBot;
+
+  /// No description provided for @aiAgentChannelsEditBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bot'**
+  String get aiAgentChannelsEditBot;
+
+  /// No description provided for @aiAgentChannelsAccountId.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID'**
+  String get aiAgentChannelsAccountId;
+
+  /// No description provided for @aiAgentChannelsDefaultAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Default account'**
+  String get aiAgentChannelsDefaultAccount;
+
+  /// No description provided for @aiAgentChannelsListHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate entries with commas or new lines'**
+  String get aiAgentChannelsListHelper;
+
+  /// No description provided for @aiAgentChannelsStreaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get aiAgentChannelsStreaming;
+
+  /// No description provided for @aiAgentChannelsThreadSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread session'**
+  String get aiAgentChannelsThreadSession;
+
+  /// No description provided for @aiAgentChannelsReplyMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply mode'**
+  String get aiAgentChannelsReplyMode;
+
+  /// No description provided for @aiAgentChannelsRequireMention.
+  ///
+  /// In en, this message translates to:
+  /// **'Require mention'**
+  String get aiAgentChannelsRequireMention;
+
+  /// No description provided for @aiAgentChannelsGroupSessionScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Group session scope'**
+  String get aiAgentChannelsGroupSessionScope;
+
+  /// No description provided for @aiAgentChannelsSeparateSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate session by conversation'**
+  String get aiAgentChannelsSeparateSession;
+
+  /// No description provided for @aiAgentChannelsSharedMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared memory across conversations'**
+  String get aiAgentChannelsSharedMemory;
+
+  /// No description provided for @aiAgentChannelsAsyncMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Async mode'**
+  String get aiAgentChannelsAsyncMode;
+
+  /// No description provided for @aiAgentChannelsAckText.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledgment text'**
+  String get aiAgentChannelsAckText;
+
+  /// No description provided for @aiAgentChannelsBots.
+  ///
+  /// In en, this message translates to:
+  /// **'Bots'**
+  String get aiAgentChannelsBots;
+
+  /// No description provided for @aiAgentChannelsPolicyPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing'**
+  String get aiAgentChannelsPolicyPairing;
+
+  /// No description provided for @aiAgentChannelsPolicyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get aiAgentChannelsPolicyOpen;
+
+  /// No description provided for @aiAgentChannelsPolicyAllowlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowlist'**
+  String get aiAgentChannelsPolicyAllowlist;
+
+  /// No description provided for @aiAgentChannelsPolicyDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get aiAgentChannelsPolicyDisabled;
+
+  /// No description provided for @aiAgentChannelsMentionTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'True'**
+  String get aiAgentChannelsMentionTrue;
+
+  /// No description provided for @aiAgentChannelsMentionFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False'**
+  String get aiAgentChannelsMentionFalse;
+
+  /// No description provided for @aiAgentChannelsMentionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherit'**
+  String get aiAgentChannelsMentionOpen;
+
+  /// No description provided for @aiAgentChannelsScopeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get aiAgentChannelsScopeGroup;
+
+  /// No description provided for @aiAgentChannelsScopeGroupSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Group sender'**
+  String get aiAgentChannelsScopeGroupSender;
+
+  /// No description provided for @aiAgentChannelsScopeGroupTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Group topic'**
+  String get aiAgentChannelsScopeGroupTopic;
+
+  /// No description provided for @aiAgentChannelsScopeGroupTopicSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Group topic sender'**
+  String get aiAgentChannelsScopeGroupTopicSender;
+
+  /// No description provided for @aiAgentChannelsStreamOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get aiAgentChannelsStreamOff;
+
+  /// No description provided for @aiAgentChannelsStreamPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get aiAgentChannelsStreamPartial;
+
+  /// No description provided for @aiAgentChannelsStreamBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get aiAgentChannelsStreamBlock;
+
+  /// No description provided for @aiAgentChannelsStreamProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get aiAgentChannelsStreamProgress;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:

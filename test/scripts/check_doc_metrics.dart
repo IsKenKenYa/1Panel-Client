@@ -21,7 +21,7 @@ void main() {
   };
 
   final expected = <String, String>{
-    '124': metrics.modelFiles.toString(),
+    '125': metrics.modelFiles.toString(),
     '36': metrics.apiClientFiles.toString(),
     '58': metrics.swaggerModules.toString(),
     '33': metrics.featureModules.toString(),
@@ -38,7 +38,7 @@ void main() {
     }
   }
 
-  if (metrics.modelFiles != 124 ||
+  if (metrics.modelFiles != 125 ||
       metrics.apiClientFiles != 36 ||
       metrics.swaggerModules != 58 ||
       metrics.featureModules != 33 ||

@@ -2,9 +2,3 @@
 # 每行「客户端|方法 -> 端点」，表示该方法的请求体缺少上游 Go 结构体的必填字段，
 # 只允许下调。核对来源是 docs/OpenSource/1Panel 下的 Go 结构体与 handler。
 # 逐条判定与修复顺序见 docs/development/api_request_body_inventory.md。
-ai_v2|updateAgentFeishuConfig -> /ai/agents/channel/feishu/update
-ai_v2|updateAgentTelegramConfig -> /ai/agents/channel/telegram/update
-ai_v2|updateAgentDiscordConfig -> /ai/agents/channel/discord/update
-ai_v2|updateAgentWecomConfig -> /ai/agents/channel/wecom/update
-ai_v2|updateAgentDingTalkConfig -> /ai/agents/channel/dingtalk/update
-ai_v2|updateAgentQQBotConfig -> /ai/agents/channel/qqbot/update
