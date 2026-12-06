@@ -52,32 +52,10 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
-      - name: Reject Analyze Baseline Increase
+      - name: Reject Baseline Increase
         env:
           BASE_REF: ${{ github.base_ref || 'dev-v2' }}
-        run: |
-          set -euo pipefail
-          if ! git fetch origin "$BASE_REF" --depth=1 2>/dev/null; then
-            echo "跳过基线对比：无法获取 $BASE_REF"
-            exit 0
-          fi
-          if ! git cat-file -e "origin/$BASE_REF:test/scripts/analyze_baseline.txt" 2>/dev/null; then
-            echo "跳过基线对比：$BASE_REF 尚无基线文件"
-            exit 0
-          fi
-          for level in info warning error; do
-            base=$(git show "origin/$BASE_REF:test/scripts/analyze_baseline.txt" | awk -v k="$level" '$1 == k { print $2 }')
-            current=$(awk -v k="$level" '$1 == k { print $2 }' test/scripts/analyze_baseline.txt)
-            if [ -z "$base" ] || [ -z "$current" ]; then
-              echo "基线对比失败：$level 项缺失"
-              exit 1
-            fi
-            if [ "$current" -gt "$base" ]; then
-              echo "基线不允许上调：$level $base -> $current"
-              exit 1
-            fi
-          done
-          echo "基线对比通过"
+        run: dart run test/scripts/check_baseline_ratchet.dart --base "$BASE_REF"
 
       - name: Static Analysis Baseline
         run: dart run test/scripts/check_analyze_baseline.dart
