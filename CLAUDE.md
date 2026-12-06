@@ -183,16 +183,19 @@ CodeGraph 通过 MCP Server 提供代码符号索引。当 `.codegraph/` 存在�
 - Dio 拦截器查看网络日志
 - Flutter Inspector 调试 Widget
 
-### 性能考虑
+### 性能与响应准则
 - 尽可能使用 `const` 构造函数
 - `cached_network_image` 做图片缓存
 - `shimmer` 做加载态
 - 避免在 `build()` 中执行耗时操作
+- 遵循 `AGENTS.md`「反过度设计与前端极速响应原则」：主路径极简，禁止堆砌多重 fallback 链与同步预检，保证所有 UI 交互在单帧（16ms）内瞬时响应
+- 遵循 `AGENTS.md`「防御性系统与跨端通道编程准则」：禁止空 `catch` 吞掉异常，跨 `await` 更新状态前必须校验挂载与销毁状态，连接未就绪或通道不支持时明确禁用或报错，禁止静默回退假数据
 
 ## 代码审查清单
 - 分层依赖正确，UI 未直接调用 API
-- 文件满足 500/800 推荐阈值与 1500 硬上限，职责不超过 2 个功能域
-- 错误处理与日志完整，使用 `appLogger`
+- 主路径极简，无多重 fallback 链与阻塞 UI 帧的同步操作
+- 文件满足 500/800 推荐阈值与 1500 行上限，职责不超过 2 个功能域
+- 错误处理与日志完整，使用 `appLogger`，跨 `await` 状态更新已校验挂载与销毁状态
 - 测试门禁通过（unit/integration/ui）
 - 遵守 `docs/OpenSource/1Panel/**` 只读策略
 - 规范变更已同步更新 `AGENTS.md` 与 `CLAUDE.md`

@@ -332,6 +332,18 @@ python3 check_module_client_coverage.py --all                # 检查客户端�
 - 业务逻辑禁止写在 Widget `build()` 或原生 UI 控制器内。
 - 状态管理默认 Provider，其他模式需评审通过。
 
+## 反过度设计与前端极速响应原则（强制）
+
+- **核心原则**：避免考虑大量极低概率的边缘情况，严禁在代码中堆砌多重备选方案（Fallback 链），严禁让 Provider/Service 计算冗长化，坚决杜绝前端交互响应变慢。
+- **主路径极简（Fast-Path First）**：每个 API 调用、Provider 状态流转与原生通道（`MethodChannel`）分发只保留 1 条最直接的确定性主路径；严禁为应对 0.1% 的极端边缘环境层层嵌套 fallback、全量深拷贝或重复预检。
+- **Flutter UI 零阻塞（<16ms 瞬时响应）**：所有页面跳转、Tab 切换、列表滚动、弹窗打开与按钮点击必须在单帧（16ms）内立即给出视觉反馈；任何网络请求、文件 I/O、大 JSON 解析或原生桥接调用严禁阻塞 UI 主执行流，严禁在点击事件前置冗长的同步校验链。
+
+## 防御性系统与跨端通道编程准则（强制）
+
+- **严禁静默吞掉错误返回**：API 客户端、文件操作与原生 `MethodChannel` 调用必须走统一的信封解包与错误映射，禁止使用空 `catch (_) {}` 静默吞掉异常。
+- **严格遵守异步生命周期边界**：跨 `await` 的 `BuildContext`、`ChangeNotifier` / `Provider` 状态更新必须校验挂载与销毁状态，防止组件销毁后触发悬空通知或内存泄漏。
+- **严禁 UI 伪装或静默回退**：当远端 1Panel 实例连接未就绪、鉴权失效或原生通道不支持某项操作时，UI 必须明确禁用或直接给出错误反馈，严禁静默回退到假数据或空实现伪装成功。
+
 ## 跨平台 UI 治理（强制）
 
 - 适配范围：Android、iOS、iPadOS、macOS、Windows、Linux、HarmonyOS，以及 Flutter Web 浏览器轨道。
