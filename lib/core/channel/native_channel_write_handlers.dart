@@ -48,7 +48,6 @@ import '../../data/models/container_models.dart';
 import '../../features/files/services/file_browser_service.dart';
 import '../../data/repositories/process_repository.dart';
 import '../../features/firewall/firewall_service.dart';
-import '../../api/v2/firewall_v2.dart';
 import '../../data/models/firewall_v2_models.dart';
 import 'native_firewall_payloads.dart';
 import '../../features/server/server_repository.dart';
@@ -4348,7 +4347,7 @@ class NativeChannelWriteHandlers {
   static Future<Map<String, dynamic>> enableFirewallForward(
       dynamic arguments) async {
     try {
-      await (await _firewallV2Api()).enableFirewallForwarding(
+      await FirewallService().enableForwarding(
         FirewallForwardEnableRequest(
           taskID: (arguments?['taskID'] as String? ?? '').trim().isEmpty
               ? null
@@ -4377,7 +4376,7 @@ class NativeChannelWriteHandlers {
       if (rules.isEmpty) {
         return <String, dynamic>{'success': false, 'error': 'rules are required'};
       }
-      await (await _firewallV2Api()).operateFirewallForwardRules(
+      await FirewallService().operateFirewallForwardRules(
         FirewallForwardOperateV2Request(
           rules: rules,
           import: arguments?['import'] as bool?,
@@ -4402,7 +4401,7 @@ class NativeChannelWriteHandlers {
           'error': 'Unsupported operation: $operation',
         };
       }
-      await (await _firewallV2Api()).operateFirewallDockerGuard(
+      await FirewallService().operateDockerGuard(
         FirewallDockerOperation(
           operation: operation,
           taskID: (arguments?['taskID'] as String? ?? '').trim().isEmpty
@@ -4435,7 +4434,7 @@ class NativeChannelWriteHandlers {
           'error': 'policies are required',
         };
       }
-      await (await _firewallV2Api()).batchUpsertFirewallDockerPolicies(
+      await FirewallService().batchUpsertDockerPolicies(
         FirewallDockerPolicyBatch(
           policies: policies,
           import: arguments?['import'] as bool?,
@@ -4460,7 +4459,7 @@ class NativeChannelWriteHandlers {
       if (uuids.isEmpty) {
         return <String, dynamic>{'success': false, 'error': 'uuids are required'};
       }
-      await (await _firewallV2Api()).batchDeleteFirewallDockerPolicies(
+      await FirewallService().batchDeleteDockerPolicies(
         FirewallDockerPolicyBatchDelete(uuids: uuids),
       );
       return _ok();
@@ -4475,7 +4474,7 @@ class NativeChannelWriteHandlers {
       dynamic arguments) async {
     try {
       final enabled = arguments?['enabled'] as bool? ?? false;
-      await (await _firewallV2Api()).updateFirewallIPv6(
+      await FirewallService().updateIPv6(
         FirewallIPv6Operation(status: enabled ? 'Enable' : 'Disable'),
       );
       return _ok();
@@ -4498,7 +4497,7 @@ class NativeChannelWriteHandlers {
           'error': 'backend, operation and subsystem are required',
         };
       }
-      await (await _firewallV2Api()).operateFirewallBackend(
+      await FirewallService().operateBackend(
         FirewallBackendOperation(
           backend: backend,
           operation: operation,
@@ -4517,7 +4516,7 @@ class NativeChannelWriteHandlers {
       dynamic arguments) async {
     try {
       final rule = _whitelistRule(arguments?['rule']);
-      await (await _firewallV2Api()).createFirewallPortWhitelist(
+      await FirewallService().createPortWhitelist(
         FirewallPortWhitelistOperation(rule: rule),
       );
       return _ok();
@@ -4531,7 +4530,7 @@ class NativeChannelWriteHandlers {
   static Future<Map<String, dynamic>> updateFirewallWhitelist(
       dynamic arguments) async {
     try {
-      await (await _firewallV2Api()).updateFirewallPortWhitelist(
+      await FirewallService().updatePortWhitelist(
         FirewallPortWhitelistUpdate(
           oldRule: _whitelistRule(arguments?['oldRule']),
           rule: _whitelistRule(arguments?['rule']),
@@ -4548,7 +4547,7 @@ class NativeChannelWriteHandlers {
   static Future<Map<String, dynamic>> deleteFirewallWhitelist(
       dynamic arguments) async {
     try {
-      await (await _firewallV2Api()).deleteFirewallPortWhitelist(
+      await FirewallService().deletePortWhitelist(
         FirewallPortWhitelistOperation(rule: _whitelistRule(arguments?['rule'])),
       );
       return _ok();
@@ -4557,9 +4556,6 @@ class NativeChannelWriteHandlers {
       return _err(e);
     }
   }
-
-  static Future<FirewallV2Api> _firewallV2Api() =>
-      ApiClientManager.instance.getFirewallApi();
 
   static FirewallPortWhitelistRule _whitelistRule(Object? value) {
     final map = value is Map ? value : const <String, dynamic>{};

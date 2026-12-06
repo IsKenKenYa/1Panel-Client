@@ -303,4 +303,74 @@ class FirewallRepository {
   ) async {
     await api.operateForwardRules(request);
   }
+
+  Future<void> enableForwarding(
+    FirewallV2Api api,
+    FirewallForwardEnableRequest request,
+  ) async {
+    await api.enableFirewallForwarding(request);
+  }
+
+  Future<void> operateFirewallForwardRules(
+    FirewallV2Api api,
+    FirewallForwardOperateV2Request request,
+  ) async {
+    await api.operateFirewallForwardRules(request);
+  }
+
+  Future<void> operateDockerGuard(
+    FirewallV2Api api,
+    FirewallDockerOperation request,
+  ) async {
+    await api.operateFirewallDockerGuard(request);
+  }
+
+  Future<void> batchUpsertDockerPolicies(
+    FirewallV2Api api,
+    FirewallDockerPolicyBatch request,
+  ) async {
+    await api.batchUpsertFirewallDockerPolicies(request);
+  }
+
+  Future<void> batchDeleteDockerPolicies(
+    FirewallV2Api api,
+    FirewallDockerPolicyBatchDelete request,
+  ) async {
+    await api.batchDeleteFirewallDockerPolicies(request);
+  }
+
+  Future<void> updateIPv6(
+    FirewallV2Api api,
+    FirewallIPv6Operation request,
+  ) async {
+    await api.updateFirewallIPv6(request);
+  }
+
+  Future<void> operateBackend(
+    FirewallV2Api api,
+    FirewallBackendOperation request,
+  ) async {
+    await api.operateFirewallBackend(request);
+  }
+
+  Future<void> createPortWhitelist(
+    FirewallV2Api api,
+    FirewallPortWhitelistOperation request,
+  ) async {
+    await api.createFirewallPortWhitelist(request);
+  }
+
+  Future<void> updatePortWhitelist(
+    FirewallV2Api api,
+    FirewallPortWhitelistUpdate request,
+  ) async {
+    await api.updateFirewallPortWhitelist(request);
+  }
+
+  Future<void> deletePortWhitelist(
+    FirewallV2Api api,
+    FirewallPortWhitelistOperation request,
+  ) async {
+    await api.deleteFirewallPortWhitelist(request);
+  }
 }

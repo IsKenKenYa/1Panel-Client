@@ -181,6 +181,78 @@ class FirewallService extends BaseComponent
     });
   }
 
+  Future<void> enableForwarding(FirewallForwardEnableRequest request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.enableForwarding(api, request);
+    });
+  }
+
+  Future<void> operateFirewallForwardRules(
+      FirewallForwardOperateV2Request request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.operateFirewallForwardRules(api, request);
+    });
+  }
+
+  Future<void> operateDockerGuard(FirewallDockerOperation request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.operateDockerGuard(api, request);
+    });
+  }
+
+  Future<void> batchUpsertDockerPolicies(FirewallDockerPolicyBatch request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.batchUpsertDockerPolicies(api, request);
+    });
+  }
+
+  Future<void> batchDeleteDockerPolicies(
+      FirewallDockerPolicyBatchDelete request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.batchDeleteDockerPolicies(api, request);
+    });
+  }
+
+  Future<void> updateIPv6(FirewallIPv6Operation request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.updateIPv6(api, request);
+    });
+  }
+
+  Future<void> operateBackend(FirewallBackendOperation request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.operateBackend(api, request);
+    });
+  }
+
+  Future<void> createPortWhitelist(FirewallPortWhitelistOperation request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.createPortWhitelist(api, request);
+    });
+  }
+
+  Future<void> updatePortWhitelist(FirewallPortWhitelistUpdate request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.updatePortWhitelist(api, request);
+    });
+  }
+
+  Future<void> deletePortWhitelist(FirewallPortWhitelistOperation request) {
+    return runGuarded(() async {
+      final api = await _loadApi();
+      await _repository.deletePortWhitelist(api, request);
+    });
+  }
+
   @override
   Future<void> operateFirewall({required FirewallOperation operation}) async {
     return runGuarded(() async {
