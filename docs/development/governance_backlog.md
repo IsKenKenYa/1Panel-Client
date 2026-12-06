@@ -713,7 +713,7 @@ flowchart TD
 
 - 对应问题：I-166 新增的 Windows 页面清单用例只能在 Windows 运行，本机没有 dotnet 与 Windows 运行时，尚无用例通过记录。
 - 前置：`windows-native-build.yml` 在 `windows-latest` 上执行 `dotnet test`。
-- 状态：待验证（I-166 登记）。
+- 状态：已完成（I-248 在 `architecture-governance-20261203` 分支手动触发 Windows 工作流，run 47619420846 的 Native Host 构建、页面清单用例与步骤全部通过）。
 - 现象：本机无法编译 `net8.0-windows10.0.19041.0` 目标；页面覆盖脚本按类型名匹配已记为覆盖。
 - 处理方式：首次推送后查看 Windows 工作流结果；失败时按报错修 C# 用例或项目引用，不降级为注释式登记。
 - 验收：Windows 工作流的 `dotnet test` 步骤通过，并把结果日期写进页面覆盖清单。
@@ -723,7 +723,7 @@ flowchart TD
 
 - 对应问题：I-167 新增的 `PageInventory.test.ets` 需要 Flutter-OH 与 DevEco 环境执行 `ohosTest`，本机没有这两套工具，CI 也没有鸿蒙工作流。
 - 前置：安装 Flutter-OH 与 DevEco Studio，配置 `DEVECO_SDK_HOME`，或新增鸿蒙 CI 工作流。
-- 状态：待验证（I-167 登记）。
+- 状态：部分完成（I-249 用本机 Flutter-OH 与 DevEco 26.0.0 完成 `hflutter build hap --release`，产物 `build/ohos/hap/entry-default-signed.hap`；`ohosTest` 仍未执行）。
 - 现象：页面清单用例已登记在 `List.test.ets`，本机只能验证清单与目录一致，无法执行 ArkTS 用例。
 - 处理方式：按 `docs/development/harmonyos_build_and_sideload.md` 准备环境后执行 `hvigorw test`；或在 CI 增加鸿蒙测试步骤。
 - 验收：`ohosTest` 至少运行一次并输出通过记录，结果日期写进页面覆盖清单。
@@ -854,7 +854,7 @@ flowchart TD
 ### T-B57 两个仅测试引用的调试页面去留
 
 - 对应问题：`lib/features/apps/app_store_page.dart` 与 `lib/features/settings/api_test_page.dart` 在 `lib/` 内没有引用，只有界面测试使用，是否为调试入口需要人类决定。
-- 状态：待确认。
+- 状态：已完成（人类确认保留为调试与联调入口，允许清单已写清长期理由，孤立文件守卫 2 个已登记、0 个未登记）。
 - 交付：确认保留时接入正式入口或在允许清单里写清长期理由；确认删除时同步删除界面测试并下调页面覆盖统计。
 - 验收：允许清单只剩确实需要的条目；孤立文件守卫保持 0 个未登记。
 - 风险：两个页面可能被开发调试使用，删除会失去现成的接口联调入口。

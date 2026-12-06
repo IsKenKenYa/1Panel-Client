@@ -12,7 +12,7 @@
 | `api_timeout_policy.md` | 110 | 接口超时策略 |
 | `architecture_audit_20261203.md` | 687 | KenPanel 项目全景与架构体检报告 |
 | `architecture_decisions.md` | 199 | 架构决策记录 |
-| `architecture_governance_log.md` | 11359 | 架构治理迭代记录 |
+| `architecture_governance_log.md` | 11422 | 架构治理迭代记录 |
 | `architecture_governance_roi.md` | 126 | 架构治理 ROI 排序（2026-12-05，I-238 更新） |
 | `architecture_map.md` | 399 | KenPanel 架构地图与数据流 |
 | `cross_feature_dependencies.md` | 88 | 功能模块之间的横向依赖 |
@@ -31,7 +31,7 @@
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |
 | `no_caller_method_inventory.md` | 101 | 无调用方方法清单 |
-| `page_coverage_inventory.md` | 68 | 页面覆盖清单 |
+| `page_coverage_inventory.md` | 78 | 页面覆盖清单 |
 | `platform_capability_matrix.md` | 59 | 平台能力开关与界面行为对照 |
 | `swagger_adaptation_status_checklist.md` | 125 | Swagger 适配状态清单 |
 | `swagger_client_audit_checklist.md` | 95 | 客户端端点审计清单 |

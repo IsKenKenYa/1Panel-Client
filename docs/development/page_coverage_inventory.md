@@ -39,19 +39,29 @@ Dart 页面从 73 个缺口逐步补到 0；iOS、macOS、Windows 与鸿蒙的�
 | 平台 | 用例所在目录 | 可运行的验证命令 |
 | --- | --- | --- |
 | iOS | `ios/RunnerTests`（XCTest） | `bash test/scripts/run_ios_native_tests.sh -only-testing:RunnerTests/ModulePageInventoryTests`（脚本从 simctl 动态选可用 iPhone；generic 目标无法编译测试目标） |
-| macOS | `macos/RunnerTests`（XCTest） | `flutter build macos --debug` 生成 ephemeral 文件后执行 `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'platform=macOS' build-for-testing` |
-| Windows | `windows/runner/native_host/OnePanelNativeHost.Tests`（dotnet test） | `dotnet test windows/runner/native_host/OnePanelNativeHost.Tests/OnePanelNativeHost.Tests.csproj -c Debug` |
-| HarmonyOS | `ohos/entry/src/ohosTest`（ArkTS 测试） | `hvigorw test` 或 DevEco 的 Test 运行；本机未安装 Flutter-OH 与 DevEco 时记为未验证 |
+| macOS | `macos/RunnerTests`（XCTest） | `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'platform=macOS' build-for-testing` |
+| Windows | `windows/runner/native_host/OnePanelNativeHost.Tests`（dotnet test） | `gh workflow run windows-native-build.yml --ref <branch>`；工作流先 `flutter build windows --debug` 再构建原生宿主并运行页面清单用例 |
+| HarmonyOS | `ohos/entry/src/ohosTest`（ArkTS 测试） | `hvigorw test` 或 DevEco 的 Test 运行；本机 Flutter-OH 位于 `/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter` |
 
 ## 4. 与 100% 目标的差距
 
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
-| Dart 页面：每页一个 widget 用例 | 163/163 | 0 |
+| Dart 页面：每页一个 widget 用例 | 167/167 | 0 |
 | iOS 页面 | 41/41 | 0 |
 | macOS 页面 | 35/35 | 0 |
 | Windows 页面 | 23/23 | 0 |
 | 鸿蒙页面 | 63/63 | 0 |
+
+## 5. 平台验证记录
+
+| 平台 | 日期 | 命令 | 结果 |
+| --- | --- | --- | --- |
+| macOS | 2026-12-06 | `flutter build macos --debug` | 构建成功，产物 `build/macos/Build/Products/Debug/onepanel_client.app` |
+| macOS 测试目标 | 2026-12-06 | `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -destination 'platform=macOS' build-for-testing` | `TEST BUILD SUCCEEDED` |
+| iOS | 2026-12-06 | `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build` | `BUILD SUCCEEDED` |
+| Windows | 2026-12-06 | GitHub Actions `windows-native-build.yml`（run 47619420846） | Flutter Windows 构建、原生宿主构建、页面清单用例全部通过 |
+| 鸿蒙 | 2026-12-06 | `flutter build hap --release`（Flutter-OH 3.44.9+ohos-1.0.0） | 构建成功，产物 `build/ohos/hap/entry-default-signed.hap`（46MB） |
 
 ## 5. 执行顺序
 

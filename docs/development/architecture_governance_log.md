@@ -75,6 +75,8 @@
 | 信封解包清零 | I-245 | SSH、证书、文件与监控客户端剩余 10 处归口，手工解信封存量清零 |
 | 请求体基线清理 | I-246 | 请求体字段基线移除已修复与过期条目，存量从 19 下调到 11；清单重写 |
 | 治理收敛核对 | I-247 | 22 个守卫与单元、UI、接口、页面门禁复核全绿；剩余项登记产品与环境前置 |
+| 原生通道接线 | I-248 | Windows 窗口置顶、macOS 标题与外观上下文接上界面；三个通道离开允许清单 |
+| 平台门禁记录 | I-249 | macOS、iOS、Windows、鸿蒙构建全部跑通，页面覆盖清单写入验证记录 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11357,3 +11359,64 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 剩余项都需要产品口径、表单参数来源或平台构建环境；在没有这些前置时继续改动会引入新的平行实现。
+
+## I-248 原生通道接入实际功能
+
+- 日期：2026-12-06
+- 主题：界面与平台能力：Windows 窗口置顶、macOS 原生标题与外观上下文的 Dart 侧接线，三个孤立通道文件离开允许清单。
+- 对应问题：三个原生通道在原生侧已注册，Dart 侧没有引用，允许清单只能登记为待接线。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 界面 | 桌面壳新增 Windows 窗口置顶按钮，能力与窗口状态从原生通道读取；切换失败不改变按钮状态 |
+| 界面 | macOS 外壳页在模块切换时同步原生窗口标题；无障碍降低透明度或窗口不透明时侧栏强制实色 |
+| 组件 | `DesktopSidebar` 新增 `forceOpaque`；`DesktopTopToolArea` 新增 `trailingActions` |
+| 国际化 | 新增窗口置顶提示键，中英文同步 |
+| 门禁 | 允许清单移除三个通道文件，只保留两个调试页面并写清保留理由 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/ui/desktop test/core/channel/windows` | 21 项通过 |
+| `check_unreferenced_files` | 2 个已登记、0 个未登记 |
+| `flutter build macos --debug` | 构建成功 |
+| `test_runner unit` | 1368 项通过、4 项跳过 |
+
+### 已知局限
+
+- Windows 置顶按钮只在原生宿主声明支持时出现；非 Windows 平台不渲染。
+- macOS 外观上下文只在启动时读取一次，系统外观变化不在运行期跟随。
+
+## I-249 平台构建门禁补记录
+
+- 日期：2026-12-06
+- 主题：平台门禁：macOS、iOS、Windows、鸿蒙四条构建链路全部跑通并写入页面覆盖清单。
+- 对应问题：Windows 与鸿蒙长期没有可执行验证记录；iOS 与 macOS 只有静态检查。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| CI | `windows-native-build.yml` 增加手动触发、Git 长路径开关、Flutter Windows 构建步骤，删除无效的 `dotnet workload install windowsdesktop` |
+| 代码 | 应用更新页平台标签对 `TargetPlatform.ohos` 增加兜底分支，修复 Flutter-OH 编译不穷尽 |
+| 文档 | 页面覆盖清单写入四条平台验证记录与命令 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| macOS | `flutter build macos --debug` 成功；`xcodebuild build-for-testing` 输出 `TEST BUILD SUCCEEDED` |
+| iOS | `xcodebuild ... -destination 'generic/platform=iOS Simulator'` 输出 `BUILD SUCCEEDED`（先执行 `pod install`） |
+| Windows | GitHub Actions run 47619420846：Flutter Windows 构建、原生宿主构建、`dotnet test` 页面清单用例全部通过 |
+| 鸿蒙 | `flutter build hap --release` 成功，产物 `build/ohos/hap/entry-default-signed.hap`，46MB |
+| 单元门禁 | 1368 项通过、4 项跳过 |
+
+### 已知局限
+
+- Windows 工作流只验证构建与页面清单用例，不运行 Flutter UI 门禁。
+- 鸿蒙 `ohosTest` 仍未执行；HAP 构建已验证。
+- macOS 测试目标完成编译，未实际运行 XCTest。
