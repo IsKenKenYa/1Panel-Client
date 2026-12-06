@@ -6,7 +6,7 @@ import '../../core/theme/app_design_tokens.dart';
 import '../../core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import '../security/security_verification_page.dart';
-import 'settings_provider.dart';
+import 'providers/settings_provider.dart';
 import 'widgets/settings_scaffold.dart';
 
 class SecuritySettingsPage extends StatelessWidget {

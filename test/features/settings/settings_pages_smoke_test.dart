@@ -9,7 +9,7 @@ import 'package:onepanel_client/features/settings/legal_center_page.dart';
 import 'package:onepanel_client/features/settings/panel_settings_page.dart';
 import 'package:onepanel_client/features/settings/proxy_settings_page.dart';
 import 'package:onepanel_client/features/settings/security_settings_page.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
+import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 import 'package:onepanel_client/features/settings/settings_service.dart';
 import 'package:onepanel_client/features/settings/terminal_settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';

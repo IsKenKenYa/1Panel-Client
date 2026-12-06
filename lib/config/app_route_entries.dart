@@ -73,7 +73,7 @@ import 'package:onepanel_client/features/openresty/pages/openresty_source_editor
 import 'package:onepanel_client/features/openresty/providers/openresty_provider.dart';
 import 'package:onepanel_client/features/websites/providers/website_template_provider.dart';
 import 'package:onepanel_client/features/settings/menu_settings_page.dart';
-import 'package:onepanel_client/features/settings/menu_settings_provider.dart';
+import 'package:onepanel_client/features/settings/providers/menu_settings_provider.dart';
 import 'package:onepanel_client/features/settings/panel_ssl/pages/panel_ssl_page.dart';
 import 'package:onepanel_client/features/commands/models/command_form_args.dart';
 import 'package:onepanel_client/features/commands/pages/command_form_page.dart';

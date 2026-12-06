@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
+import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/terminal/services/terminal_appearance.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';

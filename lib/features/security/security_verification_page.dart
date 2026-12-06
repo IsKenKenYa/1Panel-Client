@@ -10,7 +10,7 @@ import '../../core/theme/app_design_tokens.dart';
 import '../../core/utils/snackbar_utils.dart';
 import '../../shared/widgets/operations/module_error_state_widget.dart';
 import '../../shared/widgets/section_card.dart';
-import '../settings/settings_provider.dart';
+import '../settings/providers/settings_provider.dart';
 import '../shell/controllers/current_server_controller.dart';
 import '../shell/widgets/server_aware_page_scaffold.dart';
 import 'panel_account_security_provider.dart';

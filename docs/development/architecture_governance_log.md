@@ -84,6 +84,7 @@
 | 端点超时归一 | I-254 | 应用安装、应用图标、升级版本与 SSH 查询改用命名超时常量，端点级字面量清零 |
 | 模块目录模板 | I-255 | 新增模块目录模板，定义标准四级目录、规模规则、依赖方向与现有例外；T-B02 剩余范围收敛 |
 | AI Provider 归一 | I-256 | AI 两个根级 Provider 迁入 `providers/`，引用与导出同步；T-B02 只剩 `settings` 页面位置 |
+| settings Provider 归一 | I-257 | 设置模块两个根级 Provider 迁入 `providers/`，引用与横向依赖基线同步；T-B02 只剩 `settings` 页面 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11618,3 +11619,30 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 模块内部布局仍以模板人工核对为主，尚未接入机器校验。
+
+## I-257 settings Provider 迁入标准目录
+
+- 日期：2026-12-06
+- 主题：目录归一：设置模块两个根级 Provider 迁入 `providers/`，模块内页面、路由与测试引用同步。
+- 对应问题：`settings_provider.dart` 与 `menu_settings_provider.dart` 位于设置模块根目录，与模板的 `providers/` 约定不一致。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 目录 | 两个 Provider 迁入 `lib/features/settings/providers/`，`settings_provider` 内部相对导入同步 |
+| 引用 | 路由入口、七个设置页面、安全验证页、Dashboard 快捷卡片与九处测试导入同步 |
+| 文档 | T-B02 剩余范围只剩 `settings` 页面迁移到 `pages/` |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/settings test/features/security test/features/dashboard/widgets` | 80 项通过 |
+| `report_page_coverage --strict`、`check_unreferenced_files` | 通过 |
+| `test_runner unit` | 待本轮收尾复核 |
+
+### 已知局限
+
+- `settings` 页面仍分散在模块根目录，下一批迁移到 `pages/`。

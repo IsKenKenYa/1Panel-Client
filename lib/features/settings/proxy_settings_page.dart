@@ -5,7 +5,7 @@ import 'package:onepanel_client/shared/widgets/forms/app_form_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
+import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 
 class ProxySettingsPage extends StatefulWidget {
   const ProxySettingsPage({super.key});

@@ -19,8 +19,8 @@ import 'package:onepanel_client/features/runtimes/providers/node_scripts_provide
 import 'package:onepanel_client/features/runtimes/providers/php_config_provider.dart';
 import 'package:onepanel_client/features/runtimes/providers/php_extensions_provider.dart';
 import 'package:onepanel_client/features/runtimes/providers/php_supervisor_provider.dart';
-import 'package:onepanel_client/features/settings/menu_settings_provider.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
+import 'package:onepanel_client/features/settings/providers/menu_settings_provider.dart';
+import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';

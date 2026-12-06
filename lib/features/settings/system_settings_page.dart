@@ -7,7 +7,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/settings/panel_settings_page.dart';
 import 'package:onepanel_client/features/settings/security_settings_page.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
+import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 import 'package:onepanel_client/features/settings/snapshot_page.dart';
 import 'package:onepanel_client/features/settings/terminal_settings_page.dart';
 import 'package:onepanel_client/features/settings/upgrade_page.dart';

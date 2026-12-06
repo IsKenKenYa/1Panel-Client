@@ -19,7 +19,7 @@ containers|orchestration/volume_page.dart 1
 containers|terminal/models/terminal_runtime_models.dart 1
 containers|terminal/terminal_page.dart 1
 cronjobs|group/widgets/group_selector_sheet_widget.dart 2
-dashboard|settings/settings_provider.dart 1
+dashboard|settings/providers/settings_provider.dart 1
 dashboard|settings/upgrade_page.dart 1
 host_assets|group/widgets/group_selector_sheet_widget.dart 2
 logs|websites/services/websites_service.dart 1
