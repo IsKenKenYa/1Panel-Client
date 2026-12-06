@@ -1,3 +1,4 @@
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
@@ -40,7 +41,7 @@ class _McpServerDetailPageState extends State<McpServerDetailPage> {
       final result = await _service.getServerDetail(widget.serverId);
       if (mounted) setState(() { _detail = result; _isLoading = false; });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
+      if (mounted) setState(() { _error = ErrorMessageUtils.userFacingMessage(e); _isLoading = false; });
     }
   }
 

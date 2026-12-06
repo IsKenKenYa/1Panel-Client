@@ -11760,3 +11760,31 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 模块内部布局仍以模板人工核对为主，尚未接入机器校验。
+
+## I-262 AI 页面错误文案归一
+
+- 日期：2026-12-06
+- 主题：错误处理归一：AI 五个页面与模型下载组件不再直接展示异常原始文本，原始错误文本存量清零。
+- 对应问题：UI 状态字段直接存 `e.toString()`，模型下载组件直接 `SnackBarUtils.showError(error.toString())`。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 界面 | AI 智能体、GPU 历史、Ollama 模型、账户与 MCP 详情五个页面的错误状态改用 `userFacingMessage` |
+| 组件 | 模型下载七处错误提示改用 `userFacingMessage` |
+| 门禁 | 原始错误文本基线清空，守卫保留空基线 |
+| 文档 | T-B21 标记完成，错误展示清单存量改为 0 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/ai` | 75 项通过 |
+| `check_raw_error_strings` | 通过，当前存量 0 处 |
+| `test_runner unit` | 待本轮收尾复核 |
+
+### 已知局限
+
+- 判定只看赋值形态；调用参数里的原始文本仍需人工阅读。
