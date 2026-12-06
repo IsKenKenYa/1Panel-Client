@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/channel/windows/windows_capability_whitelist.dart';
+import 'package:onepanel_client/core/channel/windows/windows_shell_bridge.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/features/shell/app_shell_page.dart';
@@ -44,6 +47,8 @@ class _DesktopShellPageState extends State<DesktopShellPage> {
   final _contentKey = GlobalKey<DesktopContentHostState>();
   late ClientModule _selectedModule;
   bool _sidebarCollapsed = false;
+  bool _supportsAlwaysOnTop = false;
+  bool _alwaysOnTop = false;
   late final _embeddedRoute = ShellEmbeddedRoute(
     widget.initialEmbeddedRouteName, widget.initialEmbeddedRouteArguments,
   );
@@ -53,6 +58,37 @@ class _DesktopShellPageState extends State<DesktopShellPage> {
     super.initState();
     _selectedModule =
         initialShellModule(widget.initialIndex, widget.initialModuleId);
+    if (PlatformUtils.isWindows) {
+      _loadWindowsWindowState();
+    }
+  }
+
+  Future<void> _loadWindowsWindowState() async {
+    final bridge = WindowsShellBridge();
+    final capabilities = await bridge.getCapabilities();
+    if (!mounted || !capabilities.supportsAlwaysOnTop) {
+      return;
+    }
+    final state = await bridge.getWindowState();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _supportsAlwaysOnTop = true;
+      _alwaysOnTop = state.isAlwaysOnTop;
+    });
+  }
+
+  Future<void> _toggleAlwaysOnTop() async {
+    final next = !_alwaysOnTop;
+    final ok = await WindowsShellBridge().performWindowCommand(
+      WindowsWindowCommand.setAlwaysOnTop,
+      enabled: next,
+    );
+    if (!mounted || !ok) {
+      return;
+    }
+    setState(() => _alwaysOnTop = next);
   }
 
   void _selectModule(ClientModule module) {
@@ -125,6 +161,18 @@ class _DesktopShellPageState extends State<DesktopShellPage> {
                 selectedModule: selectedModule,
                 onOpenSettings: () => _selectModule(ClientModule.settings),
                 onOpenQuickPalette: openPalette,
+                trailingActions: <Widget>[
+                  if (_supportsAlwaysOnTop)
+                    IconButton(
+                      tooltip: context.l10n.desktopAlwaysOnTop,
+                      onPressed: _toggleAlwaysOnTop,
+                      icon: Icon(
+                        _alwaysOnTop
+                            ? Icons.push_pin
+                            : Icons.push_pin_outlined,
+                      ),
+                    ),
+                ],
               ),
               Expanded(
                 child: Row(

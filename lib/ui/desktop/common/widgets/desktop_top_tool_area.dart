@@ -12,6 +12,7 @@ class DesktopTopToolArea extends StatelessWidget {
     this.onOpenSettings,
     this.onOpenQuickPalette,
     this.backgroundColor,
+    this.trailingActions = const <Widget>[],
   });
 
   final ClientModule selectedModule;
@@ -19,6 +20,7 @@ class DesktopTopToolArea extends StatelessWidget {
   final VoidCallback? onOpenSettings;
   final VoidCallback? onOpenQuickPalette;
   final Color? backgroundColor;
+  final List<Widget> trailingActions;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +73,7 @@ class DesktopTopToolArea extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
               ],
+              ...trailingActions,
               const ServerSwitcherAction(),
               const SizedBox(width: 4),
               IconButton(

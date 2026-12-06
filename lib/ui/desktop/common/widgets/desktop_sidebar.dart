@@ -41,6 +41,7 @@ class DesktopSidebar extends StatelessWidget {
     this.width = 260,
     this.backgroundColor,
     this.onToggleExtended,
+    this.forceOpaque = false,
   });
 
   final List<ClientModule> modules;
@@ -51,6 +52,7 @@ class DesktopSidebar extends StatelessWidget {
   final double width;
   final Color? backgroundColor;
   final VoidCallback? onToggleExtended;
+  final bool forceOpaque;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +63,10 @@ class DesktopSidebar extends StatelessWidget {
     // 订阅渲染模式：切换后侧栏立即在玻璃与实色之间切换。
     // 控制器尚未载入时退回策略值。
     final settings = context.watch<AppSettingsController?>();
-    final glass = settings == null || !settings.loaded
-        ? UIRenderPolicy.liquidGlassEnabled
-        : UIRenderPolicy.glassEnabledFor(settings.uiRenderMode);
+    final glass = !forceOpaque &&
+        (settings == null || !settings.loaded
+            ? UIRenderPolicy.liquidGlassEnabled
+            : UIRenderPolicy.glassEnabledFor(settings.uiRenderMode));
 
     final currentServer =
         context.watch<CurrentServerController?>()?.currentServer;

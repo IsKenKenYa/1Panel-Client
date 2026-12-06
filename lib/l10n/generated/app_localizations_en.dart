@@ -13982,6 +13982,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopQuickPaletteTitle => 'Quick switch';
 
   @override
+  String get desktopAlwaysOnTop => 'Always on top';
+
+  @override
   String get desktopQuickPaletteHint => 'Search modules or servers';
 
   @override

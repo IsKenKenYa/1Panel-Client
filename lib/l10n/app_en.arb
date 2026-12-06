@@ -5708,6 +5708,7 @@
   "dashboardDiskPartitionsTitle": "Disk partitions",
   "dashboardAwaitingNextSample": "Collecting speed samples...",
   "desktopQuickPaletteTitle": "Quick switch",
+  "desktopAlwaysOnTop": "Always on top",
   "desktopQuickPaletteHint": "Search modules or servers",
   "desktopSidebarCollapse": "Collapse sidebar",
   "desktopSidebarExpand": "Expand sidebar",

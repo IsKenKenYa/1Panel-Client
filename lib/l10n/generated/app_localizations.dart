@@ -26383,6 +26383,12 @@ abstract class AppLocalizations {
   /// **'Quick switch'**
   String get desktopQuickPaletteTitle;
 
+  /// No description provided for @desktopAlwaysOnTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on top'**
+  String get desktopAlwaysOnTop;
+
   /// No description provided for @desktopQuickPaletteHint.
   ///
   /// In en, this message translates to:

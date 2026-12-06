@@ -13562,6 +13562,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopQuickPaletteTitle => '快速跳转';
 
   @override
+  String get desktopAlwaysOnTop => '窗口置顶';
+
+  @override
   String get desktopQuickPaletteHint => '搜索模块或服务器';
 
   @override

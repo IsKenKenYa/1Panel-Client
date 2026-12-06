@@ -1,6 +1,7 @@
 name: Windows Native Build
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - dev-v2

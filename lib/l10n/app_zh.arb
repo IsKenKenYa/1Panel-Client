@@ -5356,6 +5356,7 @@
   "dashboardDiskPartitionsTitle": "磁盘分区",
   "dashboardAwaitingNextSample": "正在采集速率样本...",
   "desktopQuickPaletteTitle": "快速跳转",
+  "desktopAlwaysOnTop": "窗口置顶",
   "desktopQuickPaletteHint": "搜索模块或服务器",
   "desktopSidebarCollapse": "收起侧边栏",
   "desktopSidebarExpand": "展开侧边栏",
