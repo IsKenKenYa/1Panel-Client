@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
-import 'package:onepanel_client/features/settings/about_page.dart';
+import 'package:onepanel_client/features/settings/pages/about_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/main.dart';
 import 'package:provider/provider.dart';

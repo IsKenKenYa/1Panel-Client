@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/config/app_router.dart';
-import 'package:onepanel_client/features/settings/language_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/language_settings_page.dart';
 import 'package:onepanel_client/features/shell/shell_navigation.dart';
 import 'package:onepanel_client/ui/desktop/macos/app/macos_shell_content_page.dart';
 import 'package:onepanel_client/ui/desktop/windows/app/windows_shell_content_page.dart';

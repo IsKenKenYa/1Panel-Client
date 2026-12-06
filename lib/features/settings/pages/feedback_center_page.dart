@@ -15,7 +15,7 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/services/logger/widgets/log_preview_dialog.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/settings/about_page.dart';
+import 'package:onepanel_client/features/settings/pages/about_page.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 class FeedbackCenterPage extends StatefulWidget {

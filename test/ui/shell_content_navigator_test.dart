@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/config/app_router.dart';
-import 'package:onepanel_client/features/settings/language_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/language_settings_page.dart';
 import 'package:onepanel_client/features/server/server_models.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
 import 'package:onepanel_client/features/server/server_repository.dart';

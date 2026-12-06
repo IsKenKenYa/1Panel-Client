@@ -23,7 +23,7 @@ import 'package:onepanel_client/features/security/security_verification_page.dar
 import 'package:onepanel_client/features/server/server_detail_page.dart';
 import 'package:onepanel_client/features/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/app_update/pages/app_update_page.dart';
-import 'package:onepanel_client/features/settings/about_page.dart';
+import 'package:onepanel_client/features/settings/pages/about_page.dart';
 import 'package:onepanel_client/features/settings/app_lock_settings_page.dart';
 import 'package:onepanel_client/features/settings/pages/theme_settings_page.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';

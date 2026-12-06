@@ -86,7 +86,7 @@ void main() {
       'lib/features/settings/system_settings_page.dart',
     ).readAsString();
     final legalCenter = await File(
-      'lib/features/settings/legal_center_page.dart',
+      'lib/features/settings/pages/legal_center_page.dart',
     ).readAsString();
     final websiteList = await File(
       'lib/features/websites/pages/website_list_page_body.dart',

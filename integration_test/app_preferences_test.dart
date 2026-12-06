@@ -12,7 +12,7 @@ import 'package:onepanel_client/core/theme/ui_render_mode.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 import 'package:onepanel_client/features/security/app_lock_controller.dart';
 import 'package:onepanel_client/features/security/app_lock_gate.dart';
-import 'package:onepanel_client/features/settings/mainland_sdk_disclosure_page.dart';
+import 'package:onepanel_client/features/settings/pages/mainland_sdk_disclosure_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/features/settings/settings_page.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';

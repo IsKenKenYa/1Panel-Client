@@ -86,6 +86,7 @@
 | AI Provider 归一 | I-256 | AI 两个根级 Provider 迁入 `providers/`，引用与导出同步；T-B02 只剩 `settings` 页面位置 |
 | settings Provider 归一 | I-257 | 设置模块两个根级 Provider 迁入 `providers/`，引用与横向依赖基线同步；T-B02 只剩 `settings` 页面 |
 | 主题页归位 | I-258 | 主题设置页从 `screens/` 迁入 `pages/`，`screens` 目录删除；设置其余页面后续批次迁移 |
+| 设置页面迁移 | I-259 | 关于、法律中心、反馈中心、语言与大陆 SDK 披露五页迁入 `pages/`；设置剩余 12 页待迁移 |
 
 ## I-01 删除无引用实现与未使用依赖
 - 日期：2026-12-03
@@ -11673,3 +11674,30 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 ### 已知局限
 
 - 设置模块其余 17 个页面仍在根目录，后续批次迁入 `pages/`。
+
+## I-259 settings 五个独立页面迁入 pages
+
+- 日期：2026-12-06
+- 主题：目录归一：关于、法律中心、反馈中心、语言与大陆 SDK 披露五个页面迁入 `pages/`。
+- 对应问题：设置模块页面仍分散在根目录，`pages/` 只迁入主题页一个。
+
+### 改动
+
+| 层 | 内容 |
+| --- | --- |
+| 目录 | 五个页面迁入 `lib/features/settings/pages/`，页面之间引用同步 |
+| 引用 | 路由入口、设置页冒烟、桌面壳分层、稳定性策略与集成测试导入同步 |
+| 文档 | 设置模块剩余页面登记为后续批次 |
+
+### 验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/settings test/features/shared/remaining_pages_smoke_test.dart test/features/shell/server_module_route_factory_test.dart test/widget_test/desktop_shell_stability_policy_test.dart` | 101 项通过 |
+| `report_page_coverage --strict`、`check_unreferenced_files` | 通过 |
+| `test_runner unit` | 待本轮收尾复核 |
+
+### 已知局限
+
+- 设置模块仍有 12 个页面位于根目录，后续批次继续迁移。
