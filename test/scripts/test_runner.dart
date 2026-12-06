@@ -94,13 +94,23 @@ class TestRunner {
   static String _fileName(String path) => path.replaceAll('\\', '/').split('/').last;
 
   static Future<bool> runTests(String testPath, {String? description}) async {
+    return runTestsBatch(<String>[testPath], description: description);
+  }
+
+  static Future<bool> runTestsBatch(
+    List<String> testPaths, {
+    String? description,
+  }) async {
+    if (testPaths.isEmpty) {
+      return true;
+    }
     if (description != null) {
       printHeader(description);
     }
 
     final exitCode = await runCommand(
       flutterCommand,
-      ['test', testPath, '--reporter=expanded'],
+      ['test', ...testPaths, '--reporter=expanded'],
       recordTestStats: true,
     );
 
@@ -248,39 +258,36 @@ class TestRunner {
     return tests;
   }
 
-  static Future<List<String>> _discoverFeatureUnitDirs(
+  static Future<Map<String, List<String>>> _discoverFeaturePureDartTests(
       {String? moduleFilter}) async {
     final featuresRoot = Directory('test/features');
     if (!await featuresRoot.exists()) {
-      return const <String>[];
+      return const <String, List<String>>{};
     }
 
     final normalizedFilter = moduleFilter?.toLowerCase();
-    final unitDirs = <String>[];
-    await for (final entity
-        in featuresRoot.list(recursive: true, followLinks: false)) {
-      if (entity is! Directory) {
+    final grouped = <String, List<String>>{};
+    final files = await _discoverPureDartTests('test/features');
+    for (final file in files) {
+      final normalizedPath = file.replaceAll('\\', '/');
+      final segments = normalizedPath.split('/');
+      final featureIndex = segments.indexOf('features');
+      final module =
+          featureIndex >= 0 && featureIndex + 1 < segments.length
+              ? segments[featureIndex + 1]
+              : 'root';
+      if (normalizedFilter != null &&
+          normalizedFilter.isNotEmpty &&
+          module.toLowerCase() != normalizedFilter) {
         continue;
       }
-      final path = entity.path.replaceAll('\\', '/');
-      final isUnitDir =
-          path.endsWith('/providers') || path.endsWith('/services');
-      if (!isUnitDir) {
-        continue;
-      }
-      if (!await _containsTestFiles(entity)) {
-        continue;
-      }
-      if (normalizedFilter != null && normalizedFilter.isNotEmpty) {
-        if (!path.toLowerCase().contains('/$normalizedFilter/')) {
-          continue;
-        }
-      }
-      unitDirs.add(entity.path);
+      grouped.putIfAbsent(module, () => <String>[]).add(file);
     }
 
-    unitDirs.sort();
-    return unitDirs;
+    final sortedKeys = grouped.keys.toList()..sort();
+    return <String, List<String>>{
+      for (final key in sortedKeys) key: grouped[key]!,
+    };
   }
 
   static Future<List<String>> _discoverUiTests() async {
@@ -345,16 +352,6 @@ class TestRunner {
     }
     pure.sort();
     return pure;
-  }
-
-  static Future<bool> _containsTestFiles(Directory directory) async {
-    await for (final entity
-        in directory.list(recursive: true, followLinks: false)) {
-      if (entity is File && entity.path.endsWith('_test.dart')) {
-        return true;
-      }
-    }
-    return false;
   }
 
   static Future<bool> runUnitTests({String? moduleFilter}) async {
@@ -549,17 +546,11 @@ class TestRunner {
       printInfo('已启用模块过滤: $normalizedFilter');
     }
 
-    for (final (module, dir) in const [
-      ('panels', 'test/data/panels'),
-      ('server', 'test/features/server'),
-      ('shell', 'test/features/shell'),
-    ]) {
-      if (normalizedFilter != null &&
-          normalizedFilter.isNotEmpty &&
-          normalizedFilter != module) {
-        continue;
-      }
-      for (final file in await _discoverPureDartTests(dir, recursive: false)) {
+    if (normalizedFilter == null ||
+        normalizedFilter.isEmpty ||
+        normalizedFilter == 'panels') {
+      for (final file
+          in await _discoverPureDartTests('test/data/panels', recursive: false)) {
         final ok = await runTests(file, description: '单元测试: $file');
         if (!ok) failures++;
       }
@@ -577,19 +568,16 @@ class TestRunner {
       }
     }
 
-    final featureUnitDirs =
-        await _discoverFeatureUnitDirs(moduleFilter: normalizedFilter);
-    if (featureUnitDirs.isEmpty) {
-      printInfo('未发现匹配的 feature providers/services 单元测试目录');
+    final featureUnitTests =
+        await _discoverFeaturePureDartTests(moduleFilter: normalizedFilter);
+    if (featureUnitTests.isEmpty) {
+      printInfo('未发现匹配的 feature 纯 Dart 单元测试');
     } else {
-      for (final dir in featureUnitDirs) {
-        final normalizedPath = dir.replaceAll('\\', '/');
-        final name = normalizedPath
-            .split('/')
-            .skipWhile((e) => e != 'features')
-            .toList();
-        final label = name.isEmpty ? normalizedPath : name.join('/');
-        final ok = await runTests(dir, description: 'Feature单测: $label');
+      for (final entry in featureUnitTests.entries) {
+        final ok = await runTestsBatch(
+          entry.value,
+          description: 'Feature单测: features/${entry.key}',
+        );
         if (!ok) failures++;
       }
     }

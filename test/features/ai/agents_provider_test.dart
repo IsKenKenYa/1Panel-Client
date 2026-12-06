@@ -3,6 +3,8 @@ import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_social_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_channel_enterprise_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_setting_models.dart';
+import 'package:onepanel_client/data/models/ai/agent_skill_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_account_model_pool_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
@@ -205,6 +207,50 @@ class _FakeAgentsRepository extends AgentsRepository {
   }
 
   @override
+  Future<AgentOverview> getAgentOverview(int agentId) async =>
+      const AgentOverview();
+
+  @override
+  Future<List<AgentSkillItem>> listSkills(int agentId) async =>
+      const <AgentSkillItem>[];
+
+  @override
+  Future<AgentSecurityConfig> getSecurityConfig(int agentId) async =>
+      const AgentSecurityConfig();
+
+  @override
+  Future<AgentOtherConfig> getOtherConfig(int agentId) async =>
+      const AgentOtherConfig();
+
+  @override
+  Future<AgentConfigFile> getConfigFile(int agentId) async =>
+      const AgentConfigFile();
+
+  @override
+  Future<AgentFeishuConfig> getFeishuConfig(int agentId) async =>
+      const AgentFeishuConfig();
+
+  @override
+  Future<AgentTelegramConfig> getTelegramConfig(int agentId) async =>
+      const AgentTelegramConfig();
+
+  @override
+  Future<AgentDiscordConfig> getDiscordConfig(int agentId) async =>
+      const AgentDiscordConfig();
+
+  @override
+  Future<AgentWecomConfig> getWecomConfig(int agentId) async =>
+      const AgentWecomConfig();
+
+  @override
+  Future<AgentDingTalkConfig> getDingTalkConfig(int agentId) async =>
+      const AgentDingTalkConfig();
+
+  @override
+  Future<AgentQQBotConfig> getQQBotConfig(int agentId) async =>
+      const AgentQQBotConfig();
+
+  @override
   Future<void> deleteHermesChatSession(int agentId, String id) async {
     if (failReset) throw StateError('delete session failed');
     lastDeletedSessionId = id;
@@ -212,6 +258,8 @@ class _FakeAgentsRepository extends AgentsRepository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('重置令牌调用仓库并重新加载列表', () async {
     final repository = _FakeAgentsRepository();
     final provider = AgentsProvider(repository: repository);
