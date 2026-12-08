@@ -15,7 +15,7 @@
 | 客户端路径 | 880 | `lib/` 内所有 `buildApiPath` 与 `primaryPath`/`legacyPath`，含会话传输与终端与进程的传输层，去重 |
 | 已覆盖 | 801 | 两边路径集合的交集，覆盖率 98.9% |
 | 未覆盖 | 9 | 全部在 `test/scripts/api_coverage_exclusions.txt` 里写明理由，见第 2 节 |
-| 客户端有、接口定义没有 | 79 | 见第 4 节 |
+| 客户端有、接口定义没有 | 60 | 见第 4 节与 `not_in_swagger_paths_audit.md` |
 | 客户端方法无调用方 | 4 | 全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 167 个。
@@ -71,16 +71,11 @@
 
 虚拟机的 1 条是 `/vms/console/ws`，按第 2.4 节的确定做法不建客户端；网站的 1 条是 `/websites/group/change`，上游前端没有调用方，等 T-B36 的产品确认。
 
-## 4. 客户端有、接口定义没有的 79 条
+## 4. 客户端有、接口定义没有的 60 条
 
-这些路径在客户端里存在，但 swagger 的 810 条路径中没有对应项。按来源分四类：
+路径来自 `lib/api/v2/` 与 1Panel 相关客户端，按批次处理。DPanel 面板路由、GitHub 发布接口与文件系统字面量不计入 1Panel 接口覆盖。
 
-- 旧版本回退路由：`/core/hosts/*`、`/hosts/firewall/*`、`/core/auth/*` 的旧路径，作为 `primaryPath`/`legacyPath` 回退保留，接口定义只收录新版路径；
-- 客户端自建能力：会话传输、终端与进程传输层、DPanel 路由，不在 1Panel 接口定义内；
-- 接口定义滞后：AI 的 browser 与 TensorRT 系列、应用详情等新能力，上游接口定义尚未同步；
-- 待核对零散路径：其余单条路径，按批次核对归属。
-
-逐条路径与所属客户端以 `dart run test/scripts/report_api_coverage.dart` 与审查脚本输出为准，本清单不再手工维护逐条明细。
+分类、逐条路径与处理顺序见 `not_in_swagger_paths_audit.md`。报告脚本只输出归属文件，不维护逐条明细。
 
 ## 5. 客户端方法无调用方
 

@@ -10,6 +10,13 @@ import 'package:path/path.dart' as p;
 /// - 接口定义来源：`docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json`
 /// - 客户端来源：`lib/api/v2/` 下所有 `buildApiPath(...)` 与 `primaryPath`/`legacyPath`
 /// - 路径参数统一归一为 `{}`，忽略 HTTP 方法差异，按路径比对
+bool _isNonApiLiteral(String path) {
+  return path == '/' ||
+      path == '/api/' ||
+      path == '/files/' ||
+      path.startsWith('/storage/');
+}
+
 void main(List<String> args) {
   final root = Directory.current.absolute.path;
   final strict = args.contains('--strict');
@@ -70,18 +77,21 @@ void main(List<String> args) {
     final source = entity.readAsStringSync();
     for (final match in pathPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
+      if (_isNonApiLiteral(path)) continue;
       recordClient(name, path);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
     }
     for (final match in keyPattern.allMatches(source)) {
       final path = _normalize(match.group(1)!);
+      if (_isNonApiLiteral(path)) continue;
       recordClient(name, path);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
     }
     for (final match in literalPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
+      if (_isNonApiLiteral(path)) continue;
       recordClient(name, path);
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => name);
@@ -95,6 +105,7 @@ void main(List<String> args) {
     for (final match
         in sessionPathPattern.allMatches(sessionClientFile.readAsStringSync())) {
       final path = _normalize(match.group(1)!);
+      if (_isNonApiLiteral(path)) continue;
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => 'panel_session_client.dart');
     }
@@ -112,14 +123,21 @@ void main(List<String> args) {
     if (relative.startsWith(p.join('lib', 'api', 'v2'))) {
       continue;
     }
+    if (relative.startsWith(p.join('lib', 'data', 'panels')) ||
+        relative.startsWith(p.join('lib', 'api', 'github')) ||
+        relative.startsWith(p.join('lib', 'core', 'platform'))) {
+      continue;
+    }
     final source = entity.readAsStringSync();
     for (final match in pathPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
+      if (_isNonApiLiteral(path)) continue;
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => relative);
     }
     for (final match in literalPattern.allMatches(_sanitizeInterpolation(source))) {
       final path = _normalize(match.group(1)!);
+      if (_isNonApiLiteral(path)) continue;
       clientPaths.add(path);
       pathSource.putIfAbsent(path, () => relative);
     }
@@ -150,6 +168,12 @@ void main(List<String> args) {
     stdout.writeln('  排除 $path  理由=${excluded[path]}');
   }
   stdout.writeln('客户端有、接口定义没有：${notInSwagger.length} 条（需要核对归属）');
+  if (args.contains('--not-in-swagger')) {
+    final paths = notInSwagger.toList()..sort();
+    for (final path in paths) {
+      stdout.writeln('  $path | ${pathSource[path] ?? '未知'}');
+    }
+  }
 
   if (args.contains('--per-client')) {
     stdout.writeln('客户端文件 | 路径数 | 调用处数');
