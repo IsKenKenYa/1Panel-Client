@@ -3,6 +3,8 @@ import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   private var appearanceChannel: FlutterMethodChannel?
+  private var appearanceObserver: NSKeyValueObservation?
+  private var accessibilityObserver: NSObjectProtocol?
 
   override func awakeFromNib() {
     let mode = MacOSRenderMode.stored
@@ -51,6 +53,7 @@ class MainFlutterWindow: NSWindow {
       binaryMessenger: controller.engine.binaryMessenger
     )
     appearanceChannel = channel
+    startAppearanceObservation()
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else {
         result(FlutterError(code: "window_unavailable", message: "Main window unavailable", details: nil))
@@ -61,6 +64,32 @@ class MainFlutterWindow: NSWindow {
         return
       }
       result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func startAppearanceObservation() {
+    appearanceObserver = observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
+      DispatchQueue.main.async {
+        self?.notifyAppearanceChanged()
+      }
+    }
+    accessibilityObserver = NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      self?.notifyAppearanceChanged()
+    }
+  }
+
+  private func notifyAppearanceChanged() {
+    appearanceChannel?.invokeMethod("appearanceChanged", arguments: makeAppearancePayload())
+  }
+
+  deinit {
+    appearanceObserver?.invalidate()
+    if let accessibilityObserver {
+      NSWorkspace.shared.notificationCenter.removeObserver(accessibilityObserver)
     }
   }
 

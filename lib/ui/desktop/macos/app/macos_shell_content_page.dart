@@ -9,6 +9,7 @@ import 'package:onepanel_client/features/shell/controllers/current_server_contro
 import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/features/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/platform/macos/macos_appearance_channel.dart';
+import 'package:onepanel_client/features/shell/platform/macos/macos_appearance_context_model.dart';
 import 'package:onepanel_client/ui/desktop/macos/bridge/macos_shell_channel.dart';
 import 'package:onepanel_client/features/shell/server_route_observer.dart';
 import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
@@ -54,13 +55,12 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
     super.initState();
     _selectedModule =
         initialShellModule(widget.initialIndex, widget.initialModuleId);
+    MacosAppearanceChannel.setAppearanceChangedHandler(_applyAppearanceContext);
     MacosAppearanceChannel.getAppearanceContext().then((context) {
       if (!mounted) {
         return;
       }
-      if (context.reduceTransparencyEnabled || context.windowOpaque) {
-        setState(() => _forceOpaqueSidebar = true);
-      }
+      _applyAppearanceContext(context);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -68,6 +68,20 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
       }
       MacosShellChannel().setTitle(_selectedModule.label(context.l10n));
     });
+  }
+
+  void _applyAppearanceContext(MacosAppearanceContextModel context) {
+    if (!mounted) return;
+    final forceOpaque =
+        context.reduceTransparencyEnabled || context.windowOpaque;
+    if (forceOpaque == _forceOpaqueSidebar) return;
+    setState(() => _forceOpaqueSidebar = forceOpaque);
+  }
+
+  @override
+  void dispose() {
+    MacosAppearanceChannel.setAppearanceChangedHandler(null);
+    super.dispose();
   }
 
   void _selectModule(ClientModule module) {
