@@ -34,6 +34,7 @@
 | `no_caller_method_inventory.md` | 101 | 无调用方方法清单 |
 | `not_in_swagger_paths_audit.md` | 39 | 接口定义未收录路径核对清单 |
 | `page_coverage_inventory.md` | 78 | 页面覆盖清单 |
+| `performance_capability_100x_plan.md` | 374 | 系统能力百倍提升方案（探索报告） |
 | `platform_capability_matrix.md` | 59 | 平台能力开关与界面行为对照 |
 | `swagger_adaptation_status_checklist.md` | 125 | Swagger 适配状态清单 |
 | `swagger_client_audit_checklist.md` | 95 | 客户端端点审计清单 |
