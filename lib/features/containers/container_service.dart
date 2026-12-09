@@ -61,13 +61,6 @@ class ContainerService extends BaseComponent {
     });
   }
 
-  Future<void> createContainerByCommand(ContainerCreateByCommand request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.createContainerByCommand(request);
-    });
-  }
-
   Future<void> startContainer(String containerId) {
     return runGuarded(() async {
       final api = await _ensureApi();

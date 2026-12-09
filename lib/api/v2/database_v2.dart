@@ -33,13 +33,6 @@ class DatabaseV2Api {
     };
   }
 
-  Future<Response<void>> updateDatabase(DatabaseUpdate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/databases/update'),
-      data: request.toJson(),
-    );
-  }
-
   /// 1Panel 2.x moved the search endpoint; try new path first, fall back to legacy.
   Future<Response<PageResult<DatabaseInfo>>> searchDatabases(
     DatabaseSearch request,

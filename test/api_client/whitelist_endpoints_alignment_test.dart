@@ -5,16 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/api/v2/backup_account_v2.dart';
 import 'package:onepanel_client/api/v2/command_v2.dart';
-import 'package:onepanel_client/api/v2/container_v2.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
 import 'package:onepanel_client/api/v2/host_v2.dart';
 import 'package:onepanel_client/api/v2/script_library_v2.dart';
-import 'package:onepanel_client/api/v2/setting_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
-import 'package:onepanel_client/data/models/container_models.dart';
-import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/data/models/script_library_models.dart';
 
 void main() {
@@ -61,23 +57,6 @@ void main() {
     });
 
     group('Database - whitelist endpoints', () {
-      test('updateDatabase aligns POST /databases/update', () async {
-        final api = DatabaseV2Api(client);
-        await api.updateDatabase(const DatabaseUpdate(
-          id: 42,
-          name: 'mydb',
-          type: 'mysql',
-          description: 'updated',
-        ));
-
-        expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/databases/update');
-        expect(requestBody, isNotNull);
-        expect(requestBody!['id'], 42);
-        expect(requestBody!['name'], 'mydb');
-        expect(requestBody!['type'], 'mysql');
-      });
-
       test('searchDatabaseBackups aligns POST /databases/{id}/backups',
           () async {
         responseBuilder = () => <String, dynamic>{
@@ -139,25 +118,6 @@ void main() {
 
         expect(requestMethod, 'GET');
         expect(requestPath, '/api/v2/databases/9/connection/test');
-      });
-    });
-
-    group('Container - createContainerByCommand', () {
-      test('aligns POST /containers/command', () async {
-        final api = ContainerV2Api(client);
-        await api.createContainerByCommand(
-          const ContainerCreateByCommand(
-            command: 'docker run -d nginx',
-            name: 'my-nginx',
-          ),
-        );
-
-        expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/containers/command');
-        expect(requestBody, <String, dynamic>{
-          'command': 'docker run -d nginx',
-          'name': 'my-nginx',
-        });
       });
     });
 
@@ -234,16 +194,7 @@ void main() {
         expect(requestBody, isNull);
       });
 
-      test('resetSystemSetting aligns POST /core/settings/reset', () async {
-        final api = SettingV2Api(client);
-        await api.resetSystemSetting();
-
-        expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/core/settings/reset');
-      });
-
     });
-
     group('Host - testHostById with legacy fallback', () {
       test('testHostById uses POST /core/hosts/test/byid/{id} primarily',
           () async {

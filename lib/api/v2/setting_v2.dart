@@ -530,13 +530,6 @@ class SettingV2Api {
     );
   }
 
-  /// 重置系统设置
-  Future<Response<void>> resetSystemSetting() async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/settings/reset'),
-    );
-  }
-
   // ==================== New settings endpoints (R5 API adaptation) ====================
 
   /// Search file history settings.

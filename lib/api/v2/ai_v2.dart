@@ -529,15 +529,6 @@ class AIV2Api {
     );
   }
 
-  /// 审批飞书通道配对。
-  Future<Response<void>> approveAgentFeishuPairing(
-      AgentFeishuPairingApproveReq request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/agents/channel/feishu/approve'),
-      data: request.toJson(),
-    );
-  }
-
   /// 切换到内置 OpenClaw 飞书插件（异步任务）。
   Future<Response<void>> switchAgentFeishuPlugin(
       AgentFeishuSwitchReq request) async {

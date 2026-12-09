@@ -24,7 +24,6 @@ import '../../api/v2/ssh_v2.dart';
 import '../../api/v2/ssl_v2.dart';
 import '../../api/v2/system_group_v2.dart';
 import '../../api/v2/task_log_v2.dart';
-import '../../api/v2/terminal_v2.dart';
 import '../../api/v2/toolbox_v2.dart';
 import '../../api/v2/vm_v2.dart';
 import '../../api/v2/website_v2.dart';
@@ -173,9 +172,6 @@ class ApiClientManager {
 
   /// 为调用方已按服务器解析的客户端构造 TaskLog API。
   TaskLogV2Api getTaskLogApiForClient(DioClient client) => TaskLogV2Api(client);
-
-  Future<TerminalV2Api> getTerminalApi() async =>
-      TerminalV2Api(await getCurrentClient());
 
   Future<ToolboxV2Api> getToolboxApi({String? serverId}) async =>
       ToolboxV2Api(await _resolveClient(serverId));

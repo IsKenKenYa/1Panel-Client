@@ -21,12 +21,12 @@ void main() {
   };
 
   final expected = <String, String>{
-    '125': metrics.modelFiles.toString(),
-    '36': metrics.apiClientFiles.toString(),
+    '124': metrics.modelFiles.toString(),
+    '35': metrics.apiClientFiles.toString(),
     '58': metrics.swaggerModules.toString(),
     '33': metrics.featureModules.toString(),
-    '830': metrics.distinctPaths.toString(),
-    '884': metrics.pathCalls.toString(),
+    '802': metrics.distinctPaths.toString(),
+    '854': metrics.pathCalls.toString(),
   };
 
   final failures = <String>[];
@@ -38,12 +38,12 @@ void main() {
     }
   }
 
-  if (metrics.modelFiles != 125 ||
-      metrics.apiClientFiles != 36 ||
+  if (metrics.modelFiles != 124 ||
+      metrics.apiClientFiles != 35 ||
       metrics.swaggerModules != 58 ||
       metrics.featureModules != 33 ||
-      metrics.distinctPaths != 830 ||
-      metrics.pathCalls != 884) {
+      metrics.distinctPaths != 802 ||
+      metrics.pathCalls != 854) {
     failures.add(
       '代码统计已变化：模型 ${metrics.modelFiles}、客户端 ${metrics.apiClientFiles}、'
       'V2 接口模块 ${metrics.swaggerModules}、功能模块 ${metrics.featureModules}、'

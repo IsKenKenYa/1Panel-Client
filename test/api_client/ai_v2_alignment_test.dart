@@ -95,24 +95,6 @@ void main() {
       });
     });
 
-    test('aligns /ai/agents/channel/feishu/approve route and payload',
-        () async {
-      final api = AIV2Api(client);
-      await api.approveAgentFeishuPairing(
-        const AgentFeishuPairingApproveReq(
-          agentId: 11,
-          pairingCode: 'PAIR-1234',
-        ),
-      );
-
-      expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/ai/agents/channel/feishu/approve');
-      expect(requestBody, <String, dynamic>{
-        'agentId': 11,
-        'pairingCode': 'PAIR-1234',
-      });
-    });
-
     test('aligns /ai/agents/agent/* routes and parses wrapped payloads',
         () async {
       final api = AIV2Api(client);

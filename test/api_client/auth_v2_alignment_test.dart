@@ -61,45 +61,6 @@ void main() {
       expect(response.data?.imagePath, '/captcha.png');
     });
 
-    test('checkDemoMode unwraps data envelope', () async {
-      responseBuilder = () => <String, dynamic>{
-            'code': 200,
-            'data': <String, dynamic>{'demo': true},
-          };
-
-      final response = await api.checkDemoMode();
-
-      expect(requestMethod, 'GET');
-      expect(requestPath, '/api/v2/core/auth/demo');
-      expect(response.data?['demo'], isTrue);
-    });
-
-    test('getSafetyStatus unwraps data envelope', () async {
-      responseBuilder = () => <String, dynamic>{
-            'code': 200,
-            'data': <String, dynamic>{'issafety': true},
-          };
-
-      final response = await api.getSafetyStatus();
-
-      expect(requestMethod, 'GET');
-      expect(requestPath, '/api/v2/core/auth/issafety');
-      expect(response.data?['issafety'], isTrue);
-    });
-
-    test('getSystemLanguage unwraps string data', () async {
-      responseBuilder = () => <String, dynamic>{
-            'code': 200,
-            'data': 'zh',
-          };
-
-      final response = await api.getSystemLanguage();
-
-      expect(requestMethod, 'GET');
-      expect(requestPath, '/api/v2/core/auth/language');
-      expect(response.data, 'zh');
-    });
-
     test('logout tolerates empty data payload', () async {
       responseBuilder = () => <String, dynamic>{
             'code': 200,

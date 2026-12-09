@@ -625,20 +625,6 @@ class ContainersProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<bool> createContainerByCommand(
-      ContainerCreateByCommand request) async {
-    try {
-      await _ensureService();
-      await _service!.createContainerByCommand(request);
-      await loadContainers();
-      return true;
-    } catch (e) {
-      _data = _data.copyWith(error: '创建容器失败: $e');
-      notifyListeners();
-      return false;
-    }
-  }
-
   Future<bool> renameContainer(String name, String newName) async {
     try {
       await _ensureService();

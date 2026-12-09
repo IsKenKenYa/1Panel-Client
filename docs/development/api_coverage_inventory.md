@@ -15,7 +15,7 @@
 | 客户端路径 | 880 | `lib/` 内所有 `buildApiPath` 与 `primaryPath`/`legacyPath`，含会话传输与终端与进程的传输层，去重 |
 | 已覆盖 | 801 | 两边路径集合的交集，覆盖率 98.9% |
 | 未覆盖 | 9 | 全部在 `test/scripts/api_coverage_exclusions.txt` 里写明理由，见第 2 节 |
-| 客户端有、接口定义没有 | 60 | 见第 4 节与 `not_in_swagger_paths_audit.md` |
+| 客户端有、接口定义没有 | 32 | 见第 4 节与 `not_in_swagger_paths_audit.md` |
 | 客户端方法无调用方 | 4 | 全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 167 个。
@@ -71,7 +71,7 @@
 
 虚拟机的 1 条是 `/vms/console/ws`，按第 2.4 节的确定做法不建客户端；网站的 1 条是 `/websites/group/change`，上游前端没有调用方，等 T-B36 的产品确认。
 
-## 4. 客户端有、接口定义没有的 60 条
+## 4. 客户端有、接口定义没有的 32 条
 
 路径来自 `lib/api/v2/` 与 1Panel 相关客户端，按批次处理。DPanel 面板路由、GitHub 发布接口与文件系统字面量不计入 1Panel 接口覆盖。
 

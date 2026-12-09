@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
-import '../../core/services/logger/logger_service.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/models/setting_models.dart' show PasskeyInfo;
 import 'api_response_parser.dart';
@@ -28,28 +27,6 @@ class AuthV2Api {
     );
     if (parsed.isNotEmpty) {
       return parsed;
-    }
-    return null;
-  }
-
-  String? _extractStringData(dynamic data) {
-    final raw = _extractDataRaw(data);
-    if (raw is String && raw.trim().isNotEmpty) {
-      if (_looksLikeHtmlPage(raw)) {
-        appLogger.wWithPackage(
-            'api.v2.auth', 'API returned HTML instead of JSON, endpoint may not exist');
-        return null;
-      }
-      return raw;
-    }
-    if (raw is Map) {
-      final map = Map<String, dynamic>.from(raw);
-      for (final key in <String>['language', 'value', 'data', 'message']) {
-        final value = map[key];
-        if (value is String && value.trim().isNotEmpty) {
-          return value;
-        }
-      }
     }
     return null;
   }
@@ -81,18 +58,6 @@ class AuthV2Api {
         normalized.startsWith('<html');
   }
 
-  Map<String, dynamic> _extractBoolOrMapData(
-    dynamic data, {
-    required String key,
-  }) {
-    final raw = _extractDataRaw(data);
-    if (raw is bool) {
-      return <String, dynamic>{key: raw};
-    }
-    return _extractDataMap(data, fallbackToRootMap: true) ??
-        const <String, dynamic>{};
-  }
-
   // EntranceCode is a 1Panel security feature: a secret URL suffix that
   // must be sent as a header to access the login endpoint.
   Options? _withEntranceCode(String? entranceCode) {
@@ -113,63 +78,6 @@ class AuthV2Api {
     );
     return Response<CaptchaData?>(
       data: _extractCaptchaData(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
-  /// 检查系统是否为演示模式
-  ///
-  /// @return 演示模式状态
-  Future<Response<Map<String, dynamic>>> checkDemoMode() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/core/auth/demo'),
-    );
-    return Response<Map<String, dynamic>>(
-      data: _extractBoolOrMapData(response.data, key: 'demo'),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
-  /// 获取安全状态
-  ///
-  /// @return 安全状态信息
-  Future<Response<Map<String, dynamic>>> getSafetyStatus() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/core/auth/issafety'),
-    );
-    return Response<Map<String, dynamic>>(
-      data: _extractBoolOrMapData(response.data, key: 'issafety'),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-      headers: response.headers,
-      extra: response.extra,
-      redirects: response.redirects,
-      isRedirect: response.isRedirect,
-    );
-  }
-
-  /// 获取系统语言
-  ///
-  /// @return 系统语言设置
-  Future<Response<String>> getSystemLanguage() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/core/auth/language'),
-    );
-    return Response<String>(
-      data: _extractStringData(response.data) ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

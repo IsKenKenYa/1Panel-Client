@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
@@ -51,93 +50,5 @@ void main() {
         );
       }
     });
-
-    test('GET /core/auth/demo 应该返回演示模式结构', skip: liveSkip, () async {
-      dynamic rawResponse;
-      dynamic response;
-      try {
-        rawResponse = await client.dio.get('/api/v2/core/auth/demo');
-        response = await api.checkDemoMode();
-      } catch (e) {
-        if (e.toString().contains('不支持') ||
-            e.toString().contains('用户未登录') ||
-            e.toString().contains('当前会话已过期')) {
-          debugPrint('⚠️  跳过: 当前面板状态不支持该端点（${e.toString().split('\n').first}）');
-          return;
-        }
-        rethrow;
-      }
-
-      expect(response.statusCode, equals(200));
-      expect(response.data, isNotNull);
-      if (isSecureLoginHtml(rawResponse.data)) {
-        expect(response.data, isEmpty);
-      } else {
-        final data = response.data as Map<String, dynamic>;
-        expect(
-          data.containsKey('demo') ||
-              data.containsKey('isDemo') ||
-              data.containsKey('message'),
-          isTrue,
-        );
-      }
-    });
-
-    test('GET /core/auth/issafety 应该返回安全状态结构', skip: liveSkip, () async {
-      dynamic rawResponse;
-      dynamic response;
-      try {
-        rawResponse = await client.dio.get('/api/v2/core/auth/issafety');
-        response = await api.getSafetyStatus();
-      } catch (e) {
-        if (e.toString().contains('不支持') ||
-            e.toString().contains('用户未登录') ||
-            e.toString().contains('当前会话已过期')) {
-          debugPrint('⚠️  跳过: 当前面板状态不支持该端点（${e.toString().split('\n').first}）');
-          return;
-        }
-        rethrow;
-      }
-
-      expect(response.statusCode, equals(200));
-      expect(response.data, isNotNull);
-      if (isSecureLoginHtml(rawResponse.data)) {
-        expect(response.data, isEmpty);
-      } else {
-        final data = response.data as Map<String, dynamic>;
-        expect(
-          data.containsKey('issafety') ||
-              data.containsKey('isSafety') ||
-              data.containsKey('message'),
-          isTrue,
-        );
-      }
-    });
-
-    test('GET /core/auth/language 应该返回非空语言值', skip: liveSkip, () async {
-      dynamic rawResponse;
-      dynamic response;
-      try {
-        rawResponse = await client.dio.get('/api/v2/core/auth/language');
-        response = await api.getSystemLanguage();
-      } catch (e) {
-        if (e.toString().contains('不支持') ||
-            e.toString().contains('用户未登录') ||
-            e.toString().contains('当前会话已过期')) {
-          debugPrint('⚠️  跳过: 当前面板状态不支持该端点（${e.toString().split('\n').first}）');
-          return;
-        }
-        rethrow;
-      }
-
-      expect(response.statusCode, equals(200));
-      expect(response.data, isNotNull);
-      if (isSecureLoginHtml(rawResponse.data)) {
-        expect(response.data, isEmpty);
-      } else {
-        expect(response.data, isNotEmpty);
-      }
-    });
-
   });
 }

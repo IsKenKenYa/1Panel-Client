@@ -158,30 +158,6 @@ class AgentFeishuConfigUpdateReq {
   }
 }
 
-class AgentFeishuPairingApproveReq {
-  final int agentId;
-  final String pairingCode;
-
-  const AgentFeishuPairingApproveReq({
-    required this.agentId,
-    required this.pairingCode,
-  });
-
-  factory AgentFeishuPairingApproveReq.fromJson(Map<String, dynamic> json) {
-    return AgentFeishuPairingApproveReq(
-      agentId: json['agentId'] as int? ?? 0,
-      pairingCode: json['pairingCode'] as String? ?? '',
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'agentId': agentId,
-      'pairingCode': pairingCode,
-    };
-  }
-}
-
 class AgentFeishuSwitchReq {
   final int agentId;
   final String taskID;

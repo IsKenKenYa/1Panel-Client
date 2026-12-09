@@ -18,15 +18,6 @@ class ContainerV2Api {
     );
   }
 
-  /// 通过命令创建容器
-  Future<Response<void>> createContainerByCommand(
-      ContainerCreateByCommand request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/command'),
-      data: request.toJson(),
-    );
-  }
-
   /// 操作容器（启动/停止/重启等）
   Future<Response<void>> operateContainer(ContainerOperation request) async {
     return await _client.post<void>(

@@ -948,33 +948,6 @@ enum ContainerPruneType {
 /// Container Compose 模型
 
 /// 容器命令创建模型
-class ContainerCreateByCommand extends Equatable {
-  final String command;
-  final String? name;
-
-  const ContainerCreateByCommand({
-    required this.command,
-    this.name,
-  });
-
-  factory ContainerCreateByCommand.fromJson(Map<String, dynamic> json) {
-    return ContainerCreateByCommand(
-      command: json['command'] as String,
-      name: json['name'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'command': command,
-      'name': name,
-    };
-  }
-
-  @override
-  List<Object?> get props => [command, name];
-}
-
 /// 容器检查请求模型
 class InspectReq extends Equatable {
   final String id;

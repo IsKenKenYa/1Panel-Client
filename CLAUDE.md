@@ -10,8 +10,8 @@ Flutter Web 复用 Dart 业务核心与 MDUI3，通过 Cloudflare 分发静态�
 
 ### 已完成能力
 - AI 管理模块（Ollama 模型、GPU 监控、域名绑定）
-- 1Panel API 覆盖：58 个 V2 API 模块、36 个客户端文件，830+ 个不同路径、884 处调用
-- 数据模型：125 个模型文件，含 JSON 序列化
+- 1Panel API 覆盖：58 个 V2 API 模块、35 个客户端文件，802+ 个不同路径、854 处调用
+- 数据模型：124 个模型文件，含 JSON 序列化
 - 多服务器支持，1Panel API Key 认证与 DPanel 账号会话
 - DPanel 面板概览与容器工作区
 - 核心基础设施：日志（自动 IP 掩码）、i18n（EN/ZH）、导航、Material Design 3
