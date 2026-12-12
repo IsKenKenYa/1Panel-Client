@@ -522,26 +522,21 @@ class TestRunner {
     if (pageCoverageExitCode != 0) failures++;
     if (harmonyPageInventoryExitCode != 0) failures++;
 
+    final baseUnitPaths = <String>[];
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
-      final okApi = await runTests('test/api/', description: 'API单元测试');
-      final okAuth = await runTests('test/auth/', description: '认证单元测试');
-      if (!okApi) failures++;
-      if (!okAuth) failures++;
-
-      // 回归盲区收口：bugfix 回归测试、core 网络层单测、widget_test 中
-      // 纯 Dart 断言（非 testWidgets，UI 档扫不到）也纳入 unit 门禁。
-      for (final dir in const <String>['test/bugfix/', 'test/core/']) {
-        final d = Directory(dir);
-        if (!await d.exists()) continue;
-        final ok = await runTests(dir, description: '单元测试: $dir');
-        if (!ok) failures++;
+      for (final dir in const <String>[
+        'test/api/',
+        'test/auth/',
+        'test/bugfix/',
+        'test/core/',
+      ]) {
+        if (await Directory(dir).exists()) {
+          baseUnitPaths.add(dir);
+        }
       }
-      final pureDartTests = await _discoverPureDartTests('test/widget_test');
-      for (final file in pureDartTests) {
-        final name = _fileName(file);
-        final ok = await runTests(file, description: '单元测试: $name');
-        if (!ok) failures++;
-      }
+      // 回归盲区收口：widget_test 中不带 testWidgets 的纯 Dart 断言
+      // （UI 档扫不到）并入同一批次。
+      baseUnitPaths.addAll(await _discoverPureDartTests('test/widget_test'));
     } else {
       printInfo('已启用模块过滤: $normalizedFilter');
     }
@@ -549,34 +544,42 @@ class TestRunner {
     if (normalizedFilter == null ||
         normalizedFilter.isEmpty ||
         normalizedFilter == 'panels') {
-      for (final file
-          in await _discoverPureDartTests('test/data/panels', recursive: false)) {
-        final ok = await runTests(file, description: '单元测试: $file');
-        if (!ok) failures++;
-      }
+      baseUnitPaths.addAll(
+        await _discoverPureDartTests('test/data/panels', recursive: false),
+      );
     }
 
     final alignmentTests =
         await _discoverAlignmentTests(moduleFilter: normalizedFilter);
-    if (alignmentTests.isEmpty) {
-      printInfo('未发现匹配的 API 对齐测试');
+    baseUnitPaths.addAll(alignmentTests);
+
+    if (baseUnitPaths.isEmpty) {
+      printInfo('未发现基础单元测试');
     } else {
-      for (final file in alignmentTests) {
-        final name = _fileName(file);
-        final ok = await runTests(file, description: 'API对齐测试: $name');
-        if (!ok) failures++;
-      }
+      final ok = await _runUnitBatchWithDiagnosis(
+        baseUnitPaths,
+        description: '单元测试: 基础与对齐',
+      );
+      if (!ok) failures++;
     }
 
     final featureUnitTests =
         await _discoverFeaturePureDartTests(moduleFilter: normalizedFilter);
-    if (featureUnitTests.isEmpty) {
+    final featureFiles = <String>[
+      for (final entry in featureUnitTests.entries) ...entry.value,
+    ];
+    if (featureFiles.isEmpty) {
       printInfo('未发现匹配的 feature 纯 Dart 单元测试');
     } else {
-      for (final entry in featureUnitTests.entries) {
-        final ok = await runTestsBatch(
-          entry.value,
-          description: 'Feature单测: features/${entry.key}',
+      const featureGroupCount = 4;
+      final groupSize =
+          (featureFiles.length / featureGroupCount).ceil().clamp(1, 1 << 30);
+      for (var start = 0; start < featureFiles.length; start += groupSize) {
+        final end = (start + groupSize).clamp(0, featureFiles.length);
+        final group = featureFiles.sublist(start, end);
+        final ok = await _runUnitBatchWithDiagnosis(
+          group,
+          description: 'Feature单测: 第 ${start ~/ groupSize + 1} 组',
         );
         if (!ok) failures++;
       }
@@ -585,6 +588,25 @@ class TestRunner {
     final result = _reportFailures('单元测试', failures);
     _printTestStats('单元测试');
     return result;
+  }
+
+  /// 批量执行单元测试；失败时逐文件重跑以定位具体套件。
+  static Future<bool> _runUnitBatchWithDiagnosis(
+    List<String> testPaths, {
+    required String description,
+  }) async {
+    final ok = await runTestsBatch(testPaths, description: description);
+    if (ok) {
+      return true;
+    }
+    printError('批量执行失败，改为逐文件定位');
+    for (final testPath in testPaths) {
+      await runTests(
+        testPath,
+        description: '单元测试定位: ${_fileName(testPath)}',
+      );
+    }
+    return false;
   }
 
   static bool _reportFailures(String label, int failures) {
