@@ -55,8 +55,6 @@ dependencies:
   mime: ^2.0.0
   
   # UI & UX
-  material_design_icons_flutter: ^7.0.7296  # Material Design Icons (Latest)
-  cached_network_image: ^3.3.1  # Image caching (Latest stable)
   flutter_cache_manager: ^3.4.1  # File caching manager
   shimmer: ^3.0.0  # Skeleton loaders (Latest)
   
@@ -76,9 +74,6 @@ dependencies:
   permission_handler: ^11.0.0  # Permission handler for Android storage
   
   window_manager: ^0.4.3
-  flutter_acrylic: ^1.1.3
-  macos_ui: ^2.0.4
-  tray_manager: ^0.2.2
   
   # Code highlighting & Image preview
   flutter_highlight: ^0.7.0  # Syntax highlighting for code
@@ -100,7 +95,6 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   connectivity_plus: ^7.0.0
-  battery_plus: ^7.0.0
   package_info_plus: ^9.0.0
   
   # Download Manager
@@ -111,15 +105,10 @@ dependencies:
   app_links: ^6.4.0
   flutter_colorpicker: ^1.1.0
   dynamic_color: ^1.7.0
-  wakelock_plus: ^1.5.1
   passkeys: ^2.18.0
   local_auth: ^2.3.0
   xterm: ^4.0.0
   glass: ^3.0.1
-  # CNButtonStyle.glass 在 iOS 26 及以上使用 UIButton.Configuration.glass，旧版使用 tinted；
-  # macOS 使用 texturedRounded bezel。包提供按钮、弹出菜单和 TabBar，没有通用玻璃容器。
-  # 保留此依赖供 Apple 风格 Flutter 浮层控件使用。SwiftUI 宿主使用系统组件和材质。
-  cupertino_native: ^0.1.1
   liquid_glass_widgets: ^1.17.4
   encrypt: ^5.0.3
   pointycastle: ^3.9.1

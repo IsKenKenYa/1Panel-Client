@@ -185,7 +185,6 @@ CodeGraph 通过 MCP Server 提供代码符号索引。当 `.codegraph/` 存在�
 
 ### 性能与响应准则
 - 尽可能使用 `const` 构造函数
-- `cached_network_image` 做图片缓存
 - `shimmer` 做加载态
 - 避免在 `build()` 中执行耗时操作
 - 遵循 `AGENTS.md`「反过度设计与前端极速响应原则」：主路径极简，禁止堆砌多重 fallback 链与同步预检，保证所有 UI 交互在单帧（16ms）内瞬时响应
