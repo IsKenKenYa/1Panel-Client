@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-platform="mdui3" data-theme="light" data-accent="neutral" data-reduced-motion="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KenPanel 跨平台设计系统与交互原型</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233F4650'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='%23FFFFFF'%3EKP%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="KenPanel (Open1PanelApp) 跨平台设计系统，涵盖 MDUI3 Expressive、Apple Liquid Glass、Windows WinUI 3 Fluent 2 与 HarmonyOS 沉浸光感四大平台规范及 12 个核心运维页面。" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/platforms.css" />
+</head>
+<body>
+  <a class="kp-skip-link" href="#main-content">跳转到主内容</a>
+
+  <div id="workbench-root" class="workbench-root" data-viewport="desktop">
+    <!-- 顶部跨平台设计系统工作台控制栏 -->
+    <header class="workbench-bar" aria-label="设计系统控制栏">
+      <div class="workbench-brand">
+        <span class="workbench-logo" aria-hidden="true">KP</span>
+        <div>
+          <div class="workbench-title">KenPanel Design System</div>
+          <div id="workbench-subtitle" class="workbench-meta">Android / Linux / Web · MDUI3 Expressive</div>
+        </div>
+      </div>
+
+      <div class="workbench-controls">
+        <div id="platform-switcher" class="wb-segment" role="group" aria-label="切换平台设计语言"></div>
+        <div id="viewport-switcher" class="wb-segment" role="group" aria-label="切换预览设备视口"></div>
+        <div id="accent-switcher" class="wb-swatches" role="group" aria-label="切换动态强调色"></div>
+        <button id="btn-theme-toggle" type="button" class="wb-icon-btn" aria-label="切换浅色或深色模式"></button>
+        <button id="btn-motion-toggle" type="button" class="wb-icon-btn" aria-pressed="false" aria-label="切换减弱动态效果"></button>
+      </div>
+    </header>
+
+    <!-- 跨平台设备预览舞台 -->
+    <div class="stage-wrapper">
+      <div class="device-frame">
+        <div class="app-shell">
+          <!-- 桌面侧栏 / 平板 Rail -->
+          <aside id="app-sidebar" class="app-sidebar" aria-label="主模块导航"></aside>
+
+          <!-- 应用主区域 -->
+          <div class="app-main">
+            <header id="app-topbar" class="app-topbar"></header>
+            <main id="main-content" class="app-scroll" tabindex="-1"></main>
+          </div>
+
+          <!-- 移动端底部导航栏（仅 Mobile 390px 视口展示） -->
+          <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="移动端主导航"></nav>
+
+          <!-- L1 瞬态反馈 Toast 容器 -->
+          <div id="kp-toast-host" class="kp-toast-host" aria-live="polite" aria-atomic="true"></div>
+
+          <!-- 确认对话框 -->
+          <div id="kp-dialog-overlay" class="kp-overlay" hidden>
+            <div class="kp-dialog" role="dialog" aria-modal="true" aria-labelledby="kp-dialog-title">
+              <div class="kp-between">
+                <h2 id="kp-dialog-title" class="kp-section-title" style="font-size:16px;"></h2>
+                <button type="button" class="kp-icon-action" data-action="close-dialog" aria-label="关闭对话框" id="kp-dialog-close-btn"></button>
+              </div>
+              <p id="kp-dialog-body" class="kp-section-desc" style="font-size:13.5px;"></p>
+              <div class="kp-row" style="justify-content:flex-end;">
+                <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="close-dialog">取消</button>
+                <button type="button" class="kp-btn kp-btn-danger kp-btn-sm" data-action="confirm-dialog">确认执行</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧详情 / 移动端全模块导航抽屉 -->
+          <div id="kp-drawer-overlay" class="kp-drawer-overlay" hidden>
+            <div class="kp-drawer" role="dialog" aria-modal="true" aria-labelledby="kp-drawer-title">
+              <div class="kp-drawer-header">
+                <h2 id="kp-drawer-title" class="kp-section-title"></h2>
+                <button type="button" class="kp-icon-action" data-action="close-drawer" aria-label="关闭抽屉" id="kp-drawer-close-btn"></button>
+              </div>
+              <div id="kp-drawer-body" class="kp-drawer-body"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./scripts/icons.js"></script>
+  <script src="./scripts/data.js"></script>
+  <script src="./scripts/spec-views.js"></script>
+  <script src="./scripts/pages-core.js"></script>
+  <script src="./scripts/pages-ops.js"></script>
+  <script src="./scripts/app.js"></script>
+</body>
+</html>
