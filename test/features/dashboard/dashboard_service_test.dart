@@ -40,7 +40,8 @@ class _FakeDashboardService extends DashboardService {
   final List<QuickJumpOption> quickOptions;
 
   @override
-  Future<DashboardData> loadDashboardData() async => dashboardData;
+  Future<DashboardData> loadDashboardData({bool forceRefresh = false}) async =>
+      dashboardData;
 
   @override
   Future<({List<ProcessInfo> cpu, List<ProcessInfo> memory})>

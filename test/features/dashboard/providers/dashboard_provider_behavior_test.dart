@@ -33,7 +33,7 @@ class _FakeDashboardService extends DashboardService {
       loadTopProcessesOverride;
 
   @override
-  Future<DashboardData> loadDashboardData() {
+  Future<DashboardData> loadDashboardData({bool forceRefresh = false}) {
     final override = loadDashboardDataOverride;
     if (override != null) return override();
     if (throwOnLoad) throw Exception('mock dashboard load failure');

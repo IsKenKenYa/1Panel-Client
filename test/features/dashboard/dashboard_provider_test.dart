@@ -19,7 +19,7 @@ class _FakeDashboardService extends DashboardService {
   bool throwOnLoad;
 
   @override
-  Future<DashboardData> loadDashboardData() async {
+  Future<DashboardData> loadDashboardData({bool forceRefresh = false}) async {
     if (throwOnLoad) {
       throw Exception('mock dashboard load failure');
     }

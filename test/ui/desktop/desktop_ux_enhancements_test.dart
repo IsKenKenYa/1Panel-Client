@@ -471,7 +471,8 @@ class _StaticDashboardService extends DashboardService {
   final DashboardData _data;
 
   @override
-  Future<DashboardData> loadDashboardData() async => _data;
+  Future<DashboardData> loadDashboardData({bool forceRefresh = false}) async =>
+      _data;
 
   @override
   Future<DashboardData> loadLiveData(DashboardData previous) async => _data;

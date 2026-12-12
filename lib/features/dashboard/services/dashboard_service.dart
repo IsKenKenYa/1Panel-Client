@@ -13,8 +13,9 @@ class DashboardService {
 
   static const int _maxSpeedHistoryPoints = 24;
 
-  Future<DashboardData> loadDashboardData() async {
-    final baseData = await _repository.getDashboardBase();
+  Future<DashboardData> loadDashboardData({bool forceRefresh = false}) async {
+    final baseData =
+        await _repository.getDashboardBase(forceRefresh: forceRefresh);
     return _snapshotData(
       MonitorMetricsSnapshot.fromDashboard(
         baseData['currentInfo'] as Map<String, dynamic>? ?? const {},

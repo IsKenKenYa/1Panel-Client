@@ -112,7 +112,10 @@ class DashboardProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<void> refresh() => loadData(silent: _status == DashboardStatus.loaded);
+  Future<void> refresh() => loadData(
+        silent: _status == DashboardStatus.loaded,
+        forceBaseRefresh: true,
+      );
 
   Future<void> _poll() => loadData(
         silent: _status != DashboardStatus.initial,

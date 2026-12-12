@@ -1,4 +1,5 @@
 import 'package:onepanel_client/api/v2/dashboard_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_cache.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
@@ -33,9 +34,31 @@ class DashboardRepository {
             await ApiClientManager.instance.getClientForServer(server));
   }
 
-  Future<Map<String, dynamic>> getDashboardBase() async {
-    final api = await _ensureApi();
-    return (await api.getDashboardBase()).data ?? const <String, dynamic>{};
+  final ReadQueryCache _cache = ReadQueryCache();
+
+  Future<String> _serverKey() async {
+    final server = _server;
+    if (server != null) return server.id;
+    final config = await ApiConfigManager.getCurrentConfig();
+    return config?.id ?? '';
+  }
+
+  String _key(String serverKey, String resource) =>
+      '$serverKey|dashboard|$resource';
+
+  Future<Map<String, dynamic>> getDashboardBase({
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await _serverKey();
+    return _cache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'base'),
+      ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.getDashboardBase()).data ?? const <String, dynamic>{};
+      },
+    );
   }
 
   Future<List<ProcessInfo>> getTopCpuProcesses() async {
@@ -48,20 +71,51 @@ class DashboardRepository {
     return (await api.getTopMemoryProcesses()).data ?? const <ProcessInfo>[];
   }
 
-  Future<List<Map<String, dynamic>>> getAppLaunchers() async {
-    final api = await _ensureApi();
-    return (await api.getAppLauncher()).data ?? const <Map<String, dynamic>>[];
+  Future<List<Map<String, dynamic>>> getAppLaunchers({
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await _serverKey();
+    return _cache.run<List<Map<String, dynamic>>>(
+      key: _key(serverKey, 'launchers'),
+      ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.getAppLauncher()).data ??
+            const <Map<String, dynamic>>[];
+      },
+    );
   }
 
-  Future<List<Map<String, dynamic>>> getAppLauncherOptions() async {
-    final api = await _ensureApi();
-    return (await api.getAppLauncherOption()).data ??
-        const <Map<String, dynamic>>[];
+  Future<List<Map<String, dynamic>>> getAppLauncherOptions({
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await _serverKey();
+    return _cache.run<List<Map<String, dynamic>>>(
+      key: _key(serverKey, 'launcherOptions'),
+      ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.getAppLauncherOption()).data ??
+            const <Map<String, dynamic>>[];
+      },
+    );
   }
 
-  Future<Map<String, dynamic>> getCurrentNode() async {
-    final api = await _ensureApi();
-    return (await api.getCurrentNode()).data ?? const <String, dynamic>{};
+  Future<Map<String, dynamic>> getCurrentNode({
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await _serverKey();
+    return _cache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'node'),
+      ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.getCurrentNode()).data ?? const <String, dynamic>{};
+      },
+    );
   }
 
   Future<void> updateAppLauncherShow({
@@ -73,22 +127,36 @@ class DashboardRepository {
       'key': key,
       'show': show,
     });
+    _cache.invalidatePrefix(_key(await _serverKey(), ''));
   }
 
-  Future<List<Map<String, dynamic>>> getQuickOptions() async {
-    final api = await _ensureApi();
-    return (await api.getQuickOption()).data ?? const <Map<String, dynamic>>[];
+  Future<List<Map<String, dynamic>>> getQuickOptions({
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await _serverKey();
+    return _cache.run<List<Map<String, dynamic>>>(
+      key: _key(serverKey, 'quickOptions'),
+      ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.getQuickOption()).data ??
+            const <Map<String, dynamic>>[];
+      },
+    );
   }
 
   Future<void> updateQuickChange(List<String> enabledKeys) async {
     final api = await _ensureApi();
     await api
         .updateQuickChange(request: <String, dynamic>{'keys': enabledKeys});
+    _cache.invalidatePrefix(_key(await _serverKey(), ''));
   }
 
   Future<void> runSystemCommand(String operation) async {
     final api = await _ensureApi();
     await api.systemRestart(operation);
+    _cache.invalidatePrefix(_key(await _serverKey(), ''));
   }
 
   Future<MonitorMetricsSnapshot> getCurrentSnapshot() async {
