@@ -12033,9 +12033,10 @@ T-B52 的范围从 6 个方法收窄到 3 个（账户密码保存、授权概�
 | 检查 | 结果 |
 | --- | --- |
 | `flutter analyze --no-pub` | `No issues found!` |
-| `test_runner unit` | 1887 项通过、4 项跳过，196 秒 |
+| `test_runner unit` | 1887 项通过、4 项跳过，196 至 210 秒 |
 | `test_runner ui` | 729 项通过 |
-| `flutter build macos --debug` / `--release` | 均成功，Release 包 117 MB |
+| `flutter build macos --debug` / `--release` | 均成功，Release 包 116 MB |
+| `hflutter build hap --release` | 成功，HAP 47.3 MB |
 | `check_doc_metrics` | 通过：124 模型、35 客户端、802 路径、854 次调用 |
 
 ### 未执行
