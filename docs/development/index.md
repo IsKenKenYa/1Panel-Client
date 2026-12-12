@@ -12,8 +12,8 @@
 | `api_timeout_policy.md` | 101 | 接口超时策略 |
 | `architecture_audit_20261203.md` | 687 | KenPanel 项目全景与架构体检报告 |
 | `architecture_decisions.md` | 199 | 架构决策记录 |
-| `architecture_governance_log.md` | 12019 | 架构治理迭代记录 |
-| `architecture_governance_roi.md` | 144 | 架构治理 ROI 排序（2026-12-13，I-270 更新） |
+| `architecture_governance_log.md` | 12045 | 架构治理迭代记录 |
+| `architecture_governance_roi.md` | 143 | 架构治理 ROI 排序（2026-12-13，I-270 更新） |
 | `architecture_map.md` | 399 | KenPanel 架构地图与数据流 |
 | `cross_feature_dependencies.md` | 88 | 功能模块之间的横向依赖 |
 | `cross_platform_ui_governance.md` | 316 | Cross-Platform UI Governance |
@@ -25,7 +25,7 @@
 | `duplicate_type_inventory.md` | 86 | 同名类型清单 |
 | `envelope_unwrapping_inventory.md` | 72 | 信封解包清单 |
 | `error_presentation_inventory.md` | 58 | 错误文案呈现清单 |
-| `governance_backlog.md` | 889 | 治理任务池 |
+| `governance_backlog.md` | 925 | 治理任务池 |
 | `guard_reference.md` | 95 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |
 | `module_layout_template.md` | 63 | 功能模块目录模板 |
@@ -34,7 +34,7 @@
 | `no_caller_method_inventory.md` | 101 | 无调用方方法清单 |
 | `not_in_swagger_paths_audit.md` | 39 | 接口定义未收录路径核对清单 |
 | `page_coverage_inventory.md` | 78 | 页面覆盖清单 |
-| `performance_capability_100x_plan.md` | 374 | 系统能力百倍提升方案（探索报告） |
+| `performance_capability_100x_plan.md` | 387 | 系统能力百倍提升方案（探索报告） |
 | `platform_capability_matrix.md` | 59 | 平台能力开关与界面行为对照 |
 | `swagger_adaptation_status_checklist.md` | 125 | Swagger 适配状态清单 |
 | `swagger_client_audit_checklist.md` | 95 | 客户端端点审计清单 |
