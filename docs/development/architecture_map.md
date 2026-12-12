@@ -2,7 +2,7 @@
 
 > 配套主报告：[项目全景与架构体检报告](architecture_audit_20261203.md)。
 > 本文回答四个问题：系统由哪些部分组成、一次操作如何穿过各层、状态由谁持有、多端界面如何共享同一套业务。
-> 记录日期：2026-12-03。代码基线：`dev-v2` 分支 HEAD `f926b2ee`，工作区有未提交改动。
+> 记录日期：2026-12-13。代码基线：`architecture-governance-20261203` 分支 HEAD `8110ca43`，工作区干净。
 
 ## 1. 系统边界
 
@@ -50,7 +50,7 @@ flowchart TD
     Models[data/models]
   end
   subgraph A[接口与基础设施层]
-    Api[api/v2 的 36 个客户端]
+    Api[api/v2 的 35 个客户端]
     Network[core/network 的 DioClient 与拦截器]
     Storage[core/storage]
     Channel[core/channel 原生桥接]
@@ -83,19 +83,19 @@ flowchart TD
 
 | 层 | 目录 | 当前职责 | 规模（非生成代码） |
 | --- | --- | --- | --- |
-| 表现层 | `lib/features/*/pages`、`lib/features/*/widgets`、`lib/shared/widgets`、`lib/ui` | 页面、组件、桌面与平板外壳 | `lib/features` 合计 113,283 行（含业务与状态）；shared 5,318 行；ui 1,689 行 |
-| 状态层 | `lib/features/*/providers`、`controllers` | 加载、筛选、分页、错误、选择与开关状态；多数继承 `ChangeNotifier` 并混入 `SafeChangeNotifier` | 90 个 provider 文件、3 个 controller 文件 |
-| 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | 46 个功能模块服务文件；`lib/core/services` 下 29 个文件，放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
-| 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库当前多数只负责“取到当前连接的 API 客户端”，少数带缓存与解析；模型 124 个文件 | 仓库 4,123 行；模型 28,975 行 |
-| 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 36 个客户端文件；core 23,961 行，其中 channel 单目录 14,203 行 |
-| 核心配置层 | `lib/config`、`lib/core/theme`、`lib/l10n`、`lib/core/services/logger` | 路由、主题、国际化、日志 | 路由四文件 2,068 行；生成 l10n 53,998 行 |
+| 表现层 | `lib/features/*/pages`、`lib/features/*/widgets`、`lib/shared/widgets`、`lib/ui` | 页面、组件、桌面与平板外壳 | `lib/features` 合计 129,719 行（含业务与状态）；shared 6,072 行；ui 2,036 行 |
+| 状态层 | `lib/features/*/providers`、`controllers` | 加载、筛选、分页、错误、选择与开关状态；多数继承 `ChangeNotifier` 并混入 `SafeChangeNotifier` | 105 个 provider 文件、5 个 controller 文件 |
+| 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | 57 个功能模块服务文件；`lib/core/services` 下 29 个文件，放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
+| 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库当前多数只负责“取到当前连接的 API 客户端”，少数带缓存与解析；模型 124 个文件 | 仓库 5,257 行；模型 35,800 行 |
+| 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 35 个客户端文件；core 27,865 行，其中 channel 单目录 15,942 行、51 个文件 |
+| 核心配置层 | `lib/config`、`lib/core/theme`、`lib/l10n`、`lib/core/services/logger` | 路由、主题、国际化、日志 | 路由四文件 2,186 行；生成 l10n 56,272 行 |
 
 ### 2.2 依赖方向的真实情况
 
 规则只允许 `表现 -> 状态 -> 业务/数据 -> 接口/基础设施`。静态统计显示三类问题：
 
-- `lib/core` 反向依赖 `lib/features`：146 处相对 import，分布在 36 个文件；集中在 `native_channel_write_handlers.dart`（原始 4,613 行）与 `debug_seed_config.dart`。桥接层把业务 Service 当成被调用方，依赖方向与规范相反。
-- Shell 成为双向枢纽：20 多个功能模块 import `features/shell`，shell 的 `module_registry.dart` 又 import 各模块页面。`server_aware_page_scaffold.dart` 被 58 个文件引用，`current_server_controller.dart` 62 个，`shell_navigation.dart` 32 个。共享页面骨架上提到了 shell 层，形成环形依赖。
+- `lib/core` 反向依赖 `lib/features`：146 处相对 import，分布在 36 个文件；集中在 `native_channel_write_handlers.dart`（4,605 行）与 `debug_seed_config.dart`。桥接层把业务 Service 当成被调用方，依赖方向与规范相反。
+- Shell 成为双向枢纽：28 个功能模块 import `features/shell`，shell 的 `module_registry.dart` 又 import 各模块页面。`server_aware_page_scaffold.dart` 被 59 个文件引用，`current_server_controller.dart` 62 个，`shell_navigation.dart` 32 个。共享页面骨架上提到了 shell 层，形成环形依赖。
 - 业务模块之间还有一处明显双向依赖：`containers` 与 `orchestration` 互相 import 页面、Provider 与对话框。
 - UI 层已不再直接 import `api/v2`，页面与组件都经 Service 或 Repository 取数。
 
@@ -297,7 +297,7 @@ flowchart LR
 | 说法 | 含义 | 权威来源 |
 | --- | --- | --- |
 | 功能模块 | `lib/features` 下的一级目录，共 33 个 | `check_doc_metrics.dart` 的目录统计 |
-| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 58 个，对应 `lib/api/v2` 下的 36 个客户端文件 | `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json` 的分组 |
+| V2 API 模块 | 1Panel 服务端按业务划分的接口分组，共 58 个，对应 `lib/api/v2` 下的 35 个客户端文件 | `docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json` 的分组 |
 
 33 个功能模块全部位于 `lib/features`，按业务归属可以分成四组：
 
@@ -343,7 +343,7 @@ flowchart LR
 | 概念 | 权威位置 | 现状 |
 | --- | --- | --- |
 | 接口信封 | `lib/core/network/api_envelope.dart` | 唯一成功码与 HTML 回退判定；统一解包入口在 `lib/api/v2/api_response_parser.dart`，仍有 39 处手工解信封，登记在 `envelope_unwrapping_baseline.txt` |
-| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 885 处调用；路径字符串本身分散在 36 个客户端 |
+| API 路径前缀 | `lib/core/config/api_constants.dart` | `buildApiPath` 支撑 854 处调用；路径字符串本身分散在 35 个客户端 |
 | 路由 | `lib/config/app_route_constants.dart` + `RouteRegistry` | 144 个常量，注册表集中；仍有 2 处字符串字面量路由 |
 | 模块标识 | `features/shell/models/client_module.dart` | 9 个壳内模块的枚举唯一，但展示元数据与面板能力也混在这个文件 |
 | 主题与设计令牌 | `lib/core/theme/app_theme.dart`、`app_design_tokens.dart` | 单一主题入口；页面中仍有直接写颜色的 5 个文件 |

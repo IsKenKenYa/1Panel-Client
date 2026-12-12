@@ -1,6 +1,6 @@
 # 门禁脚本参考
 
-> 记录日期：2026-12-03（迭代 I-52）
+> 记录日期：2026-12-03（迭代 I-52），数字于 2026-12-13 复核。
 > 用途：说明每个自动检查保护什么、失败时怎么处理、基线怎么调整。新增或修改脚本时同步更新本文件。
 
 ## 一次跑全部检查
@@ -20,7 +20,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_harmony_design_guards.dart` | `ohos/entry/src/main/ets/native_ui` 下 ArkTS 文件的设计规范：菜单与上下文菜单必须带系统材质参数、分栏模式必须设置占位与宽度、关键文件必须存在、材质声明必须使用指定风格 | 脚本内规则 | 按报错提示改 ArkTS 文件 |
 | `check_architecture_boundaries.dart` | 三个方向的依赖边数：功能模块引用壳、核心层引用功能模块、功能模块转发核心层 | `architecture_boundaries_baseline.txt` | 新增依赖先迁到 `shared` 或 `core`；确实合理才调基线并写明原因 |
 | `check_cross_feature_imports.dart` | 功能模块之间的横向依赖（41 条边、51 处 import） | `cross_feature_baseline.txt` | 先看 `docs/development/cross_feature_dependencies.md` 的判定，再决定上移还是调基线 |
-| `check_duplicate_types.dart` | 同名公开类型（13 个名字、26 处定义） | `duplicate_type_baseline.txt` | 合并或改名；清单见 `docs/development/duplicate_type_inventory.md` |
+| `check_duplicate_types.dart` | 同名公开类型（当前 0 个名字、0 处定义） | `duplicate_type_baseline.txt` | 合并或改名；清单见 `docs/development/duplicate_type_inventory.md` |
 | `check_api_request_bodies.dart` | 客户端请求体是否缺上游 Go 结构体的必填字段 | `api_request_body_baseline.txt` | 按上游结构体补齐字段；清单见 `docs/development/api_request_body_inventory.md` |
 | `check_doc_metrics.dart` | README、README.zh、CLAUDE 里的模型数、客户端数、模块数、路径数、调用数与真实代码一致 | 脚本内固定期望值 | 统计变化时同时改脚本与三份文档 |
 | `generate_doc_index.dart --check` | `docs/development/index.md` 与目录结构一致 | 生成文件本身 | 运行一次 `dart run test/scripts/generate_doc_index.dart` |
@@ -38,7 +38,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_raw_error_strings.dart` | 界面状态字段不得直接存放 `e.toString()` 的原始异常文本 | `raw_error_strings_baseline.txt` | 改用 `ErrorMessageUtils.userFacingMessage(error)`；清单见 `error_presentation_inventory.md` |
 | `check_no_server_magic_string.dart` | `lib/` 里不得再出现「未配置服务器」的历史异常文本 | 无（要求 0 处） | 改用 `NoServerConfiguredException` 并按类型判断 |
 | `check_machine_coded_exceptions.dart` | `Exception`/`StateError`/`ArgumentError` 的文本不得只由小写字母、数字与下划线组成（机器编码） | 无（要求 0 处） | 改用专门异常类型；需要文本时写完整中文说明 |
-| `check_l10n_key_parity.dart` | 两份 ARB 的键集合与占位符必须一致；英文 ARB 的 `@键.placeholders` 声明必须与正文参数对应 | 无（要求 0 处差异） | 补齐缺失的键或参数并重新生成；当前各 4,379 个键 |
+| `check_l10n_key_parity.dart` | 两份 ARB 的键集合与占位符必须一致；英文 ARB 的 `@键.placeholders` 声明必须与正文参数对应 | 无（要求 0 处差异） | 补齐缺失的键或参数并重新生成；当前各 4,782 个键 |
 | `check_l10n_generated_sync.dart` | ARB 里的每个键都必须在三份生成文件里出现对应成员 | 无（要求 0 处缺失） | 运行 `flutter gen-l10n` 重新生成后再提交 |
 | `check_l10n_generated_text.dart` | 生成文件里每条文案的字面量必须与 ARB 值一致（不含占位符与复数语法的键） | 无（要求 0 处不一致） | 运行 `flutter gen-l10n` 重新生成后再提交 |
 | `report_api_coverage.dart --strict` | 接口定义里的每条路径都要有客户端方法；排除清单里的路径按理由放行 | `api_coverage_exclusions.txt` | 补客户端方法，或在排除清单里写清理由；清单只登记「按确定做法不建客户端」的路径 |

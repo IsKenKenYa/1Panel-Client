@@ -62,8 +62,9 @@ void main() {
   }
 
   stdout.writeln(
-    '文档数字校验通过：模型 124、客户端 36、V2 接口模块 58、功能模块 33、'
-    '路径 830、调用 884。',
+    '文档数字校验通过：模型 ${metrics.modelFiles}、客户端 ${metrics.apiClientFiles}、'
+    'V2 接口模块 ${metrics.swaggerModules}、功能模块 ${metrics.featureModules}、'
+    '路径 ${metrics.distinctPaths}、调用 ${metrics.pathCalls}。',
   );
 }
 
