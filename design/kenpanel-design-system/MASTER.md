@@ -24,6 +24,7 @@
 | 选中态特征 | 胶囊 Tonal Indicator（`secondaryContainer`） | 液态胶囊高光选中态 + SF 图标层级切换 | 左侧 `3px` 垂直强调色指示条 + 极浅填充 | 微光强调底色 + 胶囊圆角高亮 |
 | 动效曲线 | `cubic-bezier(0.2, 0, 0, 1)`，150ms / 240ms | iOS Spring `cubic-bezier(0.22, 1, 0.36, 1)`，180ms / 320ms | Fluent Decelerate `cubic-bezier(0, 0, 0, 1)`，150ms / 220ms | HarmonyOS Spring `cubic-bezier(0.25, 1, 0.5, 1)`，180ms / 280ms |
 | 字体族 | `Inter`, `Noto Sans SC`, `system-ui` / `JetBrains Mono` | `-apple-system`, `SF Pro Text`, `SF Pro Display` / `SF Mono` | `Segoe UI Variable`, `Segoe UI` / `Cascadia Code` | `HarmonyOS Sans`, `Noto Sans SC` / `HarmonyOS Sans Mono` |
+| 官方原生图标库 | **Material Symbols Rounded**（`Symbols.*_rounded` / `Icons.*`） | **SF Symbols 6**（`Image(systemName:)` / Hierarchical 渲染） | **Segoe Fluent Icons / Fluent System Icons**（`FontIcon` / `SymbolIcon`） | **HarmonyOS Symbol 2.1**（`SymbolGlyph($r('sys.symbol.*'))`） |
 | 最小触控目标 | `48×48dp`（桌面紧凑模式 `>= 44px`） | `44×44pt`（所有可点击元素严格满足） | `36px` 桌面指针控件 / `44px` 触控模式 | `48×48vp` |
 
 ## 3. 三层表面架构

@@ -10,6 +10,7 @@ window.KP_DATA = {
       radiusNote: 'sm 10 / md 14 / lg 20 / xl 28 / 按钮胶囊',
       motionNote: '150ms / 240ms · cubic-bezier(0.2, 0, 0, 1)',
       tapTarget: '48×48dp（桌面紧凑 >= 44px）',
+      iconLib: 'Material Symbols Rounded (Symbols.*_rounded)',
     },
     apple: {
       id: 'apple',
@@ -20,6 +21,7 @@ window.KP_DATA = {
       radiusNote: 'sm 10 / md 16 / lg 22 / ConcentricRectangle / 胶囊',
       motionNote: '180ms / 320ms · iOS Spring (0.22, 1, 0.36, 1)',
       tapTarget: '44×44pt 严格执行',
+      iconLib: 'SF Symbols 6 (Image(systemName:))',
     },
     fluent: {
       id: 'fluent',
@@ -30,6 +32,7 @@ window.KP_DATA = {
       radiusNote: '控件 4px / 输入 6px / 卡片与弹窗 8px + 3px 左侧指示条',
       motionNote: '150ms / 220ms · Decelerate (0, 0, 0, 1)',
       tapTarget: '桌面指针 36-44px / 触控 44px',
+      iconLib: 'Segoe Fluent / Fluent System Icons (FontIcon)',
     },
     harmony: {
       id: 'harmony',
@@ -40,6 +43,7 @@ window.KP_DATA = {
       radiusNote: 'sm 10 / md 16 / lg 22 / xl 24 连续曲率 Squircle / 胶囊',
       motionNote: '180ms / 280ms · Harmony Spring (0.25, 1, 0.5, 1)',
       tapTarget: '48×48vp',
+      iconLib: "HarmonyOS Symbol (SymbolGlyph($r('sys.symbol.*')))",
     },
   },
 

@@ -1,6 +1,6 @@
 /* 设计系统规范视图：Foundations / Components / Native Engineering Mapping */
 window.KP_SPEC_VIEWS = (() => {
-  const icon = (n, s = 18) => window.KP_ICONS.render(n, s);
+  const icon = (n, s = 18, opts) => window.KP_ICONS.render(n, s, opts);
 
   function renderFoundations(state) {
     const plat = window.KP_DATA.platforms[state.platform];
@@ -34,8 +34,8 @@ window.KP_SPEC_VIEWS = (() => {
               <div style="font-weight:600;margin-top:4px;font-size:13px;">${plat.radiusNote}</div>
             </div>
             <div class="kp-card kp-card-compact" style="background:var(--kp-surface-subtle);">
-              <div class="kp-section-desc">动效曲线与触控底线</div>
-              <div style="font-weight:600;margin-top:4px;font-size:13px;">${plat.motionNote} · ${plat.tapTarget}</div>
+              <div class="kp-section-desc">原生图标库与动效</div>
+              <div style="font-weight:600;margin-top:4px;font-size:13px;">${plat.iconLib} · ${plat.tapTarget}</div>
             </div>
           </div>
         </section>
@@ -183,6 +183,13 @@ window.KP_SPEC_VIEWS = (() => {
                   <td>液态高光胶囊 + 图标实心切换</td>
                   <td>左侧 3px 垂直强调色指示条</td>
                   <td>浅强调容器填充 + 连续曲率圆角</td>
+                </tr>
+                <tr>
+                  <td><strong>官方原生图标库</strong></td>
+                  <td>Material Symbols Rounded (<code>Symbols.*</code>)</td>
+                  <td>SF Symbols 6 (<code>Image(systemName:)</code>)</td>
+                  <td>Segoe Fluent / Fluent System Icons</td>
+                  <td>HarmonyOS Symbol (<code>sys.symbol.*</code>)</td>
                 </tr>
                 <tr>
                   <td><strong>确认弹窗</strong></td>
@@ -506,6 +513,67 @@ window.KP_SPEC_VIEWS = (() => {
               <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="copy-text" data-text="${encodeURIComponent(active.code)}">${icon('copy', 15)} 复制</button>
             </div>
             <pre class="kp-code-block">${active.code.replace(/</g, '&lt;')}</pre>
+          </div>
+        </section>
+        <section class="kp-card">
+          <div class="kp-card-header">
+            <div>
+              <h3 class="kp-section-title">四平台原生图标库对照矩阵（Native Iconography Matrix）</h3>
+              <p class="kp-section-desc">每个平台使用自带官方图标体系与对应笔画/圆角/分层特征，切换顶部平台时全站图标同步切换。点击任意单元格可复制对应原生 SDK 调用。</p>
+            </div>
+            <div class="kp-search-wrap" style="max-width:260px;">
+              <span class="kp-search-icon">${icon('search', 16)}</span>
+              <input class="kp-input" type="search" placeholder="筛选图标名称或官方符号" aria-label="筛选原生图标" value="${state.iconQuery || ''}" data-input="iconQuery" />
+            </div>
+          </div>
+          <div class="kp-table-wrap">
+            <table class="kp-table">
+              <thead>
+                <tr>
+                  <th>语义图标</th>
+                  <th>Android / Web · Material Symbols</th>
+                  <th>Apple · SF Symbols 6</th>
+                  <th>Windows · Segoe Fluent</th>
+                  <th>HarmonyOS · HMSymbol 2.1</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${Object.entries(window.KP_ICONS.NATIVE_MAP)
+                  .filter(([k, v]) => {
+                    const q = (state.iconQuery || '').trim().toLowerCase();
+                    if (!q) return true;
+                    return `${k} ${v.label} ${v.mdui3.symbol} ${v.apple.symbol} ${v.fluent.symbol} ${v.harmony.symbol}`
+                      .toLowerCase()
+                      .includes(q);
+                  })
+                  .slice(0, 18)
+                  .map(
+                    ([key, item]) => `
+                      <tr>
+                        <td>
+                          <strong style="display:block;">${item.label}</strong>
+                          <span class="kp-mono kp-section-desc">${key}</span>
+                        </td>
+                        ${['mdui3', 'apple', 'fluent', 'harmony']
+                          .map((pid) => {
+                            const info = item[pid];
+                            return `
+                              <td>
+                                <button type="button" class="kp-btn kp-btn-ghost kp-btn-sm" style="justify-content:flex-start;padding:4px 8px;text-align:left;min-height:40px;" data-action="copy-text" data-text="${encodeURIComponent(info.api)}" title="复制 ${info.api}">
+                                  ${icon(key, 19, { platform: pid, filled: pid === state.platform })}
+                                  <span style="display:flex;flex-direction:column;line-height:1.25;">
+                                    <span class="kp-mono" style="font-size:12px;color:var(--kp-text);">${info.symbol}</span>
+                                    ${info.glyph ? `<span class="kp-mono kp-section-desc" style="font-size:11px;">\\u${info.glyph}</span>` : ''}
+                                  </span>
+                                </button>
+                              </td>`;
+                          })
+                          .join('')}
+                      </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
           </div>
         </section>
       </div>

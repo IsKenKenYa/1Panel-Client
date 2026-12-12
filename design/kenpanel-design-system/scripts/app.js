@@ -1,6 +1,6 @@
 /* KenPanel 跨平台设计系统主控制器 */
 (() => {
-  const icon = (n, s = 18) => window.KP_ICONS.render(n, s);
+  const icon = (n, s = 18, opts) => window.KP_ICONS.render(n, s, opts);
   const params = new URLSearchParams(window.location.search);
 
   const validPlatforms = ['mdui3', 'apple', 'fluent', 'harmony'];
@@ -27,6 +27,7 @@
     demoFormUrl: 'https://panel.example.test:18443',
     serverFilter: 'all',
     serverQuery: '',
+    iconQuery: '',
     containerTab: 'containers',
     containerFilter: 'all',
     selectedContainers: [],
@@ -136,7 +137,7 @@
                 .map(
                   (it) => `
                     <button type="button" class="nav-item" ${state.page === it.id ? 'aria-current="page"' : ''} data-action="navigate" data-page="${it.id}">
-                      ${icon(it.icon, 18)}
+                      ${icon(it.icon, 18, { filled: state.page === it.id })}
                       <span>${it.label}</span>
                       ${it.badge ? `<span class="nav-item-badge kp-num">${it.badge}</span>` : ''}
                     </button>`
@@ -166,7 +167,7 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <span class="kp-badge kp-badge-neutral">${plat.short}</span>
+        <span class="kp-badge kp-badge-neutral">${plat.short} · ${window.KP_ICONS.SYSTEMS[state.platform].name.split(' ')[0]}</span>
         <button type="button" class="kp-icon-action" data-action="toast" data-msg="已同步当前页面数据（耗时 42ms）" aria-label="刷新当前页面">
           ${icon('refresh', 17)}
         </button>
@@ -181,7 +182,7 @@
         const isCurrent = t.id !== 'more' && state.page === t.id;
         return `
           <button type="button" class="bottom-nav-btn" ${isCurrent ? 'aria-current="page"' : ''} data-action="${t.id === 'more' ? 'open-mobile-menu' : 'navigate'}" data-page="${t.id}">
-            <span class="bottom-nav-pill">${icon(t.icon, 18)}</span>
+            <span class="bottom-nav-pill">${icon(t.icon, 18, { filled: isCurrent })}</span>
             <span>${t.label}</span>
           </button>`;
       })
@@ -439,10 +440,11 @@
   });
 
   document.addEventListener('input', (e) => {
-    if (e.target.dataset.input === 'serverQuery') {
-      state.serverQuery = e.target.value;
+    if (e.target.dataset.input === 'serverQuery' || e.target.dataset.input === 'iconQuery') {
+      const key = e.target.dataset.input;
+      state[key] = e.target.value;
       renderMainContent();
-      const input = document.querySelector('[data-input="serverQuery"]');
+      const input = document.querySelector(`[data-input="${key}"]`);
       if (input) {
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
