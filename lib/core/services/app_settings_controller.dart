@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
+import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/services/app_preferences_service.dart';
 import 'package:onepanel_client/core/services/cache/file_preview_cache_manager.dart';
+import 'package:onepanel_client/core/theme/glass_prewarm.dart';
 import 'package:onepanel_client/core/theme/ui_render_mode.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 
@@ -79,6 +83,18 @@ class AppSettingsController extends ChangeNotifier with SafeChangeNotifier {
     if (_uiRenderMode != UIRenderMode.native) _nativeHostMissing = false;
     // 同步刷新渲染策略；界面经 notifyListeners 重建，切换无需重启。
     UIRenderPolicy.applyMode(_uiRenderMode);
+    if (_uiRenderMode == UIRenderMode.liquidGlass) {
+      unawaited(
+        GlassPrewarm.ensure().catchError((Object error, StackTrace stackTrace) {
+          appLogger.eWithPackage(
+            'core.settings',
+            'Failed to prewarm liquid glass shaders',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }),
+      );
+    }
     notifyListeners();
   }
 }

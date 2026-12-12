@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:glass/glass.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
@@ -23,6 +22,7 @@ import 'package:onepanel_client/core/theme/app_text_scaler.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/transfer/transfer_manager.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
+import 'package:onepanel_client/core/theme/glass_prewarm.dart';
 import 'package:onepanel_client/core/utils/intents.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
@@ -48,7 +48,9 @@ import 'features/shell/server_route_observer.dart';
 import 'features/shell/controllers/pinned_modules_controller.dart';
 
 void main() async {
+  final startupWatch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  final engineReadyMs = startupWatch.elapsedMilliseconds;
   final launchPath = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
   final initialSettings = kIsWeb && AppRoutes.localSettings.contains(launchPath)
       ? launchPath
@@ -109,16 +111,11 @@ void main() async {
   final nativeModeFallback = UIRenderPolicy.isNativeModeFallback(uiRenderMode);
   UIRenderPolicy.setLiquidGlassEnabled(uiRenderMode);
 
-  // 预加载玻璃 shader：运行期可随时从 MDUI3 切到液态玻璃，因此不再按启动
-  // 模式条件跳过。premium 多 pass 折射仅 Apple Metal 预热；GLES 低端设备
-  // 用 never（premium 管线会阻塞主线程并丢失 GPU 上下文）。
-  await LiquidGlass.precache();
-  await LiquidGlassWidgets.initialize(
-    enablePerformanceMonitor: false,
-    warmUpMode: UIRenderPolicy.premiumGlassAllowed
-        ? GlassWarmUpMode.auto
-        : GlassWarmUpMode.never,
-  );
+  // headless 与 MDUI3 启动不预热玻璃 shader；运行期切换到液态玻璃时
+  // 由 AppSettingsController 触发按需预热。
+  if (GlassPrewarm.shouldPrewarmOnStartup(useFlutterUi: useFlutterUI)) {
+    await GlassPrewarm.ensure();
+  }
 
   // window_manager must be initialized before any window API calls;
   // only needed when Flutter renders its own UI (not in native/headless mode).
@@ -170,19 +167,19 @@ void main() async {
   await Hive.initFlutter();
 
   if (useFlutterUI) {
-    // FlutterDownloader only supports Android; iOS uses native download managers
-    if (isAndroid) {
-      await FlutterDownloader.initialize(
-        debug: true,
-        ignoreSsl: true,
-      );
-    }
-
     final settings = AppSettingsController(preferencesService: prefs)
       ..markNativeHostMissing(value: nativeHostMissing);
     final appearance = ThemeController(preferencesService: prefs);
     await Future.wait([settings.load(), appearance.load()]);
-    final appShell = AppBootstrap(child: MyApp(initialSettings: initialSettings));
+    appLogger.iWithPackage(
+      'main',
+      'startup engineReady=${engineReadyMs}ms '
+          'settingsReady=${startupWatch.elapsedMilliseconds}ms',
+    );
+    final appShell = AppBootstrap(
+      startupWatch: startupWatch,
+      child: MyApp(initialSettings: initialSettings),
+    );
     final app = MultiProvider(
         providers: [
           // App Settings
@@ -230,7 +227,10 @@ void main() async {
   } else {
     // Engine-only mode (Headless)
     appLogger.iWithPackage(
-        'main', 'Running in Headless/Engine-only mode for Native UI');
+      'main',
+      'Running in Headless/Engine-only mode for Native UI '
+          '(headlessReady=${startupWatch.elapsedMilliseconds}ms)',
+    );
 
     // Core services can be instantiated here if needed by NativeChannelManager
     // e.g. ServerProvider, AppSettingsController, etc.
@@ -241,9 +241,11 @@ class AppBootstrap extends StatefulWidget {
   const AppBootstrap({
     super.key,
     required this.child,
+    required this.startupWatch,
   });
 
   final Widget child;
+  final Stopwatch startupWatch;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -271,6 +273,10 @@ class _AppBootstrapState extends State<AppBootstrap>
         }
       }
 
+      appLogger.iWithPackage(
+        'main',
+        'startup firstFrame=${widget.startupWatch.elapsedMilliseconds}ms',
+      );
       await guarded('appLock', () => context.read<AppLockController>().load());
       if (!mounted) return;
       await guarded(
@@ -283,6 +289,12 @@ class _AppBootstrapState extends State<AppBootstrap>
         () => context.read<PinnedModulesController>().load(),
       );
       if (!mounted) return;
+      await guarded('downloader', () async {
+        if (PlatformCapabilities.current().supportsBackgroundDownloader) {
+          await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+        }
+      });
+      if (!mounted) return;
       await guarded(
         'transferManager',
         () async => context.read<TransferManager>().init(),
@@ -291,6 +303,10 @@ class _AppBootstrapState extends State<AppBootstrap>
       await guarded(
         'appUpdate',
         () => context.read<AppUpdateController>().maybeAutoCheck(),
+      );
+      appLogger.iWithPackage(
+        'main',
+        'startup postFrameReady=${widget.startupWatch.elapsedMilliseconds}ms',
       );
     });
   }
