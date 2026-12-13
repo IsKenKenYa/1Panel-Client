@@ -446,6 +446,52 @@
 | `test_runner unit` | 退出 0，1929 通过、4 跳过、0 失败 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败 |
 
+### E-20 网站模板服务归口仓库（2026-12-14）
+
+**痛点**：`WebsiteTemplateService` 是 10 个方法的纯转发层，每个方法只是取一次 API 客户端再调一个接口，没有业务逻辑；它既绕过仓库层，又让模板列表没有缓存。
+
+**做法**：10 个方法迁入 `WebsiteRepository`，模板与模板输出的列表读取接入缓存，五个写方法后按 `websites` 前缀失效；删除服务文件不留转发壳；两个调用方（模板 Provider 与原生通道）改为直接用仓库。
+
+**验证**：`flutter analyze` 0 issue；守卫 28 项通过；`core_to_features` 由 138 降到 137；网站与通道测试 375 例通过。
+
+### E-21 防火墙 V2 服务归口仓库（2026-12-14）
+
+**痛点**：`FirewallV2Service` 是 7 个方法的纯转发层，直接调 API；而 `FirewallRepository` 里已有同一批端点的实现（设置读取、规则清单、分页搜索），同一语义存在两套实现。
+
+**做法**：7 个方法迁入 `FirewallRepository`，凡是仓库已有等价实现的直接复用：`loadSettings` 复用 `loadV2SettingsIfSupported` 的端点判定，`searchRuleInventory` 从既有 `_loadRuleInventory` 中提取 `_searchInventoryRaw` 共用同一份 provider 解析，全仓 provider 解析只剩一处。删除服务文件，三个调用方（防火墙 Provider 与两个原生通道文件）改为直接用仓库，七个只读方法接入缓存，23 个写方法后按 `firewall` 前缀失效。
+
+**审查修正**：子代理把「设置端点不存在」处理成返回空映射，这会让原生通道拿到空设置并继续往下走，属于静默回退。我改回失败语义：端点不存在时抛出 `EndpointNotFoundException`，失败结果不写入缓存；对应测试改为断言抛出异常且两次调用都重新请求。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `check_baseline_ratchet --base HEAD` | 6/6 通过 |
+| `core_to_features` | 137 降到 **135**（两个通道文件改引数据层），基线同步下调 |
+| 新增缓存用例 | 5 例（命中、两种 TTL、端点缺失抛异常且不缓存、设置缺 system 抛格式异常、写后失效） |
+| 防火墙与通道测试 | 41 例与 334 例全部通过 |
+| `test_runner unit` | 退出 0，1934 通过、4 跳过、0 失败，125.9 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，181.7 秒 |
+
+### 服务层直连 API 的存量与迁移路线
+
+`lib/features` 下仍有 6 个服务直接持有 API 客户端、绕过仓库层，共 195 处调用点：
+
+| 服务 | 行数 | 状态 |
+| --- | --- | --- |
+| `firewall_v2_service` | 71 | 已删除（E-21） |
+| `website_template_service` | 86 | 已删除（E-20） |
+| `website_account_service` | 179 | 待迁 |
+| `alert_service` | 193 | 待迁 |
+| `model_downloader_service` | 257 | 待迁 |
+| `app_service` | 338 | 待迁 |
+| `vm_service` | 435 | 待迁 |
+| `container_service` | 571 | 待迁 |
+
+迁移顺序按行数从小到大，每个服务一轮，迁完即删服务文件，不允许保留转发壳。容器服务最大且被容器与编排两处依赖，放到最后单独处理。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
