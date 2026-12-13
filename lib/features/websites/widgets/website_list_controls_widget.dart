@@ -67,6 +67,7 @@ class WebsitesListControls extends StatelessWidget {
               Expanded(
                 child: DropdownButtonFormField<int>(
                   initialValue: selectedGroupId,
+                  isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.websitesGroupLabel),
                   items: [
                     DropdownMenuItem<int>(
@@ -86,6 +87,7 @@ class WebsitesListControls extends StatelessWidget {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   initialValue: selectedType,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: l10n.websitesLifecycleTypeLabel,
                   ),
