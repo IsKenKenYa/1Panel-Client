@@ -20,9 +20,9 @@
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
 | 架构守卫 | 29 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
-| `core_to_features` | 138 | 同上 |
+| `core_to_features` | 126 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 33 条边、39 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 31 条边、36 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
 | 超过 500 行逻辑文件 | 50 个 | 同上 |
@@ -645,6 +645,25 @@
 | `app_service` | 338 | 已改走仓库（E-26） |
 | `vm_service` | 441 | 已改走仓库（E-27） |
 | `container_service` | 571 | 待迁，容器与编排两处依赖，放最后 |
+
+### E-28 应用更新能力上移核心层（2026-12-14）
+
+**痛点**：应用更新是跨模块能力——`main.dart` 全局装配控制器，设置页展示更新状态并清除缓存，原生通道读取更新状态，应用更新页展示详情。它却放在 `lib/features/app_update` 下，导致 `settings → app_update` 两条横向依赖（三处 import）。
+
+**做法**：控制器、更新服务与更新缓存服务三份文件（694 行）上移到 `lib/core/services/app_update/`，页面留在功能层只做展示。10 处 import 更新，5 处日志包名改为 `core.services.app_update.*`，旧目录删除且不留转发壳。这是「上移」而不是「删除」——能力本身要保留，位置错了。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 33 条边降到 **31**，39 处 import 降到 **36** |
+| `check_architecture_boundaries` | `core_to_features` 127 降到 **126**，基线同步下调 |
+| `check_baseline_ratchet --base HEAD` | 6/6 通过 |
+| `run_all_guards` | 29 项通过、0 失败 |
+| 受影响测试（app_update、settings、shell） | 151 例全部通过 |
+| `test_runner unit` | 退出 0，1946 通过、4 跳过、0 失败，108.6 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，188.8 秒 |
 
 ## 待确认
 
