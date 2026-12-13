@@ -26,6 +26,11 @@ class TestRunner {
       _failedSuites++;
       return;
     }
+    _addPassedAndSkipped(output);
+  }
+
+  /// 只解析一次输出末尾的 `+N ~S`，供批量执行直接记账，避免诊断重跑重复累加。
+  static void _addPassedAndSkipped(String output) {
     final matches = RegExp(r'\+(\d+)(?: ~(\d+))?').allMatches(output);
     if (matches.isEmpty) {
       return;
@@ -93,33 +98,24 @@ class TestRunner {
 
   static String _fileName(String path) => path.replaceAll('\\', '/').split('/').last;
 
-  static Future<bool> runTests(String testPath, {String? description}) async {
-    return runTestsBatch(<String>[testPath], description: description);
+  /// 目录条目没有文件名，展示时退回原始路径。
+  static String _displayPath(String path) {
+    final name = _fileName(path);
+    return name.isEmpty ? path : name;
   }
 
-  static Future<bool> runTestsBatch(
-    List<String> testPaths, {
-    String? description,
-  }) async {
-    if (testPaths.isEmpty) {
-      return true;
-    }
-    if (description != null) {
-      printHeader(description);
-    }
-
-    final exitCode = await runCommand(
+  /// 执行一次 flutter test 并把输出原样转发到当前进程。
+  static Future<_TestRunResult> _runFlutterTests(
+    List<String> testPaths,
+    List<String> extraArgs,
+  ) async {
+    final result = await Process.run(
       flutterCommand,
-      ['test', ...testPaths, '--reporter=expanded'],
-      recordTestStats: true,
+      ['test', ...testPaths, '--reporter=expanded', ...extraArgs],
     );
-
-    if (exitCode == 0) {
-      printSuccess('测试通过');
-      return true;
-    }
-    printError('测试失败 (退出码: $exitCode)');
-    return false;
+    stdout.write(result.stdout);
+    stderr.write(result.stderr);
+    return _TestRunResult(result.exitCode, '${result.stdout}${result.stderr}');
   }
 
   static String get liveTestTimeout {
@@ -357,170 +353,18 @@ class TestRunner {
   static Future<bool> runUnitTests({String? moduleFilter}) async {
     printHeader('运行单元测试');
     _resetTestStats();
-    printHeader('HarmonyOS 设计规范检查');
-    final harmonyDesignExitCode = await runCommand(
+    // 架构、文档与接口覆盖守卫由统一入口并发调度，逐项输出与判定保持不变。
+    printHeader('架构与文档守卫检查');
+    final guardsExitCode = await runCommand(
       Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_harmony_design_guards.dart'],
-    );
-    printHeader('Flutter UI 复用与分层守卫检查');
-    final flutterUiGuardExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_flutter_ui_guards.dart'],
-    );
-    printHeader('架构边界检查');
-    final architectureBoundaryExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_architecture_boundaries.dart'],
-    );
-    printHeader('文档数字检查');
-    final docMetricsExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_doc_metrics.dart'],
-    );
-    printHeader('文档索引检查');
-    final docIndexExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/generate_doc_index.dart', '--check'],
-    );
-    printHeader('空捕获检查');
-    final emptyCatchExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_empty_catches.dart'],
-    );
-    printHeader('日志包名检查');
-    final logPackageExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_log_packages.dart'],
-    );
-    printHeader('目录布局检查');
-    final directoryLayoutExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_directory_layout.dart'],
-    );
-    printHeader('横向依赖检查');
-    final crossFeatureExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_cross_feature_imports.dart'],
-    );
-    printHeader('同名类型检查');
-    final duplicateTypeExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_duplicate_types.dart'],
-    );
-    printHeader('请求体字段检查');
-    final requestBodyExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_api_request_bodies.dart'],
-    );
-    printHeader('信封解包检查');
-    final envelopeUnwrapExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_envelope_unwrapping.dart'],
-    );
-    printHeader('工作流触发检查');
-    final workflowTriggerExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_workflow_triggers.dart'],
-    );
-    printHeader('孤立文件检查');
-    final unreferencedFileExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_unreferenced_files.dart'],
-    );
-    printHeader('平台能力开关检查');
-    final platformCapabilityExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_platform_capability_consumers.dart'],
-    );
-    printHeader('重复函数检查');
-    final duplicateFunctionExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_duplicate_functions.dart'],
-    );
-    printHeader('重复端点检查');
-    final duplicateEndpointExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_duplicate_endpoints.dart'],
-    );
-    printHeader('原生通道分层检查');
-    final channelDirectApiExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_channel_direct_api.dart'],
-    );
-    printHeader('原始错误文本检查');
-    final rawErrorStringExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_raw_error_strings.dart'],
-    );
-    printHeader('未配置服务器异常文本检查');
-    final noServerMagicExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_no_server_magic_string.dart'],
-    );
-    printHeader('机器编码异常文本检查');
-    final machineCodedExceptionExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_machine_coded_exceptions.dart'],
-    );
-    printHeader('本地化键集合检查');
-    final l10nKeyParityExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_l10n_key_parity.dart'],
-    );
-    printHeader('本地化生成文件同步检查');
-    final l10nGeneratedSyncExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_l10n_generated_sync.dart'],
-    );
-    printHeader('本地化文案正文检查');
-    final l10nGeneratedTextExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_l10n_generated_text.dart'],
-    );
-    printHeader('接口覆盖检查');
-    final apiCoverageExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/report_api_coverage.dart', '--strict'],
-    );
-    printHeader('页面覆盖检查');
-    final pageCoverageExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/report_page_coverage.dart', '--strict'],
-    );
-    printHeader('鸿蒙页面清单检查');
-    final harmonyPageInventoryExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_harmony_page_inventory.dart'],
+      ['run', 'test/scripts/run_all_guards.dart'],
     );
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
-    if (harmonyDesignExitCode != 0) failures++;
-    if (flutterUiGuardExitCode != 0) failures++;
-    if (architectureBoundaryExitCode != 0) failures++;
-    if (docMetricsExitCode != 0) failures++;
-    if (docIndexExitCode != 0) failures++;
-    if (emptyCatchExitCode != 0) failures++;
-    if (logPackageExitCode != 0) failures++;
-    if (directoryLayoutExitCode != 0) failures++;
-    if (crossFeatureExitCode != 0) failures++;
-    if (duplicateTypeExitCode != 0) failures++;
-    if (requestBodyExitCode != 0) failures++;
-    if (envelopeUnwrapExitCode != 0) failures++;
-    if (workflowTriggerExitCode != 0) failures++;
-    if (unreferencedFileExitCode != 0) failures++;
-    if (platformCapabilityExitCode != 0) failures++;
-    if (duplicateFunctionExitCode != 0) failures++;
-    if (duplicateEndpointExitCode != 0) failures++;
-    if (channelDirectApiExitCode != 0) failures++;
-    if (rawErrorStringExitCode != 0) failures++;
-    if (noServerMagicExitCode != 0) failures++;
-    if (machineCodedExceptionExitCode != 0) failures++;
-    if (l10nKeyParityExitCode != 0) failures++;
-    if (l10nGeneratedSyncExitCode != 0) failures++;
-    if (l10nGeneratedTextExitCode != 0) failures++;
-    if (apiCoverageExitCode != 0) failures++;
-    if (pageCoverageExitCode != 0) failures++;
-    if (harmonyPageInventoryExitCode != 0) failures++;
+    if (guardsExitCode != 0) {
+      failures++;
+      printError('统一守卫入口失败 (退出码: $guardsExitCode)，逐项结果见上方守卫汇总');
+    }
 
     final baseUnitPaths = <String>[];
     if (normalizedFilter == null || normalizedFilter.isEmpty) {
@@ -556,9 +400,10 @@ class TestRunner {
     if (baseUnitPaths.isEmpty) {
       printInfo('未发现基础单元测试');
     } else {
-      final ok = await _runUnitBatchWithDiagnosis(
+      final ok = await _runBatchWithDiagnosis(
         baseUnitPaths,
         description: '单元测试: 基础与对齐',
+        locateLabel: '单元测试定位',
       );
       if (!ok) failures++;
     }
@@ -571,15 +416,18 @@ class TestRunner {
     if (featureFiles.isEmpty) {
       printInfo('未发现匹配的 feature 纯 Dart 单元测试');
     } else {
-      const featureGroupCount = 4;
+      // feature 文件拆成 2 组：实测 65 个文件两组共约 53 秒，比一次调用编译
+      // 130 个文件（约 66-77 秒）更快，失败定位范围也保持在每组约 65 个文件。
+      const featureGroupCount = 2;
       final groupSize =
           (featureFiles.length / featureGroupCount).ceil().clamp(1, 1 << 30);
       for (var start = 0; start < featureFiles.length; start += groupSize) {
         final end = (start + groupSize).clamp(0, featureFiles.length);
         final group = featureFiles.sublist(start, end);
-        final ok = await _runUnitBatchWithDiagnosis(
+        final ok = await _runBatchWithDiagnosis(
           group,
           description: 'Feature单测: 第 ${start ~/ groupSize + 1} 组',
+          locateLabel: '单元测试定位',
         );
         if (!ok) failures++;
       }
@@ -590,20 +438,44 @@ class TestRunner {
     return result;
   }
 
-  /// 批量执行单元测试；失败时逐文件重跑以定位具体套件。
-  static Future<bool> _runUnitBatchWithDiagnosis(
+  /// 批量执行测试；失败时逐文件重跑以定位具体套件。
+  ///
+  /// 统计口径：批量输出只解析一次；逐文件重跑只用于定位，不再累加通过/跳过
+  /// 数量，失败套件按定位到的失败文件计数（定位不到任何文件时按 1 个计）。
+  static Future<bool> _runBatchWithDiagnosis(
     List<String> testPaths, {
     required String description,
+    List<String> extraArgs = const <String>[],
+    String locateLabel = '测试定位',
   }) async {
-    final ok = await runTestsBatch(testPaths, description: description);
-    if (ok) {
+    if (testPaths.isEmpty) {
       return true;
     }
+    printHeader(description);
+    final batch = await _runFlutterTests(testPaths, extraArgs);
+    if (batch.exitCode == 0) {
+      _addPassedAndSkipped(batch.output);
+      printSuccess('测试通过');
+      return true;
+    }
+    printError('测试失败 (退出码: ${batch.exitCode})');
     printError('批量执行失败，改为逐文件定位');
+    final failingFiles = <String>[];
     for (final testPath in testPaths) {
-      await runTests(
-        testPath,
-        description: '单元测试定位: ${_fileName(testPath)}',
+      printHeader('$locateLabel: ${_displayPath(testPath)}');
+      final located = await _runFlutterTests(<String>[testPath], extraArgs);
+      if (located.exitCode != 0) {
+        failingFiles.add(testPath);
+      }
+    }
+    _addPassedAndSkipped(batch.output);
+    _failedSuites += failingFiles.isEmpty ? 1 : failingFiles.length;
+    if (failingFiles.isEmpty) {
+      printError('逐文件重跑未定位到失败文件，按 1 个失败套件计入统计');
+    } else {
+      printError(
+        '失败文件 (${failingFiles.length} 个): '
+        '${failingFiles.map(_displayPath).join('、')}',
       );
     }
     return false;
@@ -730,29 +602,22 @@ class TestRunner {
     // 单进程串行跑：一次依赖解析加一次编译，比逐文件起进程快数倍。
     // 并发会引入假失败（用例共享静态状态），因此固定 -j 1。
     printInfo('批量执行（单进程串行）');
-    final exitCode = await runCommand(
-      flutterCommand,
-      ['test', ...uiTests, '--reporter=compact', '-j', '1'],
-      recordTestStats: true,
+    final ok = await _runBatchWithDiagnosis(
+      uiTests,
+      description: 'UI测试批量执行',
+      extraArgs: const <String>['-j', '1'],
+      locateLabel: 'UI测试',
     );
-    if (exitCode == 0) {
-      printSuccess('测试通过');
-      _printTestStats('UI测试');
-      return true;
-    }
-
-    // 失败时逐文件重跑，定位具体套件并保留逐条结果。
-    printError('批量执行失败，改为逐文件定位');
-    var failures = 0;
-    for (final testFile in uiTests) {
-      final name = _fileName(testFile);
-      final ok = await runTests(testFile, description: 'UI测试: $name');
-      if (!ok) failures++;
-    }
-    final result = _reportFailures('UI测试', failures);
     _printTestStats('UI测试');
-    return result;
+    return ok;
   }
+}
+
+class _TestRunResult {
+  const _TestRunResult(this.exitCode, this.output);
+
+  final int exitCode;
+  final String output;
 }
 
 void main(List<String> args) async {

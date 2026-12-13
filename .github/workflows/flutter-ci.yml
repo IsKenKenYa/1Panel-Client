@@ -61,35 +61,10 @@ jobs:
         run: dart run test/scripts/check_analyze_baseline.dart
 
       - name: Architecture Guards
-        run: |
-          dart run test/scripts/check_flutter_ui_guards.dart
-          dart run test/scripts/check_harmony_design_guards.dart
-          dart run test/scripts/check_architecture_boundaries.dart
-          dart run test/scripts/check_doc_metrics.dart
-          dart run test/scripts/generate_doc_index.dart --check
-          dart run test/scripts/check_empty_catches.dart
-          dart run test/scripts/check_log_packages.dart
-          dart run test/scripts/check_directory_layout.dart
-          dart run test/scripts/check_cross_feature_imports.dart
-          dart run test/scripts/check_duplicate_types.dart
-          dart run test/scripts/check_api_request_bodies.dart
-          dart run test/scripts/check_envelope_unwrapping.dart
-          dart run test/scripts/check_workflow_triggers.dart
-          dart run test/scripts/check_unreferenced_files.dart
-          dart run test/scripts/check_platform_capability_consumers.dart
-          dart run test/scripts/check_duplicate_functions.dart
-          dart run test/scripts/check_duplicate_endpoints.dart
-          dart run test/scripts/check_channel_direct_api.dart
-          dart run test/scripts/check_raw_error_strings.dart
-          dart run test/scripts/check_no_server_magic_string.dart
-          dart run test/scripts/check_machine_coded_exceptions.dart
-          dart run test/scripts/check_l10n_key_parity.dart
-          dart run test/scripts/check_l10n_generated_sync.dart
-          dart run test/scripts/check_l10n_generated_text.dart
-          dart run test/scripts/report_api_coverage.dart --strict
-          dart run test/scripts/report_page_coverage.dart --strict
-          dart run test/scripts/check_harmony_page_inventory.dart
-          dart run test/scripts/check_commit_messages.dart --count 10
+        run: dart run test/scripts/run_all_guards.dart
+
+      - name: Commit Message Guard
+        run: dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary
         if: always()
@@ -150,27 +125,12 @@ jobs:
         run: flutter pub get
 
       - name: Run Unit Tests
+        env:
+          RUN_LIVE_API_TESTS: "false"
+          RUN_INTEGRATION_TESTS: "false"
         run: |
           mkdir -p test-results
-          MAX_RETRIES=2
-          ATTEMPT=0
-          while true; do
-            ATTEMPT=$((ATTEMPT + 1))
-            echo "::group::Test attempt $ATTEMPT"
-            flutter test test/features test/api test/core test/data test/auth test/config test/shared --no-pub > test-results/unit-test-output.txt 2>&1
-            TEST_EXIT_CODE=$?
-            cat test-results/unit-test-output.txt
-            echo "::endgroup::"
-            if [ $TEST_EXIT_CODE -eq 0 ]; then
-              break
-            fi
-            if [ $ATTEMPT -le $MAX_RETRIES ] && grep -qE "Connection|SocketException|TimeoutException" test-results/unit-test-output.txt; then
-              echo "::warning::Network-related failure detected, retrying ($ATTEMPT/$MAX_RETRIES)..."
-              continue
-            fi
-            break
-          done
-          exit $TEST_EXIT_CODE
+          dart run test/scripts/test_runner.dart unit 2>&1 | tee test-results/unit-test-output.txt
 
       - name: Upload Test Results
         if: failure()
@@ -189,12 +149,17 @@ jobs:
           echo "**Flutter Version:** $FLUTTER_VER" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           if [ -f test-results/unit-test-output.txt ]; then
-            PASSED=$(grep -oP '\d+(?= passed)' test-results/unit-test-output.txt | tail -1 || echo "N/A")
-            FAILED=$(grep -oP '\d+(?= failed)' test-results/unit-test-output.txt | tail -1 || echo "0")
+            PASSED=$(grep -oP '通过 \K\d+' test-results/unit-test-output.txt | tail -1)
+            PASSED=${PASSED:-N/A}
+            SKIPPED=$(grep -oP '跳过 \K\d+' test-results/unit-test-output.txt | tail -1)
+            SKIPPED=${SKIPPED:-N/A}
+            FAILED=$(grep -oP '失败套件 \K\d+' test-results/unit-test-output.txt | tail -1)
+            FAILED=${FAILED:-N/A}
             echo "| Metric | Count |" >> $GITHUB_STEP_SUMMARY
             echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
             echo "| Passed | $PASSED |" >> $GITHUB_STEP_SUMMARY
-            echo "| Failed | $FAILED |" >> $GITHUB_STEP_SUMMARY
+            echo "| Skipped | $SKIPPED |" >> $GITHUB_STEP_SUMMARY
+            echo "| Failed suites | $FAILED |" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
             tail -30 test-results/unit-test-output.txt >> $GITHUB_STEP_SUMMARY
