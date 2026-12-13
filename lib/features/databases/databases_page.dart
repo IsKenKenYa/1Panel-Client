@@ -19,10 +19,14 @@ import 'package:onepanel_client/shared/widgets/operations/module_error_state_wid
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
 
 import 'databases_provider.dart';
+import 'databases_service.dart';
 
 import '../../core/utils/snackbar_utils.dart';
 class DatabasesPage extends StatefulWidget {
-  const DatabasesPage({super.key});
+  const DatabasesPage({super.key, this.service});
+
+  /// 数据服务，缺省时每个页签自行创建；用例注入固定数据来源。
+  final DatabasesService? service;
 
   @override
   State<DatabasesPage> createState() => _DatabasesPageState();
@@ -83,7 +87,7 @@ class _DatabasesPageState extends State<DatabasesPage>
             // changes, ensuring stale data from the previous server is not shown.
             KeyedSubtree(
               key: ValueKey('${scope.value}:${serverId ?? 'none'}'),
-              child: _DatabaseScopeTab(scope: scope),
+              child: _DatabaseScopeTab(scope: scope, service: widget.service),
             ),
         ],
       ),
@@ -92,15 +96,16 @@ class _DatabasesPageState extends State<DatabasesPage>
 }
 
 class _DatabaseScopeTab extends StatelessWidget {
-  const _DatabaseScopeTab({required this.scope});
+  const _DatabaseScopeTab({required this.scope, this.service});
 
   final DatabaseScope scope;
+  final DatabasesService? service;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) {
-        final provider = DatabasesProvider(scope: scope);
+        final provider = DatabasesProvider(scope: scope, service: service);
         // MySQL and PostgreSQL require target selection before loading data;
         // Redis and remote load directly without target concept.
         if (scope == DatabaseScope.mysql ||
