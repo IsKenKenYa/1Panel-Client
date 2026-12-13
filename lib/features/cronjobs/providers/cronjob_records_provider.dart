@@ -25,7 +25,7 @@ class CronjobRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asy
   int? get selectedRecordId => _selectedRecordId;
   String get selectedLog => _selectedLog;
 
-  Future<void> load(int cronjobId) async {
+  Future<void> load(int cronjobId, {bool forceRefresh = false}) async {
     _cronjobId = cronjobId;
     setLoading();
     try {
@@ -34,6 +34,7 @@ class CronjobRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asy
           cronjobId: cronjobId,
           status: _statusFilter,
         ),
+        forceRefresh: forceRefresh,
       );
       _items = result.items;
       setSuccess(isEmpty: _items.isEmpty);
@@ -92,7 +93,7 @@ class CronjobRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asy
           cleanRemoteData: cleanRemoteData,
         ),
       );
-      await load(cronjobId);
+      await load(cronjobId, forceRefresh: true);
       return true;
     } catch (error, stackTrace) {
       appLogger.eWithPackage(

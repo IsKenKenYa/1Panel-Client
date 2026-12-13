@@ -56,7 +56,8 @@ class _CronjobsPageState extends State<CronjobsPage>
       builder: (context, provider, _) {
         return ServerAwarePageScaffold(
           title: l10n.operationsCronjobsTitle,
-          onServerChanged: () => context.read<CronjobsProvider>().load(),
+          onServerChanged: () =>
+              context.read<CronjobsProvider>().load(forceRefresh: true),
           actions: <Widget>[
             IconButton(
               onPressed: () => _pickGroupFilter(provider),
@@ -64,7 +65,9 @@ class _CronjobsPageState extends State<CronjobsPage>
               tooltip: l10n.cronjobsGroupFilterAction,
             ),
             IconButton(
-              onPressed: provider.isLoading ? null : provider.load,
+              onPressed: provider.isLoading
+                  ? null
+                  : () => provider.load(forceRefresh: true),
               icon: const Icon(Icons.refresh_outlined),
               tooltip: l10n.commonRefresh,
             ),
@@ -110,11 +113,11 @@ class _CronjobsPageState extends State<CronjobsPage>
                     isLoading: provider.isLoading,
                     isEmpty: provider.isEmpty,
                     errorMessage: provider.errorMessage,
-                    onRetry: provider.load,
+                    onRetry: () => provider.load(forceRefresh: true),
                     emptyTitle: l10n.cronjobsEmptyTitle,
                     emptyDescription: l10n.cronjobsEmptyDescription,
                     child: RefreshIndicator(
-                      onRefresh: provider.load,
+                      onRefresh: () => provider.load(forceRefresh: true),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           final columns = constraints.maxWidth >= 820 ? 2 : 1;

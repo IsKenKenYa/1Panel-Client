@@ -45,7 +45,7 @@ class _CronjobRecordsPageState extends State<CronjobRecordsPage> {
           title: l10n.operationsCronjobRecordsTitle,
           onServerChanged: () => context
               .read<CronjobRecordsProvider>()
-              .load(widget.args.cronjobId),
+              .load(widget.args.cronjobId, forceRefresh: true),
           actions: <Widget>[
             IconButton(
               onPressed: _cleanRecords,
@@ -55,7 +55,10 @@ class _CronjobRecordsPageState extends State<CronjobRecordsPage> {
             IconButton(
               onPressed: provider.isLoading
                   ? null
-                  : () => provider.load(widget.args.cronjobId),
+                  : () => provider.load(
+                        widget.args.cronjobId,
+                        forceRefresh: true,
+                      ),
               icon: const Icon(Icons.refresh_outlined),
               tooltip: l10n.commonRefresh,
             ),
@@ -86,11 +89,17 @@ class _CronjobRecordsPageState extends State<CronjobRecordsPage> {
                     isLoading: provider.isLoading,
                     isEmpty: provider.isEmpty,
                     errorMessage: provider.errorMessage,
-                    onRetry: () => provider.load(widget.args.cronjobId),
+                    onRetry: () => provider.load(
+                          widget.args.cronjobId,
+                          forceRefresh: true,
+                        ),
                     emptyTitle: l10n.cronjobRecordsEmptyTitle,
                     emptyDescription: l10n.cronjobRecordsEmptyDescription,
                     child: RefreshIndicator(
-                      onRefresh: () => provider.load(widget.args.cronjobId),
+                      onRefresh: () => provider.load(
+                            widget.args.cronjobId,
+                            forceRefresh: true,
+                          ),
                       child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         itemCount: provider.items.length,

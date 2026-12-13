@@ -36,6 +36,7 @@ class CronjobsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStat
               ? const <int>[]
               : <int>[_selectedGroupId!],
         ),
+        forceRefresh: forceRefresh,
       );
       _items = result.items;
       setSuccess(isEmpty: _items.isEmpty);

@@ -41,7 +41,10 @@ void main() {
     repository = _MockCronjobRepository();
     when(() => repository.loadGroups(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => groups);
-    when(() => repository.searchCronjobsWithPreview(any())).thenAnswer(
+    when(() => repository.searchCronjobsWithPreview(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).thenAnswer(
       (_) async => const PageResult<CronjobSummary>(
         items: <CronjobSummary>[item],
         total: 1,
@@ -66,7 +69,10 @@ void main() {
     clearInteractions(repository);
     when(() => repository.loadGroups(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => groups);
-    when(() => repository.searchCronjobsWithPreview(any())).thenAnswer(
+    when(() => repository.searchCronjobsWithPreview(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).thenAnswer(
       (_) async => const PageResult<CronjobSummary>(
         items: <CronjobSummary>[item],
         total: 1,
@@ -79,7 +85,10 @@ void main() {
     verify(() => repository.updateStatus(
             const CronjobStatusUpdate(id: 1, status: 'Disable')))
         .called(1);
-    verify(() => repository.searchCronjobsWithPreview(any())).called(1);
+    verify(() => repository.searchCronjobsWithPreview(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).called(1);
   });
 
   test('handleOnce calls repository and reloads list', () async {
@@ -87,7 +96,10 @@ void main() {
     clearInteractions(repository);
     when(() => repository.loadGroups(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => groups);
-    when(() => repository.searchCronjobsWithPreview(any())).thenAnswer(
+    when(() => repository.searchCronjobsWithPreview(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).thenAnswer(
       (_) async => const PageResult<CronjobSummary>(
         items: <CronjobSummary>[item],
         total: 1,
@@ -98,6 +110,9 @@ void main() {
 
     expect(result, isTrue);
     verify(() => repository.handleOnce(1)).called(1);
-    verify(() => repository.searchCronjobsWithPreview(any())).called(1);
+    verify(() => repository.searchCronjobsWithPreview(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).called(1);
   });
 }
