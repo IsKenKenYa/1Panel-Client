@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
-import 'package:onepanel_client/features/terminal/services/terminal_appearance.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_appearance.dart';
 
 void main() {
   group('TerminalAppearance', () {

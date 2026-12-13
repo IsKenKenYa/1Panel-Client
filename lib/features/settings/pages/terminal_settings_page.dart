@@ -7,7 +7,7 @@ import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/terminal/services/terminal_appearance.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_appearance.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
