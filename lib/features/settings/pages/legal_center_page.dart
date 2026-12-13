@@ -6,7 +6,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
-import 'package:onepanel_client/features/settings/widgets/settings_scaffold.dart';
+import 'package:onepanel_client/shared/widgets/settings_scaffold.dart';
 
 class LegalCenterPage extends StatelessWidget {
   const LegalCenterPage({super.key});

@@ -8,7 +8,7 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/platform/services/platform_diagnostics_service.dart';
 import 'package:onepanel_client/core/services/logger/log_export_service.dart';
 import 'package:onepanel_client/core/services/logger/log_format.dart';
-import 'package:onepanel_client/features/settings/widgets/settings_scaffold.dart';
+import 'package:onepanel_client/shared/widgets/settings_scaffold.dart';
 import 'package:onepanel_client/core/services/logger/log_file_manager_service.dart';
 import 'package:onepanel_client/features/settings/widgets/app_log_level_dialog.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';

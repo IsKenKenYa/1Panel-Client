@@ -5,9 +5,9 @@ import '../../../core/i18n/l10n_x.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/shared/widgets/settings_scaffold.dart';
 import '../../security/security_verification_page.dart';
 import '../providers/settings_provider.dart';
-import '../widgets/settings_scaffold.dart';
 
 class SecuritySettingsPage extends StatelessWidget {
   const SecuritySettingsPage({super.key});

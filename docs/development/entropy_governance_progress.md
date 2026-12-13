@@ -22,7 +22,7 @@
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
 | `core_to_features` | 140 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 37 条边、44 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 36 条边、43 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 5 个 | 同上 |
 | 超过 500 行逻辑文件 | 54 个 | 同上 |
@@ -39,7 +39,7 @@
 | 排名 | 候选 | 证据 | 收益 | 投入 | 风险 | ROI | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 分组选择能力上移 `lib/shared/group` | 4 条横向依赖、7 处 import | 3 | 2 | 1 | 1.50 | 已完成（E-01） |
-| 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 可开始 |
+| 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 已完成（E-02） |
 | 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 可开始 |
 | 4 | 应用锁迁入 `lib/core/services` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 可开始 |
 | 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
@@ -81,6 +81,21 @@
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，244.6 秒 |
 
 **剩余**：`app_update → settings_scaffold` 与 `onboarding → server` 两类上移属于同一性质，进入 E-02 候选。
+
+### E-02 设置页骨架上移（2026-12-14）
+
+**痛点**：设置模块的页面骨架 `SettingsScaffold` 只有 27 行，只依赖核心层，却被应用更新模块复用，形成 `app_update → settings` 一条横向依赖。设置模块任何骨架调整都要连带回归应用更新页。
+
+**做法**：迁到 `lib/shared/widgets/settings_scaffold.dart`，10 个调用方改为引用新路径，旧文件删除。迁移中把 `security_settings_page.dart` 里的相对路径引用一并改为包路径，避免同一份骨架出现两种引用写法。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 37 条边降到 36，44 处 import 降到 43 |
+| `run_all_guards` | 28 项通过、0 失败 |
+| 受影响测试（settings、app_update） | 64 例全部通过 |
 
 ## 待确认
 
