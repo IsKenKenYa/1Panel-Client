@@ -13,7 +13,7 @@ import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/page_visibility_listener.dart';
 
-import 'panels/panel_presentation.dart';
+import 'package:onepanel_client/shared/panels/panel_presentation.dart';
 import 'server_list_interactions.dart';
 import 'server_models.dart';
 import 'server_provider.dart';

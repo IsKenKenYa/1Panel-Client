@@ -56,10 +56,10 @@ void main() {
       'lib/features/server/server_detail_page.dart',
     ).readAsString();
     final serverPanels = await File(
-      'lib/features/server/panels/panel_presentation.dart',
+      'lib/shared/panels/panel_presentation.dart',
     ).readAsString();
     final onePanelModules = await File(
-      'lib/features/server/panels/one_panel_module_sections.dart',
+      'lib/shared/panels/one_panel_module_sections.dart',
     ).readAsString();
     final serverSwitcher = await File(
       'lib/shared/shell/widgets/server_switcher_action.dart',

@@ -12,7 +12,7 @@ import 'package:onepanel_client/features/apps/apps_page.dart';
 import 'package:onepanel_client/features/containers/containers_page.dart';
 import 'package:onepanel_client/features/files/files_page.dart';
 import 'package:onepanel_client/features/security/security_verification_page.dart';
-import 'package:onepanel_client/features/server/panels/dpanel_module_sections.dart';
+import 'package:onepanel_client/shared/panels/dpanel_module_sections.dart';
 import 'package:onepanel_client/features/server/server_list_page.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/models/client_module.dart';

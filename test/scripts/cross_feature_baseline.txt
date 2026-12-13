@@ -7,6 +7,8 @@
 # 四条横向依赖清零，边数 41 降到 37，import 处数 51 降到 44。
 # 2026-12-14：设置页骨架迁入 lib/shared/widgets 后，app_update 对 settings
 # 的一条横向依赖清零，边数 37 降到 36，import 处数 44 降到 43。
+# 2026-12-14：面板呈现与模块分区整条能力迁入 lib/shared/panels 后，
+# onboarding 对 server 的一条横向依赖清零，边数 36 降到 35，import 处数 43 降到 42。
 apps|containers/container_service.dart 1
 backups|apps/app_service.dart 1
 containers|files/files_service.dart 1
@@ -25,7 +27,6 @@ dashboard|settings/providers/settings_provider.dart 1
 dashboard|settings/pages/upgrade_page.dart 1
 logs|websites/services/websites_service.dart 1
 monitoring|settings/pages/monitor_settings_page.dart 1
-onboarding|server/panels/panel_presentation.dart 1
 orchestration|containers/containers_page_create_dialogs.dart 1
 orchestration|containers/containers_page_image_dialogs.dart 1
 security_gateway|openresty/services/openresty_service.dart 1

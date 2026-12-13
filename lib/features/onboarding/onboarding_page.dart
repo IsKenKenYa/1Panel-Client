@@ -7,7 +7,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/services/onboarding_service.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
-import 'package:onepanel_client/features/server/panels/panel_presentation.dart';
+import 'package:onepanel_client/shared/panels/panel_presentation.dart';
 import 'package:provider/provider.dart';
 
 class OnboardingPage extends StatefulWidget {

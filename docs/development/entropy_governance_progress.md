@@ -22,7 +22,7 @@
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
 | `core_to_features` | 140 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 36 条边、43 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 35 条边、42 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 5 个 | 同上 |
 | 超过 500 行逻辑文件 | 54 个 | 同上 |
@@ -40,7 +40,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 分组选择能力上移 `lib/shared/group` | 4 条横向依赖、7 处 import | 3 | 2 | 1 | 1.50 | 已完成（E-01） |
 | 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 已完成（E-02） |
-| 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 可开始 |
+| 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 已完成（E-03） |
 | 4 | 应用锁迁入 `lib/core/services` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 可开始 |
 | 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
 | 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
@@ -98,6 +98,30 @@
 | 受影响测试（settings、app_update） | 64 例全部通过 |
 | `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，121.0 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，322.8 秒 |
+
+### E-03 面板呈现能力上移（2026-12-14）
+
+**痛点**：`panel_presentation` 描述每种面板类型如何呈现模块分区，服务列表卡片、服务器详情与引导页都要用，却留在 `lib/features/server/panels` 下，形成 `onboarding → server` 一条横向依赖；引导页只为展示面板类型就要依赖整个服务器模块。
+
+**做法**：把整条面板呈现能力（呈现定义、1Panel 分区、DPanel 分区、凭据字段）迁到 `lib/shared/panels`。四个文件之间只有同目录相对引用，整目录迁移后引用关系不变；外部 6 处引用改为包路径，其中两处是相对路径写法，统一改成包路径，避免同一份能力出现两种引用写法。
+
+| 迁移文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `panel_presentation.dart` | 97 | 面板呈现定义与注册表查询 |
+| `one_panel_module_sections.dart` | 327 | 1Panel 模块分区 |
+| `dpanel_module_sections.dart` | 582 | DPanel 模块分区与容器工作区 |
+| `panel_credential_fields.dart` | 69 | 面板凭据字段 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 36 条边降到 35，43 处 import 降到 42 |
+| `run_all_guards` | 28 项通过、0 失败 |
+| 受影响测试（server、onboarding、壳稳定性策略） | 52 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，118.1 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，197.1 秒 |
 
 ## 待确认
 

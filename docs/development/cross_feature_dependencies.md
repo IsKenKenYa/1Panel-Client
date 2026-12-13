@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 功能模块 import `features/shell/**` | `check_architecture_boundaries.dart` 的 `feature_to_shell` | 0 处 | 共享设施已迁入 `lib/shared/shell`（I-271） |
 | `lib/core` import `lib/features/**` | 同上的 `core_to_features` | 140 处 | 核心反向依赖，属于 T-B01 与 T-B13 |
-| 功能模块之间互相 import | 本文件与 `cross_feature_baseline.txt` | 36 条边、43 处 import | 本文件的治理对象 |
+| 功能模块之间互相 import | 本文件与 `cross_feature_baseline.txt` | 35 条边、42 处 import | 本文件的治理对象 |
 
 路由表 `lib/config/app_route_entries.dart` 引用各模块页面属于组合层职责，不计入横向依赖。
 
@@ -45,7 +45,7 @@
 | `terminal` | `settings/terminal_settings_page.dart` | 1 | 双向 | 同上 |
 | `settings` | `monitoring/monitoring_provider.dart` | 1 | 双向 | 监控设置归口后再单向引用 |
 | `monitoring` | `settings/monitor_settings_page.dart` | 1 | 双向 | 同上 |
-| `onboarding` | `server/panels/panel_presentation.dart` | 1 | 双向 | 面板展示元数据迁到 `lib/data` 或 `lib/shared` |
+| `onboarding` | `server/panels/panel_presentation.dart` | 1 | 上移 | 已完成（E-03）：面板呈现与模块分区迁入 `lib/shared/panels` |
 | `server` | `onboarding/coach_mark_overlay.dart` | 2 | 双向 | 引导层迁到 `lib/shared/widgets` |
 | `websites` | `security_gateway/providers/security_gateway_center_provider.dart` | 1 | 双向 | 安全网关 Provider 上移，或改由路由注入 |
 | `security_gateway` | `websites/services/website_certificate_service.dart` | 1 | 双向 | 同上 |

@@ -12,8 +12,8 @@ import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_w
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
-import 'panels/panel_credential_fields.dart';
-import 'panels/panel_presentation.dart';
+import 'package:onepanel_client/shared/panels/panel_credential_fields.dart';
+import 'package:onepanel_client/shared/panels/panel_presentation.dart';
 import 'server_connection_service.dart';
 import 'widgets/panel_brand_icon.dart';
 

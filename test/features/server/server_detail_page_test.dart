@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/features/server/panels/one_panel_module_sections.dart';
+import 'package:onepanel_client/shared/panels/one_panel_module_sections.dart';
 import 'package:onepanel_client/features/server/server_detail_page.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
 import 'package:onepanel_client/features/server/widgets/server_detail_header_card.dart';
