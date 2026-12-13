@@ -24,8 +24,8 @@
 | `feature_reexport_core` | 0 | 同上 |
 | 功能模块横向依赖 | 33 条边、39 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
-| 超过 800 行界面文件 | 4 个 | 同上 |
-| 超过 500 行逻辑文件 | 54 个 | 同上 |
+| 超过 800 行界面文件 | 1 个 | 同上 |
+| 超过 500 行逻辑文件 | 55 个 | 同上 |
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
@@ -44,7 +44,7 @@
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
 | 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
 | 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
-| 7 | 超过 800 行界面文件分离 | 现有 4 个：`ai_agent_channels_page` 950、`transfer_manager_page` 890、`terminal_page` 870、`installed_app_detail_page` 868 | 3 | 3 | 2 | 0.50 | 进行中（E-05 完成 `terminal_settings_page` 1,127 降到 84） |
+| 7 | 超过 800 行界面文件分离 | 只剩 `installed_app_detail_page` 868 行 | 3 | 3 | 2 | 0.50 | 进行中（E-05、E-06、E-07、E-08 共分离四个页面） |
 | 8 | 4 个超大 Provider 分离 | `panel_account_security` 942 行等 | 3 | 3 | 2 | 0.50 | 可开始 |
 | 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 |
 | 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
@@ -166,6 +166,60 @@
 | `test/features/terminal` 与 `test/features/shell` | 98 例全部通过 |
 | `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，103.9 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，187.0 秒 |
+
+### E-06 智能体渠道页分离（2026-12-14）
+
+**痛点**：`ai_agent_channels_page.dart` 982 行，页面主干、六个渠道编辑方法、微信登录、插件安装与配对批准全在一个文件。
+
+**做法**：`part` 机制分离为三个文件，六个渠道编辑器与其取值辅助方法归入一个 part，微信与插件动作归入另一个 part。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `ai_agent_channels_page.dart` | 286 | import、part 指令、页面类、state 字段、生命周期、`build` 主干 |
+| `ai_agent_channels_page_editors_part.dart` | 608 | 六个渠道编辑方法与取值辅助 |
+| `ai_agent_channels_page_actions_part.dart` | 97 | 微信登录解绑、插件安装、配对批准 |
+
+**验证**：`dart analyze lib/features/ai/pages/` 0 issue；内容逐行集合比对只差结构行。
+
+### E-07 终端页分离（2026-12-14）
+
+**痛点**：`terminal_page.dart` 933 行，工作台布局、侧栏、会话详情、视口、空态与两个弹层混在一起。
+
+**做法**：`part` 机制分离为四个文件，按「页面 / 工作台 / 会话 / 弹层」划分，两个弹层合并成一份，避免工作台部分同时承担布局与弹层两类职责。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `terminal_page.dart` | 215 | import、part 指令、页面类与 state |
+| `terminal_page_workbench_part.dart` | 245 | 宽窄工作台布局与侧栏 |
+| `terminal_page_session_part.dart` | 299 | 会话详情、视口与空态 |
+| `terminal_page_sheets_part.dart` | 181 | 主机选择与快捷命令弹层 |
+
+**验证**：`dart analyze lib/features/terminal/` 0 issue；内容集合比对一致。
+
+### E-08 传输管理页分离（2026-12-14）
+
+**痛点**：`transfer_manager_page.dart` 937 行，下载任务卡与上传任务卡各占数百行，页面主干被挤在文件前 240 行。
+
+**做法**：`part` 机制分离为三个文件，两个任务卡各自成 part。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `transfer_manager_page.dart` | 244 | import、part 指令、页面类与 state |
+| `transfer_manager_page_download_tile_part.dart` | 506 | 下载任务卡与操作菜单 |
+| `transfer_manager_page_upload_tile_part.dart` | 192 | 上传任务卡 |
+
+**验证**：`dart analyze lib/features/files/` 0 issue；两个任务卡与原文件对应区段逐字节一致。
+
+### E-06 至 E-08 合计验证
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `report_large_files` | 界面文件超过 800 行由 4 个降到 1 个（只剩 `installed_app_detail_page` 868 行） |
+| 受影响测试（ai、terminal、files） | 456 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，100.1 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，181.4 秒 |
 
 ## 待确认
 
