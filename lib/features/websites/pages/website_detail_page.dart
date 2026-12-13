@@ -70,7 +70,7 @@ class _WebsiteDetailBody extends StatelessWidget {
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
-                onPressed: provider.loadDetail,
+                onPressed: () => provider.loadDetail(forceRefresh: true),
                 tooltip: l10n.commonRefresh,
               ),
               IconButton(

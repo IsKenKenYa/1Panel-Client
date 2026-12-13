@@ -86,13 +86,14 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
   Future<void> onServerChanged() async {
     _data = const WebsitesData();
     notifyListeners();
-    await loadWebsites();
+    await loadWebsites(forceRefresh: true);
   }
 
   Future<void> loadWebsites({
     String? query,
     String? type,
     int? websiteGroupId,
+    bool forceRefresh = false,
   }) async {
     _data = _data.copyWith(
       isLoading: true,
@@ -109,8 +110,10 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
         type: _data.typeFilter,
         page: 1,
         pageSize: 100,
+        forceRefresh: forceRefresh,
       );
-      final groups = await _repository.listWebsiteGroups();
+      final groups =
+          await _repository.listWebsiteGroups(forceRefresh: forceRefresh);
       final websites = _data.groupFilterId == null
           ? page.items
           : page.items
@@ -201,6 +204,7 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
         query: _data.query,
         type: _data.typeFilter,
         websiteGroupId: _data.groupFilterId,
+        forceRefresh: true,
       );
 
   void clearError() {

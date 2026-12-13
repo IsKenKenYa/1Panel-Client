@@ -35,13 +35,16 @@ class WebsiteDetailStore extends ChangeNotifier with SafeChangeNotifier {
 
   /// Fetches the website detail and caches it. Subsequent callers that
   /// arrive while a fetch is in-flight share the same future (dedup).
-  Future<WebsiteInfo?> load() async {
+  Future<WebsiteInfo?> load({bool forceRefresh = false}) async {
     if (_isLoading) return _website;
     _isLoading = true;
     _error = null;
     notifyListeners();
     try {
-      _website = await _repository.getWebsiteDetail(_websiteId);
+      _website = await _repository.getWebsiteDetail(
+        _websiteId,
+        forceRefresh: forceRefresh,
+      );
     } catch (e) {
       _error = ErrorMessageUtils.userFacingMessage(e);
     } finally {
@@ -52,7 +55,7 @@ class WebsiteDetailStore extends ChangeNotifier with SafeChangeNotifier {
   }
 
   /// Forces a fresh fetch (use after mutations like update/operate).
-  Future<WebsiteInfo?> refresh() => load();
+  Future<WebsiteInfo?> refresh() => load(forceRefresh: true);
 
   /// Updates the cached website in-place without an API call (use when the
   /// mutation already returned the updated data).

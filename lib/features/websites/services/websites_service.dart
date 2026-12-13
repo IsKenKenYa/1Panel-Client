@@ -11,10 +11,12 @@ class WebsitesService {
   Future<List<WebsiteInfo>> fetchWebsites({
     int page = 1,
     int pageSize = PagedQuery.listPageSize,
+    bool forceRefresh = false,
   }) async {
     final result = await _repository.searchWebsites(
       page: page,
       pageSize: pageSize,
+      forceRefresh: forceRefresh,
     );
     return result.items;
   }

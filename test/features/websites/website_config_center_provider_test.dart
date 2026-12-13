@@ -42,7 +42,10 @@ class _FakeWebsiteConfigService extends WebsiteConfigService {
 
 class _FakeWebsiteRepository extends WebsiteRepository {
   @override
-  Future<WebsiteInfo> getWebsiteDetail(int id) async {
+  Future<WebsiteInfo> getWebsiteDetail(
+    int id, {
+    bool forceRefresh = false,
+  }) async {
     return const WebsiteInfo(
       id: 1,
       primaryDomain: 'example.com',

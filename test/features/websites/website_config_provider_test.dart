@@ -18,7 +18,10 @@ class _FakeWebsiteRepository extends WebsiteRepository {
   final List<RuntimeInfo> runtimes;
 
   @override
-  Future<WebsiteInfo> getWebsiteDetail(int id) async {
+  Future<WebsiteInfo> getWebsiteDetail(
+    int id, {
+    bool forceRefresh = false,
+  }) async {
     RuntimeInfo? runtime;
     for (final item in runtimes) {
       if (item.id == currentRuntimeId) {

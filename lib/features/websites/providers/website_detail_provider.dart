@@ -22,7 +22,7 @@ class WebsiteDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   String? error;
   WebsiteInfo? website;
 
-  Future<void> loadDetail() async {
+  Future<void> loadDetail({bool forceRefresh = false}) async {
     if (isDisposed) return;
 
     isLoading = true;
@@ -33,8 +33,11 @@ class WebsiteDetailProvider extends ChangeNotifier with SafeChangeNotifier {
       // When a WebsiteDetailStore is available (SSOT), read from it to
       // avoid redundant API calls across sibling providers.
       website = _store != null
-          ? await _store.load()
-          : await _repository.getWebsiteDetail(websiteId);
+          ? await _store.load(forceRefresh: forceRefresh)
+          : await _repository.getWebsiteDetail(
+              websiteId,
+              forceRefresh: forceRefresh,
+            );
       // Guard against notifying a disposed listener after the async gap.
       if (isDisposed) return;
     } catch (e) {
