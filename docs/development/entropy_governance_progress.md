@@ -24,7 +24,7 @@
 | `feature_reexport_core` | 0 | 同上 |
 | 功能模块横向依赖 | 33 条边、39 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
-| 超过 800 行界面文件 | 5 个 | 同上 |
+| 超过 800 行界面文件 | 4 个 | 同上 |
 | 超过 500 行逻辑文件 | 54 个 | 同上 |
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
@@ -44,7 +44,7 @@
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
 | 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
 | 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
-| 7 | 5 个超过 800 行界面文件分离 | `terminal_settings_page` 1087 行等 | 3 | 3 | 2 | 0.50 | 可开始 |
+| 7 | 超过 800 行界面文件分离 | 现有 4 个：`ai_agent_channels_page` 950、`transfer_manager_page` 890、`terminal_page` 870、`installed_app_detail_page` 868 | 3 | 3 | 2 | 0.50 | 进行中（E-05 完成 `terminal_settings_page` 1,127 降到 84） |
 | 8 | 4 个超大 Provider 分离 | `panel_account_security` 942 行等 | 3 | 3 | 2 | 0.50 | 可开始 |
 | 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 |
 | 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
@@ -140,6 +140,32 @@
 | 受影响测试（security、settings、shell、通道） | 162 例全部通过 |
 | `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，119.9 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，304.1 秒 |
+
+### E-05 终端设置页分离（2026-12-14）
+
+**痛点**：`terminal_settings_page.dart` 1,127 行，是全仓最大的界面文件，页面主干、七个设置分区、六个弹层、连接表单与预览卡片全在一个文件里，改任意一个分区都要在千行文件里定位。
+
+**做法**：用 Dart `part` 机制按职责分离，页面文件只保留 import、`part` 指令与页面类，其余内容按分区、弹层、连接表单、预览卡片拆成四个 part 文件。`part` 共享同一库作用域，私有成员与私有类继续可用，没有新增公开 API，也没有改变任何 widget 结构或文案。唯一的可见调整是 `_fontFamilyOptions` 从类内 `static const` 改为库级私有常量，因为 extension 内不能不加限定地引用被扩展类型的静态成员。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `terminal_settings_page.dart` | 84 | import、part 指令、页面类与生命周期 |
+| `terminal_settings_page_sections_part.dart` | 457 | 七个设置分区与显示辅助函数 |
+| `terminal_settings_page_sheets_part.dart` | 365 | 六个弹层（光标样式、字体、数值、颜色、AI 字段、AI 应用） |
+| `terminal_connection_form_part.dart` | 236 | 本地连接表单与打开入口 |
+| `terminal_settings_preview_card_part.dart` | 36 | 终端预览卡片 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `report_large_files` | 界面文件超过 800 行由 5 个降到 4 个 |
+| `test/features/settings` | 52 例全部通过（与改造前一致） |
+| `test/features/terminal` 与 `test/features/shell` | 98 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，103.9 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，187.0 秒 |
 
 ## 待确认
 
