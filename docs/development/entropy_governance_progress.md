@@ -25,7 +25,7 @@
 | 功能模块横向依赖 | 33 条边、39 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
-| 超过 500 行逻辑文件 | 54 个 | 同上 |
+| 超过 500 行逻辑文件 | 51 个 | 同上 |
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
@@ -45,7 +45,7 @@
 | 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
 | 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
 | 7 | 超过 800 行界面文件分离 | 只剩 `installed_app_detail_page` 868 行 | 3 | 3 | 2 | 0.50 | 进行中（E-05、E-06、E-07、E-08 共分离四个页面） |
-| 8 | 超大状态类分离 | 现有三个：`containers_provider` 887、`monitoring_provider` 758、`settings_provider` 702 | 3 | 3 | 2 | 0.50 | 进行中（E-10 完成 `panel_account_security_provider` 990 降到 191） |
+| 8 | 超大状态类分离 | 四个已全部处理 | 3 | 3 | 2 | 0.50 | 已完成（E-10 至 E-13） |
 | 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 |
 | 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
 | 11 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
@@ -260,6 +260,56 @@
 | 受影响测试（apps、security） | 30 例全部通过 |
 | `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，112.2 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，180.4 秒 |
+
+### E-11 容器状态类分离（2026-12-14）
+
+**痛点**：`containers_provider.dart` 887 行，四个公开数据模型、七个分区状态与二十个写操作全在一个文件。
+
+**做法**：`part` 机制分离为三个文件，读取与写入各成一个扩展，公开模型保持原定义顺序。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `containers_provider.dart` | 212 | import、part 指令、公开模型、类声明、字段与 getter、生命周期 |
+| `containers_provider_load_part.dart` | 407 | 七个分区读取方法 |
+| `containers_provider_actions_part.dart` | 277 | 容器与镜像的增删改、清理、守护配置等写操作 |
+
+### E-12 监控状态类分离（2026-12-14）
+
+**痛点**：`monitoring_provider.dart` 758 行，数据读取、轮询、可见性控制与刷新策略混在一起。
+
+**做法**：`part` 机制分离为三个文件，读取链路与设置链路分开。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `monitoring_provider.dart` | 187 | import、part 指令、`MonitoringData`、字段与 getter、`dispose` |
+| `monitoring_provider_load_part.dart` | 380 | 选项加载、查询失效、轮询与可见性、数据读写与缓存 |
+| `monitoring_provider_settings_part.dart` | 200 | 刷新间隔、GPU 刷新策略、时间范围、监控设置 |
+
+### E-13 设置状态类分离（2026-12-14）
+
+**痛点**：`settings_provider.dart` 702 行，系统设置、终端、文件、SSH、快照与升级六类流程挤在一个类里。
+
+**做法**：`part` 机制分离为六个文件，按功能域划分，每个文件承担不超过两个功能域；字段与 getter 留在类体内，其余方法放进库内扩展。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `settings_provider.dart` | 147 | import、part 指令、字段与 getter、`load`、`refresh`、错误处理 |
+| `settings_provider_system_part.dart` | 162 | 系统设置、代理、端口、绑定地址、网络接口、认证、仪表盘备注 |
+| `settings_provider_terminal_part.dart` | 89 | 终端设置与终端 AI |
+| `settings_provider_files_part.dart` | 78 | 文件历史与文件 AI |
+| `settings_provider_ssh_part.dart` | 95 | SSH 连接读取、检查与保存 |
+| `settings_provider_maintenance_part.dart` | 152 | 快照与面板升级 |
+
+### E-11 至 E-13 合计验证
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `report_large_files` | 逻辑文件超过 500 行由 54 个降到 51 个 |
+| 受影响测试（containers、monitoring、settings） | 115 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，98.8 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，180.2 秒 |
 
 ## 待确认
 
