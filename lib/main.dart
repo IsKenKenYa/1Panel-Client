@@ -249,10 +249,17 @@ void main() async {
     );
   } else {
     // Engine-only mode (Headless)
+    final headlessReadyMs = startupWatch.elapsedMilliseconds;
     appLogger.iWithPackage(
       'main',
       'Running in Headless/Engine-only mode for Native UI '
-          '(headlessReady=${startupWatch.elapsedMilliseconds}ms)',
+          '(headlessReady=${headlessReadyMs}ms)',
+    );
+    _logStartupBenchmark(
+      engineReadyMs: engineReadyMs,
+      settingsReadyMs: headlessReadyMs,
+      firstFrameMs: headlessReadyMs,
+      postFrameReadyMs: headlessReadyMs,
     );
 
     // Core services can be instantiated here if needed by NativeChannelManager
