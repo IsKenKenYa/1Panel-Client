@@ -17,8 +17,11 @@ class HostAssetService {
   final HostAssetRepository _repository;
   final GroupService _groupService;
 
-  Future<PageResult<HostInfo>> searchHosts(HostSearchRequest request) {
-    return _repository.searchHosts(request);
+  Future<PageResult<HostInfo>> searchHosts(
+    HostSearchRequest request, {
+    bool forceRefresh = false,
+  }) {
+    return _repository.searchHosts(request, forceRefresh: forceRefresh);
   }
 
   Future<List<GroupInfo>> loadGroups({bool forceRefresh = false}) {

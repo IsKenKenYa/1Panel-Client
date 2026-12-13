@@ -43,6 +43,7 @@ class HostAssetsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncSt
           info: _searchQuery.trim().isEmpty ? null : _searchQuery.trim(),
           groupID: _selectedGroupId,
         ),
+        forceRefresh: forceRefresh,
       );
       _hosts = result.items;
       _selectedIds.clear();

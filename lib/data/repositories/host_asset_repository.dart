@@ -15,10 +15,13 @@ class HostAssetRepository {
   HostAssetRepository({
     ApiClientManager? clientManager,
     HostV2Api? api,
+    ReadQueryCache? cache,
   })  : _clientManager = clientManager ?? ApiClientManager.instance,
-        _api = api;
+        _api = api,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
+  final ReadQueryCache _cache;
   HostV2Api? _api;
 
   Future<HostV2Api> _ensureApi() async {
@@ -41,13 +44,14 @@ class HostAssetRepository {
   }) async {
     final api = await _ensureApi();
     await api.createRuntimeProfile(type: type, duration: duration);
+    await _invalidate();
   }
 
-  final ReadQueryCache _cache = ReadQueryCache();
-
+  /// 当前服务器标识与配置版本；连接或凭据变化会更换 revision。
   Future<String> _serverKey() async {
     final config = await ApiConfigManager.getCurrentConfig();
-    return config?.id ?? '';
+    if (config == null) return 'unconfigured';
+    return '${config.id}:${config.revision}';
   }
 
   String _key(String serverKey, String resource) =>

@@ -52,7 +52,7 @@ void main() {
         const GroupInfo(id: 1, name: 'Default', type: 'host', isDefault: true),
       ],
     );
-    when(() => service.searchHosts(any())).thenAnswer(
+    when(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh'))).thenAnswer(
       (_) async => const PageResult<HostInfo>(
         items: <HostInfo>[
           HostInfo(
@@ -121,7 +121,7 @@ void main() {
 
     verifyNever(
         () => service.loadGroups(forceRefresh: any(named: 'forceRefresh')));
-    verifyNever(() => service.searchHosts(any()));
+    verifyNever(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh')));
   });
 
   testWidgets('HostAssetsPage supports batch delete flow', (tester) async {
@@ -132,7 +132,7 @@ void main() {
         const GroupInfo(id: 1, name: 'Default', type: 'host', isDefault: true),
       ],
     );
-    when(() => service.searchHosts(any())).thenAnswer(
+    when(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh'))).thenAnswer(
       (_) async => const PageResult<HostInfo>(
         items: <HostInfo>[
           HostInfo(
@@ -207,7 +207,7 @@ void main() {
         const GroupInfo(id: 1, name: 'Default', type: 'host', isDefault: true),
       ],
     );
-    when(() => service.searchHosts(any())).thenAnswer(
+    when(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh'))).thenAnswer(
       (_) async => const PageResult<HostInfo>(
         items: <HostInfo>[
           HostInfo(
@@ -269,7 +269,7 @@ void main() {
         const GroupInfo(id: 2, name: 'DB', type: 'host'),
       ],
     );
-    when(() => service.searchHosts(any())).thenAnswer((invocation) async {
+    when(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh'))).thenAnswer((invocation) async {
       final request =
           invocation.positionalArguments.single as HostSearchRequest;
       requests.add(request);
@@ -373,7 +373,7 @@ void main() {
         const GroupInfo(id: 2, name: 'DB', type: 'host'),
       ],
     );
-    when(() => service.searchHosts(any())).thenAnswer(
+    when(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh'))).thenAnswer(
       (_) async => const PageResult<HostInfo>(
         items: <HostInfo>[
           HostInfo(

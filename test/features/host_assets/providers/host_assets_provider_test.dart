@@ -40,7 +40,7 @@ void main() {
     service = _MockHostAssetService();
     when(() => service.loadGroups(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => groups);
-    when(() => service.searchHosts(any())).thenAnswer(
+    when(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh'))).thenAnswer(
       (_) async => PageResult<HostInfo>(
         items: hosts,
         total: hosts.length,
@@ -57,6 +57,20 @@ void main() {
 
     expect(provider.hosts, hasLength(1));
     expect(provider.groups, hasLength(1));
+  });
+
+  test('默认加载不强制刷新分组与主机查询', () async {
+    await provider.load();
+
+    verify(() => service.loadGroups(forceRefresh: false)).called(1);
+    verify(() => service.searchHosts(any(), forceRefresh: false)).called(1);
+  });
+
+  test('手动刷新把 forceRefresh 透传到分组与主机查询', () async {
+    await provider.load(forceRefresh: true);
+
+    verify(() => service.loadGroups(forceRefresh: true)).called(1);
+    verify(() => service.searchHosts(any(), forceRefresh: true)).called(1);
   });
 
   test('testHost stores success state', () async {

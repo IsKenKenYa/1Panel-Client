@@ -9,12 +9,20 @@ import 'package:onepanel_client/data/models/monitor_models.dart';
 import 'package:onepanel_client/data/models/server_metrics_snapshot.dart';
 
 class DashboardRepository {
-  DashboardRepository({DashboardV2Api? api})
+  DashboardRepository({DashboardV2Api? api, ReadQueryCache? cache})
       : _api = api,
-        _server = null;
-  DashboardRepository.forServer(ApiConfig server) : _server = server;
+        _server = null,
+        _cache = cache ?? ReadQueryCache.instance;
+  DashboardRepository.forServer(
+    ApiConfig server, {
+    DashboardV2Api? api,
+    ReadQueryCache? cache,
+  })  : _server = server,
+        _api = api,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiConfig? _server;
+  final ReadQueryCache _cache;
   DashboardV2Api? _api;
   Future<DashboardV2Api>? _opening;
 
@@ -34,13 +42,11 @@ class DashboardRepository {
             await ApiClientManager.instance.getClientForServer(server));
   }
 
-  final ReadQueryCache _cache = ReadQueryCache();
-
+  /// 当前服务器标识与配置版本；连接或凭据变化会更换 revision。
   Future<String> _serverKey() async {
-    final server = _server;
-    if (server != null) return server.id;
-    final config = await ApiConfigManager.getCurrentConfig();
-    return config?.id ?? '';
+    final server = _server ?? await ApiConfigManager.getCurrentConfig();
+    if (server == null) return 'unconfigured';
+    return '${server.id}:${server.revision}';
   }
 
   String _key(String serverKey, String resource) =>

@@ -71,7 +71,7 @@ void main() {
 
     when(() => service.loadGroups(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => groups);
-    when(() => service.searchHosts(any())).thenAnswer((invocation) async {
+    when(() => service.searchHosts(any(), forceRefresh: any(named: 'forceRefresh'))).thenAnswer((invocation) async {
       final request =
           invocation.positionalArguments.single as HostSearchRequest;
       requests.add(request);
