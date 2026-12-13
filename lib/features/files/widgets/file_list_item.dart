@@ -27,11 +27,13 @@ class FileListItem extends StatelessWidget {
   static Widget actionMenu({
     required PopupMenuItemBuilder<String> itemBuilder,
     PopupMenuItemSelected<String>? onSelected,
+    String? tooltip,
   }) {
     return PopupMenuButton<String>(
       constraints: menuConstraints,
       itemBuilder: itemBuilder,
       onSelected: onSelected,
+      tooltip: tooltip,
     );
   }
 
