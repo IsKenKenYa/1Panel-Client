@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:onepanel_client/api/v2/host_v2.dart';
 import 'package:onepanel_client/core/cache/read_query_cache.dart';
-import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
@@ -47,15 +47,10 @@ class HostAssetRepository {
     await _invalidate();
   }
 
-  /// 当前服务器标识与配置版本；连接或凭据变化会更换 revision。
-  Future<String> _serverKey() async {
-    final config = await ApiConfigManager.getCurrentConfig();
-    if (config == null) return 'unconfigured';
-    return '${config.id}:${config.revision}';
-  }
+  Future<String> _serverKey() => readQueryServerKey();
 
   String _key(String serverKey, String resource) =>
-      '$serverKey|hosts|$resource';
+      readQueryKey(serverKey, 'hosts', resource);
 
   Future<void> _invalidate() async {
     _cache.invalidatePrefix(_key(await _serverKey(), ''));

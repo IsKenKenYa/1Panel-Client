@@ -1,5 +1,6 @@
 import 'package:onepanel_client/api/v2/dashboard_v2.dart';
 import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
@@ -42,15 +43,10 @@ class DashboardRepository {
             await ApiClientManager.instance.getClientForServer(server));
   }
 
-  /// 当前服务器标识与配置版本；连接或凭据变化会更换 revision。
-  Future<String> _serverKey() async {
-    final server = _server ?? await ApiConfigManager.getCurrentConfig();
-    if (server == null) return 'unconfigured';
-    return '${server.id}:${server.revision}';
-  }
+  Future<String> _serverKey() => readQueryServerKey(server: _server);
 
   String _key(String serverKey, String resource) =>
-      '$serverKey|dashboard|$resource';
+      readQueryKey(serverKey, 'dashboard', resource);
 
   Future<Map<String, dynamic>> getDashboardBase({
     bool forceRefresh = false,
