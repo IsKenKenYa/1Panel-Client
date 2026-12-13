@@ -29,7 +29,7 @@
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
-| 单元门禁 | 1896 通过、4 跳过 | `test_runner.dart unit` |
+| 单元门禁 | 1912 通过、4 跳过 | `test_runner.dart unit` |
 | UI 门禁 | 729 通过 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
@@ -331,6 +331,46 @@
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，185.5 秒 |
 
 **剩余 50 个超过 500 行逻辑文件的构成**：以数据模型（`toolbox_models` 1,061、`setting_models` 892 等）与接口客户端（`ai_v2` 993、`website_v2` 845 等）为主，这些文件本身按业务域聚合，继续切分只增加跳转成本、不改善改动局部性，因此不再机械追逐数量指标，后续只处理职责确实混杂的文件。
+
+### E-15 网站列表接入只读缓存（2026-12-14）
+
+**痛点**：网站列表是高频入口，每次进入页面都发起两次远端请求（网站分页与分组），远端单次往返约 0.5 秒；仓库层没有任何响应缓存，来回切换页面要反复付这笔时间。
+
+**做法**：接入 `ReadQueryCache.instance`，四个只读方法按服务器标识与资源生成缓存键，14 个写方法成功后按前缀失效；列表 8 秒、详情与分组 20 秒；工具条刷新、下拉刷新、切换服务器与详情页刷新按钮四处入口透传 `forceRefresh: true`。
+
+**顺带消掉一处重复**：服务器标识的派生逻辑在仪表盘、主机资产与网站三个仓库里各写了一份，`check_duplicate_functions` 会拦住第三份。抽出 `lib/core/cache/read_query_scope.dart`（`readQueryServerKey` 与 `readQueryKey`），三个仓库共用一份实现，仪表盘与主机资产两个仓库同步改为调用它。
+
+| 缓存方法 | 键 | TTL |
+| --- | --- | --- |
+| `searchWebsites` | `search\|名称\|类型\|分组\|页\|页大小` | 8 秒 |
+| `listWebsites` | `list` | 8 秒 |
+| `getWebsiteDetail` | `detail\|id` | 20 秒 |
+| `listWebsiteGroups` | `groups` | 20 秒 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| 新增缓存测试 | 5 组用例：命中、TTL 过期、跨服务器隔离、写后失效、强刷穿透 |
+| 受影响测试（缓存、websites、dashboard、host_assets） | 191 例全部通过 |
+| `test_runner unit` | 退出 0，1912 通过、4 跳过、0 失败，101.9 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，181.3 秒 |
+
+### E-16 单元门禁纳入数据层用例（2026-12-14）
+
+**痛点**：E-15 新增的仓库缓存用例写完后，单元门禁通过数没有任何变化。核对 `test_runner.dart` 的基础目录清单，发现只有 `test/api/`、`test/auth/`、`test/bugfix/`、`test/core/` 与 `test/widget_test/`，数据层只有 `test/data/panels` 被单独扫，`test/data/repositories` 与 `test/data/models` 从未进入门禁。也就是说仓库与模型的用例写了却没人跑。
+
+**做法**：基础目录清单加入 `test/data/`，覆盖 `test/data` 下全部用例；原来单独扫 panels 的分支改为只在 `--module panels` 时生效，避免同一批用例被执行两次。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `dart analyze test/scripts/test_runner.dart` | 0 issue |
+| `test_runner unit` | 退出 0，通过数由 1896 增到 **1912**（多出 16 例仓库与模型用例），跳过 4，失败 0，101.9 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败 |
 
 ## 待确认
 
