@@ -27,6 +27,7 @@ class _FakeDatabasesService extends DatabasesService {
     String? query,
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) async {
     if (throwOnLoad) {
       throw Exception('boom');
@@ -41,7 +42,9 @@ class _FakeDatabasesService extends DatabasesService {
 
   @override
   Future<List<DatabaseListItem>> loadDatabaseTargets(
-      DatabaseScope scope) async {
+    DatabaseScope scope, {
+    bool forceRefresh = false,
+  }) async {
     return const <DatabaseListItem>[];
   }
 }

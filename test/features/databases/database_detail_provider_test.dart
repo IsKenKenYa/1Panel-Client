@@ -34,7 +34,10 @@ class _FakeDetailService extends DatabasesService {
   Map<String, dynamic>? lastRedisPersistencePayload;
 
   @override
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async {
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async {
     loadDetailCallCount += 1;
     return detail;
   }

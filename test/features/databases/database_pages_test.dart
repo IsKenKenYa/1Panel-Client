@@ -21,7 +21,11 @@ class _FakeDatabaseDetailService extends DatabasesService {
   final DatabaseDetailData detail;
 
   @override
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async => detail;
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async =>
+      detail;
 
   @override
   Future<List<String>> loadGrantedUsers(DatabaseListItem item) async {
@@ -71,7 +75,11 @@ class _FakeDatabaseRedisPageService extends DatabasesService {
   int updateRedisPersistenceCallCount = 0;
 
   @override
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async => detail;
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async =>
+      detail;
 
   @override
   Future<void> updateRedisConfig({
