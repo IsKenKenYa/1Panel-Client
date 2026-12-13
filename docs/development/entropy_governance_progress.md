@@ -29,7 +29,7 @@
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
-| 单元门禁 | 1912 通过、4 跳过 | `test_runner.dart unit` |
+| 单元门禁 | 1918 通过、4 跳过 | `test_runner.dart unit` |
 | UI 门禁 | 729 通过 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
@@ -371,6 +371,37 @@
 | `dart analyze test/scripts/test_runner.dart` | 0 issue |
 | `test_runner unit` | 退出 0，通过数由 1896 增到 **1912**（多出 16 例仓库与模型用例），跳过 4，失败 0，101.9 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败 |
+
+### E-17 计划任务接入只读缓存（2026-12-14）
+
+**痛点**：计划任务列表与执行记录都是高频入口，每次进入都重新请求；脚本选项在两个仓库里各请求一次。
+
+**做法**：两个仓库共用 `ReadQueryCache.instance` 与同一个 `cronjobs` 域前缀，只读方法接入缓存，写方法成功后统一失效同一前缀（表单仓库创建、修改、删除、导入也失效，否则提交后列表读到旧数据）。脚本选项在两处共用同一个键，避免重复请求。8 处刷新入口透传强刷。
+
+| 缓存方法 | 键 | TTL |
+| --- | --- | --- |
+| `searchCronjobs` | `search\|<请求体 JSON>` | 8 秒 |
+| `searchRecords` | `records\|<请求体 JSON>` | 8 秒 |
+| `loadScriptOptions`（两个仓库共用） | `scriptOptions` | 20 秒 |
+
+`searchCronjobsWithPreview` 不入缓存，只复用内层页结果；下次执行时间预览每次按需请求，避免展示过期时间。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| 新增缓存测试 | 6 例：命中、预览不入缓存、TTL 过期、跨服务器隔离、11 次写操作逐次失效、强刷穿透与同键共享 |
+| 受影响测试（data、cronjobs） | 51 例全部通过 |
+| `test_runner unit` | 退出 0，1918 通过、4 跳过、0 失败，114.1 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，184.8 秒 |
+
+### 关于「整对象监听改切片监听」的判断
+
+六个高频模块的现状：`dashboard` 与 `monitoring` 已经全部按字段切片（0 处整对象，16 处切片），`containers` 6 处、`files` 4 处、`logs` 7 处、`websites` 15 处整对象监听。逐个核对后确认，这 32 处都是**页面级** `Consumer<Provider>`，包住的是页面主体的加载态、数据态与错误态切换，页面本来就要随这些状态整体重建。
+
+真正需要切片的是「随定时轮询频繁通知、且通知只影响局部」的场景，而轮询最密集的仪表盘与监控页已经切片完毕。把页面级监听改成 `context.select` 只是把整页重建换成整页重建加一次字段比较，属于形式改动，不改善渲染，因此这一项不做机械替换。后续只在两类情况动手：一是新增轮询型页面，二是列表页里发现「一个字段变化重建整张长列表」的具体案例。
 
 ## 待确认
 
