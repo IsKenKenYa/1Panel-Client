@@ -1,5 +1,5 @@
 import '../../data/models/website_template_models.dart';
-import '../../features/websites/services/website_template_service.dart';
+import '../../data/repositories/website_repository.dart';
 
 class NativeChannelWebsiteTemplateHandlers {
   static Map<String, dynamic> _template(WebsiteTemplateDto item) => {
@@ -28,10 +28,10 @@ class NativeChannelWebsiteTemplateHandlers {
 
   static Future<dynamic> dispatch(String method, dynamic arguments) async {
     final args = Map<String, dynamic>.from(arguments as Map);
-    final service = WebsiteTemplateService();
+    final repository = WebsiteRepository();
     switch (method) {
       case 'getNativeWebsiteTemplates':
-        final result = await service.searchTemplates(
+        final result = await repository.searchTemplates(
           page: args['page'] as int,
           pageSize: args['pageSize'] as int,
           name: args['name'] as String?,
@@ -39,12 +39,12 @@ class NativeChannelWebsiteTemplateHandlers {
         );
         return {'items': result.items.map(_template).toList(), 'total': result.total};
       case 'getNativeWebsiteTemplate':
-        final item = await service.getTemplate(args['id'] as int);
+        final item = await repository.getTemplate(args['id'] as int);
         return item == null ? null : _template(item);
       case 'saveNativeWebsiteTemplate':
         final id = args['id'] as int?;
         if (id == null) {
-          await service.createTemplate(WebsiteTemplateCreate(
+          await repository.createTemplate(WebsiteTemplateCreate(
             name: args['name'] as String,
             type: args['type'] as String,
             content: args['content'] as String?,
@@ -53,7 +53,7 @@ class NativeChannelWebsiteTemplateHandlers {
             variables: args['variables'] as String?,
           ));
         } else {
-          await service.updateTemplate(WebsiteTemplateUpdate(
+          await repository.updateTemplate(WebsiteTemplateUpdate(
             id: id,
             name: args['name'] as String,
             type: args['type'] as String,
@@ -65,32 +65,32 @@ class NativeChannelWebsiteTemplateHandlers {
         }
         return null;
       case 'deleteNativeWebsiteTemplate':
-        await service.deleteTemplate(args['id'] as int);
+        await repository.deleteTemplate(args['id'] as int);
         return null;
       case 'getNativeWebsiteTemplateOutputs':
-        final result = await service.searchOutputs(
+        final result = await repository.searchOutputs(
           templateID: args['templateID'] as int?,
           page: args['page'] as int,
           pageSize: args['pageSize'] as int,
         );
         return {'items': result.items.map(_output).toList(), 'total': result.total};
       case 'getNativeWebsiteTemplateOutput':
-        final item = await service.getOutput(args['id'] as int);
+        final item = await repository.getOutput(args['id'] as int);
         return item == null ? null : _output(item);
       case 'previewNativeWebsiteTemplate':
-        return service.previewTemplate(WebsitePreviewReq(
+        return repository.previewTemplate(WebsitePreviewReq(
           templateID: args['templateID'] as int,
           variableValues: Map<String, String>.from(args['variableValues'] as Map),
         ));
       case 'createNativeWebsiteTemplateOutput':
-        await service.createOutput(WebsiteTemplateOutputCreate(
+        await repository.createOutput(WebsiteTemplateOutputCreate(
           name: args['name'] as String,
           templateID: args['templateID'] as int,
           variableValues: Map<String, String>.from(args['variableValues'] as Map),
         ));
         return null;
       case 'deleteNativeWebsiteTemplateOutput':
-        await service.deleteOutput(args['id'] as int);
+        await repository.deleteOutput(args['id'] as int);
         return null;
       default:
         throw ArgumentError.value(method, 'method');

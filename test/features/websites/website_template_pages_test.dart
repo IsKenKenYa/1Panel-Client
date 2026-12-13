@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/website_template_models.dart';
+import 'package:onepanel_client/data/repositories/website_repository.dart';
 import 'package:onepanel_client/features/firewall/firewall_v2_service.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_page.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_section_page.dart';
@@ -15,7 +16,6 @@ import 'package:onepanel_client/features/websites/pages/website_template_output_
 import 'package:onepanel_client/features/websites/pages/website_template_outputs_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_templates_page.dart';
 import 'package:onepanel_client/features/websites/providers/website_template_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_template_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 void _noop() {}
@@ -32,8 +32,8 @@ class _FakeCurrentServerController extends CurrentServerController {
   bool get hasServer => true;
 }
 
-class _FakeWebsiteTemplateService extends WebsiteTemplateService {
-  _FakeWebsiteTemplateService() : super(repository: null);
+class _FakeWebsiteTemplateRepository extends WebsiteRepository {
+  _FakeWebsiteTemplateRepository();
 
   @override
   Future<PageResult<WebsiteTemplateDto>> searchTemplates({
@@ -161,7 +161,7 @@ Widget _wrap(Widget child) {
 void main() {
   testWidgets('WebsiteTemplatesPage renders template list', (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
     await provider.loadTemplates();
 
@@ -180,7 +180,7 @@ void main() {
 
   testWidgets('WebsiteTemplateFormPage renders create fields', (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
 
     await tester.pumpWidget(
@@ -199,7 +199,7 @@ void main() {
   testWidgets('WebsiteTemplateOutputsPage renders output list',
       (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
     await provider.loadOutputs();
 
@@ -219,7 +219,7 @@ void main() {
   testWidgets('WebsiteTemplateOutputCreatePage renders generate form',
       (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
 
     await tester.pumpWidget(

@@ -9,6 +9,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
 import 'package:onepanel_client/data/models/website_group_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
+import 'package:onepanel_client/data/models/website_template_models.dart';
 
 class WebsiteRepository {
   WebsiteRepository({
@@ -26,7 +27,7 @@ class WebsiteRepository {
   runtime_api.RuntimeV2Api? _runtimeApi;
   final ReadQueryCache _cache;
 
-  /// 网站模块共用的 API 客户端，模板服务与 SSL 账户服务也走这里取。
+  /// 网站模块共用的 API 客户端，SSL 账户服务也走这里取。
   Future<WebsiteV2Api> ensureWebsiteApi() async {
     _websiteApi ??= await ApiClientManager.instance.getWebsiteApi();
     return _websiteApi!;
@@ -313,5 +314,119 @@ class WebsiteRepository {
             .toList();
       },
     );
+  }
+
+  // 网站模板与模板输出的数据访问。
+  Future<PageResult<WebsiteTemplateDto>> searchTemplates({
+    String? name,
+    String? type,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<WebsiteTemplateDto>>(
+      key: _key(
+        serverKey,
+        'templates|${name ?? ''}|${type ?? ''}|$page|$pageSize',
+      ),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await ensureWebsiteApi();
+        return api.searchWebsiteTemplates(
+          WebsiteTemplateSearch(
+            page: page,
+            pageSize: pageSize,
+            name: name,
+            type: type,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<WebsiteTemplateDto?> getTemplate(int id) async {
+    final serverKey = await readQueryServerKey();
+    return _cache.run<WebsiteTemplateDto?>(
+      key: _key(serverKey, 'template|$id'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await ensureWebsiteApi();
+        return (await api.getWebsiteTemplate(WebsiteTemplateIdReq(id: id)))
+            .data;
+      },
+    );
+  }
+
+  Future<void> createTemplate(WebsiteTemplateCreate request) async {
+    final api = await ensureWebsiteApi();
+    await api.createWebsiteTemplate(request);
+    await _invalidate();
+  }
+
+  Future<void> updateTemplate(WebsiteTemplateUpdate request) async {
+    final api = await ensureWebsiteApi();
+    await api.updateWebsiteTemplate(request);
+    await _invalidate();
+  }
+
+  Future<void> deleteTemplate(int id) async {
+    final api = await ensureWebsiteApi();
+    await api.deleteWebsiteTemplate(WebsiteTemplateIdReq(id: id));
+    await _invalidate();
+  }
+
+  Future<String> previewTemplate(WebsitePreviewReq request) async {
+    final api = await ensureWebsiteApi();
+    return (await api.previewWebsiteTemplate(request)).data?.html ?? '';
+  }
+
+  Future<PageResult<WebsiteTemplateOutputDto>> searchOutputs({
+    int? templateID,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<WebsiteTemplateOutputDto>>(
+      key: _key(
+        serverKey,
+        'templateOutputs|${templateID ?? ''}|$page|$pageSize',
+      ),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await ensureWebsiteApi();
+        return api.searchWebsiteTemplateOutputs(
+          WebsiteTemplateOutputSearch(
+            page: page,
+            pageSize: pageSize,
+            templateID: templateID,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<WebsiteTemplateOutputDto?> getOutput(int id) async {
+    final serverKey = await readQueryServerKey();
+    return _cache.run<WebsiteTemplateOutputDto?>(
+      key: _key(serverKey, 'templateOutput|$id'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await ensureWebsiteApi();
+        return (await api.getWebsiteTemplateOutput(WebsiteTemplateIdReq(id: id)))
+            .data;
+      },
+    );
+  }
+
+  Future<void> createOutput(WebsiteTemplateOutputCreate request) async {
+    final api = await ensureWebsiteApi();
+    await api.createWebsiteTemplateOutput(request);
+    await _invalidate();
+  }
+
+  Future<void> deleteOutput(int id) async {
+    final api = await ensureWebsiteApi();
+    await api.deleteWebsiteTemplateOutput(WebsiteTemplateIdReq(id: id));
+    await _invalidate();
   }
 }
