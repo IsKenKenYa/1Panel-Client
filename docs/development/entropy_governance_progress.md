@@ -531,6 +531,39 @@
 | `vm_service` | 435 | 待迁 |
 | `container_service` | 571 | 待迁 |
 
+### E-24 模型下载器服务归口仓库（2026-12-14）
+
+**痛点**：`ModelDownloaderService` 257 行、17 个方法，全是转发；推荐模型、两个市场搜索、本地模型、任务列表与下载设置都没有缓存。仓库已存在但只有两个 `ensureApi`。
+
+**做法**：17 个方法迁入 `ModelDownloaderRepository`，服务文件删除，四个调用方（Provider 与三个通道文件）改为直接用仓库；八个只读方法接入缓存，九个写方法后按 `modelDownloader` 前缀失效，保证「下载后重读任务、删除后重读本地模型、同步后重读推荐」三条链路不会读到旧数据。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `check_baseline_ratchet --base HEAD` | 6/6 通过 |
+| `core_to_features` | 130 降到 **127**，基线同步下调 |
+| 受影响测试（ai、channel） | 376 例全部通过 |
+| `test_runner unit` | 退出 0，1934 通过、4 跳过、0 失败，104.9 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，183.5 秒 |
+
+### 迁移进度
+
+| 服务 | 行数 | 状态 |
+| --- | --- | --- |
+| `firewall_v2_service` | 71 | 已删除（E-21） |
+| `website_template_service` | 86 | 已删除（E-20） |
+| `website_account_service` | 179 | 已删除（E-22） |
+| `alert_service` | 193 | 已删除（E-23） |
+| `model_downloader_service` | 257 | 已删除（E-24） |
+| `app_service` | 338 | 待迁 |
+| `vm_service` | 435 | 待迁 |
+| `container_service` | 571 | 待迁 |
+
+`app_service` 的调用方里 `lib/core/channel/write/ai_write_handlers.dart` 与 `write_channel_services.dart` 同时被多个服务使用，迁移时需要一次性把该文件里对 `AppService` 的引用全部改完，不能与其他服务迁移并行。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
