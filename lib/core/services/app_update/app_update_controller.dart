@@ -6,9 +6,9 @@ import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/platform/services/platform_update_installer.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/app_preferences_service.dart';
+import 'package:onepanel_client/core/services/app_update/app_update_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/app_update_models.dart';
-import 'package:onepanel_client/features/app_update/services/app_update_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class AppUpdateController extends ChangeNotifier with SafeChangeNotifier {
@@ -137,7 +137,7 @@ class AppUpdateController extends ChangeNotifier with SafeChangeNotifier {
       _errorKind = error.kind;
       _errorMessage = error.message;
       appLogger.wWithPackage(
-        'features.app_update.controller',
+        'core.services.app_update.controller',
         '检查更新失败',
         error: error,
         stackTrace: stackTrace,
@@ -147,7 +147,7 @@ class AppUpdateController extends ChangeNotifier with SafeChangeNotifier {
       _errorKind = AppUpdateErrorKind.network;
       _errorMessage = error.toString();
       appLogger.wWithPackage(
-        'features.app_update.controller',
+        'core.services.app_update.controller',
         '检查更新失败',
         error: error,
         stackTrace: stackTrace,
@@ -214,7 +214,7 @@ class AppUpdateController extends ChangeNotifier with SafeChangeNotifier {
       _errorKind = error.kind;
       _errorMessage = error.message;
       appLogger.wWithPackage(
-        'features.app_update.controller',
+        'core.services.app_update.controller',
         '下载更新失败',
         error: error,
         stackTrace: stackTrace,
@@ -224,7 +224,7 @@ class AppUpdateController extends ChangeNotifier with SafeChangeNotifier {
       _errorKind = AppUpdateErrorKind.downloadFailed;
       _errorMessage = error.toString();
       appLogger.wWithPackage(
-        'features.app_update.controller',
+        'core.services.app_update.controller',
         '下载更新失败',
         error: error,
         stackTrace: stackTrace,
@@ -299,7 +299,7 @@ class AppUpdateController extends ChangeNotifier with SafeChangeNotifier {
       return info.supportedAbis.isEmpty ? null : info.supportedAbis.first;
     } catch (error, stackTrace) {
       appLogger.wWithPackage(
-        'features.app_update.controller',
+        'core.services.app_update.controller',
         '读取设备 ABI 失败',
         error: error,
         stackTrace: stackTrace,

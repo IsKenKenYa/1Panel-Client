@@ -30,6 +30,8 @@
 # 核心层对功能层的依赖由 135 降到 130。
 # 2026-12-14：模型下载器服务删除、能力归口 ModelDownloaderRepository 后，
 # 三个通道文件改为引用数据层，核心层对功能层的依赖由 130 降到 127。
+# 2026-12-14：应用更新控制器、服务与缓存服务上移到 lib/core/services/app_update
+# 后，原生通道改为引用核心层，核心层对功能层的依赖由 127 降到 126。
 feature_to_shell 0
-core_to_features 127
+core_to_features 126
 feature_reexport_core 0

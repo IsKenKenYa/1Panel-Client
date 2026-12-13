@@ -11,6 +11,9 @@
 # onboarding 对 server 的一条横向依赖清零，边数 36 降到 35，import 处数 43 降到 42。
 # 2026-12-14：应用锁能力迁入 lib/core/security 后，settings 对 security 的
 # 两条横向依赖清零，边数 35 降到 33，import 处数 42 降到 39。
+# 2026-12-14：应用更新控制器、更新服务与更新缓存服务上移到
+# lib/core/services/app_update 后，settings 对 app_update 的两条横向依赖
+# 清零，边数 33 降到 31，import 处数 39 降到 36。
 apps|containers/container_service.dart 1
 backups|apps/app_service.dart 1
 containers|files/files_service.dart 1
@@ -35,8 +38,6 @@ security_gateway|openresty/services/openresty_service.dart 1
 security_gateway|settings/panel_ssl/services/panel_ssl_service.dart 1
 security_gateway|websites/services/website_certificate_service.dart 1
 server|onboarding/coach_mark_overlay.dart 2
-settings|app_update/providers/app_update_controller.dart 2
-settings|app_update/services/app_update_cache_service.dart 1
 settings|backups/services/backup_account_service.dart 1
 settings|monitoring/monitoring_provider.dart 1
 settings|terminal/services/terminal_appearance.dart 1

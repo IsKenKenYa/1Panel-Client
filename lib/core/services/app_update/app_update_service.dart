@@ -8,10 +8,10 @@ import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/network/api_timeout_policy.dart';
 import 'package:onepanel_client/core/network/panel_http_client.dart';
 import 'package:onepanel_client/core/platform/services/platform_update_installer.dart';
+import 'package:onepanel_client/core/services/app_update/app_update_cache_service.dart';
 import 'package:onepanel_client/core/utils/semantic_version.dart';
 import 'package:onepanel_client/data/models/app_update_models.dart';
 import 'package:onepanel_client/data/repositories/app_update_repository.dart';
-import 'package:onepanel_client/features/app_update/services/app_update_cache_service.dart';
 
 class AppUpdateService {
   AppUpdateService({
@@ -27,7 +27,7 @@ class AppUpdateService {
             PanelHttpClient.create(
               baseUrl: 'https://github.com',
               allowInsecureTls: false,
-              logPackage: 'features.app_update',
+              logPackage: 'core.services.app_update',
               connectTimeout: ApiTimeoutPolicy.downloadConnect,
               receiveTimeout: ApiTimeoutPolicy.downloadReceive,
               headers: const <String, dynamic>{

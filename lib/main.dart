@@ -13,7 +13,7 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:onepanel_client/core/platform/runner_data_path.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
-import 'package:onepanel_client/features/app_update/providers/app_update_controller.dart';
+import 'package:onepanel_client/core/services/app_update/app_update_controller.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/platform/services/browser_document_service.dart';

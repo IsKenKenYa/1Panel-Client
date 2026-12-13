@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/release_channel_config.dart';
+import 'package:onepanel_client/core/services/app_update/app_update_service.dart';
 import 'package:onepanel_client/core/utils/semantic_version.dart';
 import 'package:onepanel_client/data/models/app_update_models.dart';
-import 'package:onepanel_client/features/app_update/services/app_update_service.dart';
 
 void main() {
   group('SemanticVersion', () {
