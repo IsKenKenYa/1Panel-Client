@@ -7,8 +7,8 @@ import '../../data/repositories/vm_repository.dart';
 
 /// 虚拟机业务服务。
 ///
-/// 转发 `VMV2Api` 并承担三处加工：异步任务句柄归一、ISO 导入记录 id 校验、
-/// 消费者视图侧的图形控制台地址拼装。
+/// 经 [VMRepository] 读写数据，并承担三处加工：异步任务句柄归一、ISO 导入记录
+/// id 校验、消费者视图侧的图形控制台地址拼装。
 class VMService extends BaseComponent {
   VMService({
     VMRepository? repository,
@@ -21,8 +21,6 @@ class VMService extends BaseComponent {
             );
 
   final VMRepository _repository;
-
-  Future<VMV2Api> _ensureApi() => _repository.ensureApi();
 
   void resetForServerChange() {
     _repository.resetForServerChange();
@@ -43,8 +41,7 @@ class VMService extends BaseComponent {
 
   Future<VMEnvironment> checkEnvironment() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).getVMEnvironment();
-      final data = response.data;
+      final data = await _repository.getVMEnvironment();
       if (data == null) {
         throw StateError('服务端未返回虚拟机环境检测结果');
       }
@@ -54,7 +51,7 @@ class VMService extends BaseComponent {
 
   Future<void> enableEnvironment() {
     return runGuarded(() async {
-      await (await _ensureApi()).enableVMEnvironment();
+      await _repository.enableVMEnvironment();
     });
   }
 
@@ -62,14 +59,13 @@ class VMService extends BaseComponent {
 
   Future<VMSearchResult> searchVMs({String? info, int page = 1, int pageSize = 100}) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).searchVMs(
+      final data = await _repository.searchVMs(
         SearchWithPage(
           info: info,
           page: page,
           pageSize: pageSize,
         ),
       );
-      final data = response.data;
       if (data == null) {
         throw StateError('服务端未返回虚拟机列表');
       }
@@ -79,15 +75,15 @@ class VMService extends BaseComponent {
 
   Future<void> syncVMs() {
     return runGuarded(() async {
-      await (await _ensureApi()).syncVMs();
+      await _repository.syncVMs();
     });
   }
 
   Future<VMItem> getVMInfo(String name, {bool checkDisks = false}) {
     return runGuarded(() async {
-      final response =
-          await (await _ensureApi()).getVMInfo(VMInfoReq(name: name, checkDisks: checkDisks));
-      final data = response.data;
+      final data = await _repository.getVMInfo(
+        VMInfoReq(name: name, checkDisks: checkDisks),
+      );
       if (data == null) {
         throw StateError('服务端未返回虚拟机 $name 的详情');
       }
@@ -97,9 +93,8 @@ class VMService extends BaseComponent {
 
   Future<VMHealthCheckResult> healthCheck(String name) {
     return runGuarded(() async {
-      final response = await (await _ensureApi())
-          .healthCheckVM(OperationWithName(name: name));
-      final data = response.data;
+      final data =
+          await _repository.healthCheckVM(OperationWithName(name: name));
       if (data == null) {
         throw StateError('服务端未返回虚拟机 $name 的健康检查结果');
       }
@@ -109,9 +104,8 @@ class VMService extends BaseComponent {
 
   Future<VMStats> getVMStats(String name) {
     return runGuarded(() async {
-      final response =
-          await (await _ensureApi()).getVMStats(OperationWithName(name: name));
-      final data = response.data;
+      final data =
+          await _repository.getVMStats(OperationWithName(name: name));
       if (data == null) {
         throw StateError('服务端未返回虚拟机 $name 的实时统计');
       }
@@ -121,30 +115,30 @@ class VMService extends BaseComponent {
 
   Future<VMTaskResp> createVM(VMCreate request) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).createVM(request);
-      return _requireTaskResp(response.data, '创建虚拟机');
+      return _requireTaskResp(await _repository.createVM(request), '创建虚拟机');
     });
   }
 
   Future<VMTaskResp> updateVM(VMUpdate request) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).updateVM(request);
-      return _requireTaskResp(response.data, '更新虚拟机');
+      return _requireTaskResp(await _repository.updateVM(request), '更新虚拟机');
     });
   }
 
   Future<void> operateVM(String name, String operate) {
     return runGuarded(() async {
-      await (await _ensureApi())
-          .operateVM(VMOperate(name: name, operate: operate));
+      await _repository.operateVM(
+        VMOperate(name: name, operate: operate),
+      );
     });
   }
 
   Future<VMTaskResp> deleteVM(int id, {bool force = false}) {
     return runGuarded(() async {
-      final response =
-          await (await _ensureApi()).deleteVM(VMDelete(id: id, force: force));
-      return _requireTaskResp(response.data, '删除虚拟机');
+      return _requireTaskResp(
+        await _repository.deleteVM(VMDelete(id: id, force: force)),
+        '删除虚拟机',
+      );
     });
   }
 
@@ -154,27 +148,29 @@ class VMService extends BaseComponent {
     required int sizeGiB,
   }) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).resizeVMDisk(
-        VMDiskResize(name: name, target: target, sizeGiB: sizeGiB),
+      return _requireTaskResp(
+        await _repository.resizeVMDisk(
+          VMDiskResize(name: name, target: target, sizeGiB: sizeGiB),
+        ),
+        '扩容磁盘',
       );
-      return _requireTaskResp(response.data, '扩容磁盘');
     });
   }
 
   Future<VMTaskResp> renameVM(String name, String newName) {
     return runGuarded(() async {
-      final response =
-          await (await _ensureApi()).renameVM(VMRename(name: name, newName: newName));
-      return _requireTaskResp(response.data, '重命名虚拟机');
+      return _requireTaskResp(
+        await _repository.renameVM(VMRename(name: name, newName: newName)),
+        '重命名虚拟机',
+      );
     });
   }
 
   /// 加载图形控制台信息。
   Future<VMGraphics> getConsole(String name) {
     return runGuarded(() async {
-      final response =
-          await (await _ensureApi()).getVMConsole(OperationWithName(name: name));
-      final data = response.data;
+      final data =
+          await _repository.getVMConsole(OperationWithName(name: name));
       if (data == null) {
         throw StateError('服务端未返回虚拟机 $name 的控制台信息');
       }
@@ -192,9 +188,8 @@ class VMService extends BaseComponent {
     required String baseUrl,
   }) {
     return runGuarded(() async {
-      final api = await _ensureApi();
-      final response = await api.getVMConsole(OperationWithName(name: name));
-      final graphics = response.data;
+      final graphics =
+          await _repository.getVMConsole(OperationWithName(name: name));
       if (graphics == null) {
         throw StateError('服务端未返回虚拟机 $name 的控制台信息');
       }
@@ -224,23 +219,28 @@ class VMService extends BaseComponent {
 
   Future<List<VMTemplateItem>> listTemplates() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).listVMTemplates();
-      return response.data ?? const <VMTemplateItem>[];
+      final data = await _repository.listVMTemplates();
+      return data ?? const <VMTemplateItem>[];
     });
   }
 
   Future<VMTaskResp> createTemplate(VMTemplateCreate request) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).createVMTemplate(request);
-      return _requireTaskResp(response.data, '创建模板');
+      return _requireTaskResp(
+        await _repository.createVMTemplate(request),
+        '创建模板',
+      );
     });
   }
 
   Future<VMTaskResp> deleteTemplate(int id, {bool deleteDisk = false}) {
     return runGuarded(() async {
-      final response = await (await _ensureApi())
-          .deleteVMTemplate(VMTemplateDelete(id: id, deleteDisk: deleteDisk));
-      return _requireTaskResp(response.data, '删除模板');
+      return _requireTaskResp(
+        await _repository.deleteVMTemplate(
+          VMTemplateDelete(id: id, deleteDisk: deleteDisk),
+        ),
+        '删除模板',
+      );
     });
   }
 
@@ -248,30 +248,36 @@ class VMService extends BaseComponent {
 
   Future<List<VMSnapshotItem>> listSnapshots(String name) {
     return runGuarded(() async {
-      final response = await (await _ensureApi())
-          .listVMSnapshots(OperationWithName(name: name));
-      return response.data ?? const <VMSnapshotItem>[];
+      final data =
+          await _repository.listVMSnapshots(OperationWithName(name: name));
+      return data ?? const <VMSnapshotItem>[];
     });
   }
 
   Future<VMTaskResp> createSnapshot(VMSnapshotReq request) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).createVMSnapshot(request);
-      return _requireTaskResp(response.data, '创建快照');
+      return _requireTaskResp(
+        await _repository.createVMSnapshot(request),
+        '创建快照',
+      );
     });
   }
 
   Future<VMTaskResp> recoverSnapshot(VMSnapshotReq request) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).recoverVMSnapshot(request);
-      return _requireTaskResp(response.data, '恢复快照');
+      return _requireTaskResp(
+        await _repository.recoverVMSnapshot(request),
+        '恢复快照',
+      );
     });
   }
 
   Future<VMTaskResp> deleteSnapshot(VMSnapshotReq request) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).deleteVMSnapshot(request);
-      return _requireTaskResp(response.data, '删除快照');
+      return _requireTaskResp(
+        await _repository.deleteVMSnapshot(request),
+        '删除快照',
+      );
     });
   }
 
@@ -279,8 +285,8 @@ class VMService extends BaseComponent {
 
   Future<List<VMIsoItem>> listIso() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).listVMIso();
-      return response.data ?? const <VMIsoItem>[];
+      final data = await _repository.listVMIso();
+      return data ?? const <VMIsoItem>[];
     });
   }
 
@@ -291,14 +297,14 @@ class VMService extends BaseComponent {
     int pageSize = 20,
   }) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).searchVMIso(
+      final data = await _repository.searchVMIso(
         SearchWithPage(
           info: keyword,
           page: page,
           pageSize: pageSize,
         ),
       );
-      return response.data ??
+      return data ??
           const PageResult<VMIsoItem>(
             items: <VMIsoItem>[],
             total: 0,
@@ -311,20 +317,21 @@ class VMService extends BaseComponent {
 
   Future<void> createIso(VMIsoCreate request) {
     return runGuarded(() async {
-      await (await _ensureApi()).createVMIso(request);
+      await _repository.createVMIso(request);
     });
   }
 
   Future<void> updateIso(VMIsoUpdate request) {
     return runGuarded(() async {
-      await (await _ensureApi()).updateVMIso(request);
+      await _repository.updateVMIso(request);
     });
   }
 
   Future<void> deleteIso(int id, {bool deleteFile = false}) {
     return runGuarded(() async {
-      await (await _ensureApi())
-          .deleteVMIso(VMIsoDelete(id: id, deleteFile: deleteFile));
+      await _repository.deleteVMIso(
+        VMIsoDelete(id: id, deleteFile: deleteFile),
+      );
     });
   }
 
@@ -333,8 +340,7 @@ class VMService extends BaseComponent {
   /// 服务端在 `data.id` 缺失时客户端无法追踪进度，就地判定失败。
   Future<int> startIsoImport(VMIsoImportStart request) {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).startVMIsoImport(request);
-      final id = response.data ?? 0;
+      final id = await _repository.startVMIsoImport(request);
       if (id <= 0) {
         throw StateError('服务端未返回 ISO 导入记录 id');
       }
@@ -344,7 +350,7 @@ class VMService extends BaseComponent {
 
   Future<void> updateIsoImport(VMIsoImportUpdate request) {
     return runGuarded(() async {
-      await (await _ensureApi()).updateVMIsoImport(request);
+      await _repository.updateVMIsoImport(request);
     });
   }
 
@@ -352,40 +358,40 @@ class VMService extends BaseComponent {
 
   Future<List<VMNetworkItem>> listNetworks() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).listVMNetworks();
-      return response.data ?? const <VMNetworkItem>[];
+      final data = await _repository.listVMNetworks();
+      return data ?? const <VMNetworkItem>[];
     });
   }
 
   Future<List<VMNetworkBridgeItem>> listNetworkBridges() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).listVMNetworkBridges();
-      return response.data ?? const <VMNetworkBridgeItem>[];
+      final data = await _repository.listVMNetworkBridges();
+      return data ?? const <VMNetworkBridgeItem>[];
     });
   }
 
   Future<List<VMNetworkInterfaceItem>> listNetworkInterfaces() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).listVMNetworkInterfaces();
-      return response.data ?? const <VMNetworkInterfaceItem>[];
+      final data = await _repository.listVMNetworkInterfaces();
+      return data ?? const <VMNetworkInterfaceItem>[];
     });
   }
 
   Future<void> createNetwork(VMNetworkCreate request) {
     return runGuarded(() async {
-      await (await _ensureApi()).createVMNetwork(request);
+      await _repository.createVMNetwork(request);
     });
   }
 
   Future<void> updateNetwork(VMNetworkUpdate request) {
     return runGuarded(() async {
-      await (await _ensureApi()).updateVMNetwork(request);
+      await _repository.updateVMNetwork(request);
     });
   }
 
   Future<void> deleteNetwork(int id) {
     return runGuarded(() async {
-      await (await _ensureApi()).deleteVMNetwork(VMResourceDelete(id: id));
+      await _repository.deleteVMNetwork(VMResourceDelete(id: id));
     });
   }
 
@@ -393,26 +399,26 @@ class VMService extends BaseComponent {
 
   Future<List<VMStorageItem>> listStorages() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).listVMStorages();
-      return response.data ?? const <VMStorageItem>[];
+      final data = await _repository.listVMStorages();
+      return data ?? const <VMStorageItem>[];
     });
   }
 
   Future<void> createStorage(VMStorageCreate request) {
     return runGuarded(() async {
-      await (await _ensureApi()).createVMStorage(request);
+      await _repository.createVMStorage(request);
     });
   }
 
   Future<void> updateStorage(VMStorageUpdate request) {
     return runGuarded(() async {
-      await (await _ensureApi()).updateVMStorage(request);
+      await _repository.updateVMStorage(request);
     });
   }
 
   Future<void> deleteStorage(int id) {
     return runGuarded(() async {
-      await (await _ensureApi()).deleteVMStorage(VMResourceDelete(id: id));
+      await _repository.deleteVMStorage(VMResourceDelete(id: id));
     });
   }
 
@@ -420,16 +426,16 @@ class VMService extends BaseComponent {
 
   Future<List<VMOrphanItem>> scanOrphans() {
     return runGuarded(() async {
-      final response = await (await _ensureApi()).scanVMOrphans();
-      return response.data ?? const <VMOrphanItem>[];
+      final data = await _repository.scanVMOrphans();
+      return data ?? const <VMOrphanItem>[];
     });
   }
 
   Future<List<VMOrphanItem>> cleanOrphans(List<VMOrphanItem> items) {
     return runGuarded(() async {
-      final response = await (await _ensureApi())
-          .cleanVMOrphans(VMOrphanClean(items: items));
-      return response.data ?? const <VMOrphanItem>[];
+      final data =
+          await _repository.cleanVMOrphans(VMOrphanClean(items: items));
+      return data ?? const <VMOrphanItem>[];
     });
   }
 }
