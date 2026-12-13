@@ -18,7 +18,7 @@
 | 指标 | 当前值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
-| 架构守卫 | 29 项全部通过 | `run_all_guards.dart` |
+| 架构守卫 | 30 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
 | `core_to_features` | 126 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
@@ -819,6 +819,37 @@
 | `test_runner ui` | 768 例增到 787 例，全部通过，82.4 秒 |
 | `test_runner unit` | 1946 通过、4 跳过、0 失败，105.2 秒 |
 | 用例有效性对照 | 数据库那轮临时去掉一个按钮的 `tooltip` 并缩到 32×32，两组用例分别报出违规，恢复后全绿 |
+
+### E-35 紧凑密度存量守卫（2026-12-14）
+
+**痛点**：上一轮在应用卡发现的命中区缺陷来自 `VisualDensity.compact`，它把 Material 填充命中区从 48 压到 40。逐页走查能发现，但新代码随时会再引入；当时全仓还有 24 处。
+
+**做法**：新建守卫 `test/scripts/check_compact_density.dart`，扫描 `lib/` 下 `VisualDensity.compact` 的出现位置与次数，与 `test/scripts/compact_density_baseline.txt` 比对：
+
+- 超出基线即失败，并打印是哪个文件多了几处。
+- 低于基线时通过并提示下调基线。
+- 文件整体消失同样计入下降清单。
+
+守卫注册为第 30 项。
+
+**存量分布**：
+
+| 文件 | 处数 |
+| --- | --- |
+| `lib/shared/widgets/log_viewer/log_toolbar.dart` | 3 |
+| `lib/features/runtimes/widgets/runtime_summary_card_widget.dart` | 3 |
+| `lib/features/backups/` 两张卡、`cronjobs`、`processes`、`script_library` 各卡 | 各 2 |
+| 其余 6 个文件 | 各 1 |
+
+**反向验证**：临时在 `adaptive_layout.dart` 里加一处 `VisualDensity.compact`，守卫退出 1 并打印「现有 2 次，基线 1 次」；用文件编辑工具撤回后退出 0 且输出 24 处。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `dart analyze` 两个脚本 | 0 issue |
+| `run_all_guards` | **30 项**通过、0 失败；`test_runner unit` 1946 通过、4 跳过，107.2 秒；`test_runner ui` 787 通过，83.8 秒 |
+| 守卫基线值 | 24 处、14 个文件 |
 
 ## 待确认
 
