@@ -83,6 +83,8 @@ class AppSettingsController extends ChangeNotifier with SafeChangeNotifier {
     if (_uiRenderMode != UIRenderMode.native) _nativeHostMissing = false;
     // 同步刷新渲染策略；界面经 notifyListeners 重建，切换无需重启。
     UIRenderPolicy.applyMode(_uiRenderMode);
+    notifyListeners();
+    // 界面先完成切换；预热在后台进行，点击与首帧都不等待 shader 编译。
     if (_uiRenderMode == UIRenderMode.liquidGlass) {
       unawaited(
         GlassPrewarm.ensure().catchError((Object error, StackTrace stackTrace) {
@@ -95,6 +97,5 @@ class AppSettingsController extends ChangeNotifier with SafeChangeNotifier {
         }),
       );
     }
-    notifyListeners();
   }
 }

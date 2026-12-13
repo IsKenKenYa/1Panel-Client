@@ -47,6 +47,26 @@ import 'features/shell/connection_service_providers.dart';
 import 'features/shell/server_route_observer.dart';
 import 'features/shell/controllers/pinned_modules_controller.dart';
 
+/// `--dart-define=STARTUP_BENCH=true` 时在 Release 也输出一条启动汇总日志。
+const bool _startupBenchEnabled = bool.fromEnvironment('STARTUP_BENCH');
+
+void _logStartupBenchmark({
+  required int engineReadyMs,
+  required int settingsReadyMs,
+  required int firstFrameMs,
+  required int postFrameReadyMs,
+}) {
+  if (!_startupBenchEnabled) return;
+  // warning 级别在 Release 的默认过滤里仍然可见；只记录耗时，不含任何连接信息。
+  appLogger.wWithPackage(
+    'main',
+    'startupBench engineReady=${engineReadyMs}ms '
+        'settingsReady=${settingsReadyMs}ms '
+        'firstFrame=${firstFrameMs}ms '
+        'postFrameReady=${postFrameReadyMs}ms',
+  );
+}
+
 void main() async {
   final startupWatch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
@@ -171,13 +191,16 @@ void main() async {
       ..markNativeHostMissing(value: nativeHostMissing);
     final appearance = ThemeController(preferencesService: prefs);
     await Future.wait([settings.load(), appearance.load()]);
+    final settingsReadyMs = startupWatch.elapsedMilliseconds;
     appLogger.iWithPackage(
       'main',
       'startup engineReady=${engineReadyMs}ms '
-          'settingsReady=${startupWatch.elapsedMilliseconds}ms',
+          'settingsReady=${settingsReadyMs}ms',
     );
     final appShell = AppBootstrap(
       startupWatch: startupWatch,
+      engineReadyMs: engineReadyMs,
+      settingsReadyMs: settingsReadyMs,
       child: MyApp(initialSettings: initialSettings),
     );
     final app = MultiProvider(
@@ -242,10 +265,16 @@ class AppBootstrap extends StatefulWidget {
     super.key,
     required this.child,
     required this.startupWatch,
+    required this.engineReadyMs,
+    required this.settingsReadyMs,
   });
 
   final Widget child;
   final Stopwatch startupWatch;
+
+  /// 首帧前已完成的启动阶段耗时；仅在 STARTUP_BENCH 汇总里使用。
+  final int engineReadyMs;
+  final int settingsReadyMs;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -273,36 +302,42 @@ class _AppBootstrapState extends State<AppBootstrap>
         }
       }
 
+      final firstFrameMs = widget.startupWatch.elapsedMilliseconds;
       appLogger.iWithPackage(
         'main',
-        'startup firstFrame=${widget.startupWatch.elapsedMilliseconds}ms',
+        'startup firstFrame=${firstFrameMs}ms',
       );
-      await guarded('appLock', () => context.read<AppLockController>().load());
+      final appLock = context.read<AppLockController>();
+      final currentServer = context.read<CurrentServerController>();
+      final pinnedModules = context.read<PinnedModulesController>();
+      final transferManager = context.read<TransferManager>();
+      final appUpdate = context.read<AppUpdateController>();
+
+      // 应用锁必须先完成，解锁之前不暴露面板数据；其余任务彼此独立，
+      // 按依赖并发执行：下载器初始化完成后才启动传输管理器。
+      await guarded('appLock', appLock.load);
       if (!mounted) return;
-      await guarded(
-        'currentServer',
-        () => context.read<CurrentServerController>().ensureLoaded(),
-      );
-      if (!mounted) return;
-      await guarded(
-        'pinnedModules',
-        () => context.read<PinnedModulesController>().load(),
-      );
-      if (!mounted) return;
-      await guarded('downloader', () async {
+      final downloaderReady = guarded('downloader', () async {
         if (PlatformCapabilities.current().supportsBackgroundDownloader) {
-          await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+          await FlutterDownloader.initialize(
+            debug: kDebugMode,
+            ignoreSsl: true,
+          );
         }
       });
-      if (!mounted) return;
-      await guarded(
-        'transferManager',
-        () async => context.read<TransferManager>().init(),
-      );
-      if (!mounted) return;
-      await guarded(
-        'appUpdate',
-        () => context.read<AppUpdateController>().maybeAutoCheck(),
+      await Future.wait<void>([
+        guarded('currentServer', currentServer.ensureLoaded),
+        guarded('pinnedModules', pinnedModules.load),
+        downloaderReady.then(
+          (_) => guarded('transferManager', () async => transferManager.init()),
+        ),
+        guarded('appUpdate', appUpdate.maybeAutoCheck),
+      ]);
+      _logStartupBenchmark(
+        engineReadyMs: widget.engineReadyMs,
+        settingsReadyMs: widget.settingsReadyMs,
+        firstFrameMs: firstFrameMs,
+        postFrameReadyMs: widget.startupWatch.elapsedMilliseconds,
       );
       appLogger.iWithPackage(
         'main',
