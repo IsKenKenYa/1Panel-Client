@@ -13,8 +13,8 @@ import '../../data/models/ssh_cert_models.dart';
 import '../../data/models/ssh_log_models.dart';
 import '../../data/models/ssh_session_models.dart';
 import '../../data/models/toolbox_models.dart';
+import '../../data/repositories/firewall_repository.dart';
 import '../../data/repositories/host_asset_repository.dart';
-import '../../features/firewall/firewall_v2_service.dart';
 import '../../features/host_assets/services/host_asset_service.dart';
 import '../../features/processes/services/process_service.dart';
 import '../../features/ssh/services/ssh_service.dart';
@@ -42,7 +42,7 @@ class NativeChannelHarmonyHost {
       case 'getNativeHostFirewallInventory':
         final config = await ApiConfigManager.getCurrentConfig();
         if (config == null) throw const NoServerConfiguredException();
-        final result = await FirewallV2Service().searchRuleInventory(
+        final result = await FirewallRepository().searchRuleInventory(
           page: args['page'] as int? ?? 1,
           pageSize: args['pageSize'] as int? ?? 20,
           info: args['info'] as String?,

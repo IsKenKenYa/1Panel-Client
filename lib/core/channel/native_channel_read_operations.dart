@@ -8,8 +8,8 @@ import '../network/network_exceptions.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../data/models/logs_models.dart';
 import '../../data/models/task_log_models.dart';
+import '../../data/repositories/firewall_repository.dart';
 import '../../features/firewall/firewall_service.dart';
-import '../../features/firewall/firewall_v2_service.dart';
 import '../../features/logs/services/logs_service.dart';
 import '../../features/openresty/services/openresty_service.dart';
 import '../../features/script_library/services/script_library_service.dart';
@@ -336,23 +336,23 @@ class NativeChannelOperationsReadHandlers {
 
   /// V2 转发分区：基础信息与结构化转发规则。
   static Future<dynamic> getFirewallV2Forward(dynamic arguments) async {
-    final service = FirewallV2Service();
-    final base = await service.loadForwardBase();
-    final rules = await service.searchForwardRules(pageSize: 100);
+    final repository = FirewallRepository();
+    final base = await repository.loadForwardBase();
+    final rules = await repository.searchForwardRules(pageSize: 100);
     return firewallForwardPayload(base, rules);
   }
 
   /// V2 Docker 分区：基础信息、策略与发布端口。
   static Future<dynamic> getFirewallV2Docker(dynamic arguments) async {
-    final service = FirewallV2Service();
-    final ports = await service.loadDockerPorts();
-    final endpoints = await service.loadDockerEndpoints();
+    final repository = FirewallRepository();
+    final ports = await repository.loadDockerPorts();
+    final endpoints = await repository.loadDockerEndpoints();
     return firewallDockerPayload(ports, endpoints);
   }
 
   /// V2 设置分区：配置、端口白名单与后端分组。
   static Future<dynamic> getFirewallV2Settings(dynamic arguments) async {
-    final settings = await FirewallV2Service().loadSettings();
+    final settings = await FirewallRepository().loadSettings();
     return firewallSettingsPayload(settings);
   }
 }

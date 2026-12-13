@@ -1,10 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/firewall/firewall_v2_service.dart';
+import 'package:onepanel_client/data/repositories/firewall_repository.dart';
 import 'package:onepanel_client/features/firewall/providers/firewall_v2_provider.dart';
 
-class _FakeFirewallV2Service extends FirewallV2Service {
-  _FakeFirewallV2Service() : super(api: null);
-
+class _FakeFirewallRepository extends FirewallRepository {
   bool fail = false;
   int settingsLoads = 0;
   int ruleLoads = 0;
@@ -77,18 +75,18 @@ class _FakeFirewallV2Service extends FirewallV2Service {
 
 void main() {
   group('FirewallV2Provider', () {
-    late _FakeFirewallV2Service service;
+    late _FakeFirewallRepository repository;
     late FirewallV2Provider provider;
 
     setUp(() {
-      service = _FakeFirewallV2Service();
-      provider = FirewallV2Provider(service: service);
+      repository = _FakeFirewallRepository();
+      provider = FirewallV2Provider(repository: repository);
     });
 
     test('loadSettings_populatesSettings', () async {
       await provider.loadSettings();
 
-      expect(service.settingsLoads, 1);
+      expect(repository.settingsLoads, 1);
       expect(provider.settings['ipv6Enabled'], isTrue);
       expect(provider.settings['panelPort'], '26314');
       expect(provider.error, isNull);
@@ -98,22 +96,22 @@ void main() {
     test('loadRuleInventory_populatesInventory', () async {
       await provider.loadRuleInventory(info: '22');
 
-      expect(service.ruleLoads, 1);
+      expect(repository.ruleLoads, 1);
       expect(provider.ruleInventory['total'], 2);
     });
 
     test('loadRuleBackups_passesSubsystem', () async {
       await provider.loadRuleBackups('system');
 
-      expect(service.backupLoads, 1);
-      expect(service.lastBackupSubsystem, 'system');
+      expect(repository.backupLoads, 1);
+      expect(repository.lastBackupSubsystem, 'system');
       expect(provider.ruleBackups['directory'], '/backup');
     });
 
     test('loadForward_populatesBaseAndRules', () async {
       await provider.loadForward();
 
-      expect(service.forwardLoads, 1);
+      expect(repository.forwardLoads, 1);
       expect(provider.forwardBase['isActive'], isTrue);
       expect(provider.forwardRules['total'], 1);
     });
@@ -121,13 +119,13 @@ void main() {
     test('loadDocker_populatesPortsAndEndpoints', () async {
       await provider.loadDocker();
 
-      expect(service.dockerLoads, 1);
+      expect(repository.dockerLoads, 1);
       expect(provider.dockerPorts['base'], isNotNull);
       expect(provider.dockerEndpoints.length, 1);
     });
 
     test('loadSettings_onFailure_setsErrorAndStopsLoading', () async {
-      service.fail = true;
+      repository.fail = true;
 
       await provider.loadSettings();
 

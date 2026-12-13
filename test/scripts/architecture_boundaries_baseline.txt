@@ -23,6 +23,8 @@
 # 核心层对功能层的依赖由 140 降到 138。
 # 2026-12-14：网站模板服务删除、能力归口 WebsiteRepository 后，原生通道
 # 改为引用数据层，核心层对功能层的依赖由 138 降到 137。
+# 2026-12-14：防火墙 V2 服务删除、能力归口 FirewallRepository 后，两个原生
+# 通道文件改为引用数据层，核心层对功能层的依赖由 137 降到 135。
 feature_to_shell 0
-core_to_features 137
+core_to_features 135
 feature_reexport_core 0

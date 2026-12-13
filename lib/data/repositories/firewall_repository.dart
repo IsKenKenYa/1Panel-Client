@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:onepanel_client/api/v2/firewall_v2.dart';
 import 'package:onepanel_client/api/v2/task_log_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
+import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/firewall_models.dart';
@@ -10,7 +13,24 @@ import 'package:onepanel_client/data/models/task_log_models.dart';
 
 /// Firewall repository wrapping the typed V2 API client.
 class FirewallRepository {
-  const FirewallRepository();
+  const FirewallRepository({FirewallV2Api? api, ReadQueryCache? cache})
+      : _api = api,
+        _cache = cache;
+
+  final FirewallV2Api? _api;
+  final ReadQueryCache? _cache;
+
+  Future<FirewallV2Api> _ensureApi() async =>
+      _api ?? await ApiClientManager.instance.getFirewallApi();
+
+  ReadQueryCache get _readCache => _cache ?? ReadQueryCache.instance;
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'firewall', resource);
+
+  Future<void> _invalidate() async {
+    _readCache.invalidatePrefix(_key(await readQueryServerKey(), ''));
+  }
 
   Future<Map<String, dynamic>?> loadV2SettingsIfSupported(
     FirewallV2Api api,
@@ -30,6 +50,23 @@ class FirewallRepository {
     }
   }
 
+  Future<Map<String, dynamic>> loadSettings() async {
+    final serverKey = await readQueryServerKey();
+    return _readCache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'settings'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _ensureApi();
+        final settings = await loadV2SettingsIfSupported(api);
+        if (settings == null) {
+          // 端点不存在时保持失败语义，不静默返回空设置伪装成功。
+          throw const EndpointNotFoundException('Firewall V2 settings unsupported');
+        }
+        return settings;
+      },
+    );
+  }
+
   Future<void> createRules(
     FirewallV2Api api,
     TaskLogV2Api taskLogs,
@@ -37,6 +74,7 @@ class FirewallRepository {
   ) async {
     final taskId = await api.createFirewallV2Rules(request);
     await _waitForTask(taskLogs, taskId);
+    await _invalidate();
   }
 
   Future<void> deleteInventoryRules(
@@ -79,12 +117,10 @@ class FirewallRepository {
     final taskId = result['taskID'];
     if (result['queued'] == true && taskId is String && taskId.isNotEmpty) {
       await _waitForTask(taskLogs, taskId);
-    } else if (managed.isNotEmpty &&
+    } else if (!(managed.isNotEmpty &&
         result['queued'] != true &&
         result['succeeded'] == targets.length &&
-        result['failed'] == 0) {
-      return;
-    } else {
+        result['failed'] == 0)) {
       final errors = result['errors'];
       if (errors is List && errors.isNotEmpty) {
         throw StateError('Firewall rule deletion failed. $errors');
@@ -93,6 +129,7 @@ class FirewallRepository {
         'The firewall deletion could not be confirmed. Refresh the list and check task logs before trying again.',
       );
     }
+    await _invalidate();
   }
 
   Future<void> _waitForTask(TaskLogV2Api taskLogs, String taskId) async {
@@ -181,6 +218,22 @@ class FirewallRepository {
     String? serverId,
     bool all = false,
   }) async {
+    final inventory =
+        await _searchInventoryRaw(api, request, settings, all: all);
+    if (inventory == null) {
+      throw const FormatException('Invalid firewall inventory response.');
+    }
+    return FirewallRuleInventoryResponse.fromJson(inventory,
+        serverId: serverId);
+  }
+
+  /// 规则清单的原始响应；调用方按需解析或直接返回给原生通道。
+  Future<Map<String, dynamic>?> _searchInventoryRaw(
+    FirewallV2Api api,
+    FirewallRuleSearch request,
+    Map<String, dynamic> settings, {
+    bool all = false,
+  }) async {
     final system = settings['system'];
     final provider = system is Map ? system['selected'] : null;
     if (provider is! String || provider.isEmpty) {
@@ -190,12 +243,97 @@ class FirewallRepository {
       FirewallRuleInventoryRequest.forSearch(request,
           provider: provider, all: all),
     );
-    final inventory = response.data;
-    if (inventory == null) {
-      throw const FormatException('Invalid firewall inventory response.');
-    }
-    return FirewallRuleInventoryResponse.fromJson(inventory,
-        serverId: serverId);
+    return response.data;
+  }
+
+  Future<Map<String, dynamic>> searchRuleInventory({
+    int page = 1,
+    int pageSize = 20,
+    String? info,
+  }) async {
+    final serverKey = await readQueryServerKey();
+    return _readCache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'ruleInventory|$page|$pageSize|${info ?? ''}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureApi();
+        final settings = await loadSettings();
+        return await _searchInventoryRaw(
+              api,
+              FirewallRuleSearch(page: page, pageSize: pageSize, info: info),
+              settings,
+            ) ??
+            <String, dynamic>{};
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> loadRuleBackups(String subsystem) async {
+    final serverKey = await readQueryServerKey();
+    return _readCache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'ruleBackups|$subsystem'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.loadFirewallRuleBackups(subsystem)).data ??
+            <String, dynamic>{};
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> loadForwardBase() async {
+    final serverKey = await readQueryServerKey();
+    return _readCache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'forwardBase'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.loadFirewallForwardBase()).data ?? <String, dynamic>{};
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> searchForwardRules({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final serverKey = await readQueryServerKey();
+    return _readCache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'forwardRules|$page|$pageSize'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.searchFirewallForwardRules(
+                  FirewallForwardSearchRequest(page: page, pageSize: pageSize),
+                ))
+                .data ??
+            <String, dynamic>{};
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> loadDockerPorts() async {
+    final serverKey = await readQueryServerKey();
+    return _readCache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'dockerPorts'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.loadFirewallDockerPorts()).data ?? <String, dynamic>{};
+      },
+    );
+  }
+
+  Future<List<dynamic>> loadDockerEndpoints() async {
+    final serverKey = await readQueryServerKey();
+    return _readCache.run<List<dynamic>>(
+      key: _key(serverKey, 'dockerEndpoints'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _ensureApi();
+        return (await api.loadFirewallDockerEndpoints()).data ?? <dynamic>[];
+      },
+    );
   }
 
   Future<void> operateFirewall(
@@ -203,6 +341,7 @@ class FirewallRepository {
     FirewallOperation operation,
   ) async {
     await api.operateFirewall(operation);
+    await _invalidate();
   }
 
   Future<void> operatePortRule(
@@ -210,6 +349,7 @@ class FirewallRepository {
     FirewallPortRulePayload payload,
   ) async {
     await api.operatePort(payload.toJson());
+    await _invalidate();
   }
 
   Future<void> operateIpRule(
@@ -217,6 +357,7 @@ class FirewallRepository {
     FirewallIpRulePayload payload,
   ) async {
     await api.operateIp(payload.toJson());
+    await _invalidate();
   }
 
   Future<void> updatePortRule(
@@ -224,6 +365,7 @@ class FirewallRepository {
     FirewallUpdatePortRequest request,
   ) async {
     await api.updatePort(request.toJson());
+    await _invalidate();
   }
 
   Future<void> updateIpRule(
@@ -231,6 +373,7 @@ class FirewallRepository {
     FirewallUpdateIpRequest request,
   ) async {
     await api.updateAddr(request.toJson());
+    await _invalidate();
   }
 
   Future<void> updateDescription(
@@ -238,6 +381,7 @@ class FirewallRepository {
     FirewallDescriptionUpdate request,
   ) async {
     await api.updateDescription(request.toJson());
+    await _invalidate();
   }
 
   Future<void> batchOperate(
@@ -245,6 +389,7 @@ class FirewallRepository {
     FirewallBatchRuleRequest request,
   ) async {
     await api.batchOperate(request.toJson());
+    await _invalidate();
   }
 
   Future<FirewallFilterChainStatus> loadFilterChainStatus(
@@ -281,6 +426,7 @@ class FirewallRepository {
     FirewallFilterChainOperation request,
   ) async {
     await api.operateFilterChain(request);
+    await _invalidate();
   }
 
   Future<void> operateFilterRule(
@@ -288,6 +434,7 @@ class FirewallRepository {
     FirewallFilterRuleOperation request,
   ) async {
     await api.operateFilterRule(request);
+    await _invalidate();
   }
 
   Future<void> batchOperateFilterRules(
@@ -295,6 +442,7 @@ class FirewallRepository {
     FirewallFilterBatchOperation request,
   ) async {
     await api.batchOperateFilterRules(request);
+    await _invalidate();
   }
 
   Future<void> operateForwardRules(
@@ -302,6 +450,7 @@ class FirewallRepository {
     FirewallForwardOperateRequest request,
   ) async {
     await api.operateForwardRules(request);
+    await _invalidate();
   }
 
   Future<void> enableForwarding(
@@ -309,6 +458,7 @@ class FirewallRepository {
     FirewallForwardEnableRequest request,
   ) async {
     await api.enableFirewallForwarding(request);
+    await _invalidate();
   }
 
   Future<void> operateFirewallForwardRules(
@@ -316,6 +466,7 @@ class FirewallRepository {
     FirewallForwardOperateV2Request request,
   ) async {
     await api.operateFirewallForwardRules(request);
+    await _invalidate();
   }
 
   Future<void> operateDockerGuard(
@@ -323,6 +474,7 @@ class FirewallRepository {
     FirewallDockerOperation request,
   ) async {
     await api.operateFirewallDockerGuard(request);
+    await _invalidate();
   }
 
   Future<void> batchUpsertDockerPolicies(
@@ -330,6 +482,7 @@ class FirewallRepository {
     FirewallDockerPolicyBatch request,
   ) async {
     await api.batchUpsertFirewallDockerPolicies(request);
+    await _invalidate();
   }
 
   Future<void> batchDeleteDockerPolicies(
@@ -337,6 +490,7 @@ class FirewallRepository {
     FirewallDockerPolicyBatchDelete request,
   ) async {
     await api.batchDeleteFirewallDockerPolicies(request);
+    await _invalidate();
   }
 
   Future<void> updateIPv6(
@@ -344,6 +498,7 @@ class FirewallRepository {
     FirewallIPv6Operation request,
   ) async {
     await api.updateFirewallIPv6(request);
+    await _invalidate();
   }
 
   Future<void> operateBackend(
@@ -351,6 +506,7 @@ class FirewallRepository {
     FirewallBackendOperation request,
   ) async {
     await api.operateFirewallBackend(request);
+    await _invalidate();
   }
 
   Future<void> createPortWhitelist(
@@ -358,6 +514,7 @@ class FirewallRepository {
     FirewallPortWhitelistOperation request,
   ) async {
     await api.createFirewallPortWhitelist(request);
+    await _invalidate();
   }
 
   Future<void> updatePortWhitelist(
@@ -365,6 +522,7 @@ class FirewallRepository {
     FirewallPortWhitelistUpdate request,
   ) async {
     await api.updateFirewallPortWhitelist(request);
+    await _invalidate();
   }
 
   Future<void> deletePortWhitelist(
@@ -372,5 +530,6 @@ class FirewallRepository {
     FirewallPortWhitelistOperation request,
   ) async {
     await api.deleteFirewallPortWhitelist(request);
+    await _invalidate();
   }
 }

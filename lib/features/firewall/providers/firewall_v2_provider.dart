@@ -1,14 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
-
-import '../firewall_v2_service.dart';
+import 'package:onepanel_client/data/repositories/firewall_repository.dart';
 
 class FirewallV2Provider extends ChangeNotifier with SafeChangeNotifier {
-  FirewallV2Provider({FirewallV2Service? service})
-      : _service = service ?? FirewallV2Service();
+  FirewallV2Provider({FirewallRepository? repository})
+      : _repository = repository ?? const FirewallRepository();
 
-  final FirewallV2Service _service;
+  final FirewallRepository _repository;
 
   bool isLoading = false;
   String? error;
@@ -35,24 +34,24 @@ class FirewallV2Provider extends ChangeNotifier with SafeChangeNotifier {
   }
 
   Future<void> loadSettings() => _run(() async {
-        settings = await _service.loadSettings();
+        settings = await _repository.loadSettings();
       });
 
   Future<void> loadRuleInventory({String? info}) => _run(() async {
-        ruleInventory = await _service.searchRuleInventory(info: info);
+        ruleInventory = await _repository.searchRuleInventory(info: info);
       });
 
   Future<void> loadRuleBackups(String subsystem) => _run(() async {
-        ruleBackups = await _service.loadRuleBackups(subsystem);
+        ruleBackups = await _repository.loadRuleBackups(subsystem);
       });
 
   Future<void> loadForward() => _run(() async {
-        forwardBase = await _service.loadForwardBase();
-        forwardRules = await _service.searchForwardRules();
+        forwardBase = await _repository.loadForwardBase();
+        forwardRules = await _repository.searchForwardRules();
       });
 
   Future<void> loadDocker() => _run(() async {
-        dockerPorts = await _service.loadDockerPorts();
-        dockerEndpoints = await _service.loadDockerEndpoints();
+        dockerPorts = await _repository.loadDockerPorts();
+        dockerEndpoints = await _repository.loadDockerEndpoints();
       });
 }

@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/website_template_models.dart';
+import 'package:onepanel_client/data/repositories/firewall_repository.dart';
 import 'package:onepanel_client/data/repositories/website_repository.dart';
-import 'package:onepanel_client/features/firewall/firewall_v2_service.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_page.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_section_page.dart';
 import 'package:onepanel_client/features/firewall/providers/firewall_v2_provider.dart';
@@ -109,9 +109,7 @@ class _FakeWebsiteTemplateRepository extends WebsiteRepository {
   Future<void> deleteOutput(int id) async {}
 }
 
-class _FakeFirewallV2Service extends FirewallV2Service {
-  _FakeFirewallV2Service() : super(api: null);
-
+class _FakeFirewallRepository extends FirewallRepository {
   @override
   Future<Map<String, dynamic>> loadSettings() async =>
       <String, dynamic>{'ipv6Enabled': true, 'panelPort': '26314'};
@@ -243,7 +241,7 @@ void main() {
   });
 
   testWidgets('FirewallV2SectionPage renders settings data', (tester) async {
-    final provider = FirewallV2Provider(service: _FakeFirewallV2Service());
+    final provider = FirewallV2Provider(repository: _FakeFirewallRepository());
     await provider.loadSettings();
 
     await tester.pumpWidget(
