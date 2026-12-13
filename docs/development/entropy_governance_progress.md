@@ -25,7 +25,7 @@
 | 功能模块横向依赖 | 33 条边、39 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
-| 超过 500 行逻辑文件 | 51 个 | 同上 |
+| 超过 500 行逻辑文件 | 50 个 | 同上 |
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
@@ -46,8 +46,7 @@
 | 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
 | 7 | 超过 800 行界面文件分离 | 只剩 `installed_app_detail_page` 868 行 | 3 | 3 | 2 | 0.50 | 进行中（E-05、E-06、E-07、E-08 共分离四个页面） |
 | 8 | 超大状态类分离 | 四个已全部处理 | 3 | 3 | 2 | 0.50 | 已完成（E-10 至 E-13） |
-| 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 |
-| 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
+| 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 || 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
 | 11 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
 
 ## 迭代记录
@@ -310,6 +309,28 @@
 | 受影响测试（containers、monitoring、settings） | 115 例全部通过 |
 | `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，98.8 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，180.2 秒 |
+
+### E-14 路由注册表分离（2026-12-14）
+
+**痛点**：`app_route_entries.dart` 1,457 行、201 条 import、144 条路由条目，是全仓最大的逻辑文件。新增一个页面要在近千行的映射里定位所属模块，两个模块的改动必然同时修改同一文件，多人并行时冲突面最大。
+
+**做法**：按功能模块分离到 `lib/config/routes/` 下 18 个模块文件，每个文件只 import 自己用到的页面与模型并导出 `buildXxxRouteEntries()`；`app_route_entries.dart` 只保留装配入口，用 18 条 `...buildXxxRouteEntries()` 合并。共用的 `shellAwareModuleEntry`、`readRouteArg`、`readRuntimeManageArgs`、`readDatabaseScope` 抽到 `route_entry_helpers.dart`，由入口文件 `export` 保持原导入路径可用，避免模块文件反向导入入口文件形成循环。
+
+**等价性证据**：改动前后各运行一次基线脚本，输出条目数与排序后的完整键列表，两次 `COUNT=144` 且键列表逐字符相同（`diff` 无输出）。按模块手工核算 6+7+3+5+7+25+13+10+5+7+13+9+12+4+8+3+3+4 等于 144，可排除跨模块重复键被覆盖。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `report_large_files` | 逻辑文件超过 500 行由 51 个降到 50 个，最大文件从 1,457 行变为 1,061 行 |
+| 路由相关测试（config、ui/routing） | 20 例全部通过 |
+| 路由条目 | 144 条，键列表与改造前逐字符一致 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，126.0 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，185.5 秒 |
+
+**剩余 50 个超过 500 行逻辑文件的构成**：以数据模型（`toolbox_models` 1,061、`setting_models` 892 等）与接口客户端（`ai_v2` 993、`website_v2` 845 等）为主，这些文件本身按业务域聚合，继续切分只增加跳转成本、不改善改动局部性，因此不再机械追逐数量指标，后续只处理职责确实混杂的文件。
 
 ## 待确认
 
