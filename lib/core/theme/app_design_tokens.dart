@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'generated_design_tokens.dart';
+
 class AppDesignTokens {
   const AppDesignTokens._();
 
@@ -10,11 +12,11 @@ class AppDesignTokens {
   /// M3 Expressive 大圆角：bottom sheet / dialog / 大型容器。
   static const double radiusXl = 28;
 
-  static const double spacingXs = 4;
-  static const double spacingSm = 8;
-  static const double spacingMd = 12;
-  static const double spacingLg = 16;
-  static const double spacingXl = 24;
+  static const double spacingXs = GeneratedDesignTokens.spacingXs;
+  static const double spacingSm = GeneratedDesignTokens.spacingSm;
+  static const double spacingMd = GeneratedDesignTokens.spacingMd;
+  static const double spacingLg = GeneratedDesignTokens.spacingLg;
+  static const double spacingXl = GeneratedDesignTokens.spacingXl;
 
   /// M3 Expressive 信息密度：列表卡行内边距收紧（原 pagePadding 16/24），
   /// 用于高密度数据列表（文件、容器、日志），常规表单卡片维持原值。
@@ -46,9 +48,9 @@ class AppDesignTokens {
   /// 且用户未选色时，以中性配色生成全套色彩角色。
   static const Color seedColor = Color(0xFF757575);
 
-  static const Color success = Color(0xFF16A34A);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color danger = Color(0xFFDC2626);
+  static const Color success = GeneratedDesignTokens.semanticSuccess;
+  static const Color warning = GeneratedDesignTokens.semanticWarning;
+  static const Color danger = GeneratedDesignTokens.semanticDanger;
 
   /// 模块入口与指标徽标的柔和语义色板（配合 SectionEntryIconBadge 深浅自动校正对比度）。
   static const Color accentBlue = Color(0xFF2563EB);

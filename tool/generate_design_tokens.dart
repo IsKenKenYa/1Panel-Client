@@ -1,0 +1,297 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+/// 设计令牌生成器：读取 `design/kenpanel-design-system/tokens.json`（W3C DTCG），
+/// 生成 `lib/core/theme/generated_design_tokens.dart`。
+///
+/// 用法：
+///   dart run tool/generate_design_tokens.dart
+///
+/// 生成内容只依赖 tokens.json，同一份 tokens.json 反复运行输出逐字节相同。
+/// `test/scripts/check_design_tokens.dart` 复用本文件的渲染函数在内存中重新生成并比对。
+const String tokensRelativePath = 'design/kenpanel-design-system/tokens.json';
+const String generatedRelativePath =
+    'lib/core/theme/generated_design_tokens.dart';
+
+/// 强调色令牌的四种用途，按固定顺序生成。
+const List<String> accentColorModes = <String>[
+  'light',
+  'dark',
+  'onLight',
+  'onDark',
+];
+
+const String _valueKey = r'$value';
+
+final RegExp _hexColorPattern = RegExp(r'^#[0-9a-fA-F]{6}$');
+final RegExp _identifierPattern = RegExp(r'^[A-Za-z][A-Za-z0-9]*$');
+
+void main() {
+  final root = Directory.current.absolute.path;
+  final tokensFile = File(p.join(root, tokensRelativePath));
+  if (!tokensFile.existsSync()) {
+    stderr.writeln('令牌文件不存在: ${tokensFile.path}');
+    exitCode = 2;
+    return;
+  }
+
+  final tokens = decodeTokens(tokensFile.readAsStringSync());
+  final generatedFile = File(p.join(root, generatedRelativePath));
+  generatedFile.parent.createSync(recursive: true);
+  generatedFile.writeAsStringSync(renderGeneratedDesignTokens(tokens));
+
+  final summary = summarizeDesignTokens(tokens);
+  stdout.writeln('已生成 ${generatedFile.path}');
+  stdout.writeln(
+    '令牌数量：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
+    '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条；'
+    '平台覆写 ${summary.platformKeys.length} 组'
+    '（${summary.platformKeys.join('、')}），由原生轨道各自消费。',
+  );
+}
+
+/// 解析 tokens.json 文本，顶层必须是 JSON 对象。
+Map<String, dynamic> decodeTokens(String source) {
+  final decoded = jsonDecode(source);
+  if (decoded is! Map<String, dynamic>) {
+    throw const FormatException('tokens.json 顶层结构应为 JSON 对象');
+  }
+  return decoded;
+}
+
+/// 生成 `generated_design_tokens.dart` 的完整内容。
+String renderGeneratedDesignTokens(Map<String, dynamic> tokens) {
+  final summary = summarizeDesignTokens(tokens);
+  final colors = _colorTokens(tokens);
+  final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
+  final typography = _typographyTokens(tokens);
+
+  final buffer = StringBuffer()
+    ..writeln(
+      '// 本文件由 tool/generate_design_tokens.dart 从 '
+      'design/kenpanel-design-system/tokens.json 生成，不要手改。',
+    )
+    ..writeln('// 重新生成：dart run tool/generate_design_tokens.dart')
+    ..writeln('// 一致性校验：dart run test/scripts/check_design_tokens.dart')
+    ..writeln('//')
+    ..writeln('// 平台覆写 platforms.* 由原生轨道各自消费，本文件不生成对应的 Flutter 常量：')
+    ..writeln('//   ${summary.platformKeys.join(' / ')}')
+    ..writeln('//')
+    ..writeln(
+      '// 令牌数量：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
+      '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条。',
+    )
+    ..writeln()
+    ..writeln("import 'package:flutter/material.dart';")
+    ..writeln()
+    ..writeln('class GeneratedDesignTokens {')
+    ..writeln('  const GeneratedDesignTokens._();');
+
+  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
+  buffer
+    ..writeln()
+    ..writeln('  // color.accent.*（light / dark / onLight / onDark）');
+  for (final color in colors.take(accentCount)) {
+    buffer.writeln(
+      '  static const Color ${color.name} = Color(0xFF${color.hex});',
+    );
+  }
+
+  buffer
+    ..writeln()
+    ..writeln('  // color.semantic.*');
+  for (final color in colors.skip(accentCount)) {
+    buffer.writeln(
+      '  static const Color ${color.name} = Color(0xFF${color.hex});',
+    );
+  }
+
+  buffer
+    ..writeln()
+    ..writeln('  // spacing.*');
+  for (final token in spacing) {
+    buffer.writeln(
+      '  static const double ${token.name} = ${_formatDimension(token.value)};',
+    );
+  }
+
+  buffer
+    ..writeln()
+    ..writeln('  // typography.scale.*');
+  for (final token in typography) {
+    buffer.writeln(
+      '  static const double ${token.name} = ${_formatDimension(token.value)};',
+    );
+  }
+
+  buffer.writeln('}');
+
+  return buffer.toString();
+}
+
+/// 汇总生成物覆盖的令牌数量与平台键。
+DesignTokenSummary summarizeDesignTokens(Map<String, dynamic> tokens) {
+  return DesignTokenSummary(
+    colorCount: _colorTokens(tokens).length,
+    spacingCount: _dimensionTokens(tokens, 'spacing', 'spacing').length,
+    typographyCount: _typographyTokens(tokens).length,
+    platformKeys: _platformKeys(tokens),
+  );
+}
+
+List<_ColorToken> _colorTokens(Map<String, dynamic> tokens) {
+  final colorGroup = _jsonObject(tokens, 'color');
+  final accent = _jsonObject(colorGroup, 'accent');
+  final semantic = _jsonObject(colorGroup, 'semantic');
+
+  final colors = <_ColorToken>[];
+  for (final key in _accentGroupKeys(tokens)) {
+    final group = _jsonObject(accent, key);
+    for (final mode in accentColorModes) {
+      final path = 'color.accent.$key.$mode';
+      colors.add(
+        _ColorToken(
+          name: _identifier(<String>['accent', key, mode], path),
+          hex: _hexColorValue(_jsonObject(group, mode, path), path),
+        ),
+      );
+    }
+  }
+  for (final entry in semantic.entries) {
+    final path = 'color.semantic.${entry.key}';
+    colors.add(
+      _ColorToken(
+        name: _identifier(<String>['semantic', entry.key], path),
+        hex: _hexColorValue(_jsonObject(semantic, entry.key, path), path),
+      ),
+    );
+  }
+  return colors;
+}
+
+List<String> _accentGroupKeys(Map<String, dynamic> tokens) {
+  return _jsonObject(_jsonObject(tokens, 'color'), 'accent').keys.toList();
+}
+
+List<_DimensionToken> _dimensionTokens(
+  Map<String, dynamic> tokens,
+  String group,
+  String prefix,
+) {
+  final groupObject = _jsonObject(tokens, group);
+  return <_DimensionToken>[
+    for (final entry in groupObject.entries)
+      _DimensionToken(
+        name: _identifier(<String>[prefix, entry.key], '$group.${entry.key}'),
+        value: _dimensionValue(
+          _jsonObject(groupObject, entry.key, '$group.${entry.key}'),
+          '$group.${entry.key}',
+        ),
+      ),
+  ];
+}
+
+List<_DimensionToken> _typographyTokens(Map<String, dynamic> tokens) {
+  final scale = _jsonObject(_jsonObject(tokens, 'typography'), 'scale');
+  final result = <_DimensionToken>[];
+  for (final entry in scale.entries) {
+    final path = 'typography.scale.${entry.key}';
+    result.add(
+      _DimensionToken(
+        name: _identifier(<String>['font', entry.key], path),
+        value: _dimensionValue(_jsonObject(scale, entry.key, path), path),
+      ),
+    );
+  }
+  return result;
+}
+
+List<String> _platformKeys(Map<String, dynamic> tokens) {
+  return _jsonObject(tokens, 'platforms').keys.toList();
+}
+
+Map<String, dynamic> _jsonObject(
+  Map<String, dynamic> parent,
+  String key, [
+  String? path,
+]) {
+  final value = parent[key];
+  if (value is! Map<String, dynamic>) {
+    throw FormatException(
+      path == null ? 'tokens.json 缺少 $key 分组' : '令牌 $path 应为 JSON 对象',
+    );
+  }
+  return value;
+}
+
+String _hexColorValue(Map<String, dynamic> token, String path) {
+  final value = token[_valueKey];
+  if (value is! String || !_hexColorPattern.hasMatch(value)) {
+    throw FormatException('令牌 $path 缺少 #RRGGBB 形式的颜色值');
+  }
+  return value.substring(1).toUpperCase();
+}
+
+double _dimensionValue(Map<String, dynamic> token, String path) {
+  final value = token[_valueKey];
+  if (value is! String || !value.endsWith('px')) {
+    throw FormatException('令牌 $path 缺少以 px 结尾的尺寸值');
+  }
+  return double.parse(value.substring(0, value.length - 2));
+}
+
+String _identifier(List<String> segments, String path) {
+  final buffer = StringBuffer(segments.first);
+  for (final segment in segments.skip(1)) {
+    buffer
+      ..write(segment.substring(0, 1).toUpperCase())
+      ..write(segment.substring(1));
+  }
+  final name = buffer.toString();
+  if (!_identifierPattern.hasMatch(name)) {
+    throw FormatException('令牌 $path 生成的 Dart 标识符非法: $name');
+  }
+  return name;
+}
+
+String _formatDimension(double value) {
+  if (value == value.roundToDouble()) {
+    return value.toInt().toString();
+  }
+  return value.toString();
+}
+
+/// 生成结果摘要，供生成器与守卫打印。
+class DesignTokenSummary {
+  const DesignTokenSummary({
+    required this.colorCount,
+    required this.spacingCount,
+    required this.typographyCount,
+    required this.platformKeys,
+  });
+
+  final int colorCount;
+  final int spacingCount;
+  final int typographyCount;
+  final List<String> platformKeys;
+
+  int get totalCount => colorCount + spacingCount + typographyCount;
+}
+
+/// 一个待生成的 Color 常量。
+class _ColorToken {
+  const _ColorToken({required this.name, required this.hex});
+
+  final String name;
+  final String hex;
+}
+
+/// 一个待生成的 double 常量。
+class _DimensionToken {
+  const _DimensionToken({required this.name, required this.value});
+
+  final String name;
+  final double value;
+}
