@@ -18,6 +18,7 @@ class BackupAccountService {
   Future<List<BackupAccountInfo>> searchAccounts({
     String? keyword,
     String? type,
+    bool forceRefresh = false,
   }) async {
     final result = await _repository.searchAccounts(
       BackupAccountSearchRequest(
@@ -26,6 +27,7 @@ class BackupAccountService {
         keyword: keyword,
         type: type,
       ),
+      forceRefresh: forceRefresh,
     );
     return result.items.map(_inflateInfo).toList(growable: false);
   }

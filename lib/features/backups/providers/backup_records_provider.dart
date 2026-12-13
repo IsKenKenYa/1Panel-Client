@@ -28,15 +28,18 @@ class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   bool get isMutating => _isMutating;
   bool get hasCronjobContext => _args?.cronjobId != null;
 
-  Future<void> initialize(BackupRecordsArgs? args) async {
+  Future<void> initialize(
+    BackupRecordsArgs? args, {
+    bool forceRefresh = false,
+  }) async {
     _args = args;
     _type = args?.type ?? 'app';
     _name = args?.name ?? '';
     _detailName = args?.detailName ?? '';
-    await load();
+    await load(forceRefresh: forceRefresh);
   }
 
-  Future<void> load() async {
+  Future<void> load({bool forceRefresh = false}) async {
     setLoading();
     try {
       _items = await _service.loadRecords(
@@ -44,6 +47,7 @@ class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
         type: _type,
         name: _name,
         detailName: _detailName,
+        forceRefresh: forceRefresh,
       );
       setSuccess(isEmpty: _items.isEmpty);
     } catch (error, stackTrace) {

@@ -22,10 +22,12 @@ class BackupRecordService {
     String type = 'app',
     String name = '',
     String detailName = '',
+    bool forceRefresh = false,
   }) async {
     final records = args?.cronjobId != null
         ? await _repository.searchRecordsByCronjob(
             BackupRecordByCronjobQuery(cronjobID: args!.cronjobId!),
+            forceRefresh: forceRefresh,
           )
         : await _repository.searchRecords(
             BackupRecordQuery(
@@ -33,6 +35,7 @@ class BackupRecordService {
               name: name,
               detailName: detailName,
             ),
+            forceRefresh: forceRefresh,
           );
     final sizeQuery = args?.cronjobId != null
         ? BackupRecordSizeQuery(type: 'cronjob', cronjobID: args!.cronjobId)

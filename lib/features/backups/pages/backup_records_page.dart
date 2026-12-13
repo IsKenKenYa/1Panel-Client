@@ -44,7 +44,10 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
         return ServerAwarePageScaffold(
           title: l10n.operationsBackupRecordsTitle,
           onServerChanged: () =>
-              context.read<BackupRecordsProvider>().initialize(widget.args),
+              context.read<BackupRecordsProvider>().initialize(
+                    widget.args,
+                    forceRefresh: true,
+                  ),
           actions: <Widget>[
             IconButton(
               onPressed: provider.isMutating ? null : _runBackup,
@@ -57,7 +60,9 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
               tooltip: l10n.backupRecordsFilterAction,
             ),
             IconButton(
-              onPressed: provider.isLoading ? null : provider.load,
+              onPressed: provider.isLoading
+                  ? null
+                  : () => provider.load(forceRefresh: true),
               icon: const Icon(Icons.refresh_outlined),
               tooltip: l10n.commonRefresh,
             ),
@@ -66,11 +71,11 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
             isLoading: provider.isLoading,
             isEmpty: provider.isEmpty,
             errorMessage: localizeBackupError(l10n, provider.errorMessage),
-            onRetry: provider.load,
+            onRetry: () => provider.load(forceRefresh: true),
             emptyTitle: l10n.backupRecordsEmptyTitle,
             emptyDescription: l10n.backupRecordsEmptyDescription,
             child: RefreshIndicator(
-              onRefresh: provider.load,
+              onRefresh: () => provider.load(forceRefresh: true),
               child: AdaptiveWidthContainer(
                 maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
                 child: ListView.separated(

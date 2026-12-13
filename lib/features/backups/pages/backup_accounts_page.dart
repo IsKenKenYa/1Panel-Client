@@ -56,7 +56,8 @@ class _BackupAccountsPageState extends State<BackupAccountsPage> {
         final l10n = context.l10n;
         return ServerAwarePageScaffold(
           title: l10n.operationsBackupsTitle,
-          onServerChanged: () => context.read<BackupAccountsProvider>().load(),
+          onServerChanged: () =>
+              context.read<BackupAccountsProvider>().load(forceRefresh: true),
           actions: <Widget>[
             PopupMenuButton<String?>(
               onSelected: (value) async {
@@ -77,7 +78,9 @@ class _BackupAccountsPageState extends State<BackupAccountsPage> {
               icon: const Icon(Icons.filter_alt_outlined),
             ),
             IconButton(
-              onPressed: provider.isLoading ? null : provider.load,
+              onPressed: provider.isLoading
+                  ? null
+                  : () => provider.load(forceRefresh: true),
               icon: const Icon(Icons.refresh_outlined),
               tooltip: l10n.commonRefresh,
             ),
@@ -133,11 +136,11 @@ class _BackupAccountsPageState extends State<BackupAccountsPage> {
                       l10n,
                       provider.errorMessage,
                     ),
-                    onRetry: provider.load,
+                    onRetry: () => provider.load(forceRefresh: true),
                     emptyTitle: l10n.backupAccountsEmptyTitle,
                     emptyDescription: l10n.backupAccountsEmptyDescription,
                     child: RefreshIndicator(
-                      onRefresh: provider.load,
+                      onRefresh: () => provider.load(forceRefresh: true),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           final columns = constraints.maxWidth >= 820 ? 2 : 1;

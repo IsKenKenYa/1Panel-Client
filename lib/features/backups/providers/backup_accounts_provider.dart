@@ -24,12 +24,13 @@ class BackupAccountsProvider extends ChangeNotifier with SafeChangeNotifier, Asy
   bool get isMutating => _isMutating;
   List<String> get availableTypes => _service.creatableProviderTypes();
 
-  Future<void> load() async {
+  Future<void> load({bool forceRefresh = false}) async {
     setLoading();
     try {
       _items = await _service.searchAccounts(
         keyword: _searchQuery.trim().isEmpty ? null : _searchQuery.trim(),
         type: _selectedType,
+        forceRefresh: forceRefresh,
       );
       setSuccess(isEmpty: _items.isEmpty);
     } catch (error, stackTrace) {
