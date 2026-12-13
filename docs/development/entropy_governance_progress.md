@@ -29,7 +29,7 @@
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
-| 单元门禁 | 1940 通过、4 跳过 | `test_runner.dart unit` |
+| 单元门禁 | 1946 通过、4 跳过 | `test_runner.dart unit` |
 | UI 门禁 | 729 通过 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
@@ -618,13 +618,33 @@
 
 **顺带修掉一处文档索引漂移**：上一轮补记文档后没有重新生成索引，`run_all_guards` 的文档索引检查因此失败。本轮重新生成并提交，索引与文档行数一致。
 
+### E-27 虚拟机服务改走仓库（2026-12-14）
+
+**痛点**：`VMService` 435 行、42 处直接取 `VMV2Api`，虚拟机列表、环境信息、ISO、模板、网络、存储池、快照与监控数据全部没有缓存；`VMRepository` 只有 24 行，是个空壳。
+
+**做法**：41 个 API 方法收进 `VMRepository`（24 行扩到 372 行），13 个只读方法接入缓存，25 个写方法后按 `vm` 前缀失效；`VMService` 只保留业务逻辑（任务编号校验、控制台地址拼装、请求参数组装、空值兜底、`runGuarded` 包裹），`_ensureApi()` 清零，对外签名与默认参数逐字不变，因此 32 处调用方一个都没改。
+
+两个检查类方法（健康检查、孤儿扫描）不缓存——它们由服务端现场探测，缓存会返回上一次的结论。磁盘没有独立端点，数据由 `getVMInfo(checkDisks: true)` 返回，缓存键里带上该标志位。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `grep -c "_ensureApi()" vm_service.dart` | **0** |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 29 项通过、0 失败 |
+| 新增缓存测试 | 6 例（13 个只读方法命中、参数分键、TTL 过期、写后失效、两个检查类不缓存、跨服务器隔离） |
+| 受影响测试（vm、data、channel） | 392 例通过、1 例跳过 |
+| `test_runner unit` | 退出 0，1946 通过、4 跳过、0 失败，107.1 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，185.3 秒 |
+
 ### 直连 API 的服务现状
 
 | 服务 | 行数 | 状态 |
 | --- | --- | --- |
-| `app_service` | 338 | 已改走仓库（E-26），不再持有 API 客户端 |
-| `vm_service` | 435 | 待迁 |
-| `container_service` | 571 | 待迁 |
+| `app_service` | 338 | 已改走仓库（E-26） |
+| `vm_service` | 441 | 已改走仓库（E-27） |
+| `container_service` | 571 | 待迁，容器与编排两处依赖，放最后 |
 
 ## 待确认
 
