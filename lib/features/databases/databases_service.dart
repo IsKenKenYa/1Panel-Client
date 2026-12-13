@@ -37,6 +37,7 @@ class DatabasesService {
     String? query,
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) {
     return _repository.searchByScope(
       scope: scope,
@@ -44,11 +45,15 @@ class DatabasesService {
       query: query,
       page: page,
       pageSize: pageSize,
+      forceRefresh: forceRefresh,
     );
   }
 
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) {
-    return _repository.loadDetail(item);
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) {
+    return _repository.loadDetail(item, forceRefresh: forceRefresh);
   }
 
   Future<void> submitForm(DatabaseFormInput input) {
@@ -59,8 +64,11 @@ class DatabasesService {
     return _repository.loadDatabaseItems(type);
   }
 
-  Future<List<DatabaseListItem>> loadDatabaseTargets(DatabaseScope scope) {
-    return _repository.loadDatabaseTargets(scope);
+  Future<List<DatabaseListItem>> loadDatabaseTargets(
+    DatabaseScope scope, {
+    bool forceRefresh = false,
+  }) {
+    return _repository.loadDatabaseTargets(scope, forceRefresh: forceRefresh);
   }
 
   Future<DatabaseBaseInfo> loadBaseInfo(DatabaseListItem item) {

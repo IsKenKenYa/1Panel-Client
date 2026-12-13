@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 
 import 'package:onepanel_client/api/v2/database_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
@@ -11,19 +13,36 @@ import 'package:onepanel_client/data/models/database_option_models.dart';
 import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class DatabaseRepository {
-  DatabaseRepository({ApiClientManager? clientManager, ApiConfig? config})
-      : _clientManager = clientManager ?? ApiClientManager.instance,
-        _config = config;
+  DatabaseRepository({
+    ApiClientManager? clientManager,
+    ApiConfig? config,
+    DatabaseV2Api? api,
+    ReadQueryCache? cache,
+  })  : _clientManager = clientManager ?? ApiClientManager.instance,
+        _config = config,
+        _api = api,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
   final ApiConfig? _config;
+  final DatabaseV2Api? _api;
+  final ReadQueryCache _cache;
   static const String _remoteDatabaseTypes =
       'mysql,mariadb,postgresql,mongodb,redis,redis-cluster';
 
   Future<DatabaseV2Api> _getApi() async {
+    final api = _api;
+    if (api != null) return api;
     final config = _config;
     if (config == null) return _clientManager.getDatabaseApi();
     return DatabaseV2Api(_clientManager.getClientForConfig(config));
+  }
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'databases', resource);
+
+  Future<void> _invalidate() async {
+    _cache.invalidatePrefix(_key(await readQueryServerKey(server: _config), ''));
   }
 
   Future<List<String>> checkRemoteDatabaseUnbind(int id) async {
@@ -65,6 +84,7 @@ class DatabaseRepository {
   Future<void> updateRedisPersistenceConf(Map<String, dynamic> request) async {
     final api = await _getApi();
     await api.updateRedisPersistenceConf(request);
+    await _invalidate();
   }
 
   Future<Map<String, dynamic>> getRemoteDatabase(String name) async {
@@ -80,11 +100,13 @@ class DatabaseRepository {
   Future<void> createRemoteDatabase(Map<String, dynamic> request) async {
     final api = await _getApi();
     await api.createRemoteDatabase(request);
+    await _invalidate();
   }
 
   Future<void> updateRemoteDatabase(Map<String, dynamic> request) async {
     final api = await _getApi();
     await api.updateRemoteDatabase(request);
+    await _invalidate();
   }
 
   Future<void> unbindRemoteDatabase(int id) async {
@@ -94,12 +116,24 @@ class DatabaseRepository {
       'deleteBackup': false,
       'forceDelete': false,
     });
+    await _invalidate();
   }
 
-  Future<List<DatabaseItemOption>> loadDatabaseItems(String type) async {
-    final api = await _getApi();
-    final response = await api.listDbItems(type);
-    return response.data ?? const <DatabaseItemOption>[];
+  Future<List<DatabaseItemOption>> loadDatabaseItems(
+    String type, {
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await readQueryServerKey(server: _config);
+    return _cache.run<List<DatabaseItemOption>>(
+      key: _key(serverKey, 'items|$type'),
+      ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.listDbItems(type);
+        return response.data ?? const <DatabaseItemOption>[];
+      },
+    );
   }
 
   Future<DatabaseBaseInfo> loadBaseInfo(DatabaseListItem item) async {
@@ -113,23 +147,64 @@ class DatabaseRepository {
   }
 
   Future<List<DatabaseListItem>> loadDatabaseTargets(
-      DatabaseScope scope) async {
-    final api = await _getApi();
-    final type = switch (scope) {
-      DatabaseScope.mysql => 'mysql,mariadb',
-      DatabaseScope.postgresql => 'postgresql',
-      DatabaseScope.mongodb => 'mongodb',
-      DatabaseScope.redis => 'redis,redis-cluster',
-      DatabaseScope.remote => _remoteDatabaseTypes,
-    };
-    final response = await api.listDatabases(type);
-    return response.data
-            ?.map((item) => DatabaseListItem.fromDatabaseOption(item, scope))
-            .toList(growable: false) ??
-        const <DatabaseListItem>[];
+    DatabaseScope scope, {
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await readQueryServerKey(server: _config);
+    return _cache.run<List<DatabaseListItem>>(
+      key: _key(serverKey, 'targets|${scope.value}'),
+      ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
+      load: () async {
+        final api = await _getApi();
+        final type = switch (scope) {
+          DatabaseScope.mysql => 'mysql,mariadb',
+          DatabaseScope.postgresql => 'postgresql',
+          DatabaseScope.mongodb => 'mongodb',
+          DatabaseScope.redis => 'redis,redis-cluster',
+          DatabaseScope.remote => _remoteDatabaseTypes,
+        };
+        final response = await api.listDatabases(type);
+        return response.data
+                ?.map(
+                    (item) => DatabaseListItem.fromDatabaseOption(item, scope))
+                .toList(growable: false) ??
+            const <DatabaseListItem>[];
+      },
+    );
   }
 
   Future<PageResult<DatabaseListItem>> searchByScope({
+    required DatabaseScope scope,
+    String? targetDatabase,
+    String? query,
+    int page = 1,
+    int pageSize = PagedQuery.searchPageSize,
+    bool forceRefresh = false,
+  }) async {
+    final serverKey = await readQueryServerKey(server: _config);
+    final resource = 'search|${jsonEncode(<String, Object?>{
+          'scope': scope.value,
+          'targetDatabase': targetDatabase,
+          'query': query,
+          'page': page,
+          'pageSize': pageSize,
+        })}';
+    return _cache.run<PageResult<DatabaseListItem>>(
+      key: _key(serverKey, resource),
+      ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
+      load: () => _searchByScopePage(
+        scope: scope,
+        targetDatabase: targetDatabase,
+        query: query,
+        page: page,
+        pageSize: pageSize,
+      ),
+    );
+  }
+
+  Future<PageResult<DatabaseListItem>> _searchByScopePage({
     required DatabaseScope scope,
     String? targetDatabase,
     String? query,
@@ -239,12 +314,15 @@ class DatabaseRepository {
     }
   }
 
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async {
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async {
     final api = await _getApi();
     final lookupName = item.lookupName;
     // 数据库条目本身不带实例类型（mysql 与 mariadb 共用实例列表），
     // 详情接口与配置文件接口按实例类型寻址，需要先回查实例列表。
-    final type = await _resolveInstanceType(item);
+    final type = await _resolveInstanceType(item, forceRefresh: forceRefresh);
     final baseInfoResponse = await api.loadDatabaseBaseInfo(
       type: type,
       name: lookupName,
@@ -310,11 +388,17 @@ class DatabaseRepository {
 
   /// 数据库条目不带实例类型：mysql 与 mariadb 共用一个实例列表，
   /// 详情接口按实例 app key 寻址，需要回查实例列表取真实类型。
-  Future<String> _resolveInstanceType(DatabaseListItem item) async {
+  Future<String> _resolveInstanceType(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async {
     if (item.scope != DatabaseScope.mysql) {
       return item.engine;
     }
-    final targets = await loadDatabaseTargets(DatabaseScope.mysql);
+    final targets = await loadDatabaseTargets(
+      DatabaseScope.mysql,
+      forceRefresh: forceRefresh,
+    );
     for (final target in targets) {
       if ((target.targetDatabase ?? target.database) == item.lookupName) {
         return target.engine;
@@ -344,6 +428,7 @@ class DatabaseRepository {
       } else {
         await api.updateRemoteDatabase(payload);
       }
+      await _invalidate();
       return;
     }
 
@@ -366,23 +451,24 @@ class DatabaseRepository {
           'permission':
               input.permission == 'ip' ? input.permissionIps : input.permission,
         });
-        return;
+        break;
       case DatabaseScope.postgresql:
         await api.createPostgresqlDatabase({
           ...payload,
           'superUser': input.superUser ?? true,
         });
-        return;
+        break;
       case DatabaseScope.mongodb:
         await api.createMongodbDatabase({
           ...payload,
           'permission': input.permission,
         });
-        return;
+        break;
       case DatabaseScope.redis:
       case DatabaseScope.remote:
         return;
     }
+    await _invalidate();
   }
 
   /// 删除数据库。请求体需要类型与库名，端点由 API 客户端按类型选择。
@@ -399,6 +485,7 @@ class DatabaseRepository {
         database: item.lookupName,
       ),
     );
+    await _invalidate();
   }
 
   Future<void> updateDescription(
@@ -407,13 +494,12 @@ class DatabaseRepository {
     final request = {'id': item.id!, 'description': description};
     if (item.scope == DatabaseScope.postgresql) {
       await api.updatePostgresqlDescription(request);
-      return;
-    }
-    if (item.scope == DatabaseScope.mongodb) {
+    } else if (item.scope == DatabaseScope.mongodb) {
       await api.updateMongodbDescription(request);
-      return;
+    } else {
+      await api.updateMysqlDescription(request);
     }
-    await api.updateMysqlDescription(request);
+    await _invalidate();
   }
 
   Future<void> changePassword(DatabaseListItem item, String password) async {
@@ -428,24 +514,21 @@ class DatabaseRepository {
     };
     if (item.scope == DatabaseScope.postgresql) {
       await api.updatePostgresqlPassword(payload);
-      return;
-    }
-    if (item.scope == DatabaseScope.mongodb) {
+    } else if (item.scope == DatabaseScope.mongodb) {
       await api.changeMongodbPassword({
         'database': item.lookupName,
         'name': item.name,
         'password': encoded,
       });
-      return;
-    }
-    if (item.scope == DatabaseScope.redis) {
+    } else if (item.scope == DatabaseScope.redis) {
       await api.changeRedisPassword({
         'database': item.lookupName,
         'value': encoded,
       });
-      return;
+    } else {
+      await api.updateMysqlPassword(payload);
     }
-    await api.updateMysqlPassword(payload);
+    await _invalidate();
   }
 
   Future<bool> checkRedisCliAvailable() async {

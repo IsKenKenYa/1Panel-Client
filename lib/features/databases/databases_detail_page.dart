@@ -76,14 +76,14 @@ class _DatabaseDetailPageView extends StatelessWidget {
           : provider.error != null && detail == null
               ? ModuleErrorStateWidget(
                   message: provider.error,
-                  onRetry: provider.load,
+                  onRetry: () => provider.load(forceRefresh: true),
                 )
               : PartialErrorToastListener(
                   errorMessage: provider.error,
                   hasCachedData: detail != null,
-                  onRetry: provider.load,
+                  onRetry: () => provider.load(forceRefresh: true),
                   child: RefreshIndicator(
-                  onRefresh: provider.load,
+                  onRefresh: () => provider.load(forceRefresh: true),
                   child: AdaptiveWidthContainer(
                     maxWidth: spec.contentMaxWidth,
                     child: LayoutBuilder(

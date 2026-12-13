@@ -137,14 +137,14 @@ class _DatabaseScopeTabView extends StatelessWidget {
     if (provider.state.error != null && provider.state.items.isEmpty) {
       return ModuleErrorStateWidget(
         message: provider.state.error,
-        onRetry: () => provider.refresh(),
+        onRetry: () => provider.refresh(forceRefresh: true),
       );
     }
 
     return PartialErrorToastListener(
       errorMessage: provider.state.error,
       hasCachedData: provider.state.items.isNotEmpty,
-      onRetry: () => provider.refresh(),
+      onRetry: () => provider.refresh(forceRefresh: true),
       child: Column(
       children: [
         Padding(
@@ -272,7 +272,7 @@ class _DatabaseScopeTabView extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: provider.refresh,
+                    onPressed: () => provider.refresh(forceRefresh: true),
                     icon: const Icon(Icons.refresh_outlined),
                     label: Text(l10n.commonRefresh),
                   ),
@@ -341,7 +341,7 @@ class _DatabaseScopeTabView extends StatelessWidget {
         ),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: provider.refresh,
+            onRefresh: () => provider.refresh(forceRefresh: true),
             child: provider.state.items.isEmpty
                 ? ListView(
                     children: [
@@ -395,7 +395,8 @@ class _DatabaseScopeTabView extends StatelessWidget {
                                                     .state.items[start + col],
                                                 l10n,
                                               ),
-                                              onRefresh: provider.refresh,
+                                              onRefresh: () =>
+                                                  provider.refresh(),
                                             )
                                           : const SizedBox.shrink(),
                                     ),

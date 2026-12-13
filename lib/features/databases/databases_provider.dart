@@ -58,7 +58,7 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
   DatabasesState _state = const DatabasesState();
   DatabasesState get state => _state;
 
-  Future<void> load({String? query}) async {
+  Future<void> load({String? query, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _state = DatabasesState(
       page: _state.page,
@@ -80,13 +80,17 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
       if (scope != DatabaseScope.remote &&
           scope != DatabaseScope.redis &&
           targets.isEmpty) {
-        targets = await _service.loadDatabaseTargets(scope);
+        targets = await _service.loadDatabaseTargets(
+          scope,
+          forceRefresh: forceRefresh,
+        );
         selectedTarget = targets.isEmpty ? null : targets.first;
       }
       final page = await _service.loadPage(
         scope: scope,
         targetDatabase: selectedTarget?.lookupName,
         query: query ?? _state.query,
+        forceRefresh: forceRefresh,
       );
       if (isDisposed) return;
       _state = DatabasesState(
@@ -113,9 +117,10 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> refresh() => load(query: _state.query);
+  Future<void> refresh({bool forceRefresh = false}) =>
+      load(query: _state.query, forceRefresh: forceRefresh);
 
-  Future<void> loadTargets() async {
+  Future<void> loadTargets({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _state = DatabasesState(
       page: _state.page,
@@ -129,7 +134,10 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
 
     try {
-      final targets = await _service.loadDatabaseTargets(scope);
+      final targets = await _service.loadDatabaseTargets(
+        scope,
+        forceRefresh: forceRefresh,
+      );
       if (isDisposed) return;
       final selected = targets.isEmpty
           ? null
@@ -268,12 +276,12 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   List<String> _grantedUsers = const <String>[];
   List<String> get grantedUsers => _grantedUsers;
 
-  Future<void> load() async {
+  Future<void> load({bool forceRefresh = false}) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
     try {
-      _detail = await _service.loadDetail(item);
+      _detail = await _service.loadDetail(item, forceRefresh: forceRefresh);
       if (item.scope == DatabaseScope.mysql) {
         try {
           _grantedUsers = await _service.loadGrantedUsers(item);
