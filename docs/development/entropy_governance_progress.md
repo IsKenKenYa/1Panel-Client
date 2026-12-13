@@ -22,7 +22,7 @@
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
 | `core_to_features` | 126 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 31 条边、36 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 30 条边、35 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
 | 超过 500 行逻辑文件 | 50 个 | 同上 |
@@ -664,6 +664,27 @@
 | 受影响测试（app_update、settings、shell） | 151 例全部通过 |
 | `test_runner unit` | 退出 0，1946 通过、4 跳过、0 失败，108.6 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，188.8 秒 |
+
+### E-29 终端外观配置上移核心层（2026-12-14）
+
+**痛点**：`terminal_appearance.dart` 是终端外观的配置模型与解析规则，设置页与终端页都要用它。它放在 `lib/features/terminal/services/` 下，导致 `settings → terminal` 一条横向依赖，和反向的 `terminal → settings/pages/terminal_settings_page.dart` 构成双向。
+
+**做法**：文件上移到 `lib/core/services/terminal/terminal_appearance.dart`（105 行），四处 import 更新，相对 import 改为包路径。设置页与终端页各自引用核心层，`settings → terminal` 清零。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 31 条边降到 **30**，36 处 import 降到 **35** |
+| `check_architecture_boundaries` | `core_to_features` 保持 126 |
+| `check_baseline_ratchet --base HEAD` | 6/6 通过 |
+| `run_all_guards` | 29 项通过、0 失败 |
+| 受影响测试（terminal、settings、core） | 713 例通过、1 例跳过 |
+| `test_runner unit` | 退出 0，1946 通过、4 跳过、0 失败，104.2 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，184.4 秒 |
+
+反向的 `terminal → settings/pages/terminal_settings_page.dart` 仍存在，它是终端页跳转设置页的入口。要清掉这条需要终端页改为按路由名跳转，属于跳转方式的调整，单独一轮处理。
 
 ## 待确认
 
