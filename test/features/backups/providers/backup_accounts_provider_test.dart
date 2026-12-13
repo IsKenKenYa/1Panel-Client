@@ -33,7 +33,9 @@ void main() {
     service = _MockBackupAccountService();
     when(() => service.searchAccounts(
         keyword: any(named: 'keyword'),
-        type: any(named: 'type'))).thenAnswer((_) async => accounts);
+        type: any(named: 'type'),
+        forceRefresh: any(named: 'forceRefresh')))
+        .thenAnswer((_) async => accounts);
     when(() => service.initializeDraft(any()))
         .thenAnswer((_) async => throw UnimplementedError());
     when(() => service.listFiles(any()))

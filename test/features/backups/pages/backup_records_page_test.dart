@@ -57,6 +57,7 @@ void main() {
           type: any(named: 'type'),
           name: any(named: 'name'),
           detailName: any(named: 'detailName'),
+          forceRefresh: any(named: 'forceRefresh'),
         )).thenAnswer((_) async => <BackupRecordListItem>[item]);
     when(() => service.downloadRecord(any()))
         .thenAnswer((_) async => throw UnimplementedError());
@@ -114,6 +115,7 @@ void main() {
           type: any(named: 'type'),
           name: any(named: 'name'),
           detailName: any(named: 'detailName'),
+          forceRefresh: any(named: 'forceRefresh'),
         ));
   });
 
@@ -125,6 +127,7 @@ void main() {
           type: any(named: 'type'),
           name: any(named: 'name'),
           detailName: any(named: 'detailName'),
+          forceRefresh: any(named: 'forceRefresh'),
         )).thenAnswer((_) async => <BackupRecordListItem>[item]);
     when(() => service.downloadRecord(any()))
         .thenAnswer((_) async => throw UnimplementedError());
@@ -164,6 +167,7 @@ void main() {
           type: any(named: 'type'),
           name: any(named: 'name'),
           detailName: any(named: 'detailName'),
+          forceRefresh: any(named: 'forceRefresh'),
         )).thenAnswer((_) async => <BackupRecordListItem>[item]);
     when(() => service.downloadRecord(any()))
         .thenAnswer((_) async => throw UnimplementedError());
