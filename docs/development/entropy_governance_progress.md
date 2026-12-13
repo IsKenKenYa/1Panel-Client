@@ -29,7 +29,7 @@
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
-| 单元门禁 | 1918 通过、4 跳过 | `test_runner.dart unit` |
+| 单元门禁 | 1940 通过、4 跳过 | `test_runner.dart unit` |
 | UI 门禁 | 729 通过 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
@@ -595,6 +595,36 @@
 | `accentOrange` | `#EA580C` | `#B45309` | `color.accent.amber.light` |
 
 另有 `accentIndigo`、`accentPurple`、`accentCyan`、`accentPink` 与 `seedColor` 在令牌文件里没有对应项；圆角与动效时长来自 `platforms.mdui3`，按设计暂不生成 Flutter 常量。
+
+### E-26 应用服务改走仓库（2026-12-14）
+
+**痛点**：`AppService` 338 行、38 个方法，持有 `AppV2Api` 直接调接口，绕过仓库层；应用商店搜索、已安装应用列表与各类详情读取都没有缓存。它和前几轮删掉的服务不同——图标 payload 校验、标签转换、排序报文组装这些是真实业务逻辑，不能整体搬进仓库。
+
+**做法**：把 35 个 API 调用收进 `AppRepository`，13 个只读方法接入缓存，15 个写方法后按 `apps` 前缀失效；`AppService` 只保留业务逻辑（图标 content-type 校验与缓存判定、标签转换、操作报文组装、`runGuarded` 包裹），`_ensureApi()` 清零，对外签名逐字不变，因此 33 个调用方一个都不用改。
+
+校验类与更新检测类方法（安装检查、卸载检查、更新检测、忽略详情、端口读取）不缓存——这些结果必须即时，缓存会把校验变成过期判断。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `grep -c "_ensureApi()" app_service.dart` | **0** |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 29 项通过、0 失败 |
+| 新增缓存测试 | 6 例（命中、参数分键、两种 TTL、写后失效、图标字节不缓存、跨服务器隔离） |
+| 受影响测试（apps、data、channel） | 353 例通过、1 例跳过 |
+| `test_runner unit` | 退出 0，1940 通过、4 跳过、0 失败，104.7 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，181.1 秒 |
+
+**顺带修掉一处文档索引漂移**：上一轮补记文档后没有重新生成索引，`run_all_guards` 的文档索引检查因此失败。本轮重新生成并提交，索引与文档行数一致。
+
+### 直连 API 的服务现状
+
+| 服务 | 行数 | 状态 |
+| --- | --- | --- |
+| `app_service` | 338 | 已改走仓库（E-26），不再持有 API 客户端 |
+| `vm_service` | 435 | 待迁 |
+| `container_service` | 571 | 待迁 |
 
 ## 待确认
 
