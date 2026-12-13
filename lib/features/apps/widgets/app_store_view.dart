@@ -369,7 +369,6 @@ class _AppStoreViewState extends State<AppStoreView> {
           : FilledButton.tonal(
               onPressed: () => _showInstallDialog(context, app),
               style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDesignTokens.spacingMd,
                 ),

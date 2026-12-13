@@ -189,44 +189,29 @@ class InstalledAppCard extends StatelessWidget {
               if (onUpgrade != null)
                 FilledButton.icon(
                   onPressed: onUpgrade,
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.system_update_alt_rounded, size: 16),
                   label: Text(l10n.appUpdate),
                 ),
               if (app.webUI != null && app.webUI!.isNotEmpty)
                 FilledButton.tonalIcon(
                   onPressed: () => _openWeb(context, app.webUI!),
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
                   label: Text(l10n.appActionWeb),
                 ),
               if (isRunning) ...[
                 OutlinedButton.icon(
                   onPressed: onStop,
-                  style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.stop_rounded, size: 16),
                   label: Text(l10n.appActionStop),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: onRestart,
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.restart_alt_rounded, size: 16),
                   label: Text(l10n.appActionRestart),
                 ),
               ] else
                 FilledButton.tonalIcon(
                   onPressed: onStart,
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.play_arrow_rounded, size: 16),
                   label: Text(l10n.appActionStart),
                 ),
