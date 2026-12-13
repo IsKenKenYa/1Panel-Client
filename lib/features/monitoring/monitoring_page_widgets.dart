@@ -86,6 +86,7 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
 
     return SectionCard(
       title: widget.title,
+      // 折叠按钮只有箭头图标，用卡片标题作为读屏可访问名称。
       action: IconButton.filledTonal(
         onPressed: () {
           setState(() {
@@ -93,10 +94,13 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
             PageStorage.maybeOf(context)?.writeState(context, _isExpanded);
           });
         },
-        icon: AnimatedRotation(
-          turns: _isExpanded ? 0.5 : 0,
-          duration: const Duration(milliseconds: 200),
-          child: const Icon(Icons.keyboard_arrow_down_rounded),
+        icon: Semantics(
+          label: widget.title,
+          child: AnimatedRotation(
+            turns: _isExpanded ? 0.5 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: const Icon(Icons.keyboard_arrow_down_rounded),
+          ),
         ),
       ),
       child: Column(
@@ -229,7 +233,7 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
           minY: timeSeries.min,
           maxY: timeSeries.max,
           unit: unit,
-          label: timeSeries.name,
+          label: widget.title,
           color: Theme.of(context).colorScheme.primary,
         ),
       ),
