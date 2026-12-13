@@ -24,8 +24,8 @@
 | `feature_reexport_core` | 0 | 同上 |
 | 功能模块横向依赖 | 33 条边、39 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
-| 超过 800 行界面文件 | 1 个 | 同上 |
-| 超过 500 行逻辑文件 | 55 个 | 同上 |
+| 超过 800 行界面文件 | 0 个 | 同上 |
+| 超过 500 行逻辑文件 | 54 个 | 同上 |
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
@@ -45,7 +45,7 @@
 | 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
 | 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
 | 7 | 超过 800 行界面文件分离 | 只剩 `installed_app_detail_page` 868 行 | 3 | 3 | 2 | 0.50 | 进行中（E-05、E-06、E-07、E-08 共分离四个页面） |
-| 8 | 4 个超大 Provider 分离 | `panel_account_security` 942 行等 | 3 | 3 | 2 | 0.50 | 可开始 |
+| 8 | 超大状态类分离 | 现有三个：`containers_provider` 887、`monitoring_provider` 758、`settings_provider` 702 | 3 | 3 | 2 | 0.50 | 进行中（E-10 完成 `panel_account_security_provider` 990 降到 191） |
 | 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 |
 | 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
 | 11 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
@@ -220,6 +220,46 @@
 | 受影响测试（ai、terminal、files） | 456 例全部通过 |
 | `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，100.1 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，181.4 秒 |
+
+### E-09 应用详情页分离（2026-12-14）
+
+**痛点**：`installed_app_detail_page.dart` 922 行，是全仓最后一个超过 800 行的界面文件，信息页签、配置页签与底部操作栏都挤在页面文件里。
+
+**做法**：`part` 机制分离为三个文件，两个页签与底部栏各自成 part，公开类保持原名与原定义位置。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `installed_app_detail_page.dart` | 439 | import、part 指令、参数类、页面类、详情视图与 state |
+| `installed_app_detail_page_tabs_part.dart` | 352 | 信息页签与配置页签 |
+| `installed_app_detail_page_bottom_bar_part.dart` | 136 | 底部操作栏 |
+
+**验证**：`dart analyze lib/features/apps/` 0 issue；拼接去指令后与 HEAD 版本代码行完全一致。
+
+### E-10 账户安全状态类分离（2026-12-14）
+
+**痛点**：`panel_account_security_provider.dart` 990 行，是全仓最大的状态类，登录、会话刷新、MFA 设置、通行密钥管理与注销全部混在一个类里，改任一条流程都要在千行文件里定位。
+
+**做法**：`part` 机制按业务域分离为四个文件，原有方法放进库内扩展继续访问私有状态；三个扩展名是唯一新增的公开标识符，方法集合与签名未变。
+
+| 文件 | 行数 | 职责 |
+| --- | --- | --- |
+| `panel_account_security_provider.dart` | 191 | import、part 指令、字段与 getter、生命周期 |
+| `panel_account_security_provider_login_part.dart` | 305 | 密码登录、通行密钥登录、MFA 提交、登录错误 |
+| `panel_account_security_provider_session_part.dart` | 249 | 会话恢复与刷新、通行密钥重试 |
+| `panel_account_security_provider_operations_part.dart` | 258 | MFA 设置、通行密钥管理、注销 |
+
+**验证**：`dart analyze lib/features/security/` 0 issue；与 HEAD 版本逐段比对代码文本一致。
+
+### E-09 与 E-10 合计验证
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `report_large_files` | 界面文件超过 800 行降到 **0 个**；逻辑文件超过 500 行 54 个 |
+| 受影响测试（apps、security） | 30 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，112.2 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，180.4 秒 |
 
 ## 待确认
 
