@@ -2,18 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/data/repositories/alert_repository.dart';
 import '../../../data/models/alert_models.dart';
-import '../alert_service.dart';
 
 /// 告警中心状态。
 ///
 /// 三块（任务、日志、渠道）各自持有分页数据与筛选条件；写操作统一经
 /// [_mutate] 标记变更中状态，错误向上抛出供界面展示。
 class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
-  AlertProvider({AlertService? service})
-      : _service = service ?? AlertService();
+  AlertProvider({AlertRepository? repository})
+      : _repository = repository ?? AlertRepository();
 
-  final AlertService _service;
+  final AlertRepository _repository;
 
   // ==================== 任务 ====================
 
@@ -85,7 +85,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
       _channels.where((channel) => channel.status != 'Disable').toList();
 
   Future<void> onServerChanged() async {
-    _service.resetForServerChange();
+    _repository.resetForServerChange();
     _rules = const <AlertInfo>[];
     _logs = const <AlertLog>[];
     _channels = const <AlertConfigInfo>[];
@@ -117,7 +117,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     _rulePage = page;
     notifyListeners();
     try {
-      final result = await _service.searchAlerts(
+      final result = await _repository.searchAlerts(
         page: page,
         type: _ruleType,
         status: _ruleStatus,
@@ -153,28 +153,28 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> createRule(AlertCreate request) async {
     await _mutate(() async {
-      await _service.createAlert(request);
+      await _repository.createAlert(request);
       await loadRules();
     });
   }
 
   Future<void> updateRule(AlertUpdate request) async {
     await _mutate(() async {
-      await _service.updateAlert(request);
+      await _repository.updateAlert(request);
       await loadRules();
     });
   }
 
   Future<void> deleteRule(int id) async {
     await _mutate(() async {
-      await _service.deleteAlert(id);
+      await _repository.deleteAlert(id);
       await loadRules();
     });
   }
 
   Future<void> toggleRule(int id, bool enable) async {
     await _mutate(() async {
-      await _service.updateAlertStatus(id, enable ? 'Enable' : 'Disable');
+      await _repository.updateAlertStatus(id, enable ? 'Enable' : 'Disable');
       await loadRules();
     });
   }
@@ -184,9 +184,9 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
   Future<void> loadTargetOptions() async {
     try {
       final results = await Future.wait(<Future<Object>>[
-        _service.listDisks(),
-        _service.listClams(),
-        _service.listCronJobs(),
+        _repository.listDisks(),
+        _repository.listClams(),
+        _repository.listCronJobs(),
       ]);
       if (isDisposed) return;
       _disks = results[0] as List<AlertDisk>;
@@ -212,7 +212,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     _logPage = page;
     notifyListeners();
     try {
-      final result = await _service.searchLogs(page: page, status: _logStatus);
+      final result = await _repository.searchLogs(page: page, status: _logStatus);
       _logs = result.items;
       _logTotal = result.total;
     } catch (error, stackTrace) {
@@ -239,7 +239,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> cleanLogs() async {
     await _mutate(() async {
-      await _service.cleanLogs();
+      await _repository.cleanLogs();
       await loadLogs();
     });
   }
@@ -252,7 +252,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     _channelError = null;
     notifyListeners();
     try {
-      _channels = await _service.listConfigs();
+      _channels = await _repository.listConfigs();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
         'features.alert.provider',
@@ -279,7 +279,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     _channelError = null;
     notifyListeners();
     try {
-      final result = await _service.searchConfigs(page: page);
+      final result = await _repository.searchConfigs(page: page);
       _channelPage = page;
       _channelTotal = result.total;
       _channelPageItems =
@@ -305,7 +305,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> saveChannel(AlertConfigUpdate request) async {
     await _mutate(() async {
-      await _service.saveConfig(request);
+      await _repository.saveConfig(request);
       await loadChannels();
       await loadChannelPage(reset: true);
     });
@@ -313,7 +313,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> deleteChannel(int id) async {
     await _mutate(() async {
-      await _service.deleteConfig(id);
+      await _repository.deleteConfig(id);
       await loadChannels();
       await loadChannelPage(reset: true);
     });
@@ -321,13 +321,13 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> toggleChannel(int id, bool enable) async {
     await _mutate(() async {
-      await _service.updateConfigStatus(id, enable ? 'Enable' : 'Disable');
+      await _repository.updateConfigStatus(id, enable ? 'Enable' : 'Disable');
       await loadChannels();
     });
   }
 
   Future<AlertConfigTestResult> testChannel(AlertConfigTest request) async {
-    return _service.testConfig(request);
+    return _repository.testConfig(request);
   }
 
   Future<T> _mutate<T>(Future<T> Function() action) async {

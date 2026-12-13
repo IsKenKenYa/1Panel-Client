@@ -3,14 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/data/models/alert_models.dart';
-import 'package:onepanel_client/features/alert/alert_service.dart';
+import 'package:onepanel_client/data/repositories/alert_repository.dart';
 import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
 import 'package:onepanel_client/features/alert/widgets/alert_channel_form.dart';
 import 'package:onepanel_client/features/alert/widgets/alert_rule_form.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
-class _MockAlertService extends Mock implements AlertService {}
+class _MockAlertRepository extends Mock implements AlertRepository {}
 
 Widget wrap(Widget child, {required AlertProvider provider}) {
   return MaterialApp(
@@ -30,16 +30,16 @@ Widget wrap(Widget child, {required AlertProvider provider}) {
 }
 
 AlertProvider emptyProvider() {
-  final service = _MockAlertService();
-  when(() => service.listDisks())
+  final repository = _MockAlertRepository();
+  when(() => repository.listDisks())
       .thenAnswer((_) async => const <AlertDisk>[]);
-  when(() => service.listClams())
+  when(() => repository.listClams())
       .thenAnswer((_) async => const <AlertClam>[]);
-  when(() => service.listCronJobs(type: any(named: 'type')))
+  when(() => repository.listCronJobs(type: any(named: 'type')))
       .thenAnswer((_) async => const <AlertCronJob>[]);
-  when(() => service.listConfigs())
+  when(() => repository.listConfigs())
       .thenAnswer((_) async => const <AlertConfigInfo>[]);
-  return AlertProvider(service: service);
+  return AlertProvider(repository: repository);
 }
 
 void main() {

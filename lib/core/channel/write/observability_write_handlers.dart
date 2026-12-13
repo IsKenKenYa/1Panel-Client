@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../../../data/models/alert_models.dart';
-import '../../../features/alert/alert_service.dart';
+import '../../../data/repositories/alert_repository.dart';
 import '../../../features/alert/alert_types.dart';
 import '../../../features/monitoring/monitoring_service.dart';
 import '../../services/logger/logger_service.dart';
@@ -20,7 +20,7 @@ class NativeChannelObservabilityWriteHandlers {
       final fields = _alertRuleFields(arguments, requireId: false);
       if (fields is Map<String, dynamic>) return fields;
       final input = fields as _AlertRuleInput;
-      await AlertService().createAlert(AlertCreate(
+      await AlertRepository().createAlert(AlertCreate(
         type: input.type,
         method: input.method,
         cycle: input.cycle,
@@ -44,7 +44,7 @@ class NativeChannelObservabilityWriteHandlers {
       final fields = _alertRuleFields(arguments, requireId: true);
       if (fields is Map<String, dynamic>) return fields;
       final input = fields as _AlertRuleInput;
-      await AlertService().updateAlert(AlertUpdate(
+      await AlertRepository().updateAlert(AlertUpdate(
         id: input.id!,
         type: input.type,
         method: input.method,
@@ -72,7 +72,7 @@ class NativeChannelObservabilityWriteHandlers {
       if (id == null || id <= 0) {
         return <String, dynamic>{'success': false, 'error': 'id is required'};
       }
-      await AlertService().deleteAlert(id);
+      await AlertRepository().deleteAlert(id);
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'deleteAlertRule failed: $e');
@@ -88,7 +88,7 @@ class NativeChannelObservabilityWriteHandlers {
         return <String, dynamic>{'success': false, 'error': 'id is required'};
       }
       final enable = arguments?['enable'] as bool? ?? false;
-      await AlertService().updateAlertStatus(id, enable ? 'Enable' : 'Disable');
+      await AlertRepository().updateAlertStatus(id, enable ? 'Enable' : 'Disable');
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'toggleAlertRule failed: $e');
@@ -99,7 +99,7 @@ class NativeChannelObservabilityWriteHandlers {
   /// 清空告警日志。参数：`{}`。
   static Future<Map<String, dynamic>> cleanAlertLogs(dynamic arguments) async {
     try {
-      await AlertService().cleanLogs();
+      await AlertRepository().cleanLogs();
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'cleanAlertLogs failed: $e');
@@ -124,7 +124,7 @@ class NativeChannelObservabilityWriteHandlers {
       }
       final id = int.tryParse('${arguments?['id'] ?? 0}') ?? 0;
       final config = alertChannelConfig(arguments as Map);
-      await AlertService().saveConfig(AlertConfigUpdate(
+      await AlertRepository().saveConfig(AlertConfigUpdate(
         id: id,
         type: type,
         title: title,
@@ -147,7 +147,7 @@ class NativeChannelObservabilityWriteHandlers {
       if (id == null || id <= 0) {
         return <String, dynamic>{'success': false, 'error': 'id is required'};
       }
-      await AlertService().deleteConfig(id);
+      await AlertRepository().deleteConfig(id);
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'deleteAlertChannel failed: $e');
@@ -164,7 +164,7 @@ class NativeChannelObservabilityWriteHandlers {
         return <String, dynamic>{'success': false, 'error': 'id is required'};
       }
       final enable = arguments?['enable'] as bool? ?? false;
-      await AlertService().updateConfigStatus(id, enable ? 'Enable' : 'Disable');
+      await AlertRepository().updateConfigStatus(id, enable ? 'Enable' : 'Disable');
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'toggleAlertChannel failed: $e');
@@ -183,7 +183,7 @@ class NativeChannelObservabilityWriteHandlers {
         return <String, dynamic>{'success': false, 'error': 'type is required'};
       }
       final request = alertChannelTestRequest(arguments as Map);
-      final result = await AlertService().testConfig(request);
+      final result = await AlertRepository().testConfig(request);
       return alertConfigTestResultPayload(result);
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'testAlertChannel failed: $e');

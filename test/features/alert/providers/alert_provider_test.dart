@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/alert_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
-import 'package:onepanel_client/features/alert/alert_service.dart';
+import 'package:onepanel_client/data/repositories/alert_repository.dart';
 import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
 
-class _MockAlertService extends Mock implements AlertService {}
+class _MockAlertRepository extends Mock implements AlertRepository {}
 
 void main() {
-  late _MockAlertService service;
+  late _MockAlertRepository repository;
   late AlertProvider provider;
 
   setUpAll(() {
@@ -28,8 +28,8 @@ void main() {
   });
 
   setUp(() {
-    service = _MockAlertService();
-    when(() => service.searchConfigs(
+    repository = _MockAlertRepository();
+    when(() => repository.searchConfigs(
           page: any(named: 'page'),
           pageSize: any(named: 'pageSize'),
         )).thenAnswer(
@@ -41,7 +41,7 @@ void main() {
         totalPages: 0,
       ),
     );
-    provider = AlertProvider(service: service);
+    provider = AlertProvider(repository: repository);
   });
 
   tearDown(() {
@@ -50,7 +50,7 @@ void main() {
 
   group('AlertProvider', () {
     test('loadRules stores items and total', () async {
-      when(() => service.searchAlerts(
+      when(() => repository.searchAlerts(
             page: any(named: 'page'),
             type: any(named: 'type'),
             status: any(named: 'status'),
@@ -85,7 +85,7 @@ void main() {
     });
 
     test('loadRules records error on failure', () async {
-      when(() => service.searchAlerts(
+      when(() => repository.searchAlerts(
             page: any(named: 'page'),
             type: any(named: 'type'),
             status: any(named: 'status'),
@@ -98,7 +98,7 @@ void main() {
     });
 
     test('setRuleType reloads with the new filter', () async {
-      when(() => service.searchAlerts(
+      when(() => repository.searchAlerts(
             page: any(named: 'page'),
             type: any(named: 'type'),
             status: any(named: 'status'),
@@ -110,7 +110,7 @@ void main() {
       await provider.setRuleType('disk');
 
       expect(provider.ruleType, 'disk');
-      verify(() => service.searchAlerts(
+      verify(() => repository.searchAlerts(
             page: any(named: 'page'),
             type: 'disk',
             status: any(named: 'status'),
@@ -118,9 +118,9 @@ void main() {
     });
 
     test('toggleRule sends the mapped status value', () async {
-      when(() => service.updateAlertStatus(any(), any()))
+      when(() => repository.updateAlertStatus(any(), any()))
           .thenAnswer((_) async {});
-      when(() => service.searchAlerts(
+      when(() => repository.searchAlerts(
             page: any(named: 'page'),
             type: any(named: 'type'),
             status: any(named: 'status'),
@@ -131,11 +131,11 @@ void main() {
 
       await provider.toggleRule(1, false);
 
-      verify(() => service.updateAlertStatus(1, 'Disable')).called(1);
+      verify(() => repository.updateAlertStatus(1, 'Disable')).called(1);
     });
 
     test('loadLogs stores items and total', () async {
-      when(() => service.searchLogs(
+      when(() => repository.searchLogs(
             page: any(named: 'page'),
             status: any(named: 'status'),
           )).thenAnswer((_) async => const PageResult<AlertLog>(
@@ -185,8 +185,8 @@ void main() {
     });
 
     test('cleanLogs refreshes the log list', () async {
-      when(() => service.cleanLogs()).thenAnswer((_) async {});
-      when(() => service.searchLogs(
+      when(() => repository.cleanLogs()).thenAnswer((_) async {});
+      when(() => repository.searchLogs(
             page: any(named: 'page'),
             status: any(named: 'status'),
           )).thenAnswer((_) async => const PageResult<AlertLog>(
@@ -196,12 +196,12 @@ void main() {
 
       await provider.cleanLogs();
 
-      verify(() => service.cleanLogs()).called(1);
+      verify(() => repository.cleanLogs()).called(1);
       expect(provider.logs, isEmpty);
     });
 
-    test('loadChannels filters hidden types from the service result', () async {
-      when(() => service.listConfigs()).thenAnswer((_) async =>
+    test('loadChannels keeps every entry the repository returns', () async {
+      when(() => repository.listConfigs()).thenAnswer((_) async =>
           const <AlertConfigInfo>[
             AlertConfigInfo(
               id: 1,
@@ -225,13 +225,13 @@ void main() {
 
       await provider.loadChannels();
 
-      // 服务层已过滤 sms，这里验证 Provider 不额外增删条目。
+      // 仓库层已过滤 sms，这里验证 Provider 不额外增删条目。
       expect(provider.channels.length, 2);
       expect(provider.enabledChannels.length, 2);
     });
 
     test('enabledChannels excludes disabled entries', () async {
-      when(() => service.listConfigs()).thenAnswer((_) async =>
+      when(() => repository.listConfigs()).thenAnswer((_) async =>
           const <AlertConfigInfo>[
             AlertConfigInfo(
               id: 1,
@@ -260,7 +260,7 @@ void main() {
     });
 
     test('loadTargetOptions loads disks, clams and cronjobs', () async {
-      when(() => service.listDisks())
+      when(() => repository.listDisks())
           .thenAnswer((_) async => const <AlertDisk>[
                 AlertDisk(
                   path: '/',
@@ -276,7 +276,7 @@ void main() {
                   inodesUsedPercent: 80.0,
                 ),
               ]);
-      when(() => service.listClams())
+      when(() => repository.listClams())
           .thenAnswer((_) async => const <AlertClam>[
                 AlertClam(
                   id: 1,
@@ -287,7 +287,7 @@ void main() {
                   updatedAt: '2024-01-01T00:00:00Z',
                 ),
               ]);
-      when(() => service.listCronJobs(type: any(named: 'type')))
+      when(() => repository.listCronJobs(type: any(named: 'type')))
           .thenAnswer((_) async => const <AlertCronJob>[
                 AlertCronJob(
                   id: 1,
@@ -306,9 +306,9 @@ void main() {
       expect(provider.cronJobs.length, 1);
     });
 
-    test('onServerChanged resets the service and reloads', () async {
-      when(() => service.resetForServerChange()).thenReturn(null);
-      when(() => service.searchAlerts(
+    test('onServerChanged resets the repository and reloads', () async {
+      when(() => repository.resetForServerChange()).thenReturn(null);
+      when(() => repository.searchAlerts(
             page: any(named: 'page'),
             type: any(named: 'type'),
             status: any(named: 'status'),
@@ -316,19 +316,19 @@ void main() {
             items: <AlertInfo>[],
             total: 0,
           ));
-      when(() => service.searchLogs(
+      when(() => repository.searchLogs(
             page: any(named: 'page'),
             status: any(named: 'status'),
           )).thenAnswer((_) async => const PageResult<AlertLog>(
             items: <AlertLog>[],
             total: 0,
           ));
-      when(() => service.listConfigs())
+      when(() => repository.listConfigs())
           .thenAnswer((_) async => const <AlertConfigInfo>[]);
 
       await provider.onServerChanged();
 
-      verify(() => service.resetForServerChange()).called(1);
+      verify(() => repository.resetForServerChange()).called(1);
       expect(provider.rules, isEmpty);
       expect(provider.channels, isEmpty);
     });
@@ -343,7 +343,7 @@ void main() {
         config: '',
         status: 'Enable',
       );
-      when(() => service.searchConfigs(
+      when(() => repository.searchConfigs(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
           )).thenAnswer(

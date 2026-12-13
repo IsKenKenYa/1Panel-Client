@@ -7,8 +7,8 @@ import 'package:onepanel_client/data/models/alert_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
+import 'package:onepanel_client/data/repositories/alert_repository.dart';
 import 'package:onepanel_client/features/alert/alert_page.dart';
-import 'package:onepanel_client/features/alert/alert_service.dart';
 import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
@@ -20,7 +20,7 @@ import 'package:provider/single_child_widget.dart';
 
 class _MockVMService extends Mock implements VMService {}
 
-class _MockAlertService extends Mock implements AlertService {}
+class _MockAlertRepository extends Mock implements AlertRepository {}
 
 /// 页面骨架在无服务器时整页替换为空态，测试需要带服务器状态的控制器。
 class _ServerCurrentServerController extends CurrentServerController {
@@ -98,8 +98,8 @@ VmProvider stubVmProvider() {
 }
 
 AlertProvider stubAlertProvider() {
-  final service = _MockAlertService();
-  when(() => service.searchAlerts(
+  final repository = _MockAlertRepository();
+  when(() => repository.searchAlerts(
         page: any(named: 'page'),
         type: any(named: 'type'),
         status: any(named: 'status'),
@@ -107,16 +107,16 @@ AlertProvider stubAlertProvider() {
         items: <AlertInfo>[],
         total: 0,
       ));
-  when(() => service.searchLogs(
+  when(() => repository.searchLogs(
         page: any(named: 'page'),
         status: any(named: 'status'),
       )).thenAnswer((_) async => const PageResult<AlertLog>(
         items: <AlertLog>[],
         total: 0,
       ));
-  when(() => service.listConfigs())
+  when(() => repository.listConfigs())
       .thenAnswer((_) async => const <AlertConfigInfo>[]);
-  return AlertProvider(service: service);
+  return AlertProvider(repository: repository);
 }
 
 void main() {

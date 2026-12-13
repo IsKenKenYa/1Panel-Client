@@ -1,6 +1,6 @@
 import '../config/api_config.dart';
 import '../../data/models/alert_models.dart';
-import '../../features/alert/alert_service.dart';
+import '../../data/repositories/alert_repository.dart';
 import '../../features/vm/vm_service.dart';
 import 'native_alert_payloads.dart';
 import 'native_vm_payloads.dart';
@@ -140,7 +140,7 @@ class NativeChannelVirtualizationReadHandlers {
     final pageSize = int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50;
     final type = (arguments?['type'] as String? ?? '').trim();
     final status = (arguments?['status'] as String? ?? '').trim();
-    final result = await AlertService().searchAlerts(
+    final result = await AlertRepository().searchAlerts(
       page: page,
       pageSize: pageSize,
       type: type.isEmpty ? null : type,
@@ -159,7 +159,7 @@ class NativeChannelVirtualizationReadHandlers {
     final page = int.tryParse('${arguments?['page'] ?? 1}') ?? 1;
     final pageSize = int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50;
     final status = (arguments?['status'] as String? ?? '').trim();
-    final result = await AlertService().searchLogs(
+    final result = await AlertRepository().searchLogs(
       page: page,
       pageSize: pageSize,
       status: status.isEmpty ? null : status,
@@ -174,17 +174,17 @@ class NativeChannelVirtualizationReadHandlers {
 
   /// 通知渠道列表。GET /alert/config/info。
   static Future<dynamic> getAlertChannels(dynamic arguments) async {
-    final channels = await AlertService().listConfigs();
+    final channels = await AlertRepository().listConfigs();
     return channels.map(alertChannelPayload).toList(growable: false);
   }
 
   /// 告警表单选项：磁盘、病毒扫描任务、计划任务、类型与预设。
   static Future<dynamic> getAlertOptions(dynamic arguments) async {
-    final service = AlertService();
+    final repository = AlertRepository();
     final results = await Future.wait(<Future<Object>>[
-      service.listDisks(),
-      service.listClams(),
-      service.listCronJobs(),
+      repository.listDisks(),
+      repository.listClams(),
+      repository.listCronJobs(),
     ]);
     return alertOptionsPayload(
       disks: results[0] as List<AlertDisk>,

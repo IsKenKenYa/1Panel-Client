@@ -8,11 +8,11 @@ import '../../data/models/ai/agent_models.dart';
 import '../../data/models/mcp_models.dart';
 import '../../data/models/vm/vm_models.dart';
 import '../../data/models/vm/vm_resource_models.dart';
+import '../../data/repositories/alert_repository.dart';
 import '../../features/ai/ai_repository.dart';
 import '../../features/ai/agents/agents_repository.dart';
 import '../../features/ai/mcp_server_service.dart';
 import '../../features/ai/model_downloader_service.dart';
-import '../../features/alert/alert_service.dart';
 import '../../features/files/services/file_transfer_service.dart';
 import '../../features/vm/vm_service.dart';
 import '../config/api_config.dart';
@@ -153,7 +153,7 @@ class NativeChannelHarmonyCompute {
             .map((item) => item.toJson())
             .toList();
       case 'getNativeAlertChannelForm':
-        final channels = await AlertService().listConfigs();
+        final channels = await AlertRepository().listConfigs();
         final channel = channels.firstWhere((item) => item.id == fields['id']);
         return <String, dynamic>{
           ...channel.toJson(),
