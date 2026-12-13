@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | 0 | 脱敏性能报告公网地址、修正守卫数量 | 已完成 | 文档扫描无公网地址，守卫 27 项 |
 | 1A | 删除 8 个零引用直接依赖 | 已完成 | Release 包 119 MB 降到 116 MB；macOS Debug 与 Release 构建通过；HAP 47.3 MB |
-| 1B | 条件化玻璃预热、延后下载器初始化、启动阶段日志 | 已完成 | 新增 `glass_prewarm_test` 4 例；headless 与 MDUI3 启动不预热 |
+| 1B | 条件化玻璃预热、延后下载器初始化、启动阶段日志 | 已完成 | 新增 `glass_prewarm_test` 4 例；headless 与 MDUI3 启动不预热；Release + STARTUP_BENCH 实测进程启动到 headless 就绪 0.51 至 0.59 秒（3 次） |
 | 2 | 单元门禁批量执行 | 已完成 | `flutter test` 进程从 57 次降到 5 次；unit 时间从 564 秒降到 196 至 210 秒；用例 1887 项不变 |
 | 4B | 仪表盘与主机列表只读查询缓存 | 已完成 | 新增 8 例缓存测试；重复页面命中内存缓存；分组沿用既有服务层缓存 |
 | 3A | Shell 共享设施上移 | 已完成 | 14 个文件迁入 `lib/shared/shell`，190 个文件改写 import；`feature_to_shell` 158 降到 0，`core_to_features` 146 降到 140 |
