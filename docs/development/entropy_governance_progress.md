@@ -18,7 +18,7 @@
 | 指标 | 当前值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
-| 架构守卫 | 28 项全部通过 | `run_all_guards.dart` |
+| 架构守卫 | 29 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
 | `core_to_features` | 138 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
@@ -563,6 +563,38 @@
 | `container_service` | 571 | 待迁 |
 
 `app_service` 的调用方里 `lib/core/channel/write/ai_write_handlers.dart` 与 `write_channel_services.dart` 同时被多个服务使用，迁移时需要一次性把该文件里对 `AppService` 的引用全部改完，不能与其他服务迁移并行。
+
+### E-25 设计令牌生成与守卫（2026-12-14）
+
+**痛点**：`design/kenpanel-design-system/tokens.json` 声明了颜色、间距、字号与四端平台覆写，但 Flutter 侧是手写常量，两者没有任何机器校验关系。令牌改了代码不会跟着变，代码改了令牌也不会被发现——「单一权威来源」只停留在文档里。
+
+**做法**：新建 `tool/generate_design_tokens.dart`，从令牌文件生成 `lib/core/theme/generated_design_tokens.dart`（66 行、44 条常量：颜色 32、间距 6、字号 6）；新建守卫 `test/scripts/check_design_tokens.dart`，在内存中重新生成并与已提交生成物逐字符比对，不一致即失败并给出逐行差异与重新生成命令；守卫注册为第 29 项，原有 28 项不动。
+
+**零视觉变化的保证**：只有令牌值与现有常量完全一致的 8 条改为引用生成物（五个间距常量与成功、警告、危险三色），其余保持手写原值。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| 生成器幂等 | 连续两次运行文件哈希相同 |
+| 反向验证 | 把一处颜色末位改错后守卫退出 1 并打印差异；用文件编辑工具改回后退出 0 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | **29 项**通过、0 失败 |
+| 孤立文件守卫 | 生成物被真实引用后自然通过（2 个已登记、0 个未登记） |
+| `test_runner unit` | 退出 0，1934 通过、4 跳过、0 失败，102.1 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，182.4 秒 |
+
+### 待确认：令牌与现有常量不一致的三处
+
+生成器只做了「值相同才引用」，以下三条令牌值与代码常量不同，属于视觉决策，我没有改：
+
+| 常量 | 代码当前值 | 令牌值 | 令牌键 |
+| --- | --- | --- | --- |
+| `accentTeal` | `#0D9488` | `#0F766E` | `color.accent.teal.light` |
+| `accentBlue` | `#2563EB` | `#1D4ED8` | `color.accent.cobalt.light` |
+| `accentOrange` | `#EA580C` | `#B45309` | `color.accent.amber.light` |
+
+另有 `accentIndigo`、`accentPurple`、`accentCyan`、`accentPink` 与 `seedColor` 在令牌文件里没有对应项；圆角与动效时长来自 `platforms.mdui3`，按设计暂不生成 Flutter 常量。
 
 ## 待确认
 
