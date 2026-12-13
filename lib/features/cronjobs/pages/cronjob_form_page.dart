@@ -11,7 +11,7 @@ import 'package:onepanel_client/features/cronjobs/widgets/cronjob_form_policy_se
 import 'package:onepanel_client/features/cronjobs/widgets/cronjob_form_schedule_section_widget.dart';
 import 'package:onepanel_client/features/cronjobs/widgets/cronjob_form_shell_target_section_widget.dart';
 import 'package:onepanel_client/features/cronjobs/widgets/cronjob_form_url_target_section_widget.dart';
-import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
+import 'package:onepanel_client/shared/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';

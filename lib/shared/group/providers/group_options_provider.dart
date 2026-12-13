@@ -5,6 +5,10 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/core/services/group_service.dart';
 
+/// 分组选择能力的共享状态：多个功能模块都要为实体挑选所属分组。
+///
+/// 归属 `lib/shared/group` 而不是 `lib/features/group`，因为命令、计划任务、
+/// 主机资产与脚本库都依赖它，留在功能模块内会形成横向依赖。
 class GroupOptionsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   GroupOptionsProvider({
     GroupService? service,
@@ -41,7 +45,7 @@ class GroupOptionsProvider extends ChangeNotifier with SafeChangeNotifier, Async
     }
 
     appLogger.dWithPackage(
-      'features.group.providers.group_options',
+      'shared.group.providers.group_options',
       'load: type=$type, forceRefresh=$forceRefresh',
     );
     setLoading();
@@ -53,7 +57,7 @@ class GroupOptionsProvider extends ChangeNotifier with SafeChangeNotifier, Async
       setSuccess(isEmpty: _groups.isEmpty);
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
-        'features.group.providers.group_options',
+        'shared.group.providers.group_options',
         'load failed',
         error: error,
         stackTrace: stackTrace,
@@ -107,7 +111,7 @@ class GroupOptionsProvider extends ChangeNotifier with SafeChangeNotifier, Async
       setSuccess(isEmpty: _groups.isEmpty, notify: false);
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
-        'features.group.providers.group_options',
+        'shared.group.providers.group_options',
         'mutation failed',
         error: error,
         stackTrace: stackTrace,

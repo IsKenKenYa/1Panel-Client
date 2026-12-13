@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_save_button.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
+import 'package:onepanel_client/shared/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/features/host_assets/models/host_asset_form_args.dart';
 import 'package:onepanel_client/features/host_assets/providers/host_asset_form_provider.dart';
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_form_auth_section_widget.dart';

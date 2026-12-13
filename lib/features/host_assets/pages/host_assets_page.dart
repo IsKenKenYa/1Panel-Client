@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/data/models/host_models.dart';
-import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
+import 'package:onepanel_client/shared/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/features/host_assets/providers/host_assets_provider.dart';
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_card_widget.dart';
 import 'package:onepanel_client/shared/mixins/server_aware_page_mixin.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
-import 'package:onepanel_client/features/group/providers/group_options_provider.dart';
-import 'package:onepanel_client/features/group/widgets/group_edit_sheet_widget.dart';
-import 'package:onepanel_client/features/group/widgets/group_selector_list_widget.dart';
+import 'package:onepanel_client/shared/group/providers/group_options_provider.dart';
+import 'package:onepanel_client/shared/group/widgets/group_edit_sheet_widget.dart';
+import 'package:onepanel_client/shared/group/widgets/group_selector_list_widget.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 

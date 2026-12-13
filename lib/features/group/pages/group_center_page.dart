@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/group_repository.dart';
 import 'package:onepanel_client/features/group/providers/group_center_provider.dart';
-import 'package:onepanel_client/features/group/widgets/group_edit_sheet_widget.dart';
+import 'package:onepanel_client/shared/group/widgets/group_edit_sheet_widget.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';

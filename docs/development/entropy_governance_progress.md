@@ -1,0 +1,91 @@
+# 架构降熵进度与任务池
+
+> 记录日期：2026-12-14 起
+> 分支：`architecture-entropy-20261214`
+> 配套文档：[架构地图](architecture_map.md)、[架构决策记录](architecture_decisions.md)、[治理任务池](governance_backlog.md)、[横向依赖清单](cross_feature_dependencies.md)
+> 复现命令：`dart run test/scripts/run_all_guards.dart`、`dart run test/scripts/report_large_files.dart`、`dart run test/scripts/check_cross_feature_imports.dart`
+
+## 执行规则
+
+1. 一轮只处理一个痛点。每轮必须形成完整闭环：扫描 → 定范围 → 迁移调用方 → 删除旧实现 → 更新守卫基线 → 独立复审 → 全门禁 → 提交 → 回写本文件。
+2. 禁止只建新抽象不迁移调用方；旧实现必须在同一轮删除，不留转发壳与兼容层。
+3. 守卫基线只降不升；下降后同步下调基线文件。
+4. 涉及产品归属、破坏性迁移或外部契约的事项，登记为待确认并继续其他独立任务。
+5. 每轮的验证命令与真实输出写入本文件的迭代记录，不用估算值。
+
+## 当前基线（2026-12-14 实测）
+
+| 指标 | 当前值 | 取得方式 |
+| --- | --- | --- |
+| 静态分析 | 0 issue | `flutter analyze --no-pub` |
+| 架构守卫 | 28 项全部通过 | `run_all_guards.dart` |
+| `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
+| `core_to_features` | 140 | 同上 |
+| `feature_reexport_core` | 0 | 同上 |
+| 功能模块横向依赖 | 37 条边、44 处 import | `check_cross_feature_imports.dart` |
+| 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
+| 超过 800 行界面文件 | 5 个 | 同上 |
+| 超过 500 行逻辑文件 | 54 个 | 同上 |
+| 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
+| 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
+| 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
+| 单元门禁 | 1896 通过、4 跳过 | `test_runner.dart unit` |
+| UI 门禁 | 729 通过 | `test_runner.dart ui` |
+
+## 任务池与 ROI
+
+评分口径：收益 1 至 5（对结构可理解性与改动局部性的实际改善），投入 1 至 5（改动文件数与回归面），风险 1 至 5（行为回归与平台破坏可能）。ROI = 收益 ÷（投入 × 风险），只用于排序，不是验收依据。
+
+| 排名 | 候选 | 证据 | 收益 | 投入 | 风险 | ROI | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 分组选择能力上移 `lib/shared/group` | 4 条横向依赖、7 处 import | 3 | 2 | 1 | 1.50 | 已完成（E-01） |
+| 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 可开始 |
+| 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 可开始 |
+| 4 | 应用锁迁入 `lib/core/services` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 可开始 |
+| 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
+| 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
+| 7 | 5 个超过 800 行界面文件分离 | `terminal_settings_page` 1087 行等 | 3 | 3 | 2 | 0.50 | 可开始 |
+| 8 | 4 个超大 Provider 分离 | `panel_account_security` 942 行等 | 3 | 3 | 2 | 0.50 | 可开始 |
+| 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 |
+| 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
+| 11 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
+
+## 迭代记录
+
+### E-01 分组选择能力上移（2026-12-14）
+
+**痛点**：命令、计划任务、主机资产、脚本库四个功能模块都要为实体选择所属分组，选择面板、列表与编辑表单留在 `lib/features/group` 下，形成 4 条横向依赖、7 处 import；任何分组交互改动都要跨模块回归。
+
+**做法**：把整条能力而不是单个组件迁到 `lib/shared/group`，因为选择面板依赖分组状态、列表与编辑表单，只迁面板会让 `lib/shared` 反向依赖 `lib/features`。
+
+| 迁移文件 | 新路径 | 逻辑职责 |
+| --- | --- | --- |
+| `group_options_provider.dart` | `lib/shared/group/providers/` | 分组列表读取与增删改状态 |
+| `group_selector_list_widget.dart` | `lib/shared/group/widgets/` | 单选列表与默认分组标记 |
+| `group_edit_sheet_widget.dart` | `lib/shared/group/widgets/` | 新建、重命名与删除确认 |
+| `group_selector_sheet_widget.dart` | `lib/shared/group/widgets/` | 选择面板入口与空态 |
+
+旧路径四个文件全部删除，`lib/features/group/widgets` 目录随之移除，没有保留转发壳。日志包名从 `features.group.providers.group_options` 改为 `shared.group.providers.group_options`，与文件路径一致。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 41 条边降到 37，51 处 import 降到 44 |
+| `check_architecture_boundaries` | 0/0、140/140、0/0 |
+| `check_directory_layout` | 顶层目录 8 个 |
+| `run_all_guards` | 28 项通过、0 失败 |
+| 受影响测试（group、commands、cronjobs、script_library） | 43 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，123.1 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，244.6 秒 |
+
+**剩余**：`app_update → settings_scaffold` 与 `onboarding → server` 两类上移属于同一性质，进入 E-02 候选。
+
+## 待确认
+
+| 事项 | 影响 | 需要谁定 |
+| --- | --- | --- |
+| `containers` 与 `orchestration` 是否合并为一个模块 | 12 条横向依赖与路由入口 | 产品 |
+| `core_to_features` 140 处的下沉方式 | 原生通道与功能层服务的契约层设计 | 架构 |
+| 19 条接口未收录路径的支持范围 | 11 条防火墙早期 V2 回退是否继续保留 | 产品 |

@@ -1,6 +1,6 @@
 # 功能模块之间的横向依赖
 
-> 记录日期：2026-12-03（迭代 I-46）
+> 记录日期：2026-12-03（迭代 I-46），数字复核 2026-12-14（迭代 E-01）
 > 守卫：`test/scripts/check_cross_feature_imports.dart`，基线 `test/scripts/cross_feature_baseline.txt`
 > 复现命令：`dart run test/scripts/check_cross_feature_imports.dart`
 
@@ -10,9 +10,9 @@
 
 | 类型 | 统计位置 | 数量 | 说明 |
 | --- | --- | --- | --- |
-| 功能模块 import `features/shell/**` | `check_architecture_boundaries.dart` 的 `feature_to_shell` | 158 处 | 壳共享设施上移属于 T-B01 |
-| `lib/core` import `lib/features/**` | 同上的 `core_to_features` | 146 处 | 核心反向依赖，属于 T-B01 与 T-B13 |
-| 功能模块之间互相 import | 本文件与 `cross_feature_baseline.txt` | 41 条边、51 处 import | 本文件的治理对象 |
+| 功能模块 import `features/shell/**` | `check_architecture_boundaries.dart` 的 `feature_to_shell` | 0 处 | 共享设施已迁入 `lib/shared/shell`（I-271） |
+| `lib/core` import `lib/features/**` | 同上的 `core_to_features` | 140 处 | 核心反向依赖，属于 T-B01 与 T-B13 |
+| 功能模块之间互相 import | 本文件与 `cross_feature_baseline.txt` | 37 条边、44 处 import | 本文件的治理对象 |
 
 路由表 `lib/config/app_route_entries.dart` 引用各模块页面属于组合层职责，不计入横向依赖。
 
@@ -37,10 +37,6 @@
 | `containers` | `orchestration/providers/volume_provider.dart` | 2 | 待决策 | 同上 |
 | `orchestration` | `containers/containers_page_create_dialogs.dart` | 1 | 待决策 | 同上 |
 | `orchestration` | `containers/containers_page_image_dialogs.dart` | 1 | 待决策 | 同上 |
-| `commands` | `group/widgets/group_selector_sheet_widget.dart` | 2 | 上移 | 分组选择组件迁到 `lib/shared/widgets` |
-| `cronjobs` | `group/widgets/group_selector_sheet_widget.dart` | 2 | 上移 | 同上 |
-| `host_assets` | `group/widgets/group_selector_sheet_widget.dart` | 2 | 上移 | 同上 |
-| `script_library` | `group/widgets/group_selector_sheet_widget.dart` | 1 | 上移 | 同上 |
 | `app_update` | `settings/widgets/settings_scaffold.dart` | 1 | 上移 | 设置页骨架是通用页面容器，迁到 `lib/shared/widgets` |
 | `settings` | `app_update/providers/app_update_controller.dart` | 2 | 双向 | 控制器上移，或改由路由注入 |
 | `settings` | `app_update/services/app_update_cache_service.dart` | 1 | 双向 | 同上 |
@@ -76,7 +72,7 @@
 | 批次 | 范围 | 前置条件 | 状态 |
 | --- | --- | --- | --- |
 | 第一批 | `GroupService` 上移到 `lib/core/services` | 无 | 已完成（I-45） |
-| 第二批 | 分组选择组件上移 `lib/shared/widgets` | 5 个引用页面提交（`commands_page`、`cronjobs_page`、`host_assets_page`、`script_library_page`、`group_center_page`） | 等待 |
+| 第二批 | 分组选择能力上移 `lib/shared/group` | 无 | 已完成（E-01）：状态、列表、编辑与选择面板整条能力迁入，四条横向依赖清零 |
 | 第三批 | `settings_scaffold` 上移、应用锁迁到 `lib/core/services` | `settings` 与 `shell` 的相关文件提交 | 等待 |
 | 第四批 | 监控、终端、应用更新三组双向依赖归口 | 对应模块文件提交 | 等待 |
 | 第五批 | 容器与编排归属 | 人类先定 D2（合并或上移） | 待决策 |

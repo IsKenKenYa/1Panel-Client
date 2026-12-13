@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
-import 'package:onepanel_client/features/group/providers/group_options_provider.dart';
+import 'package:onepanel_client/shared/group/providers/group_options_provider.dart';
 
 class GroupSelectorListWidget extends StatelessWidget {
   const GroupSelectorListWidget({
