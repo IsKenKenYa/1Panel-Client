@@ -4,7 +4,7 @@ import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/config/app_route_entries.dart';
 import 'package:onepanel_client/config/app_router_pages.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
-import 'package:onepanel_client/features/security/app_lock_gate.dart';
+import 'package:onepanel_client/core/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/server/server_list_page.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/models/client_module.dart';

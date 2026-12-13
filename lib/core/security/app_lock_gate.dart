@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/security/app_lock_controller.dart';
+import 'package:onepanel_client/core/security/app_lock_controller.dart';
 import 'package:provider/provider.dart';
 
 class AppLockGate extends StatelessWidget {

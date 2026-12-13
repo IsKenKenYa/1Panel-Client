@@ -17,7 +17,7 @@ import 'package:onepanel_client/shared/widgets/operations/module_error_state_wid
 import 'package:onepanel_client/core/services/onboarding_service.dart';
 import 'package:onepanel_client/core/services/startup/testing_channel_consent_service.dart';
 import 'package:onepanel_client/features/onboarding/onboarding_page.dart';
-import 'package:onepanel_client/features/security/app_lock_controller.dart';
+import 'package:onepanel_client/core/security/app_lock_controller.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key, this.settingsDestination});

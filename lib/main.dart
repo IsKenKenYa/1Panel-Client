@@ -38,8 +38,8 @@ import 'package:onepanel_client/core/theme/ui_render_mode.dart';
 import 'package:onepanel_client/core/config/debug_seed_config.dart';
 
 // Feature Providers
-import 'features/security/app_lock_controller.dart';
-import 'features/security/app_lock_gate.dart';
+import 'core/security/app_lock_controller.dart';
+import 'core/security/app_lock_gate.dart';
 import 'features/security/browser_vault_gate.dart';
 import 'features/server/server_provider.dart';
 import 'shared/shell/controllers/current_server_controller.dart';

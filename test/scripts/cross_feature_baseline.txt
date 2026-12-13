@@ -9,6 +9,8 @@
 # 的一条横向依赖清零，边数 37 降到 36，import 处数 44 降到 43。
 # 2026-12-14：面板呈现与模块分区整条能力迁入 lib/shared/panels 后，
 # onboarding 对 server 的一条横向依赖清零，边数 36 降到 35，import 处数 43 降到 42。
+# 2026-12-14：应用锁能力迁入 lib/core/security 后，settings 对 security 的
+# 两条横向依赖清零，边数 35 降到 33，import 处数 42 降到 39。
 apps|containers/container_service.dart 1
 backups|apps/app_service.dart 1
 containers|files/files_service.dart 1
@@ -37,8 +39,6 @@ settings|app_update/providers/app_update_controller.dart 2
 settings|app_update/services/app_update_cache_service.dart 1
 settings|backups/services/backup_account_service.dart 1
 settings|monitoring/monitoring_provider.dart 1
-settings|security/app_lock_controller.dart 2
-settings|security/app_lock_gate.dart 1
 settings|terminal/services/terminal_appearance.dart 1
 terminal|settings/pages/terminal_settings_page.dart 1
 terminal|ssh/services/ssh_service.dart 1

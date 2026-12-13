@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:onepanel_client/core/security/app_local_auth_service.dart';
 import 'package:onepanel_client/core/security/app_lock_settings_store.dart';
-import 'package:onepanel_client/features/security/app_lock_controller.dart';
+import 'package:onepanel_client/core/security/app_lock_controller.dart';
 
 class _InMemorySettingsStore extends AppLockSettingsStore {
   _InMemorySettingsStore(this._settings);

@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/app_route_constants.dart';
-import '../../features/security/app_lock_gate.dart';
+import '../security/app_lock_gate.dart';
 import '../../shared/shell/controllers/pinned_modules_controller.dart';
 import '../../shared/shell/models/client_module.dart';
 import '../../features/shell/module_registry.dart';

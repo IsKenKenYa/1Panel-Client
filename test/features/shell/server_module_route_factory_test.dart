@@ -21,7 +21,7 @@ import 'package:onepanel_client/features/runtimes/providers/runtimes_provider.da
 import 'package:onepanel_client/features/script_library/providers/script_library_provider.dart';
 import 'package:onepanel_client/features/security/security_verification_page.dart';
 import 'package:onepanel_client/features/server/server_detail_page.dart';
-import 'package:onepanel_client/features/security/app_lock_gate.dart';
+import 'package:onepanel_client/core/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/app_update/pages/app_update_page.dart';
 import 'package:onepanel_client/features/settings/pages/about_page.dart';
 import 'package:onepanel_client/features/settings/pages/app_lock_settings_page.dart';

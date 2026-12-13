@@ -7,7 +7,7 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:synchronized/synchronized.dart';
 
 const String _appLockControllerPackage =
-    'features.security.app_lock_controller';
+    'core.security.app_lock_controller';
 
 class AppLockController extends ChangeNotifier with SafeChangeNotifier {
   AppLockController({

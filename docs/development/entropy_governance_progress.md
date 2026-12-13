@@ -20,9 +20,9 @@
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
 | 架构守卫 | 28 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
-| `core_to_features` | 140 | 同上 |
+| `core_to_features` | 138 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 35 条边、42 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 33 条边、39 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 5 个 | 同上 |
 | 超过 500 行逻辑文件 | 54 个 | 同上 |
@@ -41,7 +41,7 @@
 | 1 | 分组选择能力上移 `lib/shared/group` | 4 条横向依赖、7 处 import | 3 | 2 | 1 | 1.50 | 已完成（E-01） |
 | 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 已完成（E-02） |
 | 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 已完成（E-03） |
-| 4 | 应用锁迁入 `lib/core/services` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 可开始 |
+| 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
 | 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
 | 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
 | 7 | 5 个超过 800 行界面文件分离 | `terminal_settings_page` 1087 行等 | 3 | 3 | 2 | 0.50 | 可开始 |
@@ -122,6 +122,24 @@
 | 受影响测试（server、onboarding、壳稳定性策略） | 52 例全部通过 |
 | `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，118.1 秒 |
 | `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，197.1 秒 |
+
+### E-04 应用锁迁入核心层（2026-12-14）
+
+**痛点**：应用锁是跨模块能力，设置页要读写它，壳页要读它，路由要包它，`lib/core/channel` 的原生桥接也要读它。它留在 `lib/features/security` 下，形成 `settings → security` 两条横向依赖，同时让核心层反向依赖功能层两处。
+
+**做法**：控制器与路由守卫一起迁入 `lib/core/security`，与该目录既有的 `app_local_auth_service.dart`、`app_lock_settings_store.dart` 合为一份完整能力，避免同一概念分散在三处。13 处引用改为新路径，其中原生桥接的两处由相对路径改为同层相对路径，核心层对功能层的依赖因此减少 2 处。测试文件同步迁到 `test/core/security`，与源码位置对应。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 35 条边降到 33，42 处 import 降到 39 |
+| `check_architecture_boundaries` | `core_to_features` 140 降到 138，其余 0/0 |
+| `run_all_guards` | 28 项通过、0 失败 |
+| 受影响测试（security、settings、shell、通道） | 162 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，119.9 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，304.1 秒 |
 
 ## 待确认
 

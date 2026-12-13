@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
-import 'package:onepanel_client/features/security/app_lock_controller.dart';
+import 'package:onepanel_client/core/security/app_lock_controller.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/shared/shell/models/client_module.dart';

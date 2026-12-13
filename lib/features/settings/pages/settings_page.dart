@@ -20,7 +20,7 @@ import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/app_update_models.dart';
 import 'package:onepanel_client/features/app_update/providers/app_update_controller.dart';
-import 'package:onepanel_client/features/security/app_lock_controller.dart';
+import 'package:onepanel_client/core/security/app_lock_controller.dart';
 import 'package:onepanel_client/features/settings/widgets/app_log_level_dialog.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_save_action.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
