@@ -373,6 +373,7 @@ class TestRunner {
         'test/auth/',
         'test/bugfix/',
         'test/core/',
+        'test/data/',
       ]) {
         if (await Directory(dir).exists()) {
           baseUnitPaths.add(dir);
@@ -383,14 +384,11 @@ class TestRunner {
       baseUnitPaths.addAll(await _discoverPureDartTests('test/widget_test'));
     } else {
       printInfo('已启用模块过滤: $normalizedFilter');
-    }
-
-    if (normalizedFilter == null ||
-        normalizedFilter.isEmpty ||
-        normalizedFilter == 'panels') {
-      baseUnitPaths.addAll(
-        await _discoverPureDartTests('test/data/panels', recursive: false),
-      );
+      if (normalizedFilter == 'panels') {
+        baseUnitPaths.addAll(
+          await _discoverPureDartTests('test/data/panels', recursive: false),
+        );
+      }
     }
 
     final alignmentTests =
