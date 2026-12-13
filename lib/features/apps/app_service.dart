@@ -35,10 +35,7 @@ class AppService extends BaseComponent {
             );
 
   Future<Response<List<int>>> getAppIcon(String appKey) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppIcon(appKey);
-    });
+    return runGuarded(() => _repository.getAppIcon(appKey));
   }
 
   Future<AppIconPayload?> getAppIconPayload(
@@ -70,9 +67,7 @@ class AppService extends BaseComponent {
 
   Future<List<TagDTO>> getAppTags() {
     return runGuarded(() async {
-      final api = await _ensureApi();
-      final response = await api.getAppTags();
-      final raw = response.data ?? const <dynamic>[];
+      final raw = await _repository.getAppTags();
       return raw
           .whereType<Map>()
           .map((item) => TagDTO.fromJson(Map<String, dynamic>.from(item)))
@@ -82,48 +77,29 @@ class AppService extends BaseComponent {
 
   final AppRepository _repository;
 
-  Future<AppV2Api> _ensureApi() async {
-    return _repository.ensureApi();
-  }
-
   void resetForServerChange() {
     _repository.resetForServerChange();
   }
 
   Future<AppSearchResponse> searchApps(AppSearchRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.searchApps(request);
-    });
+    return runGuarded(() => _repository.searchApps(request));
   }
 
   Future<List<AppInstallInfo>> getInstalledApps() {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getInstalledApps();
-    });
+    return runGuarded(() => _repository.getInstalledApps());
   }
 
   Future<PageResult<AppInstallInfo>> searchInstalledApps(
       AppInstalledSearchRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.searchInstalledApps(request);
-    });
+    return runGuarded(() => _repository.searchInstalledApps(request));
   }
 
   Future<AppInstallInfo> installApp(AppInstallCreateRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.installApp(request);
-    });
+    return runGuarded(() => _repository.installApp(request));
   }
 
   Future<void> uninstallApp(String installId) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.uninstallApp(installId);
-    });
+    return runGuarded(() => _repository.uninstallApp(installId));
   }
 
   Future<void> operateApp(int installId, String operate) {
@@ -134,17 +110,13 @@ class AppService extends BaseComponent {
   }
 
   Future<void> operateInstalledApp(AppInstalledOperateRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.operateApp(request);
-    });
+    return runGuarded(() => _repository.operateApp(request));
   }
 
   Future<void> updateInstalledSort(List<int> installIds) {
     return runGuarded(() async {
       if (installIds.isEmpty) return;
-      final api = await _ensureApi();
-      await api.updateInstalledAppSort(<String, dynamic>{
+      await _repository.updateInstalledAppSort(<String, dynamic>{
         'items': <Map<String, dynamic>>[
           for (var i = 0; i < installIds.length; i++)
             <String, dynamic>{'installID': installIds[i], 'sortOrder': i},
@@ -154,185 +126,115 @@ class AppService extends BaseComponent {
   }
 
   Future<void> ignoreAppVersion({required int appId, required String scope, int? detailId}) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.ignoreAppVersion(appId: appId, scope: scope, detailId: detailId);
-    });
+    return runGuarded(
+      () => _repository.ignoreAppVersion(
+        appId: appId,
+        scope: scope,
+        detailId: detailId,
+      ),
+    );
   }
 
   Future<void> syncInstalledApps() {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.syncAppStatus();
-    });
+    return runGuarded(() => _repository.syncAppStatus());
   }
 
   Future<AppItem> getAppByKey(String key) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppByKey(key);
-    });
+    return runGuarded(() => _repository.getAppByKey(key));
   }
 
   Future<AppItem> getAppDetail(String appId, String version, String type) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppDetail(appId, version, type);
-    });
+    return runGuarded(() => _repository.getAppDetail(appId, version, type));
   }
 
   Future<AppDetailSimple> getAppDetailNode(String appKey, String version) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppDetailNode(appKey, version);
-    });
+    return runGuarded(() => _repository.getAppDetailNode(appKey, version));
   }
 
   Future<AppInstallInfo> getAppInstallInfo(String appInstallId) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppInstallInfo(appInstallId);
-    });
+    return runGuarded(() => _repository.getAppInstallInfo(appInstallId));
   }
 
   Future<Map<String, dynamic>> getAppInstallConfig(String name, String key) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppInstallConfig(name, key);
-    });
+    return runGuarded(() => _repository.getAppInstallConfig(name, key));
   }
 
   Future<AppConfig> getAppInstallParams(String appInstallId) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppInstallParams(int.parse(appInstallId));
-    });
+    return runGuarded(
+      () => _repository.getAppInstallParams(int.parse(appInstallId)),
+    );
   }
 
   Future<AppstoreConfigResponse> getAppstoreConfig() {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppstoreConfig();
-    });
+    return runGuarded(() => _repository.getAppstoreConfig());
   }
 
   Future<void> updateAppstoreConfig(AppstoreUpdateRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.updateAppstoreConfig(request);
-    });
+    return runGuarded(() => _repository.updateAppstoreConfig(request));
   }
 
   Future<void> updateAppInstallConfig(AppConfigUpdateRequest config) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.updateAppInstallConfig(config);
-    });
+    return runGuarded(() => _repository.updateAppInstallConfig(config));
   }
 
   Future<void> syncRemoteApps() {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.syncRemoteApps();
-    });
+    return runGuarded(() => _repository.syncRemoteApps());
   }
 
   Future<void> syncLocalApps() {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.syncLocalApps();
-    });
+    return runGuarded(() => _repository.syncLocalApps());
   }
 
   Future<List<AppInstallInfo>> getIgnoredAppDetails() {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getIgnoredAppDetails();
-    });
+    return runGuarded(() => _repository.getIgnoredAppDetails());
   }
 
   Future<void> ignoreAppUpdate(AppInstalledIgnoreUpgradeRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.ignoreAppUpdate(request);
-    });
+    return runGuarded(() => _repository.ignoreAppUpdate(request));
   }
 
   Future<void> cancelIgnoreAppUpdate(AppInstalledIgnoreUpgradeRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.cancelIgnoreAppUpdate(request);
-    });
+    return runGuarded(() => _repository.cancelIgnoreAppUpdate(request));
   }
 
   Future<AppInstalledCheckResponse> checkAppInstall(
       AppInstalledCheckRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.checkAppInstall(request);
-    });
+    return runGuarded(() => _repository.checkAppInstall(request));
   }
 
   Future<Map<String, dynamic>> checkAppUninstall(String appInstallId) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.checkAppUninstall(appInstallId);
-    });
+    return runGuarded(() => _repository.checkAppUninstall(appInstallId));
   }
 
   Future<int> loadAppPort(Map<String, dynamic> request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.loadAppPort(request);
-    });
+    return runGuarded(() => _repository.loadAppPort(request));
   }
 
   Future<AppUpdateResponse> checkAppUpdate() {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.checkAppUpdate();
-    });
+    return runGuarded(() => _repository.checkAppUpdate());
   }
 
   Future<List<AppVersion>> getAppUpdateVersions(String appInstallId) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppUpdateVersions(appInstallId);
-    });
+    return runGuarded(() => _repository.getAppUpdateVersions(appInstallId));
   }
 
   Future<List<AppServiceResponse>> getAppServices(String key) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppServices(key);
-    });
+    return runGuarded(() => _repository.getAppServices(key));
   }
 
   Future<void> updateApp(String appInstallId) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.updateApp(appInstallId);
-    });
+    return runGuarded(() => _repository.updateApp(appInstallId));
   }
 
   Future<void> updateAppParams(AppInstalledParamsUpdateRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.updateAppParams(request);
-    });
+    return runGuarded(() => _repository.updateAppParams(request));
   }
 
   Future<void> changeAppPort(AppPortUpdateRequest request) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      await api.changeAppPort(request);
-    });
+    return runGuarded(() => _repository.changeAppPort(request));
   }
 
   Future<Map<String, dynamic>> getAppConnInfo(String name, String key) {
-    return runGuarded(() async {
-      final api = await _ensureApi();
-      return api.getAppConnInfo(name, key);
-    });
+    return runGuarded(() => _repository.getAppConnInfo(name, key));
   }
 }
