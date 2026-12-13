@@ -74,6 +74,7 @@ const List<_Guard> _guards = <_Guard>[
   _Guard('test/scripts/check_harmony_page_inventory.dart', '鸿蒙页面清单检查'),
   _Guard('test/scripts/check_sensitive_hosts.dart', '敏感地址检查'),
   _Guard('test/scripts/check_design_tokens.dart', '设计令牌生成物检查'),
+  _Guard('test/scripts/check_compact_density.dart', '紧凑密度存量检查'),
 ];
 
 class _GuardResult {
