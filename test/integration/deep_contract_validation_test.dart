@@ -925,13 +925,13 @@ void main() {
     test('Host 搜索结果解析', () async {
       if (skip() != null) return;
       try {
-        final raw = await _rawPost(client, '/core/hosts/search', data: {
+        final raw = await _rawPost(client, '/hosts/search', data: {
           'page': 1,
           'pageSize': 5,
           'orderBy': 'createdAt',
           'order': 'descending',
         });
-        final data = _unwrap(raw.data, '/core/hosts/search');
+        final data = _unwrap(raw.data, '/hosts/search');
         _log('Host/search raw', response: data);
 
         if (data == null) {

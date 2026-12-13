@@ -195,9 +195,8 @@ void main() {
       });
 
     });
-    group('Host - testHostById with legacy fallback', () {
-      test('testHostById uses POST /core/hosts/test/byid/{id} primarily',
-          () async {
+    group('Host - testHostById', () {
+      test('testHostById posts the host ID to /hosts/test/byid', () async {
         responseBuilder = () => <String, dynamic>{
               'code': 200,
               'data': true,
@@ -207,7 +206,8 @@ void main() {
         await api.testHostById(7);
 
         expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/core/hosts/test/byid/7');
+        expect(requestPath, '/api/v2/hosts/test/byid');
+        expect(requestBody, <String, dynamic>{'id': 7});
       });
     });
 

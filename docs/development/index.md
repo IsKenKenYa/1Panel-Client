@@ -32,7 +32,7 @@
 | `multi_panel_adapter_requirements.md` | 260 | KenPanel 多面板适配器架构改造需求 |
 | `native_track_gap_requirements.md` | 211 | iOS 与 macOS 原生轨道缺口修复需求 |
 | `no_caller_method_inventory.md` | 101 | 无调用方方法清单 |
-| `not_in_swagger_paths_audit.md` | 39 | 接口定义未收录路径核对清单 |
+| `not_in_swagger_paths_audit.md` | 181 | 接口定义未收录路径核对清单 |
 | `page_coverage_inventory.md` | 78 | 页面覆盖清单 |
 | `performance_capability_100x_plan.md` | 387 | 系统能力百倍提升方案（探索报告） |
 | `platform_capability_matrix.md` | 59 | 平台能力开关与界面行为对照 |

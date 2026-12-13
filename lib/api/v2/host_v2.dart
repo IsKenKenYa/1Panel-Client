@@ -11,16 +11,15 @@ import 'api_response_parser.dart';
 
 /// 1Panel host management API client.
 ///
-/// Supports CRUD, connection testing, and tree queries with automatic legacy endpoint fallback.
+/// Supports CRUD, connection testing, and tree queries. Host CRUD routes are
+/// documented at `/hosts/*`（`agent/router/ro_host.go`），面板 core 把
+/// `/api/v2/hosts/*` 转发到本地 agent；诊断接口优先走 core 路由
+/// `/core/hosts/diagnostics/*`，旧服务端只有 agent 路由时回退。
 class HostV2Api {
   HostV2Api(this._client);
 
   final DioClient _client;
 
-  // 1Panel 2.x moved host endpoints from /hosts/* to /core/hosts/*.
-  // Older servers return 404/405 for the new paths, or 200 + SPA HTML
-  // fallback page (surfaced as EndpointNotFoundException by DioClient),
-  // so we fall back.
   bool _shouldFallbackToLegacy(Object error) {
     if (error is EndpointNotFoundException) {
       return true;
@@ -36,8 +35,7 @@ class HostV2Api {
     return statusCode == 404 || statusCode == 405;
   }
 
-  /// Tries [primaryPath] first; on 404/405 (or SPA HTML fallback) retries
-  /// with [legacyPath].
+  /// POST 版本的主路径与旧路径回退，用于 core 与 agent 诊断路由的差异。
   Future<Response<T>> _postWithLegacyFallback<T>({
     required String primaryPath,
     required String legacyPath,
@@ -55,25 +53,6 @@ class HostV2Api {
       return _client.post<T>(
         ApiConstants.buildApiPath(legacyPath),
         data: data,
-      );
-    }
-  }
-
-  // Legacy path puts the ID in the request body, not the URL path.
-  Future<Response<Map<String, dynamic>>> _postHostByIdWithFallback(
-    int id,
-  ) async {
-    try {
-      return await _client.post<Map<String, dynamic>>(
-        ApiConstants.buildApiPath('/core/hosts/test/byid/$id'),
-      );
-    } catch (error) {
-      if (!_shouldFallbackToLegacy(error)) {
-        rethrow;
-      }
-      return _client.post<Map<String, dynamic>>(
-        ApiConstants.buildApiPath('/hosts/test/byid'),
-        data: <String, dynamic>{'id': id},
       );
     }
   }
@@ -106,47 +85,30 @@ class HostV2Api {
   }
 
   Future<Response<void>> createHost(HostCreate request) {
-    return _postWithLegacyFallback<void>(
-      primaryPath: '/core/hosts',
-      legacyPath: '/hosts',
-      data: _mapHostPayload(request),
-    );
+    return createHostAsset(_toHostOperate(request));
   }
 
   Future<Response<void>> createHostAsset(HostOperate request) {
-    return _postWithLegacyFallback<void>(
-      primaryPath: '/core/hosts',
-      legacyPath: '/hosts',
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/hosts'),
       data: request.toJson(),
     );
   }
 
   Future<Response<void>> deleteHost(OperateByIDs request) {
-    return _postWithLegacyFallback<void>(
-      primaryPath: '/core/hosts/del',
-      legacyPath: '/hosts/del',
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/hosts/del'),
       data: request.toJson(),
     );
   }
 
-  Future<Response<HostInfo>> updateHost(HostUpdate request) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/update',
-      legacyPath: '/hosts/update',
-      data: _mapHostPayload(request, id: request.id),
-    );
-    return Response<HostInfo>(
-      data: HostInfo.fromJson(ApiResponseParser.asMap(response.data)),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
+  Future<Response<HostInfo>> updateHost(HostUpdate request) {
+    return updateHostAsset(_toHostOperate(request, id: request.id));
   }
 
   Future<Response<HostInfo>> updateHostAsset(HostOperate request) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/update',
-      legacyPath: '/hosts/update',
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/update'),
       data: request.toJson(),
     );
     return Response<HostInfo>(
@@ -158,9 +120,8 @@ class HostV2Api {
   }
 
   Future<Response<PageResult<HostInfo>>> searchHosts(HostSearch request) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/search',
-      legacyPath: '/hosts/search',
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/search'),
       data: request.toJson(),
     );
     return Response<PageResult<HostInfo>>(
@@ -177,9 +138,8 @@ class HostV2Api {
   Future<Response<PageResult<HostInfo>>> searchHostAssets(
     HostSearchRequest request,
   ) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/search',
-      legacyPath: '/hosts/search',
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/search'),
       data: request.toJson(),
     );
     return Response<PageResult<HostInfo>>(
@@ -194,9 +154,8 @@ class HostV2Api {
   }
 
   Future<Response<HostInfo>> getHostById(int id) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/info',
-      legacyPath: '/hosts/info',
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/info'),
       data: OperateByID(id: id).toJson(),
     );
     return Response<HostInfo>(
@@ -210,9 +169,8 @@ class HostV2Api {
   Future<Response<List<Map<String, dynamic>>>> getHostTree(
     SearchWithPage request,
   ) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/tree',
-      legacyPath: '/hosts/tree',
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/tree'),
       data: request.toJson(),
     );
     final rawItems = ApiResponseParser.asList(response.data);
@@ -227,9 +185,8 @@ class HostV2Api {
   Future<Response<List<HostTreeNode>>> getHostAssetTree({
     String? info,
   }) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/tree',
-      legacyPath: '/hosts/tree',
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/tree'),
       data: <String, dynamic>{'info': info ?? ''},
     );
     final rawItems = ApiResponseParser.asList(response.data);
@@ -244,24 +201,13 @@ class HostV2Api {
     );
   }
 
-  Future<Response<bool>> testHostByInfo(HostCreate request) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/test/byinfo',
-      legacyPath: '/hosts/test/byinfo',
-      data: _mapHostPayload(request),
-    );
-    return Response<bool>(
-      data: ApiResponseParser.asPrimitive<bool>(response.data) ?? false,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
+  Future<Response<bool>> testHostByInfo(HostCreate request) {
+    return testHostAssetByInfo(_toHostConnTest(request));
   }
 
   Future<Response<bool>> testHostAssetByInfo(HostConnTest request) async {
-    final response = await _postWithLegacyFallback<Map<String, dynamic>>(
-      primaryPath: '/core/hosts/test/byinfo',
-      legacyPath: '/hosts/test/byinfo',
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/test/byinfo'),
       data: request.toJson(),
     );
     return Response<bool>(
@@ -273,7 +219,10 @@ class HostV2Api {
   }
 
   Future<Response<bool>> testHostById(int id) async {
-    final response = await _postHostByIdWithFallback(id);
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/test/byid'),
+      data: OperateByID(id: id).toJson(),
+    );
     return Response<bool>(
       data: ApiResponseParser.asPrimitive<bool>(response.data) ?? false,
       statusCode: response.statusCode,
@@ -286,9 +235,8 @@ class HostV2Api {
     required int id,
     required int groupId,
   }) {
-    return _postWithLegacyFallback<void>(
-      primaryPath: '/core/hosts/update/group',
-      legacyPath: '/hosts/update/group',
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/hosts/update/group'),
       data: <String, dynamic>{
         'id': id,
         'groupID': groupId,
@@ -297,9 +245,8 @@ class HostV2Api {
   }
 
   Future<Response<void>> updateHostAssetGroup(HostGroupChange request) {
-    return _postWithLegacyFallback<void>(
-      primaryPath: '/core/hosts/update/group',
-      legacyPath: '/hosts/update/group',
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/hosts/update/group'),
       data: request.toJson(),
     );
   }
@@ -355,22 +302,32 @@ class HostV2Api {
     );
   }
 
-  Map<String, dynamic> _mapHostPayload(HostCreate request, {int? id}) {
-    final hasKeyAuth = (request.privateKey?.isNotEmpty ?? false);
-    return <String, dynamic>{
-      if (id != null) 'id': id,
-      'name': request.name,
-      'addr': request.address,
-      'port': request.port,
-      'user': request.username,
-      'password': request.password ?? '',
-      'privateKey': request.privateKey ?? '',
-      'passPhrase': '',
-      'authMode': hasKeyAuth ? 'key' : 'password',
-      'rememberPassword':
-          !hasKeyAuth && (request.password?.isNotEmpty ?? false),
-      'description': request.description ?? '',
-      if (request.groupID != null) 'groupID': int.tryParse(request.groupID!),
-    }..removeWhere((String _, dynamic value) => value == null);
+  HostOperate _toHostOperate(HostCreate request, {int? id}) {
+    final hasKeyAuth = request.privateKey?.isNotEmpty ?? false;
+    return HostOperate(
+      id: id,
+      name: request.name,
+      groupID: request.groupID == null ? null : int.tryParse(request.groupID!),
+      addr: request.address ?? '',
+      port: request.port ?? 22,
+      user: request.username ?? '',
+      authMode: hasKeyAuth ? 'key' : 'password',
+      password: request.password,
+      privateKey: request.privateKey,
+      rememberPassword: !hasKeyAuth && (request.password?.isNotEmpty ?? false),
+      description: request.description ?? '',
+    );
+  }
+
+  HostConnTest _toHostConnTest(HostCreate request) {
+    final hasKeyAuth = request.privateKey?.isNotEmpty ?? false;
+    return HostConnTest(
+      addr: request.address ?? '',
+      port: request.port ?? 22,
+      user: request.username ?? '',
+      authMode: hasKeyAuth ? 'key' : 'password',
+      password: request.password,
+      privateKey: request.privateKey,
+    );
   }
 }

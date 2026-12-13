@@ -69,7 +69,7 @@ List<dynamic> _unwrapList(dynamic data, String path) {
   return List<dynamic>.from(data);
 }
 
-/// 服务器端安全策略可能对部分端点（如 /core/hosts/*）返回
+/// 服务器端安全策略可能对部分端点（如 /hosts/*）返回
 /// "Access Temporarily Unavailable" HTML 拦截页，属于服务器状态差异。
 bool _isBlockedPage(dynamic data) {
   return data is String && data.contains('Access Temporarily Unavailable');
@@ -730,51 +730,51 @@ void main() {
   // 16. Host Module
   // =========================================================================
   group('Host 模块', () {
-    test('POST /core/hosts/search - 主机列表', () async {
+    test('POST /hosts/search - 主机列表', () async {
       if (skip() != null) return;
       dynamic raw;
       try {
-        raw = await _rawPost(client, '/core/hosts/search', data: {
+        raw = await _rawPost(client, '/hosts/search', data: {
           'page': 1,
           'pageSize': 10,
         });
       } catch (e) {
         if (e.toString().contains('不支持')) {
           appLogger.wWithPackage(
-              _pkg, 'SKIP: /core/hosts/* 当前服务器版本不支持，软跳过');
+              _pkg, 'SKIP: /hosts/* 当前服务器版本不支持，软跳过');
           return;
         }
         rethrow;
       }
       if (_isBlockedPage(raw.data)) {
         appLogger.wWithPackage(
-            _pkg, 'SKIP: /core/hosts/search 被服务器拦截页拦截，软跳过');
+            _pkg, 'SKIP: /hosts/search 被服务器拦截页拦截，软跳过');
         return;
       }
-      final data = _unwrap(raw.data, '/core/hosts/search');
+      final data = _unwrap(raw.data, '/hosts/search');
       _log('Host/search', response: data);
-      _unwrapPage(data, '/core/hosts/search');
+      _unwrapPage(data, '/hosts/search');
     });
 
-    test('POST /core/hosts/tree - 主机树', () async {
+    test('POST /hosts/tree - 主机树', () async {
       if (skip() != null) return;
       dynamic raw;
       try {
-        raw = await _rawPost(client, '/core/hosts/tree', data: {});
+        raw = await _rawPost(client, '/hosts/tree', data: {});
       } catch (e) {
         if (e.toString().contains('不支持')) {
           appLogger.wWithPackage(
-              _pkg, 'SKIP: /core/hosts/tree 当前服务器版本不支持，软跳过');
+              _pkg, 'SKIP: /hosts/tree 当前服务器版本不支持，软跳过');
           return;
         }
         rethrow;
       }
       if (_isBlockedPage(raw.data)) {
         appLogger.wWithPackage(
-            _pkg, 'SKIP: /core/hosts/tree 被服务器拦截页拦截，软跳过');
+            _pkg, 'SKIP: /hosts/tree 被服务器拦截页拦截，软跳过');
         return;
       }
-      final data = _unwrap(raw.data, '/core/hosts/tree');
+      final data = _unwrap(raw.data, '/hosts/tree');
       _log('Host/tree', response: data);
       if (data != null) expect(data, isA<List>());
     });
@@ -1104,30 +1104,30 @@ void main() {
   // 34. Terminal Module
   // =========================================================================
   group('Terminal 模块', () {
-    test('POST /core/hosts/search - 主机列表', () async {
+    test('POST /hosts/search - 主机列表', () async {
       if (skip() != null) return;
       dynamic raw;
       try {
-        raw = await _rawPost(client, '/core/hosts/search', data: {
+        raw = await _rawPost(client, '/hosts/search', data: {
           'page': 1,
           'pageSize': 10,
         });
       } catch (e) {
         if (e.toString().contains('不支持')) {
           appLogger.wWithPackage(
-              _pkg, 'SKIP: /core/hosts/* 当前服务器版本不支持，软跳过');
+              _pkg, 'SKIP: /hosts/* 当前服务器版本不支持，软跳过');
           return;
         }
         rethrow;
       }
       if (_isBlockedPage(raw.data)) {
         appLogger.wWithPackage(
-            _pkg, 'SKIP: /core/hosts/search 被服务器拦截页拦截，软跳过');
+            _pkg, 'SKIP: /hosts/search 被服务器拦截页拦截，软跳过');
         return;
       }
-      final data = _unwrap(raw.data, '/core/hosts/search');
+      final data = _unwrap(raw.data, '/hosts/search');
       _log('Terminal/hosts', response: data);
-      _unwrapPage(data, '/core/hosts/search');
+      _unwrapPage(data, '/hosts/search');
     });
   });
 
