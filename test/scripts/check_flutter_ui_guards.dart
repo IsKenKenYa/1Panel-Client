@@ -33,9 +33,7 @@ const Set<String> _legacyRawDialogFiles = <String>{};
 
 const Set<String> _legacyRawScaffoldMessengerFiles = <String>{};
 
-const Set<String> _legacyOversizedFiles = <String>{
-  'lib/core/channel/native_channel_write_handlers.dart',
-};
+const Set<String> _legacyOversizedFiles = <String>{};
 
 const Set<String> _legacyDirectApiImportFiles = <String>{};
 
