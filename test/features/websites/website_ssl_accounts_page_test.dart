@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:onepanel_client/data/repositories/website_ssl_repository.dart';
 import 'package:onepanel_client/features/websites/pages/website_ssl_accounts_page.dart';
 import 'package:onepanel_client/features/websites/providers/website_ssl_accounts_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_account_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
-class _FakeWebsiteAccountService extends WebsiteAccountService {
-  _FakeWebsiteAccountService()
+class _FakeWebsiteSslRepository extends WebsiteSslRepository {
+  _FakeWebsiteSslRepository()
       : _dnsAccounts = <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 1,
@@ -31,8 +31,7 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
             'commonName': 'Internal Root CA',
             'sslID': 99,
           },
-        ],
-        super(repository: null);
+        ];
 
   final List<Map<String, dynamic>> _dnsAccounts;
   final List<Map<String, dynamic>> _acmeAccounts;
@@ -45,7 +44,9 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
   int deleteCaCallCount = 0;
 
   @override
-  Future<List<Map<String, dynamic>>> loadDnsAccounts() async {
+  Future<List<Map<String, dynamic>>> loadDnsAccounts({
+    bool forceRefresh = false,
+  }) async {
     return List<Map<String, dynamic>>.from(_dnsAccounts);
   }
 
@@ -67,7 +68,9 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> loadAcmeAccounts() async {
+  Future<List<Map<String, dynamic>>> loadAcmeAccounts({
+    bool forceRefresh = false,
+  }) async {
     return List<Map<String, dynamic>>.from(_acmeAccounts);
   }
 
@@ -112,7 +115,9 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> loadCertificateAuthorities() async {
+  Future<List<Map<String, dynamic>>> loadCertificateAuthorities({
+    bool forceRefresh = false,
+  }) async {
     return List<Map<String, dynamic>>.from(_certificateAuthorities);
   }
 
@@ -163,8 +168,8 @@ void main() {
 
   testWidgets('WebsiteSslAccountsPage renders three account tabs',
       (tester) async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -186,8 +191,8 @@ void main() {
 
   testWidgets('WebsiteSslAccountsPage CA tab shows obtain/renew/download icons',
       (tester) async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -201,8 +206,8 @@ void main() {
 
   testWidgets('WebsiteSslAccountsPage ACME tab shows edit/delete icons',
       (tester) async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -216,8 +221,8 @@ void main() {
 
   testWidgets('WebsiteSslAccountsPage ACME tab shows email and type info',
       (tester) async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -231,8 +236,8 @@ void main() {
 
   testWidgets('WebsiteSslAccountsPage creates ACME account via dialog',
       (tester) async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -258,8 +263,8 @@ void main() {
   testWidgets(
       'WebsiteSslAccountsPage keeps ACME dialog open on create failure',
       (tester) async {
-    final service = _FakeWebsiteAccountService()..failAcmeCreate = true;
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository()..failAcmeCreate = true;
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -282,8 +287,8 @@ void main() {
 
   testWidgets('WebsiteSslAccountsPage shows confirm dialog when deleting ACME',
       (tester) async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -309,14 +314,14 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
 
-    expect(service.deleteAcmeCallCount, 1);
+    expect(repository.deleteAcmeCallCount, 1);
   });
 
   testWidgets(
       'WebsiteSslAccountsPage shows confirm dialog when deleting CA entry',
       (tester) async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
@@ -339,13 +344,13 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
 
-    expect(service.deleteCaCallCount, 1);
+    expect(repository.deleteCaCallCount, 1);
   });
 
   testWidgets('WebsiteSslAccountsPage keeps dns dialog open on save failure',
       (tester) async {
-    final service = _FakeWebsiteAccountService()..failDnsCreate = true;
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository()..failDnsCreate = true;
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await tester.pumpWidget(buildPage(provider));
     await tester.pumpAndSettle();
