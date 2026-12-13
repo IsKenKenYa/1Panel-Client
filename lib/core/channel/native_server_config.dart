@@ -1,6 +1,6 @@
 import '../../features/server/server_connection_service.dart';
-import '../../features/shell/controllers/pinned_modules_controller.dart';
-import '../../features/shell/models/client_module.dart';
+import '../../shared/shell/controllers/pinned_modules_controller.dart';
+import '../../shared/shell/models/client_module.dart';
 import '../config/api_config.dart';
 
 /// 原生界面使用配置版本检测编辑冲突。

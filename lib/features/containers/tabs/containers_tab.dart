@@ -7,7 +7,7 @@ import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/features/containers/containers_provider.dart';
 import 'package:onepanel_client/features/containers/widgets/container_card.dart';
 import 'package:onepanel_client/features/containers/widgets/containers_stats_card_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
 
 class ContainersTab extends StatelessWidget {

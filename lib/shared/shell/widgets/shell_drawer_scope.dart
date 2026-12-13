@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
 
 class ShellDrawerScope extends InheritedWidget {
   const ShellDrawerScope({

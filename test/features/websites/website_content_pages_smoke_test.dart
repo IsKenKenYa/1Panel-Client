@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/websites/pages/website_auth_basic_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_basic_config_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_certificate_detail_page.dart';

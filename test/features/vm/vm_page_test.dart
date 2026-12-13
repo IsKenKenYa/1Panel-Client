@@ -10,7 +10,7 @@ import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/alert/alert_page.dart';
 import 'package:onepanel_client/features/alert/alert_service.dart';
 import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/vm_page.dart';
 import 'package:onepanel_client/features/vm/vm_service.dart';

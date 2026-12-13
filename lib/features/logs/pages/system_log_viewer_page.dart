@@ -8,8 +8,8 @@ import 'package:onepanel_client/features/logs/models/system_log_viewer_args.dart
 import 'package:onepanel_client/features/logs/providers/system_logs_provider.dart';
 import 'package:onepanel_client/features/logs/utils/logs_l10n_helper.dart';
 import 'package:onepanel_client/features/logs/widgets/system_log_source_filter.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/log_viewer/log_viewer.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';

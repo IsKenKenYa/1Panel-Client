@@ -12,9 +12,13 @@
 # core_to_features 由 148 降到 146。
 # 2026-12-03（I-57）：删除遗留认证模块后，它 import features/shell 的 1 条
 # 依赖消失，feature_to_shell 由 158 降到 157。
-feature_to_shell 158
-core_to_features 146
-feature_reexport_core 0
 # 2026-12-04（I-141）：工具箱新增系统清理页，按既有模块页面的写法 import
 # features/shell 的 server_aware_page_scaffold 等 1 条依赖，feature_to_shell
 # 由 157 回到 158。该依赖与其余模块页面一致，属于页面骨架的既有用法。
+# 2026-12-13：shell 的共享设施（页面骨架、服务器感知控制器、壳内导航、
+# 底部让位、客户端模块枚举、抽屉入口与服务器切换等 14 个文件）迁入
+# lib/shared/shell 后，feature_to_shell 由 158 降到 0，core_to_features 由
+# 146 降到 140（core 通道改为引用 shared/shell）。
+feature_to_shell 0
+core_to_features 140
+feature_reexport_core 0

@@ -9,8 +9,8 @@ import 'package:onepanel_client/features/backups/models/backup_recover_args.dart
 import 'package:onepanel_client/features/backups/providers/backup_records_provider.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_record_card_widget.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_record_filter_sheet_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/i18n/backup_l10n_helper.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';

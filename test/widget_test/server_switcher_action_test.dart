@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 import 'package:provider/provider.dart';
 
 import 'ui_overflow_test_utils.dart';

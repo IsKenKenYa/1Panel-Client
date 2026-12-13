@@ -10,7 +10,7 @@ import 'package:onepanel_client/features/monitoring/data/datasources/monitor_loc
 import 'package:onepanel_client/features/monitoring/monitoring_page.dart';
 import 'package:onepanel_client/features/monitoring/monitoring_provider.dart';
 import 'package:onepanel_client/features/monitoring/monitoring_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 class _FakeCurrentServerController extends CurrentServerController {

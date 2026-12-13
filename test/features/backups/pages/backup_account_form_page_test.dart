@@ -10,7 +10,7 @@ import 'package:onepanel_client/features/backups/pages/backup_account_form_page.
 import 'package:onepanel_client/features/backups/providers/backup_account_form_provider.dart';
 import 'package:onepanel_client/features/backups/services/backup_account_service.dart';
 import 'package:onepanel_client/features/backups/services/backup_oauth_callback_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

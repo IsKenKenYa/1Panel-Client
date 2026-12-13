@@ -9,7 +9,7 @@ import 'package:onepanel_client/features/firewall/pages/firewall_v2_page.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_section_page.dart';
 import 'package:onepanel_client/features/firewall/providers/firewall_v2_provider.dart';
 import 'package:onepanel_client/features/firewall/widgets/firewall_v2_data_view.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/websites/pages/website_template_form_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_template_output_create_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_template_outputs_page.dart';

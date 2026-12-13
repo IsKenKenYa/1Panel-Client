@@ -8,7 +8,7 @@ import 'package:onepanel_client/features/backups/models/backup_records_args.dart
 import 'package:onepanel_client/features/backups/pages/backup_records_page.dart';
 import 'package:onepanel_client/features/backups/providers/backup_records_provider.dart';
 import 'package:onepanel_client/features/backups/services/backup_record_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

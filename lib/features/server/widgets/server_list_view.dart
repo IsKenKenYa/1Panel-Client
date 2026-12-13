@@ -7,7 +7,7 @@ import 'package:onepanel_client/features/server/server_list_interactions.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
 import 'package:onepanel_client/features/server/view_models/server_list_view_model.dart';
 import 'package:onepanel_client/features/server/widgets/server_card_sliver.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_drawer_scope.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';

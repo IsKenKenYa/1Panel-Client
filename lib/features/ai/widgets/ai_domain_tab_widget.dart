@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_domain_tab_actions.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 

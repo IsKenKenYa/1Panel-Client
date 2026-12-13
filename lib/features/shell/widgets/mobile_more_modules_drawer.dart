@@ -8,12 +8,12 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/features/server/widgets/panel_brand_icon.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/mobile_pinned_modules_customizer_sheet.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/widgets/mobile_pinned_modules_customizer_sheet.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 

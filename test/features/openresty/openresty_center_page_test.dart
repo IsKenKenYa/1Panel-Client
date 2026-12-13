@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/openresty/pages/openresty_center_page.dart';
 import 'package:onepanel_client/features/openresty/providers/openresty_provider.dart';
 import 'package:onepanel_client/features/openresty/services/openresty_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/shared/security_gateway/security_gateway_snapshot_store.dart';

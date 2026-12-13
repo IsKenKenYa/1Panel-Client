@@ -11,7 +11,7 @@ import 'package:onepanel_client/features/cronjobs/models/cronjob_form_draft.dart
 import 'package:onepanel_client/features/cronjobs/pages/cronjob_form_page.dart';
 import 'package:onepanel_client/features/cronjobs/providers/cronjob_form_provider.dart';
 import 'package:onepanel_client/features/cronjobs/services/cronjob_form_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

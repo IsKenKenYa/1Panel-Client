@@ -8,8 +8,8 @@ import 'package:onepanel_client/features/runtimes/utils/runtime_l10n_helper.dart
 import 'package:onepanel_client/features/runtimes/widgets/runtime_detail_advanced_tab_widget.dart';
 import 'package:onepanel_client/features/runtimes/widgets/runtime_detail_config_tab_widget.dart';
 import 'package:onepanel_client/features/runtimes/widgets/runtime_detail_overview_tab_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:provider/provider.dart';

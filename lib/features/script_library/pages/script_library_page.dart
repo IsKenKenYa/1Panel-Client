@@ -9,8 +9,8 @@ import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widg
 import 'package:onepanel_client/features/script_library/providers/script_library_provider.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/script_library/widgets/script_library_card_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:provider/provider.dart';
 
 class ScriptLibraryPage extends StatefulWidget {

@@ -10,9 +10,9 @@ import 'package:onepanel_client/features/apps/providers/installed_apps_provider.
 import 'package:onepanel_client/features/apps/widgets/app_ignored_updates_sheet.dart';
 import 'package:onepanel_client/features/apps/widgets/app_store_view.dart';
 import 'package:onepanel_client/features/apps/widgets/installed_apps_view.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:provider/provider.dart';
 
 enum _AppsSection { installed, store, updates }

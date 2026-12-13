@@ -6,7 +6,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/file/file_info.dart';
 import 'package:onepanel_client/data/models/website_group_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/websites/pages/website_config_center_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_create_flow_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_domain_management_page.dart';

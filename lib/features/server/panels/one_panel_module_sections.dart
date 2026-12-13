@@ -6,11 +6,11 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/mobile_pinned_modules_customizer_sheet.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controller.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/mobile_pinned_modules_customizer_sheet.dart';
 
 class OnePanelModuleSections extends StatelessWidget {
   const OnePanelModuleSections({super.key, required this.serverId});

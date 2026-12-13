@@ -6,7 +6,7 @@ import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/data/repositories/group_repository.dart';
 import 'package:onepanel_client/features/group/providers/group_center_provider.dart';
 import 'package:onepanel_client/features/group/widgets/group_edit_sheet_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 

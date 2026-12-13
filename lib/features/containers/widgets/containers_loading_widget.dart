@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 class ContainersLoadingView extends StatelessWidget {

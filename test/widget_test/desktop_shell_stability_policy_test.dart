@@ -50,7 +50,7 @@ void main() {
 
   test('desktop shell routes shell modules back into the shell host', () async {
     final shellNavigation = await File(
-      'lib/features/shell/shell_navigation.dart',
+      'lib/shared/shell/shell_navigation.dart',
     ).readAsString();
     final serverDetail = await File(
       'lib/features/server/server_detail_page.dart',
@@ -62,10 +62,10 @@ void main() {
       'lib/features/server/panels/one_panel_module_sections.dart',
     ).readAsString();
     final serverSwitcher = await File(
-      'lib/features/shell/widgets/server_switcher_action.dart',
+      'lib/shared/shell/widgets/server_switcher_action.dart',
     ).readAsString();
     final noServerSelected = await File(
-      'lib/features/shell/widgets/no_server_selected_state.dart',
+      'lib/shared/shell/widgets/no_server_selected_state.dart',
     ).readAsString();
     final operationsCenter = await File(
       'lib/features/operations_center/pages/operations_center_page.dart',

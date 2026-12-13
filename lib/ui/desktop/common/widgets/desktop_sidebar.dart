@@ -9,11 +9,11 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/features/server/widgets/panel_brand_icon.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/widgets/adaptive_shell_navigation_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 
 enum DesktopNavigationPlacement {
   drawer,
@@ -234,4 +234,3 @@ class DesktopSidebar extends StatelessWidget {
     );
   }
 }
-

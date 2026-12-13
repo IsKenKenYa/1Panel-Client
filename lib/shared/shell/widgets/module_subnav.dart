@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
-import 'package:onepanel_client/features/shell/controllers/module_subnav_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/module_subnav_controller.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 class ModuleSubnavItem {

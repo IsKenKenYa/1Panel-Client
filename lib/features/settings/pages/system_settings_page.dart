@@ -13,8 +13,8 @@ import 'package:onepanel_client/features/settings/pages/terminal_settings_page.d
 import 'package:onepanel_client/features/settings/pages/upgrade_page.dart';
 import 'package:onepanel_client/features/settings/pages/monitor_settings_page.dart';
 import 'package:onepanel_client/features/settings/pages/proxy_settings_page.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 

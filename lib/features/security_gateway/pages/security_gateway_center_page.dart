@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/security_gateway/providers/security_gateway_center_provider.dart';
 import 'package:onepanel_client/features/security_gateway/widgets/security_gateway_localizations.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/security_gateway/widgets/risk_notice_banner.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';

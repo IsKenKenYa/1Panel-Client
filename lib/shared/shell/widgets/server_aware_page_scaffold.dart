@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/desktop_shell_scope.dart';
-import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/desktop_shell_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_drawer_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 
 class ServerAwarePageScaffold extends StatelessWidget {
   const ServerAwarePageScaffold({

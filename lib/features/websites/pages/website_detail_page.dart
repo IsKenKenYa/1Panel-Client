@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/config/app_router.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';

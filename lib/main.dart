@@ -42,10 +42,10 @@ import 'features/security/app_lock_controller.dart';
 import 'features/security/app_lock_gate.dart';
 import 'features/security/browser_vault_gate.dart';
 import 'features/server/server_provider.dart';
-import 'features/shell/controllers/current_server_controller.dart';
+import 'shared/shell/controllers/current_server_controller.dart';
 import 'features/shell/connection_service_providers.dart';
 import 'features/shell/server_route_observer.dart';
-import 'features/shell/controllers/pinned_modules_controller.dart';
+import 'shared/shell/controllers/pinned_modules_controller.dart';
 
 /// `--dart-define=STARTUP_BENCH=true` 时在 Release 也输出一条启动汇总日志。
 const bool _startupBenchEnabled = bool.fromEnvironment('STARTUP_BENCH');

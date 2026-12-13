@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/features/security/app_lock_gate.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/module_registry.dart';
 
 /// Shared factory for building module pages inside shell containers (mobile,

@@ -12,7 +12,7 @@ import 'package:onepanel_client/features/commands/widgets/command_card_widget.da
 import 'package:onepanel_client/features/commands/widgets/commands_page_header_widget.dart';
 import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/shared/mixins/server_aware_page_mixin.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:provider/provider.dart';

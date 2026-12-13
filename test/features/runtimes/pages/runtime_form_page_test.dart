@@ -6,7 +6,7 @@ import 'package:onepanel_client/features/runtimes/models/runtime_form_args.dart'
 import 'package:onepanel_client/features/runtimes/pages/runtime_form_page.dart';
 import 'package:onepanel_client/features/runtimes/providers/runtime_form_provider.dart';
 import 'package:onepanel_client/features/runtimes/services/runtime_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

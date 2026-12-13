@@ -9,9 +9,9 @@ import 'package:onepanel_client/features/logs/widgets/logs_login_tab_widget.dart
 import 'package:onepanel_client/features/logs/widgets/logs_operation_tab_widget.dart';
 import 'package:onepanel_client/features/logs/widgets/logs_system_tab_widget.dart';
 import 'package:onepanel_client/features/logs/widgets/logs_task_tab_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:provider/provider.dart';
 
 class LogsCenterPage extends StatefulWidget {

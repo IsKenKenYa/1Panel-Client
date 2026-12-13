@@ -8,7 +8,7 @@ import 'package:onepanel_client/features/ai/widgets/ai_gpu_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_mcp_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_ollama_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/model_downloader_tab_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
 
 import 'package:provider/provider.dart';

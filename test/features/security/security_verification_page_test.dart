@@ -13,7 +13,7 @@ import 'package:onepanel_client/features/security/security_verification_page.dar
 import 'package:onepanel_client/features/security/widgets/panel_session_auth_sheet.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 import 'package:onepanel_client/features/settings/settings_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:pointycastle/asymmetric/api.dart' show RSAPrivateKey;
 import 'package:provider/provider.dart';

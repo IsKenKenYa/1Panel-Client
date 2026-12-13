@@ -24,11 +24,11 @@ import 'package:onepanel_client/features/orchestration/providers/image_provider.
 import 'package:onepanel_client/features/orchestration/providers/network_provider.dart';
 import 'package:onepanel_client/features/orchestration/providers/volume_provider.dart';
 import 'package:onepanel_client/features/orchestration/volume_page.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/module_subnav_controller.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/module_subnav.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/module_subnav_controller.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/module_subnav.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 
 part 'containers_page/containers_page_sections_part.dart';

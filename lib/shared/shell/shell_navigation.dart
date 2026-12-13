@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
-import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/widgets/desktop_module_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_drawer_scope.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/shell_content_host.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/shell_fade_through_route.dart';
 import 'package:onepanel_client/ui/routing/ui_target_resolver.dart';

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/services/cache/app_icon_cache.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/models/app_models.dart';
-import '../../shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import '../app_service.dart';
 
 class AppIcon extends StatefulWidget {

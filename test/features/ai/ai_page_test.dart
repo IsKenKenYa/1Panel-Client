@@ -5,7 +5,7 @@ import 'package:onepanel_client/features/ai/ai_page.dart';
 import 'package:onepanel_client/features/ai/providers/mcp_server_provider.dart';
 import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:provider/provider.dart';
 
 void main() {

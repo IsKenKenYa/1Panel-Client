@@ -6,7 +6,7 @@ import 'package:onepanel_client/data/models/process_detail_models.dart';
 import 'package:onepanel_client/features/processes/pages/process_detail_page.dart';
 import 'package:onepanel_client/features/processes/providers/process_detail_provider.dart';
 import 'package:onepanel_client/features/processes/services/process_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

@@ -40,10 +40,10 @@ import 'package:onepanel_client/features/files/widgets/dialogs/search_dialog.dar
 import 'package:onepanel_client/features/files/widgets/dialogs/sort_options_dialog.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/upload_dialog.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/wget_dialog.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_drawer_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 
 export 'models/models.dart' show WgetDownloadState;
 

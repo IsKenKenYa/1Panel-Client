@@ -6,7 +6,7 @@ import 'package:onepanel_client/features/commands/models/command_form_args.dart'
 import 'package:onepanel_client/features/commands/providers/command_form_provider.dart';
 import 'package:onepanel_client/features/commands/widgets/command_preview_box_widget.dart';
 import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:provider/provider.dart';

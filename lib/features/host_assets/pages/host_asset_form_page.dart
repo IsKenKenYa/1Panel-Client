@@ -8,7 +8,7 @@ import 'package:onepanel_client/features/host_assets/providers/host_asset_form_p
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_form_auth_section_widget.dart';
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_form_basic_section_widget.dart';
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_form_connection_section_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:provider/provider.dart';
 

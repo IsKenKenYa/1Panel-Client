@@ -7,7 +7,7 @@ import 'package:onepanel_client/features/security/app_lock_controller.dart';
 import 'package:onepanel_client/features/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_save_action.dart';
 import 'package:onepanel_client/features/settings/widgets/settings_scaffold.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 

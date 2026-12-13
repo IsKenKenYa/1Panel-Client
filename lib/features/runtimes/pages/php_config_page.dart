@@ -8,8 +8,8 @@ import 'package:onepanel_client/features/runtimes/widgets/php_config/php_basic_c
 import 'package:onepanel_client/features/runtimes/widgets/php_config/php_container_section_widget.dart';
 import 'package:onepanel_client/features/runtimes/widgets/php_config/php_file_editor_section_widget.dart';
 import 'package:onepanel_client/features/runtimes/widgets/php_config/php_fpm_section_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:provider/provider.dart';
 

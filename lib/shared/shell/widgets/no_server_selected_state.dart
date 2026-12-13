@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
 
 class NoServerSelectedState extends StatelessWidget {

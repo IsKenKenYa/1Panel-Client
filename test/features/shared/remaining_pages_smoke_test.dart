@@ -21,7 +21,7 @@ import 'package:onepanel_client/features/runtimes/providers/php_extensions_provi
 import 'package:onepanel_client/features/runtimes/providers/php_supervisor_provider.dart';
 import 'package:onepanel_client/features/settings/providers/menu_settings_provider.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

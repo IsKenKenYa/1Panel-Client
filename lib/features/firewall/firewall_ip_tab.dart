@@ -6,7 +6,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/firewall_models.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/shared/widgets/app_card.dart';import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
 
 import 'firewall_rule_form_page.dart';

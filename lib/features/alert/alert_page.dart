@@ -5,7 +5,7 @@ import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
 import 'package:onepanel_client/features/alert/tabs/alert_channel_tab.dart';
 import 'package:onepanel_client/features/alert/tabs/alert_log_tab.dart';
 import 'package:onepanel_client/features/alert/tabs/alert_rule_tab.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 
 /// 告警中心：任务、日志、渠道三块。
 class AlertPage extends StatefulWidget {

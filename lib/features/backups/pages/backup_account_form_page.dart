@@ -8,8 +8,8 @@ import 'package:onepanel_client/features/backups/widgets/backup_account_form_bas
 import 'package:onepanel_client/features/backups/widgets/backup_account_form_credentials_section_widget.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_account_form_storage_section_widget.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_account_form_verify_section_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/i18n/backup_l10n_helper.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:provider/provider.dart';

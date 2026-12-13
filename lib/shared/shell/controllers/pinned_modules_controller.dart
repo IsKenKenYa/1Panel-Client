@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/storage/preferences_store.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
 
 class PinnedModulesController extends ChangeNotifier with SafeChangeNotifier {
   static const _storageKey = 'client_shell_pinned_modules';

@@ -1,7 +1,7 @@
 import 'package:onepanel_client/features/apps/app_service.dart';
 import 'package:onepanel_client/features/dashboard/dashboard_provider.dart';
 import 'package:onepanel_client/features/monitoring/monitoring_provider.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/websites/websites_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';

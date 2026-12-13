@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_clam_page.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_device_page.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_fail2ban_page.dart';

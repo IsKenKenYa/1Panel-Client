@@ -17,10 +17,10 @@ import 'package:onepanel_client/features/dashboard/services/dashboard_service.da
 import 'package:onepanel_client/features/dashboard/widgets/widgets.dart';
 import 'package:onepanel_client/features/server/server_models.dart';
 import 'package:onepanel_client/features/server/widgets/server_card.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/desktop_shell_scope.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/desktop_shell_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/ui/desktop/common/app/desktop_shell_page.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_top_tool_area.dart';

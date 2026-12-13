@@ -9,7 +9,7 @@ import 'package:onepanel_client/features/commands/pages/command_form_page.dart';
 import 'package:onepanel_client/features/commands/providers/command_form_provider.dart';
 import 'package:onepanel_client/features/commands/services/command_service.dart';
 import 'package:onepanel_client/features/commands/widgets/command_preview_box_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
