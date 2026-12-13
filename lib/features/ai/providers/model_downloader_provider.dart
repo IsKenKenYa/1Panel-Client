@@ -4,17 +4,17 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../../../data/models/model_downloader_models.dart';
 import '../../../data/models/setting_models.dart';
-import '../model_downloader_service.dart';
+import '../../../data/repositories/model_downloader_repository.dart';
 
 /// 模型下载器状态。
 ///
 /// 四个分区（推荐、搜索、任务、本地）各自维护数据与加载状态；
-/// 设置读写经同一服务，供设置抽屉使用。
+/// 设置读写经同一仓库，供设置抽屉使用。
 class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
-  ModelDownloaderProvider({ModelDownloaderService? service})
-      : _service = service ?? ModelDownloaderService();
+  ModelDownloaderProvider({ModelDownloaderRepository? repository})
+      : _repository = repository ?? ModelDownloaderRepository();
 
-  final ModelDownloaderService _service;
+  final ModelDownloaderRepository _repository;
 
   // ==================== 推荐 ====================
 
@@ -91,7 +91,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
       task.status == 'waiting');
 
   Future<void> onServerChanged() async {
-    _service.resetForServerChange();
+    _repository.resetForServerChange();
     _featured = const FeaturedModelPage(
       items: <FeaturedModel>[],
       total: 0,
@@ -125,7 +125,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     _featuredFamily = family;
     notifyListeners();
     try {
-      _featured = await _service.searchFeatured(family: family);
+      _featured = await _repository.searchFeatured(family: family);
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
         'features.ai.model_downloader',
@@ -149,7 +149,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> syncFeatured() async {
     await _mutate(() async {
-      await _service.syncFeatured();
+      await _repository.syncFeatured();
       await loadFeatured(family: _featuredFamily);
     });
   }
@@ -180,11 +180,11 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
     try {
       final result = source == 'hf'
-          ? await _service.searchHuggingFace(
+          ? await _repository.searchHuggingFace(
               query: _searchQuery.isEmpty ? null : _searchQuery,
               sort: _searchSort,
             )
-          : await _service.searchModelScope(
+          : await _repository.searchModelScope(
               query: _searchQuery.isEmpty ? null : _searchQuery,
               sort: _searchSort,
             );
@@ -230,12 +230,12 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
   }) async {
     final normalized = source.trim().toLowerCase();
     if (normalized == 'hf' || normalized == 'huggingface') {
-      await _service.downloadHuggingFace(
+      await _repository.downloadHuggingFace(
         repoID: repoID,
         downloadType: downloadType,
       );
     } else {
-      await _service.downloadModelScope(
+      await _repository.downloadModelScope(
         repoID: repoID,
         downloadType: downloadType,
       );
@@ -251,7 +251,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     _taskError = null;
     notifyListeners();
     try {
-      final result = await _service.searchTasks();
+      final result = await _repository.searchTasks();
       _tasks = result.items;
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -272,21 +272,21 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> cancelTask(int id, {bool withFile = false}) async {
     await _mutate(() async {
-      await _service.cancelTask(id, withFile: withFile);
+      await _repository.cancelTask(id, withFile: withFile);
       await loadTasks();
     });
   }
 
   Future<void> retryTask(int id) async {
     await _mutate(() async {
-      await _service.retryTask(id);
+      await _repository.retryTask(id);
       await loadTasks();
     });
   }
 
   Future<void> removeTask(int id, {bool withFile = false}) async {
     await _mutate(() async {
-      await _service.removeTask(id, withFile: withFile);
+      await _repository.removeTask(id, withFile: withFile);
       await loadTasks();
       await loadLocalModels();
     });
@@ -300,7 +300,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     _localError = null;
     notifyListeners();
     try {
-      final result = await _service.searchLocal(info: info);
+      final result = await _repository.searchLocal(info: info);
       _localModels = result.items;
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -325,7 +325,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     bool withFile = true,
   }) async {
     await _mutate(() async {
-      await _service.deleteLocalModel(
+      await _repository.deleteLocalModel(
         name: name,
         downloadType: downloadType,
         withFile: withFile,
@@ -342,7 +342,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     _settingsError = null;
     notifyListeners();
     try {
-      _settings = await _service.getSettings();
+      _settings = await _repository.getSettings();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
         'features.ai.model_downloader',
@@ -361,7 +361,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> updateSettings(ModelDownloaderSetting setting) async {
     await _mutate(() async {
-      await _service.updateSettings(setting);
+      await _repository.updateSettings(setting);
       _settings = setting;
     });
   }

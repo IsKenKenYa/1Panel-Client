@@ -2,8 +2,8 @@ import '../../../data/models/ai/agent_account_models.dart';
 import '../../../data/models/ai/agent_core_models.dart';
 import '../../../data/models/mcp_models.dart';
 import '../../../data/models/setting_models.dart';
+import '../../../data/repositories/model_downloader_repository.dart';
 import '../../../features/ai/ai_repository.dart';
-import '../../../features/ai/model_downloader_service.dart';
 import '../../services/logger/logger_service.dart';
 import 'write_channel_services.dart';
 import 'write_channel_support.dart';
@@ -528,7 +528,7 @@ class NativeChannelAIWriteHandlers {
   static Future<Map<String, dynamic>> syncModelDownloaderFeatured(
       dynamic arguments) async {
     try {
-      await ModelDownloaderService().syncFeatured();
+      await ModelDownloaderRepository().syncFeatured();
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'syncModelDownloaderFeatured failed: $e');
@@ -541,7 +541,7 @@ class NativeChannelAIWriteHandlers {
       dynamic arguments) async {
     try {
       final enabled = arguments?['enabled'] as bool? ?? false;
-      await ModelDownloaderService().updateFeaturedSyncStatus(enabled);
+      await ModelDownloaderRepository().updateFeaturedSyncStatus(enabled);
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'setModelDownloaderFeaturedSync failed: $e');
@@ -560,15 +560,15 @@ class NativeChannelAIWriteHandlers {
       final revision = (arguments?['revision'] as String? ?? '').trim();
       final downloadType =
           (arguments?['downloadType'] as String? ?? 'all').trim();
-      final service = ModelDownloaderService();
+      final repository = ModelDownloaderRepository();
       if (source == 'hf') {
-        await service.downloadHuggingFace(
+        await repository.downloadHuggingFace(
           repoID: repoID,
           revision: revision.isEmpty ? null : revision,
           downloadType: downloadType,
         );
       } else {
-        await service.downloadModelScope(
+        await repository.downloadModelScope(
           repoID: repoID,
           revision: revision.isEmpty ? null : revision,
           downloadType: downloadType,
@@ -589,7 +589,7 @@ class NativeChannelAIWriteHandlers {
       if (id == null || id <= 0) {
         return <String, dynamic>{'success': false, 'error': 'id is required'};
       }
-      await ModelDownloaderService().cancelTask(
+      await ModelDownloaderRepository().cancelTask(
         id,
         withFile: arguments?['withFile'] as bool? ?? false,
       );
@@ -608,7 +608,7 @@ class NativeChannelAIWriteHandlers {
       if (id == null || id <= 0) {
         return <String, dynamic>{'success': false, 'error': 'id is required'};
       }
-      await ModelDownloaderService().retryTask(id);
+      await ModelDownloaderRepository().retryTask(id);
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'retryModelTask failed: $e');
@@ -624,7 +624,7 @@ class NativeChannelAIWriteHandlers {
       if (id == null || id <= 0) {
         return <String, dynamic>{'success': false, 'error': 'id is required'};
       }
-      await ModelDownloaderService().removeTask(
+      await ModelDownloaderRepository().removeTask(
         id,
         withFile: arguments?['withFile'] as bool?,
       );
@@ -644,7 +644,7 @@ class NativeChannelAIWriteHandlers {
         return <String, dynamic>{'success': false, 'error': 'name is required'};
       }
       final downloadType = (arguments?['downloadType'] as String? ?? '').trim();
-      await ModelDownloaderService().deleteLocalModel(
+      await ModelDownloaderRepository().deleteLocalModel(
         name: name,
         downloadType: downloadType.isEmpty ? null : downloadType,
         withFile: arguments?['withFile'] as bool? ?? true,
@@ -669,7 +669,7 @@ class NativeChannelAIWriteHandlers {
         };
       }
       final featuredSync = arguments?['featuredSync'] as bool? ?? true;
-      await ModelDownloaderService().updateSettings(
+      await ModelDownloaderRepository().updateSettings(
         ModelDownloaderSetting(
           modelDir: modelDir,
           featuredModelsSync: featuredSync ? 'Enable' : 'Disable',

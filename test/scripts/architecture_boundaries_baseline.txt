@@ -28,6 +28,8 @@
 # 2026-12-14：网站 SSL 账户服务与告警服务删除、能力分别归口
 # WebsiteSslRepository 与 AlertRepository 后，五个通道文件改为引用数据层，
 # 核心层对功能层的依赖由 135 降到 130。
+# 2026-12-14：模型下载器服务删除、能力归口 ModelDownloaderRepository 后，
+# 三个通道文件改为引用数据层，核心层对功能层的依赖由 130 降到 127。
 feature_to_shell 0
-core_to_features 130
+core_to_features 127
 feature_reexport_core 0

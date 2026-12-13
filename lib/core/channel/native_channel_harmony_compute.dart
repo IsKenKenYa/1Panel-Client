@@ -9,10 +9,10 @@ import '../../data/models/mcp_models.dart';
 import '../../data/models/vm/vm_models.dart';
 import '../../data/models/vm/vm_resource_models.dart';
 import '../../data/repositories/alert_repository.dart';
+import '../../data/repositories/model_downloader_repository.dart';
 import '../../features/ai/ai_repository.dart';
 import '../../features/ai/agents/agents_repository.dart';
 import '../../features/ai/mcp_server_service.dart';
-import '../../features/ai/model_downloader_service.dart';
 import '../../features/files/services/file_transfer_service.dart';
 import '../../features/vm/vm_service.dart';
 import '../config/api_config.dart';
@@ -236,12 +236,12 @@ class NativeChannelHarmonyCompute {
         await (await AIRepository().getApi()).operateAgentPlugin(fields);
         break;
       case 'getNativeModelDownloadInfo':
-        final service = ModelDownloaderService();
+        final repository = ModelDownloaderRepository();
         final repo = fields['repoID'] as String;
         final revision = fields['revision'] as String?;
         final info = fields['source'] == 'modelScope'
-            ? await service.getModelScopeInfo(repo, revision: revision)
-            : await service.getHuggingFaceInfo(repo, revision: revision);
+            ? await repository.getModelScopeInfo(repo, revision: revision)
+            : await repository.getHuggingFaceInfo(repo, revision: revision);
         return {
           ...info.toJson(),
           'files': info.files.map((file) => file.toJson()).toList(),
