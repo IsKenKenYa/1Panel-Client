@@ -492,6 +492,45 @@
 
 迁移顺序按行数从小到大，每个服务一轮，迁完即删服务文件，不允许保留转发壳。容器服务最大且被容器与编排两处依赖，放到最后单独处理。
 
+### E-22 网站 SSL 账户服务归口仓库（2026-12-14）
+
+**痛点**：`WebsiteAccountService` 179 行、16 个方法，全是「取一次 API 客户端再调一个接口」的转发；DNS 账户、ACME 账户与证书颁发机构三个选项列表没有缓存。
+
+**做法**：16 个方法迁入 `WebsiteSslRepository`（它已持有网站 API 与 SSL 域职责），服务文件删除；三个选项列表与 CA 详情接入缓存，域用 `websiteSsl` 与网站域分开，避免互相放大失效范围；10 个写方法后按前缀失效。
+
+**审查修正**：子代理没有给只读方法留强刷出口，导致原生通道 `refresh: true` 在 20 秒 TTL 内会读到缓存——显式刷新被缓存吃掉是真实的行为退化。我补上 `forceRefresh` 参数并在仓库、Provider 与通道刷新分支逐层透传，两个测试里的 fake 同步补参数。
+
+### E-23 告警服务归口仓库（2026-12-14）
+
+**痛点**：`AlertService` 193 行，直接取 `AlertV2Api` 调接口；`AlertRepository` 已存在但只有 `ensureApi`。告警任务、告警日志与通知渠道三个列表都没有缓存，且 4 个通道文件与 1 个 Provider 都依赖这个服务。
+
+**做法**：全部方法迁入 `AlertRepository`，服务文件删除，五个调用方改为直接用仓库；七个只读方法接入缓存，九个写方法后按 `alert` 前缀失效；`ensureApi` 收为私有（删除服务后已无外部调用方）。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 28 项通过、0 失败 |
+| `check_baseline_ratchet --base HEAD` | 6/6 通过 |
+| `core_to_features` | 135 降到 **130**，基线同步下调 |
+| 受影响测试（websites、alert、vm、channel、data） | 485 例通过、1 例跳过 |
+| `test_runner unit` | 退出 0，1934 通过、4 跳过、0 失败，111.8 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，180.4 秒 |
+
+### 迁移进度
+
+| 服务 | 行数 | 状态 |
+| --- | --- | --- |
+| `firewall_v2_service` | 71 | 已删除（E-21） |
+| `website_template_service` | 86 | 已删除（E-20） |
+| `website_account_service` | 179 | 已删除（E-22） |
+| `alert_service` | 193 | 已删除（E-23） |
+| `model_downloader_service` | 257 | 待迁 |
+| `app_service` | 338 | 待迁 |
+| `vm_service` | 435 | 待迁 |
+| `container_service` | 571 | 待迁 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
