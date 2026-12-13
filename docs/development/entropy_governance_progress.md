@@ -96,6 +96,8 @@
 | `check_cross_feature_imports` | 37 条边降到 36，44 处 import 降到 43 |
 | `run_all_guards` | 28 项通过、0 失败 |
 | 受影响测试（settings、app_update） | 64 例全部通过 |
+| `test_runner unit` | 退出 0，1896 通过、4 跳过、0 失败，121.0 秒 |
+| `test_runner ui` | 退出 0，729 通过、0 跳过、0 失败，322.8 秒 |
 
 ## 待确认
 
@@ -104,3 +106,15 @@
 | `containers` 与 `orchestration` 是否合并为一个模块 | 12 条横向依赖与路由入口 | 产品 |
 | `core_to_features` 140 处的下沉方式 | 原生通道与功能层服务的契约层设计 | 架构 |
 | 19 条接口未收录路径的支持范围 | 11 条防火墙早期 V2 回退是否继续保留 | 产品 |
+
+## 参考工程（只读分析）
+
+`/Volumes/FanXiangMac/MyOpenSource/ReferencesOpenProject` 下已有可对照的开源工程，只读引用，不复制代码：
+
+| 路径 | 可借鉴的方向 |
+| --- | --- |
+| `15-desktop-ux-benchmarks/AppFlowy` | 大型 Flutter 工程的分层、插件与状态组织 |
+| `15-desktop-ux-benchmarks/FlClash` | 分层目录与 Provider 职责划分 |
+| `15-desktop-ux-benchmarks/localsend` | 跨平台服务与平台能力接入 |
+| `15-desktop-ux-benchmarks/Files` | Windows 桌面文件管理器的页面与状态组织 |
+| `cherry-studio` | 多模块前端工程的共享能力分层 |
