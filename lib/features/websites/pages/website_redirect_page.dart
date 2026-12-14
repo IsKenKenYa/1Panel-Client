@@ -8,8 +8,9 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/shared/widgets/forms/raw_config_form.dart';
 
-enum _RedirectRowAction { edit, delete }
+enum _RedirectRowAction { edit, sourceFile, toggle, delete }
 
 /// Website redirect rules configuration page.
 ///
@@ -216,6 +217,100 @@ class _WebsiteRedirectPageState extends State<WebsiteRedirectPage> {
     }
   }
 
+  Future<void> _toggleRule(Map<String, dynamic> rule) async {
+    final l10n = context.l10n;
+    final name = _ruleName(l10n, rule);
+    final enabled = rule['enable'] != false;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: enabled
+          ? l10n.hostRedirectDisableConfirmTitle
+          : l10n.hostRedirectEnableConfirmTitle,
+      message: (enabled
+              ? l10n.hostRedirectDisableConfirmMessage
+              : l10n.hostRedirectEnableConfirmMessage)
+          .replaceAll('{0}', name),
+      confirmLabel: enabled ? l10n.hostRedirectDisable : l10n.commonEnable,
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() => _isSaving = true);
+    try {
+      await _repo.updateRedirectRules(<String, dynamic>{
+        ..._rulePayload(rule),
+        'operate': enabled ? 'disable' : 'enable',
+        'enable': !enabled,
+      });
+      if (!mounted) {
+        return;
+      }
+      SnackBarUtils.showSuccess(context, l10n.hostRedirectStatusUpdated);
+      await _loadRules();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.redirect',
+        'toggle redirect rule failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.hostRedirectStatusFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  Future<void> _editSourceFile(Map<String, dynamic> rule) async {
+    final l10n = context.l10n;
+    final name = _ruleName(l10n, rule);
+    final content = rule['content']?.toString() ?? '';
+    if (content.trim().isEmpty) {
+      SnackBarUtils.showError(context, l10n.hostRedirectFileEmpty);
+      return;
+    }
+    final result = await showAdaptiveFormPanel<String>(
+      context,
+      builder: (_) => RawConfigForm(
+        title: '${l10n.websiteSourceFileLabel} - $name',
+        initial: content,
+      ),
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() => _isSaving = true);
+    try {
+      await _repo.updateRedirectFile(<String, dynamic>{
+        'websiteID': widget.websiteId,
+        'name': name,
+        'content': result,
+      });
+      if (!mounted) {
+        return;
+      }
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+      await _loadRules();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.redirect',
+        'save redirect source file failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.hostRedirectSaveFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -284,6 +379,10 @@ class _WebsiteRedirectPageState extends State<WebsiteRedirectPage> {
           switch (action) {
             case _RedirectRowAction.edit:
               _openForm(rule: rule);
+            case _RedirectRowAction.sourceFile:
+              _editSourceFile(rule);
+            case _RedirectRowAction.toggle:
+              _toggleRule(rule);
             case _RedirectRowAction.delete:
               _deleteRule(rule);
           }
@@ -293,6 +392,15 @@ class _WebsiteRedirectPageState extends State<WebsiteRedirectPage> {
             value: _RedirectRowAction.edit,
             enabled: enabled,
             child: Text(l10n.commonEdit),
+          ),
+          PopupMenuItem(
+            value: _RedirectRowAction.sourceFile,
+            enabled: enabled,
+            child: Text(l10n.websiteSourceFileLabel),
+          ),
+          PopupMenuItem(
+            value: _RedirectRowAction.toggle,
+            child: Text(enabled ? l10n.hostRedirectDisable : l10n.commonEnable),
           ),
           PopupMenuItem(
             value: _RedirectRowAction.delete,
