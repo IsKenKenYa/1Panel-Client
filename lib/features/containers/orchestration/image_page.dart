@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
-import 'package:onepanel_client/features/orchestration/widgets/image_card.dart';
-import 'package:onepanel_client/features/orchestration/widgets/orchestration_resource_page_body.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/image_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/image_card.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/orchestration_resource_page_body.dart';
 
 class ImagePage extends StatefulWidget {
   const ImagePage({super.key});

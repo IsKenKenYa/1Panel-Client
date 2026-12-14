@@ -7,10 +7,10 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
-import 'package:onepanel_client/features/orchestration/widgets/image_card_actions.dart';
-import 'package:onepanel_client/features/orchestration/widgets/image_card_prompts.dart';
-import 'package:onepanel_client/features/orchestration/widgets/orchestration_detail_line_widget.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/image_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/image_card_actions.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/image_card_prompts.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/orchestration_detail_line_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 
 class ImageCardDialogs {

@@ -3,8 +3,8 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/compose_template_provider.dart';
-import 'package:onepanel_client/features/orchestration/widgets/compose_template_dialog.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/compose_template_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/compose_template_dialog.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:provider/provider.dart';
 

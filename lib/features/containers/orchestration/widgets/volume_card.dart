@@ -3,11 +3,11 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_sheet.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/volume_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/volume_provider.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/utils/snackbar_utils.dart';
+import '../../../../core/utils/snackbar_utils.dart';
 import 'orchestration_detail_line_widget.dart';
 
 class VolumeCard extends StatelessWidget {

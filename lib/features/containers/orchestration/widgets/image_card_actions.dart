@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/image_provider.dart';
 
-import '../../../core/utils/snackbar_utils.dart';
+import '../../../../core/utils/snackbar_utils.dart';
 class ImageCardActions {
   static String imageReference(DockerImage image) {
     return image.tags.isNotEmpty ? image.tags.first : image.id;

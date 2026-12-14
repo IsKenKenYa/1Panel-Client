@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/volume_provider.dart';
-import 'package:onepanel_client/features/orchestration/widgets/volume_card.dart';
-import 'package:onepanel_client/features/orchestration/widgets/orchestration_resource_page_body.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/volume_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/volume_card.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/orchestration_resource_page_body.dart';
 
 class VolumePage extends StatefulWidget {
   const VolumePage({super.key});

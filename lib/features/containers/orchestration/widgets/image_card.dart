@@ -3,8 +3,8 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
-import 'package:onepanel_client/features/orchestration/widgets/image_card_dialogs.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/image_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/image_card_dialogs.dart';
 import 'package:provider/provider.dart';
 
 class ImageCard extends StatelessWidget {

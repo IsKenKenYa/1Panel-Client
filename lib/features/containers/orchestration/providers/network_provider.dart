@@ -1,6 +1,6 @@
 import 'package:onepanel_client/core/services/orchestration/orchestration_service.dart';
-import '../../../data/models/container_models.dart';
-import '../../../data/models/docker_models.dart';
+import '../../../../data/models/container_models.dart';
+import '../../../../data/models/docker_models.dart';
 import 'orchestration_provider_base.dart';
 
 class NetworkProvider extends OrchestrationProviderBase {

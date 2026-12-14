@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/features/containers/containers_page_create_dialogs.dart';
 import 'package:onepanel_client/features/containers/containers_page_image_dialogs.dart';
-import 'package:onepanel_client/features/orchestration/compose_page.dart';
-import 'package:onepanel_client/features/orchestration/compose_template_page.dart';
-import 'package:onepanel_client/features/orchestration/image_page.dart';
-import 'package:onepanel_client/features/orchestration/network_page.dart';
-import 'package:onepanel_client/features/orchestration/providers/compose_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/compose_template_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/network_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/volume_provider.dart';
-import 'package:onepanel_client/features/orchestration/volume_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/compose_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/compose_template_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/image_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/network_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/compose_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/compose_template_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/image_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/network_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/volume_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/volume_page.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/orchestration/widgets/compose_template_dialog.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/compose_template_dialog.dart';
 import 'package:provider/provider.dart';
 
 class OrchestrationPage extends StatefulWidget {
