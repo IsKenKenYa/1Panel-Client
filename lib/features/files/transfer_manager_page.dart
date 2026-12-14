@@ -9,6 +9,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/platform/services/ohos_platform_channel.dart';
 import 'package:onepanel_client/core/platform/services/platform_file_service.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/services/transfer/transfer_task.dart';
@@ -140,7 +141,10 @@ class _TransferManagerPageState extends State<TransferManagerPage> {
                           ),
                           Expanded(
                             child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 200),
+                              duration:
+                                  MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : AppDesignTokens.motionFast,
                               child:
                                   provider.channel == TransferChannel.downloads
                                   ? _buildDownloadsPane(

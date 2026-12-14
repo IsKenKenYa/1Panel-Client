@@ -64,6 +64,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   void _goToPage(int target) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(target);
+      return;
+    }
     _controller.animateToPage(
       target,
       duration: AppDesignTokens.motionNormal,
@@ -182,7 +186,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 height: 48,
                                 child: Center(
                                   child: AnimatedContainer(
-                                    duration: AppDesignTokens.motionNormal,
+                                    duration:
+                                        MediaQuery.disableAnimationsOf(context)
+                                        ? Duration.zero
+                                        : AppDesignTokens.motionNormal,
                                     curve: AppDesignTokens.motionEmphasized,
                                     height: 8,
                                     width: i == _index ? 28 : 8,
