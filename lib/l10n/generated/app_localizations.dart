@@ -17965,6 +17965,12 @@ abstract class AppLocalizations {
   /// **'Prune Stopped Containers'**
   String get containerMaintenancePruneTitle;
 
+  /// No description provided for @containerMaintenancePruneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all stopped containers to reclaim disk space.'**
+  String get containerMaintenancePruneDesc;
+
   /// No description provided for @containerMaintenancePrune.
   ///
   /// In en, this message translates to:

@@ -9514,6 +9514,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get containerMaintenancePruneTitle => 'Prune Stopped Containers';
 
   @override
+  String get containerMaintenancePruneDesc =>
+      'Remove all stopped containers to reclaim disk space.';
+
+  @override
   String get containerMaintenancePrune => 'Prune';
 
   @override

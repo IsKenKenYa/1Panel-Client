@@ -9260,6 +9260,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get containerMaintenancePruneTitle => '清理已停止容器';
 
   @override
+  String get containerMaintenancePruneDesc => '清理全部已停止的容器以释放磁盘空间。';
+
+  @override
   String get containerMaintenancePrune => '清理';
 
   @override

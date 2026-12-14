@@ -3937,6 +3937,7 @@
   "containerMaintenanceCommitted": "提交成功",
   "containerMaintenanceCommitFailed": "提交失败",
   "containerMaintenancePruneTitle": "清理已停止容器",
+  "containerMaintenancePruneDesc": "清理全部已停止的容器以释放磁盘空间。",
   "containerMaintenancePrune": "清理",
   "containerMaintenancePruneFailed": "清理失败",
   "containerMaintenanceContainerId": "容器 ID",

@@ -4054,6 +4054,7 @@
   "containerMaintenanceCommitted": "Committed",
   "containerMaintenanceCommitFailed": "Commit failed",
   "containerMaintenancePruneTitle": "Prune Stopped Containers",
+  "containerMaintenancePruneDesc": "Remove all stopped containers to reclaim disk space.",
   "containerMaintenancePrune": "Prune",
   "containerMaintenancePruneFailed": "Prune failed",
   "containerMaintenanceContainerId": "Container ID",
