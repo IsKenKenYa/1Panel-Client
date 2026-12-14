@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// File share management page.
 /// Mirrors frontend's file share list: create/delete/search shared links.
 class FileSharePage extends StatefulWidget {
-  const FileSharePage({super.key});
+  const FileSharePage({super.key, this.service});
+
+  /// 可选服务注入，用于固定数据与错误状态回归。
+  final FileTransferService? service;
 
   @override
   State<FileSharePage> createState() => _FileSharePageState();
 }
 
 class _FileSharePageState extends State<FileSharePage> {
-  final FileTransferService _service = FileTransferService();
+  late final FileTransferService _service;
   List<Map<String, dynamic>> _shares = [];
   bool _isLoading = true;
   String? _error;
@@ -23,6 +28,7 @@ class _FileSharePageState extends State<FileSharePage> {
   @override
   void initState() {
     super.initState();
+    _service = widget.service ?? FileTransferService();
     _loadShares();
   }
 
@@ -93,31 +99,48 @@ class _FileSharePageState extends State<FileSharePage> {
           IconButton(tooltip: context.l10n.commonRefresh, icon: const Icon(Icons.refresh_outlined), onPressed: _loadShares),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? ModuleErrorStateWidget(message: _error, onRetry: _loadShares)
-              : _shares.isEmpty
-                  ?  Center(child: Text(context.l10n.fileShareEmpty))
-                  : ListView.builder(
-                      itemCount: _shares.length,
-                      itemBuilder: (context, index) {
-                        final share = _shares[index];
-                        return Card(
-                          child: ListTile(
-                            title: Text(share['name']?.toString() ?? ''),
-                            subtitle: Text(share['path']?.toString() ?? ''),
-                            onTap: () =>
-                                _showShareDetail(share['path'] as String),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              tooltip: context.l10n.commonDelete,
-                              onPressed: () => _deleteShare(share['path'] as String),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+      body: AdaptiveWidthContainer(
+        maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+        child: _buildBody(context),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    if (_isLoading) {
+      return const AppSkeletonList();
+    }
+    if (_error != null) {
+      return ModuleErrorStateWidget(message: _error, onRetry: _loadShares);
+    }
+    if (_shares.isEmpty) {
+      return ModuleEmptyStateWidget(
+        icon: Icons.share_outlined,
+        title: context.l10n.fileShareEmpty,
+      );
+    }
+    return ListView.separated(
+      padding: AppDesignTokens.pagePadding,
+      itemCount: _shares.length,
+      separatorBuilder: (_, _) =>
+          const SizedBox(height: AppDesignTokens.listCardGap),
+      itemBuilder: (context, index) {
+        final share = _shares[index];
+        return AppCard(
+          leading: const SectionEntryIconBadge(
+            icon: Icons.share_outlined,
+            color: AppDesignTokens.accentBlue,
+          ),
+          title: share['name']?.toString() ?? '',
+          subtitle: Text(share['path']?.toString() ?? ''),
+          onTap: () => _showShareDetail(share['path'] as String),
+          trailing: IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: context.l10n.commonDelete,
+            onPressed: () => _deleteShare(share['path'] as String),
+          ),
+        );
+      },
     );
   }
 }
