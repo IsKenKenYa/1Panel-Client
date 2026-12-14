@@ -50,11 +50,12 @@ class FirewallRepository {
     }
   }
 
-  Future<Map<String, dynamic>> loadSettings() async {
+  Future<Map<String, dynamic>> loadSettings({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _readCache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'settings'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureApi();
         final settings = await loadV2SettingsIfSupported(api);
@@ -250,11 +251,13 @@ class FirewallRepository {
     int page = 1,
     int pageSize = 20,
     String? info,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _readCache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'ruleInventory|$page|$pageSize|${info ?? ''}'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureApi();
         final settings = await loadSettings();
@@ -268,11 +271,15 @@ class FirewallRepository {
     );
   }
 
-  Future<Map<String, dynamic>> loadRuleBackups(String subsystem) async {
+  Future<Map<String, dynamic>> loadRuleBackups(
+    String subsystem, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _readCache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'ruleBackups|$subsystem'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureApi();
         return (await api.loadFirewallRuleBackups(subsystem)).data ??
@@ -281,11 +288,14 @@ class FirewallRepository {
     );
   }
 
-  Future<Map<String, dynamic>> loadForwardBase() async {
+  Future<Map<String, dynamic>> loadForwardBase({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _readCache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'forwardBase'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureApi();
         return (await api.loadFirewallForwardBase()).data ?? <String, dynamic>{};
@@ -296,11 +306,13 @@ class FirewallRepository {
   Future<Map<String, dynamic>> searchForwardRules({
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _readCache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'forwardRules|$page|$pageSize'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureApi();
         return (await api.searchFirewallForwardRules(
@@ -312,11 +324,14 @@ class FirewallRepository {
     );
   }
 
-  Future<Map<String, dynamic>> loadDockerPorts() async {
+  Future<Map<String, dynamic>> loadDockerPorts({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _readCache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'dockerPorts'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureApi();
         return (await api.loadFirewallDockerPorts()).data ?? <String, dynamic>{};
@@ -324,11 +339,14 @@ class FirewallRepository {
     );
   }
 
-  Future<List<dynamic>> loadDockerEndpoints() async {
+  Future<List<dynamic>> loadDockerEndpoints({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _readCache.run<List<dynamic>>(
       key: _key(serverKey, 'dockerEndpoints'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureApi();
         return (await api.loadFirewallDockerEndpoints()).data ?? <dynamic>[];

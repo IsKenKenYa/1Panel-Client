@@ -16,7 +16,7 @@ class _FakeFirewallRepository extends FirewallRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> loadSettings() async {
+  Future<Map<String, dynamic>> loadSettings({bool forceRefresh = false}) async {
     _maybeThrow();
     settingsLoads++;
     return <String, dynamic>{'ipv6Enabled': true, 'panelPort': '26314'};
@@ -27,6 +27,7 @@ class _FakeFirewallRepository extends FirewallRepository {
     int page = 1,
     int pageSize = 20,
     String? info,
+    bool forceRefresh = false,
   }) async {
     _maybeThrow();
     ruleLoads++;
@@ -34,7 +35,10 @@ class _FakeFirewallRepository extends FirewallRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> loadRuleBackups(String subsystem) async {
+  Future<Map<String, dynamic>> loadRuleBackups(
+    String subsystem, {
+    bool forceRefresh = false,
+  }) async {
     _maybeThrow();
     backupLoads++;
     lastBackupSubsystem = subsystem;
@@ -42,7 +46,9 @@ class _FakeFirewallRepository extends FirewallRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> loadForwardBase() async {
+  Future<Map<String, dynamic>> loadForwardBase({
+    bool forceRefresh = false,
+  }) async {
     _maybeThrow();
     forwardLoads++;
     return <String, dynamic>{'isActive': true};
@@ -52,20 +58,25 @@ class _FakeFirewallRepository extends FirewallRepository {
   Future<Map<String, dynamic>> searchForwardRules({
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) async {
     _maybeThrow();
     return <String, dynamic>{'total': 1, 'items': <dynamic>[]};
   }
 
   @override
-  Future<Map<String, dynamic>> loadDockerPorts() async {
+  Future<Map<String, dynamic>> loadDockerPorts({
+    bool forceRefresh = false,
+  }) async {
     _maybeThrow();
     dockerLoads++;
     return <String, dynamic>{'base': <String, dynamic>{'isActive': true}};
   }
 
   @override
-  Future<List<dynamic>> loadDockerEndpoints() async {
+  Future<List<dynamic>> loadDockerEndpoints({
+    bool forceRefresh = false,
+  }) async {
     _maybeThrow();
     return <dynamic>[
       <String, dynamic>{'name': 'nginx', 'endpoints': <dynamic>[]},

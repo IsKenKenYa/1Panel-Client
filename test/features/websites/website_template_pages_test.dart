@@ -111,7 +111,7 @@ class _FakeWebsiteTemplateRepository extends WebsiteRepository {
 
 class _FakeFirewallRepository extends FirewallRepository {
   @override
-  Future<Map<String, dynamic>> loadSettings() async =>
+  Future<Map<String, dynamic>> loadSettings({bool forceRefresh = false}) async =>
       <String, dynamic>{'ipv6Enabled': true, 'panelPort': '26314'};
 
   @override
@@ -119,26 +119,35 @@ class _FakeFirewallRepository extends FirewallRepository {
     int page = 1,
     int pageSize = 20,
     String? info,
+    bool forceRefresh = false,
   }) async =>
       <String, dynamic>{'total': 2, 'items': <dynamic>[]};
 
   @override
-  Future<Map<String, dynamic>> loadForwardBase() async =>
+  Future<Map<String, dynamic>> loadForwardBase({
+    bool forceRefresh = false,
+  }) async =>
       <String, dynamic>{'isActive': true};
 
   @override
   Future<Map<String, dynamic>> searchForwardRules({
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) async =>
       <String, dynamic>{'total': 1, 'items': <dynamic>[]};
 
   @override
-  Future<Map<String, dynamic>> loadDockerPorts() async =>
+  Future<Map<String, dynamic>> loadDockerPorts({
+    bool forceRefresh = false,
+  }) async =>
       <String, dynamic>{'base': <String, dynamic>{'isActive': true}};
 
   @override
-  Future<List<dynamic>> loadDockerEndpoints() async => <dynamic>[];
+  Future<List<dynamic>> loadDockerEndpoints({
+    bool forceRefresh = false,
+  }) async =>
+      <dynamic>[];
 }
 
 Widget _wrap(Widget child) {

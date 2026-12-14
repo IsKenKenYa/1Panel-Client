@@ -33,25 +33,45 @@ class FirewallV2Provider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<void> loadSettings() => _run(() async {
-        settings = await _repository.loadSettings();
+  Future<void> loadSettings({bool forceRefresh = false}) => _run(() async {
+        settings = await _repository.loadSettings(forceRefresh: forceRefresh);
       });
 
-  Future<void> loadRuleInventory({String? info}) => _run(() async {
-        ruleInventory = await _repository.searchRuleInventory(info: info);
+  Future<void> loadRuleInventory({
+    String? info,
+    bool forceRefresh = false,
+  }) =>
+      _run(() async {
+        ruleInventory = await _repository.searchRuleInventory(
+          info: info,
+          forceRefresh: forceRefresh,
+        );
       });
 
-  Future<void> loadRuleBackups(String subsystem) => _run(() async {
-        ruleBackups = await _repository.loadRuleBackups(subsystem);
+  Future<void> loadRuleBackups(
+    String subsystem, {
+    bool forceRefresh = false,
+  }) =>
+      _run(() async {
+        ruleBackups = await _repository.loadRuleBackups(
+          subsystem,
+          forceRefresh: forceRefresh,
+        );
       });
 
-  Future<void> loadForward() => _run(() async {
-        forwardBase = await _repository.loadForwardBase();
-        forwardRules = await _repository.searchForwardRules();
+  Future<void> loadForward({bool forceRefresh = false}) => _run(() async {
+        forwardBase =
+            await _repository.loadForwardBase(forceRefresh: forceRefresh);
+        forwardRules = await _repository.searchForwardRules(
+          forceRefresh: forceRefresh,
+        );
       });
 
-  Future<void> loadDocker() => _run(() async {
-        dockerPorts = await _repository.loadDockerPorts();
-        dockerEndpoints = await _repository.loadDockerEndpoints();
+  Future<void> loadDocker({bool forceRefresh = false}) => _run(() async {
+        dockerPorts =
+            await _repository.loadDockerPorts(forceRefresh: forceRefresh);
+        dockerEndpoints = await _repository.loadDockerEndpoints(
+          forceRefresh: forceRefresh,
+        );
       });
 }
