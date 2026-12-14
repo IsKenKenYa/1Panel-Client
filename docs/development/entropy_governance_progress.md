@@ -1224,6 +1224,31 @@ startupBench engineReady=6ms settingsReady=56ms firstFrame=56ms postFrameReady=5
 
 2. **`_selectModule` 重复实现**：`duplicate_function_inventory.md` 已经写明这一组留给壳内容页合并（T-B10）一起处理。两处函数体虽然逐字符相同，但它们是两个不同状态类里各四行的状态赋值，抽公共层需要 mixin 或回调透传，复杂度高于重复本身的成本。按既有决策保持现状。
 
+### E-48 数据库深度通道改走仓库（2026-12-14）
+
+**痛点**：`native_channel_database_deep_handlers.dart` 通过两个工厂函数直接取 API 客户端，23 个 handler 直接调 API 方法，绕过仓库层。这是 `check_channel_direct_api` 基线里最后一条存量。
+
+**做法**：`DatabaseRepository` 补 18 个方法（10 个读取、8 个写入，覆盖基础信息、配置文件、Mysql 状态、Redis 配置与状态、远程访问、用户与授权、变量与密码），通道删掉两个测试注入口与两个工厂函数，23 个 handler 改为构造仓库并调用方法。备份分页读复用既有 `BackupRepository.searchRecords`，传 `forceRefresh: true` 保持每次都读服务端。
+
+三处密码的 base64 编码从通道移入仓库，与既有 `changePassword`、`bindUser` 的惯例一致。
+
+**一处没有新增平行方法**：通道原本有 `updateRedisConf`，仓库已有 `updateRedisConfig`，直接复用，没有为了对齐命名再造一个。
+
+**测试注入方式改变**：删掉的两个工厂是旧测试的替身注入口，6 个用例改为向仓库注入 API 桩（`DatabaseRepository(api: ...)`、`BackupRepository(backupApi: ...)`），断言逐字未改。用例数 350 与迁移前一致。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `check_channel_direct_api` | 存量由 2 处降到 **0 处**，基线数据行删除 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 通道与数据库用例 | 350 例通过（迁移前后同为 350） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，114.8 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，105.7 秒 |
+
+`governance_backlog.md` 的 T-B31 条目已改为已完成，并写明测试替换点从「注入 API 桩」改为「注入仓库替身」这一风险。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
