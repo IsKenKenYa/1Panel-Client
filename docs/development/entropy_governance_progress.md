@@ -30,8 +30,8 @@
 | 按字段切片监听 | 51 处（`Selector` + `context.select`） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
-| 单元门禁 | 1967 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 915 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
+| UI 门禁 | 919 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -2710,6 +2710,40 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 
 **本轮把另两个待确认项一并收口**：`containers` 与 `orchestration` 合并（E-85 已执行）、`core_to_features` 下沉方式与 `color.module` 结论（本节）。
 
+### E-91 键盘焦点环与桌面 Tab 遍历回归（2026-12-15）
+
+Goal 3.2。设计总纲第 8 节要求「交互元素具备 `:focus-visible` 焦点环，Tab 顺序与视觉顺序一致」；此前 `lib/core/theme/` 没有任何焦点配置，Flutter 侧交互控件聚焦时只有默认的浅色叠加，键盘用户难以定位当前焦点。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `AppTheme` | 新增 `focusRingWidth = 2`、`focusRingColor(scheme) = scheme.primary`、`focusOverlayColor(scheme) = primary 30%`；`ThemeData.focusColor` 取焦点底色 |
+| 按钮主题 | `filled` / `outlined` / `elevated` / `text` 四个按钮主题与新增的 `iconButtonTheme` 在 `WidgetState.focused` 时解析出 2px 主色描边，未聚焦或禁用时解析为 null（回退默认描边），焦点态 `overlayColor` 用统一焦点底色 |
+| 输入框 | `InputDecorationTheme` 补 `focusedBorder` 2px 主色环、`focusedErrorBorder` 2px 错误色环 |
+| `AppCard` | 通过 `InkWell.onFocusChange` 记录聚焦，卡片描边在聚焦时转为主色 2px（未聚焦保持 1px 常规边）；`focusColor` 改用统一焦点底色 |
+| 导航项与列表行 | `NavigationRail` 的 `_IndicatorInkWell` 与 `ListTile` 的 InkWell 均读取 `ThemeData.focusColor`，无需逐个改组件 |
+
+**测试（3 个文件、12 例）**：
+
+| 文件 | 用例 |
+| --- | --- |
+| `test/core/theme/focus_indicator_test.dart`（8 例） | 两套主题下：焦点环对页面与卡片底色达到 3:1（WCAG 2.2 非文本对比度）、`focusColor` 由主色派生、五个按钮主题聚焦态解析出 2px 环且未聚焦解析为 null、输入框 `focusedBorder` 与 `focusedErrorBorder` 为 2px |
+| `test/shared/widgets/focus_ring_test.dart`（3 例） | `FilledButton` 聚焦后 Material 外形带 2px 焦点环、失焦后 `BorderSide.none`；`TextField` 聚焦后 InputDecorator 使用 2px `focusedBorder`；`AppCard` 经 Tab 聚焦后描边转 2px 焦点环且 `focusColor` 使用统一焦点底色 |
+| `test/ui/desktop/desktop_keyboard_focus_test.dart`（1 例） | 桌面壳层 `DesktopShellPage` 连续 12 次 Tab，焦点非空、节点已挂载、至少经过 3 个不同控件；`Shift+Tab` 回退到不同节点；无异常 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，30.3 秒 |
+| 改动目录定向用例 | `test/core`、`test/shared`、`test/features/shell`、`test/ui`、`test/widget_test` 共 918 通过、1 跳过、0 失败 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，136.9 秒 |
+| `test_runner ui` | 919 通过、0 跳过、0 失败，108.2 秒 |
+
+**焦点环与预览的差异**：预览 CSS 的 `outline` 在元素外侧偏移 2px；Flutter 的 Material 外形描边画在控件边界内，不再向外偏移，也未额外留白。宽度与颜色一致，视觉元素不越界。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2726,8 +2760,8 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 达成 | 并发 4 后中位 102.7 秒，用例 1964 通过（E-63） |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，86 至 116 秒，用例 915 通过（E-30、E-63、E-89） |
+| unit 门禁 ≤ 120 秒 | **未达成（近期波动）** | 并发 4 后中位 102.7 秒（E-63）；最近实测 133.4 / 136.9 / 169.4 秒，缓存就绪后再跑 124.6 秒，用例 1975 通过，仍略高于 120 秒目标 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，86 至 116 秒，用例 919 通过（E-30、E-63、E-89、E-91） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -2752,7 +2786,7 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 | WCAG 语义标签与 48 命中区 | 达成 | 15 个模块 a11y 用例，累计抓出 26 处真实缺陷 |
 | 对比度 ≥ 4.5:1 | 达成 | 两套主题 24 个配对，最低 6.46:1 |
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
-| 可见键盘焦点环 | 未覆盖 | 需真实键盘遍历，现有框架无对应能力 |
+| 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做，未逐页对标 12 个核心页面清单 |
 | 三套原生轨道材质升级 | 未启动 | 需产品与平台侧决策 |
