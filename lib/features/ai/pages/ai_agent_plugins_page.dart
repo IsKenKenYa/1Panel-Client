@@ -198,7 +198,9 @@ class _AiAgentPluginsPageState extends State<AiAgentPluginsPage> {
                               subtitle:
                                   'v${_plugins[i]['version'] ?? '-'} · ${_plugins[i]['origin'] ?? ''}',
                               trailing: PopupMenuButton<String>(
-                                tooltip: l10n.commonMore,
+                                tooltip: l10n.commonActionsMenu(
+                                  _plugins[i]['name']?.toString() ?? '-',
+                                ),
                                 onSelected: (value) => _confirmOperate(
                                   value,
                                   () => _operate(_plugins[i], value),

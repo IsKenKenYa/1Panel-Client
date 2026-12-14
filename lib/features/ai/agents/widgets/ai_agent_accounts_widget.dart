@@ -172,7 +172,9 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                                         ),
                                       ),
                                       PopupMenuButton<String>(
-                                        tooltip: l10n.commonMore,
+                                        tooltip: l10n.commonActionsMenu(
+                                          item.name,
+                                        ),
                                         onSelected: (action) => _handleAction(
                                           context,
                                           provider,

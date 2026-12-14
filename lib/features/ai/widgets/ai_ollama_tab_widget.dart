@@ -309,7 +309,7 @@ class _AIOllamaTabWidgetState extends State<AIOllamaTabWidget> {
         ],
       ),
       trailing: PopupMenuButton<String>(
-        tooltip: l10n.commonMore,
+        tooltip: l10n.commonActionsMenu(modelName),
         onSelected: (value) {
           if (value == 'load') {
             AIOllamaTabActions.runAction(

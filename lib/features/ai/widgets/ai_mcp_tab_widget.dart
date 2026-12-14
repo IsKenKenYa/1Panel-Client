@@ -313,7 +313,7 @@ class _AIMcpTabWidgetState extends State<AIMcpTabWidget> {
         ],
       ),
       trailing: PopupMenuButton<String>(
-        tooltip: l10n.commonMore,
+        tooltip: l10n.commonActionsMenu(server.name ?? '-'),
         onSelected: (String value) =>
             _handleAction(context, provider, server, value),
         itemBuilder: (_) => <PopupMenuEntry<String>>[

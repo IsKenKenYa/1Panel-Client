@@ -548,7 +548,7 @@ class _DPanelModuleSectionsState extends State<DPanelModuleSections> {
       );
     }
     return PopupMenuButton<String>(
-      tooltip: l10n.commonMore,
+      tooltip: l10n.commonActionsMenu(container.name),
       onSelected: (action) {
         if (action == 'inspect') {
           _inspectContainer(container);
