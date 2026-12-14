@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/features/files/providers/recycle_bin_provider.dart';
-import 'package:onepanel_client/features/files/services/file_recycle_service.dart';
+import 'package:onepanel_client/core/services/files/file_recycle_service.dart';
 
 class _FakeFileRecycleService extends FileRecycleService {
   List<FileInfo> recycleFiles;

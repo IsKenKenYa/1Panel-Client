@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/file/file_transfer.dart';
-import 'package:onepanel_client/features/files/services/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 
 void main() {
   group('FileChunkUpload', () {

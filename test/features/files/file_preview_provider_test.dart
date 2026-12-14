@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/services/app_preferences_service.dart';
 import 'package:onepanel_client/core/services/cache/file_preview_cache_manager.dart';
 import 'package:onepanel_client/features/files/providers/file_preview_provider.dart';
-import 'package:onepanel_client/features/files/services/file_preview_service.dart';
+import 'package:onepanel_client/core/services/files/file_preview_service.dart';
 
 class _FakeFilePreviewService extends FilePreviewService {
   _FakeFilePreviewService({

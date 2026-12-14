@@ -27,6 +27,8 @@
 # 四个核心通道文件改为从核心层取服务，core_to_features 由 124 降到 120。
 # 2026-12-14：运行时模型与三个运行时服务迁出 features/runtimes 后，本轮没有
 # 功能模块之间的横向依赖变化，边数 27 与 import 处数 31 保持不变。
+# 2026-12-14：文件传输服务迁入 lib/core/services/files 后，vm 对 files 的
+# 一条横向依赖清零，边数 27 降到 26，import 处数 31 降到 30。
 apps|containers/container_service.dart 1
 backups|apps/app_service.dart 1
 containers|files/files_service.dart 1
@@ -52,5 +54,4 @@ settings|backups/services/backup_account_service.dart 1
 settings|monitoring/monitoring_provider.dart 1
 terminal|settings/pages/terminal_settings_page.dart 1
 terminal|ssh/services/ssh_service.dart 1
-vm|files/services/file_transfer_service.dart 1
 websites|security_gateway/providers/security_gateway_center_provider.dart 1
