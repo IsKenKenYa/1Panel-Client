@@ -8,7 +8,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../../data/models/monitoring_runtime_models.dart';
 import '../../data/models/monitor_models.dart';
-import 'monitoring_service.dart';
+import '../../core/services/monitoring/monitoring_service.dart';
 import 'data/datasources/monitor_local_datasource.dart';
 import '../../core/services/logger/logger_service.dart';
 

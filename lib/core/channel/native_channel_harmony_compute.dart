@@ -14,7 +14,7 @@ import 'package:onepanel_client/data/repositories/ai_repository.dart';
 import 'package:onepanel_client/data/repositories/agents_repository.dart';
 import 'package:onepanel_client/core/services/ai/mcp_server_service.dart';
 import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
-import '../../features/vm/vm_service.dart';
+import 'package:onepanel_client/core/services/vm/vm_service.dart';
 import '../config/api_config.dart';
 import '../platform/services/platform_file_service.dart';
 import 'native_channel_harmony_alert.dart';

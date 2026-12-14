@@ -1,7 +1,7 @@
 import '../config/api_config.dart';
 import '../../data/models/alert_models.dart';
 import '../../data/repositories/alert_repository.dart';
-import '../../features/vm/vm_service.dart';
+import 'package:onepanel_client/core/services/vm/vm_service.dart';
 import 'native_alert_payloads.dart';
 import 'native_vm_payloads.dart';
 

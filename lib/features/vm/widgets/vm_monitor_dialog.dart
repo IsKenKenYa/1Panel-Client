@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
-import 'package:onepanel_client/features/vm/vm_status.dart';
+import 'package:onepanel_client/core/services/vm/vm_status.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_sparkline.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';

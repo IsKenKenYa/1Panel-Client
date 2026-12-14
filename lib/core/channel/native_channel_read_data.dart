@@ -8,7 +8,7 @@ import '../../data/repositories/database_repository.dart';
 import '../../features/dashboard/services/dashboard_service.dart';
 import 'package:onepanel_client/core/services/databases/databases_service.dart';
 import 'package:onepanel_client/core/services/files/file_browser_service.dart';
-import '../../features/monitoring/monitoring_service.dart';
+import '../services/monitoring/monitoring_service.dart';
 import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import '../services/logger/logger_service.dart';
 

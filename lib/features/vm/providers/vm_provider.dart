@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../../../data/models/vm/vm_models.dart';
 import '../../../data/models/vm/vm_resource_models.dart';
-import '../vm_service.dart';
+import 'package:onepanel_client/core/services/vm/vm_service.dart';
 
 /// 按分区维护的加载状态；六个 Tab 各自独立，互不阻塞。
 class VmSectionState {

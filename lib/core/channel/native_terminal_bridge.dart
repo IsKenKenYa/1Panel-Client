@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
+import 'package:onepanel_client/core/services/terminal/ws_terminal_transport.dart';
 
 import '../../data/models/terminal_runtime_models.dart';
-import '../../features/terminal/services/terminal_transport.dart';
-import '../../features/terminal/services/ws_terminal_transport.dart';
 import '../config/api_config.dart';
 import '../network/network_exceptions.dart';
 

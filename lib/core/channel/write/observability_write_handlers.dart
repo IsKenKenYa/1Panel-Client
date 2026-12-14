@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../../../data/models/alert_models.dart';
 import '../../../data/repositories/alert_repository.dart';
 import '../../../features/alert/alert_types.dart';
-import '../../../features/monitoring/monitoring_service.dart';
+import '../../services/monitoring/monitoring_service.dart';
 import '../../services/logger/logger_service.dart';
 import '../native_alert_payloads.dart';
 import 'write_channel_support.dart';
