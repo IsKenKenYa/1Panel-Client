@@ -94,7 +94,7 @@ MODULE_CLIENT_FILES = {
     ],
     'command': ['command_v2.dart'],
     'process': ['process_v2.dart', 'file_v2.dart', 'host_tool_v2.dart'],
-    'auth': ['auth_v2.dart', 'website_v2.dart'],
+    'auth': ['panel_session_client.dart', 'website_v2.dart'],
     'device': ['toolbox_v2.dart'],
     'toolbox': ['toolbox_v2.dart', 'host_tool_v2.dart', 'disk_management_v2.dart'],
     'group': ['system_group_v2.dart', 'host_v2.dart', 'website_v2.dart'],
@@ -434,12 +434,21 @@ def _apply_module_path_filters(keyword, signatures):
     return filtered
 
 
+def _resolve_client_file(file_name):
+    """定位客户端文件：`lib/api/v2/` 优先，会话客户端在 `lib/core/network/`。"""
+    candidate = API_V2_DIR / file_name
+    if candidate.exists():
+        return candidate
+    lib_root = API_V2_DIR.parent.parent
+    return lib_root / 'core' / 'network' / file_name
+
+
 def _load_client_signatures(file_paths):
     signatures = set()
     missing_files = []
 
     for file_name in file_paths:
-        file_path = API_V2_DIR / file_name
+        file_path = _resolve_client_file(file_name)
         if not file_path.exists():
             missing_files.append(str(file_path))
             continue
@@ -469,6 +478,30 @@ def _load_client_signatures(file_paths):
 
 
 _ALL_CLIENT_SIGNATURES = None
+
+
+_EXCLUDED_PATHS = None
+
+
+def _load_excluded_paths():
+    """读取 `test/scripts/api_coverage_exclusions.txt` 中登记的排除路径。"""
+    global _EXCLUDED_PATHS
+    if _EXCLUDED_PATHS is not None:
+        return _EXCLUDED_PATHS
+
+    repo_root = SCRIPT_DIR.parent.parent.parent
+    exclusions_file = repo_root / 'test' / 'scripts' / 'api_coverage_exclusions.txt'
+    paths = set()
+    if exclusions_file.exists():
+        for raw_line in exclusions_file.read_text(encoding='utf-8').splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith('#'):
+                continue
+            path = line.split('|')[0].strip()
+            if path.startswith('/'):
+                paths.add(_normalize_path(path))
+    _EXCLUDED_PATHS = paths
+    return paths
 
 
 def _contributing_client_files():
@@ -586,6 +619,15 @@ def _build_result(keyword, openapi_data):
         keyword,
         _normalize_signatures(collect_endpoint_signatures(module_apis)),
     )
+    # 与 report_api_coverage.dart 共用同一份排除清单，
+    # 避免两个工具对同一端点给出相反结论。
+    excluded_paths = _load_excluded_paths()
+    if excluded_paths:
+        swagger_signatures = {
+            (method, path)
+            for method, path in swagger_signatures
+            if path not in excluded_paths
+        }
 
     client_files = MODULE_CLIENT_FILES.get(keyword)
     if not client_files:
