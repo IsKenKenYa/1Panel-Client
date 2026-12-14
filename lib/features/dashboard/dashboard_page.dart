@@ -21,7 +21,7 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    final provider = context.select((DashboardProvider state) => state);
+    final provider = context.read<DashboardProvider>();
     return ServerAwarePageScaffold(
       title: l10n.dashboardTitle,
       actions: [
