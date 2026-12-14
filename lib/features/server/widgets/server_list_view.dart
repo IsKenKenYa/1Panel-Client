@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/onboarding/coach_mark_overlay.dart';
+import 'package:onepanel_client/shared/widgets/coach_mark_overlay.dart';
 import 'package:onepanel_client/features/server/server_list_interactions.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
 import 'package:onepanel_client/features/server/view_models/server_list_view_model.dart';

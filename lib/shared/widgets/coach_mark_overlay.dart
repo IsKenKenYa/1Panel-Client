@@ -83,7 +83,7 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay> {
     Rect? rect,
     CoachMarkStep step,
     bool isLast,
-    dynamic l10n,
+    AppLocalizations l10n,
   ) {
     final size = MediaQuery.sizeOf(context);
     const estimatedBubbleHeight = 200.0;

@@ -9,7 +9,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/onboarding_service.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/onboarding/coach_mark_overlay.dart';
+import 'package:onepanel_client/shared/widgets/coach_mark_overlay.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/shell_navigation.dart';
