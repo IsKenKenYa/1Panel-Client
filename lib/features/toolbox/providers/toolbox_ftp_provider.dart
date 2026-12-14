@@ -1,7 +1,7 @@
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_ftp_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_ftp_service.dart';
 
 import 'toolbox_snapshot_provider.dart';
 

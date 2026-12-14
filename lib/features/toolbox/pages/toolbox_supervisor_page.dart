@@ -7,7 +7,7 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/host_tool_repository.dart';
 import 'package:onepanel_client/data/models/host_tool_models.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_host_tool_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_host_tool_service.dart';
 
 /// Supervisor process management page.
 /// Mirrors frontend's toolbox/supervisor page: list/create/operate/config/file.

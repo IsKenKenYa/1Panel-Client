@@ -1,7 +1,7 @@
 import 'toolbox_snapshot_provider.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_clam_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_clam_service.dart';
 
 class ToolboxClamProvider extends ToolboxSnapshotProvider {
   ToolboxClamProvider({ToolboxClamService? service, String? serverId})

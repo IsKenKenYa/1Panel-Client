@@ -9,7 +9,7 @@ import '../../features/dashboard/services/dashboard_service.dart';
 import '../../features/databases/databases_service.dart';
 import 'package:onepanel_client/core/services/files/file_browser_service.dart';
 import '../../features/monitoring/monitoring_service.dart';
-import '../../features/toolbox/services/toolbox_device_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道数据浏览域：文件浏览与收藏、仪表盘概览、数据库、监控指标、

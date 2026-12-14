@@ -1,6 +1,6 @@
 import 'toolbox_snapshot_provider.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_fail2ban_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_fail2ban_service.dart';
 
 class ToolboxFail2banProvider extends ToolboxSnapshotProvider {
   ToolboxFail2banProvider({ToolboxFail2banService? service, String? serverId})

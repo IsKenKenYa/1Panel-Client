@@ -1,6 +1,6 @@
 import '../../../data/models/vm/vm_resource_models.dart';
 import '../../../features/ssh/services/ssh_service.dart';
-import '../../../features/toolbox/services/toolbox_device_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import '../../../features/vm/vm_service.dart';
 import '../../services/logger/logger_service.dart';
 import 'write_channel_support.dart';

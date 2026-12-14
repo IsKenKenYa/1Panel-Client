@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_device_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.dart';
 import 'package:uuid/uuid.dart';
 

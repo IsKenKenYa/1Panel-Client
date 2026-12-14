@@ -1,5 +1,5 @@
 import 'package:onepanel_client/data/models/host_tool_models.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_host_tool_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_host_tool_service.dart';
 
 import 'toolbox_snapshot_provider.dart';
 

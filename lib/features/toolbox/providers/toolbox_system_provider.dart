@@ -1,4 +1,4 @@
-import 'package:onepanel_client/features/toolbox/services/toolbox_system_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_system_service.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 

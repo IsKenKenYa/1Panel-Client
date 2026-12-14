@@ -1,5 +1,5 @@
 import 'package:onepanel_client/data/models/disk_management_models.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_disk_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_disk_service.dart';
 
 import 'toolbox_snapshot_provider.dart';
 
