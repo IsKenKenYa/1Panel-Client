@@ -2060,7 +2060,7 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 刷新入口透传 `forceRefresh` | 达成 | 十四个仓库 + 11 至 18 处刷新入口逐模块打通（E-66 至 E-69） |
 | 曲线重绘隔离 | 达成 | `RepaintBoundary` 由 1 处增至 5 处，四次反向验证（E-70） |
 | 大解析隔离 | 已实测，不需改动 | 2,000 条：解码 2ms、映射 1ms、日志 6ms（已隔离）（E-71） |
-| 按字段切片监听 | 部分达成 | 全仓 `Selector` 7 + `context.select` 36 处；整对象监听仍有 175 处，机械转换收益不足，未做 |
+| 按字段切片监听 | 部分达成 | 全仓 `Selector` 7 + `context.select` 35 处；整对象监听仍有 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11），机械转换收益不足，未做 |
 | 重建计数回归用例 | 不做 | 需往生产代码插计数器，判定不做（E-56） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
 | unit 门禁 ≤ 120 秒 | 达成 | 并发 4 后中位 102.7 秒，用例 1964 通过（E-63） |
@@ -2075,7 +2075,7 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
 | `core_to_features ≤ 40` | **未达成** | 当前 126，需先定 `containers/orchestration` 合并方案 |
 | `cross_feature ≤ 15 条边` | **未达成** | 当前 30 条边、35 处 import，同上 |
-| 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164、settings 拆为 4 个 part |
+| 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
 | 超 800 行界面文件 0 个 | 达成 | 同上 |
