@@ -4,8 +4,14 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 enum _ServerAction { edit, delete }
 
 class ServerActionsMenu extends StatelessWidget {
-  const ServerActionsMenu({super.key, this.onEdit, required this.onDelete});
+  const ServerActionsMenu({
+    super.key,
+    required this.serverName,
+    this.onEdit,
+    required this.onDelete,
+  });
 
+  final String serverName;
   final VoidCallback? onEdit;
   final VoidCallback onDelete;
 
@@ -14,7 +20,7 @@ class ServerActionsMenu extends StatelessWidget {
     final l10n = context.l10n;
     return PopupMenuButton<_ServerAction>(
       icon: const Icon(Icons.more_vert),
-      tooltip: l10n.commonMore,
+      tooltip: l10n.commonActionsMenu(serverName),
       itemBuilder: (_) => [
         if (onEdit != null)
           PopupMenuItem(value: _ServerAction.edit, child: Text(l10n.commonEdit)),

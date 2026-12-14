@@ -71,6 +71,7 @@ class _ServerDetailPageState extends State<ServerDetailPage> {
             ),
             if (config != null)
               ServerActionsMenu(
+                serverName: config.name,
                 onEdit: panel == null
                     ? null
                     : () => openServerForm(context, serverId: config.id),

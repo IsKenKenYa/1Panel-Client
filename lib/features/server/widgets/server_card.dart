@@ -217,6 +217,7 @@ class ServerCard extends StatelessWidget {
                     ),
                   ),
                   ServerActionsMenu(
+                    serverName: data.config.name,
                     onEdit: PanelPresentations.entries.containsKey(panelType)
                         ? onEdit
                         : null,
