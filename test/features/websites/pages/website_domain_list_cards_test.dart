@@ -1020,6 +1020,138 @@ void main() {
       expect(request.containsKey('path'), isFalse);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('已启用规则可经确认停用并刷新菜单', (tester) async {
+      final repository = FakeWebsiteConfigRepository(
+        redirectRules: kRedirectEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteRedirectPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Actions for old-domain'));
+      await tester.pumpAndSettle();
+      expect(find.text('Source file'), findsOneWidget);
+      expect(find.text('Disable'), findsOneWidget);
+      await tester.tap(find.text('Disable'));
+      await tester.pumpAndSettle();
+      expect(find.text('Disable redirect'), findsOneWidget);
+      expect(find.text('Disable redirect old-domain?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Disable'));
+      await tester.pumpAndSettle();
+
+      final update = repository.redirectUpdates.single;
+      expect(update['websiteID'], 1);
+      expect(update['operate'], 'disable');
+      expect(update['enable'], isFalse);
+      expect(update['name'], 'old-domain');
+
+      await tester.tap(find.byTooltip('Actions for old-domain'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enable'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('停用规则禁用编辑与源文件，可经确认启用', (tester) async {
+      final repository = FakeWebsiteConfigRepository(
+        redirectRules: <Map<String, dynamic>>[
+          <String, dynamic>{...kRedirectEntries[0], 'enable': false},
+          kRedirectEntries[1],
+        ],
+      );
+      await _pumpPage(
+        tester,
+        WebsiteRedirectPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Actions for old-domain'));
+      await tester.pumpAndSettle();
+      final disabledItems = tester
+          .widgetList<PopupMenuItem<dynamic>>(
+            find.byWidgetPredicate(
+              (widget) => widget is PopupMenuItem<dynamic>,
+            ),
+          )
+          .where((item) => !item.enabled)
+          .toList(growable: false);
+      expect(
+        disabledItems,
+        hasLength(2),
+        reason: '停用规则的编辑与源文件入口不可用',
+      );
+      expect(find.text('Enable'), findsOneWidget);
+
+      await tester.tap(find.text('Enable'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enable redirect'), findsOneWidget);
+      expect(find.text('Enable redirect old-domain?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Enable'));
+      await tester.pumpAndSettle();
+
+      final update = repository.redirectUpdates.single;
+      expect(update['operate'], 'enable');
+      expect(update['enable'], isTrue);
+      expect(update['name'], 'old-domain');
+
+      await tester.tap(find.byTooltip('Actions for old-domain'));
+      await tester.pumpAndSettle();
+      final enabledItems = tester
+          .widgetList<PopupMenuItem<dynamic>>(
+            find.byWidgetPredicate(
+              (widget) => widget is PopupMenuItem<dynamic>,
+            ),
+          )
+          .where((item) => !item.enabled)
+          .toList(growable: false);
+      expect(enabledItems, isEmpty, reason: '启用后编辑与源文件入口恢复');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('源文件菜单打开原文编辑并保存', (tester) async {
+      final repository = FakeWebsiteConfigRepository(
+        redirectRules: kRedirectEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteRedirectPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Actions for old-domain'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Source file'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        contains('return 301 https://example.com/new;'),
+      );
+
+      await tester.enterText(
+        find.byType(TextField),
+        'return 302 https://example.com/changed;',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+
+      final write = repository.redirectFileWrites.single;
+      expect(write['websiteID'], 1);
+      expect(write['name'], 'old-domain');
+      expect(write['content'], 'return 302 https://example.com/changed;');
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('域名管理页列表卡', () {

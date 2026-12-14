@@ -27,6 +27,8 @@ class FakeWebsiteConfigRepository extends WebsiteConfigRepository {
   final Completer<Map<String, dynamic>>? pendingAuthConfig;
   final List<Map<String, dynamic>> deletedBalancers = <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> redirectUpdates = <Map<String, dynamic>>[];
+  final List<Map<String, dynamic>> redirectFileWrites =
+      <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> authUpdates = <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> lbWrites = <Map<String, dynamic>>[];
 
@@ -119,7 +121,32 @@ class FakeWebsiteConfigRepository extends WebsiteConfigRepository {
         redirectRules = redirectRules
             .where((item) => item['name'] != name)
             .toList(growable: false);
+      case 'enable':
+      case 'disable':
+        redirectRules = redirectRules
+            .map(
+              (item) => item['name'] == name
+                  ? <String, dynamic>{
+                      ...item,
+                      'enable': request['enable'] == true,
+                    }
+                  : item,
+            )
+            .toList(growable: false);
     }
+  }
+
+  @override
+  Future<void> updateRedirectFile(Map<String, dynamic> request) async {
+    redirectFileWrites.add(request);
+    final name = request['name']?.toString() ?? '';
+    redirectRules = redirectRules
+        .map(
+          (item) => item['name'] == name
+              ? <String, dynamic>{...item, 'content': request['content']}
+              : item,
+        )
+        .toList(growable: false);
   }
 
   @override
@@ -183,7 +210,7 @@ const List<Map<String, dynamic>> kRedirectEntries = <Map<String, dynamic>>[
     'redirect': '301',
     'path': '',
     'target': 'https://example.com/new',
-    'content': '',
+    'content': 'return 301 https://example.com/new;',
     'redirectRoot': false,
   },
   <String, dynamic>{
