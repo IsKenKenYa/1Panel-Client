@@ -51,6 +51,7 @@ class AppDesignTokens {
   static const Color success = GeneratedDesignTokens.semanticSuccess;
   static const Color warning = GeneratedDesignTokens.semanticWarning;
   static const Color danger = GeneratedDesignTokens.semanticDanger;
+  static const Color info = GeneratedDesignTokens.semanticInfo;
 
   /// 模块入口与指标徽标的柔和语义色板（配合 SectionEntryIconBadge 深浅自动校正对比度）。
   ///
