@@ -568,27 +568,41 @@ export struct HarmonyServersPage {
         .layoutWeight(1)
         .justifyContent(FlexAlign.Center)
       } else {
-        List({ space: 12 }) {
-          ListItem() {
+        Scroll() {
+          Column({ space: 12 }) {
             Search({ placeholder: this.bridge.text('serverSearchHint') })
               .height(48)
               .accessibilityText(this.bridge.text('serverSearchHint'))
               .onChange((query: string): void => { this.searchQuery = query; })
-          }
-          if (this.visibleServers().length === 0) {
-            ListItem() {
+            if (this.visibleServers().length === 0) {
               Text(this.bridge.text('commonEmpty'))
                 .width('100%').textAlign(TextAlign.Center)
                 .fontColor($r('sys.color.ohos_id_color_text_secondary')).padding(24)
+            } else {
+              GridRow({
+                columns: { xs: 4, sm: 4, md: 8, lg: 12 },
+                gutter: { x: 12, y: 12 },
+                breakpoints: {
+                  value: ['320vp', '600vp', '840vp'],
+                  reference: BreakpointsReference.WindowSize,
+                },
+              }) {
+                ForEach(this.visibleServers(), (server: HarmonyServerRecord): void => {
+                  GridCol({ span: { xs: 4, sm: 4, md: 4, lg: 4 } }) {
+                    this.serverCard(server)
+                  }
+                }, (server: HarmonyServerRecord): string => server.serverId)
+              }
+              .width('100%')
             }
           }
-          ForEach(this.visibleServers(), (server: HarmonyServerRecord): void => {
-            ListItem() { this.serverCard(server) }
-          }, (server: HarmonyServerRecord): string => server.serverId)
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 12, bottom: 24 })
         }
-        .padding({ left: 16, right: 16, top: 12, bottom: 24 })
         .layoutWeight(1)
         .width('100%')
+        .align(Alignment.Top)
+        .scrollBar(BarState.Auto)
       }
     }
     .width('100%')

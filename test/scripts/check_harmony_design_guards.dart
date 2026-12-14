@@ -88,6 +88,7 @@ void main() {
   );
 
   _checkDesignTokenUsage(failures, files);
+  _checkResponsiveGrid(failures, files);
 
   if (failures.isNotEmpty) {
     for (final failure in failures) {
@@ -239,4 +240,49 @@ String _stripLineComment(String line) {
     return line;
   }
   return line.substring(0, commentIndex);
+}
+
+/// HarmonyOS 原生页面使用 4/8/12 栏响应式栅格：至少一个页面接入 GridRow 与
+/// GridCol，容器列数为 4/8/12 三档，栅格跨度 4/4 对应 1/2/3 列卡片。
+void _checkResponsiveGrid(List<String> failures, List<File> files) {
+  var gridRowCount = 0;
+  var gridColCount = 0;
+  final columnsPattern = RegExp(
+    r'columns:\s*\{\s*xs:\s*4,\s*sm:\s*4,\s*md:\s*8,\s*lg:\s*12\s*\}',
+  );
+  final spanPattern = RegExp(
+    r'span:\s*\{\s*xs:\s*4,\s*sm:\s*4,\s*md:\s*4,\s*lg:\s*4\s*\}',
+  );
+  var hasColumns = false;
+  var hasSpan = false;
+  for (final file in files) {
+    for (final line in file.readAsLinesSync()) {
+      final code = _stripLineComment(line);
+      if (code.contains('GridRow(')) {
+        gridRowCount++;
+      }
+      if (code.contains('GridCol(')) {
+        gridColCount++;
+      }
+      if (columnsPattern.hasMatch(code)) {
+        hasColumns = true;
+      }
+      if (spanPattern.hasMatch(code)) {
+        hasSpan = true;
+      }
+    }
+  }
+  if (gridRowCount == 0 || gridColCount == 0) {
+    failures.add('native_ui 下至少一个页面需要使用 GridRow 与 GridCol 构成响应式栅格');
+  }
+  if (!hasColumns) {
+    failures.add(
+      'GridRow 的 columns 需要包含 4/8/12 三档（xs: 4, sm: 4, md: 8, lg: 12）',
+    );
+  }
+  if (!hasSpan) {
+    failures.add(
+      'GridCol 的 span 需要包含 xs/sm/md/lg 均为 4，对应 4/8/12 栏下 1/2/3 列卡片',
+    );
+  }
 }
