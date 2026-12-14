@@ -68,19 +68,96 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
     }
   }
 
-  Future<void> _deleteBalancer(int id) async {
+  Future<void> _deleteBalancer(String name) async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.deleteConfirmTitle,
+      message: l10n.deleteCannotUndoMessage,
+      confirmLabel: l10n.commonDelete,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
     try {
-      await _repository.deleteWebsiteLoadBalancer({'id': id});
+      await _repository.deleteWebsiteLoadBalancer({
+        'websiteID': widget.websiteId,
+        'name': name,
+      });
       if (!mounted) {
         return;
       }
-      SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
+      SnackBarUtils.showSuccess(context, l10n.commonDeleted);
       await _load();
     } catch (e) {
       if (mounted) {
-        SnackBarUtils.showError(context, context.l10n.commonDeleteFailed);
+        SnackBarUtils.showError(context, l10n.commonDeleteFailed);
       }
     }
+  }
+
+  /// 上游调度算法名映射为本地化文案；未知值原样展示。
+  String _algorithmLabel(AppLocalizations l10n, String algorithm) {
+    switch (algorithm) {
+      case 'ip_hash':
+        return l10n.websitesLoadBalanceAlgorithmIpHash;
+      case 'least_conn':
+        return l10n.websitesLoadBalanceAlgorithmLeastConn;
+      case 'default':
+      case '':
+        return l10n.websitesLoadBalanceAlgorithmDefault;
+      default:
+        return algorithm;
+    }
+  }
+
+  List<Map<String, dynamic>> _serversOf(Map<String, dynamic> lb) {
+    final raw = lb['servers'];
+    if (raw is! List) {
+      return const <Map<String, dynamic>>[];
+    }
+    return raw
+        .whereType<Map>()
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList(growable: false);
+  }
+
+  /// 单台上游服务器摘要：地址 + 非零参数，0 值与空策略不展示。
+  String _serverLine(AppLocalizations l10n, Map<String, dynamic> server) {
+    final parts = <String>[server['server']?.toString() ?? '-'];
+    final weight = server['weight'];
+    if (weight is num && weight > 0) {
+      parts.add('${l10n.websitesLoadBalanceWeightLabel}: $weight');
+    }
+    final failTimeout = server['failTimeout'];
+    if (failTimeout is num && failTimeout > 0) {
+      final unit = server['failTimeoutUnit']?.toString() ?? 's';
+      parts.add(
+        '${l10n.websitesLoadBalanceFailTimeoutLabel}: $failTimeout$unit',
+      );
+    }
+    final maxFails = server['maxFails'];
+    if (maxFails is num && maxFails > 0) {
+      parts.add('${l10n.websitesLoadBalanceMaxFailsLabel}: $maxFails');
+    }
+    final maxConns = server['maxConns'];
+    if (maxConns is num && maxConns > 0) {
+      parts.add('${l10n.websitesLoadBalanceMaxConnsLabel}: $maxConns');
+    }
+    final flag = server['flag']?.toString() ?? '';
+    if (flag == 'backup') {
+      parts.add(
+        '${l10n.websitesLoadBalanceFlagLabel}: '
+        '${l10n.websitesLoadBalanceFlagBackup}',
+      );
+    } else if (flag == 'down') {
+      parts.add(
+        '${l10n.websitesLoadBalanceFlagLabel}: '
+        '${l10n.websitesLoadBalanceFlagDown}',
+      );
+    }
+    return parts.join(' · ');
   }
 
   @override
@@ -126,25 +203,24 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
   Widget _buildBalancerCard(BuildContext context, Map<String, dynamic> lb) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    final server = lb['server']?.toString() ?? '';
-    final summary =
-        '${l10n.websitesLoadBalanceWeightLabel}: ${lb['weight'] ?? 1} · '
-        '${l10n.websitesLoadBalanceMaxFailsLabel}: ${lb['maxFails'] ?? 0} · '
-        '${l10n.websitesLoadBalanceFailTimeoutLabel}: ${lb['failTimeout'] ?? '10s'}';
+    final name = (lb['name']?.toString() ?? '').trim();
+    final algorithm = (lb['algorithm']?.toString() ?? '').trim();
+    final servers = _serversOf(lb);
     return AppCard(
       leading: const SectionEntryIconBadge(
         icon: Icons.balance_outlined,
         color: AppDesignTokens.accentBlue,
       ),
-      title: server,
+      title: name.isEmpty ? '-' : name,
       subtitle: Text(
-        summary,
+        '${l10n.websitesLoadBalanceAlgorithmLabel}: '
+        '${_algorithmLabel(l10n, algorithm)}',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
       trailing: PopupMenuButton<_LoadBalancerRowAction>(
-        tooltip: l10n.commonActionsMenu(server),
-        onSelected: (_) => _deleteBalancer(lb['id'] as int),
+        tooltip: l10n.commonActionsMenu(name.isEmpty ? '-' : name),
+        onSelected: (_) => _deleteBalancer(name),
         itemBuilder: (context) => [
           PopupMenuItem(
             value: _LoadBalancerRowAction.delete,
@@ -155,6 +231,21 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
           ),
         ],
       ),
+      child: servers.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppDesignTokens.spacingXs,
+              children: <Widget>[
+                for (final server in servers)
+                  Text(
+                    _serverLine(l10n, server),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
     );
   }
 }
