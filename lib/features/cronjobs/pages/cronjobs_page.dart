@@ -7,7 +7,7 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/cronjob_list_models.dart';
-import 'package:onepanel_client/features/cronjobs/models/cronjob_form_args.dart';
+import 'package:onepanel_client/data/models/cronjob_form_args.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_records_args.dart';
 import 'package:onepanel_client/features/cronjobs/providers/cronjobs_provider.dart';
 import 'package:onepanel_client/features/cronjobs/widgets/cronjob_card_widget.dart';

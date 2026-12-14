@@ -7,7 +7,7 @@ import 'package:onepanel_client/data/models/host_asset_models.dart';
 import 'package:onepanel_client/data/models/host_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/features/host_assets/models/host_asset_test_state.dart';
-import 'package:onepanel_client/features/host_assets/services/host_asset_service.dart';
+import 'package:onepanel_client/core/services/host_assets/host_asset_service.dart';
 
 class HostAssetsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   HostAssetsProvider({

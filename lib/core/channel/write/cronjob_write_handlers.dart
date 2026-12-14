@@ -3,7 +3,7 @@ import '../../../data/models/cronjob_form_request_models.dart';
 import '../../../data/models/cronjob_list_models.dart';
 import '../../../data/repositories/cronjob_form_repository.dart';
 import '../../../data/repositories/cronjob_repository.dart';
-import '../../../features/commands/services/command_service.dart';
+import '../../services/commands/command_service.dart';
 import 'package:onepanel_client/core/services/script_library/script_library_service.dart';
 import '../../network/api_client_manager.dart';
 import '../../services/group_service.dart';

@@ -5,7 +5,7 @@ import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
-import 'package:onepanel_client/features/databases/database_support.dart';
+import 'package:onepanel_client/core/services/databases/database_support.dart';
 import 'package:onepanel_client/features/databases/providers/database_users_provider.dart';
 import 'package:onepanel_client/core/services/databases/database_user_service.dart';
 import 'package:onepanel_client/features/databases/widgets/database_page_feedback_widget.dart';

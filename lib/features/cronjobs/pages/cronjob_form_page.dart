@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_save_button.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/cronjobs/models/cronjob_form_args.dart';
+import 'package:onepanel_client/data/models/cronjob_form_args.dart';
 import 'package:onepanel_client/features/cronjobs/providers/cronjob_form_provider.dart';
 import 'package:onepanel_client/features/cronjobs/utils/cronjob_form_l10n_helper.dart';
 import 'package:onepanel_client/features/cronjobs/widgets/cronjob_form_backup_target_section_widget.dart';

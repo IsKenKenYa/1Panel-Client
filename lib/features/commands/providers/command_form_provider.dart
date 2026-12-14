@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/features/commands/models/command_form_args.dart';
-import 'package:onepanel_client/features/commands/services/command_service.dart';
+import 'package:onepanel_client/core/services/commands/command_service.dart';
 
 class CommandFormProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   CommandFormProvider({

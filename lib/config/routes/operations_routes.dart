@@ -13,7 +13,7 @@ import 'package:onepanel_client/features/backups/providers/backup_account_form_p
 import 'package:onepanel_client/features/backups/providers/backup_accounts_provider.dart';
 import 'package:onepanel_client/features/backups/providers/backup_records_provider.dart';
 import 'package:onepanel_client/features/backups/providers/backup_recover_provider.dart';
-import 'package:onepanel_client/features/cronjobs/models/cronjob_form_args.dart';
+import 'package:onepanel_client/data/models/cronjob_form_args.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_records_args.dart';
 import 'package:onepanel_client/features/cronjobs/pages/cronjob_form_page.dart';
 import 'package:onepanel_client/features/cronjobs/pages/cronjob_records_page.dart';

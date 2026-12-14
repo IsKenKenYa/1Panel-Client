@@ -6,7 +6,7 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/command_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
-import 'package:onepanel_client/features/commands/services/command_service.dart';
+import 'package:onepanel_client/core/services/commands/command_service.dart';
 import 'package:onepanel_client/shared/state/selection_controller.dart';
 
 class CommandsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {

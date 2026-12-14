@@ -7,10 +7,10 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/repositories/dashboard_repository.dart';
-import 'package:onepanel_client/features/dashboard/models/dashboard_view_models.dart';
-import 'package:onepanel_client/features/dashboard/services/dashboard_service.dart';
+import 'package:onepanel_client/data/models/dashboard_view_models.dart';
+import 'package:onepanel_client/core/services/dashboard/dashboard_service.dart';
 
-export 'models/dashboard_view_models.dart';
+export 'package:onepanel_client/data/models/dashboard_view_models.dart';
 
 part 'dashboard_provider_loading_part.dart';
 part 'dashboard_provider_actions_part.dart';

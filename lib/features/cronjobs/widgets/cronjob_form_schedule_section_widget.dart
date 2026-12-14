@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/cronjobs/models/cronjob_form_draft.dart';
+import 'package:onepanel_client/data/models/cronjob_form_draft.dart';
 
 class CronjobFormScheduleSectionWidget extends StatelessWidget {
   const CronjobFormScheduleSectionWidget({

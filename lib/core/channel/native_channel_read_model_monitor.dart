@@ -1,6 +1,6 @@
 import '../../data/repositories/model_downloader_repository.dart';
 import 'native_model_downloader_payloads.dart';
-import '../../features/host_assets/services/host_asset_service.dart';
+import 'package:onepanel_client/core/services/host_assets/host_asset_service.dart';
 import '../../data/models/host_asset_models.dart';
 import '../services/monitoring/monitoring_service.dart';
 import 'native_monitoring_payloads.dart';

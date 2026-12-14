@@ -8,7 +8,7 @@ import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.
 
 import 'providers/firewall_status_provider.dart';
 import 'providers/firewall_rule_list_provider.dart';
-import 'firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 import 'firewall_status_tab.dart';
 import 'firewall_ip_tab.dart';
 import 'firewall_port_tab.dart';

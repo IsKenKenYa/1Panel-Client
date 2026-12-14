@@ -1,6 +1,6 @@
 import '../../../data/models/firewall_models.dart';
 import '../../../data/models/firewall_v2_models.dart';
-import '../../../features/firewall/firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 import '../../services/logger/logger_service.dart';
 import '../native_firewall_payloads.dart';
 import 'write_channel_support.dart';

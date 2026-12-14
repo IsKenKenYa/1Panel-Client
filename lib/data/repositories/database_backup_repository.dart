@@ -6,7 +6,7 @@ import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/data/models/backup_request_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
-import 'package:onepanel_client/features/databases/database_support.dart';
+import 'package:onepanel_client/core/services/databases/database_support.dart';
 
 class DatabaseBackupRepository {
   DatabaseBackupRepository({ApiClientManager? clientManager})
