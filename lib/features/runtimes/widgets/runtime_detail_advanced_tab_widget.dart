@@ -4,6 +4,7 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 class RuntimeDetailAdvancedTabWidget extends StatelessWidget {
   const RuntimeDetailAdvancedTabWidget({
@@ -27,10 +28,9 @@ class RuntimeDetailAdvancedTabWidget extends StatelessWidget {
     return ListView(
       padding: AppDesignTokens.cardPadding,
       children: <Widget>[
-        Card(
-          child: Padding(
-            padding: AppDesignTokens.cardPadding,
-            child: Column(
+        SectionCard(
+          padding: AppDesignTokens.cardPadding,
+          child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 TextField(
@@ -73,7 +73,6 @@ class RuntimeDetailAdvancedTabWidget extends StatelessWidget {
                 ],
               ],
             ),
-          ),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 class RuntimeDetailConfigTabWidget extends StatelessWidget {
   const RuntimeDetailConfigTabWidget({
@@ -18,10 +19,9 @@ class RuntimeDetailConfigTabWidget extends StatelessWidget {
     return ListView(
       padding: AppDesignTokens.cardPadding,
       children: <Widget>[
-        Card(
-          child: Padding(
-            padding: AppDesignTokens.cardPadding,
-            child: Column(
+        SectionCard(
+          padding: AppDesignTokens.cardPadding,
+          child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 if ((runtime.image ?? '').isNotEmpty)
@@ -75,7 +75,6 @@ class RuntimeDetailConfigTabWidget extends StatelessWidget {
                 ],
               ],
             ),
-          ),
         ),
       ],
     );
