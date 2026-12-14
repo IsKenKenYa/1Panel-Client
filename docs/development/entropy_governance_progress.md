@@ -1658,6 +1658,39 @@ POST /websites/ssl/push
 | `run_all_guards` | 30 项通过、0 失败 |
 | 工作区 | 除检查器外无其他改动 |
 
+### E-60 删除重复认证客户端，能力迁入会话客户端（2026-12-14）
+
+E-59 查出 `auth_v2.dart` 与会话客户端同时实现 8 个端点。本轮把这套重复实现删掉。
+
+**判定依据**：`ApiClientManager.getAuthApi()` 是全仓唯一取用入口，零调用；`AuthV2Api` 只被测试引用。其余 31 个 `getXxxApi()` 都有真实调用方，只有它一个例外。
+
+**做法**：
+
+| 文件 | 变更 |
+| --- | --- |
+| `lib/api/v2/auth_v2.dart` | 删除整个文件（260 行、10 个方法） |
+| `lib/core/network/api_client_manager.dart` | 删除 `getAuthApi()` 与其 import |
+| `lib/core/network/panel_session_client.dart` | 补 `generateApiKey()` 与 `updateCurrentUser()`，这两个端点原先只由被删的类覆盖 |
+| `test/scripts/report_api_coverage.dart` | 客户端来源纳入会话客户端，避免再次出现「实现存在但扫描不到」 |
+| `README.md`、`README.zh.md`、`CLAUDE.md`、`check_doc_metrics.dart` | 客户端文件 35 → 34、路径 805 → 795、调用 860 → 850 |
+| `test/scripts/no_caller_exclusions.txt` | 删除已失效的 `auth_v2.dart.updateCurrentUser` 一行 |
+
+**测试迁移**：五个测试文件里的引用改到会话客户端。两个专测文件里，`auth_v2_alignment_test.dart` 的两条用例被判定未被覆盖，迁移进 `panel_session_client_test.dart`（验证码 `image → base64` 字段映射、登出请求体与返回值），其余用例随类删除；`auth_api_client_test.dart` 的 live 用例保留，调用改为 `fetchCaptcha()`。用例总数 41 前后一致，会话客户端用例 8 → 12。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_doc_metrics` | 通过（模型 124、客户端 34、V2 接口模块 58、功能模块 33、路径 795、调用 850） |
+| `report_api_coverage --strict` | 通过，已覆盖 801 / 810 条，未覆盖 9 条全部为既有登记，剩余 0 条 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `grep -rn "AuthV2Api" lib test` | 零输出 |
+| `test_runner unit` | 1954 通过、4 跳过、0 失败，137.0 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，91.5 秒 |
+
+**两条 live 用例失败与本次无关**：`monitor_api_response_test.dart` 与 `ssh_api_client_test.dart` 需要真实可达的面板，基线运行同样失败；两个文件本轮未被修改，也不引用被删的类。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
