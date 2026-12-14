@@ -24,7 +24,7 @@ import 'package:onepanel_client/features/cronjobs/providers/cronjobs_provider.da
 import 'package:onepanel_client/features/group/pages/group_center_page.dart';
 import 'package:onepanel_client/features/group/providers/group_center_provider.dart';
 import 'package:onepanel_client/features/operations_center/pages/operations_center_page.dart';
-import 'package:onepanel_client/features/orchestration/orchestration_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/orchestration_page.dart';
 import 'package:onepanel_client/features/processes/pages/process_detail_page.dart';
 import 'package:onepanel_client/features/processes/pages/processes_page.dart';
 import 'package:onepanel_client/features/processes/providers/process_detail_provider.dart';
