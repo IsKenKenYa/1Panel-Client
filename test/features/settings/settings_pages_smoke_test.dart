@@ -10,7 +10,7 @@ import 'package:onepanel_client/features/settings/pages/panel_settings_page.dart
 import 'package:onepanel_client/features/settings/pages/proxy_settings_page.dart';
 import 'package:onepanel_client/features/settings/pages/security_settings_page.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
-import 'package:onepanel_client/features/settings/settings_service.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
 import 'package:onepanel_client/features/settings/pages/terminal_settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 

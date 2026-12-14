@@ -52,5 +52,7 @@ feature_to_shell 0
 # 2026-12-14：网站服务（网站、域名、配置）与数据库服务（数据库、用户、备份）迁入
 # lib/core/services 后，核心通道不再从这两个功能模块取服务，核心层对功能层的
 # 依赖由 85 降到 77。
-core_to_features 77
+# 2026-12-14：设置服务与面板 SSL 服务迁入 lib/core/services/settings 后，
+# 四个核心通道文件改为引用核心层，核心层对功能层的依赖由 77 降到 72。
+core_to_features 72
 feature_reexport_core 0

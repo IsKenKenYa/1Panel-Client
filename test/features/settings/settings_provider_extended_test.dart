@@ -3,7 +3,7 @@ import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
 import 'package:onepanel_client/features/settings/settings_data.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
-import 'package:onepanel_client/features/settings/settings_service.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
 
 class _FakeSettingsService extends SettingsService {
   String? dashboardMemo;

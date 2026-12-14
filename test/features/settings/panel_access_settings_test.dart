@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
-import 'package:onepanel_client/features/settings/settings_service.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
 
 class _FakeSettingsService extends SettingsService {
   int? lastPort;
