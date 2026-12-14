@@ -5,7 +5,8 @@ import 'package:onepanel_client/core/theme/app_theme.dart';
 /// 共享信息卡片（M3 Expressive 轨道），支持鼠标、键盘和触控操作。
 ///
 /// 圆角沿用全局 `radiusLg`，底色取共享卡片角色，悬停时描边转主色
-/// 并抬升一级阴影；标题使用 `titleMedium/w600`，副标题与正文降为次级色。
+/// 并抬升一级阴影，键盘聚焦时描 2px 主色焦点环；标题使用
+/// `titleMedium/w600`，副标题与正文降为次级色。
 class AppCard extends StatefulWidget {
   final String title;
   final Widget? subtitle;
@@ -34,6 +35,7 @@ class AppCard extends StatefulWidget {
 
 class _AppCardState extends State<AppCard> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +43,16 @@ class _AppCardState extends State<AppCard> {
     final colorScheme = theme.colorScheme;
     final isClickable = widget.onTap != null;
     final hovered = isClickable && _hovered;
+    final focused = isClickable && _focused;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
       side: BorderSide(
-        color: hovered
+        color: focused
+            ? AppTheme.focusRingColor(colorScheme)
+            : hovered
             ? colorScheme.primary.withValues(alpha: 0.4)
             : colorScheme.outlineVariant.withValues(alpha: 0.6),
+        width: focused ? AppTheme.focusRingWidth : 1,
       ),
     );
 
@@ -59,8 +65,9 @@ class _AppCardState extends State<AppCard> {
       child: InkWell(
         onTap: widget.onTap,
         onHover: isClickable ? _setHovered : null,
+        onFocusChange: isClickable ? _setFocused : null,
         customBorder: shape,
-        focusColor: colorScheme.primary.withValues(alpha: 0.16),
+        focusColor: AppTheme.focusOverlayColor(colorScheme),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: isClickable ? kMinInteractiveDimension : 0,
@@ -142,5 +149,12 @@ class _AppCardState extends State<AppCard> {
       return;
     }
     setState(() => _hovered = value);
+  }
+
+  void _setFocused(bool value) {
+    if (_focused == value) {
+      return;
+    }
+    setState(() => _focused = value);
   }
 }
