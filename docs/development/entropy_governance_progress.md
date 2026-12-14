@@ -2069,6 +2069,37 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner unit` | 1964 通过、4 跳过、0 失败 |
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
+### E-73 终端运行时模型迁入数据层，两条指标同时下降（2026-12-14）
+
+`terminal/models/terminal_runtime_models.dart` 是纯数据模型（239 行，只依赖 equatable、material 的图标、i18n 与常量），却放在功能模块下。后果有两层：
+
+- `containers` 为用这些模型反向依赖 `terminal`，形成 1 条横向依赖；
+- 更严重的是 `lib/core/channel/` 的两个通道文件也从这个功能模块路径取模型，**核心层向功能层取类型**，计入 `core_to_features`。
+
+**改动**：文件迁到 `lib/data/models/terminal_runtime_models.dart`，9 处 import 同步（两个通道文件、容器详情页、终端四个文件、三份测试），旧目录删除。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| 横向依赖 | 29 条边、33 处 import | **28 条边、32 处 import** |
+| `core_to_features` | 126 | **124** |
+
+两份基线同步下调并写明原因。模型文件数随之由 124 变 125（统计口径按目录计入），三份文档与 `check_doc_metrics.dart` 的期望值一起更正。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 124/124` |
+| `check_cross_feature_imports` | 28 条边、32 处 import |
+| `check_doc_metrics` | 通过（模型 125、路径 795、调用 850） |
+| 终端与容器用例 | 通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2095,8 +2126,8 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 126，需先定 `containers/orchestration` 合并方案 |
-| `cross_feature ≤ 15 条边` | **未达成** | 当前 29 条边、33 处 import（E-72 又减 1 条），其余需先定 `containers/orchestration` 合并方案 |
+| `core_to_features ≤ 40` | **未达成** | 当前 124（E-73 由 126 降 2），需先定 `containers/orchestration` 合并方案 |
+| `cross_feature ≤ 15 条边` | **未达成** | 当前 28 条边、32 处 import（E-72 与 E-73 各减 1 条），其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
