@@ -249,4 +249,60 @@ void main() {
     await tester.pumpAndSettle();
     provider.dispose();
   });
+
+  testWidgets('reduceMotion 开启时折叠箭头与展开区域动画时长为零', (tester) async {
+    final provider = MonitoringProvider(
+      service: _FakeMonitoringService(),
+      dataSource: _FakeMonitorLocalDataSource(),
+    );
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<CurrentServerController>.value(
+            value: _FakeCurrentServerController(),
+          ),
+          ChangeNotifierProvider<MonitoringProvider>.value(
+            value: provider,
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const MediaQuery(
+            data: MediaQueryData(
+              size: Size(800, 600),
+              disableAnimations: true,
+            ),
+            child: MonitoringPage(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rotations = tester
+        .widgetList<AnimatedRotation>(find.byType(AnimatedRotation))
+        .toList(growable: false);
+    expect(rotations, isNotEmpty);
+    expect(
+      rotations.every((widget) => widget.duration == Duration.zero),
+      isTrue,
+      reason: '减弱动态时折叠箭头立即转到终态',
+    );
+    expect(
+      find.byType(AnimatedSize),
+      findsNothing,
+      reason: '减弱动态时展开区域直接渲染终态，不使用 AnimatedSize',
+    );
+
+    await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded).first);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    provider.toggleAutoRefresh(false);
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+    await tester.pumpAndSettle();
+    provider.dispose();
+  });
 }

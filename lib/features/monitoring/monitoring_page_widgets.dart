@@ -83,6 +83,31 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
     final currentValue = timeSeries != null && timeSeries.data.isNotEmpty
         ? '${timeSeries.data.last.value.toStringAsFixed(1)}${widget.unit}'
         : null;
+    // AnimatedSize 在零时长下切换会触发布局期重排异常；减弱动态时直接渲染终态。
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final body = !_isExpanded
+        ? const SizedBox.shrink()
+        : timeSeries == null || timeSeries.data.isEmpty
+        ? _EmptyView(
+            title: l10n.commonEmpty,
+            hint: widget.emptyHint ?? l10n.monitorSeriesEmptyDesc,
+          )
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppDesignTokens.spacingMd,
+              AppDesignTokens.spacingSm,
+              AppDesignTokens.spacingMd,
+              AppDesignTokens.spacingMd,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildStatsRow(context, timeSeries, widget.unit),
+                const SizedBox(height: AppDesignTokens.spacingMd),
+                _buildSimpleChart(context, timeSeries, widget.unit),
+              ],
+            ),
+          );
 
     return SectionCard(
       title: widget.title,
@@ -136,35 +161,14 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
               ),
               child: widget.selector!,
             ),
-          AnimatedSize(
-            alignment: Alignment.topCenter,
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : AppDesignTokens.motionFast,
-            child: !_isExpanded
-                ? const SizedBox.shrink()
-                : timeSeries == null || timeSeries.data.isEmpty
-                ? _EmptyView(
-                    title: l10n.commonEmpty,
-                    hint: widget.emptyHint ?? l10n.monitorSeriesEmptyDesc,
-                  )
-                : Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppDesignTokens.spacingMd,
-                      AppDesignTokens.spacingSm,
-                      AppDesignTokens.spacingMd,
-                      AppDesignTokens.spacingMd,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildStatsRow(context, timeSeries, widget.unit),
-                        const SizedBox(height: AppDesignTokens.spacingMd),
-                        _buildSimpleChart(context, timeSeries, widget.unit),
-                      ],
-                    ),
-                  ),
-          ),
+          if (disableAnimations)
+            body
+          else
+            AnimatedSize(
+              alignment: Alignment.topCenter,
+              duration: AppDesignTokens.motionFast,
+              child: body,
+            ),
         ],
       ),
     );
