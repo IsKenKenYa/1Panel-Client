@@ -11,7 +11,6 @@ lib/features/processes/widgets/process_summary_card_widget.dart 2
 lib/features/runtimes/widgets/runtime_summary_card_widget.dart 3
 lib/features/script_library/widgets/script_library_card_widget.dart 2
 lib/features/server/widgets/server_detail_header_card.dart 1
-lib/features/settings/pages/about_page.dart 2
 lib/features/ssh/widgets/ssh_session_card_widget.dart 1
 lib/ui/desktop/common/widgets/desktop_sidebar.dart 1
 lib/ui/desktop/windows/app/windows_shell_content_page.dart 1

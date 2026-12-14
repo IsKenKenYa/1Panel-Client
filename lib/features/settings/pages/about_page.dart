@@ -408,14 +408,12 @@ class _InfoRow extends StatelessWidget {
         if (onOpen != null)
           IconButton(
             tooltip: l10n.aboutLinkOpenAction,
-            visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.open_in_new, size: 18),
             onPressed: onOpen,
           ),
         if (onCopy != null)
           IconButton(
             tooltip: l10n.commonCopy,
-            visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.copy_outlined, size: 18),
             onPressed: onCopy,
           ),
@@ -444,7 +442,12 @@ class _LinkRow extends StatelessWidget {
       children: [
         Text(label, style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: AppDesignTokens.spacingXs),
-        SelectableText(value),
+        // 只读可选中文本没有可见标签，读屏名称取文本正文本身。
+        Semantics(
+          label: value,
+          excludeSemantics: true,
+          child: SelectableText(value),
+        ),
         const SizedBox(height: AppDesignTokens.spacingSm),
         Wrap(
           spacing: 8,

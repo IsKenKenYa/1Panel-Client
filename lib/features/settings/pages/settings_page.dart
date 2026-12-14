@@ -419,29 +419,33 @@ class _SettingsPageState extends State<SettingsPage> {
         child: ListView(
           padding: spec.pagePadding + shellListBottomPadding(context),
           children: [
-            TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() => _query = value),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.settingsSearchHint,
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.commonClear,
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-                filled: true,
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppDesignTokens.radiusMd),
-                  borderSide: BorderSide.none,
+            Semantics(
+              // 提示文案只在输入框为空时进入语义树，输入后读屏需要额外的名称。
+              label: _query.isEmpty ? null : l10n.settingsSearchHint,
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: l10n.settingsSearchHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l10n.commonClear,
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
+                  filled: true,
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppDesignTokens.radiusMd),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
             ),
