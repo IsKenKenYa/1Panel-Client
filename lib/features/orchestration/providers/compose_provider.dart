@@ -1,7 +1,7 @@
+import 'package:onepanel_client/core/services/orchestration/orchestration_service.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
-import '../services/orchestration_service.dart';
 import 'orchestration_provider_base.dart';
 
 class ComposeProvider extends OrchestrationProviderBase {

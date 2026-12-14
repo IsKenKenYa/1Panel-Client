@@ -1,6 +1,6 @@
 import '../../data/models/app_models.dart';
 import '../../data/repositories/website_repository.dart';
-import '../../features/apps/app_service.dart';
+import '../services/apps/app_service.dart';
 import 'package:onepanel_client/core/services/websites/websites_service.dart';
 import '../services/logger/logger_service.dart';
 

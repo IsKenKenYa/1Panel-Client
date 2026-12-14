@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import '../../../data/models/app_models.dart';
-import '../app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 
 class AppStoreProvider extends ChangeNotifier with SafeChangeNotifier {
   final AppService _appService;

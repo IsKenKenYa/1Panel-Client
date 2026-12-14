@@ -1,8 +1,8 @@
+import 'package:onepanel_client/core/services/orchestration/orchestration_service.dart';
 import '../../../data/models/common_models.dart';
 import '../../../data/models/container_models.dart'; // For ImagePull
 import '../../../data/models/docker_models.dart';
 import '../../../data/repositories/page_result_fallbacks.dart';
-import '../services/orchestration_service.dart';
 import 'orchestration_provider_base.dart';
 
 class DockerImageProvider extends OrchestrationProviderBase {

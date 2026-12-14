@@ -6,7 +6,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/container_models.dart'
     hide Container;
-import 'package:onepanel_client/features/containers/container_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 

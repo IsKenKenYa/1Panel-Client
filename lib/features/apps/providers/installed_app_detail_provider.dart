@@ -5,8 +5,8 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/app_config_models.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
-import 'package:onepanel_client/features/containers/container_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 
 class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   final AppService _appService;

@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
-import 'package:onepanel_client/features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 
 class SshSettingsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   SshSettingsProvider({

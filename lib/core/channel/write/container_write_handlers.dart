@@ -2,10 +2,10 @@ import '../../../data/models/container_compose_models.dart';
 import '../../../data/models/container_docker_models.dart';
 import '../../../data/models/container_image_models.dart';
 import '../../../data/repositories/process_repository.dart';
-import '../../../features/orchestration/services/orchestration_service.dart';
 import '../../config/api_constants.dart';
 import '../../network/api_client_manager.dart';
 import '../../services/logger/logger_service.dart';
+import '../../services/orchestration/orchestration_service.dart';
 import 'write_channel_support.dart';
 import 'write_channel_services.dart';
 

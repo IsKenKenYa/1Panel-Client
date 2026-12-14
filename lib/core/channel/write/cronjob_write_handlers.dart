@@ -4,7 +4,7 @@ import '../../../data/models/cronjob_list_models.dart';
 import '../../../data/repositories/cronjob_form_repository.dart';
 import '../../../data/repositories/cronjob_repository.dart';
 import '../../../features/commands/services/command_service.dart';
-import '../../../features/script_library/services/script_library_service.dart';
+import 'package:onepanel_client/core/services/script_library/script_library_service.dart';
 import '../../network/api_client_manager.dart';
 import '../../services/group_service.dart';
 import '../../services/logger/logger_service.dart';

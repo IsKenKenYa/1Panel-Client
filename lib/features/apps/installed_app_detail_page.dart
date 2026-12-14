@@ -11,7 +11,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/app_config_models.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 import 'package:onepanel_client/features/apps/dialogs/edit_app_config_dialog.dart';
 import 'package:onepanel_client/features/apps/providers/installed_app_detail_provider.dart';
 import 'package:onepanel_client/features/apps/providers/installed_apps_provider.dart';

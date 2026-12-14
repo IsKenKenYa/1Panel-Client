@@ -8,7 +8,7 @@ import 'package:onepanel_client/data/models/host_tree_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_session_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
-import 'package:onepanel_client/features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 
 import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 

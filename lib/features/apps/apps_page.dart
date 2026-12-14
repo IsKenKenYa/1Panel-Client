@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 import 'package:onepanel_client/features/apps/providers/app_store_provider.dart';
 import 'package:onepanel_client/features/apps/providers/installed_apps_provider.dart';
 import 'package:onepanel_client/features/apps/widgets/app_ignored_updates_sheet.dart';

@@ -12,7 +12,7 @@ import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 import 'providers/app_store_provider.dart';
 import 'widgets/app_icon.dart';
 import 'widgets/app_install_dialog.dart';

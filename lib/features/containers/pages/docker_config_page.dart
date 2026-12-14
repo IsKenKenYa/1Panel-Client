@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
-import 'package:onepanel_client/features/containers/container_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 
 /// Docker daemon configuration page.
 /// Mirrors frontend's container/setting page: view/edit daemon.json.

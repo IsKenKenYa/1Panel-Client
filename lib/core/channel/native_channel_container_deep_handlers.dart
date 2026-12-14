@@ -1,7 +1,7 @@
 import '../../data/models/container_models.dart';
 import '../../data/repositories/container_repository.dart';
-import '../../features/containers/container_service.dart';
-import '../../features/orchestration/services/orchestration_service.dart';
+import '../services/containers/container_service.dart';
+import '../services/orchestration/orchestration_service.dart';
 
 class NativeChannelContainerDeepHandlers {
   static Future<Map<String, dynamic>> getContainerForm(dynamic arguments) async {

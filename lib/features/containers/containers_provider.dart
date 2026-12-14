@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import '../../data/models/container_models.dart';
 import '../../data/models/container_extension_models.dart';
-import 'container_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 
 part 'containers_provider_load_part.dart';
 part 'containers_provider_actions_part.dart';

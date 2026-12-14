@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/containers/container_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 
 /// Container commit & prune operations page.

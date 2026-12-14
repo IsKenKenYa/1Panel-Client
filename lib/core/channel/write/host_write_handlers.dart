@@ -1,5 +1,5 @@
 import '../../../data/models/vm/vm_resource_models.dart';
-import '../../../features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import 'package:onepanel_client/core/services/vm/vm_service.dart';
 import '../../services/logger/logger_service.dart';

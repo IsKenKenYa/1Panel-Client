@@ -17,7 +17,7 @@ import '../../data/repositories/firewall_repository.dart';
 import '../../data/repositories/host_asset_repository.dart';
 import '../../features/host_assets/services/host_asset_service.dart';
 import '../../features/processes/services/process_service.dart';
-import '../../features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 import '../../data/models/terminal_runtime_models.dart';
 import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
 import 'package:onepanel_client/core/services/terminal/ws_terminal_transport.dart';

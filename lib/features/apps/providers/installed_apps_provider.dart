@@ -4,7 +4,7 @@ import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import '../../../data/models/app_models.dart';
-import '../app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 
 /// 应用统计数据
 class AppStats {

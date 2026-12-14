@@ -7,9 +7,9 @@ import '../utils/error_message_utils.dart';
 import '../../data/models/container_models.dart';
 import '../../data/repositories/container_repository.dart';
 import '../../data/repositories/process_repository.dart';
-import '../../features/containers/container_service.dart';
-import '../../features/orchestration/services/orchestration_service.dart';
+import '../services/containers/container_service.dart';
 import '../services/logger/logger_service.dart';
+import '../services/orchestration/orchestration_service.dart';
 
 /// 读通道容器域：容器列表与日志流、镜像、网络、卷、仓库、模板、文件、inspect、Compose。
 class NativeChannelContainerReadHandlers {

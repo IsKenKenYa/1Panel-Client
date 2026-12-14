@@ -1,6 +1,6 @@
+import 'package:onepanel_client/core/services/orchestration/orchestration_service.dart';
 import '../../../data/models/container_docker_models.dart';
 import '../../../data/models/docker_models.dart';
-import '../services/orchestration_service.dart';
 import 'orchestration_provider_base.dart';
 
 class VolumeProvider extends OrchestrationProviderBase {
