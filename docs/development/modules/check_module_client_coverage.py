@@ -61,7 +61,7 @@ CLIENT_ROUTE_PATTERNS = [
 
 MODULE_CLIENT_FILES = {
     'dashboard': ['dashboard_v2.dart'],
-    'container': ['container_v2.dart', 'container_log_stream_v2.dart'],
+    'container': ['container_v2.dart', 'container_log_stream_v2.dart', 'compose_v2.dart'],
     'website': ['website_v2.dart', 'ssl_v2.dart'],
     'openresty': ['openresty_v2.dart'],
     'domains': ['website_v2.dart'],
@@ -70,7 +70,7 @@ MODULE_CLIENT_FILES = {
     'file': ['file_v2.dart'],
     'setting': ['setting_v2.dart', 'ssl_v2.dart'],
     'monitor': ['monitor_v2.dart'],
-    'backup': ['backup_account_v2.dart', 'snapshot_v2.dart'],
+    'backup': ['backup_account_v2.dart', 'setting_v2.dart'],
     'runtime': ['runtime_v2.dart'],
     'ssh': ['ssh_v2.dart', 'setting_v2.dart', 'host_v2.dart'],
     'firewall': ['firewall_v2.dart'],
@@ -136,6 +136,10 @@ MODULE_CLIENT_PATH_FILTERS = {
     },
     'vm': {
         'include': ['/vms'],
+    },
+    # /runtimes/php/container 属于运行时模块，由 runtime_v2.dart 承接。
+    'container': {
+        'exclude': ['/runtimes'],
     },
     'alert': {
         'include': ['/alert'],
@@ -467,7 +471,10 @@ def _scan_template_routes(content):
 
 def _build_result(keyword, openapi_data):
     module_apis = extract_module_apis(openapi_data, keyword)
-    swagger_signatures = _normalize_signatures(collect_endpoint_signatures(module_apis))
+    swagger_signatures = _apply_module_path_filters(
+        keyword,
+        _normalize_signatures(collect_endpoint_signatures(module_apis)),
+    )
 
     client_files = MODULE_CLIENT_FILES.get(keyword)
     if not client_files:
