@@ -408,6 +408,17 @@ void main() {
       );
       expect(buttons, hasLength(4));
       expect(buttons.every((button) => button.onPressed != null), isTrue);
+      final rowCenters = <String>[
+        'Obtain certificate',
+        'Renew certificate',
+        'Download CA file',
+        'Delete',
+      ].map((tooltip) => tester.getCenter(find.byTooltip(tooltip)).dy).toSet();
+      expect(
+        rowCenters,
+        hasLength(1),
+        reason: '390dp 视口下四个操作按钮位于同一行',
+      );
       expect(tester.takeException(), isNull);
     });
 

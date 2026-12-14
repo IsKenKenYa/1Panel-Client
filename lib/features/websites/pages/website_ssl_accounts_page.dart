@@ -193,12 +193,12 @@ class _CertificateAuthorityTab extends StatelessWidget {
                       );
                       return AppCard(
                         leading: const SectionEntryIconBadge(
-                          icon: Icons.workspace_premium_outlined,
-                        ),
-                        title: title,
-                        subtitle: Text(subtitle),
-                        trailing: Wrap(
-                          spacing: 4,
+                        icon: Icons.workspace_premium_outlined,
+                      ),
+                      title: title,
+                      subtitle: Text(subtitle),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             IconButton(
                               onPressed: provider.isOperating || id == null
