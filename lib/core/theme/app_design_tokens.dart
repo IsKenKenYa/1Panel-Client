@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'generated_design_tokens.dart';
+import 'package:kenpanel_design_tokens/generated_design_tokens.dart';
 
 class AppDesignTokens {
   const AppDesignTokens._();

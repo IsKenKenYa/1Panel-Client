@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../tool/generate_design_tokens.dart' as generator;
 
 /// 设计令牌一致性守卫：在内存中按 `design/kenpanel-design-system/tokens.json`
-/// 重新生成 `lib/core/theme/generated_design_tokens.dart` 的内容，与仓库里
+/// 重新生成 `packages/kenpanel_design_tokens/lib/generated_design_tokens.dart` 的内容，与仓库里
 /// 已提交的生成物逐字符比对。
 ///
 /// 用法：
