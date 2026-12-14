@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1053 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1056 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -3253,7 +3253,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，100.0 秒 |
 | `test_runner ui` | 1048 通过、0 跳过、0 失败，90.1 秒 |
 
-**剩余 Flutter 表单缺口**：重定向页的启用与停用开关、源文件编辑；基础认证路径规则页（`scope=path`）。负载均衡页的创建、编辑与源文件编辑已在 E-106 补齐。
+**剩余 Flutter 表单缺口**：基础认证路径规则页（`scope=path`）。重定向的启用与停用开关与源文件编辑已在 E-107 补齐；负载均衡的创建、编辑与源文件编辑已在 E-106 补齐。
 
 ### E-106 负载均衡页补齐创建、编辑与源文件编辑（2026-12-15）
 
@@ -3281,7 +3281,32 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，97.6 秒 |
 | `test_runner ui` | 1053 通过、0 跳过、0 失败，84.1 秒 |
 
-**剩余表单缺口**：重定向页启用与停用开关、源文件编辑；基础认证路径规则页（`scope=path`）。
+**剩余表单缺口**：基础认证路径规则页（`scope=path`）。重定向的启用与停用开关与源文件编辑已在 E-107 补齐。
+
+### E-107 重定向页补启用停用开关与源文件编辑（2026-12-15）
+
+**痛点**：E-105 为重定向页补齐新增与编辑表单后，仍缺上游的启用与停用开关与源文件编辑；Windows 与 Apple 原生轨道已有对应入口，仓库已有 `updateRedirectFile`、写通道已有 `operate: enable|disable`。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `lib/features/websites/pages/website_redirect_page.dart` | 行菜单增加源文件与启用停用：启用规则的编辑与源文件入口可用，停用规则的两项入口禁用；停用或启用经 `ConfirmActionSheetWidget` 确认后提交完整规则与 `operate: enable|disable`、`enable: !enabled`，成功显示 `hostRedirectStatusUpdated`，失败显示 `hostRedirectStatusFailed`；源文件经 `RawConfigForm` 原文编辑并调用 `updateRedirectFile({websiteID, name, content})`，内容为空时提示 `hostRedirectFileEmpty` |
+| `lib/l10n/app_en.arb`、`lib/l10n/app_zh.arb` | 新增 5 个键：`hostRedirectEnableConfirmTitle`、`hostRedirectEnableConfirmMessage`、`hostRedirectDisableConfirmTitle`、`hostRedirectDisableConfirmMessage`、`hostRedirectFileEmpty`，中英文各一份；`flutter gen-l10n` 重建 3 个生成文件 |
+| `test/features/websites/pages/website_config_test_support.dart` | 假仓库补 `updateRedirectFile` 与 `redirectFileWrites`；重定向操作假数据补 `enable` 与 `disable` 分支；`old-domain` 夹具补真实 `content` |
+
+**测试**：`website_domain_list_cards_test.dart` 由 32 例增至 35 例。已启用规则经确认停用并刷新菜单；停用规则禁用编辑与源文件入口，可经确认启用后恢复；源文件菜单打开原文编辑并保存。既有菜单用例补源文件与停用项断言。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，22.1 秒 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，102.0 秒 |
+| `test_runner ui` | 1056 通过、0 跳过、0 失败，86.0 秒 |
+
+**剩余 Flutter 表单缺口**：基础认证路径规则页（`scope=path`）。
 
 ## 目标达成度总览（2026-12-15 复核）
 
@@ -3299,8 +3324,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十七次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / **97.6** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1053 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十八次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / **102.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1056 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
