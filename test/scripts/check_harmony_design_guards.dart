@@ -6,7 +6,15 @@ const String nativeBridgePath =
 const String nativeShellPath =
     'ohos/entry/src/main/ets/native_ui/HarmonyNativeShell.ets';
 const String designTokensPath = 'ohos/entry/src/main/ets/theme/DesignTokens.ets';
-final RegExp _hexColorPattern = RegExp(r'#[0-9A-Fa-f]{6}\b');
+const String modulesPagePath =
+    'ohos/entry/src/main/ets/native_ui/modules/HarmonyModulesPage.ets';
+const String themePalettePagePath =
+    'ohos/entry/src/main/ets/native_ui/settings/HarmonyThemePage.ets';
+final RegExp _hexColorPattern = RegExp(
+  r'#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})\b',
+);
+final RegExp _numericColorPattern = RegExp(r'\b0x[0-9A-Fa-f]{6,8}\b');
+final RegExp _moduleTokenPattern = RegExp(r'DesignTokens\.module[A-Za-z]+');
 
 void main() {
   final failures = <String>[];
@@ -157,36 +165,73 @@ void _checkMaterialDefinition(
   }
 }
 
-/// 原生页面颜色与令牌约束：禁止硬编码十六进制颜色，至少一个页面接入
-/// `theme/DesignTokens`，且模块入口使用 `DesignTokens.module*` 模块徽标色。
+/// 原生页面颜色与令牌约束：禁止硬编码 3/4/6/8 位十六进制颜色与 `0x` 数值
+/// 颜色（主题页预设色板除外），至少一个页面接入 `theme/DesignTokens`，
+/// 且 `HarmonyModulesPage` 的 13 个模块入口使用 `DesignTokens.module*`。
 void _checkDesignTokenUsage(List<String> failures, List<File> files) {
   if (!File(designTokensPath).existsSync()) {
     failures.add('缺少设计令牌生成物: $designTokensPath');
   }
   var tokenConsumerCount = 0;
-  var moduleTokenConsumerCount = 0;
+  var moduleAccentCount = 0;
   for (final file in files) {
-    final content = file.readAsStringSync();
-    if (content.contains('DesignTokens')) {
-      tokenConsumerCount++;
-    }
-    if (content.contains('DesignTokens.module')) {
-      moduleTokenConsumerCount++;
-    }
+    final normalizedPath = file.path.replaceAll('\\', '/');
     final lines = file.readAsLinesSync();
+    var referencesTokens = false;
     for (var index = 0; index < lines.length; index++) {
-      if (_hexColorPattern.hasMatch(lines[index])) {
+      final code = _stripLineComment(lines[index]);
+      if (code.trim().isEmpty) {
+        continue;
+      }
+      if (code.contains('DesignTokens')) {
+        referencesTokens = true;
+      }
+      if (_hexColorPattern.hasMatch(code)) {
         failures.add(
-          '${file.path}:${index + 1} 原生页面禁止硬编码十六进制颜色，'
+          '$normalizedPath:${index + 1} 原生页面禁止硬编码十六进制颜色，'
           "改用 \$r('sys.color.*') 或 DesignTokens",
         );
       }
+      if (_numericColorPattern.hasMatch(code) &&
+          normalizedPath != themePalettePagePath) {
+        failures.add(
+          '$normalizedPath:${index + 1} 原生页面禁止使用 0x 数值颜色，'
+          "改用 \$r('sys.color.*') 或 DesignTokens（主题页预设色板除外）",
+        );
+      }
+      if (normalizedPath == modulesPagePath) {
+        moduleAccentCount += _moduleTokenPattern.allMatches(code).length;
+      }
+    }
+    if (referencesTokens) {
+      tokenConsumerCount++;
     }
   }
   if (tokenConsumerCount == 0) {
     failures.add('native_ui 下至少一个页面需要接入 theme/DesignTokens');
   }
-  if (moduleTokenConsumerCount == 0) {
-    failures.add('模块入口需要使用 DesignTokens.module* 令牌');
+  final modulesPage = File(modulesPagePath);
+  if (!modulesPage.existsSync()) {
+    failures.add('缺少模块入口页: $modulesPagePath');
+  } else {
+    if (!modulesPage
+        .readAsStringSync()
+        .contains("from '../../theme/DesignTokens'")) {
+      failures.add('HarmonyModulesPage.ets 需要从 ../../theme/DesignTokens 引入令牌');
+    }
+    if (moduleAccentCount < 13) {
+      failures.add(
+        'HarmonyModulesPage.ets 的模块入口需要至少 13 处 '
+        'DesignTokens.module* 徽标色，当前 $moduleAccentCount 处',
+      );
+    }
   }
+}
+
+String _stripLineComment(String line) {
+  final commentIndex = line.indexOf('//');
+  if (commentIndex < 0) {
+    return line;
+  }
+  return line.substring(0, commentIndex);
 }
