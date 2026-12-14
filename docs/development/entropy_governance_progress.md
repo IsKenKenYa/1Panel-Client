@@ -20,7 +20,7 @@
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
 | 架构守卫 | 30 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
-| `core_to_features` | 33 | 同上 |
+| `core_to_features` | 18 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
 | 功能模块横向依赖 | 19 条边、23 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
@@ -2464,6 +2464,52 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
 **下一个**：把 `alert_types` 的纯类型部分迁到 `lib/shared/`（核心层可以引用共享层），其余 33 处里 5 处是 `websites` 的界面层引用，需要改用命名路由。
+
+### E-84 八个服务与三个模型并行归位，核心层依赖降到 18（2026-12-14）
+
+第十一组三个子代理并行推进。
+
+| 类别 | 文件 | 行数 | 迁到 |
+| --- | --- | --- | --- |
+| 服务 | `logs_service` | 101 | `lib/core/services/logs/` |
+| 服务 | `host_asset_service` | 85 | `lib/core/services/host_assets/` |
+| 服务 | `firewall_service` | 396 | `lib/core/services/firewall/` |
+| 服务 | `command_service` | 125 | `lib/core/services/commands/` |
+| 服务 | `backup_recover_service` | 241 | `lib/core/services/backups/` |
+| 服务 | `process_service` | 54 | `lib/core/services/processes/` |
+| 服务 | `dashboard_service` | 209 | `lib/core/services/dashboard/` |
+| 服务 | `cronjob_form_service` | 355 | `lib/core/services/cronjobs/` |
+| 模型 | `dashboard_view_models` | 242 | `lib/data/models/` |
+| 模型 | `cronjob_form_args`、`cronjob_form_draft` | 7 / 254 | `lib/data/models/` |
+| 支撑 | `database_support` | 57 | `lib/core/services/databases/` |
+
+引用更新约 78 个文件、91 条 import。八个搬空的 `services/` 目录与两个 `models/` 目录已删除。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 33 | **18** |
+| 横向依赖 | 19 条边、23 处 import | 不变 |
+| 模型文件数 | 136 | 139 |
+
+**一处顺带清掉的旧账**：`backup_recover_service` 在 E-77 时因依赖 `app_service` 被留在原地，那一轮先搬走了应用服务，本轮它已成为纯数据层依赖，顺利上移。这正是决策表第 3 条「先上移被依赖的服务，再上移依赖方」的复利。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 18/18` |
+| `check_doc_metrics` | 通过（模型 139、路径 795、调用 850） |
+| 日志、主机资产、防火墙用例 | 403 例通过 |
+| 命令、备份、进程、仪表盘用例 | 457 例通过 |
+| 计划任务、数据库用例 | 369 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**剩余 18 处的构成**：`alert_types` 3 处（含国际化依赖）、`websites` 界面层 5 处、`runtimes` 状态层 3 处、`files` 状态层 3 处、其余 4 处零散。目标 ≤25 已达成，向 ≤15 推进需要处理这些界面层与状态层引用。
 
 ## 目标达成度总览（2026-12-14 复核）
 
