@@ -97,7 +97,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
     }
   }
 
-  /// 上游调度算法名映射为本地化文案；未知值原样展示。
+  /// 上游调度算法名映射为本地化文案；未知值回落默认文案，与前端一致。
   String _algorithmLabel(AppLocalizations l10n, String algorithm) {
     switch (algorithm) {
       case 'ip_hash':
@@ -108,7 +108,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
       case '':
         return l10n.websitesLoadBalanceAlgorithmDefault;
       default:
-        return algorithm;
+        return l10n.websitesLoadBalanceAlgorithmDefault;
     }
   }
 
@@ -134,7 +134,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
     if (failTimeout is num && failTimeout > 0) {
       final unit = server['failTimeoutUnit']?.toString() ?? 's';
       parts.add(
-        '${l10n.websitesLoadBalanceFailTimeoutLabel}: $failTimeout$unit',
+        '${l10n.websitesLoadBalanceFailTimeoutLabel}: $failTimeout $unit',
       );
     }
     final maxFails = server['maxFails'];
@@ -241,7 +241,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
                 for (final server in servers)
                   Text(
                     _serverLine(l10n, server),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
               ],

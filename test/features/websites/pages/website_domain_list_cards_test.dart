@@ -313,7 +313,7 @@ void main() {
       expect(find.text('10.0.0.2:8080'), findsOneWidget);
       expect(
         find.text(
-          '10.0.0.1:8080 · Weight: 5 · Fail timeout: 30s · Max fails: 3',
+          '10.0.0.1:8080 · Weight: 5 · Fail timeout: 30 s · Max fails: 3',
         ),
         findsOneWidget,
       );
@@ -369,7 +369,7 @@ void main() {
       expect(find.text('调度算法: IP 哈希'), findsOneWidget);
       expect(find.text('调度算法: 最少连接'), findsOneWidget);
       expect(
-        find.text('10.0.0.1:8080 · 权重: 5 · 失败超时: 30s · 最大失败次数: 3'),
+        find.text('10.0.0.1:8080 · 权重: 5 · 失败超时: 30 s · 最大失败次数: 3'),
         findsOneWidget,
       );
       expect(
@@ -380,6 +380,78 @@ void main() {
       );
       expect(find.textContaining('Max fails'), findsNothing);
       expect(find.textContaining('Fail timeout'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('未知调度算法回落默认文案，不显示原始取值', (tester) async {
+      final repository = _FakeWebsiteConfigRepository(
+        loadBalancers: <Map<String, dynamic>>[
+          <String, dynamic>{
+            'name': 'custom_upstream',
+            'algorithm': 'custom_algo',
+            'servers': <Map<String, dynamic>>[
+              <String, dynamic>{'server': '10.0.0.9:8080'},
+            ],
+            'content': '',
+          },
+        ],
+      );
+      await _pumpPage(
+        tester,
+        WebsiteLoadBalancerPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      expect(find.text('Algorithm: Default'), findsOneWidget);
+      expect(find.textContaining('custom_algo'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('390dp 窄屏下服务器摘要允许两行展示', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      final repository = _FakeWebsiteConfigRepository(
+        loadBalancers: <Map<String, dynamic>>[
+          <String, dynamic>{
+            'name': 'app_upstream',
+            'algorithm': 'ip_hash',
+            'servers': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'server': '10.0.0.1:8080',
+                'weight': 5,
+                'maxFails': 3,
+                'failTimeout': 30,
+                'failTimeoutUnit': 's',
+                'maxConns': 20,
+                'flag': 'backup',
+              },
+            ],
+            'content': '',
+          },
+        ],
+      );
+      await _pumpPage(
+        tester,
+        WebsiteLoadBalancerPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      final summary = tester.widget<Text>(
+        find.textContaining('10.0.0.1:8080'),
+      );
+      expect(summary.maxLines, 2, reason: '窄屏下摘要换行为两行，避免单行截断');
+      expect(summary.overflow, TextOverflow.ellipsis);
+      expect(summary.data, contains('Weight: 5'));
+      expect(summary.data, contains('Fail timeout: 30 s'));
+      expect(summary.data, contains('Status strategy: Backup'));
       expect(tester.takeException(), isNull);
     });
 
