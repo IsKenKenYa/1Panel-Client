@@ -5,23 +5,23 @@ window.KP_DATA = {
       id: 'mdui3',
       short: 'MDUI3',
       name: 'Android / Linux / Web · MDUI3 Expressive',
-      navNote: 'NavigationBar (5项) → NavigationRail (80px) → 侧栏 (248px)',
+      navNote: '底栏（服务器 + 2 个底部标签 + 设置）与「更多」抽屉 → NavigationRail → 侧栏',
       surfaceNote: '零投影 Border-Only + M3 Tonal Surface 容器抬升',
       radiusNote: 'sm 10 / md 14 / lg 20 / xl 28 / 按钮胶囊',
       motionNote: '150ms / 240ms · cubic-bezier(0.2, 0, 0, 1)',
       tapTarget: '48×48dp（桌面紧凑 >= 44px）',
-      iconLib: 'Material Symbols Rounded (Symbols.*_rounded)',
+      iconLib: 'Material Symbols Outlined（官方 SVG）· Flutter Icons.*_outlined，选中态用实心',
     },
     apple: {
       id: 'apple',
       short: 'Apple Glass',
       name: 'Apple iOS 26/27 & macOS 26 · Liquid Glass',
-      navNote: '悬浮胶囊 GlassTabBar.bottom → NavigationSplitView (256px)',
+      navNote: '悬浮胶囊 GlassTabBar.bottom（4 项）→ NavigationSplitView 侧栏',
       surfaceNote: '仅导航与浮层使用折射玻璃；内容卡片强制 solid 实体表面',
       radiusNote: 'sm 10 / md 16 / lg 22 / ConcentricRectangle / 胶囊',
       motionNote: '180ms / 320ms · iOS Spring (0.22, 1, 0.36, 1)',
       tapTarget: '44×44pt 严格执行',
-      iconLib: 'SF Symbols 6 (Image(systemName:))',
+      iconLib: 'SF Symbols · Image(systemName:)（网页预览为示意图形）',
     },
     fluent: {
       id: 'fluent',
@@ -32,7 +32,7 @@ window.KP_DATA = {
       radiusNote: '控件 4px / 输入 6px / 卡片与弹窗 8px + 3px 左侧指示条',
       motionNote: '150ms / 220ms · Decelerate (0, 0, 0, 1)',
       tapTarget: '桌面指针 36-44px / 触控 44px',
-      iconLib: 'Segoe Fluent / Fluent System Icons (FontIcon)',
+      iconLib: 'Segoe Fluent Icons · FontIcon Glyph（预览为同家族 Fluent UI System Icons 官方 SVG）',
     },
     harmony: {
       id: 'harmony',
@@ -43,7 +43,7 @@ window.KP_DATA = {
       radiusNote: 'sm 10 / md 16 / lg 22 / xl 24 连续曲率 Squircle / 胶囊',
       motionNote: '180ms / 280ms · Harmony Spring (0.25, 1, 0.5, 1)',
       tapTarget: '48×48vp',
-      iconLib: "HarmonyOS Symbol (SymbolGlyph($r('sys.symbol.*')))",
+      iconLib: "HarmonyOS Symbol · SymbolGlyph($r('sys.symbol.*'))（网页预览为示意图形）",
     },
   },
 
@@ -55,45 +55,44 @@ window.KP_DATA = {
     { id: 'amber', name: '暖琥珀', swatch: '#B45309', note: '高辨识度暖色强调（>= 5.0:1）' },
   ],
 
+  /* 页面注册表：标题、图标与模块语义色沿用应用 ClientModule 与「更多」抽屉的真实取值 */
+  pages: {
+    foundations: { label: '基础与令牌', icon: 'palette', sub: '色彩对比度、三层表面、健康阈值与 W3C DTCG Tokens' },
+    components: { label: '组件与反馈', icon: 'layers', sub: '按钮、表单校验、分组列表与 L1/L2/L3 反馈规范' },
+    engineering: { label: '原生工程映射', icon: 'code', sub: 'SwiftUI · Flutter · WinUI 3 · ArkUI 与四平台图标对照' },
+    servers: { label: '服务器', icon: 'servers', accent: '#2563EB', sub: '1Panel 与 DPanel 多机统一管理', fab: '添加服务器' },
+    files: { label: '文件', icon: 'files', accent: '#2563EB', sub: '远程目录浏览、权限检查与配置文件预览', fab: '上传文件' },
+    containers: { label: '容器管理', short: '容器', icon: 'containers', accent: '#0891B2', sub: '容器、镜像、编排与网络生命周期控制', fab: '创建容器' },
+    apps: { label: '应用管理', short: '应用', icon: 'apps', accent: '#4F46E5', sub: '已安装应用升级与应用商店部署' },
+    websites: { label: '网站管理', icon: 'websites', accent: '#16A34A', experimental: true, sub: '域名代理配置与 TLS 证书到期巡检', fab: '创建网站' },
+    ai: { label: 'AI', icon: 'ai', accent: '#7C3AED', experimental: true, sub: 'GPU 监控、Ollama 本地模型与 MCP 服务' },
+    vm: { label: '虚拟机', icon: 'vm', accent: '#0D9488', sub: '实例、镜像、存储与网络管理' },
+    verification: { label: '安全', icon: 'verification', accent: '#DC2626', sub: '面板账号密码、MFA、Passkey 与 API 密钥' },
+    settings: { label: '设置', icon: 'settings', accent: '#475569', sub: '外观、应用锁、备份与节点引导' },
+    dashboard: { label: '仪表盘', icon: 'dashboard', accent: '#16A34A', sub: '主机健康指标、负载趋势与快捷入口' },
+    databases: { label: '数据库', icon: 'databases', accent: '#EA580C', sub: 'PostgreSQL / MySQL / Redis 实例与加密备份' },
+    monitoring: { label: '监控', icon: 'monitoring', accent: '#0D9488', sub: '实时进程巡检与系统日志检索' },
+    firewall: { label: '防火墙', icon: 'firewall', accent: '#DC2626', sub: '入站端口策略与管理面访问控制' },
+    terminal: { label: '终端', icon: 'terminal', accent: '#64748B', sub: '多会话安全终端与快捷指令' },
+  },
+
+  /* 桌面侧栏：服务器 + 全部可固定模块 + 设置（shellModulesForPanel），系统控制来自「更多」抽屉 */
   navGroups: [
-    {
-      label: '设计系统规范',
-      items: [
-        { id: 'foundations', label: '基础与令牌', icon: 'palette' },
-        { id: 'components', label: '组件与反馈', icon: 'layers' },
-        { id: 'engineering', label: '原生工程映射', icon: 'code' },
-      ],
-    },
-    {
-      label: '核心运维页面',
-      items: [
-        { id: 'servers', label: '服务器集群', icon: 'server', badge: '4' },
-        { id: 'dashboard', label: '概览仪表板', icon: 'gauge' },
-        { id: 'containers', label: '容器管理', icon: 'box', badge: '14' },
-        { id: 'files', label: '文件管理', icon: 'folder' },
-        { id: 'websites', label: '网站与证书', icon: 'globe', badge: '6' },
-        { id: 'apps', label: '应用商店', icon: 'store', badge: '2' },
-      ],
-    },
-    {
-      label: '进阶与系统页面',
-      items: [
-        { id: 'databases', label: '数据库', icon: 'database' },
-        { id: 'ai', label: 'AI / Ollama', icon: 'sparkles' },
-        { id: 'terminal', label: '终端模拟器', icon: 'terminal' },
-        { id: 'firewall', label: '防火墙安全', icon: 'shield' },
-        { id: 'monitoring', label: '进程与日志', icon: 'activity' },
-        { id: 'settings', label: '设置与引导', icon: 'settings' },
-      ],
-    },
+    { label: '设计规范', items: ['foundations', 'components', 'engineering'] },
+    { label: '功能模块', items: ['servers', 'files', 'containers', 'apps', 'websites', 'ai', 'vm', 'verification', 'settings'] },
+    { label: '系统控制', items: ['dashboard', 'databases', 'monitoring', 'firewall', 'terminal'] },
   ],
 
-  mobileTabs: [
-    { id: 'dashboard', label: '概览', icon: 'gauge' },
-    { id: 'containers', label: '容器', icon: 'box' },
-    { id: 'files', label: '文件', icon: 'folder' },
-    { id: 'websites', label: '网站', icon: 'globe' },
-    { id: 'more', label: '更多', icon: 'menu' },
+  /* 移动底栏：服务器 + 默认底部标签（文件、容器）+ 设置 */
+  mobileTabs: ['servers', 'files', 'containers', 'settings'],
+  pinnedModules: ['files', 'containers'],
+  pinnableModules: ['files', 'containers', 'apps', 'websites', 'ai', 'vm', 'verification'],
+  systemQuickLinks: ['dashboard', 'databases', 'monitoring', 'firewall', 'terminal'],
+
+  vms: [
+    { name: 'ci-runner-01', os: 'Ubuntu 24.04', vcpu: 4, mem: '8 GB', disk: '80 GB', ip: '10.24.3.21', status: 'running' },
+    { name: 'win-build-02', os: 'Windows Server 2025', vcpu: 8, mem: '16 GB', disk: '160 GB', ip: '10.24.3.22', status: 'running' },
+    { name: 'sandbox-03', os: 'Debian 12', vcpu: 2, mem: '4 GB', disk: '40 GB', ip: '10.24.3.23', status: 'stopped' },
   ],
 
   servers: [

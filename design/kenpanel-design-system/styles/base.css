@@ -534,7 +534,7 @@ a {
 
 .workbench-root[data-viewport="mobile"] .app-bottom-nav {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   align-items: center;
   position: absolute;
   left: 0;
@@ -570,8 +570,8 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 28px;
+  width: 60px;
+  height: 32px;
   border-radius: 9999px;
   transition: background var(--kp-motion-fast) var(--kp-easing);
 }
@@ -1234,6 +1234,205 @@ a {
 .term-muted { color: #94A3B8; }
 .term-warn { color: #FBBF24; }
 .term-err { color: #F87171; }
+
+/* 触控视口（平板、手机）：所有可点击控件不低于平台最小触控尺寸 */
+.workbench-root[data-viewport="tablet"] .kp-btn-sm,
+.workbench-root[data-viewport="mobile"] .kp-btn-sm,
+.workbench-root[data-viewport="tablet"] .kp-chip,
+.workbench-root[data-viewport="mobile"] .kp-chip,
+.workbench-root[data-viewport="tablet"] .kp-tab,
+.workbench-root[data-viewport="mobile"] .kp-tab {
+  min-height: var(--kp-tap-min);
+}
+
+/* 开关视觉高度 28px，用伪元素把可点击区域扩到 44px 以上 */
+.kp-switch::before {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+
+/* 复选框外包 44px 点击区域 */
+.kp-check-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kp-tap-min);
+  height: var(--kp-tap-min);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.kp-check-hit input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--kp-accent);
+  cursor: pointer;
+}
+
+/* ===== Reduced Motion 全面尊重 ===== */
+/* 模块徽标：对应 SectionEntryIconBadge（语义色 12% 底色，前景向正文色混合 25%） */
+.kp-mod-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--kp-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--mod) 12%, transparent);
+  color: color-mix(in srgb, var(--mod) 75%, var(--kp-text));
+}
+
+[data-theme="dark"] .kp-mod-badge {
+  background: color-mix(in srgb, var(--mod) 18%, transparent);
+  color: color-mix(in srgb, var(--mod) 50%, var(--kp-text));
+}
+
+/* 手机端大标题（Apple / HarmonyOS） */
+.large-title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 2px 0 14px;
+  color: var(--kp-text);
+}
+
+[data-platform="harmony"] .large-title {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Fluent 面包屑与命令栏 */
+.fluent-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--kp-text-secondary);
+  font-size: 14px;
+}
+
+.fluent-breadcrumb .topbar-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.fluent-commandbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 悬浮操作按钮（MDUI3 圆角方形 / HarmonyOS 圆形） */
+.kp-fab {
+  position: absolute;
+  right: 16px;
+  bottom: 92px;
+  z-index: 25;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--kp-accent-container);
+  color: var(--kp-on-accent-container);
+  box-shadow: var(--kp-shadow-float);
+  transition: filter var(--kp-motion-fast) var(--kp-easing);
+}
+
+.kp-fab:hover {
+  filter: brightness(0.96);
+}
+
+[data-platform="harmony"] .kp-fab {
+  border-radius: 9999px;
+}
+
+/* 「更多」抽屉（左侧滑出，对应 MobileMoreModulesDrawer） */
+.kp-drawer-overlay[data-side="start"] {
+  justify-content: flex-start;
+}
+
+.kp-drawer-overlay[data-side="start"] .kp-drawer {
+  border-left: none;
+  border-right: 1px solid var(--kp-border);
+}
+
+.drawer-entry,
+.drawer-server-card,
+.pinned-tile {
+  width: 100%;
+  text-align: left;
+}
+
+.drawer-server-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pinned-tile {
+  min-height: var(--kp-tap-min);
+  gap: 8px;
+}
+
+.pinned-tile[aria-current="page"],
+.drawer-entry[aria-current="page"] {
+  background: var(--kp-accent-soft);
+}
+
+/* 图标对照矩阵单元格 */
+.icon-cell {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.icon-cell .kp-mono {
+  font-size: 12px;
+  color: var(--kp-text);
+}
+
+/* 触控视口（平板、手机）：所有可点击控件不低于平台最小触控尺寸 */
+.workbench-root[data-viewport="tablet"] .kp-btn-sm,
+.workbench-root[data-viewport="mobile"] .kp-btn-sm,
+.workbench-root[data-viewport="tablet"] .kp-chip,
+.workbench-root[data-viewport="mobile"] .kp-chip,
+.workbench-root[data-viewport="tablet"] .kp-tab,
+.workbench-root[data-viewport="mobile"] .kp-tab {
+  min-height: var(--kp-tap-min);
+}
+
+/* 开关视觉高度 28px，用伪元素把可点击区域扩到 44px 以上 */
+.kp-switch::before {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+
+/* 复选框外包 44px 点击区域 */
+.kp-check-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kp-tap-min);
+  height: var(--kp-tap-min);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.kp-check-hit input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--kp-accent);
+  cursor: pointer;
+}
 
 /* ===== Reduced Motion 全面尊重 ===== */
 @media (prefers-reduced-motion: reduce) {

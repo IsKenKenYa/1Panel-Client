@@ -1,74 +1,105 @@
 # KenPanel 跨平台设计系统总纲（MASTER）
 
 > 适用范围：KenPanel（Open1PanelApp）全平台客户端，涵盖 **Android / Linux / Web（MDUI3 Expressive）**、**Apple iOS / iPadOS / macOS（Liquid Glass）**、**Windows（WinUI 3 Fluent 2）** 与 **HarmonyOS（沉浸光感 / 光场）**。
-> 唯一交互式设计系统预览入口：`design/kenpanel-design-system/index.html`。
+> 交互式预览入口：`design/kenpanel-design-system/index.html`（可直接用浏览器打开，无外部网络依赖）。
+> 信息架构与模块取值以应用源码为准：`lib/shared/shell/models/client_module.dart`、`lib/features/shell/widgets/mobile_more_modules_drawer.dart`、`lib/core/theme/app_design_tokens.dart`。
 
-## 1. 设计哲学与核心原则
+## 1. 设计原则
 
-1. **工具中性，数据为先**：KenPanel 是面向 1Panel 与 DPanel 的专业服务器运维工具。界面默认使用低彩度中性色（`#757575` 种子生成的 Neutral 阶梯），强调色优先跟随系统动态色或用户自定义选择，避免喧宾夺主的高饱和装饰色与紫罗兰渐变背景。
-2. **语义颜色携带信号**：资源状态与健康度严格遵循 `lib/core/theme/metric_colors.dart` 阈值：
-   - 健康（`< 60%`）：`#16A34A`（Success）
-   - 警示（`60% - 84%`）：`#F59E0B`（Warning）
-   - 危险（`>= 85%`）：`#DC2626`（Danger）
-   - 小号指标文字按明暗模式与 `onSurface` 混合（浅色 65%、深色 55%），保证正文与指标文字对比度达到 WCAG 2.2 AA（`>= 4.5:1`）。
-3. **单一业务核心，原生平台体验**：所有平台共享同一套 Dart 状态、服务、仓库与 1Panel V2 / DPanel 数据模型，仅在表现层（导航容器、表面材质、圆角、字阶、交互手势与动效曲线）适配平台原生规范。
-4. **单帧响应与克制动效**：点击、切换、面板加载必须在单帧（16ms）内给出明确反馈。全面尊重 `prefers-reduced-motion`（以及应用内 `reduceMotion` 设置），关闭位移动画时直接呈现终态。
+1. **工具中性，数据为先**：主强调色默认取 `AppDesignTokens.seedColor`（`#757575`）生成的中性阶梯，优先跟随系统动态色或用户选色；页面背景不使用高饱和渐变。
+2. **语义颜色携带信号**：资源健康度遵循 `lib/core/theme/metric_colors.dart`：
+   - 健康（`< 60%`）：`#16A34A`
+   - 警示（`60% - 84%`）：`#F59E0B`
+   - 危险（`>= 85%`）：`#DC2626`
+   - 小号指标文字按明暗模式与 `onSurface` 混合（浅色 65%、深色 55%），对比度达到 WCAG 2.2 AA（`>= 4.5:1`）。
+3. **模块语义色只用于徽标**：模块入口徽标沿用 `ClientModule.accentColor` 与 `SectionEntryIconBadge`（语义色 12% 底色，深色 18%；前景向正文色混合 25%，深色 50%）。主强调色与模块语义色互不替代。
+4. **单一业务核心，原生平台体验**：所有平台共享同一套 Dart 状态、服务、仓库与数据模型，只在表现层（导航容器、材质、圆角、字阶、图标、手势与动效）适配平台规范。
+5. **单帧响应与克制动效**：点击、切换与面板加载在 16ms 内给出反馈；尊重 `prefers-reduced-motion` 与应用内 `reduceMotion`，关闭动效时直接呈现终态。
 
-## 2. 四大平台设计语言与硬边界
+## 2. 四大平台设计语言
 
-| 维度 | Android / Linux / Web (`MDUI3 Expressive`) | Apple iOS / iPadOS / macOS (`Liquid Glass`) | Windows (`WinUI 3 Fluent 2`) | HarmonyOS (`沉浸光感 / 光场`) |
+| 维度 | Android / Linux / Web（MDUI3） | Apple（Liquid Glass） | Windows（Fluent 2） | HarmonyOS（沉浸光感） |
 | --- | --- | --- | --- | --- |
-| 表面与材质 | Border-Only 零投影 + M3 Tonal Surface（浅色灰底白卡，深色逐级提亮） | **Glass is a Platter, Not a Wrapper**：仅浮动导航栏、底栏胶囊、工具栏、Sheet、Dialog 使用折射玻璃；所有滚动内容卡与列表使用 `solid` 实体表面，禁止玻璃嵌套玻璃 | **生命周期材质分离**：长驻主窗口与侧栏用 Mica；瞬态轻触即闭浮层（Flyout / Context Menu / Dialog）用 Acrylic | 系统微透导航层 + 实体高可读内容卡 + 克制的环境微光边缘高光（禁止高饱和外发光阴影） |
-| 圆角体系 | `sm 10px` / `md 14px` / `lg 20px` / `xl 28px` / 按钮 `9999px` 胶囊 | `sm 10px` / `md 16px` / `lg 22px` / 屏幕边界使用 `ConcentricRectangle` / 按钮 `9999px` | `sm 4px`（控件与按钮） / `md 8px`（卡片、Expander、ContentDialog） | `sm 10px` / `md 16px` / `lg 20px` / `xl 24px` 连续曲率 Squircle / 按钮 `9999px` |
-| 主导航架构 | Compact 底部 `NavigationBar`（≤5 项）→ Medium `NavigationRail`（80px）→ Expanded 侧栏（248px） | Compact 悬浮胶囊 `GlassTabBar.bottom` → Medium/Expanded `NavigationSplitView`（260px） | `NavigationView`（48px LeftCompact ↔ 272px LeftExpanded）+ 顶部 `CommandBar` + `BreadcrumbBar` | Compact 悬浮 `TabBar`（56px）→ 平板/桌面自适应侧栏（256px）与 4/8/12 栏栅格 |
-| 选中态特征 | 胶囊 Tonal Indicator（`secondaryContainer`） | 液态胶囊高光选中态 + SF 图标层级切换 | 左侧 `3px` 垂直强调色指示条 + 极浅填充 | 微光强调底色 + 胶囊圆角高亮 |
-| 动效曲线 | `cubic-bezier(0.2, 0, 0, 1)`，150ms / 240ms | iOS Spring `cubic-bezier(0.22, 1, 0.36, 1)`，180ms / 320ms | Fluent Decelerate `cubic-bezier(0, 0, 0, 1)`，150ms / 220ms | HarmonyOS Spring `cubic-bezier(0.25, 1, 0.5, 1)`，180ms / 280ms |
-| 字体族 | `Inter`, `Noto Sans SC`, `system-ui` / `JetBrains Mono` | `-apple-system`, `SF Pro Text`, `SF Pro Display` / `SF Mono` | `Segoe UI Variable`, `Segoe UI` / `Cascadia Code` | `HarmonyOS Sans`, `Noto Sans SC` / `HarmonyOS Sans Mono` |
-| 官方原生图标库 | **Material Symbols Rounded**（`Symbols.*_rounded` / `Icons.*`） | **SF Symbols 6**（`Image(systemName:)` / Hierarchical 渲染） | **Segoe Fluent Icons / Fluent System Icons**（`FontIcon` / `SymbolIcon`） | **HarmonyOS Symbol 2.1**（`SymbolGlyph($r('sys.symbol.*'))`） |
-| 最小触控目标 | `48×48dp`（桌面紧凑模式 `>= 44px`） | `44×44pt`（所有可点击元素严格满足） | `36px` 桌面指针控件 / `44px` 触控模式 | `48×48vp` |
+| 表面与材质 | Border-Only 零投影 + M3 Tonal Surface（浅色灰底白卡，深色逐级提亮） | 玻璃只用于浮动导航、底栏胶囊、工具栏、Sheet、Dialog；滚动内容卡与列表使用 `solid` 实体表面，禁止玻璃嵌套玻璃 | 长驻主窗口与侧栏用 Mica；瞬态浮层（Flyout、菜单、ContentDialog）用 Acrylic | 微透导航层 + 实体内容卡 + 克制的边缘高光 |
+| 圆角 | `10 / 14 / 20 / 28px`，按钮胶囊 | `10 / 16 / 22 / 28px`，屏幕边界用 `ConcentricRectangle`，按钮胶囊 | 控件 `4px` / 输入 `6px` / 卡片与弹窗 `8px` | `10 / 16 / 22 / 24px` 连续曲率，按钮胶囊 |
+| 手机导航 | 底栏：服务器 + 两个底部标签（默认文件、容器）+ 设置；顶栏菜单按钮打开左侧「更多」抽屉 | 同一组底栏放进悬浮胶囊 `GlassTabBar.bottom`；页面使用大标题 | 触控模式沿用底栏结构 | 悬浮底栏 + 页面大标题 |
+| 平板与桌面导航 | `NavigationRail` → 侧栏（功能模块 + 系统控制） | `NavigationSplitView` 侧栏 | `NavigationView` + 面包屑 + `CommandBar` 文字命令 | 自适应侧栏 + 4/8/12 栅格 |
+| 页面主操作 | 手机端悬浮操作按钮（圆角方形） | 工具栏按钮 | `CommandBar` 主按钮 | 手机端悬浮操作按钮（圆形） |
+| 选中态 | Tonal 胶囊指示器 + 实心图标 | 液态胶囊高光 + 实心符号 | 左侧 `3px` 强调色指示条 + 实心图标 | 浅强调底色 + 实心符号 |
+| 动效 | `cubic-bezier(0.2, 0, 0, 1)`，150 / 240ms | `cubic-bezier(0.22, 1, 0.36, 1)`，180 / 320ms | `cubic-bezier(0, 0, 0, 1)`，150 / 220ms | `cubic-bezier(0.25, 1, 0.5, 1)`，180 / 280ms |
+| 字体 | `Inter`、`Noto Sans SC` / `JetBrains Mono` | `-apple-system`、`SF Pro` / `SF Mono` | `Segoe UI Variable` / `Cascadia Code` | `HarmonyOS Sans` / `HarmonyOS Sans Mono` |
+| 系统图标 | Material Symbols（Flutter `Icons.*_outlined`，选中用实心） | SF Symbols（`Image(systemName:)`） | Segoe Fluent Icons（`FontIcon Glyph`） | HarmonyOS Symbol（`SymbolGlyph($r('sys.symbol.*'))`） |
+| 最小触控目标 | `48×48dp`（桌面紧凑 `>= 44px`） | `44×44pt` | 指针 `36px` / 触控 `44px` | `48×48vp` |
 
-## 3. 三层表面架构
+## 3. 图标系统
 
-所有平台统一遵守三层视觉深度，确保深浅模式层级清晰、边界可辨：
+- **单一来源**：`icons/manifest.json` 为每个语义图标登记四个平台的系统符号名。新增图标只修改清单，再执行构建工具。
+- **构建**：`npm pack @material-symbols/svg-400 @fluentui/svg-icons` 解压后执行 `node tools/build-icons.mjs --material <dir> --fluent <dir>`，生成 `scripts/icon-assets.js`。清单中任何名字在官方包里不存在时构建直接失败。
+- **预览来源**：
 
-1. **Page Canvas（页面画布）**：最低层级，承载滚动区域。浅色模式使用柔和灰底（如 `#F1F3F5` / `#F2F2F7` / `#F3F3F3`），深色模式使用深石墨底（`#111315` / `#0E0F12` / `#1C1C1E`）。
-2. **Content Card（内容容器）**：承载运维指标、列表行、表格与表单。浅色模式为纯白 `#FFFFFF` 配 1px 低对比度边界；深色模式为逐级抬升的深灰容器，保证文字对比度 `>= 4.5:1`。
-3. **Float & Chrome（浮动导航与浮层）**：侧栏、底栏、工具栏、弹窗、抽屉与菜单。Apple 轨道使用 Liquid Glass，Windows 轨道按长驻/瞬态分别使用 Mica/Acrylic，MDUI3 使用高位 Tonal Container，HarmonyOS 使用微透光感层。
+| 平台 | 网页预览 | 真机运行 |
+| --- | --- | --- |
+| MDUI3 | Material Symbols Outlined 官方 SVG（Apache-2.0） | Flutter 内置 Material Icons |
+| Windows | Fluent UI System Icons 官方 SVG（MIT，与 Segoe Fluent Icons 同一设计家族） | 系统 Segoe Fluent Icons 字体，码点核对自 Microsoft Learn |
+| Apple | Material Symbols Rounded 示意图形 | 系统 SF Symbols；SF Symbols 许可证只允许在 Apple 平台使用，不能嵌入网页 |
+| HarmonyOS | Material Symbols Rounded 示意图形 | 系统 HarmonyOS Symbol；符号名核对自 `hmsymbol-map.json` v2.1 |
 
-## 4. 三层用户反馈规范
+- 许可证文本位于 `icons/licenses/`。对照矩阵位于预览页「原生工程映射」。
 
-严格对齐仓库 `AGENTS.md` 中的三层反馈机制：
+## 4. 三层表面
 
-- **L1 瞬态反馈（Toast / SnackBar / InfoBar）**：用于保存、启停容器、复制、删除完成等短期结果，最长 120 字符，支持操作撤销或查看详情。
-- **L2 首屏阻塞失败（ModuleErrorState）**：无缓存数据且首次加载失败时展示居中错误卡片，说明原因并提供「重试」与「检查连接」操作；Apple 轨道优先使用原生 `ContentUnavailableView`。
-- **L3 缓存数据刷新失败（PartialErrorToast）**：列表或仪表板已有缓存数据时刷新失败，保留现有内容并通过非阻塞顶部/底部提示条告知错误与重试入口，严禁覆盖既有数据。
+1. **页面画布**：滚动区域底色。浅色为柔和灰底，深色为深石墨底。
+2. **内容容器**：指标、列表、表格与表单。浅色为白色加 1px 低对比度边框；深色逐级提亮，文字对比度 `>= 4.5:1`。
+3. **浮动导航与浮层**：侧栏、底栏、工具栏、弹窗、抽屉与菜单。Apple 用 Liquid Glass，Windows 按长驻或瞬态分别用 Mica 或 Acrylic，MDUI3 用高位 Tonal 容器，HarmonyOS 用微透层。
 
-## 5. 覆盖的 12 个主流业务页面
+## 5. 三层用户反馈
 
-1. **服务器列表（Servers）**：多机集群分组、1Panel / DPanel 面板标识、在线健康度、筛选搜索与新增连接。
-2. **服务器概览仪表板（Dashboard）**：CPU / 内存 / 磁盘 / 网络健康卡片、实时负载趋势折线图、容器与网站状态摘要、Top 进程与审计活动流。
-3. **容器管理（Containers）**：容器 / 镜像 / 编排 / 网络子导航、运行状态筛选、批量多选操作栏与容器实时日志抽屉。
-4. **文件管理器（Files）**：路径面包屑、列表/网格切换、Unix 权限与大小/时间、上传/新建与代码预览抽屉。
-5. **网站管理（Websites）**：域名与运行类型、SSL 证书状态与剩余天数、访问统计与快速启停。
-6. **应用商店（Apps）**：已安装与商店目录切换、分类过滤、版本更新徽章与安装配置弹窗。
-7. **数据库管理（Databases）**：MySQL / PostgreSQL / Redis 分类切换、体积与连接数、一键备份与连接管理。
-8. **AI / Ollama / MCP（AI Studio）**：GPU 温度、显存与算力监控、Ollama 模型运行态管理、MCP Server 与 Agent 配置。
-9. **终端模拟器（Terminal）**：多会话标签、高对比度等宽命令行、快捷指令条与字号调节。
-10. **防火墙与安全（Firewall）**：防火墙总开关、端口与 IP 规则列表、允许/拒绝策略与新增规则表单。
-11. **进程与日志中心（Monitoring & Logs）**：可排序进程表与结束二次确认、系统/应用/安全日志级别筛选与实时跟踪。
-12. **备份、登录引导与设置（Settings & Backups & Onboarding）**：外观动态色、渲染轨道选择、MFA 与应用锁、备份记录以及首次连接引导表单。
+对应仓库 `AGENTS.md`「用户反馈规范」：
 
-## 6. 工程实现守则摘要
+- **L1 瞬态反馈**（`SnackBarUtils`）：保存、启停、复制、删除完成等结果，最长 120 字符。
+- **L2 首屏阻塞失败**（`ModuleErrorStateWidget`）：无缓存且首次加载失败时显示居中错误卡片，提供「重试」与「切换服务器」；Apple 轨道使用 `ContentUnavailableView`。
+- **L3 缓存刷新失败**（`PartialErrorToastListener`）：保留已有数据，用非阻塞提示条说明错误并提供重试。
 
-- **SwiftUI（iOS 26/27 & macOS 26）**：优先 `NavigationSplitView` / `NavigationStack` 与 `.navigationDestination(for:)`；使用 `@Observable` 与按字段拆分视图；多个玻璃元素放进 `GlassEffectContainer`，`.glassEffect(...)` 置于布局修饰符之后并配 `#available` 回退；严禁 `UIScreen.main`，自适应窗口使用 `ViewThatFits` / `containerRelativeFrame()`；列表 `ForEach` 使用稳定唯一 `id`，空状态用 `ContentUnavailableView`，表单项用 `LabeledContent`。
-- **Flutter（MDUI3 & `liquid_glass_widgets`）**：统一经 `AppDesignTokens`、`AppTheme`、`metricHealthColor` 与 `accessibleMetricTextColor` 取色；使用 `GlassScaffold`、`GlassTabBar.bottom`、`GlassGroupedSection(surfaceStyle: GlassSurfaceStyle.solid)`，禁止在 `glass` 容器中嵌套 `GlassButton` 或 `GlassChip`。
-- **WinUI 3**：主窗口用 `MicaBackdrop`，瞬态浮层用 `AcrylicInAppFillColorDefaultBrush`，主导航用 `NavigationView` 并处理 `BackRequested`，对话框用 `ContentDialog`。
-- **HarmonyOS ArkUI**：业务核心复用 Dart 通道，原生页承接 ArkUI 呈现与 API 26 系统沉浸材质，遵守 `4/8/12` 栅格与 `48vp` 触控底线。
+## 6. 信息架构与页面
 
-## 7. 无障碍与视觉验收清单
+### 功能模块（`ClientModule`）
 
-- 正文与次要文本在浅色与深色模式下对比度均 `>= 4.5:1`，大字号与图形边界 `>= 3:1`。
-- 禁止使用 Emoji 充当功能图标；装饰性 SVG 标注 `aria-hidden="true"`，纯图标按钮提供明确 `aria-label`。
-- 所有交互元素具备清晰的 `:focus-visible` 焦点环，且键盘 Tab 顺序与视觉顺序一致，不被固定栏遮挡。
-- 状态反馈不仅依赖颜色，同时提供图标、文字或数值标签。
-- 390px / 820px / 1280px 三个断点下均无横向滚动条、无文字重叠、无裁切。
+| 模块 | 标签 | Material 图标 | 模块语义色 |
+| --- | --- | --- | --- |
+| servers | 服务器 | `dns` | `#2563EB` |
+| files | 文件 | `folder_open` | `#2563EB` |
+| containers | 容器管理 | `inventory_2` | `#0891B2` |
+| apps | 应用管理 | `grid_view` | `#4F46E5` |
+| websites | 网站管理（实验） | `public` | `#16A34A` |
+| ai | AI（实验） | `psychology` | `#7C3AED` |
+| vm | 虚拟机 | `computer` | `#0D9488` |
+| verification | 安全 | `shield` | `#DC2626` |
+| settings | 设置 | `settings` | `#475569` |
+
+### 系统控制（「更多」抽屉与服务器详情）
+
+仪表盘、数据库、监控、防火墙、终端，图标分别为 `dashboard`、`storage`、`monitor_heart`、`shield`、`terminal`。
+
+### 「更多」抽屉结构
+
+服务器卡片（点击切换服务器）→ 底部标签（可自定义）→ 功能模块 → 系统控制 → 底部「服务器 / 设置」按钮。
+
+### 预览页覆盖的页面
+
+服务器、仪表盘、容器管理、文件、网站管理、应用管理、数据库、AI、虚拟机、安全、终端、防火墙、监控、设置（含备份与节点引导），以及基础令牌、组件反馈、原生工程映射三个规范页。
+
+## 7. 工程实现守则
+
+- **SwiftUI**：使用 `NavigationSplitView` / `NavigationStack` 与 `.navigationDestination(for:)`；`@Observable` 并按字段拆分视图；多个玻璃元素放进 `GlassEffectContainer`，`.glassEffect(...)` 放在布局修饰符之后并配 `#available` 回退；不使用 `UIScreen.main`；`ForEach` 使用稳定 `id`；空状态用 `ContentUnavailableView`。
+- **Flutter**：经 `AppDesignTokens`、`AppTheme`、`metricHealthColor`、`accessibleMetricTextColor` 取值；玻璃模式使用 `GlassTabBar.bottom` 与 `GlassGroupedSection(surfaceStyle: GlassSurfaceStyle.solid)`，禁止在 `glass` 容器中嵌套 `GlassButton` 或 `GlassChip`。
+- **WinUI 3**：主窗口 `MicaBackdrop`，瞬态浮层 Acrylic；`NavigationView` 处理 `BackRequested`；导航图标使用 `FontIcon` 与清单中的 Segoe 码点；对话框用 `ContentDialog`。
+- **HarmonyOS ArkUI**：业务核心复用 Dart 通道；导航层使用 API 26 系统材质；图标使用 `SymbolGlyph` 与清单中的符号名；遵守 4/8/12 栅格与 `48vp` 触控底线。
+
+## 8. 无障碍与验收
+
+- 正文与次要文本在浅色与深色模式下对比度 `>= 4.5:1`，图形边界 `>= 3:1`。
+- 不用 Emoji 充当功能图标；装饰性图标标注 `aria-hidden="true"`，纯图标按钮提供 `aria-label`。
+- 交互元素具备 `:focus-visible` 焦点环，Tab 顺序与视觉顺序一致。
+- 状态不只依赖颜色，同时提供图标、文字或数值。
+- 手机视口下底栏、悬浮操作按钮与列表操作的触控高度不低于平台最小值。
+- 390 / 820 / 1280px 下无横向滚动、无文字重叠、无裁切。

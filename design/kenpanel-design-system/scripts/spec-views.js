@@ -18,7 +18,7 @@ window.KP_SPEC_VIEWS = (() => {
               <h2 class="kp-section-title">${plat.name}</h2>
               <p class="kp-section-desc" style="margin-top:4px;">通过顶部工作台实时切换四大平台轨道、三种设备视口、浅色与深色主题及五组无障碍动态强调色。</p>
             </div>
-            <span class="kp-badge kp-badge-info">${icon('accessibility', 14)} WCAG 2.2 AA >= 4.5:1</span>
+            <span class="kp-badge kp-badge-info">${icon('accessibility', 16)} WCAG 2.2 AA >= 4.5:1</span>
           </div>
           <div class="kp-grid-4" style="margin-top:14px;">
             <div class="kp-card kp-card-compact" style="background:var(--kp-surface-subtle);">
@@ -139,7 +139,7 @@ window.KP_SPEC_VIEWS = (() => {
                   <button type="button" class="kp-tab" role="tab" aria-selected="${tokenMode === 'css'}" data-action="token-format" data-value="css">CSS</button>
                   <button type="button" class="kp-tab" role="tab" aria-selected="${tokenMode === 'dtcg'}" data-action="token-format" data-value="dtcg">W3C DTCG</button>
                 </div>
-                <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="copy-text" data-text="${encodeURIComponent(tokenSnippet)}">${icon('copy', 15)} 复制</button>
+                <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="copy-text" data-text="${encodeURIComponent(tokenSnippet)}">${icon('copy', 18)} 复制</button>
               </div>
             </div>
             <pre class="kp-code-block">${tokenSnippet.replace(/</g, '&lt;')}</pre>
@@ -186,10 +186,10 @@ window.KP_SPEC_VIEWS = (() => {
                 </tr>
                 <tr>
                   <td><strong>官方原生图标库</strong></td>
-                  <td>Material Symbols Rounded (<code>Symbols.*</code>)</td>
-                  <td>SF Symbols 6 (<code>Image(systemName:)</code>)</td>
-                  <td>Segoe Fluent / Fluent System Icons</td>
-                  <td>HarmonyOS Symbol (<code>sys.symbol.*</code>)</td>
+                  <td>Material Symbols (<code>Icons.*_outlined</code>，选中用实心)</td>
+                  <td>SF Symbols (<code>Image(systemName:)</code>)</td>
+                  <td>Segoe Fluent Icons (<code>FontIcon Glyph</code>)</td>
+                  <td>HarmonyOS Symbol (<code>SymbolGlyph(sys.symbol.*)</code>)</td>
                 </tr>
                 <tr>
                   <td><strong>确认弹窗</strong></td>
@@ -222,19 +222,19 @@ window.KP_SPEC_VIEWS = (() => {
             </div>
             <div class="kp-row" style="margin-bottom:12px;">
               <button type="button" class="kp-btn kp-btn-primary" data-action="toast" data-msg="已触发主操作：部署新容器">
-                ${icon('plus', 16)} 主操作 Primary
+                ${icon('add', 18)} 主操作 Primary
               </button>
               <button type="button" class="kp-btn kp-btn-tonal" data-action="toast" data-msg="已触发次操作：刷新节点状态">
-                ${icon('refresh', 16)} 次操作 Tonal
+                ${icon('refresh', 18)} 次操作 Tonal
               </button>
               <button type="button" class="kp-btn kp-btn-outline" data-action="toast" data-msg="已触发轮廓按钮：导出配置">
-                ${icon('download', 16)} 轮廓 Outline
+                ${icon('download', 18)} 轮廓 Outline
               </button>
             </div>
             <div class="kp-row">
               <button type="button" class="kp-btn kp-btn-ghost" data-action="toast" data-msg="已触发文本按钮">文本 Ghost</button>
               <button type="button" class="kp-btn kp-btn-danger" data-action="open-confirm" data-title="删除测试容器？" data-body="删除后将停止运行中的进程并移除容器实例，已挂载的数据卷不会被清理。">
-                ${icon('trash', 16)} 破坏性 Danger
+                ${icon('delete', 18)} 破坏性 Danger
               </button>
               <button type="button" class="kp-btn kp-btn-primary" disabled>禁用态 Disabled</button>
             </div>
@@ -287,7 +287,7 @@ window.KP_SPEC_VIEWS = (() => {
             </div>
             <div class="kp-group">
               <div class="kp-list-row">
-                <span class="kp-icon-box">${icon('lock', 18)}</span>
+                <span class="kp-icon-box">${icon('lock', 20)}</span>
                 <div style="flex:1;min-width:0;">
                   <div style="font-weight:600;">MFA 二次验证保护</div>
                   <div class="kp-section-desc">敏感操作与删除容器前要求核验动态口令</div>
@@ -295,7 +295,7 @@ window.KP_SPEC_VIEWS = (() => {
                 <button type="button" class="kp-switch" role="switch" aria-label="启用 MFA 二次验证" aria-checked="${state.mfaEnabled}" data-action="toggle-state" data-key="mfaEnabled"></button>
               </div>
               <div class="kp-list-row">
-                <span class="kp-icon-box">${icon('activity', 18)}</span>
+                <span class="kp-icon-box">${icon('monitoring', 20)}</span>
                 <div style="flex:1;min-width:0;">
                   <div style="font-weight:600;">自动刷新实时指标</div>
                   <div class="kp-section-desc">每 5 秒轮询 CPU、内存与网络吞吐数据</div>
@@ -324,7 +324,7 @@ window.KP_SPEC_VIEWS = (() => {
               showL3
                 ? `<div class="kp-partial-error" role="status">
                     <div class="kp-row">
-                      ${icon('alert', 18)}
+                      ${icon('warning', 20)}
                       <span><strong>L3 缓存刷新失败：</strong>节点 lab-gpu-node-02 响应超时（保留 2 分钟前的缓存列表，不遮挡现有数据）。</span>
                     </div>
                     <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已重新拉取节点状态并刷新缓存">立即重试</button>
@@ -334,7 +334,7 @@ window.KP_SPEC_VIEWS = (() => {
             ${
               showL2
                 ? `<div class="kp-blocking-error" role="alert">
-                    <span class="kp-icon-box" style="width:48px;height:48px;background:var(--kp-danger-bg);color:var(--kp-danger-text);">${icon('alert', 22)}</span>
+                    <span class="kp-icon-box" style="width:48px;height:48px;background:var(--kp-danger-bg);color:var(--kp-danger-text);">${icon('warning', 24)}</span>
                     <strong style="font-size:16px;">L2 首屏阻塞失败 · 无法连接到 dr-backup-eu-04</strong>
                     <p class="kp-section-desc" style="max-width:440px;">TLS 握手在 10 秒后超时。请确认目标面板服务已启动，且 API Key 签名时间偏差不超过 5 分钟。</p>
                     <div class="kp-row" style="margin-top:6px;">
@@ -444,9 +444,15 @@ window.KP_SPEC_VIEWS = (() => {
 
 <NavigationView PaneDisplayMode="Auto" IsBackButtonVisible="Visible">
   <NavigationView.MenuItems>
-    <NavigationViewItem Content="服务器集群" Icon="Globe" Tag="servers" />
-    <NavigationViewItem Content="概览仪表板" Icon="SpeedHigh" Tag="dashboard" />
-    <NavigationViewItem Content="容器管理" Icon="AllApps" Tag="containers" />
+    <NavigationViewItem Content="服务器" Tag="servers">
+      <NavigationViewItem.Icon><FontIcon Glyph="&#xE965;" /></NavigationViewItem.Icon>
+    </NavigationViewItem>
+    <NavigationViewItem Content="文件" Tag="files">
+      <NavigationViewItem.Icon><FontIcon Glyph="&#xE838;" /></NavigationViewItem.Icon>
+    </NavigationViewItem>
+    <NavigationViewItem Content="容器管理" Tag="containers">
+      <NavigationViewItem.Icon><FontIcon Glyph="&#xE7B8;" /></NavigationViewItem.Icon>
+    </NavigationViewItem>
   </NavigationView.MenuItems>
   <Frame x:Name="ContentFrame" Padding="24,16" />
 </NavigationView>`,
@@ -500,7 +506,7 @@ window.KP_SPEC_VIEWS = (() => {
                 .map(
                   (r) => `
                   <li style="display:flex;gap:10px;align-items:flex-start;">
-                    <span style="color:var(--kp-success-text);margin-top:2px;flex-shrink:0;">${icon('check', 16)}</span>
+                    <span style="color:var(--kp-success-text);margin-top:2px;flex-shrink:0;">${icon('check', 18)}</span>
                     <span style="font-size:13.5px;color:var(--kp-text);">${r}</span>
                   </li>`
                 )
@@ -510,7 +516,7 @@ window.KP_SPEC_VIEWS = (() => {
           <div class="kp-card">
             <div class="kp-card-header">
               <h3 class="kp-section-title">参考骨架代码</h3>
-              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="copy-text" data-text="${encodeURIComponent(active.code)}">${icon('copy', 15)} 复制</button>
+              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="copy-text" data-text="${encodeURIComponent(active.code)}">${icon('copy', 18)} 复制</button>
             </div>
             <pre class="kp-code-block">${active.code.replace(/</g, '&lt;')}</pre>
           </div>
@@ -518,8 +524,8 @@ window.KP_SPEC_VIEWS = (() => {
         <section class="kp-card">
           <div class="kp-card-header">
             <div>
-              <h3 class="kp-section-title">四平台原生图标库对照矩阵（Native Iconography Matrix）</h3>
-              <p class="kp-section-desc">每个平台使用自带官方图标体系与对应笔画/圆角/分层特征，切换顶部平台时全站图标同步切换。点击任意单元格可复制对应原生 SDK 调用。</p>
+              <h3 class="kp-section-title">四平台原生图标对照矩阵</h3>
+              <p class="kp-section-desc">同一语义图标在四个平台的系统符号名与调用写法，来源为 icons/manifest.json。点击单元格复制调用代码。标「示意」的列受许可证限制无法在网页嵌入原图，真机由系统渲染对应符号。</p>
             </div>
             <div class="kp-search-wrap" style="max-width:260px;">
               <span class="kp-search-icon">${icon('search', 16)}</span>
@@ -531,22 +537,21 @@ window.KP_SPEC_VIEWS = (() => {
               <thead>
                 <tr>
                   <th>语义图标</th>
-                  <th>Android / Web · Material Symbols</th>
-                  <th>Apple · SF Symbols 6</th>
-                  <th>Windows · Segoe Fluent</th>
-                  <th>HarmonyOS · HMSymbol 2.1</th>
+                  <th>Android / Linux / Web · Material Symbols</th>
+                  <th>Apple · SF Symbols（示意）</th>
+                  <th>Windows · Segoe Fluent Icons</th>
+                  <th>HarmonyOS · HarmonyOS Symbol（示意）</th>
                 </tr>
               </thead>
               <tbody>
-                ${Object.entries(window.KP_ICONS.NATIVE_MAP)
+                ${Object.entries(window.KP_ICONS.MANIFEST)
                   .filter(([k, v]) => {
                     const q = (state.iconQuery || '').trim().toLowerCase();
                     if (!q) return true;
-                    return `${k} ${v.label} ${v.mdui3.symbol} ${v.apple.symbol} ${v.fluent.symbol} ${v.harmony.symbol}`
+                    return `${k} ${v.label} ${v.material} ${v.sf} ${v.segoe.join(' ')} ${v.hm} ${v.fluent}`
                       .toLowerCase()
                       .includes(q);
                   })
-                  .slice(0, 18)
                   .map(
                     ([key, item]) => `
                       <tr>
@@ -556,15 +561,12 @@ window.KP_SPEC_VIEWS = (() => {
                         </td>
                         ${['mdui3', 'apple', 'fluent', 'harmony']
                           .map((pid) => {
-                            const info = item[pid];
+                            const info = window.KP_ICONS.nativeOf(key, pid);
                             return `
                               <td>
-                                <button type="button" class="kp-btn kp-btn-ghost kp-btn-sm" style="justify-content:flex-start;padding:4px 8px;text-align:left;min-height:40px;" data-action="copy-text" data-text="${encodeURIComponent(info.api)}" title="复制 ${info.api}">
-                                  ${icon(key, 19, { platform: pid, filled: pid === state.platform })}
-                                  <span style="display:flex;flex-direction:column;line-height:1.25;">
-                                    <span class="kp-mono" style="font-size:12px;color:var(--kp-text);">${info.symbol}</span>
-                                    ${info.glyph ? `<span class="kp-mono kp-section-desc" style="font-size:11px;">\\u${info.glyph}</span>` : ''}
-                                  </span>
+                                <button type="button" class="kp-btn kp-btn-ghost kp-btn-sm icon-cell" data-action="copy-text" data-text="${encodeURIComponent(info.api)}" title="复制 ${info.api.replace(/"/g, '&quot;')}">
+                                  ${icon(key, 22, { platform: pid })}
+                                  <span class="kp-mono">${info.symbol}</span>
                                 </button>
                               </td>`;
                           })

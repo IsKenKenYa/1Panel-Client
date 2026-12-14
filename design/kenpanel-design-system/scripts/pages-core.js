@@ -33,7 +33,7 @@ window.KP_PAGES_CORE = (() => {
             </div>
           </div>
           <button type="button" class="kp-btn kp-btn-primary" data-action="navigate" data-page="settings" data-sub="onboarding">
-            ${icon('plus', 16)} 添加服务器
+            ${icon('add', 18)} 添加服务器
           </button>
         </div>
 
@@ -47,7 +47,7 @@ window.KP_PAGES_CORE = (() => {
                 <article class="kp-card" style="${isCurrent ? 'border-color:var(--kp-accent);' : ''}">
                   <div class="kp-between">
                     <div class="kp-row">
-                      <span class="kp-icon-box">${icon('server', 18)}</span>
+                      <span class="kp-icon-box">${icon('servers', 20)}</span>
                       <div>
                         <div class="kp-row" style="gap:6px;">
                           <strong style="font-size:15px;">${s.name}</strong>
@@ -119,7 +119,7 @@ window.KP_PAGES_CORE = (() => {
         ${
           server.status === 'offline'
             ? `<div class="kp-partial-error" role="alert">
-                <div class="kp-row">${icon('alert', 18)}<span>当前节点 ${server.name} 处于离线状态，展示最近一次同步的只读快照。</span></div>
+                <div class="kp-row">${icon('warning', 20)}<span>当前节点 ${server.name} 处于离线状态，展示最近一次同步的只读快照。</span></div>
                 <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="正在重新探测节点 ${server.name}...">重新探测</button>
               </div>`
             : ''
@@ -191,10 +191,10 @@ window.KP_PAGES_CORE = (() => {
               </div>
             </div>
             <div class="kp-row">
-              <button type="button" class="kp-btn kp-btn-tonal kp-btn-sm" data-action="navigate" data-page="terminal">${icon('terminal', 15)} 打开终端</button>
-              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="navigate" data-page="containers">${icon('box', 15)} 容器列表</button>
-              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="navigate" data-page="files">${icon('folder', 15)} 文件管理</button>
-              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="navigate" data-page="firewall">${icon('shield', 15)} 防火墙</button>
+              <button type="button" class="kp-btn kp-btn-tonal kp-btn-sm" data-action="navigate" data-page="terminal">${icon('terminal', 18)} 打开终端</button>
+              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="navigate" data-page="containers">${icon('containers', 18)} 容器列表</button>
+              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="navigate" data-page="files">${icon('files', 18)} 文件管理</button>
+              <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="navigate" data-page="firewall">${icon('firewall', 18)} 防火墙</button>
             </div>
           </div>
         </section>
@@ -270,7 +270,7 @@ window.KP_PAGES_CORE = (() => {
           </div>
           <div class="kp-row">
             <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已清理 2 个悬空镜像，释放 412 MB">清理镜像</button>
-            <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开创建容器向导">${icon('plus', 15)} 创建容器</button>
+            <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开创建容器向导">${icon('add', 18)} 创建容器</button>
           </div>
         </div>
 
@@ -346,11 +346,11 @@ window.KP_PAGES_CORE = (() => {
           </nav>
           <div class="kp-row">
             <div class="kp-tabs" role="tablist" aria-label="文件视图模式">
-              <button type="button" class="kp-tab" role="tab" aria-selected="${view === 'list'}" data-action="set-field" data-key="fileView" data-value="list">${icon('list', 15)} 列表</button>
-              <button type="button" class="kp-tab" role="tab" aria-selected="${view === 'grid'}" data-action="set-field" data-key="fileView" data-value="grid">${icon('grid', 15)} 网格</button>
+              <button type="button" class="kp-tab" role="tab" aria-selected="${view === 'list'}" data-action="set-field" data-key="fileView" data-value="list">${icon('list', 18)} 列表</button>
+              <button type="button" class="kp-tab" role="tab" aria-selected="${view === 'grid'}" data-action="set-field" data-key="fileView" data-value="grid">${icon('grid', 18)} 网格</button>
             </div>
             <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已创建目录 /opt/1panel/new-folder">新建目录</button>
-            <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开文件上传选择器">${icon('upload', 15)} 上传</button>
+            <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开文件上传选择器">${icon('upload', 18)} 上传</button>
           </div>
         </div>
 
@@ -418,7 +418,7 @@ window.KP_PAGES_CORE = (() => {
             <h2 class="kp-section-title">网站与 SSL 证书中心</h2>
             <p class="kp-section-desc">实时监测域名运行状态、TLS 证书剩余有效期与 OpenResty 代理配置。</p>
           </div>
-          <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开新建网站向导">${icon('plus', 15)} 创建网站</button>
+          <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开新建网站向导">${icon('add', 18)} 创建网站</button>
         </div>
 
         <div class="kp-group">
@@ -428,7 +428,7 @@ window.KP_PAGES_CORE = (() => {
               const sslText = w.sslStatus === 'active' ? `HTTPS · 剩余 ${w.sslDays} 天` : w.sslStatus === 'expiring' ? `即将到期 · ${w.sslDays} 天` : '未配置 SSL';
               return `
                 <div class="kp-list-row kp-list-row-interactive">
-                  <span class="kp-icon-box">${icon('globe', 18)}</span>
+                  <span class="kp-icon-box">${icon('websites', 20)}</span>
                   <div style="flex:1;min-width:0;">
                     <div class="kp-row" style="gap:8px;">
                       <strong class="kp-mono" style="font-size:14px;">${w.domain}</strong>
@@ -436,7 +436,7 @@ window.KP_PAGES_CORE = (() => {
                     </div>
                     <div class="kp-section-desc" style="margin-top:2px;">${w.type} · ${w.runtime} · ${w.reqPerMin} req/min</div>
                   </div>
-                  <span class="kp-badge ${sslBadge}">${icon(w.sslStatus === 'inactive' ? 'unlock' : 'lock', 13)} ${sslText}</span>
+                  <span class="kp-badge ${sslBadge}">${icon(w.sslStatus === 'inactive' ? 'unlock' : 'lock', 16)} ${sslText}</span>
                   <div class="kp-row">
                     <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已为 ${w.domain} 触发 ACME 证书续签检查">证书</button>
                     <button type="button" class="kp-btn kp-btn-ghost kp-btn-sm" data-action="toast" data-msg="正在打开 ${w.domain} 配置中心">配置</button>
@@ -460,7 +460,7 @@ window.KP_PAGES_CORE = (() => {
             <button type="button" class="kp-tab" role="tab" aria-selected="${tab === 'installed'}" data-action="set-field" data-key="appTab" data-value="installed">已安装 (4)</button>
             <button type="button" class="kp-tab" role="tab" aria-selected="${tab === 'store'}" data-action="set-field" data-key="appTab" data-value="store">应用目录 (2)</button>
           </div>
-          <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已同步最新应用商店清单">${icon('refresh', 15)} 同步列表</button>
+          <button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已同步最新应用商店清单">${icon('refresh', 18)} 同步列表</button>
         </div>
 
         <div class="kp-grid-3">
@@ -471,7 +471,7 @@ window.KP_PAGES_CORE = (() => {
               return `
                 <article class="kp-card" style="display:flex;flex-direction:column;gap:10px;">
                   <div class="kp-between">
-                    <span class="kp-icon-box">${icon('store', 18)}</span>
+                    <span class="kp-icon-box">${icon('apps', 20)}</span>
                     <span class="kp-badge ${badge}">${statusTxt}</span>
                   </div>
                   <div>

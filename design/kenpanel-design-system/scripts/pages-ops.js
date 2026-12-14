@@ -13,7 +13,7 @@ window.KP_PAGES_OPS = (() => {
             <button type="button" class="kp-tab" role="tab" aria-selected="${engine === 'mysql'}" data-action="set-field" data-key="dbEngine" data-value="mysql">MySQL</button>
             <button type="button" class="kp-tab" role="tab" aria-selected="${engine === 'redis'}" data-action="set-field" data-key="dbEngine" data-value="redis">Redis</button>
           </div>
-          <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开新建 ${engine} 数据库弹窗">${icon('plus', 15)} 创建数据库</button>
+          <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开新建 ${engine} 数据库弹窗">${icon('add', 18)} 创建数据库</button>
         </div>
 
         <div class="kp-group">
@@ -21,7 +21,7 @@ window.KP_PAGES_OPS = (() => {
             .map(
               (d) => `
                 <div class="kp-list-row kp-list-row-interactive">
-                  <span class="kp-icon-box">${icon('database', 18)}</span>
+                  <span class="kp-icon-box">${icon('databases', 20)}</span>
                   <div style="flex:1;min-width:0;">
                     <div class="kp-row" style="gap:8px;">
                       <strong class="kp-mono">${d.name}</strong>
@@ -69,7 +69,7 @@ window.KP_PAGES_OPS = (() => {
           <div class="kp-card">
             <div class="kp-card-header">
               <h3 class="kp-section-title">Ollama 本地模型</h3>
-              <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开模型拉取任务面板">${icon('download', 15)} 拉取模型</button>
+              <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开模型拉取任务面板">${icon('download', 18)} 拉取模型</button>
             </div>
             <div class="kp-stack-sm">
               ${window.KP_DATA.aiModels
@@ -167,7 +167,7 @@ window.KP_PAGES_OPS = (() => {
       <div class="kp-stack">
         <section class="kp-card kp-between">
           <div class="kp-row">
-            <span class="kp-icon-box">${icon('shield', 20)}</span>
+            <span class="kp-icon-box">${icon('firewall', 20)}</span>
             <div>
               <h2 class="kp-section-title">系统防火墙（ufw / nftables）</h2>
               <p class="kp-section-desc">当前规则数 ${window.KP_DATA.firewallRules.length} 条 · 默认入站拒绝、出站放行。</p>
@@ -176,7 +176,7 @@ window.KP_PAGES_OPS = (() => {
           <div class="kp-row">
             <span class="kp-badge ${enabled ? 'kp-badge-success' : 'kp-badge-danger'}">${enabled ? '防护已开启' : '防护已关闭'}</span>
             <button type="button" class="kp-switch" role="switch" aria-label="启用系统防火墙" aria-checked="${enabled}" data-action="toggle-state" data-key="firewallEnabled"></button>
-            <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开新增防火墙端口规则对话框">${icon('plus', 15)} 新增规则</button>
+            <button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开新增防火墙端口规则对话框">${icon('add', 18)} 新增规则</button>
           </div>
         </section>
 
@@ -226,7 +226,7 @@ window.KP_PAGES_OPS = (() => {
                       (lv) => `<button type="button" class="kp-chip" aria-pressed="${levelFilter === lv}" data-action="set-field" data-key="logLevel" data-value="${lv}">${lv}</button>`
                     )
                     .join('')
-                : `<button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已刷新实时进程列表">${icon('refresh', 15)} 刷新</button>`
+                : `<button type="button" class="kp-btn kp-btn-outline kp-btn-sm" data-action="toast" data-msg="已刷新实时进程列表">${icon('refresh', 18)} 刷新</button>`
             }
           </div>
         </div>
@@ -346,7 +346,7 @@ window.KP_PAGES_OPS = (() => {
                     .map(
                       (b) => `
                         <div class="kp-list-row kp-list-row-interactive">
-                          <span class="kp-icon-box">${icon('archive', 18)}</span>
+                          <span class="kp-icon-box">${icon('backups', 20)}</span>
                           <div style="flex:1;min-width:0;">
                             <div class="kp-row" style="gap:8px;">
                               <strong class="kp-mono">${b.name}</strong>

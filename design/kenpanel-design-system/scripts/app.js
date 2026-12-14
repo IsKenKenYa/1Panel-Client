@@ -41,23 +41,19 @@
     termLines: null,
   };
 
-  const pageMeta = {
-    foundations: { title: '基础与设计令牌', sub: '色彩对比度、三层表面、健康阈值与 W3C DTCG Tokens' },
-    components: { title: '核心组件与三层反馈', sub: '按钮、表单校验、分组列表与 L1/L2/L3 反馈规范' },
-    engineering: { title: '原生工程规范映射', sub: 'SwiftUI · Flutter · WinUI 3 · HarmonyOS ArkUI' },
-    servers: { title: '服务器集群', sub: '1Panel V2 与 DPanel 多机统一管理' },
-    dashboard: { title: '概览仪表板', sub: '主机健康指标、负载趋势与快捷运维入口' },
-    containers: { title: '容器管理', sub: '容器、镜像、编排与网络生命周期控制' },
-    files: { title: '文件管理', sub: '远程目录浏览、权限检查与配置文件预览' },
-    websites: { title: '网站与证书', sub: '域名代理配置与 TLS 证书到期巡检' },
-    apps: { title: '应用商店', sub: '已安装服务升级与目录一键部署' },
-    databases: { title: '数据库管理', sub: 'PostgreSQL / MySQL / Redis 实例与加密备份' },
-    ai: { title: 'AI / Ollama / MCP', sub: 'GPU 监控、本地模型与 MCP 服务接入' },
-    terminal: { title: '终端模拟器', sub: '多会话安全终端与快捷运维指令' },
-    firewall: { title: '防火墙安全', sub: '入站端口策略与内网管理面访问控制' },
-    monitoring: { title: '进程与日志中心', sub: '实时进程巡检与系统审计日志检索' },
-    settings: { title: '设置、备份与节点引导', sub: '外观动态色、安全锁定、备份恢复与首次连接' },
-  };
+  const pages = window.KP_DATA.pages;
+  if (!pages[state.page]) state.page = 'foundations';
+  // 工作台控制栏在设备画布之外，固定使用 Material 图标，不跟随预览平台切换
+  const wbIcon = (n, s = 16) => window.KP_ICONS.render(n, s, { platform: 'mdui3' });
+  const isMobile = () => state.viewport === 'mobile';
+  const currentServer = () =>
+    window.KP_DATA.servers.find((s) => s.id === state.currentServerId) || window.KP_DATA.servers[0];
+
+  // 模块徽标：对应应用 SectionEntryIconBadge（语义色 12% 底 + 向正文色混合的前景）
+  function moduleBadge(id, size = 20) {
+    const p = pages[id];
+    return `<span class="kp-mod-badge" style="--mod:${p.accent || 'var(--kp-accent)'};">${icon(p.icon, size)}</span>`;
+  }
 
   function applyRootAttributes() {
     const html = document.documentElement;
@@ -84,13 +80,13 @@
 
     const vpEl = document.getElementById('viewport-switcher');
     vpEl.innerHTML = [
-      { id: 'desktop', label: '桌面', ic: 'monitor' },
+      { id: 'desktop', label: '桌面', ic: 'desktop' },
       { id: 'tablet', label: '平板', ic: 'tablet' },
-      { id: 'mobile', label: '手机', ic: 'smartphone' },
+      { id: 'mobile', label: '手机', ic: 'phone' },
     ]
       .map(
         (v) =>
-          `<button type="button" class="wb-seg-btn" aria-pressed="${state.viewport === v.id}" data-action="set-viewport" data-value="${v.id}" aria-label="切换至${v.label}视口">${icon(v.ic, 15)}<span>${v.label}</span></button>`
+          `<button type="button" class="wb-seg-btn" aria-pressed="${state.viewport === v.id}" data-action="set-viewport" data-value="${v.id}" aria-label="切换至${v.label}视口">${wbIcon(v.ic, 16)}<span>${v.label}</span></button>`
       )
       .join('');
 
@@ -105,27 +101,37 @@
     const themeBtn = document.getElementById('btn-theme-toggle');
     themeBtn.innerHTML =
       state.theme === 'dark'
-        ? `${icon('sun', 16)}<span>浅色</span>`
-        : `${icon('moon', 16)}<span>深色</span>`;
+        ? `${wbIcon('lightMode')}<span>浅色</span>`
+        : `${wbIcon('darkMode')}<span>深色</span>`;
 
     const motionBtn = document.getElementById('btn-motion-toggle');
     motionBtn.setAttribute('aria-pressed', String(state.reducedMotion));
-    motionBtn.innerHTML = `${icon('accessibility', 16)}<span>${state.reducedMotion ? '已减弱动效' : '标准动效'}</span>`;
+    motionBtn.innerHTML = `${wbIcon('accessibility')}<span>${state.reducedMotion ? '已减弱动效' : '标准动效'}</span>`;
+  }
+
+  function navItem(id, action = 'navigate') {
+    const p = pages[id];
+    const selected = state.page === id;
+    return `
+      <button type="button" class="nav-item" ${selected ? 'aria-current="page"' : ''} data-action="${action}" data-page="${id}">
+        ${icon(p.icon, 20, { filled: selected })}
+        <span>${p.label}</span>
+        ${p.experimental ? '<span class="nav-item-badge">实验</span>' : ''}
+      </button>`;
   }
 
   function renderSidebar() {
-    const server =
-      window.KP_DATA.servers.find((s) => s.id === state.currentServerId) || window.KP_DATA.servers[0];
+    const server = currentServer();
     const sidebar = document.getElementById('app-sidebar');
 
     sidebar.innerHTML = `
-      <button type="button" class="sidebar-server-picker" data-action="navigate" data-page="servers" aria-label="切换当前服务器：${server.name}">
+      <button type="button" class="sidebar-server-picker" data-action="navigate" data-page="servers" aria-label="切换服务器：${server.name}">
         <span class="kp-dot ${server.status === 'online' ? 'kp-dot-success' : 'kp-dot-danger'}"></span>
         <span class="server-picker-info">
           <span class="server-picker-name" style="display:block;">${server.name}</span>
           <span class="server-picker-sub kp-mono" style="display:block;">${server.host} · ${server.panelType}</span>
         </span>
-        <span class="sidebar-chevron" style="color:var(--kp-text-muted);">${icon('chevronDown', 16)}</span>
+        <span class="sidebar-chevron" style="color:var(--kp-text-muted);">${icon('unfold', 18)}</span>
       </button>
 
       ${window.KP_DATA.navGroups
@@ -133,57 +139,67 @@
           (g) => `
             <div class="nav-group">
               <div class="nav-group-label">${g.label}</div>
-              ${g.items
-                .map(
-                  (it) => `
-                    <button type="button" class="nav-item" ${state.page === it.id ? 'aria-current="page"' : ''} data-action="navigate" data-page="${it.id}">
-                      ${icon(it.icon, 18, { filled: state.page === it.id })}
-                      <span>${it.label}</span>
-                      ${it.badge ? `<span class="nav-item-badge kp-num">${it.badge}</span>` : ''}
-                    </button>`
-                )
-                .join('')}
+              ${g.items.map((id) => navItem(id)).join('')}
             </div>`
         )
         .join('')}
     `;
   }
 
+  /* 顶栏按平台呈现不同结构：
+   * Fluent — 面包屑 + CommandBar 文字按钮；Apple / HarmonyOS 手机 — 紧凑顶栏，大标题放进滚动区；
+   * MDUI3 — 左对齐标题 + 图标操作。 */
   function renderTopbar() {
-    const meta = pageMeta[state.page] || pageMeta.foundations;
-    const plat = window.KP_DATA.platforms[state.platform];
+    const p = pages[state.page];
     const topbar = document.getElementById('app-topbar');
+    const menuBtn = isMobile()
+      ? `<button type="button" class="kp-icon-action" data-action="open-mobile-menu" aria-label="打开更多模块">${icon('menu', 22)}</button>`
+      : '';
+    const largeTitle = isMobile() && (state.platform === 'apple' || state.platform === 'harmony');
+
+    let titleBlock;
+    if (state.platform === 'fluent') {
+      titleBlock = `
+        <nav aria-label="面包屑" class="fluent-breadcrumb">
+          <span>${currentServer().name}</span>
+          ${icon('chevronRight', 14)}
+          <h1 class="topbar-title">${p.label}</h1>
+        </nav>`;
+    } else if (largeTitle) {
+      // 大标题放在滚动区顶部，紧凑顶栏只保留操作
+      titleBlock = '';
+    } else {
+      titleBlock = `
+        <div style="min-width:0;">
+          <h1 class="topbar-title">${p.label}</h1>
+          <div class="topbar-subtitle">${p.sub}</div>
+        </div>`;
+    }
+
+    const actions =
+      state.platform === 'fluent' && !isMobile()
+        ? `<div class="fluent-commandbar" role="toolbar" aria-label="命令栏">
+            <button type="button" class="kp-btn kp-btn-ghost kp-btn-sm" data-action="toast" data-msg="已同步当前页面数据">${icon('refresh', 18)}刷新</button>
+            ${p.fab ? `<button type="button" class="kp-btn kp-btn-primary kp-btn-sm" data-action="toast" data-msg="已打开：${p.fab}">${icon('add', 18)}${p.fab}</button>` : ''}
+          </div>`
+        : `<button type="button" class="kp-icon-action" data-action="toast" data-msg="已同步当前页面数据" aria-label="刷新当前页面">${icon('refresh', 20)}</button>`;
 
     topbar.innerHTML = `
-      <div class="topbar-left">
-        ${
-          state.viewport === 'mobile'
-            ? `<button type="button" class="kp-icon-action" data-action="open-mobile-menu" aria-label="打开完整模块菜单">${icon('menu', 19)}</button>`
-            : ''
-        }
-        <div style="min-width:0;">
-          <h1 class="topbar-title">${meta.title}</h1>
-          <div class="topbar-subtitle">${meta.sub}</div>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <span class="kp-badge kp-badge-neutral">${plat.short} · ${window.KP_ICONS.SYSTEMS[state.platform].name.split(' ')[0]}</span>
-        <button type="button" class="kp-icon-action" data-action="toast" data-msg="已同步当前页面数据（耗时 42ms）" aria-label="刷新当前页面">
-          ${icon('refresh', 17)}
-        </button>
-      </div>
+      <div class="topbar-left">${menuBtn}${titleBlock}</div>
+      <div class="topbar-actions">${actions}</div>
     `;
   }
 
   function renderBottomNav() {
     const nav = document.getElementById('app-bottom-nav');
     nav.innerHTML = window.KP_DATA.mobileTabs
-      .map((t) => {
-        const isCurrent = t.id !== 'more' && state.page === t.id;
+      .map((id) => {
+        const p = pages[id];
+        const isCurrent = state.page === id;
         return `
-          <button type="button" class="bottom-nav-btn" ${isCurrent ? 'aria-current="page"' : ''} data-action="${t.id === 'more' ? 'open-mobile-menu' : 'navigate'}" data-page="${t.id}">
-            <span class="bottom-nav-pill">${icon(t.icon, 18, { filled: isCurrent })}</span>
-            <span>${t.label}</span>
+          <button type="button" class="bottom-nav-btn" ${isCurrent ? 'aria-current="page"' : ''} data-action="navigate" data-page="${id}">
+            <span class="bottom-nav-pill">${icon(p.icon, 22, { filled: isCurrent })}</span>
+            <span>${p.short || p.label}</span>
           </button>`;
       })
       .join('');
@@ -207,15 +223,28 @@
       firewall: () => window.KP_PAGES_OPS.renderFirewall(state),
       monitoring: () => window.KP_PAGES_OPS.renderMonitoring(state),
       settings: () => window.KP_PAGES_OPS.renderSettings(state),
+      vm: () => window.KP_PAGES_MODULES.renderVm(state),
+      verification: () => window.KP_PAGES_MODULES.renderVerification(state),
     };
-    main.innerHTML = (renderers[state.page] || renderers.foundations)();
+    const p = pages[state.page];
+    const largeTitle =
+      isMobile() && (state.platform === 'apple' || state.platform === 'harmony')
+        ? `<h1 class="large-title">${p.label}</h1>`
+        : '';
+    // MDUI3 与 HarmonyOS 手机端用悬浮操作按钮承载页面主操作
+    const fab =
+      isMobile() && p.fab && (state.platform === 'mdui3' || state.platform === 'harmony')
+        ? `<button type="button" class="kp-fab" data-action="toast" data-msg="已打开：${p.fab}" aria-label="${p.fab}">${icon('add', 24)}</button>`
+        : '';
+    main.innerHTML = largeTitle + renderers[state.page]();
+    document.getElementById('app-fab-host').innerHTML = fab;
   }
 
   function showToast(message) {
     const host = document.getElementById('kp-toast-host');
     const toast = document.createElement('div');
     toast.className = 'kp-toast';
-    toast.innerHTML = `${icon('info', 16)}<span style="flex:1;">${message}</span>`;
+    toast.innerHTML = `${icon('info', 20)}<span style="flex:1;">${message}</span>`;
     host.appendChild(toast);
     setTimeout(() => {
       toast.remove();
@@ -225,7 +254,7 @@
   function openDialog(title, body) {
     document.getElementById('kp-dialog-title').textContent = title;
     document.getElementById('kp-dialog-body').textContent = body;
-    document.getElementById('kp-dialog-close-btn').innerHTML = icon('close', 18);
+    document.getElementById('kp-dialog-close-btn').innerHTML = icon('close', 20);
     document.getElementById('kp-dialog-overlay').hidden = false;
   }
 
@@ -233,37 +262,81 @@
     document.getElementById('kp-dialog-overlay').hidden = true;
   }
 
-  function openDrawer(title, htmlContent) {
+  function openDrawer(title, htmlContent, side = 'end') {
     document.getElementById('kp-drawer-title').textContent = title;
-    document.getElementById('kp-drawer-close-btn').innerHTML = icon('close', 18);
+    document.getElementById('kp-drawer-close-btn').innerHTML = icon('close', 20);
     document.getElementById('kp-drawer-body').innerHTML = htmlContent;
-    document.getElementById('kp-drawer-overlay').hidden = false;
+    const overlay = document.getElementById('kp-drawer-overlay');
+    overlay.dataset.side = side;
+    overlay.hidden = false;
   }
 
   function closeDrawer() {
     document.getElementById('kp-drawer-overlay').hidden = true;
   }
 
+  /* 「更多」抽屉：结构对应应用 MobileMoreModulesDrawer
+   * 服务器卡片 → 底部标签 → 功能模块 → 系统控制 → 底部「服务器 / 设置」按钮 */
   function openMobileMenuDrawer() {
-    const html = window.KP_DATA.navGroups
-      .map(
-        (g) => `
-          <div class="nav-group" style="margin-bottom:14px;">
-            <div class="nav-group-label">${g.label}</div>
-            ${g.items
+    const server = currentServer();
+    const entryRow = (id) => `
+      <button type="button" class="kp-list-row kp-list-row-interactive drawer-entry" data-action="navigate-close-drawer" data-page="${id}" ${state.page === id ? 'aria-current="page"' : ''}>
+        ${moduleBadge(id)}
+        <span style="flex:1;text-align:left;font-weight:500;">${pages[id].label}</span>
+        ${state.page === id ? `<span style="color:var(--kp-accent);">${icon('checkCircle', 18, { filled: true })}</span>` : ''}
+        <span style="color:var(--kp-text-muted);">${icon('chevronRight', 20)}</span>
+      </button>`;
+    const otherModules = window.KP_DATA.pinnableModules.filter((id) => !window.KP_DATA.pinnedModules.includes(id));
+
+    const html = `
+      <div class="kp-stack">
+        <button type="button" class="kp-card kp-list-row-interactive drawer-server-card" data-action="navigate-close-drawer" data-page="servers" aria-label="切换服务器：${server.name}">
+          ${moduleBadge('servers')}
+          <span style="flex:1;min-width:0;text-align:left;">
+            <strong style="display:block;">${server.name}</strong>
+            <span class="kp-mono kp-section-desc">https://${server.host}:${server.port}</span>
+          </span>
+          <span style="color:var(--kp-text-muted);">${icon('unfold', 20)}</span>
+        </button>
+
+        <section>
+          <div class="kp-between" style="margin-bottom:8px;">
+            <h3 class="kp-section-title">底部标签</h3>
+            <button type="button" class="kp-btn kp-btn-ghost kp-btn-sm" data-action="toast" data-msg="已打开底部标签自定义">${icon('openresty', 18)}自定义</button>
+          </div>
+          <div class="kp-grid-2" style="grid-template-columns:1fr 1fr;">
+            ${window.KP_DATA.pinnedModules
               .map(
-                (it) => `
-                  <button type="button" class="nav-item" ${state.page === it.id ? 'aria-current="page"' : ''} data-action="navigate-close-drawer" data-page="${it.id}">
-                    ${icon(it.icon, 18)}
-                    <span>${it.label}</span>
-                    ${it.badge ? `<span class="nav-item-badge kp-num">${it.badge}</span>` : ''}
-                  </button>`
+                (id) => `
+                <button type="button" class="kp-card kp-card-compact kp-row pinned-tile" data-action="navigate-close-drawer" data-page="${id}" ${state.page === id ? 'aria-current="page"' : ''}>
+                  ${moduleBadge(id)}<span style="font-weight:600;">${pages[id].label}</span>
+                </button>`
               )
               .join('')}
-          </div>`
-      )
-      .join('');
-    openDrawer('全部页面与规范模块', html);
+          </div>
+        </section>
+
+        <section>
+          <h3 class="kp-section-title" style="margin-bottom:8px;">功能模块</h3>
+          <div class="kp-group">${otherModules.map(entryRow).join('')}</div>
+        </section>
+
+        <section>
+          <h3 class="kp-section-title" style="margin-bottom:8px;">系统控制</h3>
+          <div class="kp-group">${window.KP_DATA.systemQuickLinks.map(entryRow).join('')}</div>
+        </section>
+
+        <section>
+          <h3 class="kp-section-title" style="margin-bottom:8px;">设计规范</h3>
+          <div class="kp-group">${['foundations', 'components', 'engineering'].map(entryRow).join('')}</div>
+        </section>
+
+        <div class="kp-grid-2" style="grid-template-columns:1fr 1fr;">
+          <button type="button" class="kp-btn kp-btn-outline" data-action="navigate-close-drawer" data-page="servers">${icon('servers', 18)}服务器</button>
+          <button type="button" class="kp-btn kp-btn-tonal" data-action="navigate-close-drawer" data-page="settings">${icon('settings', 18)}设置</button>
+        </div>
+      </div>`;
+    openDrawer('更多', html, 'start');
   }
 
   function executeTerminalCommand(cmd) {
