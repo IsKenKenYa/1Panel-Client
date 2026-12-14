@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1040 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1048 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -3221,6 +3221,40 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，105.3 秒 |
 | `test_runner ui` | 1040 通过、0 跳过、0 失败，89.8 秒 |
 
+### E-105 网站重定向与基础认证按上游结构还原并补齐表单入口（2026-12-15）
+
+**痛点**：Flutter 轨道的两个网站在线配置页只保留了列表与删除，数据映射与删除请求体也与上游不一致。
+
+- 重定向页按 `source`/`target`/`type`（数字）读取，上游 `NginxRedirectConfig` 的实际字段是 `name`、`type`（`domain`|`path`|`404`）、`redirect`（`301`|`302`）、`domains`、`path`、`target`、`redirectRoot`、`keepPath`、`enable`；删除经仓库旧方法发送 `{websiteId, redirectRules}`，与 `/websites/redirect/update` 的 `operate` 协议不符。
+- 基础认证页按 `result['data']` 读取列表，上游返回 `{enable, items: [{username, remark}]}`；删除发送 `id`，后端按 `username` 匹配。
+- 上游与 Windows、Apple 原生轨道已有这两页的新增与编辑表单及文案键（`hostRedirect*`、`hostAuth*`），Flutter 轨道未接入。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `lib/features/websites/pages/website_redirect_page.dart` | 列表按 `NginxRedirectConfig` 渲染名称与 `来源 -> 目标 (301/302)`；行菜单提供编辑与删除（停用规则不可编辑）；删除确认使用 `hostRedirectDeleteConfirm*`，提交完整规则并带 `operate: delete`；悬浮按钮新增表单：名称、类型（domain/path/404）、重定向码、域名多行、路径、404 根路径开关、目标地址、保留路径开关；404 自动名称 `404`；编辑时名称与类型固定；必填校验使用 `hostRedirectNameRequired`、`hostRedirectDomainsRequired`、`hostRedirectPathRequired`、`hostRedirectTargetRequired` |
+| `lib/features/websites/pages/website_auth_basic_page.dart` | 读取 `{enable, items}`；顶部 `SwitchListTile` 全局开关，经 `hostAuthEnableConfirm` 或 `hostAuthDisableConfirm` 确认后提交 `operate: enable/disable`，失败显示 `hostAuthEnableFailed`；行菜单编辑与删除；删除按 `username` 提交并确认 `hostAuthDeleteConfirm`；表单用户名在编辑时固定、密码需重新填写（`hostAuthEditHelper`），随机密码按钮生成长度 16 的密码、可切换显示与隐藏、密码规则 `^[a-zA-Z0-9_\-\.@$!%*?&]{1,72}$` 与 `hostAuthPasswordInvalid` |
+| `lib/data/repositories/website_config_repository.dart` | 删除 `deleteRedirectRule`：它发送的 `{websiteId, redirectRules}` 不是上游请求体，且已无调用方 |
+| `test/features/websites/pages/website_config_test_support.dart` | 把网站配置假仓库与三组夹具抽到共享测试支持文件，`website_domain_list_cards_test.dart` 由 1554 行降到 1383 行，低于 1500 行上限 |
+
+**测试**：`website_domain_list_cards_test.dart` 由 29 例增至 37 例。重定向页 +4 例：悬浮按钮创建并校验请求体、必填校验、编辑时名称与类型固定、404 类型自动名称与根路径开关；基础认证页 +4 例：创建用户、用户名与密码校验及随机密码、编辑时用户名固定与重置密码、全局开关取消与确认。既有删除、取消与错态用例改为按上游结构断言。
+
+表单复用 `AppFormDialog` 与 `showAppDialog`，没有固定宽度约束。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1151 个文件 |
+| `run_all_guards` | 30 项通过、0 失败，22.3 秒 |
+| `ui_consistency_guard_test` 与网站页面骨架用例 | 16 例通过 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，100.0 秒 |
+| `test_runner ui` | 1048 通过、0 跳过、0 失败，90.1 秒 |
+
+**剩余 Flutter 表单缺口**：负载均衡页的创建、编辑与源文件编辑入口；重定向页的启用与停用开关、源文件编辑；基础认证路径规则页（`scope=path`）。以上入口在 Windows 与 Apple 原生轨道已有实现。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3237,8 +3271,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十五次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / **105.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1040 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十六次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / **100.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1048 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
