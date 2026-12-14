@@ -1,7 +1,7 @@
 # Goal v2 验收报告（2026-12-15）
 
 - 分支：`architecture-entropy-20261214`（未合入 `dev-v2`，未推送）
-- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时 HEAD `05c866a6`
+- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时代码 HEAD `05c866a6`，验收文档提交后 HEAD `c9ac1798`
 - 交付物：设计令牌四端生成物（5 个）、两个工作区包、结构依赖读数、12 页面列表卡与分区卡统一、键盘焦点环、Apple 与 HarmonyOS 原生轨道改造、30 项守卫与双门禁
 - 所有命令在本机 macOS 27.3、Flutter 3.44.9、Xcode 27.2（SDK 27.2）、Flutter-OH 3.44.9+ohos-1.0.0、DevEco SDK 26.0.0 下执行；原始日志保存在 `.scratch/e100/`（已进 `.gitignore`）
 
@@ -70,8 +70,8 @@ run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench
 | 超过 1500 行文件 | 0 | **0** | `report_large_files`；最大 1061 行 |
 | 工作区包 | 0 | **2**（`kenpanel_cache`、`kenpanel_design_tokens`） | E-86、E-87；单次 `pub get` |
 | 设计令牌 | 44 条（单端 Flutter） | **58 条**（颜色 46、间距 6、字号 6），5 个生成物（Flutter、iOS/macOS Swift、WinUI XAML、ArkUI ETS） | E-88、E-90；`check_design_tokens` |
-| 手写 `Card(`（features 与 pages） | 85 | **50**（守卫上限 104） | E-92 至 E-96、E-98 逐族收口 |
-| 手写 `ListTile(`（features 与 pages） | 107 | **82**（守卫上限 114） | 同上 |
+| 手写 `Card(`（features 与 pages） | 85（E-92 前实测） | **50**（守卫上限 104） | E-92 至 E-96、E-98 逐族收口 |
+| 手写 `ListTile(`（features 与 pages） | 107（E-92 前实测） | **82**（守卫上限 114） | 同上 |
 | 按字段切片监听 | 42 处 | **51 处** | E-89 |
 | 整对象监听 | 175 处（Consumer 94、watch 70、of 11） | **165 处**（Consumer 84、watch 70、of 11） | E-89 |
 | 单元门禁用例 | 1964 通过、4 跳过 | **1975 通过、4 跳过、0 失败** | 本轮新增 11 例（E-91、E-92、E-94、E-96 等） |
