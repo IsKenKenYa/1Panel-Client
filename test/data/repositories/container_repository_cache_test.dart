@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/container_models.dart';

@@ -2,7 +2,7 @@ import 'package:onepanel_client/api/v2/runtime_v2.dart' as runtime_api;
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/api/v2/website_group_v2.dart';
 import 'package:onepanel_client/api/v2/website_v2.dart';
-import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';

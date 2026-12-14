@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/app_v2.dart';
-import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/app_models.dart';

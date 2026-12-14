@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:onepanel_client/api/v2/app_v2.dart';
-import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/app_config_models.dart';
