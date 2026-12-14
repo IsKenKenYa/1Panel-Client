@@ -380,6 +380,8 @@ class TestRunner {
         'test/bugfix/',
         'test/core/',
         'test/data/',
+        'packages/kenpanel_cache/test/',
+        'packages/kenpanel_design_tokens/test/',
       ]) {
         if (await Directory(dir).exists()) {
           baseUnitPaths.add(dir);
