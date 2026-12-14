@@ -20,7 +20,7 @@
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
 | 架构守卫 | 30 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
-| `core_to_features` | 77 | 同上 |
+| `core_to_features` | 62 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
 | 功能模块横向依赖 | 24 条边、28 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
@@ -2343,6 +2343,45 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
 **下一个**：server（5 处）与 ai（4 处）。
+
+### E-81 服务器与 AI 的仓库下沉数据层，核心层依赖降到 62（2026-12-14）
+
+第八组有两个模块并行推进。这一组不再只是服务上移，还包括把放错层的仓库与模型归位。
+
+| 文件 | 行数 | 迁到 | 层 |
+| --- | --- | --- | --- |
+| `server_repository` | 129 | `lib/data/repositories/` | 仓库 |
+| `server_models` | 24 | `lib/data/models/` | 模型 |
+| `server_connection_service` | 52 | `lib/core/services/server/` | 服务 |
+| `ai_repository` | 220 | `lib/data/repositories/` | 仓库 |
+| `agents_repository` | 467 | `lib/data/repositories/` | 仓库 |
+| `mcp_server_service` | 72 | `lib/core/services/ai/` | 服务 |
+
+`server_repository` 内部一条相对 import 改为包路径，其余文件内容零改动。引用更新 24 个文件、30 条 import，另加 `integration_test/` 下两处（`flutter analyze` 会扫描该目录，不改会报错）。
+
+**顺带更正日志包名**：`server_repository` 里的日志标签原为 `features.server.repository`，搬到数据层后按仓库既有写法（如 `files.repository`）改为 `server.repository`。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 72 | **62** |
+| 横向依赖 | 23 条边、27 处 import | 23 条边、27 处 import（本轮无横向变化） |
+| 模型文件数 | 135 | 136 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 62/62` |
+| `check_doc_metrics` | 通过（模型 136、路径 795、调用 850） |
+| 服务器与通道用例 | 352 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**下一个**：vm（4 处）、terminal（4 处）、monitoring（4 处）。
 
 ## 目标达成度总览（2026-12-14 复核）
 
