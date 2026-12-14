@@ -1,21 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
-import 'package:onepanel_client/data/repositories/database_repository.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// MongoDB management page.
 /// Mirrors frontend's database/mongodb page.
 class DatabaseMongodbPage extends StatefulWidget {
-  const DatabaseMongodbPage({super.key, required this.databaseName});
+  const DatabaseMongodbPage({
+    super.key,
+    required this.databaseName,
+    this.repository,
+  });
 
   final String databaseName;
+
+  /// 供测试注入；生产使用默认仓库。
+  final DatabaseRepository? repository;
 
   @override
   State<DatabaseMongodbPage> createState() => _DatabaseMongodbPageState();
 }
 
 class _DatabaseMongodbPageState extends State<DatabaseMongodbPage> {
+  late final DatabaseRepository _repository;
   List<dynamic> _databases = [];
   bool _isLoading = true;
   String? _error;
@@ -23,13 +35,17 @@ class _DatabaseMongodbPageState extends State<DatabaseMongodbPage> {
   @override
   void initState() {
     super.initState();
+    _repository = widget.repository ?? DatabaseRepository();
     _load();
   }
 
   Future<void> _load() async {
-    setState(() { _isLoading = true; _error = null; });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
-      final data = await DatabaseRepository().searchMongodbDatabases(
+      final data = await _repository.searchMongodbDatabases(
         DatabaseSearch(database: widget.databaseName),
       );
       if (mounted) {
@@ -39,33 +55,54 @@ class _DatabaseMongodbPageState extends State<DatabaseMongodbPage> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() { _error = ErrorMessageUtils.userFacingMessage(e); _isLoading = false; });
+      if (mounted) {
+        setState(() {
+          _error = ErrorMessageUtils.userFacingMessage(e);
+          _isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(title: Text('${widget.databaseName} - MongoDB')),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: Text(_error!))
-              : _databases.isEmpty
-                  ?  Center(child: Text(context.l10n.databaseMongodbEmpty))
-                  : ListView.builder(
-                      itemCount: _databases.length,
-                      itemBuilder: (context, index) {
-                        final db = _databases[index] as Map? ?? {};
-                        return Card(
-                          child: ListTile(
-                            title: Text(db['name']?.toString() ?? ''),
-                            subtitle: Text(context.l10n.databaseMongodbSizeWith(db['size'] ?? 'N/A')),
-                          ),
-                        );
-                      },
-                    ),
+      body: AdaptiveWidthContainer(
+        maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+        child: AsyncStatePageBodyWidget(
+          isLoading: _isLoading,
+          errorMessage: _error,
+          onRetry: _load,
+          child: _databases.isEmpty
+              ? ModuleEmptyStateWidget(
+                  icon: Icons.storage_outlined,
+                  title: l10n.databaseMongodbEmpty,
+                )
+              : ListView.separated(
+                  padding: AppDesignTokens.pagePadding +
+                      shellListBottomPadding(context),
+                  itemCount: _databases.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppDesignTokens.listCardGap),
+                  itemBuilder: (context, index) {
+                    final db = _databases[index] as Map? ?? {};
+                    return AppCard(
+                      leading: const SectionEntryIconBadge(
+                        icon: Icons.storage_outlined,
+                        color: AppDesignTokens.accentTeal,
+                      ),
+                      title: db['name']?.toString() ?? '',
+                      subtitle: Text(
+                        l10n.databaseMongodbSizeWith(db['size'] ?? 'N/A'),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ),
     );
   }
 }
