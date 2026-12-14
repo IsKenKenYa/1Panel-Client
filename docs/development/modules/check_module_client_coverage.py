@@ -308,6 +308,29 @@ FALLBACK_PATH_PAIR_PATTERN = re.compile(
     re.DOTALL,
 )
 
+_FALLBACK_METHOD_PATTERN = re.compile(
+    r"_(get|post|put|delete|patch)WithLegacyFallback",
+    re.IGNORECASE,
+)
+
+
+def _scan_legacy_fallback_routes(content):
+    """提取主路径与旧路径，并按调用点决定 HTTP 方法。
+
+    旧实现统一记为 POST，导致 GET 类回退端点与 Swagger 签名对不上。
+    """
+    for match in FALLBACK_PATH_PAIR_PATTERN.finditer(content):
+        head = content[:match.start()]
+        method = None
+        for candidate in _FALLBACK_METHOD_PATTERN.finditer(head):
+            method = candidate.group(1).upper()
+        methods = [method] if method in METHOD_SET else []
+        for path in match.groups():
+            if not path:
+                continue
+            for method_upper in methods:
+                yield method_upper, path
+
 PATH_PARAM_BRACE_PATTERN = re.compile(r'\{[^/{}]+\}')
 PATH_PARAM_COLON_PATTERN = re.compile(r'/:([A-Za-z_][A-Za-z0-9_]*)')
 PATH_PARAM_DOLLAR_PATTERN = re.compile(r'/\$\{[^/]+\}|/\$[A-Za-z_][A-Za-z0-9_]*')
@@ -434,13 +457,9 @@ def _load_client_signatures(file_paths):
                 if method_upper in METHOD_SET:
                     signatures.add((method_upper, _normalize_path(path)))
 
-        # _postWithLegacyFallback 模式：primaryPath（/core/...）与 legacyPath（/...）
-        # 同属真实调用路径，均计入客户端覆盖。
-        for primary, legacy in FALLBACK_PATH_PAIR_PATTERN.findall(content):
-            if primary:
-                signatures.add(('POST', _normalize_path(primary)))
-            if legacy:
-                signatures.add(('POST', _normalize_path(legacy)))
+        # 主路径与旧路径同属真实调用路径，均计入客户端覆盖。
+        for method_upper, path in _scan_legacy_fallback_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
 
         # 模板串含嵌套引号时正则无法完整提取，按括号配对补充扫描。
         for method_upper, path in _scan_template_routes(content):
@@ -450,6 +469,20 @@ def _load_client_signatures(file_paths):
 
 
 _ALL_CLIENT_SIGNATURES = None
+
+
+def _contributing_client_files():
+    """返回参与覆盖统计的客户端文件。
+
+    会话级端点（登录、通行密钥、密码重置等）在 `panel_session_client.dart`
+    里实现，与 `lib/api/v2` 同属 API 客户端层，一并参与统计。
+    """
+    files = list(sorted(API_V2_DIR.glob('*.dart')))
+    lib_root = API_V2_DIR.parent.parent
+    session_client = lib_root / 'core' / 'network' / 'panel_session_client.dart'
+    if session_client.exists():
+        files.append(session_client)
+    return files
 
 
 def _load_all_client_signatures():
@@ -463,7 +496,7 @@ def _load_all_client_signatures():
         return _ALL_CLIENT_SIGNATURES
 
     mapping = {}
-    for file_path in sorted(API_V2_DIR.glob('*.dart')):
+    for file_path in _contributing_client_files():
         content = file_path.read_text(encoding='utf-8')
         signatures = set()
         for pattern in CLIENT_ROUTE_PATTERNS:
@@ -476,18 +509,32 @@ def _load_all_client_signatures():
                 method_upper = method.upper()
                 if method_upper in METHOD_SET:
                     signatures.add((method_upper, _normalize_path(path)))
-        for primary, legacy in FALLBACK_PATH_PAIR_PATTERN.findall(content):
-            if primary:
-                signatures.add(('POST', _normalize_path(primary)))
-            if legacy:
-                signatures.add(('POST', _normalize_path(legacy)))
+        for method_upper, path in _scan_legacy_fallback_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
         for method_upper, path in _scan_template_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
+        for method_upper, path in _scan_session_client_routes(content):
             signatures.add((method_upper, _normalize_path(path)))
         for signature in signatures:
             mapping.setdefault(signature, set()).add(file_path.name)
 
     _ALL_CLIENT_SIGNATURES = mapping
     return mapping
+
+
+_SESSION_CLIENT_ROUTE_PATTERN = re.compile(
+    r"_request(?:Map|Data|List)?\(\s*['\"](get|post|put|delete|patch)['\"]\s*,\s*"
+    r"['\"]([^'\"]+)['\"]",
+    re.IGNORECASE,
+)
+
+
+def _scan_session_client_routes(content):
+    """从 `_requestMap/_requestData('POST', '/path')` 形式提取会话级路由。"""
+    for method, path in _SESSION_CLIENT_ROUTE_PATTERN.findall(content):
+        method_upper = method.upper()
+        if method_upper in METHOD_SET and path.startswith('/'):
+            yield method_upper, path
 
 
 def _filter_client_signatures(keyword, mapping):
