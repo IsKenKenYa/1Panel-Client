@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/data/repositories/database_repository.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// Database remote connection config page (edit existing remote DB entry).
 /// Mirrors frontend `database/*/remote/operate`: load config, test connection,
@@ -13,10 +16,14 @@ class DatabaseRemoteConfigPage extends StatefulWidget {
     super.key,
     required this.databaseName,
     required this.databaseType,
+    this.repository,
   });
 
   final String databaseName;
   final String databaseType;
+
+  /// 供测试注入；生产使用默认仓库。
+  final DatabaseRepository? repository;
 
   @override
   State<DatabaseRemoteConfigPage> createState() =>
@@ -24,6 +31,7 @@ class DatabaseRemoteConfigPage extends StatefulWidget {
 }
 
 class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
+  late final DatabaseRepository _repository;
   Map<String, dynamic> _config = {};
   bool _isLoading = true;
   bool _isSaving = false;
@@ -41,6 +49,7 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
   @override
   void initState() {
     super.initState();
+    _repository = widget.repository ?? DatabaseRepository();
     _load();
   }
 
@@ -66,7 +75,7 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
     });
     try {
       final data =
-          await DatabaseRepository().getRemoteDatabase(widget.databaseName);
+          await _repository.getRemoteDatabase(widget.databaseName);
       if (!mounted) return;
       setState(() {
         _config = data;
@@ -107,7 +116,7 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
   Future<void> _testConnection() async {
     setState(() => _isTesting = true);
     try {
-      final ok = await DatabaseRepository().checkRemoteDatabase(_buildRequest());
+      final ok = await _repository.checkRemoteDatabase(_buildRequest());
       if (!mounted) return;
       setState(() => _connOk = ok);
       if (ok) {
@@ -129,7 +138,7 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
     }
     setState(() => _isSaving = true);
     try {
-      await DatabaseRepository().updateRemoteDatabase(_buildRequest());
+      await _repository.updateRemoteDatabase(_buildRequest());
       if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
     } catch (e) {
       if (mounted) SnackBarUtils.showError(context, context.l10n.commonSaveFailed);
@@ -148,26 +157,20 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
           IconButton(tooltip: context.l10n.commonRefresh, icon: const Icon(Icons.refresh_outlined), onPressed: _load),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!),
-                      TextButton(onPressed: _load, child:  Text(context.l10n.commonRetry)),
-                    ],
-                  ),
-                )
-              : ListView(
-                  padding: AppDesignTokens.cardPadding,
+      body: AdaptiveWidthContainer(
+        maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+        child: AsyncStatePageBodyWidget(
+          isLoading: _isLoading,
+          errorMessage: _error,
+          onRetry: _load,
+          child: ListView(
+            padding: AppDesignTokens.pagePadding +
+                shellListBottomPadding(context),
+            children: [
+              SectionCard(
+                padding: AppDesignTokens.cardPadding,
+                child: Column(
                   children: [
-                    Card(
-                      child: Padding(
-                        padding: AppDesignTokens.cardPadding,
-                        child: Column(
-                          children: [
                             TextField(
                               controller: _addressController,
                               onChanged: (_) =>
@@ -273,12 +276,13 @@ class _DatabaseRemoteConfigPageState extends State<DatabaseRemoteConfigPage> {
                                 ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ],
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
