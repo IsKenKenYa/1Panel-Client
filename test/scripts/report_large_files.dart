@@ -87,11 +87,24 @@ void main(List<String> args) {
 
 bool _isUiFile(String relativePath) {
   final name = p.basename(relativePath);
+  // 二级阈值按文件性质选择：界面文件 800 行、逻辑文件 500 行。
+  // 目录位置是意图的权威声明，widgets/ 下的文件一律按界面文件判定；
+  // 文件名后缀补充覆盖不在 widgets/ 下但明显是界面部件的文件。
+  if (relativePath.contains(p.join('lib', 'ui', '')) ||
+      relativePath.contains(p.join('widgets', '')) ||
+      relativePath.contains(p.join('pages', ''))) {
+    return true;
+  }
   return name.endsWith('_page.dart') ||
+      name.endsWith('_pages.dart') ||
       name.endsWith('_widget.dart') ||
+      name.endsWith('_widgets.dart') ||
       name.endsWith('_sheet.dart') ||
+      name.endsWith('_sheets.dart') ||
       name.endsWith('_dialog.dart') ||
-      relativePath.contains(p.join('lib', 'ui', ''));
+      name.endsWith('_dialogs.dart') ||
+      name.endsWith('_tab.dart') ||
+      name.endsWith('_tabs.dart');
 }
 
 int _countCodeLines(List<String> lines) {
