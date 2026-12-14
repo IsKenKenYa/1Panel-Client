@@ -349,7 +349,7 @@ export struct HarmonyWebsiteCertificateForm {
           LoadingProgress().width(32).height(32)
         }
         if (this.errorMessage.length > 0) {
-          Text(this.errorMessage).fontSize(14).fontColor('#D94838').width('100%')
+          Text(this.errorMessage).fontSize(14).fontColor($r('sys.color.ohos_id_color_alert')).width('100%')
         }
         Button(this.text(this.operation === 'resolve' ? 'websitesSslResolveAction' : 'commonSave'))
           .width('100%').height(48).enabled(!this.saving && !this.fileLoading)

@@ -193,7 +193,7 @@ export struct HarmonyWebsiteHttpsPage {
       Column({ space: 16 }) {
         if (this.loading) { LoadingProgress().width(40).height(40) }
         if (this.errorMessage.length > 0) {
-          Text(this.errorMessage).fontSize(14).fontColor('#D94838').width('100%')
+          Text(this.errorMessage).fontSize(14).fontColor($r('sys.color.ohos_id_color_alert')).width('100%')
           Button(this.text('commonRetry')).height(48).onClick((): void => { this.load(); })
         }
         if (!this.loading) {
