@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:onepanel_client/data/models/docker_models.dart';
 import 'package:onepanel_client/features/containers/orchestration/providers/volume_provider.dart';
 import 'package:onepanel_client/features/containers/orchestration/widgets/volume_card.dart';
 import 'package:onepanel_client/features/containers/orchestration/widgets/orchestration_resource_page_body.dart';
@@ -22,12 +23,16 @@ class _VolumePageState extends State<VolumePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<VolumeProvider>(
-      builder: (context, provider, child) {
+    return Selector<VolumeProvider, (List<DockerVolume>, bool, String?)>(
+      selector: (_, provider) =>
+          (provider.volumes, provider.isLoading, provider.error),
+      builder: (context, slice, child) {
+        final (volumes, isLoading, error) = slice;
+        final provider = context.read<VolumeProvider>();
         return OrchestrationResourcePageBody(
-          items: provider.volumes,
-          error: provider.error,
-          isLoading: provider.isLoading,
+          items: volumes,
+          error: error,
+          isLoading: isLoading,
           onRefresh: provider.loadVolumes,
           itemBuilder: (volume) => VolumeCard(volume: volume),
         );

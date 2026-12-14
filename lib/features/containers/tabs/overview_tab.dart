@@ -15,24 +15,31 @@ class OverviewTab extends StatelessWidget {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Consumer<ContainersProvider>(
-      builder: (context, provider, _) {
-        final stats = provider.data.containerStats;
-        final status = provider.data.status;
+    return Selector<
+        ContainersProvider,
+        (ContainersOverviewStats, ContainerStatus?, bool, String?)>(
+      selector: (_, provider) {
+        final data = provider.data;
+        final state = provider.overviewState;
+        return (data.containerStats, data.status, state.isLoading, state.error);
+      },
+      builder: (context, slice, _) {
+        final (stats, status, isLoading, error) = slice;
+        final provider = context.read<ContainersProvider>();
 
-        if (provider.overviewState.isLoading && status == null) {
+        if (isLoading && status == null) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (provider.overviewState.error != null && status == null) {
+        if (error != null && status == null) {
           return ModuleErrorStateWidget(
-            message: provider.overviewState.error,
+            message: error,
             onRetry: provider.loadStatus,
           );
         }
 
         return PartialErrorToastListener(
-          errorMessage: provider.overviewState.error,
+          errorMessage: error,
           hasCachedData: status != null,
           onRetry: provider.loadStatus,
           child: RefreshIndicator(

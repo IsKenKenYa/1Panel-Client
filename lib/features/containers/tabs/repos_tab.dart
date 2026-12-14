@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/features/containers/dialogs/repo_create_dialog.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -18,10 +19,16 @@ class ReposTab extends StatelessWidget {
     final spec = AdaptiveLayoutSpec.of(context);
     final bottomPad = shellListBottomPadding(context);
 
-    return Consumer<ContainersProvider>(
-      builder: (context, provider, _) {
-        final repos = provider.data.repos;
-        if (provider.reposState.isLoading && repos.isEmpty) {
+    return Selector<ContainersProvider, (List<ContainerRepo>, bool, String?)>(
+      selector: (_, provider) {
+        final state = provider.reposState;
+        return (provider.data.repos, state.isLoading, state.error);
+      },
+      builder: (context, slice, _) {
+        final (repos, isLoading, error) = slice;
+        final provider = context.read<ContainersProvider>();
+
+        if (isLoading && repos.isEmpty) {
           return AdaptiveWidthContainer(
             maxWidth: spec.contentMaxWidth,
             child: AppSkeletonList(
@@ -32,9 +39,9 @@ class ReposTab extends StatelessWidget {
           );
         }
 
-        if (provider.reposState.error != null && repos.isEmpty) {
+        if (error != null && repos.isEmpty) {
           return ModuleErrorStateWidget(
-            message: provider.reposState.error,
+            message: error,
             onRetry: provider.loadRepos,
           );
         }
@@ -57,7 +64,7 @@ class ReposTab extends StatelessWidget {
         }
 
         return PartialErrorToastListener(
-          errorMessage: provider.reposState.error,
+          errorMessage: error,
           hasCachedData: repos.isNotEmpty,
           onRetry: provider.loadRepos,
           child: RefreshIndicator(

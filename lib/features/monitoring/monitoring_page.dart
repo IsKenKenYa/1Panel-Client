@@ -26,7 +26,9 @@ class _MonitoringPageState extends State<MonitoringPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final provider = context.select((MonitoringProvider p) => p);
+    // 页面自身只用 provider 的动作与生命周期，订阅整对象没有意义，
+    // 数据切片由下方的 Selector 与 _MonitoringBody 内部各自完成。
+    final provider = context.read<MonitoringProvider>();
     return ServerAwarePageScaffold(
       title: l10n.serverModuleMonitoring,
       actions: [

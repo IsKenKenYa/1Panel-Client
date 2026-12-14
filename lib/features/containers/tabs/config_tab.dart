@@ -36,9 +36,14 @@ class _ConfigTabState extends State<ConfigTab> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Consumer<ContainersProvider>(
-      builder: (context, provider, _) {
-        final config = provider.data.daemonJson;
+    return Selector<ContainersProvider, (String, bool, String?)>(
+      selector: (_, provider) {
+        final state = provider.configState;
+        return (provider.data.daemonJson, state.isLoading, state.error);
+      },
+      builder: (context, slice, _) {
+        final (config, isLoading, error) = slice;
+        final provider = context.read<ContainersProvider>();
 
         // Sync controller text only once from provider data; subsequent
         // rebuilds must preserve user edits in the text field.
@@ -47,19 +52,19 @@ class _ConfigTabState extends State<ConfigTab> {
           _isLoaded = true;
         }
 
-        if (provider.configState.isLoading && config.isEmpty) {
+        if (isLoading && config.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (provider.configState.error != null && config.isEmpty) {
+        if (error != null && config.isEmpty) {
           return ModuleErrorStateWidget(
-            message: provider.configState.error,
+            message: error,
             onRetry: provider.loadConfig,
           );
         }
 
         return PartialErrorToastListener(
-          errorMessage: provider.configState.error,
+          errorMessage: error,
           hasCachedData: config.isNotEmpty,
           onRetry: provider.loadConfig,
           child: SingleChildScrollView(

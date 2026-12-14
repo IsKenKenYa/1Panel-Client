@@ -69,17 +69,23 @@ class _ComposeTemplatePageState extends State<ComposeTemplatePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Consumer<ComposeTemplateProvider>(
-      builder: (context, provider, child) {
-        if (provider.isLoading && provider.templates.isEmpty) {
+    return Selector<ComposeTemplateProvider,
+        (List<ContainerTemplate>, bool, String?)>(
+      selector: (_, provider) =>
+          (provider.templates, provider.isLoading, provider.error),
+      builder: (context, slice, child) {
+        final (templates, isLoading, error) = slice;
+        final provider = context.read<ComposeTemplateProvider>();
+
+        if (isLoading && templates.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (provider.error != null && provider.templates.isEmpty) {
+        if (error != null && templates.isEmpty) {
           return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(ErrorMessageUtils.truncateForToast(provider.error ?? context.l10n.commonUnknownError)),
+                Text(ErrorMessageUtils.truncateForToast(error)),
                 TextButton(
                   onPressed: provider.loadTemplates,
                   child: Text(l10n.commonRetry),
@@ -88,16 +94,16 @@ class _ComposeTemplatePageState extends State<ComposeTemplatePage> {
             ),
           );
         }
-        if (provider.templates.isEmpty) {
+        if (templates.isEmpty) {
           return Center(child: Text(l10n.composeTemplateEmpty));
         }
         return RefreshIndicator(
           onRefresh: provider.loadTemplates,
           child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            itemCount: provider.templates.length,
+            itemCount: templates.length,
             itemBuilder: (context, index) {
-              final template = provider.templates[index];
+              final template = templates[index];
               return Card(
                 margin: const EdgeInsets.only(bottom: 12),
                 child: ListTile(
