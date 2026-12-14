@@ -8,7 +8,8 @@ import 'package:path/path.dart' as p;
 /// 只输出报告，不改代码、不阻断提交；补齐到 100% 之后再改为门禁。
 /// 口径：
 /// - 接口定义来源：`docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json`
-/// - 客户端来源：`lib/api/v2/` 下所有 `buildApiPath(...)` 与 `primaryPath`/`legacyPath`
+/// - 客户端来源：`lib/api/v2/` 下所有 `buildApiPath(...)` 与 `primaryPath`/`legacyPath`，
+///   以及 `lib/core/network/panel_session_client.dart` 的会话鉴权端点
 /// - 路径参数统一归一为 `{}`，忽略 HTTP 方法差异，按路径比对
 bool _isNonApiLiteral(String path) {
   return path == '/' ||
@@ -101,13 +102,14 @@ void main(List<String> args) {
   final sessionClientFile =
       File(p.join(root, 'lib', 'core', 'network', 'panel_session_client.dart'));
   if (sessionClientFile.existsSync()) {
-    final sessionPathPattern = RegExp(r"'(/core/auth/[^']*)'");
-    for (final match
-        in sessionPathPattern.allMatches(sessionClientFile.readAsStringSync())) {
-      final path = _normalize(match.group(1)!);
-      if (_isNonApiLiteral(path)) continue;
-      clientPaths.add(path);
-      pathSource.putIfAbsent(path, () => 'panel_session_client.dart');
+    final source =
+        _sanitizeInterpolation(sessionClientFile.readAsStringSync());
+    for (final path in _extractSessionClientPaths(source)) {
+      final normalized = _normalize(path);
+      if (_isNonApiLiteral(normalized)) continue;
+      recordClient('panel_session_client.dart', normalized);
+      clientPaths.add(normalized);
+      pathSource.putIfAbsent(normalized, () => 'panel_session_client.dart');
     }
   }
 
@@ -156,7 +158,10 @@ void main(List<String> args) {
 
   stdout.writeln('V2 接口模块（swagger tag）：${moduleTags.length} 个');
   stdout.writeln('接口路径（swagger）：${swaggerPaths.length} 条');
-  stdout.writeln('客户端路径（lib/api/v2）：${clientPaths.length} 条');
+  stdout.writeln(
+    '客户端路径（lib/api/v2 与 panel_session_client.dart）：'
+    '${clientPaths.length} 条',
+  );
   stdout.writeln('已覆盖：${covered.length} 条，覆盖率 '
       '${(covered.length * 100 / swaggerPaths.length).toStringAsFixed(1)}%');
   stdout.writeln('未覆盖：${uncovered.length} 条（其中排除 ${excludedHit.length} 条，'
@@ -259,6 +264,32 @@ Map<String, String> _loadExclusions(String root) {
     result[parts[0].trim()] = parts.sublist(1).join('|').trim();
   }
   return result;
+}
+
+/// 提取会话客户端里的请求路径。
+///
+/// 该文件用 `_requestMap/_requestData('POST', '/path')` 发起请求，也允许直接写
+/// `'/path'` 常量；两种写法按源码位置去重，同一次调用只统计一次。
+List<String> _extractSessionClientPaths(String source) {
+  final patterns = <RegExp>[
+    RegExp(r"_(?:requestMap|requestData)\(\s*'[A-Z]+'\s*,\s*'(/[^']*)'"),
+    RegExp(r"'(/[^']*)'"),
+  ];
+  final spans = <({int start, int end, String path})>[];
+  for (final pattern in patterns) {
+    for (final match in pattern.allMatches(source)) {
+      spans.add((start: match.start, end: match.end, path: match.group(1)!));
+    }
+  }
+  spans.sort((a, b) => a.start.compareTo(b.start));
+  final paths = <String>[];
+  var lastEnd = -1;
+  for (final span in spans) {
+    if (span.start < lastEnd) continue;
+    lastEnd = span.end;
+    paths.add(span.path);
+  }
+  return paths;
 }
 
 String _sanitizeInterpolation(String source) {
