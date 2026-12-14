@@ -2100,6 +2100,37 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner unit` | 1964 通过、4 跳过、0 失败 |
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
+### E-74 网站证书服务迁入核心层（2026-12-14）
+
+`core_to_features` 的 124 处里，被引用最多的是功能模块的**服务**：core 下的通道处理器要调业务能力，只能反向引用 `lib/features/*/services/`。
+
+本轮处理最大的一组：`features/websites/services/website_certificate_service.dart`（114 行，只依赖 SSL 模型与 `WebsiteSslRepository`，无 UI 依赖）被四个核心通道文件引用。
+
+**改动**：迁到 `lib/core/services/website/website_certificate_service.dart`，九处 import 改为包路径（四个核心通道、三个功能层 Provider、两份测试）。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 124 | **120** |
+| 横向依赖 | 28 条边、32 处 import | **27 条边、31 处 import** |
+
+一份迁移同时改善两条指标：服务被核心层引用，上移后核心层不再反向依赖功能层；`security_gateway` 那条横向依赖也随之清零。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `dart analyze lib test` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 120/120` |
+| `check_cross_feature_imports` | 27 条边、31 处 import |
+| 网站、安全网关、通道用例 | 通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**同类待办**：按核心层引用次数排序，还有 runtimes（12）、files（12）、backups（10）、toolbox（9）等服务组。每组一轮，按同样方式上移即可继续压低 `core_to_features`。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2126,8 +2157,8 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 124（E-73 由 126 降 2），需先定 `containers/orchestration` 合并方案 |
-| `cross_feature ≤ 15 条边` | **未达成** | 当前 28 条边、32 处 import（E-72 与 E-73 各减 1 条），其余需先定 `containers/orchestration` 合并方案 |
+| `core_to_features ≤ 40` | **未达成** | 当前 120（E-73、E-74 各降 2 与 4），主因是核心通道引用功能层服务，可按模块逐组上移 |
+| `cross_feature ≤ 15 条边` | **未达成** | 当前 27 条边、31 处 import，其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
