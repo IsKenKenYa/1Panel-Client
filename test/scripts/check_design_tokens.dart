@@ -55,6 +55,15 @@ void main() {
     return;
   }
 
+  final entryIssues = _checkModuleEntryColorSource(root);
+  if (entryIssues.isNotEmpty) {
+    for (final issue in entryIssues) {
+      stderr.writeln(issue);
+    }
+    exitCode = 1;
+    return;
+  }
+
   final summary = generator.summarizeDesignTokens(tokens);
   stdout.writeln(
     '设计令牌一致（${expectedOutputs.length} 个生成物，'
@@ -136,9 +145,11 @@ List<String> _checkModuleColorMirrors(
       multiLine: true,
     );
     var rows = 0;
+    final masterKeys = <String>{};
     for (final match in tablePattern.allMatches(masterFile.readAsStringSync())) {
       rows++;
       final key = match.group(1)!;
+      masterKeys.add(key);
       final masterHex = match.group(2)!.toUpperCase();
       final tokenHex = moduleColors[key];
       if (tokenHex == null) {
@@ -152,6 +163,41 @@ List<String> _checkModuleColorMirrors(
     }
     if (rows == 0) {
       issues.add('MASTER.md 未找到模块语义色表');
+    }
+    for (final key in moduleColors.keys) {
+      if (!masterKeys.contains(key)) {
+        issues.add('MASTER.md 缺少模块 $key 的语义色行');
+      }
+    }
+  }
+  return issues;
+}
+
+/// 系统控制入口与「更多」抽屉的模块图标色必须取自生成令牌。
+List<String> _checkModuleEntryColorSource(String root) {
+  final issues = <String>[];
+  const consumers = <String>[
+    'lib/shared/panels/one_panel_module_sections.dart',
+    'lib/features/shell/widgets/mobile_more_modules_drawer.dart',
+  ];
+  final rawColorPattern = RegExp(r'iconColor:\s*(?:const\s+)?Color\(0x');
+  final tokenPattern = RegExp(r'GeneratedDesignTokens\.module[A-Za-z]+');
+  for (final relative in consumers) {
+    final file = File(p.join(root, relative));
+    if (!file.existsSync()) {
+      issues.add('缺少模块入口文件: $relative');
+      continue;
+    }
+    final content = file.readAsStringSync();
+    final rawCount = rawColorPattern.allMatches(content).length;
+    if (rawCount > 0) {
+      issues.add(
+        '$relative 的 iconColor 仍使用字面色值（$rawCount 处），'
+        '改用 GeneratedDesignTokens.module*',
+      );
+    }
+    if (tokenPattern.allMatches(content).isEmpty) {
+      issues.add('$relative 的 iconColor 未引用 GeneratedDesignTokens.module*');
     }
   }
   return issues;

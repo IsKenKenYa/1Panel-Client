@@ -15,6 +15,7 @@ import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_w
 import 'package:onepanel_client/shared/shell/widgets/mobile_pinned_modules_customizer_sheet.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:kenpanel_design_tokens/generated_design_tokens.dart';
 import 'package:provider/provider.dart';
 
 class MobileMoreModulesDrawer extends StatelessWidget {
@@ -304,43 +305,43 @@ class MobileMoreModulesDrawer extends StatelessWidget {
       SectionEntryItem(
         title: l10n.dashboardTitle,
         icon: Icons.dashboard_outlined,
-        iconColor: AppDesignTokens.success,
+        iconColor: GeneratedDesignTokens.moduleDashboard,
         onTap: () => openRoute(AppRoutes.dashboard),
       ),
       SectionEntryItem(
         title: l10n.operationsCenterServerEntryTitle,
         icon: Icons.space_dashboard_outlined,
-        iconColor: AppDesignTokens.accentCyan,
+        iconColor: GeneratedDesignTokens.moduleOperations,
         onTap: () => openRoute(AppRoutes.operations),
       ),
       SectionEntryItem(
         title: l10n.serverModuleDatabases,
         icon: Icons.storage_outlined,
-        iconColor: AppDesignTokens.accentOrange,
+        iconColor: GeneratedDesignTokens.moduleDatabases,
         onTap: () => openRoute(AppRoutes.databases),
       ),
       SectionEntryItem(
         title: l10n.serverModuleMonitoring,
         icon: Icons.monitor_heart_outlined,
-        iconColor: AppDesignTokens.accentTeal,
+        iconColor: GeneratedDesignTokens.moduleMonitoring,
         onTap: () => openRoute(AppRoutes.monitoring),
       ),
       SectionEntryItem(
         title: l10n.serverModuleFirewall,
         icon: Icons.shield_outlined,
-        iconColor: AppDesignTokens.danger,
+        iconColor: GeneratedDesignTokens.moduleFirewall,
         onTap: () => openRoute(AppRoutes.firewall),
       ),
       SectionEntryItem(
         title: l10n.serverModuleTerminal,
         icon: Icons.terminal_outlined,
-        iconColor: const Color(0xFF64748B),
+        iconColor: GeneratedDesignTokens.moduleTerminal,
         onTap: () => openRoute(AppRoutes.terminal),
       ),
       SectionEntryItem(
         title: l10n.serverModuleSystemSettings,
         icon: Icons.settings_applications_outlined,
-        iconColor: AppDesignTokens.accentIndigo,
+        iconColor: GeneratedDesignTokens.moduleSettings,
         onTap: () => openRoute(AppRoutes.systemSettings),
       ),
     ];

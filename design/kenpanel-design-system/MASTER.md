@@ -78,7 +78,18 @@
 
 ### 系统控制（「更多」抽屉与服务器详情）
 
-仪表盘、数据库、监控、防火墙、终端，图标分别为 `dashboard`、`storage`、`monitor_heart`、`shield`、`terminal`。
+| 模块 | 标签 | Material 图标 | 模块语义色 |
+| --- | --- | --- | --- |
+| dashboard | 仪表盘 | `dashboard` | `#16A34A` |
+| operations | 运维中心 | `space_dashboard` | `#0EA5E9` |
+| databases | 数据库 | `storage` | `#EA580C` |
+| alert | 告警中心 | `notifications_active` | `#D97706` |
+| firewall | 防火墙 | `shield` | `#DC2626` |
+| terminal | 终端 | `terminal` | `#64748B` |
+| monitoring | 监控 | `monitor_heart` | `#0D9488` |
+| openresty | OpenResty | `tune` | `#0D9488` |
+
+系统设置入口沿用 `settings` 的 `#475569`。上表与 `ClientModule` 表的 17 个模块语义色与 `tokens.json` 的 `color.module` 一一对应，`check_design_tokens` 双向核对。
 
 ### 「更多」抽屉结构
 

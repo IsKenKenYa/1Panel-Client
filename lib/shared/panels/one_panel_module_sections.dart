@@ -11,6 +11,7 @@ import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controll
 import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/shared/shell/widgets/mobile_pinned_modules_customizer_sheet.dart';
+import 'package:kenpanel_design_tokens/generated_design_tokens.dart';
 
 class OnePanelModuleSections extends StatelessWidget {
   const OnePanelModuleSections({super.key, required this.serverId});
@@ -76,56 +77,56 @@ class OnePanelModuleSections extends StatelessWidget {
       SectionEntryItem(
         title: l10n.dashboardTitle,
         icon: Icons.dashboard_outlined,
-        iconColor: const Color(0xFF16A34A),
+        iconColor: GeneratedDesignTokens.moduleDashboard,
         onTap: () => _openRoute(context, AppRoutes.dashboard),
       ),
       SectionEntryItem(
         title: l10n.operationsCenterServerEntryTitle,
         icon: Icons.space_dashboard_outlined,
-        iconColor: const Color(0xFF0EA5E9),
+        iconColor: GeneratedDesignTokens.moduleOperations,
         subtitle: l10n.operationsCenterServerEntrySubtitle,
         onTap: () => _openRoute(context, AppRoutes.operations),
       ),
       SectionEntryItem(
         title: l10n.serverModuleDatabases,
         icon: Icons.storage_outlined,
-        iconColor: const Color(0xFFEA580C),
+        iconColor: GeneratedDesignTokens.moduleDatabases,
         onTap: () => _openRoute(context, AppRoutes.databases),
       ),
       SectionEntryItem(
         title: l10n.alertPageTitle,
         icon: Icons.notifications_active_outlined,
-        iconColor: const Color(0xFFD97706),
+        iconColor: GeneratedDesignTokens.moduleAlert,
         onTap: () => _openRoute(context, AppRoutes.alert),
       ),
       SectionEntryItem(
         title: l10n.serverModuleFirewall,
         icon: Icons.shield_outlined,
-        iconColor: const Color(0xFFDC2626),
+        iconColor: GeneratedDesignTokens.moduleFirewall,
         onTap: () => _openRoute(context, AppRoutes.firewall),
       ),
       SectionEntryItem(
         title: l10n.serverModuleTerminal,
         icon: Icons.terminal_outlined,
-        iconColor: const Color(0xFF64748B),
+        iconColor: GeneratedDesignTokens.moduleTerminal,
         onTap: () => _openRoute(context, AppRoutes.terminal),
       ),
       SectionEntryItem(
         title: l10n.serverModuleMonitoring,
         icon: Icons.monitor_heart_outlined,
-        iconColor: const Color(0xFF10B981),
+        iconColor: GeneratedDesignTokens.moduleMonitoring,
         onTap: () => _openRoute(context, AppRoutes.monitoring),
       ),
       SectionEntryItem(
         title: l10n.openrestyPageTitle,
         icon: Icons.tune_outlined,
-        iconColor: const Color(0xFF0D9488),
+        iconColor: GeneratedDesignTokens.moduleOpenresty,
         onTap: () => _openRoute(context, AppRoutes.openrestyCenter),
       ),
       SectionEntryItem(
         title: l10n.serverModuleSystemSettings,
         icon: Icons.settings_applications_outlined,
-        iconColor: const Color(0xFF6366F1),
+        iconColor: GeneratedDesignTokens.moduleSettings,
         onTap: () => _openRoute(context, AppRoutes.systemSettings),
       ),
     ];

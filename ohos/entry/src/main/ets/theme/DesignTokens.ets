@@ -1,7 +1,7 @@
 // 本文件由 tool/generate_design_tokens.dart 从 design/kenpanel-design-system/tokens.json 生成，不要手改。
 // 重新生成：dart run tool/generate_design_tokens.dart
 // 一致性校验：dart run test/scripts/check_design_tokens.dart
-// 令牌数量：颜色 46 条（强调 20 条、语义 12 条、模块徽标 14 条）、间距 6 条、字号 6 条，共 58 条。
+// 令牌数量：颜色 49 条（强调 20 条、语义 12 条、模块徽标 17 条）、间距 6 条、字号 6 条，共 61 条。
 /// KenPanel 设计令牌，HarmonyOS 原生轨道取用。
 export class DesignTokens {
   private constructor() {}
@@ -57,6 +57,9 @@ export class DesignTokens {
   static readonly moduleMonitoring: string = '#0D9488';
   static readonly moduleFirewall: string = '#DC2626';
   static readonly moduleTerminal: string = '#64748B';
+  static readonly moduleOperations: string = '#0EA5E9';
+  static readonly moduleAlert: string = '#D97706';
+  static readonly moduleOpenresty: string = '#0D9488';
 
   // spacing.*
   static readonly spacingXs: number = 4;

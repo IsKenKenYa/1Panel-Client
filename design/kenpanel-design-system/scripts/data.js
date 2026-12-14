@@ -74,6 +74,9 @@ window.KP_DATA = {
     monitoring: { label: '监控', icon: 'monitoring', accent: '#0D9488', sub: '实时进程巡检与系统日志检索' },
     firewall: { label: '防火墙', icon: 'firewall', accent: '#DC2626', sub: '入站端口策略与管理面访问控制' },
     terminal: { label: '终端', icon: 'terminal', accent: '#64748B', sub: '多会话安全终端与快捷指令' },
+    operations: { label: '运维中心', icon: 'operations', accent: '#0EA5E9', sub: '服务器运维入口、服务管理与常用命令' },
+    alert: { label: '告警中心', icon: 'alert', accent: '#D97706', sub: '告警规则、通知渠道与告警记录' },
+    openresty: { label: 'OpenResty', icon: 'openresty', accent: '#0D9488', sub: 'OpenResty 配置与模块管理' },
   },
 
   /* 桌面侧栏：服务器 + 全部可固定模块 + 设置（shellModulesForPanel），系统控制来自「更多」抽屉 */

@@ -1,7 +1,7 @@
 // 本文件由 tool/generate_design_tokens.dart 从 design/kenpanel-design-system/tokens.json 生成，不要手改。
 // 重新生成：dart run tool/generate_design_tokens.dart
 // 一致性校验：dart run test/scripts/check_design_tokens.dart
-// 令牌数量：颜色 46 条（强调 20 条、语义 12 条、模块徽标 14 条）、间距 6 条、字号 6 条，共 58 条。
+// 令牌数量：颜色 49 条（强调 20 条、语义 12 条、模块徽标 17 条）、间距 6 条、字号 6 条，共 61 条。
 import SwiftUI
 
 /// KenPanel 设计令牌，iOS 与 macOS 共用。
@@ -58,6 +58,9 @@ enum DesignTokens {
     static let moduleMonitoring = Color(red: 0.0510, green: 0.5804, blue: 0.5333)
     static let moduleFirewall = Color(red: 0.8627, green: 0.1490, blue: 0.1490)
     static let moduleTerminal = Color(red: 0.3922, green: 0.4549, blue: 0.5451)
+    static let moduleOperations = Color(red: 0.0549, green: 0.6471, blue: 0.9137)
+    static let moduleAlert = Color(red: 0.8510, green: 0.4667, blue: 0.0235)
+    static let moduleOpenresty = Color(red: 0.0510, green: 0.5804, blue: 0.5333)
 
     // spacing.*
     static let spacingXs: CGFloat = 4

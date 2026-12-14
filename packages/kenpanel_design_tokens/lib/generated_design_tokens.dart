@@ -5,7 +5,7 @@
 // 平台覆写 platforms.* 由原生轨道各自消费，本文件不生成对应的 Flutter 常量：
 //   mdui3 / apple / fluent / harmony
 //
-// 令牌数量：颜色 46 条（强调 20 条、语义 12 条、模块徽标 14 条）、间距 6 条、字号 6 条，共 58 条。
+// 令牌数量：颜色 49 条（强调 20 条、语义 12 条、模块徽标 17 条）、间距 6 条、字号 6 条，共 61 条。
 
 import 'package:flutter/material.dart';
 
@@ -63,6 +63,9 @@ class GeneratedDesignTokens {
   static const Color moduleMonitoring = Color(0xFF0D9488);
   static const Color moduleFirewall = Color(0xFFDC2626);
   static const Color moduleTerminal = Color(0xFF64748B);
+  static const Color moduleOperations = Color(0xFF0EA5E9);
+  static const Color moduleAlert = Color(0xFFD97706);
+  static const Color moduleOpenresty = Color(0xFF0D9488);
 
   // spacing.*
   static const double spacingXs = 4;
