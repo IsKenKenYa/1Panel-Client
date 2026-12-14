@@ -6,10 +6,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_draft.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_form_args.dart';
-import 'package:onepanel_client/features/backups/services/backup_account_service.dart';
-import 'package:onepanel_client/features/backups/services/backup_oauth_callback_service.dart';
+import 'package:onepanel_client/core/services/backups/backup_account_service.dart';
+import 'package:onepanel_client/core/services/backups/backup_oauth_callback_service.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_draft.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_form_args.dart';
 
 class BackupAccountFormProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   BackupAccountFormProvider({

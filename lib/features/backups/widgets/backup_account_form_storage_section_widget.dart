@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_draft.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_draft.dart';
 
 class BackupAccountFormStorageSectionWidget extends StatelessWidget {
   const BackupAccountFormStorageSectionWidget({

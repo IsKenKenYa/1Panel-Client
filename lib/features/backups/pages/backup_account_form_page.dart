@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_save_button.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_form_args.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_form_args.dart';
 import 'package:onepanel_client/features/backups/providers/backup_account_form_provider.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_account_form_basic_section_widget.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_account_form_credentials_section_widget.dart';

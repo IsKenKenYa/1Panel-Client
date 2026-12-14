@@ -4,7 +4,7 @@ import '../../data/repositories/backup_repository.dart';
 import '../../data/repositories/cronjob_repository.dart';
 import '../../data/models/cronjob_list_models.dart';
 import '../../data/models/cronjob_record_models.dart';
-import '../../features/backups/services/backup_record_service.dart';
+import '../services/backups/backup_record_service.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道自动化域：计划任务与备份记录、备份账户。

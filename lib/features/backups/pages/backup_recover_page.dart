@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/backups/models/backup_recover_args.dart';
+import 'package:onepanel_client/data/models/backups/backup_recover_args.dart';
 import 'package:onepanel_client/features/backups/providers/backup_recover_provider.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_recover_confirm_step_widget.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_recover_record_step_widget.dart';
