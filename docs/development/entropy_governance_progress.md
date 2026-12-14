@@ -20,7 +20,7 @@
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
 | 架构守卫 | 30 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
-| `core_to_features` | 62 | 同上 |
+| `core_to_features` | 50 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
 | 功能模块横向依赖 | 24 条边、28 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
@@ -2382,6 +2382,44 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
 **下一个**：vm（4 处）、terminal（4 处）、monitoring（4 处）。
+
+### E-82 虚拟机、终端传输与监控三组并行上移，核心层依赖降到 50（2026-12-14）
+
+第九组三个模块并行推进，写范围互不重叠，基线由主控统一下调。
+
+| 模块 | 迁移文件 | 迁到 |
+| --- | --- | --- |
+| 虚拟机 | `vm_service`（477 行）、`vm_status`（78 行） | `lib/core/services/vm/` |
+| 终端 | `terminal_transport`、`ws_terminal_transport`、`terminal_frame_codec` | `lib/core/services/terminal/` |
+| 监控 | `monitoring_service`（165 行） | `lib/core/services/monitoring/` |
+
+**终端多搬一个帧编解码文件的判断依据**：`terminal_frame_codec` 只被 `ws_terminal_transport` 引用，依赖 `dart:convert` 与传输基类，不 import 任何 widget 或 theme，属于传输层的一部分。一起搬之后传输层三条同目录引用保持有效，自成一体。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 62 | **50** |
+| 横向依赖 | 23 条边、27 处 import | 不变 |
+
+下降的 12 条归属经子代理交叉核对：虚拟机 4 条、终端 4 条、监控 4 条，与 62 降到 50 完全对上。
+
+**并行执行的现象**：三个子代理先后看见彼此的中间状态——监控侧曾报 173 处错误（全部在 vm 文件）、终端侧报 175 处（同样在 vm）、vm 侧自身完成后复跑归零。三次都判定为对方在途改动，无回退、无互相修改。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 50/50` |
+| 虚拟机用例 | 45 例通过 |
+| 终端用例 | 314 例通过 |
+| 监控用例 | 322 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**下一个**：openresty、script_library、ssh、runtimes（各 3 处）。
 
 ## 目标达成度总览（2026-12-14 复核）
 
