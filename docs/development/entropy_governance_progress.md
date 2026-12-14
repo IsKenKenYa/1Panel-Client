@@ -22,7 +22,7 @@
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
 | `core_to_features` | 18 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 19 条边、23 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 9 条边、9 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
 | 超过 500 行逻辑文件 | 37 个（上限为 1,500 行，此区间保持现状） | 同上 |
@@ -2510,6 +2510,37 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
 **剩余 18 处的构成**：`alert_types` 3 处（含国际化依赖）、`websites` 界面层 5 处、`runtimes` 状态层 3 处、`files` 状态层 3 处、其余 4 处零散。目标 ≤25 已达成，向 ≤15 推进需要处理这些界面层与状态层引用。
+
+### E-85 编排子域并入容器模块，横向依赖降到 9 条边（2026-12-14）
+
+按决策表第 2 条执行：`containers` 与 `orchestration` 管理同一批资源（容器、镜像、网络、卷、Compose），拆成两个模块造成 12 条双向依赖。
+
+**改动**：`lib/features/orchestration/` 整个目录（24 个文件，含 `providers/` 6 个与 `widgets/` 12 个）迁到 `lib/features/containers/orchestration/`，内部结构与文件名不变。31 个文件、91 条 import 同步改写；`lib/config/routes/operations_routes.dart` 只改 import 路径，`AppRoutes.orchestration = '/orchestration'`、路由名、模块注册表与页面构造全部保持原样。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| 横向依赖 | 19 条边、23 处 import | **9 条边、9 处 import** |
+| `core_to_features` | 18 | 18（不变） |
+| 功能模块目录数 | 33 | 32 |
+
+目标 ≤10 条边达成。`containers` 到 `orchestration` 的 12 处与反向的 2 处全部归零。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 9 条边、9 处 import |
+| `check_directory_layout` | 通过，顶层目录 8 个 |
+| `check_unreferenced_files` | 通过，无孤立文件 |
+| 编排、容器、Shell、路由用例 | 216 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**连带同步**：功能模块目录数由 33 变 32，三份文档与 `check_doc_metrics.dart` 的期望值一起更正；`architecture_map.md` 里「两个模块互相 import」的描述改为现状。
 
 ## 目标达成度总览（2026-12-14 复核）
 

@@ -94,9 +94,9 @@ flowchart TD
 
 规则只允许 `表现 -> 状态 -> 业务/数据 -> 接口/基础设施`。静态统计显示三类问题：
 
-- `lib/core` 反向依赖 `lib/features`：140 处相对 import，分布在 36 个文件；写通道门面与各业务域文件仍调用业务 Service，`debug_seed_config.dart` 也保留调试入口。桥接层把业务 Service 当成被调用方，依赖方向与规范相反。
-- Shell 双向枢纽已消除：`feature_to_shell` 由 158 降到 0，14 个共享设施迁入 `lib/shared/shell`，功能模块只依赖 shared 层；`core_to_features` 同步由 146 降到 140。
-- 业务模块之间还有一处明显双向依赖：`containers` 与 `orchestration` 互相 import 页面、Provider 与对话框。
+- `lib/core` 反向依赖 `lib/features`：由 146 处降到 18 处，无 UI 业务服务已按域迁入 `lib/core/services/<域>/`，模型迁入 `lib/data/models/`。剩余 18 处是界面层与状态层引用（`websites` 的 Provider 与页面、`runtimes` 与 `files` 的 Provider、`alert_types` 的国际化文案），需要改调用方式才能继续下降。
+- Shell 双向枢纽已消除：`feature_to_shell` 由 158 降到 0，14 个共享设施迁入 `lib/shared/shell`，功能模块只依赖 shared 层。
+- 业务模块之间的双向依赖已消除：编排子域整体并入 `lib/features/containers/orchestration/`，`containers` 与 `orchestration` 之间的 12 条互相 import 变为模块内部引用，横向依赖由 41 条边降到 9 条边。
 - UI 层已不再直接 import `api/v2`，页面与组件都经 Service 或 Repository 取数。
 
 ## 3. 一次请求如何穿过各层
