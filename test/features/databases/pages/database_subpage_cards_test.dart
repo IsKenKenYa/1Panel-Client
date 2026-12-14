@@ -379,6 +379,37 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('保存请求挂起期间页面销毁，完成后不重新加载也不抛异常', (tester) async {
+      final fixture = _DatabaseApiFixture();
+      await _pumpPage(
+        tester,
+        DatabaseRedisPersistencePage(
+          databaseName: 'redis_db',
+          repository: _repository(fixture),
+        ),
+      );
+      expect(
+        fixture.paths.where((path) => path.endsWith('/persistence/conf')),
+        hasLength(1),
+      );
+
+      final gate = Completer<void>();
+      fixture.gate = gate;
+      await tester.tap(find.byType(SwitchListTile).first);
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(fixture.writes, hasLength(1));
+      expect(
+        fixture.paths.where((path) => path.endsWith('/persistence/conf')),
+        hasLength(1),
+        reason: '页面销毁后不再调用配置加载',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('加载失败显示标准错误态', (tester) async {
       final fixture = _DatabaseApiFixture()..fail = true;
       await _pumpPage(

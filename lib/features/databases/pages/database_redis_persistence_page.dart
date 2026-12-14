@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
@@ -72,11 +73,16 @@ class _DatabaseRedisPersistencePageState
     setState(() => _isSaving = true);
     try {
       await _repository.updateRedisPersistenceConf(request);
-      if (mounted) {
-        SnackBarUtils.showSuccess(context, context.l10n.commonUpdated);
-      }
-      _load();
-    } catch (e) {
+      if (!mounted) return;
+      SnackBarUtils.showSuccess(context, context.l10n.commonUpdated);
+      await _load();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.databases.redis_persistence',
+        'update redis persistence failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
       if (mounted) {
         SnackBarUtils.showError(context, context.l10n.commonUpdateFailed);
       }
