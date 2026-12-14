@@ -11,6 +11,8 @@ import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'website_dns_template_form.dart';
 
 part 'website_ssl_accounts_actions_part.dart';
+part 'website_ssl_accounts_ca_obtain_forms_part.dart';
+part 'website_ssl_accounts_dns_acme_forms_part.dart';
 
 class WebsiteSslAccountsPage extends StatelessWidget {
   const WebsiteSslAccountsPage({
