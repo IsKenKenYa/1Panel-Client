@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/data/models/website_template_models.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
-import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 import '../providers/website_template_provider.dart';
+
+enum _TemplateOutputRowAction { delete }
 
 class WebsiteTemplateOutputsPage extends StatefulWidget {
   const WebsiteTemplateOutputsPage({super.key, this.templateId});
@@ -53,6 +56,33 @@ class _WebsiteTemplateOutputsPageState
     );
   }
 
+  Widget _buildOutputCard(WebsiteTemplateOutputDto item) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    return AppCard(
+      leading: const SectionEntryIconBadge(icon: Icons.output_outlined),
+      title: item.name,
+      subtitle: Text(
+        '${item.templateName} · ${item.outputPath}',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: PopupMenuButton<_TemplateOutputRowAction>(
+        tooltip: l10n.commonActionsMenu(item.name),
+        onSelected: (_) => _delete(item.id),
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: _TemplateOutputRowAction.delete,
+            child: Text(
+              l10n.commonDelete,
+              style: TextStyle(color: colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -69,44 +99,37 @@ class _WebsiteTemplateOutputsPageState
       ],
       body: Consumer<WebsiteTemplateProvider>(
         builder: (context, provider, _) {
-          if (provider.isLoading && provider.outputs.items.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (provider.error != null && provider.outputs.items.isEmpty) {
-            return ModuleErrorStateWidget(
-              message: provider.error!,
+          final items = provider.outputs.items;
+          final hasItems = items.isNotEmpty;
+          return AsyncStatePageBodyWidget(
+            isLoading: provider.isLoading && !hasItems,
+            errorMessage: !hasItems ? provider.error : null,
+            isEmpty: !hasItems && provider.error == null,
+            onRetry: () => provider.loadOutputs(
+              templateID: widget.templateId,
+            ),
+            emptyTitle: l10n.websitesTemplateOutputEmpty,
+            emptyIcon: Icons.output_outlined,
+            child: PartialErrorToastListener(
+              errorMessage: hasItems ? provider.error : null,
+              hasCachedData: hasItems,
               onRetry: () => provider.loadOutputs(
                 templateID: widget.templateId,
               ),
-            );
-          }
-          final items = provider.outputs.items;
-          if (items.isEmpty) {
-            return Center(child: Text(l10n.websitesTemplateOutputEmpty));
-          }
-          return RefreshIndicator(
-            onRefresh: () =>
-                provider.loadOutputs(templateID: widget.templateId),
-            child: ListView.separated(
-              padding: AppDesignTokens.cardPadding,
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return Card(
-                  child: ListTile(
-                    title: Text(item.name),
-                    subtitle: Text(
-                      '${item.templateName} · ${item.outputPath}',
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: l10n.commonDelete,
-                      onPressed: () => _delete(item.id),
-                    ),
+              child: RefreshIndicator(
+                onRefresh: () =>
+                    provider.loadOutputs(templateID: widget.templateId),
+                child: AdaptiveWidthContainer(
+                  maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+                  child: ListView.separated(
+                    padding: AppDesignTokens.cardPadding,
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) =>
+                        _buildOutputCard(items[index]),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           );
         },

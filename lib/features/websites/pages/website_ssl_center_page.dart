@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
@@ -16,14 +17,23 @@ import 'website_site_ssl_page.dart';
 import 'website_ssl_accounts_page.dart';
 
 class WebsiteSslCenterPage extends StatelessWidget {
-  const WebsiteSslCenterPage({super.key, this.initialWebsiteId});
+  const WebsiteSslCenterPage({
+    super.key,
+    this.initialWebsiteId,
+    this.provider,
+  });
 
   final int? initialWebsiteId;
+  final WebsiteSslCenterProvider? provider;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => WebsiteSslCenterProvider()..load(),
+      create: (_) {
+        final activeProvider = provider ?? WebsiteSslCenterProvider();
+        activeProvider.load();
+        return activeProvider;
+      },
       child: _WebsiteSslCenterBody(initialWebsiteId: initialWebsiteId),
     );
   }
@@ -72,142 +82,145 @@ class _WebsiteSslCenterBody extends StatelessWidget {
             isLoading: provider.isLoading,
             errorMessage: provider.error,
             onRetry: () => provider.load(),
-            child: ListView(
-              padding: AppDesignTokens.cardPadding,
-              children: [
-                Card(
-                  child: Padding(
-                    padding: AppDesignTokens.cardPadding,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.websitesSslExpirationViewTitle,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            ChoiceChip(
-                              label: Text(
-                                l10n.websitesSslFilterAllCount(
-                                  provider.certificates.length,
-                                ),
-                              ),
-                              selected:
-                                  provider.expiryWindow ==
-                                  CertificateExpiryWindow.all,
-                              onSelected: (_) => provider.setExpiryWindow(
-                                CertificateExpiryWindow.all,
-                              ),
-                            ),
-                            ChoiceChip(
-                              label: Text(
-                                l10n.websitesSslFilterExpiredCount(
-                                  provider.expiredCount,
-                                ),
-                              ),
-                              selected:
-                                  provider.expiryWindow ==
-                                  CertificateExpiryWindow.expired,
-                              onSelected: (_) => provider.setExpiryWindow(
-                                CertificateExpiryWindow.expired,
-                              ),
-                            ),
-                            ChoiceChip(
-                              label: Text(
-                                l10n.websitesSslFilterWithin7DaysCount(
-                                  provider.within7DaysCount,
-                                ),
-                              ),
-                              selected:
-                                  provider.expiryWindow ==
-                                  CertificateExpiryWindow.within7Days,
-                              onSelected: (_) => provider.setExpiryWindow(
-                                CertificateExpiryWindow.within7Days,
-                              ),
-                            ),
-                            ChoiceChip(
-                              label: Text(
-                                l10n.websitesSslFilterWithin30DaysCount(
-                                  provider.within30DaysCount,
-                                ),
-                              ),
-                              selected:
-                                  provider.expiryWindow ==
-                                  CertificateExpiryWindow.within30Days,
-                              onSelected: (_) => provider.setExpiryWindow(
-                                CertificateExpiryWindow.within30Days,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        ModuleSearchField(
-                          onChanged: provider.setSearchQuery,
-                          labelText: l10n.commonSearch,
-                        ),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          initialValue: provider.providerFilter,
-                          decoration: InputDecoration(
-                            labelText: l10n.websitesSslProviderLabel,
+            child: AdaptiveWidthContainer(
+              maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+              child: ListView(
+                padding: AppDesignTokens.cardPadding,
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: AppDesignTokens.cardPadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.websitesSslExpirationViewTitle,
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          items: provider.providerOptions
-                              .map(
-                                (item) => DropdownMenuItem<String>(
-                                  value: item,
-                                  child: Text(
-                                    item ==
-                                            WebsiteSslCenterProvider
-                                                .providerFilterAll
-                                        ? l10n.websitesSslProviderFilterAll
-                                        : item,
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              ChoiceChip(
+                                label: Text(
+                                  l10n.websitesSslFilterAllCount(
+                                    provider.certificates.length,
                                   ),
                                 ),
-                              )
-                              .toList(growable: false),
-                          onChanged: (value) {
-                            if (value == null) {
-                              return;
-                            }
-                            provider.setProviderFilter(value);
-                          },
-                        ),
-                      ],
+                                selected:
+                                    provider.expiryWindow ==
+                                    CertificateExpiryWindow.all,
+                                onSelected: (_) => provider.setExpiryWindow(
+                                  CertificateExpiryWindow.all,
+                                ),
+                              ),
+                              ChoiceChip(
+                                label: Text(
+                                  l10n.websitesSslFilterExpiredCount(
+                                    provider.expiredCount,
+                                  ),
+                                ),
+                                selected:
+                                    provider.expiryWindow ==
+                                    CertificateExpiryWindow.expired,
+                                onSelected: (_) => provider.setExpiryWindow(
+                                  CertificateExpiryWindow.expired,
+                                ),
+                              ),
+                              ChoiceChip(
+                                label: Text(
+                                  l10n.websitesSslFilterWithin7DaysCount(
+                                    provider.within7DaysCount,
+                                  ),
+                                ),
+                                selected:
+                                    provider.expiryWindow ==
+                                    CertificateExpiryWindow.within7Days,
+                                onSelected: (_) => provider.setExpiryWindow(
+                                  CertificateExpiryWindow.within7Days,
+                                ),
+                              ),
+                              ChoiceChip(
+                                label: Text(
+                                  l10n.websitesSslFilterWithin30DaysCount(
+                                    provider.within30DaysCount,
+                                  ),
+                                ),
+                                selected:
+                                    provider.expiryWindow ==
+                                    CertificateExpiryWindow.within30Days,
+                                onSelected: (_) => provider.setExpiryWindow(
+                                  CertificateExpiryWindow.within30Days,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          ModuleSearchField(
+                            onChanged: provider.setSearchQuery,
+                            labelText: l10n.commonSearch,
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            initialValue: provider.providerFilter,
+                            decoration: InputDecoration(
+                              labelText: l10n.websitesSslProviderLabel,
+                            ),
+                            items: provider.providerOptions
+                                .map(
+                                  (item) => DropdownMenuItem<String>(
+                                    value: item,
+                                    child: Text(
+                                      item ==
+                                              WebsiteSslCenterProvider
+                                                  .providerFilterAll
+                                          ? l10n.websitesSslProviderFilterAll
+                                          : item,
+                                    ),
+                                  ),
+                                )
+                                .toList(growable: false),
+                            onChanged: (value) {
+                              if (value == null) {
+                                return;
+                              }
+                              provider.setProviderFilter(value);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                if (provider.certificates.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: Text(l10n.websitesSslListEmpty)),
-                  )
-                else
-                  for (final section in provider.groupedCertificates.entries)
-                    _CertificateGroupSection(
-                      title: _localizedGroupTitle(context, section.key),
-                      certificates: section.value,
-                      onTapCertificate: (cert) =>
-                          _openCertificateDetail(context, cert),
-                      onApplyCertificate: (cert) async {
-                        await _confirmApplyCertificate(context, cert);
-                      },
-                      onUpdateCertificate: (cert) =>
-                          _showUpdateDialog(context, cert),
-                      onDeleteCertificate: (cert) =>
-                          _confirmDeleteCertificate(context, cert),
-                      onOpenBoundWebsite: (cert) =>
-                          _openBoundWebsite(context, cert),
-                      boundWebsiteCountOf: (cert) =>
-                          provider.affectedWebsiteCount(cert),
-                      boundWebsiteDomainsOf: (cert) =>
-                          provider.affectedWebsiteDomains(cert),
-                    ),
-              ],
+                  const SizedBox(height: 12),
+                  if (provider.certificates.isEmpty)
+                    ModuleEmptyStateWidget(
+                      icon: Icons.workspace_premium_outlined,
+                      title: l10n.websitesSslListEmpty,
+                    )
+                  else
+                    for (final section in provider.groupedCertificates.entries)
+                      _CertificateGroupSection(
+                        title: _localizedGroupTitle(context, section.key),
+                        certificates: section.value,
+                        onTapCertificate: (cert) =>
+                            _openCertificateDetail(context, cert),
+                        onApplyCertificate: (cert) async {
+                          await _confirmApplyCertificate(context, cert);
+                        },
+                        onUpdateCertificate: (cert) =>
+                            _showUpdateDialog(context, cert),
+                        onDeleteCertificate: (cert) =>
+                            _confirmDeleteCertificate(context, cert),
+                        onOpenBoundWebsite: (cert) =>
+                            _openBoundWebsite(context, cert),
+                        boundWebsiteCountOf: (cert) =>
+                            provider.affectedWebsiteCount(cert),
+                        boundWebsiteDomainsOf: (cert) =>
+                            provider.affectedWebsiteDomains(cert),
+                      ),
+                ],
+              ),
             ),
           );
         },
@@ -574,70 +587,7 @@ class _CertificateGroupSection extends StatelessWidget {
           for (final cert in certificates)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  leading: const Icon(Icons.workspace_premium_outlined),
-                  title: Row(
-                    children: [
-                      Expanded(child: Text(cert.primaryDomain ?? '-')),
-                      SecurityStatusChip(
-                        label: certificateHealthLabel(
-                          context,
-                          resolveCertificateHealthStatus(cert.expireDate),
-                        ),
-                        color: _healthColor(
-                          context,
-                          resolveCertificateHealthStatus(cert.expireDate),
-                        ),
-                      ),
-                    ],
-                  ),
-                  subtitle: Text(
-                    '${l10n.websitesSslProviderLabel}: ${cert.provider ?? '-'}\n'
-                    '${l10n.websitesSslExpireDate}: ${cert.expireDate ?? '-'}\n'
-                    '${l10n.websitesSslAffectedWebsitesCount(boundWebsiteCountOf(cert))}',
-                  ),
-                  isThreeLine: true,
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (value) async {
-                      if (value == 'detail') {
-                        onTapCertificate(cert);
-                        return;
-                      }
-                      if (value == 'apply') {
-                        onApplyCertificate(cert);
-                        return;
-                      }
-                      if (value == 'update') {
-                        onUpdateCertificate(cert);
-                        return;
-                      }
-                      if (value == 'delete') {
-                        onDeleteCertificate(cert);
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'detail',
-                        child: Text(l10n.websitesSslInfoTitle),
-                      ),
-                      PopupMenuItem(
-                        value: 'apply',
-                        child: Text(l10n.websitesSslApplyAction),
-                      ),
-                      PopupMenuItem(
-                        value: 'update',
-                        child: Text(l10n.websitesSslUpdateAction),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text(l10n.commonDelete),
-                      ),
-                    ],
-                  ),
-                  onTap: () => onTapCertificate(cert),
-                ),
-              ),
+              child: _buildCertificateCard(context, cert),
             ),
           if (certificates.any(
             (certificate) => boundWebsiteCountOf(certificate) > 0,
@@ -664,6 +614,79 @@ class _CertificateGroupSection extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _buildCertificateCard(BuildContext context, WebsiteSSL cert) {
+    final l10n = context.l10n;
+    final healthStatus = resolveCertificateHealthStatus(cert.expireDate);
+    final healthColor = _healthColor(context, healthStatus);
+    final healthLabel = certificateHealthLabel(context, healthStatus);
+    return AppCard(
+      leading: SectionEntryIconBadge(
+        icon: Icons.workspace_premium_outlined,
+        color: healthColor,
+      ),
+      title: cert.primaryDomain ?? '-',
+      subtitle: Text(
+        '${l10n.websitesSslProviderLabel}: ${cert.provider ?? '-'} · '
+        '${l10n.websitesSslExpireDate}: ${cert.expireDate ?? '-'} · '
+        '${l10n.websitesSslAffectedWebsitesCount(boundWebsiteCountOf(cert))}',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SecurityStatusChip(label: healthLabel, color: healthColor),
+          ),
+          PopupMenuButton<String>(
+            tooltip: l10n.commonActionsMenu(cert.primaryDomain ?? '-'),
+            onSelected: (value) async {
+              if (value == 'detail') {
+                onTapCertificate(cert);
+                return;
+              }
+              if (value == 'apply') {
+                onApplyCertificate(cert);
+                return;
+              }
+              if (value == 'update') {
+                onUpdateCertificate(cert);
+                return;
+              }
+              if (value == 'delete') {
+                onDeleteCertificate(cert);
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'detail',
+                child: Text(l10n.websitesSslInfoTitle),
+              ),
+              PopupMenuItem(
+                value: 'apply',
+                child: Text(l10n.websitesSslApplyAction),
+              ),
+              PopupMenuItem(
+                value: 'update',
+                child: Text(l10n.websitesSslUpdateAction),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(
+                  l10n.commonDelete,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      onTap: () => onTapCertificate(cert),
     );
   }
 

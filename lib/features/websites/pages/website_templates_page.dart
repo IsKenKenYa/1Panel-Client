@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/data/models/website_template_models.dart';
 import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
-import 'package:onepanel_client/shared/widgets/forms/app_form_dialog.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 import '../providers/website_template_provider.dart';
+
+enum _TemplateRowAction { generate, edit, delete }
 
 class WebsiteTemplatesPage extends StatefulWidget {
   const WebsiteTemplatesPage({super.key});
@@ -53,6 +56,60 @@ class _WebsiteTemplatesPageState extends State<WebsiteTemplatesPage> {
     );
   }
 
+  void _handleAction(_TemplateRowAction action, WebsiteTemplateDto item) {
+    switch (action) {
+      case _TemplateRowAction.generate:
+        openRouteRespectingShell(
+          context,
+          AppRoutes.websiteTemplateOutputCreate,
+          arguments: <String, dynamic>{'templateId': item.id},
+        );
+        break;
+      case _TemplateRowAction.edit:
+        _openForm(templateId: item.id);
+        break;
+      case _TemplateRowAction.delete:
+        _delete(item.id, item.name);
+        break;
+    }
+  }
+
+  Widget _buildTemplateCard(WebsiteTemplateDto item) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    return AppCard(
+      leading: const SectionEntryIconBadge(icon: Icons.description_outlined),
+      title: item.name,
+      subtitle: Text(
+        '${item.type} · ${item.remark.isEmpty ? item.createdAt : item.remark}',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: PopupMenuButton<_TemplateRowAction>(
+        tooltip: l10n.commonActionsMenu(item.name),
+        onSelected: (action) => _handleAction(action, item),
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: _TemplateRowAction.generate,
+            child: Text(l10n.websitesTemplateGenerate),
+          ),
+          PopupMenuItem(
+            value: _TemplateRowAction.edit,
+            child: Text(l10n.websitesTemplateEdit),
+          ),
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            value: _TemplateRowAction.delete,
+            child: Text(
+              l10n.commonDelete,
+              style: TextStyle(color: colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -82,62 +139,32 @@ class _WebsiteTemplatesPageState extends State<WebsiteTemplatesPage> {
       ),
       body: Consumer<WebsiteTemplateProvider>(
         builder: (context, provider, _) {
-          if (provider.isLoading && provider.templates.items.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (provider.error != null && provider.templates.items.isEmpty) {
-            return ModuleErrorStateWidget(
-              message: provider.error!,
-              onRetry: () => provider.loadTemplates(),
-            );
-          }
           final items = provider.templates.items;
-          if (items.isEmpty) {
-            return Center(child: Text(l10n.websitesTemplateEmpty));
-          }
-          return RefreshIndicator(
-            onRefresh: () => provider.loadTemplates(),
-            child: ListView.separated(
-              padding: AppDesignTokens.cardPadding,
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return Card(
-                  child: ListTile(
-                    title: Text(item.name),
-                    subtitle: Text(
-                      '${item.type} · ${item.remark.isEmpty ? item.createdAt : item.remark}',
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.play_arrow_outlined),
-                          tooltip: l10n.websitesTemplateGenerate,
-                          onPressed: () => openRouteRespectingShell(
-                            context,
-                            AppRoutes.websiteTemplateOutputCreate,
-                            arguments: <String, dynamic>{
-                              'templateId': item.id,
-                            },
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined),
-                          tooltip: l10n.websitesTemplateEdit,
-                          onPressed: () => _openForm(templateId: item.id),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          tooltip: l10n.commonDelete,
-                          onPressed: () => _delete(item.id, item.name),
-                        ),
-                      ],
-                    ),
+          final hasItems = items.isNotEmpty;
+          return AsyncStatePageBodyWidget(
+            isLoading: provider.isLoading && !hasItems,
+            errorMessage: !hasItems ? provider.error : null,
+            isEmpty: !hasItems && provider.error == null,
+            onRetry: () => provider.loadTemplates(),
+            emptyTitle: l10n.websitesTemplateEmpty,
+            emptyIcon: Icons.description_outlined,
+            child: PartialErrorToastListener(
+              errorMessage: hasItems ? provider.error : null,
+              hasCachedData: hasItems,
+              onRetry: () => provider.loadTemplates(),
+              child: RefreshIndicator(
+                onRefresh: () => provider.loadTemplates(),
+                child: AdaptiveWidthContainer(
+                  maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+                  child: ListView.separated(
+                    padding: AppDesignTokens.cardPadding,
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) =>
+                        _buildTemplateCard(items[index]),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           );
         },
