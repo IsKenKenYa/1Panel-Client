@@ -45,7 +45,7 @@
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
 | 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；逐页像素级对照未做 | 4 | 4 | 2 | 0.50 | 可开始 |
 | 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `Theme/DesignTokens.xaml` 已生成未挂 `App.xaml`，`MainWindow` 仍用默认样式 | 4 | 3 | 3 | 0.44 | 阻塞（本机无 `dotnet` 与 Windows 环境） |
-| 7 | HarmonyOS 深色模块图标对比度与 4/8/12 栅格 | 深色卡片上 `moduleSettings` 等低于 3:1；现有页面为列表布局 | 3 | 3 | 2 | 0.50 | 待确认（需要设计确认栅格适用范围） |
+| 7 | HarmonyOS 4/8/12 栅格 | 深色模块图标对比度已在 E-109 校正；现有页面为列表布局 | 3 | 3 | 2 | 0.50 | 待确认（需要设计确认栅格适用范围） |
 | 8 | 表单入口缺口：负载均衡创建/编辑/源文件、重定向、基础认证 | Flutter 轨道仅提供列表管理与删除 | 3 | 4 | 2 | 0.38 | 可开始（需先对照上游表单字段） |
 | 9 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
 | 10 | 桌面紧凑密度下按钮命中区降到 44 | 触控目标低于 48 的无障碍基线 | 2 | 2 | 2 | 0.50 | 待确认（产品） |
@@ -3184,7 +3184,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，124.3 秒（略高于 120 秒线，属既有波动；同一轮另三次为 112.9 / 135.3 / 142.9 秒） |
 | `test_runner ui` | 1034 通过、0 跳过、0 失败，107.9 秒 |
 
-**留待后续的 Minor**：工作区包没有包内独立测试；HarmonyOS 深色卡片上部分模块图标对比度低于 3:1。其余展示与测试项已在 E-104 处理。
+**留待后续的 Minor**：工作区包没有包内独立测试；HarmonyOS 深色模块图标对比度在 E-109 处理。其余展示与测试项已在 E-104 处理。
 
 ### E-104 展示细节收口与 reduceMotion 回归补强（2026-12-15）
 
@@ -3333,6 +3333,30 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 **结论**：Flutter 轨道的网站配置表单入口（负载均衡、重定向、基础认证全局与路径）已补齐。
 
+### E-109 HarmonyOS 深色模块图标对比度校正（2026-12-15）
+
+**痛点**：E-103 审查发现 `HarmonyModulesPage.ets` 的模块图标直接使用 `DesignTokens.module*` 的单一色值，在 HarmonyOS 深色卡片 `#1B1E23` 上 `moduleSettings`、`moduleApps`、`moduleAi` 的对比度约为 2.21:1、2.66:1、2.93:1，低于 3:1。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `ohos/entry/src/main/ets/native_ui/modules/HarmonyModulesPage.ets` | 新增 `@StorageLink('harmonyThemeMode')` 与 `common.UIAbilityContext.config.colorMode` 判断深色模式；新增相对亮度计算、向白色混合与 `accessibleAccent`：深色模式且亮度低于 0.2 时按 0.1 步进向白色提亮直到亮度不低于 0.2（相对 `#1B1E23` 约 3.6:1），浅色模式与已达标的深色保留令牌原值；`iconColor` 对无 accent 的入口仍用 `sys.color.icon_primary`，有 accent 的经 `accessibleAccent` 输出 |
+| `test/scripts/check_harmony_design_guards.dart` | 新增规则：`HarmonyModulesPage.ets` 必须包含 `accessibleAccent(` 与 `isDarkMode(`，防止模块图标颜色绕过深色对比度校正 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| Flutter-OH 发布构建 | `✓ Built build/ohos/hap/entry-default-signed.hap (47.6MB)`，磁盘占用 45M；构建后切回官方 SDK 并 `pub get`，`pubspec.lock` 无变化 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，22.7 秒 |
+| `check_harmony_design_guards` | 通过，94 个 ArkTS 文件 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，99.0 秒 |
+| `test_runner ui` | 1060 通过、0 跳过、0 失败，87.0 秒 |
+
+**剩余 Minor**：工作区包没有包内独立测试；HarmonyOS 4/8/12 栅格待设计确认适用范围。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3349,7 +3373,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十九次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / **100.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / **99.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
 | UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1060 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
@@ -3378,7 +3402,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 以 `strokeAlignOutside` 画在控件边界外侧，主色填充按钮上与页面底色保持对比；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91、E-103）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并双向核对模块徽标色镜像，17 个模块色覆盖功能模块、系统控制入口与「更多」抽屉（E-88、E-90、E-103） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；其余模块逐页对照仍待做 |
-| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，HAP 构建通过（E-99）。Windows 轨道未启动（本机无 `dotnet`） |
+| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，HAP 构建通过（E-99、E-109）。Windows 轨道未启动（本机无 `dotnet`） |
 
 ### 本轮自己的改动带来的两处阈值变化
 
