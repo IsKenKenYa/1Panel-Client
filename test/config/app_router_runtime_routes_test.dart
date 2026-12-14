@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/config/app_router.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_detail_args.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_form_args.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
+import 'package:onepanel_client/data/models/runtime_detail_args.dart';
+import 'package:onepanel_client/data/models/runtime_form_args.dart';
+import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';

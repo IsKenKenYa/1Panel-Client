@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/host_assets/pages/host_diagnostics_page.dart';
 import 'package:onepanel_client/features/logs/pages/system_log_entries_page.dart';
 import 'package:onepanel_client/features/openresty/pages/openresty_source_editor_page.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
+import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/pages/node_modules_page.dart';
 import 'package:onepanel_client/features/runtimes/pages/node_scripts_page.dart';
 import 'package:onepanel_client/features/runtimes/pages/php_config_page.dart';

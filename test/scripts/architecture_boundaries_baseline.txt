@@ -37,5 +37,8 @@ feature_to_shell 0
 # 从 features/terminal 取模型，核心层对功能层的依赖由 126 降到 124。
 # 2026-12-14：网站证书服务迁入 lib/core/services/website 后，四个核心通道文件
 # 不再从 features/websites 取服务，核心层对功能层的依赖由 124 降到 120。
-core_to_features 120
+# 2026-12-14：运行时模型迁入 lib/data/models、运行时服务迁入
+# lib/core/services/runtimes 后，四个核心通道文件的 9 处 import 改为引用
+# 数据层与核心层，核心层对功能层的依赖由 120 降到 111。
+core_to_features 111
 feature_reexport_core 0

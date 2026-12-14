@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:onepanel_client/core/services/runtimes/runtime_service.dart';
+import 'package:onepanel_client/data/models/runtime_form_args.dart';
+import 'package:onepanel_client/data/models/runtime_form_draft.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_form_args.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_form_draft.dart';
 import 'package:onepanel_client/features/runtimes/providers/runtime_form_provider.dart';
-import 'package:onepanel_client/features/runtimes/services/runtime_service.dart';
 
 class _MockRuntimeService extends Mock implements RuntimeService {}
 
