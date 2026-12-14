@@ -2818,6 +2818,48 @@ Goal 2.2 的遗留项，接 E-92 之后收文件族。原状：收藏、分享�
 
 **未改的部分**：四页刷新时会先进入加载态再清空错误，不存在「保留旧数据同时报错」的展示路径，因此未接 `PartialErrorToastListener`；分享、历史、挂载保留直接操作图标而非改成菜单；回收站状态页 `status == null` 分支在服务返回非空模型的约束下不可达，仅改为标准空态，未单独写触发用例。
 
+### E-94 网站条目卡族统一：八页（2026-12-15）
+
+Goal 2.2 的遗留项，接 E-93 之后收网站族。原状：SSL 账户、SSL 中心、模板、模板输出、负载均衡、重定向、域名管理、基础认证八页仍是裸 `Card + ListTile` 或手写加载/错误/空态；负载均衡页把 `Weight:`、`Max Fails:`、`Fail Timeout:` 写死在代码里，删除入口是同类图标按钮。
+
+**改动**（两个子代理并行，写范围互不重叠）：
+
+| 页面 | 改动 |
+| --- | --- |
+| SSL 账户 | CA、ACME、DNS 三个页签的条目改 `AppCard` + 图标徽标，保留获取、续签、下载、编辑、删除按钮与禁用判断；三个空态改 `ModuleEmptyStateWidget`；各页签内容包 `AdaptiveWidthContainer` |
+| SSL 中心 | 证书条目改 `AppCard` + 健康度徽标 + 状态标签；动作收进 `PopupMenuButton`，tooltip 用 `commonActionsMenu(主域名)`；保留筛选面板、分组标题与绑定站点操作；补 `AdaptiveWidthContainer`；新增可选 `provider` 构造参数供测试注入 |
+| 网站模板、模板输出 | 条目改 `AppCard` + 图标徽标；动作收进行标识菜单（生成输出、编辑、删除）；加载/错误/空态改骨架屏、`ModuleErrorStateWidget`、`ModuleEmptyStateWidget`，预留 `PartialErrorToastListener`；保留 FAB、AppBar 入口与确认弹窗 |
+| 负载均衡 | 条目改 `AppCard`；`Weight:`/`Max Fails:`/`Fail Timeout:` 改用既有 `websitesLoadBalanceWeightLabel`、`websitesLoadBalanceMaxFailsLabel`、`websitesLoadBalanceFailTimeoutLabel`，0 值保持 0；删除收进行标识菜单；加载/错误/空态改标准组件 |
+| 重定向、基础认证 | 条目改 `AppCard`；删除收进行标识菜单；保留确认弹窗、请求体与提示；空态改 `ModuleEmptyStateWidget`；三页新增可选 `repository` 构造参数供测试注入 |
+| 域名管理 | 条目改 `AppCard`，SSL 开关留在行内，编辑与删除收进行标识菜单；保留主域名标记、批量添加、增删改与 FAB；加载/错误/空态改用 `AsyncStatePageBodyWidget` 标准组件 |
+
+**测试**：新增 41 例；`test/features/websites` 由 89 例增到 130 例。
+
+| 文件 | 用例数 | 覆盖 |
+| --- | --- | --- |
+| `test/features/websites/pages/website_ssl_list_cards_test.dart` | 17 | 三个账户页签的空态、错误态、`AppCard` 与四个操作按钮及禁用；SSL 中心空态、错误态、筛选与行标识菜单；模板与模板输出的骨架屏、空态、错误态、行标识菜单与删除确认 |
+| `test/features/websites/pages/website_domain_list_cards_test.dart` | 24 | 负载均衡加载、数据、空态、错误重试、中英文摘要与 0 值、行标识菜单删除；重定向数据、空态、错误、删除确认与取消；域名加载、数据、SSL 开关、主域名、编辑与删除表单、FAB 新增；基础认证数据、空态、错误、删除 |
+
+**既有测试修改**：`website_ssl_accounts_page_test.dart` 第 305、335 行用 `find.ancestor(of: find.text(...), matching: find.byType(ListTile))` 定位行内删除图标，行容器换成 `AppCard` 后改为 `find.byType(AppCard)`，其余断言与 9 个用例未改。
+
+**读数**：`Card(` 由 76 降到 66，`ListTile(` 由 95 降到 85；UI 门禁由 961 增到 1002。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1150 个文件 |
+| `run_all_guards` | 30 项通过、0 失败，22.1 秒 |
+| `flutter test test/features/websites` | 130 例通过 |
+| `flutter test test/widget_test/desktop_hero_tag_policy_test.dart` | 1 例通过 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，106.7 秒（回到 120 秒以内） |
+| `test_runner ui` | 1002 通过、0 跳过、0 失败，102.5 秒 |
+
+**新发现的缺陷（本轮未修，已登记）**：`website_load_balancer_page.dart` 把接口返回的每项当作单台后端服务器读取顶层 `server`、`weight`、`maxFails`、`failTimeout`、`id`，删除请求体发送 `{'id': id}`。上游 `agent/app/dto/nginx.go` 的 `NginxUpstream` 结构为 `name`、`algorithm`、`servers[]`、`content`，`agent/app/dto/request/website.go` 的 `WebsiteLBDelete` 要求 `websiteID` 与 `name`，`agent/app/service/website_lb.go` 按 `req.Name` 删除。真实面板上该页的标题与摘要会取不到值，删除请求也会被参数校验拒绝。修复需要改数据映射与请求体，并同步重写本轮的负载均衡数据用例，留待下一轮单独处理。
+
+**边界**：SSL 中心页筛选面板保留一个裸 `Card`，它承载到期窗口、搜索与 Provider 筛选控件，不属于条目卡；负载均衡页只有刷新与删除，重定向页只有删除确认弹窗，基础认证页只有删除，本轮未新增表单或编辑入口。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2834,8 +2876,8 @@ Goal 2.2 的遗留项，接 E-92 之后收文件族。原状：收藏、分享�
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | **未达成（近期波动）** | 并发 4 后中位 102.7 秒（E-63）；最近实测 133.4 / 136.9 / 169.4 秒，缓存就绪后再跑 124.6 秒，用例 1975 通过，仍略高于 120 秒目标 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，86 至 116 秒，用例 919 通过（E-30、E-63、E-89、E-91） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近五次 133.4 / 136.9 / 169.4 / 151.1 / **106.7** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，86 至 116 秒，用例 1002 通过（E-30、E-63、E-89、E-91、E-94） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -2862,7 +2904,7 @@ Goal 2.2 的遗留项，接 E-92 之后收文件族。原状：收藏、分享�
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
-| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93），「一屏多条目」列表卡族还剩网站、数据库子页两族 |
+| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94），「一屏多条目」列表卡族只剩数据库子页 |
 | 三套原生轨道材质升级 | 未启动 | 需产品与平台侧决策 |
 
 ### 本轮自己的改动带来的两处阈值变化
