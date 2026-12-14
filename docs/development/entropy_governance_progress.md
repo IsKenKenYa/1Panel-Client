@@ -1987,6 +1987,36 @@ Goal A3 点名的六个高频模块（containers、apps、websites、databases�
 | `test_runner unit` | 1964 通过、4 跳过、0 失败 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败 |
 
+### E-70 高频自绘曲线重绘隔离（2026-12-14）
+
+Goal A1 要求「实时监控曲线、进度条用 `RepaintBoundary` 隔离重绘」。全仓原本只有 `monitor_chart.dart` 一处隔离，四类高频自绘图形都裸露在父级重绘范围内。
+
+| 位置 | 图形 |
+| --- | --- |
+| `vm_sparkline.dart` | 虚拟机监控弹层的走势曲线 |
+| `metric_card.dart`（两处） | 指标卡走势线与平滑面积图 |
+| `server_bento_metrics.dart` | 服务器 Bento 半弧仪表 |
+
+四处只加包裹层，绘制逻辑、尺寸、颜色、动画均未改动。`lib/` 内 `RepaintBoundary` 从 1 处增到 5 处。
+
+**调用链确认无重复隔离**：`VmSparkline` 由虚拟机监控弹层使用，`SmoothAreaChart` 由仪表盘网速卡使用，`MetricCard` 与 Bento 仪表所在位置都没有外层隔离。
+
+**测试写法的调整**：最初想用 `find.ancestor(of: CustomPaint, matching: RepaintBoundary)` 断言，实测 Flutter 框架自身在这些测试树里已插入多个 `RepaintBoundary` 祖先，候选数分别是 13、3、6 个，数量断言必然失败且分不清是我们加的那一层。改为断言目标 `CustomPaint` 最近的一个祖先类型，语义相同且结果唯一。
+
+**反向验证**：临时去掉 `vm_sparkline.dart` 的包裹层重跑用例，输出 `Expected: <Instance of 'RepaintBoundary'> / Actual: Semantics:<...>` 并失败；恢复后通过。说明断言能识别缺失，不是自我安慰。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 虚拟机、服务器、共享组件、仪表盘用例 | 236 例通过（新增 3 例，另有一处断言追加） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | **901** 通过、0 跳过、0 失败（新增 3 例为 widget 用例，计入 UI 门禁） |
+
+**工作区出现未跟踪目录**：`.scratch/`、`design/kenpanel-design-system/{icons,tools,scripts}` 在 15:38 至 15:39 之间出现，时间落在这轮子代理的执行窗口内，但子代理报告它未创建这些内容。我无法确认来源，按「不自行删除他人在途产物」处理：不提交、不删除、在此记录。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
