@@ -6,7 +6,7 @@ import 'package:mime/mime.dart';
 import 'package:onepanel_client/core/platform/services/platform_file_service.dart';
 
 import '../../../data/repositories/files_repository.dart';
-import '../../../features/files/services/file_browser_service.dart';
+import 'package:onepanel_client/core/services/files/file_browser_service.dart';
 import '../../config/api_constants.dart';
 import '../../network/api_client_manager.dart';
 import '../../services/logger/logger_service.dart';

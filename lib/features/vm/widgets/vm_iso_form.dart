@@ -7,7 +7,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/platform/services/platform_file_service.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
-import 'package:onepanel_client/features/files/services/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_panel.dart';
 

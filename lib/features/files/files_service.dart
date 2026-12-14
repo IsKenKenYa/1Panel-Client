@@ -1,10 +1,10 @@
 import '../../data/models/file_models.dart';
 import '../../core/config/api_config.dart';
 import '../../data/repositories/files_repository.dart';
-import 'services/file_browser_service.dart';
-import 'services/file_preview_service.dart';
-import 'services/file_recycle_service.dart';
-import 'services/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/files/file_browser_service.dart';
+import 'package:onepanel_client/core/services/files/file_preview_service.dart';
+import 'package:onepanel_client/core/services/files/file_recycle_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 
 class FilesService {
   FilesService({

@@ -13,7 +13,7 @@ import '../../data/repositories/model_downloader_repository.dart';
 import '../../features/ai/ai_repository.dart';
 import '../../features/ai/agents/agents_repository.dart';
 import '../../features/ai/mcp_server_service.dart';
-import '../../features/files/services/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 import '../../features/vm/vm_service.dart';
 import '../config/api_config.dart';
 import '../platform/services/platform_file_service.dart';

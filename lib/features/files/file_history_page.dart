@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/files/services/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 
 /// File history & version restore page.
 /// Mirrors frontend's file history tab: view/restore/delete file versions.
