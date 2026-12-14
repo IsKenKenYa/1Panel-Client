@@ -6,7 +6,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/script_library_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/features/script_library/providers/script_library_provider.dart';
-import 'package:onepanel_client/features/script_library/services/script_library_service.dart';
+import 'package:onepanel_client/core/services/script_library/script_library_service.dart';
 
 class _MockScriptLibraryService extends Mock implements ScriptLibraryService {}
 

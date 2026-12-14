@@ -3,7 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/ssh_cert_models.dart';
 import 'package:onepanel_client/features/ssh/providers/ssh_certs_provider.dart';
-import 'package:onepanel_client/features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 
 class _MockSshService extends Mock implements SSHService {}
 

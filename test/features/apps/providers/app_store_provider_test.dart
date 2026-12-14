@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 import 'package:onepanel_client/features/apps/providers/app_store_provider.dart';
 
 class _MockAppService extends Mock implements AppService {}

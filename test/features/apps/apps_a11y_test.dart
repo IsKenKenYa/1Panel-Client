@@ -7,7 +7,7 @@ import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 import 'package:onepanel_client/features/apps/apps_page.dart';
 import 'package:onepanel_client/features/apps/widgets/installed_app_card.dart';
 import 'package:onepanel_client/features/apps/widgets/installed_apps_view.dart';

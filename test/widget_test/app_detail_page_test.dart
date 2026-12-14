@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/features/apps/app_detail_page.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';

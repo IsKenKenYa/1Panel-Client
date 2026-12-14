@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/openresty_models.dart';
 import 'package:onepanel_client/features/openresty/providers/openresty_provider.dart';
-import 'package:onepanel_client/features/openresty/services/openresty_service.dart';
+import 'package:onepanel_client/core/services/openresty/openresty_service.dart';
 import 'package:onepanel_client/shared/security_gateway/security_gateway_snapshot_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

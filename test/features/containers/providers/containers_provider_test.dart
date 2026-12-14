@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/container_extension_models.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
-import 'package:onepanel_client/features/containers/container_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 import 'package:onepanel_client/features/containers/containers_provider.dart';
 
 class MockContainerService extends Mock implements ContainerService {}

@@ -7,7 +7,7 @@ import 'package:onepanel_client/data/models/ssh_cert_models.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/ssh/pages/ssh_certs_page.dart';
 import 'package:onepanel_client/features/ssh/providers/ssh_certs_provider.dart';
-import 'package:onepanel_client/features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

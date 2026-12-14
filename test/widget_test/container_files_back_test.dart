@@ -6,7 +6,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/container_docker_models.dart';
 import 'package:dio/dio.dart';
 import 'package:onepanel_client/features/containers/pages/container_files_page.dart';
-import 'package:onepanel_client/features/containers/container_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 class _MockContainerV2Api extends Mock implements ContainerV2Api {}
