@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:onepanel_client/api/v2/compose_v2.dart';
 import 'package:onepanel_client/api/v2/container_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_cache.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
@@ -7,16 +11,29 @@ import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
 import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
+/// 容器模块的数据来源：容器、镜像、网络、卷、仓库与编排项目。
+///
+/// 配置类只读查询按服务器标识与参数缓存；写操作成功后按前缀失效本模块缓存。
 class ContainerRepository {
   ContainerRepository({
     ApiClientManager? clientManager,
     ContainerV2Api? api,
+    ReadQueryCache? cache,
   })  : _clientManager = clientManager ?? ApiClientManager.instance,
-        _api = api;
+        _api = api,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
+  final ReadQueryCache _cache;
   ContainerV2Api? _api;
   ComposeV2Api? _composeApi;
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'containers', resource);
+
+  Future<void> _invalidate() async {
+    _cache.invalidatePrefix(_key(await readQueryServerKey(), ''));
+  }
 
   /// 取容器客户端。未配置服务器时 [ApiClientManager] 抛出
   /// [NoServerConfiguredException]，调用方按类型处理即可。
@@ -34,9 +51,20 @@ class ContainerRepository {
     int page = 1,
     int pageSize = 100,
   }) async {
-    final api = await _ensureComposeApi();
-    final response = await api.listComposes(page: page, pageSize: pageSize);
-    return response.data ?? emptyPageResult<ComposeProject>();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<ComposeProject>>(
+      key: _key(
+        serverKey,
+        'composePage|${jsonEncode(<String, int>{'page': page, 'pageSize': pageSize})}',
+      ),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureComposeApi();
+        final response =
+            await api.listComposes(page: page, pageSize: pageSize);
+        return response.data ?? emptyPageResult<ComposeProject>();
+      },
+    );
   }
 
   /// 新建 Compose 项目。
@@ -48,14 +76,22 @@ class ContainerRepository {
   ) async {
     final api = await _ensureComposeApi();
     final response = await api.createCompose(request);
+    await _invalidate();
     return response.data;
   }
 
   /// 容器镜像列表（原始映射，供原生通道整形）。
   Future<List<Map<String, dynamic>>> listContainerImages() async {
-    final api = await ensureApi();
-    final response = await api.getAllImages();
-    return response.data ?? const <Map<String, dynamic>>[];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<Map<String, dynamic>>>(
+      key: _key(serverKey, 'images'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await ensureApi();
+        final response = await api.getAllImages();
+        return response.data ?? const <Map<String, dynamic>>[];
+      },
+    );
   }
 
   /// 推送镜像到仓库。
@@ -70,11 +106,17 @@ class ContainerRepository {
     int pageSize = 50,
     String? info,
   }) async {
-    final api = await ensureApi();
-    final response = await api.searchNetworks(
-      SearchWithPage(page: page, pageSize: pageSize, info: info),
+    final request = SearchWithPage(page: page, pageSize: pageSize, info: info);
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<Map<String, dynamic>>>(
+      key: _key(serverKey, 'networks|${jsonEncode(request.toJson())}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await ensureApi();
+        final response = await api.searchNetworks(request);
+        return response.data ?? emptyPageResult<Map<String, dynamic>>();
+      },
     );
-    return response.data ?? emptyPageResult<Map<String, dynamic>>();
   }
 
   /// 容器存储卷列表（分页）。
@@ -83,35 +125,51 @@ class ContainerRepository {
     int pageSize = 50,
     String? info,
   }) async {
-    final api = await ensureApi();
-    final response = await api.searchVolumes(
-      SearchWithPage(page: page, pageSize: pageSize, info: info),
+    final request = SearchWithPage(page: page, pageSize: pageSize, info: info);
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<Map<String, dynamic>>>(
+      key: _key(serverKey, 'volumes|${jsonEncode(request.toJson())}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await ensureApi();
+        final response = await api.searchVolumes(request);
+        return response.data ?? emptyPageResult<Map<String, dynamic>>();
+      },
     );
-    return response.data ?? emptyPageResult<Map<String, dynamic>>();
   }
 
   /// 读取容器表单，保留上游未建模的字段。
   Future<Map<String, dynamic>> loadContainerForm(String name) async {
-    final api = await ensureApi();
-    final response = await api.getContainerForm(name);
-    return response.data?.toJson() ?? const <String, dynamic>{};
+    final serverKey = await readQueryServerKey();
+    return _cache.run<Map<String, dynamic>>(
+      key: _key(serverKey, 'form|$name'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await ensureApi();
+        final response = await api.getContainerForm(name);
+        return response.data?.toJson() ?? const <String, dynamic>{};
+      },
+    );
   }
 
   /// 以表单字段创建容器。表单里未建模的可选项经 `ContainerOperate.extra` 透传。
   Future<void> createContainerFromForm(Map<String, dynamic> payload) async {
     final api = await ensureApi();
     await api.createContainer(ContainerOperate.fromJson(payload));
+    await _invalidate();
   }
 
   /// 以表单字段更新容器。
   Future<void> updateContainerFromForm(Map<String, dynamic> payload) async {
     final api = await ensureApi();
     await api.updateContainer(ContainerOperate.fromJson(payload));
+    await _invalidate();
   }
 
   Future<void> tagImage(ImageTag request) async {
     final api = await ensureApi();
     await api.tagImage(request);
+    await _invalidate();
   }
 
   Future<void> saveImage(ImageSave request) async {
@@ -122,6 +180,7 @@ class ContainerRepository {
   Future<void> loadImage(ImageLoad request) async {
     final api = await ensureApi();
     await api.loadImage(request);
+    await _invalidate();
   }
 
   /// 查看容器或 Compose 项目内容（上游 `/containers/inspect` 返回文本）。
@@ -174,9 +233,16 @@ class ContainerRepository {
   Future<PageResult<ContainerRepo>> searchContainerRepos(
     SearchWithPage request,
   ) async {
-    final api = await ensureApi();
-    return (await api.searchContainerRepos(request)).data ??
-        emptyPageResult<ContainerRepo>();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<ContainerRepo>>(
+      key: _key(serverKey, 'repos|${jsonEncode(request.toJson())}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await ensureApi();
+        return (await api.searchContainerRepos(request)).data ??
+            emptyPageResult<ContainerRepo>();
+      },
+    );
   }
 
   Future<Map<String, dynamic>> loadRepoStatus(int id) async {
