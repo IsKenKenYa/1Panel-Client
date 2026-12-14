@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import '../../../data/models/monitor_models.dart';
 
 /// 监控折线图组件
@@ -58,7 +59,7 @@ class _MonitorChartState extends State<MonitorChart>
     super.initState();
     _tooltipController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: AppDesignTokens.motionFast,
     );
   }
 
@@ -99,7 +100,11 @@ class _MonitorChartState extends State<MonitorChart>
         }
         _tapPosition = localPosition;
       });
-      _tooltipController.forward();
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _tooltipController.value = 1.0;
+      } else {
+        _tooltipController.forward();
+      }
     }
   }
 

@@ -98,7 +98,9 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
           label: widget.title,
           child: AnimatedRotation(
             turns: _isExpanded ? 0.5 : 0,
-            duration: const Duration(milliseconds: 200),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppDesignTokens.motionFast,
             child: const Icon(Icons.keyboard_arrow_down_rounded),
           ),
         ),
@@ -136,7 +138,9 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
             ),
           AnimatedSize(
             alignment: Alignment.topCenter,
-            duration: const Duration(milliseconds: 200),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppDesignTokens.motionFast,
             child: !_isExpanded
                 ? const SizedBox.shrink()
                 : timeSeries == null || timeSeries.data.isEmpty
