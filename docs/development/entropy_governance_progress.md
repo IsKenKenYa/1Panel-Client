@@ -1081,6 +1081,40 @@
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，111.5 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，96.9 秒 |
 
+### E-43 Release 冷启动基准复测（2026-12-14）
+
+交接记录里的「Release headless 冷启动 14.3 秒降至 0.51–0.59 秒」在本轮工期内没有复测过。本轮做一次真实测量，给审计包补上可核验数据。
+
+**测量条件**：`flutter build macos --release --dart-define=STARTUP_BENCH=true` 增量构建 73.8 秒；产物 121.8MB（`du -sh` 116M）；本机 Apple M4 十核 16GB，macOS 27.3；构建为 ad-hoc 未签名，entitlements 未生效。
+
+**三次冷启动原始日志**：
+
+```
+startupBench engineReady=0ms settingsReady=37ms firstFrame=37ms postFrameReady=37ms
+startupBench engineReady=0ms settingsReady=41ms firstFrame=41ms postFrameReady=41ms
+startupBench engineReady=6ms settingsReady=56ms firstFrame=56ms postFrameReady=56ms
+```
+
+| 指标 | 三次值 | 中位数 | 最大值 |
+| --- | --- | --- | --- |
+| `engineReady` | 0、0、6 ms | 0 ms | 6 ms |
+| `settingsReady`（headless 就绪） | 37、41、56 ms | 41 ms | 56 ms |
+| 端到端（`open` 到日志行） | 400、430、557 ms | 430 ms | 557 ms |
+
+**关于「0.51–0.59 秒」这条记录的口径**：本次端到端 400–557 毫秒与它接近，而 Dart 侧 headless 就绪只有 37–56 毫秒，两者差一个数量级。这说明旧记录统计的是端到端时间，不是 Dart 计时。旧记录没有附测量方法，本轮只能给出这个推断，无法确认。
+
+**一个必须说明的口径问题**：headless 模式下 Flutter 不调用 `runApp`，界面由 SwiftUI 原生壳承担，日志里的 `firstFrame` 实际等于 headless 就绪，**不包含任何渲染耗时**。要看真实首帧必须测 MDUI3 模式或原生壳首帧，本轮没测。
+
+**构建产物构成**：`.app` 121.8MB；可执行文件 33.8MiB（通用二进制，含 x86_64 与 arm64）；Dart AOT 快照 49MiB。
+
+**测量局限**：
+
+- 三次启动前负载为 2.59、17.25、8.23，`settingsReady` 与负载没有单调关系，样本量不足以归因。
+- `engineReady` 只覆盖 Dart `main()` 内到 `ensureInitialized()` 返回的区间，进程创建、dyld、`MainFlutterWindow` 里的引擎初始化都在它之前。
+- 进程级冷启动成立（每次 `pgrep` 前后均为空），但系统文件缓存是热的，未执行 `sudo purge`；LaunchServices 也缓存了应用信息。
+- ad-hoc 未签名导致没有沙箱容器，日志写在非沙箱路径；正式签名并启用沙箱后，启动阶段会多出沙箱初始化开销，日志目录也会变。
+- 旧记录里的 14.3 秒起点无法核验：复测它要取出旧提交构建，而本仓禁止切换提交。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
