@@ -141,27 +141,18 @@ class RuntimeSummaryCardWidget extends StatelessWidget {
               if (canStart)
                 FilledButton.tonalIcon(
                   onPressed: onStart,
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.play_arrow_rounded, size: 16),
                   label: Text(l10n.runtimeActionStart),
                 ),
               if (canStop)
                 OutlinedButton.icon(
                   onPressed: onStop,
-                  style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.stop_rounded, size: 16),
                   label: Text(l10n.runtimeActionStop),
                 ),
               if (canRestart)
                 FilledButton.tonalIcon(
                   onPressed: onRestart,
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.restart_alt_rounded, size: 16),
                   label: Text(l10n.runtimeActionRestart),
                 ),

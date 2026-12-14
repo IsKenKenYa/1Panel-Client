@@ -87,16 +87,12 @@ class ProcessSummaryCardWidget extends StatelessWidget {
             children: <Widget>[
               FilledButton.tonalIcon(
                 onPressed: onOpenDetail,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.info_outline, size: 16),
                 label: Text(l10n.operationsProcessDetailTitle),
               ),
               OutlinedButton.icon(
                 onPressed: onStop,
                 style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
                   foregroundColor: scheme.error,
                 ),
                 icon: const Icon(Icons.stop_circle_outlined, size: 16),

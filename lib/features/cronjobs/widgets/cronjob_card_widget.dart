@@ -143,17 +143,11 @@ class CronjobCardWidget extends StatelessWidget {
             children: <Widget>[
               OutlinedButton.icon(
                 onPressed: onOpenRecords,
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.history_rounded, size: 16),
                 label: Text(l10n.cronjobsRecordsAction),
               ),
               FilledButton.tonalIcon(
                 onPressed: onHandleOnce,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.play_arrow_rounded, size: 16),
                 label: Text(l10n.cronjobsHandleOnceAction),
               ),

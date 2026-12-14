@@ -34,7 +34,6 @@ class SshSessionCardWidget extends StatelessWidget {
       trailing: OutlinedButton(
         onPressed: onDisconnect,
         style: OutlinedButton.styleFrom(
-          visualDensity: VisualDensity.compact,
           foregroundColor: scheme.error,
         ),
         child: Text(l10n.commonStop),

@@ -113,17 +113,11 @@ class ScriptLibraryCardWidget extends StatelessWidget {
             children: <Widget>[
               OutlinedButton.icon(
                 onPressed: onViewCode,
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.visibility_outlined, size: 16),
                 label: Text(l10n.scriptLibraryViewCodeAction),
               ),
               FilledButton.tonalIcon(
                 onPressed: onRun,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.play_arrow_rounded, size: 16),
                 label: Text(l10n.scriptLibraryRunAction),
               ),
