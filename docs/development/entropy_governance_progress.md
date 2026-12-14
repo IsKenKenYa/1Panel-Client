@@ -2047,6 +2047,28 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner unit` | 1964 通过、4 跳过、0 失败 |
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
+### E-72 引导浮层迁入共享组件，横向依赖降到 29 条（2026-12-14）
+
+`server` 对 `onboarding` 有 2 处 import，只为用 `CoachMarkOverlay` 与 `CoachMarkStep`。这两个类只依赖 Flutter、i18n 与设计令牌，属于通用浮层，放在 onboarding 模块下导致 server 反向依赖。
+
+**改动**：整个文件迁到 `lib/shared/widgets/coach_mark_overlay.dart`，三处 import 同步（`server_list_view_model.dart`、`server_list_view.dart`、`onboarding_a11y_test.dart`），旧文件删除。
+
+**顺带修掉一处隐式动态类型**：文件里 `_buildBubble` 的 `l10n` 参数声明为 `dynamic`，迁到 shared 后 `Text(l10n.onboardingSkip)` 报参数类型不可赋值。改为 `AppLocalizations l10n`。这个 `dynamic` 原本就让编译期的类型检查失效，属于隐患。
+
+**读数变化**：横向依赖 30 条边、35 处 import 降到 **29 条边、33 处 import**。基线文件删除对应行并补记迁移说明，`cross_feature_dependencies.md` 将该行标为已完成。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_cross_feature_imports` | 29 条边、33 处 import |
+| `check_unreferenced_files` | 通过，无孤立文件 |
+| 引导与服务器用例 | 71 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2074,7 +2096,7 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
 | `core_to_features ≤ 40` | **未达成** | 当前 126，需先定 `containers/orchestration` 合并方案 |
-| `cross_feature ≤ 15 条边` | **未达成** | 当前 30 条边、35 处 import，同上 |
+| `cross_feature ≤ 15 条边` | **未达成** | 当前 29 条边、33 处 import（E-72 又减 1 条），其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |

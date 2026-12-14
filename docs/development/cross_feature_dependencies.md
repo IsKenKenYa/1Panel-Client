@@ -46,7 +46,7 @@
 | `settings` | `monitoring/monitoring_provider.dart` | 1 | 双向 | 监控设置归口后再单向引用 |
 | `monitoring` | `settings/monitor_settings_page.dart` | 1 | 双向 | 同上 |
 | `onboarding` | `server/panels/panel_presentation.dart` | 1 | 上移 | 已完成（E-03）：面板呈现与模块分区迁入 `lib/shared/panels` |
-| `server` | `onboarding/coach_mark_overlay.dart` | 2 | 双向 | 引导层迁到 `lib/shared/widgets` |
+| `server` | `onboarding/coach_mark_overlay.dart` | 2 | 已完成 | E-72：引导浮层迁入 `lib/shared/widgets/coach_mark_overlay.dart` |
 | `websites` | `security_gateway/providers/security_gateway_center_provider.dart` | 1 | 双向 | 安全网关 Provider 上移，或改由路由注入 |
 | `security_gateway` | `websites/services/website_certificate_service.dart` | 1 | 双向 | 同上 |
 | `apps` | `containers/container_service.dart` | 1 | 合理 | 应用详情需要容器状态，保持单向 |
