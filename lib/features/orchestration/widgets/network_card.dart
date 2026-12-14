@@ -149,7 +149,7 @@ class NetworkCard extends StatelessWidget {
             IconButton(
               onPressed: () => _showDetailsSheet(context),
               icon: const Icon(Icons.info_outlined),
-              tooltip: l10n.commonMore,
+              tooltip: l10n.commonActionsMenu(network.name),
             ),
             IconButton(
               tooltip: context.l10n.commonDelete,

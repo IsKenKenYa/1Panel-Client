@@ -122,7 +122,7 @@ class VolumeCard extends StatelessWidget {
             IconButton(
               onPressed: () => _showDetailsSheet(context),
               icon: const Icon(Icons.info_outlined),
-              tooltip: l10n.commonMore,
+              tooltip: l10n.commonActionsMenu(volume.name),
             ),
             IconButton(
               tooltip: context.l10n.commonDelete,

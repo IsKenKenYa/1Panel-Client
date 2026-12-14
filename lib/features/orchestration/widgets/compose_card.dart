@@ -36,7 +36,7 @@ class ComposeCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: l10n.commonMore,
+                  tooltip: l10n.commonActionsMenu(compose.name),
                   onPressed: () => ComposeCardDialogs.showDetailsSheet(
                     context,
                     compose: compose,
@@ -121,7 +121,7 @@ class ComposeCard extends StatelessWidget {
                   label: Text(l10n.commonRestart),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: l10n.commonMore,
+                  tooltip: l10n.commonActionsMenu(compose.name),
                   onSelected: (value) {
                     if (value == 'update') {
                       ComposeCardDialogs.showComposeFormDialog(

@@ -77,7 +77,9 @@ class ImageCard extends StatelessWidget {
                   onPressed: () =>
                       ImageCardDialogs.showDetailsSheet(context, image: image),
                   icon: const Icon(Icons.info_outlined),
-                  tooltip: l10n.commonMore,
+                  tooltip: l10n.commonActionsMenu(
+                    image.tags.isNotEmpty ? image.tags.first : image.id,
+                  ),
                 ),
                 IconButton(
                   tooltip: context.l10n.commonDelete,
@@ -92,7 +94,9 @@ class ImageCard extends StatelessWidget {
                   color: theme.colorScheme.error,
                 ),
                 PopupMenuButton<String>(
-                  tooltip: l10n.commonMore,
+                  tooltip: l10n.commonActionsMenu(
+                    image.tags.isNotEmpty ? image.tags.first : image.id,
+                  ),
                   onSelected: (value) {
                     if (value == 'tag') {
                       ImageCardDialogs.showTagDialog(
