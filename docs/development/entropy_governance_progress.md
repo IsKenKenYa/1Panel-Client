@@ -1531,6 +1531,75 @@ AGENTS 把 `missing_in_client` 定为进入 API 测试阶段前的阻断项。�
 | `check_module_client_coverage.py --all` | 缺失 73 条降为 63 条，`missing_client_file` 清零 |
 | `run_all_guards` | 30 项通过、0 失败 |
 
+### E-58 接口覆盖改为按路径归属，缺失读数从 63 降到 24（2026-12-14）
+
+E-57 修掉三处归属错误后还剩 63 条缺失。本轮先核实它们是否真实缺失，抽查发现 `POST /settings/ssh`、`GET /backups/search/files`、`GET /containers/files/download`、`GET /alert/cronjob/list` 都实现在 `lib/api/v2/` 里，只是不在检查器为该模块登记的客户端文件清单中。
+
+**根本原因**：检查器用一张手写的「模块 → 客户端文件」映射表决定归属。端点实现在别的客户端文件时就被判成缺失。同一类错误在 E-57 已出现过一次（`compose_v2.dart` 与 `setting_v2.dart`），靠逐个补表修不完。
+
+**改法**：客户端一侧不再依赖那张映射表。
+
+- 新增全量扫描：一次性读取 `lib/api/v2/*.dart` 全部文件，抽出签名并记录每个签名由哪些文件贡献。
+- 模块归属改为路径判定：与 Swagger 侧共用同一套 `KEYWORD_MATCHERS`、`KEYWORD_EXCLUDE_MATCHERS` 与 `_path_matches`，两侧规则完全一致。
+- 原映射表保留，仅用于报告里列出模块声明的客户端文件；实际归属由路径决定。
+
+这样「端点写在哪个客户端文件里」不再影响归属，同一语义只有一套判定规则。
+
+**读数变化**：
+
+| 阶段 | 缺失合计 |
+| --- | --- |
+| 修正前（E-57 之前） | 73 |
+| E-57 修掉三处归属错误 | 63 |
+| 本轮改为按路径归属 | **24** |
+
+模块状态也随之收敛：`auth`、`setting`、`ssl`、`file`、`host`、`website_ssl`、`dashboard`、`group`、`website`、`system_ssl` 之外，其余模块全部对齐。
+
+**剩余 24 条按模块**：
+
+| 模块 | 缺失 | 模块 | 缺失 |
+| --- | --- | --- | --- |
+| auth | 8 | dashboard | 1 |
+| setting | 3 | group | 1 |
+| ssl | 3 | website | 1 |
+| file | 2 | system_ssl | 1 |
+| host | 2 | website_ssl | 2 |
+
+不同路径共 16 条：
+
+```
+GET  /dashboard/base/{var}/{var}
+GET  /files/share/check
+GET  /hosts/diagnostics/goroutines
+GET  /hosts/diagnostics/summary
+POST /core/auth/api/update
+POST /core/auth/expired/reset
+POST /core/auth/mfalogin
+POST /core/auth/passkey/begin
+POST /core/auth/passkey/del
+POST /core/auth/passkey/finish
+POST /core/auth/passkey/register/begin
+POST /core/auth/passkey/register/finish
+POST /core/settings/ssl/reload
+POST /files/chunkdownload
+POST /settings/description/save
+POST /settings/search
+POST /websites/group/change
+POST /websites/ssl/import
+POST /websites/ssl/push
+```
+
+**逐条核实了三条样本**：`auth_v2.dart` 只有 `POST /core/auth/passkey/list`，没有 `begin`、`finish`、`register/*` 与 `del`；`websites/ssl/import` 与 `settings/description/save` 在全仓客户端里都不存在。这三处是真实缺口，不是再次归属错误。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `check_module_client_coverage.py --all` | 缺失 63 条降到 24 条，退出码 2（仍有真实缺口） |
+| `run_all_guards` | 30 项通过、0 失败 |
+
+**B26 台账记录仍需更正**：那条写着「missing_in_client 全清零」。用修正后的检查器在同一快照上重跑，结果是 24 条真实缺口。收口前必须按当前口径重写该条的证据。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
