@@ -274,6 +274,13 @@ Future<List<String>> _tappableNames(WidgetTester tester) async {
   return names;
 }
 
+/// 行内操作菜单的名称以所属账户区分，形如 `Actions for backup-s3`。
+List<String> _rowMenuNames(List<String> names) {
+  return names
+      .where((name) => name.startsWith('Actions for '))
+      .toList(growable: false);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -289,13 +296,29 @@ void main() {
       expect(names, contains('Backup Records'), reason: names.join('\n'));
       expect(names, contains('Backup Recover'), reason: names.join('\n'));
       expect(find.byType(BackupAccountCardWidget), findsNWidgets(3));
-      // 只有可编辑的账户带「更多」菜单入口，只读的 LOCAL 账户没有。
+      // 只有可编辑的账户带行内操作菜单入口，只读的 LOCAL 账户没有。
       expect(
         find.descendant(
           of: find.byType(BackupAccountCardWidget),
-          matching: find.byTooltip('More'),
+          matching: find.byTooltip('Actions for backup-s3'),
         ),
-        findsNWidgets(2),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BackupAccountCardWidget),
+          matching: find.byTooltip('Actions for backup-onedrive'),
+        ),
+        findsOneWidget,
+      );
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(2), reason: names.join('\n'));
+      expect(
+        menuNames.toSet(),
+        equals(<String>{
+          'Actions for backup-s3',
+          'Actions for backup-onedrive',
+        }),
       );
       // 每张账户卡都给出连通性测试与文件浏览两个行内操作。
       expect(names, contains('Test connection'), reason: names.join('\n'));
@@ -382,7 +405,9 @@ void main() {
       expect(names, contains('Refresh'), reason: names.join('\n'));
       expect(names, contains('Test connection'), reason: names.join('\n'));
       expect(names, contains('Browse files'), reason: names.join('\n'));
-      expect(names, contains('More'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(2), reason: names.join('\n'));
+      expect(menuNames.toSet(), hasLength(2));
 
       final tooSmall = _violationsOfKind(
         await collectTappableA11yViolations(tester),
@@ -474,13 +499,11 @@ void main() {
         // 首张账户卡与其全部行内操作在三个断点下都必须命中。
         expect(find.byType(BackupAccountCardWidget), findsWidgets);
         expect(find.text('backup-s3'), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byType(BackupAccountCardWidget),
-            matching: find.byTooltip('More'),
-          ),
-          findsWidgets,
-        );
+        expect(names, contains('Actions for backup-s3'),
+            reason: names.join('\n'));
+        final menuNames = _rowMenuNames(names);
+        expect(menuNames, isNotEmpty, reason: names.join('\n'));
+        expect(menuNames.toSet(), hasLength(menuNames.length));
         expect(names, contains('Test connection'), reason: names.join('\n'));
         expect(names, contains('Browse files'), reason: names.join('\n'));
 

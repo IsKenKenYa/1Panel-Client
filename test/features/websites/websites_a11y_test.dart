@@ -199,6 +199,13 @@ Future<List<String>> _tappableNames(WidgetTester tester) async {
   return names;
 }
 
+/// 行内操作菜单的名称以所属站点区分，形如 `Actions for example.com`。
+List<String> _rowMenuNames(List<String> names) {
+  return names
+      .where((name) => name.startsWith('Actions for '))
+      .toList(growable: false);
+}
+
 void main() {
   group('网站列表语义标签', () {
     testWidgets('有数据状态没有可点击节点缺少语义标签', (tester) async {
@@ -220,7 +227,17 @@ void main() {
         hasLength(1),
       );
       // 三张列表卡各自带一个行内操作菜单按钮。
-      expect(names.where((name) => name == 'More'), hasLength(3));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(3));
+      expect(menuNames.toSet(), hasLength(3));
+      expect(
+        menuNames.toSet(),
+        equals(<String>{
+          'Actions for example.com',
+          'Actions for blog.example.com',
+          'Actions for docs.example.com',
+        }),
+      );
       // 三张列表卡本身也是可点击入口。
       expect(
         names.where((name) => name.startsWith('example.com')),
@@ -269,7 +286,10 @@ void main() {
       final names = await _tappableNames(tester);
       expect(names, contains('Refresh'));
       expect(names, contains('Create'));
-      expect(names.where((name) => name == 'More'), hasLength(3));
+      // 三张列表卡的菜单按站点名称区分，读屏可以逐一定位。
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(3));
+      expect(menuNames.toSet(), hasLength(3));
 
       final tooSmall = _violationsOfKind(
         await collectTappableA11yViolations(tester),
@@ -336,8 +356,9 @@ void main() {
           hasLength(1),
         );
         // 手机与平板断点在每张卡上渲染行内操作菜单，桌面断点改由右键菜单提供。
-        final menuButtons = names.where((name) => name == 'More').length;
-        expect(menuButtons, size.width >= 1024 ? 0 : 3);
+        final menuNames = _rowMenuNames(names);
+        expect(menuNames, hasLength(size.width >= 1024 ? 0 : 3));
+        expect(menuNames.toSet(), hasLength(menuNames.length));
       });
     }
   });

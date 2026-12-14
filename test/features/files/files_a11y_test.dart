@@ -215,6 +215,13 @@ Future<List<String>> _tappableNames(WidgetTester tester) async {
   return names;
 }
 
+/// 行内操作菜单的名称以所属文件区分，形如 `Actions for demo.txt`。
+List<String> _rowMenuNames(List<String> names) {
+  return names
+      .where((name) => name.startsWith('Actions for '))
+      .toList(growable: false);
+}
+
 void main() {
   group('文件管理页语义标签', () {
     testWidgets('有数据状态没有可点击节点缺少语义标签', (tester) async {
@@ -228,8 +235,19 @@ void main() {
       expect(names, contains('home'));
       expect(names, contains('Back'));
       expect(names, contains('demo-panel'));
-      // 顶栏「更多」入口加三个文件行各自的「更多」按钮。
-      expect(names.where((name) => name == 'More'), hasLength(4));
+      // 顶栏保留「更多」入口，三个文件行的菜单按文件名区分。
+      expect(names.where((name) => name == 'More'), hasLength(1));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(3));
+      expect(menuNames.toSet(), hasLength(3));
+      expect(
+        menuNames.toSet(),
+        equals(<String>{
+          'Actions for logs',
+          'Actions for demo.txt',
+          'Actions for archive.zip',
+        }),
+      );
       // 文件行本身是可点击入口，名称来自行内文本。
       expect(names, anyElement(startsWith('logs')));
       expect(names, anyElement(startsWith('demo.txt')));
@@ -335,7 +353,11 @@ void main() {
         expect(names, anyElement(startsWith('demo.txt')));
         expect(names, anyElement(startsWith('archive.zip')));
         expect(names, anyElement(startsWith('logs')));
-        expect(names.where((name) => name == 'More'), hasLength(4));
+        // 三个文件行的菜单按文件名区分，同一屏内互不相同。
+        expect(names.where((name) => name == 'More'), hasLength(1));
+        final menuNames = _rowMenuNames(names);
+        expect(menuNames, hasLength(3));
+        expect(menuNames.toSet(), hasLength(3));
       });
     }
   });
