@@ -61,7 +61,7 @@ class _FakeWebsiteConfigRepository extends WebsiteConfigRepository {
   Future<void> deleteWebsiteLoadBalancer(Map<String, dynamic> request) async {
     deletedBalancers.add(request);
     loadBalancers = loadBalancers
-        .where((item) => item['id'] != request['id'])
+        .where((item) => item['name'] != request['name'])
         .toList(growable: false);
   }
 
@@ -173,20 +173,49 @@ class _FakeWebsiteDomainService extends WebsiteDomainService {
   }
 }
 
+/// 上游 `/websites/{id}/lbs` 的真实返回结构：每项是一个命名 upstream，
+/// 内含 `name`、`algorithm`、`servers[]` 与 `content`。
 const List<Map<String, dynamic>> _loadBalancerEntries = <Map<String, dynamic>>[
   <String, dynamic>{
-    'id': 1,
-    'server': '10.0.0.1:8080',
-    'weight': 5,
-    'maxFails': 3,
-    'failTimeout': '30s',
+    'name': 'app_upstream',
+    'algorithm': 'ip_hash',
+    'servers': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'server': '10.0.0.1:8080',
+        'weight': 5,
+        'maxFails': 3,
+        'failTimeout': 30,
+        'failTimeoutUnit': 's',
+        'maxConns': 0,
+        'flag': '',
+      },
+      <String, dynamic>{
+        'server': '10.0.0.2:8080',
+        'weight': 0,
+        'maxFails': 0,
+        'failTimeout': 0,
+        'failTimeoutUnit': 's',
+        'maxConns': 0,
+        'flag': '',
+      },
+    ],
+    'content': 'upstream app_upstream {\n    server 10.0.0.1:8080 weight=5;\n}',
   },
   <String, dynamic>{
-    'id': 2,
-    'server': '10.0.0.2:8080',
-    'weight': 0,
-    'maxFails': 0,
-    'failTimeout': 0,
+    'name': 'api_upstream',
+    'algorithm': 'least_conn',
+    'servers': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'server': '10.0.0.3:8080',
+        'weight': 0,
+        'maxFails': 10,
+        'maxConns': 20,
+        'failTimeout': 0,
+        'failTimeoutUnit': 's',
+        'flag': 'backup',
+      },
+    ],
+    'content': '',
   },
 ];
 
@@ -257,7 +286,7 @@ void main() {
       expect(find.byType(AppCard), findsNothing);
     });
 
-    testWidgets('有数据时用 AppCard 渲染服务器与本地化摘要', (tester) async {
+    testWidgets('有数据时按上游结构渲染名称、算法与服务器摘要', (tester) async {
       await _pumpPage(
         tester,
         WebsiteLoadBalancerPage(
@@ -272,21 +301,36 @@ void main() {
       expect(find.byType(AppCard), findsNWidgets(2));
       expect(find.byType(Card), findsNWidgets(2), reason: '卡片只由 AppCard 提供');
       expect(find.text('demo - Load Balancer'), findsOneWidget);
-      expect(find.text('10.0.0.1:8080'), findsOneWidget);
+      expect(find.text('app_upstream'), findsOneWidget);
+      expect(find.text('api_upstream'), findsOneWidget);
+      expect(find.text('Algorithm: IP hash'), findsOneWidget);
+      expect(find.text('Algorithm: Least connections'), findsOneWidget);
       expect(find.text('10.0.0.2:8080'), findsOneWidget);
       expect(
-        find.text('Weight: 5 · Max fails: 3 · Fail timeout: 30s'),
+        find.text(
+          '10.0.0.1:8080 · Weight: 5 · Fail timeout: 30s · Max fails: 3',
+        ),
         findsOneWidget,
       );
       expect(
-        find.text('Weight: 0 · Max fails: 0 · Fail timeout: 0'),
+        find.text('10.0.0.2:8080'),
         findsOneWidget,
-        reason: '值为 0 的字段保持原值',
+        reason: '权重、失败次数与超时均为 0 时只显示地址',
       );
+      expect(
+        find.text(
+          '10.0.0.3:8080 · Max fails: 10 · Max connections: 20 · '
+          'Status strategy: Backup',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Weight: 0'), findsNothing);
+      expect(find.textContaining('Max fails: 0'), findsNothing);
+      expect(find.textContaining('Fail timeout: 0'), findsNothing);
       expect(find.textContaining('Max Fails'), findsNothing);
       expect(find.textContaining('Fail Timeout'), findsNothing);
-      expect(find.byTooltip('Actions for 10.0.0.1:8080'), findsOneWidget);
-      expect(find.byTooltip('Actions for 10.0.0.2:8080'), findsOneWidget);
+      expect(find.byTooltip('Actions for app_upstream'), findsOneWidget);
+      expect(find.byTooltip('Actions for api_upstream'), findsOneWidget);
 
       final badges = tester
           .widgetList<SectionEntryIconBadge>(
@@ -304,7 +348,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('摘要文案随语言切换为中文', (tester) async {
+    testWidgets('算法与服务器摘要随语言切换为中文', (tester) async {
       await _pumpPage(
         tester,
         WebsiteLoadBalancerPage(
@@ -317,12 +361,16 @@ void main() {
         locale: const Locale('zh'),
       );
 
+      expect(find.text('调度算法: IP 哈希'), findsOneWidget);
+      expect(find.text('调度算法: 最少连接'), findsOneWidget);
       expect(
-        find.text('权重: 5 · 最大失败次数: 3 · 失败超时: 30s'),
+        find.text('10.0.0.1:8080 · 权重: 5 · 失败超时: 30s · 最大失败次数: 3'),
         findsOneWidget,
       );
       expect(
-        find.text('权重: 0 · 最大失败次数: 0 · 失败超时: 0'),
+        find.text(
+          '10.0.0.3:8080 · 最大失败次数: 10 · 最大连接数: 20 · 状态策略: 备用',
+        ),
         findsOneWidget,
       );
       expect(find.textContaining('Max fails'), findsNothing);
@@ -373,7 +421,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('行标识菜单可触发删除并刷新列表', (tester) async {
+    testWidgets('行标识菜单经确认后按 websiteID 与 name 删除上游', (tester) async {
       final repository = _FakeWebsiteConfigRepository(
         loadBalancers: _loadBalancerEntries,
       );
@@ -386,20 +434,51 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('Actions for 10.0.0.1:8080'));
+      await tester.tap(find.byTooltip('Actions for app_upstream'));
       await tester.pumpAndSettle();
       expect(find.text('Delete'), findsOneWidget);
       expect(find.byType(ListTile), findsNothing);
 
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
+      expect(find.text('Confirm Deletion'), findsOneWidget);
+      expect(find.text('This action cannot be undone.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
 
       expect(repository.deletedBalancers, <Map<String, dynamic>>[
-        <String, dynamic>{'id': 1},
+        <String, dynamic>{'websiteID': 1, 'name': 'app_upstream'},
       ]);
       expect(find.byType(AppCard), findsOneWidget);
-      expect(find.text('10.0.0.1:8080'), findsNothing);
-      expect(find.text('10.0.0.2:8080'), findsOneWidget);
+      expect(find.text('app_upstream'), findsNothing);
+      expect(find.text('api_upstream'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('取消删除确认不发送请求', (tester) async {
+      final repository = _FakeWebsiteConfigRepository(
+        loadBalancers: _loadBalancerEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteLoadBalancerPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Actions for api_upstream'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm Deletion'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deletedBalancers, isEmpty);
+      expect(find.byType(AppCard), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
   });
