@@ -1883,6 +1883,44 @@ Goal A3 第二条要求「全部下拉刷新 / 手动刷新入口透传 forceRef
 
 **剩余待办**：`app_repository`、`firewall_repository`、`vm_repository` 三个同样缺 `forceRefresh`，性质与本轮一致，各需一轮处理。
 
+### E-67 应用与防火墙两个仓库补齐刷新穿透（2026-12-14）
+
+E-66 剩下的三个仓库里，本轮处理应用与防火墙，两个模块并行推进。
+
+**应用模块**：
+
+| 层 | 变更 |
+| --- | --- |
+| `AppRepository` | 13 个走缓存的读取全部加 `bool forceRefresh = false` |
+| `AppService` | 刷新链路用到的 7 个读取加参数并透传；标签、详情节点、连接信息等刷新不重载的读取不加，避免出现无人传值的参数 |
+| Provider | `loadApps`、`loadInstalledApps`、`loadAllInstalledApps` 加参数透传；`InstalledAppDetailProvider.refresh()` 内四处读取固定 `forceRefresh: true` |
+| 页面 | 刷新按钮、下拉刷新、空态与错误重试共 8 处传 `forceRefresh: true`；搜索提交、标签筛选、加载更多、安装完成后重载保持默认 |
+
+**防火墙模块**：
+
+| 层 | 变更 |
+| --- | --- |
+| `FirewallRepository` | 7 个走缓存的读取加参数 |
+| `FirewallV2Provider` | 五个读取方法加参数透传（`loadSettings`、`loadRuleInventory`、`loadRuleBackups`、`loadForward`、`loadDocker`） |
+| 页面 | `firewall_v2_section_page.dart` 的刷新按钮传 `forceRefresh: true` |
+
+**一处按事实收窄的范围**：子代理查证 `firewall_rule_list_provider → FirewallService.searchRules → repository.searchRules` 这条链完全直连 API，没有经过缓存。在这条链上加 `forceRefresh` 不改变任何行为，只会换来签名膨胀和一批替身同步。因此只改真正带缓存的 V2 链路，规则列表链路保持原样，理由写进报告。
+
+**测试**：替身签名同步（apps 三处、firewall 两处，含 `website_template_pages_test.dart` 里的防火墙替身）；`installed_app_detail_provider_test.dart` 与 `installed_app_detail_page_test.dart` 的 `when(...)` 补 `forceRefresh: true`，因为 `refresh()` 现在以该参数调用，mocktail 按命名参数值匹配。另补一条 `forceRefresh 绕过未过期的缓存` 用例，覆盖应用商店搜索、已安装列表、应用详情三条读取。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 应用、防火墙、仓库用例 | 125 例通过 |
+| 应用缓存用例 | 7 例通过（新增 1 例） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1961 通过、4 跳过、0 失败 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败 |
+
+**剩余待办**：`vm_repository` 一个，性质相同，单独一轮。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
