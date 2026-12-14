@@ -5,7 +5,7 @@
 - 交付物：设计令牌四端生成物（5 个）、两个工作区包、结构依赖读数、12 页面列表卡与分区卡统一、键盘焦点环、Apple 与 HarmonyOS 原生轨道改造、30 项守卫与双门禁
 - 所有命令在本机 macOS 27.3、Flutter 3.44.9、Xcode 27.2（SDK 27.2）、Flutter-OH 3.44.9+ohos-1.0.0、DevEco SDK 26.0.0 下执行；原始日志保存在 `.scratch/e100/`（已进 `.gitignore`）
 
-> 追加记录（2026-12-15，E-101 至 E-110）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，裸 `Curves.` 引用由 2 处降到 0；把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard`，手写 `Card(` 由 50 降到 40；两名只读红队分别审查 E-80 至 E-90 与 E-91 至 E-102，返修横向依赖守卫（补相对路径、删除未使用引用、迁出公共账号入口，最终 10 条边 10 处 import）、模块徽标色单一来源（模块令牌 14 → 17、MASTER 双向核对、系统控制入口与抽屉改用生成令牌、令牌总数 61）、焦点环外描对齐、基础认证删除二次确认、域名页缓存错误 Toast、系统日志空卡片、三处 `await` 后 `mounted` 校验、HarmonyOS 颜色守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色，并修正引用旧路径的文档；收口剩余展示 Minor（负载均衡窄屏摘要与未知算法、SSL CA 操作区单行、回收站状态去重）并修复零时长 `AnimatedSize` 在减弱动态折叠时的布局期异常；网站重定向与基础认证两页按上游结构还原列表映射与删除请求体，补齐新增、编辑、校验与全局启用开关；负载均衡页补齐创建、编辑、服务器条目校验与源文件原文编辑；重定向页补启用停用开关与源文件原文编辑；基础认证页增加路径规则页签、创建、编辑、删除与校验；HarmonyOS 模块入口图标在深色模式下按亮度向白色提亮到 3:1 以上并加入守卫规则；两个工作区包各补包内独立测试（缓存 11 例、令牌 4 例）并纳入单元门禁。UI 门禁用例 1019 → 1060，unit 1975 → 1990，其余验收数据与遗留边界不变。详见进度文档 E-101 至 E-110。
+> 追加记录（2026-12-15，E-101 至 E-111）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，裸 `Curves.` 引用由 2 处降到 0；把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard`，手写 `Card(` 由 50 降到 40；两名只读红队分别审查 E-80 至 E-90 与 E-91 至 E-102，返修横向依赖守卫（补相对路径、删除未使用引用、迁出公共账号入口，最终 10 条边 10 处 import）、模块徽标色单一来源（模块令牌 14 → 17、MASTER 双向核对、系统控制入口与抽屉改用生成令牌、令牌总数 61）、焦点环外描对齐、基础认证删除二次确认、域名页缓存错误 Toast、系统日志空卡片、三处 `await` 后 `mounted` 校验、HarmonyOS 颜色守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色，并修正引用旧路径的文档；收口剩余展示 Minor（负载均衡窄屏摘要与未知算法、SSL CA 操作区单行、回收站状态去重）并修复零时长 `AnimatedSize` 在减弱动态折叠时的布局期异常；网站重定向与基础认证两页按上游结构还原列表映射与删除请求体，补齐新增、编辑、校验与全局启用开关；负载均衡页补齐创建、编辑、服务器条目校验与源文件原文编辑；重定向页补启用停用开关与源文件原文编辑；基础认证页增加路径规则页签、创建、编辑、删除与校验；HarmonyOS 模块入口图标在深色模式下按亮度向白色提亮到 3:1 以上并加入守卫规则；两个工作区包各补包内独立测试（缓存 11 例、令牌 4 例）并纳入单元门禁；E-111 复测 macOS Release、iOS 模拟器 Debug 与 Web Release 构建，并重测 macOS 冷启动。UI 门禁用例 1019 → 1060，unit 1975 → 1990，其余验收数据与遗留边界不变。详见进度文档 E-101 至 E-111。
 
 ## 一、提交清单
 
@@ -60,6 +60,21 @@ run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench
 - 从 `open` 到日志行：首次 2868 ms，后续 499 ms 与 450 ms。首次启动包含构建后 LaunchServices 注册开销，因此单独看后续两次；E-43 同口径三次为 400 / 430 / 557 ms（中位 430 ms），本次后续两次与它接近。
 - 口径限制沿用 E-43：headless 模式不调用 `runApp`，日志中的 `firstFrame` 等于 headless 就绪，不含渲染耗时；系统文件缓存是热的，未执行 `sudo purge`。
 
+### 当前 HEAD 复测（E-111，2026-12-15）
+
+E-101 至 E-110 改动后重新执行构建与冷启动：
+
+```text
+run1 elapsed=1387ms line=[... startupBench engineReady=0ms settingsReady=40ms firstFrame=40ms postFrameReady=40ms]
+run2 elapsed=404ms  line=[... startupBench engineReady=0ms settingsReady=27ms firstFrame=27ms postFrameReady=27ms]
+run3 elapsed=390ms  line=[... startupBench engineReady=0ms settingsReady=27ms firstFrame=27ms postFrameReady=27ms]
+```
+
+- macOS Release 构建 `✓ Built ... (122.3MB)`，磁盘占用 117M，可执行文件 35,497,856 字节，`App.framework` 52M。
+- 后续两次端到端 404 / 390 ms，较 E-100 的 499 / 450 ms 与 E-43 的 400 / 430 / 557 ms 更低；首次 1387 ms 含构建后 LaunchServices 注册开销。headless 就绪 40 / 27 / 27 ms。
+- iOS 模拟器 Debug 构建 `✓ Built build/ios/iphonesimulator/Runner.app`；Web Release 构建 `✓ Built build/web`，`build/web` 57M；HAP 沿用 E-109 的 47.6MB（此后 `ohos/` 无改动）。
+- 口径限制与 E-43、E-100 相同：headless 不含渲染，文件缓存为热，未执行 `sudo purge`。
+
 ## 三、指标前后对比总表
 
 | 指标 | Goal 起点（E-80 改动前实测） | E-99 结束 | 证据 |
@@ -108,7 +123,7 @@ run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench
 
 | 平台 | 材质与表面 | 图标与空态 | 设计令牌 | 构建与验证 | 剩余 |
 | --- | --- | --- | --- | --- | --- |
-| Flutter（Android / Linux / Web） | 列表卡统一 `AppCard`（1px 边框、零投影、悬停与焦点反馈）；配置与表单分区统一 `SectionCard`（标题外置、16dp 内边距）；三层反馈组件统一 | Material Symbols Outlined 经 `Icons.*_outlined`；空态、错误态、局部错误提示统一组件 | 61 条令牌、5 个生成物；Flutter 消费 `GeneratedDesignTokens` 与 `AppDesignTokens` | analyze 0；30 项守卫；unit 1975；ui 1034；macOS / iOS 构建通过 | 12 页面逐页像素级视觉复核未做；Linux 与 Web 未在本轮构建 |
+| Flutter（Android / Linux / Web） | 列表卡统一 `AppCard`（1px 边框、零投影、悬停与焦点反馈）；配置与表单分区统一 `SectionCard`（标题外置、16dp 内边距）；三层反馈组件统一 | Material Symbols Outlined 经 `Icons.*_outlined`；空态、错误态、局部错误提示统一组件 | 61 条令牌、5 个生成物；Flutter 消费 `GeneratedDesignTokens` 与 `AppDesignTokens` | analyze 0；30 项守卫；unit 1990；ui 1060；macOS / iOS / Web 构建通过（E-111） | 12 页面逐页像素级视觉复核未做；Linux 桌面未构建（本机为 macOS） |
 | Apple（iOS / macOS） | 系统导航由 `TabView`、`NavigationStack`、`NavigationSplitView` 在 OS 26 自动呈现 Liquid Glass；自定义浮层改用 `chromeGlass` 与 `ChromeGlassGroup`，更早系统回退材料；内容卡保持实体表面 | 共享 `EmptyStateView`、`ErrorView` 使用 `ContentUnavailableView`，符号启用层级渲染；`LabeledContent` 用于防火墙端口表单 | 两个 `DesignTokens.swift` 被 `ThemeManager` 引用 | `swift build` 通过；iOS 模拟器与 macOS Debug 构建 `BUILD SUCCEEDED` | 未做模拟器与真机运行时视觉走查；`InfoLine` 未改为 `LabeledContent` |
 | Windows（WinUI 3） | 窗口底衬支持 Mica、MicaAlt、Acrylic、None；标题栏扩展进客户区 | `MainWindow` 使用 Segoe Fluent Icons 码点 | `Theme/DesignTokens.xaml` 由生成器产出，但尚未挂入 `App.xaml` | 未执行（本机无 `dotnet`） | 整条轨道未在本 Goal 改动；DesignTokens 挂载、瞬态浮层 Acrylic、导航指示条颜色与构建验证全部待做 |
 | HarmonyOS（ArkUI） | 四档沉浸光感材质：标题栏 `ULTRA_THIN`、导航 `THIN`、菜单 `THICK`、半模态 `ULTRA_THICK`，守卫逐文件强制；内容卡为实体表面与 16 圆角 | Symbol 2.1 经 `SymbolGlyph($r('sys.symbol.*'))` 覆盖 61/109 个 ets 文件；`Image` 只用于图标与图片 | 模块入口 13 项接入 `DesignTokens.module*`，间距改用 `spacingSm/Md/Lg`；4 处硬编码颜色清零；深色模式模块图标经 `accessibleAccent` 提亮到 3:1 以上；守卫禁止 3/4/6/8 位十六进制与 `0x` 数值颜色（主题页色板例外），要求模块入口至少 13 处 `DesignTokens.module*` 并经 `accessibleAccent` 校正 | Flutter-OH 发布构建产出 47.6MB HAP；`check_harmony_design_guards` 通过 94 个文件，反向探针被拦截 | 4/8/12 栅格未引入 `GridRow`/`GridCol`；未做真机视觉走查 |
@@ -152,10 +167,11 @@ run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench
 5. **19 条接口未收录路径**：含 11 条防火墙早期 V2 回退与 2 条 Go 路由证实路径，保留待产品确认支持范围。
 6. **桌面紧凑密度 44 命中区**：桌面紧凑密度下按钮命中区低于 48，属产品决策，仍列待确认。
 7. **unit 门禁时间波动**：最近二十二次 97.6 至 169.4 秒，验收次 115.3 秒；E-101 至 E-110 各次 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 秒（E-103 同轮另三次 112.9 / 135.3 / 142.9 秒），UI 门禁用例 1027 至 1060 后的门禁时间 83.7 至 107.9 秒，均在 120 秒线附近，未做进一步提速。
-8. **冷启动口径**：headless 就绪不含渲染；首次启动 2868 ms 含 LaunchServices 注册；未做 `sudo purge`，系统文件缓存为热。
+8. **冷启动口径**：headless 就绪不含渲染；E-100 首次启动 2868 ms、E-111 首次 1387 ms 均含构建后 LaunchServices 注册开销；后续两次 E-100 为 499 / 450 ms、E-111 为 404 / 390 ms；未做 `sudo purge`，系统文件缓存为热。
 9. **Apple 运行时走查未做**：只完成 Swift 包构建与 Xcode 编译；未在模拟器或真机核对玻璃渲染与层级符号观感。
 10. **37 个超过 500 行逻辑文件**按先前决定保持现状，文件规模硬性上限 1500 行，当前最大 1061 行。
 11. **E-110 后剩余 Minor 清零**：工作区包内独立测试已补齐并纳入单元门禁；此前记录的展示、测试与深色对比度 Minor 均已处理。
+12. **Linux 与 Web 部署门禁**：Web Release 构建已在 E-111 通过（57M）；`pnpm check:web`（Cloudflare dry-run）需登录，未执行；Linux 桌面构建在本机 macOS 环境未执行。
 
 ## 七、复现命令
 

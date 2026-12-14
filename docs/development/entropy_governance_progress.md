@@ -3381,6 +3381,31 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 **结论**：两个工作区包各有包内独立测试并纳入单元门禁；此前遗留的包内测试缺口清零。
 
+### E-111 当前代码复测跨端构建与冷启动（2026-12-15）
+
+**范围**：E-101 至 E-110 改动后重新执行 macOS Release、iOS 模拟器 Debug、Web Release 构建与 macOS 冷启动三次，刷新验收报告中的构建产物与启动读数；HAP 在 E-109 构建（47.6MB），此后 `ohos/` 无改动，读数保持有效。
+
+**实测**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter build macos --release --dart-define=STARTUP_BENCH=true` | `✓ Built build/macos/Build/Products/Release/onepanel_client.app (122.3MB)`；磁盘占用 117M；可执行文件 35,497,856 字节；`App.framework` 52M |
+| macOS 冷启动 ×3 | 端到端 1387 / 404 / 390 ms；headless 就绪 40 / 27 / 27 ms；首次包含构建后 LaunchServices 注册开销 |
+| `flutter build ios --debug --no-codesign --simulator` | `✓ Built build/ios/iphonesimulator/Runner.app`（Xcode 构建 27.6 秒） |
+| `node scripts/web/build.mjs` | `✓ Built build/web`；`build/web` 57M；等价于 `flutter build web --release --no-web-resources-cdn --pwa-strategy none`，图标字体经裁剪 |
+| 冷启动口径 | 沿用 E-43 与 E-100 限制：headless 不含渲染，文件缓存为热，未执行 `sudo purge` |
+| 未执行项 | Linux 桌面构建（本机为 macOS，无 Linux 构建环境）；`pnpm check:web`（Cloudflare 部署 dry-run 需登录）；HAP 沿用 E-109 产物 |
+
+**验证（代码未变，门禁沿用 E-110 读数，静态检查在文档更新后复跑）**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` / `ui` | 1990 通过 / 1060 通过（E-110 读数，构建前后 Dart 源码无变化） |
+
+**结论**：当前 HEAD 的 macOS、iOS 模拟器与 Web 发布构建通过，冷启动读数较 E-100（后续两次 499 / 450 ms）进一步降到 404 / 390 ms；Linux 与部署 dry-run 仍受环境与登录限制。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
