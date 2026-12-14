@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1990 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1060 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1065 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -43,7 +43,7 @@
 | 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 已完成（E-02） |
 | 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 已完成（E-03） |
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
-| 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；逐页像素级对照未做 | 4 | 4 | 2 | 0.50 | 可开始 |
+| 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；E-113 完成代码级逐页核对，像素级对照未做 | 4 | 4 | 2 | 0.50 | 进行中（代码级完成） |
 | 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `Theme/DesignTokens.xaml` 已生成未挂 `App.xaml`，`MainWindow` 仍用默认样式 | 4 | 3 | 3 | 0.44 | 阻塞（本机无 `dotnet` 与 Windows 环境） |
 | 7 | HarmonyOS 4/8/12 栅格 | 服务器列表改用 `GridRow`/`GridCol`，4/8/12 栏映射 1/2/3 列卡片 | 3 | 3 | 2 | 0.50 | 已完成（E-112） |
 | 8 | 表单入口缺口：负载均衡创建/编辑/源文件、重定向、基础认证 | Flutter 轨道仅提供列表管理与删除 | 3 | 4 | 2 | 0.38 | 可开始（需先对照上游表单字段） |
@@ -3414,7 +3414,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 | 位置 | 内容 |
 | --- | --- |
-| `ohos/entry/src/main/ets/native_ui/servers/HarmonyServersPage.ets` | 服务器列表由单列 `List` 改为 `Scroll` 内的 `GridRow` 与 `GridCol`：`columns: { xs: 4, sm: 4, md: 8, lg: 12 }`，断点 `320vp / 600vp / 840vp` 以窗口宽度为基准，每张服务器卡 `span: { xs: 4, sm: 4, md: 4, lg: 4 }`，对应手机 1 列、平板 2 列、桌面 3 列；搜索框与空态保留在栅格上方 |
+| `ohos/entry/src/main/ets/native_ui/servers/HarmonyServersPage.ets` | 服务器列表由单列 `List` 改为 `Scroll` 内的 `GridRow` 与 `GridCol`：`columns: { xs: 4, sm: 4, md: 8, lg: 12 }`，断点 `320vp / 600vp / 840vp` 以窗口宽度为基准，每张服务器卡 `span: { xs: 4, sm: 4, md: 4, lg: 4 }`，对应手机 1 列、平板 2 列、桌面 3 列；搜索框与空态位于栅格上方 |
 | `test/scripts/check_harmony_design_guards.dart` | 新增 `_checkResponsiveGrid` 规则：`native_ui` 下至少一个页面使用 `GridRow` 与 `GridCol`，`GridRow.columns` 含 4/8/12 三档，`GridCol.span` 含 4/4 三档 |
 
 **验证**：
@@ -3429,6 +3429,55 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner ui` | 1060 通过、0 跳过、0 失败，92.0 秒 |
 
 **结论**：HarmonyOS 原生页面引入 4/8/12 栏响应式栅格，服务器列表在宽屏下按 2 列与 3 列排布；真机或模拟器视觉走查仍列为边界。
+
+### E-113 12 页面代码级视觉与状态收口审计（2026-12-15）
+
+**范围**：按设计总纲对 12 个核心模块页面做代码级逐页核对：表面与卡片组件、标准加载/空/错误态、语义色与指标色、焦点与动效（前序轮次已收口）。像素级视觉对照不在本轮（AGENTS 禁止以视觉猜测替代检查），保留为边界。
+
+**审计发现与修复**：
+
+| 位置 | 发现 | 修复 |
+| --- | --- | --- |
+| `lib/features/settings/pages/upgrade_page.dart` | 升级信息加载失败为自建 Column，图标使用 `Colors.red`；版本列表错误与无更新图标使用 `Colors.red`、`Colors.green` | 顶层错误改为 `ModuleErrorStateWidget` 与 `ErrorMessageUtils.userFacingMessage`；错误图标用 `colorScheme.error`，无更新图标用 `AppDesignTokens.success` |
+| `lib/features/runtimes/pages/php_supervisor_page.dart` | 状态 Chip 使用 `Colors.green/orange/amber/grey`，标签文字直接用状态色 | 改为 `AppDesignTokens.success/info/warning` 与 `onSurfaceVariant`；标签文字用 `colorScheme.onSurface` 保证对比度 |
+| `lib/features/terminal/terminal_page_session_part.dart` | 会话连接状态图标使用 `Colors.green/orange/grey/redAccent` | 改为 `AppDesignTokens.success/warning` 与 `colorScheme.onSurfaceVariant/error` |
+| `lib/features/files/wget_manager_page.dart` | 仍用 `Card + ListTile`、`CircularProgressIndicator` 加载、自定义空态、停在 `await` 后直接刷新、`Colors.green` | 改用 `AsyncStatePageBodyWidget`、`ModuleEmptyStateWidget`、`AppCard + SectionEntryIconBadge`；注入 `FileTransferService`；刷新前校验 `mounted`；状态色改用 `AppDesignTokens.info/success` |
+| `lib/features/files/widgets/dialogs/path_selector_dialog.dart` | 文件夹图标使用 `Colors.amber` | 改用 `AppDesignTokens.warning` |
+| `lib/features/files/file_preview_page.dart` | 媒体错误图标使用 `Colors.red`；Markdown 代码底色与图片背景使用 `Colors.grey[...]` 并手写 `isDark` 分支 | 错误图标用 `colorScheme.error`；底色改用 `surfaceContainerHigh` 与 `surfaceContainerHighest`，删除 `isDark` 分支 |
+| `lib/core/theme/app_design_tokens.dart` | 缺少信息态语义别名 | 新增 `info = GeneratedDesignTokens.semanticInfo` |
+| `test/scripts/check_flutter_ui_guards.dart` | 无状态色约束 | 新增规则：`lib/features` 与 `lib/pages` 禁止 Material 状态命名色；白名单仅 `theme_settings_page.dart`（主题种子色板）与 `monitor_chart.dart`（图表参考线序列） |
+
+**12 页面代码级核对结论**：
+
+| 模块 | 结论 |
+| --- | --- |
+| Servers | 服务器卡片与详情头卡保留自定义摘要结构；指标色经 `metricHealthColor`；无障碍用例通过 |
+| Dashboard | 字段切片与重建计数回归；指标色统一；无手写列表卡遗留 |
+| Containers | 10 个页签与编排页切片；编排模板卡、容器维护与镜像操作卡统一；摘要卡保留自定义 |
+| Files | 收藏、分享、历史、挂载、回收站、上传历史、传输队列统一 `AppCard`；wget 辅助页本轮补齐标准状态与卡片；权限对话框与文件主列表项保留自定义 |
+| Websites | SSL、模板、域名、重定向、负载均衡、基础认证与配置页统一 `AppCard`/`SectionCard`；新增、编辑、启停、删除与源文件编辑入口齐备 |
+| Apps | 应用详情与商店卡片沿用共享卡片；无手写 `Card(` |
+| Databases | MongoDB、PostgreSQL 权限、慢日志、Redis 持久化、远程配置统一 `AppCard`/`SectionCard`；表单与请求体经仓库走查 |
+| AI Studio | 模型、GPU 与下载器页签沿用前序卡片；无手写 `Card(` |
+| Terminal | 会话状态图标本轮语义化；终端预览与设置分区保留自定义结构 |
+| Firewall | 规则卡前序批次完成；无列表卡遗留 |
+| Monitoring & Logs | 监控折叠与图表提示 `reduceMotion` 回归；日志条目卡与状态条分区统一；图表参考线保留图表专用色 |
+| Settings & Backups & Onboarding | 设置分区卡统一；升级页错误态与语义色本轮收口；备份记录卡与引导页无遗留 |
+
+**测试**：新增 `test/features/files/pages/wget_manager_page_test.dart` 5 例：加载骨架屏、`AppCard` 渲染与状态徽标、停止下载并刷新、空态、错误重试。定向用例（files、runtimes、terminal、settings、monitoring 与共享页面骨架）591 例通过。
+
+**读数**：手写 `Card(` 由 40 降到 39；手写 `ListTile(` 由 82 降到 81；`lib/features` 非中性 Material 命名色只剩主题种子色板 21 处与图表参考线 3 处（守卫白名单）。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1153 个文件 |
+| `run_all_guards` | 30 项通过、0 失败，21.9 秒 |
+| 定向用例（files、runtimes、terminal、settings、monitoring、共享页面骨架） | 591 例通过 |
+| `test_runner unit` | 1990 通过、4 跳过、0 失败，105.4 秒 |
+| `test_runner ui` | 1065 通过、0 跳过、0 失败，89.1 秒 |
 
 ## 目标达成度总览（2026-12-15 复核）
 
@@ -3446,8 +3495,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十三次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / **103.8** 秒，用例 1990 通过（E-110 起含工作区包内 15 例），在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1060 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十四次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / **105.4** 秒，用例 1990 通过（E-110 起含工作区包内 15 例），在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1065 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108、E-113） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -3474,7 +3523,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 以 `strokeAlignOutside` 画在控件边界外侧，主色填充按钮上与页面底色保持对比；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91、E-103）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并双向核对模块徽标色镜像，17 个模块色覆盖功能模块、系统控制入口与「更多」抽屉（E-88、E-90、E-103） |
-| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；其余模块逐页对照仍待做 |
+| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；12 页面代码级逐页核对与状态色收口（E-113）；像素级视觉对照仍待做 |
 | 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 栅格，HAP 构建通过（E-99、E-109、E-112）。Windows 轨道未启动（本机无 `dotnet`） |
 
 ### 本轮自己的改动带来的两处阈值变化
