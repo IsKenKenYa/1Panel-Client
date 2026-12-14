@@ -70,9 +70,13 @@ class _WebsiteDomainBody extends StatelessWidget {
             icon: const Icon(Icons.add_outlined),
             label: Text(l10n.commonAdd),
           ),
-          body: AdaptiveWidthContainer(
-            maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
-            child: AsyncStatePageBodyWidget(
+          body: PartialErrorToastListener(
+            errorMessage: hasDomains ? provider.error : null,
+            hasCachedData: hasDomains,
+            onRetry: provider.loadDomains,
+            child: AdaptiveWidthContainer(
+              maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+              child: AsyncStatePageBodyWidget(
               isLoading: provider.isLoading && !hasDomains,
               errorMessage: hasDomains ? null : provider.error,
               onRetry: provider.loadDomains,
@@ -110,6 +114,7 @@ class _WebsiteDomainBody extends StatelessWidget {
                       icon: Icons.language_outlined,
                       title: l10n.websitesDomainEmpty,
                     ),
+              ),
             ),
           ),
         );

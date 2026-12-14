@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
@@ -73,6 +74,17 @@ class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
   }
 
   Future<void> _deleteUser(int userId) async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.deleteConfirmTitle,
+      message: l10n.deleteCannotUndoMessage,
+      confirmLabel: l10n.commonDelete,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
     try {
       await _repository.updateWebsiteAuthConfig({
         'websiteId': widget.websiteId,
@@ -82,11 +94,17 @@ class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
       if (!mounted) {
         return;
       }
-      SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
+      SnackBarUtils.showSuccess(context, l10n.commonDeleted);
       await _load();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.auth_basic',
+        'delete auth user failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
       if (mounted) {
-        SnackBarUtils.showError(context, context.l10n.commonDeleteFailed);
+        SnackBarUtils.showError(context, l10n.commonDeleteFailed);
       }
     }
   }

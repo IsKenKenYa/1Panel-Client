@@ -118,11 +118,13 @@ class _FakeWebsiteDomainService extends WebsiteDomainService {
   _FakeWebsiteDomainService({
     List<WebsiteDomain>? domains,
     this.failLoad = false,
+    this.failMutation = false,
     this.pending,
   }) : domains = domains ?? <WebsiteDomain>[];
 
   List<WebsiteDomain> domains;
   bool failLoad;
+  bool failMutation;
   final Completer<List<WebsiteDomain>>? pending;
   final List<Map<String, dynamic>> updates = <Map<String, dynamic>>[];
   final List<int> deletedIds = <int>[];
@@ -145,6 +147,9 @@ class _FakeWebsiteDomainService extends WebsiteDomainService {
     int? port,
     bool? ssl,
   }) async {
+    if (failMutation) {
+      throw Exception('domain update failed');
+    }
     updates.add(<String, dynamic>{
       'id': id,
       if (domain != null) 'domain': domain,
@@ -777,6 +782,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('已有域名时切换 SSL 失败仍显示错误 Toast 并保留列表', (tester) async {
+      final service = _FakeWebsiteDomainService(
+        domains: _domainEntries,
+        failMutation: true,
+      );
+      final provider = WebsiteDomainProvider(websiteId: 1, service: service);
+      await provider.loadDomains();
+      await _pumpPage(
+        tester,
+        WebsiteDomainManagementPage(websiteId: 1, provider: provider),
+      );
+
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+
+      expect(provider.error, isNotNull);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.textContaining('domain update failed'), findsOneWidget);
+      expect(find.byType(AppCard), findsNWidgets(2));
+      expect(find.byType(ModuleErrorStateWidget), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('编辑菜单打开编辑表单，删除菜单确认后删除并刷新', (tester) async {
       final service = _FakeWebsiteDomainService(domains: _domainEntries);
       final provider = WebsiteDomainProvider(websiteId: 1, service: service);
@@ -948,7 +976,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('行标识菜单可触发删除并刷新列表', (tester) async {
+    testWidgets('行标识菜单经确认后删除并刷新列表', (tester) async {
       final repository = _FakeWebsiteConfigRepository(
         authUsers: _authUserEntries,
       );
@@ -968,6 +996,10 @@ void main() {
 
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
+      expect(find.text('Confirm Deletion'), findsOneWidget);
+      expect(find.text('This action cannot be undone.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
 
       expect(repository.authUpdates, <Map<String, dynamic>>[
         <String, dynamic>{'websiteId': 1, 'id': 21, 'operate': 'delete'},
@@ -975,6 +1007,34 @@ void main() {
       expect(find.byType(AppCard), findsOneWidget);
       expect(find.text('alice'), findsNothing);
       expect(find.text('bob'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('基础认证删除取消时不发送请求', (tester) async {
+      final repository = _FakeWebsiteConfigRepository(
+        authUsers: _authUserEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Actions for alice'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm Deletion'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(repository.authUpdates, isEmpty);
+      expect(find.byType(AppCard), findsNWidgets(2));
+      expect(find.text('alice'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
