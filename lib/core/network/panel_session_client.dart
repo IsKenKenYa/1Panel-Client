@@ -336,6 +336,31 @@ class PanelSessionClient {
     return PanelCurrentUserInfo.fromJson(data);
   }
 
+  /// 更新当前用户资料。
+  Future<Map<String, dynamic>> updateCurrentUser(
+    Map<String, dynamic> request,
+  ) async {
+    return _requestMap(
+      'POST',
+      '/core/auth/current/update',
+      data: request,
+      options: DioClient.sensitiveOptions,
+    );
+  }
+
+  /// 生成 API 密钥，返回面板签发的密钥字符串。
+  Future<String> generateApiKey() async {
+    final raw = await _requestData(
+      'POST',
+      '/core/auth/api/generate',
+      options: DioClient.sensitiveOptions,
+    );
+    if (raw is! String || raw.isEmpty) {
+      throw const FormatException('面板未返回 API 密钥');
+    }
+    return raw;
+  }
+
   Future<PanelMfaSetupInfo> loadMfaSetup({
     String title = 'KenPanel',
     int interval = 30,
