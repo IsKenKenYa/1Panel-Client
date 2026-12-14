@@ -360,6 +360,12 @@ class TestRunner {
       ['run', 'test/scripts/run_all_guards.dart'],
     );
     final normalizedFilter = moduleFilter?.toLowerCase();
+    // 单元测试按文件并发执行：每个测试文件在独立隔离环境运行，
+    // 静态状态不跨文件共享。并发度默认 4，机器核数不足时用
+    // TEST_RUNNER_UNIT_CONCURRENCY 下调。
+    final unitConcurrency =
+        TestEnvConfig.read('TEST_RUNNER_UNIT_CONCURRENCY', _dotEnv) ?? '4';
+    printInfo('单元测试并发度 $unitConcurrency');
     var failures = 0;
     if (guardsExitCode != 0) {
       failures++;
@@ -402,6 +408,7 @@ class TestRunner {
         baseUnitPaths,
         description: '单元测试: 基础与对齐',
         locateLabel: '单元测试定位',
+        extraArgs: <String>['-j', unitConcurrency],
       );
       if (!ok) failures++;
     }
@@ -426,6 +433,7 @@ class TestRunner {
           group,
           description: 'Feature单测: 第 ${start ~/ groupSize + 1} 组',
           locateLabel: '单元测试定位',
+          extraArgs: <String>['-j', unitConcurrency],
         );
         if (!ok) failures++;
       }
