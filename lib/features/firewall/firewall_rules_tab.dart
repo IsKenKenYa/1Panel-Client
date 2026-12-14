@@ -105,6 +105,7 @@ class _FirewallRulesTabState extends State<FirewallRulesTab>
                                 key: ValueKey(
                                     'filter-chain-${provider.filterChain}'),
                                 initialValue: provider.filterChain,
+                                isExpanded: true,
                                 decoration: const InputDecoration(
                                   labelText: 'Chain',
                                 ),
