@@ -67,7 +67,7 @@
 - 路由：`agent/router/ro_host.go:28`（`POST /firewall/port` → `UpdatePanelFirewallPort`）。
 - 处理器：`agent/app/api/v2/firewall.go:17`，缺 `@Router` 注解，接口定义因此未收录。
 - 面板转发：`core/init/router/proxy.go:162` 把 `/api/v2/hosts/firewall/port` 列为仅内部端点，面板 core 不转发该路径。
-- 客户端：`operatePort`（`firewall_v2.dart:63`）只在服务层 `loadV2SettingsIfSupported` 返回 null 的旧版分支使用（`lib/features/firewall/firewall_service.dart:275-276`）。
+- 客户端：`operatePort`（`firewall_v2.dart:63`）只在服务层 `loadV2SettingsIfSupported` 返回 null 的旧版分支使用（`lib/core/services/firewall/firewall_service.dart:275`、`:304`）。
 
 判定：V2 兼容保留，等接口定义补注解后自动退出本清单。
 
@@ -91,7 +91,7 @@
 
 - 当前 agent 路由的防火墙清单没有这些路径：`agent/router/ro_host.go:26-54` 只有 `/firewall/port`、`/firewall/operate`、`/firewall/filter/operate`、`/firewall/rules/*`、`/firewall/forward/*`、`/firewall/settings/*`、`/firewall/docker/*`、`/firewall/family/operate`。
 - 上游前端 `frontend/src/api/modules/firewall.ts` 全部调用统一规则接口，没有这 11 条（`firewall.ts:16-45`）。
-- 服务层在 `loadV2SettingsIfSupported` 返回 null 时进入这些分支：`lib/features/firewall/firewall_service.dart:133,143,161,171,180,291,320,328,345`。这些方法属于 V2 早期版本回退，当前镜像无法证明旧版 V2 服务端提供过这些路由，需要保留调用方确认支持范围后再处理。
+- 服务层在 `loadV2SettingsIfSupported` 返回 null 时进入这些分支：`lib/core/services/firewall/firewall_service.dart:275`、`:304`（V2 分支在 `:342`）。这些方法属于 V2 早期版本回退，当前镜像无法证明旧版 V2 服务端提供过这些路由，需要保留调用方确认支持范围后再处理。
 
 ## 3. 智能体（3 条，判定：保留（调用方））
 
@@ -99,7 +99,7 @@
 | --- | --- | --- |
 | `/ai/agents/browser/get` | `getAgentBrowserConfig` | `lib/core/channel/native_channel_harmony_compute.dart:170` |
 | `/ai/agents/browser/update` | `updateAgentBrowserConfig` | `lib/core/channel/native_channel_harmony_compute.dart:189` |
-| `/ai/ollama/model/sync` | `syncOllamaModels` | `lib/features/ai/ai_repository.dart:216`、`lib/features/ai/ai_service.dart:56` |
+| `/ai/ollama/model/sync` | `syncOllamaModels` | `lib/data/repositories/ai_repository.dart:214`、`lib/features/ai/ai_service.dart:56` |
 
 证据缺口：
 
@@ -142,7 +142,7 @@
 - Go 路由：`agent/router/ro_file.go:42`（`POST /files/chunkupload/stop`）。
 - 处理器：`agent/app/api/v2/file.go:1408-1409`（`StopChunkUpload`）。
 - 上游前端：`frontend/src/api/modules/files.ts:144`。
-- 客户端调用方：`lib/features/files/services/file_transfer_service.dart:396`。
+- 客户端调用方：`lib/core/services/files/file_transfer_service.dart:396`。
 
 判定：接口定义滞后，保留。
 

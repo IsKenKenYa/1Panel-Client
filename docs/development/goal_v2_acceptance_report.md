@@ -5,7 +5,7 @@
 - 交付物：设计令牌四端生成物（5 个）、两个工作区包、结构依赖读数、12 页面列表卡与分区卡统一、键盘焦点环、Apple 与 HarmonyOS 原生轨道改造、30 项守卫与双门禁
 - 所有命令在本机 macOS 27.3、Flutter 3.44.9、Xcode 27.2（SDK 27.2）、Flutter-OH 3.44.9+ohos-1.0.0、DevEco SDK 26.0.0 下执行；原始日志保存在 `.scratch/e100/`（已进 `.gitignore`）
 
-> 追加记录（2026-12-15，E-101 与 E-102）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，引导翻页、传输页签切换、日志自动滚动、监控图表提示与折叠动画在减弱动态时直达终态，裸 `Curves.` 引用由 2 处降到 0；随后把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard` 并补一个清理说明本地化键，手写 `Card(` 由 50 降到 40。UI 门禁用例 1019 → 1027，unit 1975、UI 1027 均通过，其余验收数据与遗留边界不变。详见进度文档 E-101、E-102。
+> 追加记录（2026-12-15，E-101 至 E-103）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，裸 `Curves.` 引用由 2 处降到 0；把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard`，手写 `Card(` 由 50 降到 40；两名只读红队分别审查 E-80 至 E-90 与 E-91 至 E-102，返修横向依赖守卫（补相对路径、删除未使用引用、迁出公共账号入口，最终 10 条边 10 处 import）、模块徽标色单一来源（模块令牌 14 → 17、MASTER 双向核对、系统控制入口与抽屉改用生成令牌、令牌总数 61）、焦点环外描对齐、基础认证删除二次确认、域名页缓存错误 Toast、系统日志空卡片、三处 `await` 后 `mounted` 校验、HarmonyOS 颜色守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色，并修正引用旧路径的文档。UI 门禁用例 1019 → 1034，unit 1975 保持通过，其余验收数据与遗留边界不变。详见进度文档 E-101 至 E-103。
 
 ## 一、提交清单
 
@@ -66,21 +66,21 @@ run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench
 | --- | --- | --- | --- |
 | `feature_to_shell` | 0 | 0 | `check_architecture_boundaries` |
 | `core_to_features` | 77（目标 ≤25） | **18** | 同上；E-84 起保持 18，剩余为界面层与状态层引用 |
-| 横向依赖 | 24 条边、28 处 import（目标 ≤10 条边） | **9 条边、9 处 import** | `check_cross_feature_imports`；E-85 后保持 9 |
+| 横向依赖 | 24 条边、28 处 import（原守卫口径；完整计数 26 条边、30 处，目标 ≤10 条边） | **9 条边、9 处 import**（原守卫口径；完整计数 11 条边、11 处） | `check_cross_feature_imports`；E-103 补全相对路径统计并把公共账号入口迁入 `lib/shared/widgets` 后为 **10 条边、10 处 import** |
 | 功能模块目录 | 33 | **32** | E-85 合并编排子域 |
 | 数据模型文件 | 135 | **139** | E-81 起 136，E-84 增至 139；`check_doc_metrics` 期望 139 |
 | 超过 1500 行文件 | 0 | **0** | `report_large_files`；最大 1061 行 |
 | 工作区包 | 0 | **2**（`kenpanel_cache`、`kenpanel_design_tokens`） | E-86、E-87；单次 `pub get` |
-| 设计令牌 | 44 条（单端 Flutter） | **58 条**（颜色 46、间距 6、字号 6），5 个生成物（Flutter、iOS/macOS Swift、WinUI XAML、ArkUI ETS） | E-88、E-90；`check_design_tokens` |
-| 手写 `Card(`（features 与 pages） | 85（E-92 前实测） | **50**（守卫上限 104） | E-92 至 E-96、E-98 逐族收口 |
+| 设计令牌 | 44 条（单端 Flutter） | **58 条**（颜色 46、间距 6、字号 6），5 个生成物（Flutter、iOS/macOS Swift、WinUI XAML、ArkUI ETS）；E-103 补齐 3 个系统控制模块色后为 **61 条**（颜色 49、模块 17） | E-88、E-90、E-103；`check_design_tokens` |
+| 手写 `Card(`（features 与 pages） | 85（E-92 前实测） | **50**（守卫上限 104）；E-102 后为 **40** | E-92 至 E-96、E-98、E-102 逐族收口 |
 | 手写 `ListTile(`（features 与 pages） | 107（E-92 前实测） | **82**（守卫上限 114） | 同上 |
 | 按字段切片监听 | 42 处 | **51 处** | E-89 |
-| 整对象监听 | 175 处（Consumer 94、watch 70、of 11） | **165 处**（Consumer 84、watch 70、of 11） | E-89 |
-| 单元门禁用例 | 1964 通过、4 跳过 | **1975 通过、4 跳过、0 失败** | 本轮新增 11 例（E-91、E-92、E-94、E-96 等） |
-| UI 门禁用例 | 901 通过 | **1019 通过、0 跳过、0 失败** | 本轮新增 118 例 |
+| 整对象监听 | 180 处（Consumer 94、Consumer2/3 5、watch 70、of 11） | **170 处**（Consumer 84、Consumer2/3 5、watch 70、of 11） | E-89；E-103 将 `Consumer2/3` 计入 |
+| 单元门禁用例 | 1964 通过、4 跳过 | **1975 通过、4 跳过、0 失败** | E-90 新增 3 例、E-91 新增 8 例；E-92 至 E-99 的用例增量进入 UI 门禁 |
+| UI 门禁用例 | 901 通过 | **1019 通过、0 跳过、0 失败**；E-101 至 E-103 后为 **1034** | 本轮新增 118 例；E-101 新增 3 例、E-102 新增 5 例、E-103 新增 7 例 |
 | 守卫项 | 30 项 | **30 项**（E-99 为已有项新增规则，未增加项数） | `run_all_guards` |
 | 模块无障碍用例 | 15 个模块各 1 份 | **15 个模块各 1 份，全部通过** | 三断点与语义探针包含在 UI 门禁内 |
-| 焦点指示器 | 无 `focusColor` 与按钮焦点环 | 2px 主色焦点环、焦点底色、12 例回归 | E-91 |
+| 焦点指示器 | 无 `focusColor` 与按钮焦点环 | 2px 外描主色焦点环、焦点底色、12 例回归；E-103 改为 `strokeAlignOutside`，主色填充按钮上环不与填充色重合 | E-91、E-103 |
 | Apple 浮层玻璃 | 3 处硬编码 `Material`，无玻璃 API | 3 处改用 `chromeGlass`（OS 26 用 `.glassEffect` 与 `GlassEffectContainer`，回退 `.regularMaterial`）；2 个共享状态视图启用层级符号 | E-97；iOS 模拟器与 macOS 构建通过 |
 | HarmonyOS 令牌接入 | 0 个页面引用 `DesignTokens` | 13 个模块入口使用 `DesignTokens.module*` 与间距令牌；4 处硬编码颜色清零；守卫增 3 条规则 | E-99；HAP 47.5MB 构建通过 |
 | Windows 原生轨道 | 生成物未挂载 | **未改动**（本机无 `dotnet`） | 见遗留边界 |
@@ -108,10 +108,10 @@ run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench
 
 | 平台 | 材质与表面 | 图标与空态 | 设计令牌 | 构建与验证 | 剩余 |
 | --- | --- | --- | --- | --- | --- |
-| Flutter（Android / Linux / Web） | 列表卡统一 `AppCard`（1px 边框、零投影、悬停与焦点反馈）；配置与表单分区统一 `SectionCard`（标题外置、16dp 内边距）；三层反馈组件统一 | Material Symbols Outlined 经 `Icons.*_outlined`；空态、错误态、局部错误提示统一组件 | 58 条令牌、5 个生成物；Flutter 消费 `GeneratedDesignTokens` 与 `AppDesignTokens` | analyze 0；30 项守卫；unit 1975；ui 1019；macOS / iOS 构建通过 | 12 页面逐页像素级视觉复核未做；Linux 与 Web 未在本轮构建 |
+| Flutter（Android / Linux / Web） | 列表卡统一 `AppCard`（1px 边框、零投影、悬停与焦点反馈）；配置与表单分区统一 `SectionCard`（标题外置、16dp 内边距）；三层反馈组件统一 | Material Symbols Outlined 经 `Icons.*_outlined`；空态、错误态、局部错误提示统一组件 | 61 条令牌、5 个生成物；Flutter 消费 `GeneratedDesignTokens` 与 `AppDesignTokens` | analyze 0；30 项守卫；unit 1975；ui 1034；macOS / iOS 构建通过 | 12 页面逐页像素级视觉复核未做；Linux 与 Web 未在本轮构建 |
 | Apple（iOS / macOS） | 系统导航由 `TabView`、`NavigationStack`、`NavigationSplitView` 在 OS 26 自动呈现 Liquid Glass；自定义浮层改用 `chromeGlass` 与 `ChromeGlassGroup`，更早系统回退材料；内容卡保持实体表面 | 共享 `EmptyStateView`、`ErrorView` 使用 `ContentUnavailableView`，符号启用层级渲染；`LabeledContent` 用于防火墙端口表单 | 两个 `DesignTokens.swift` 被 `ThemeManager` 引用 | `swift build` 通过；iOS 模拟器与 macOS Debug 构建 `BUILD SUCCEEDED` | 未做模拟器与真机运行时视觉走查；`InfoLine` 未改为 `LabeledContent` |
 | Windows（WinUI 3） | 窗口底衬支持 Mica、MicaAlt、Acrylic、None；标题栏扩展进客户区 | `MainWindow` 使用 Segoe Fluent Icons 码点 | `Theme/DesignTokens.xaml` 由生成器产出，但尚未挂入 `App.xaml` | 未执行（本机无 `dotnet`） | 整条轨道未在本 Goal 改动；DesignTokens 挂载、瞬态浮层 Acrylic、导航指示条颜色与构建验证全部待做 |
-| HarmonyOS（ArkUI） | 四档沉浸光感材质：标题栏 `ULTRA_THIN`、导航 `THIN`、菜单 `THICK`、半模态 `ULTRA_THICK`，守卫逐文件强制；内容卡为实体表面与 16 圆角 | Symbol 2.1 经 `SymbolGlyph($r('sys.symbol.*'))` 覆盖 61/109 个 ets 文件；`Image` 只用于图标与图片 | 模块入口 13 项接入 `DesignTokens.module*`，间距改用 `spacingSm/Md/Lg`；4 处硬编码颜色清零；守卫禁止十六进制颜色并强制令牌接入 | Flutter-OH 发布构建产出 47.5MB HAP；`check_harmony_design_guards` 通过 94 个文件，反向探针被拦截 | 4/8/12 栅格未引入 `GridRow`/`GridCol`；未做真机视觉走查 |
+| HarmonyOS（ArkUI） | 四档沉浸光感材质：标题栏 `ULTRA_THIN`、导航 `THIN`、菜单 `THICK`、半模态 `ULTRA_THICK`，守卫逐文件强制；内容卡为实体表面与 16 圆角 | Symbol 2.1 经 `SymbolGlyph($r('sys.symbol.*'))` 覆盖 61/109 个 ets 文件；`Image` 只用于图标与图片 | 模块入口 13 项接入 `DesignTokens.module*`，间距改用 `spacingSm/Md/Lg`；4 处硬编码颜色清零；守卫禁止 3/4/6/8 位十六进制与 `0x` 数值颜色（主题页色板例外），并要求模块入口至少 13 处 `DesignTokens.module*` | Flutter-OH 发布构建产出 47.5MB HAP；`check_harmony_design_guards` 通过 94 个文件，反向探针被拦截 | 4/8/12 栅格未引入 `GridRow`/`GridCol`；深色卡片上部分模块图标对比度低于 3:1；未做真机视觉走查 |
 
 ## 五、红队与复核发现及返修记录
 
@@ -132,19 +132,23 @@ run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench
 | E-98 | 清理后剩余 50 处裸 `Card(` 是否继续转换 | 逐项核对后确认属于摘要卡、上下文菜单行、对话框与编辑器卡，保留并写明理由；多行日志卡不换 `AppCard` |
 | E-99 | 守卫扩展需确认真的能拦截问题 | 临时探针文件写入 `#123456` 被拦截并退出 1，删除后通过；HAP 构建验证 ArkTS 改动可编译 |
 | E-99 | 误用 heredoc 在 `/tmp` 写入探针说明文件 | 已删除，后续探针改用编辑工具放在仓库 `.scratch/` 中间目录 |
+| E-101 | 审计发现 2 处裸 `Curves` 与 5 处动画未尊重 `reduceMotion` | 引导翻页、传输页签、日志滚动、图表提示与折叠动画改为减弱动态直达终态；裸 `Curves` 清零；新增 3 例 |
+| E-102 | 容器、运行时与设置仍有 10 处配置表单分区卡与 1 处硬编码英文说明 | 统一改为 `SectionCard`，清理说明补 `containerMaintenancePruneDesc` 键；新增 5 例；`Card(` 50 → 40 |
+| E-103 | 两名只读红队审查 E-80 至 E-102：横向依赖守卫漏相对路径、模块徽标色两套来源、主色填充按钮焦点环不可见、基础认证删除无确认、域名页缓存错误被丢弃、系统日志状态条空卡片、三处 `await` 后未校验 `mounted`、HarmonyOS 颜色守卫可绕过、日志包名与旧路径文档滞后 | 逐项返修：横向依赖 10 条边 10 处 import（含 1 条相对路径，`settings ↔ security` 循环清零）；模块令牌 14 → 17，系统控制入口与抽屉改用生成令牌，`MASTER.md` 双向核对；焦点环改用 `strokeAlignOutside`；删除确认、错误 Toast、状态条标题行、`mounted` 校验与日志补全；HarmonyOS 守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色并以探针验证；`cross_feature_dependencies.md`、`architecture_map.md` 与审计文档路径更新；新增 7 例 |
 
 ## 六、遗留边界与未执行项
 
 1. **Windows 原生轨道未启动**：本机没有 `dotnet`，WinUI 3 项目无法编译核查。`Theme/DesignTokens.xaml` 已生成但未挂入 `App.xaml`，瞬态浮层 Acrylic、导航指示条令牌色、Mica 与 Segoe 图标本轮均未改动。解除条件：在具备 Windows App SDK 与 `dotnet` 的 Windows 环境执行源码改动、`dotnet build` 与运行验证。
 2. **MDUI3 12 页面逐页视觉对照未完成**：本轮完成列表卡族、配置与表单分区卡、空态与错误态、指标色、焦点环与高频切片；页面级排版、留白、字体与动效尚未逐页对照设计原型做像素级复核。
 3. **HarmonyOS 4/8/12 栅格未引入**：`GridRow`/`GridCol` 使用数为 0，现有页面采用 16vp 边距与 8/12 间距的列表与分栏布局。
-4. **Flutter 轨道负载均衡页功能缺口**：仍只有列表与删除；创建、编辑与源文件编辑入口在 Apple 原生轨道有实现，Flutter 轨道未补。
+4. **Flutter 轨道表单入口缺口**：负载均衡页仍只有列表与删除，创建、编辑与源文件编辑入口在 Apple 原生轨道有实现；重定向页与基础认证页只有列表与删除，没有新建与编辑表单入口。
 5. **19 条接口未收录路径**：含 11 条防火墙早期 V2 回退与 2 条 Go 路由证实路径，保留待产品确认支持范围。
 6. **桌面紧凑密度 44 命中区**：桌面紧凑密度下按钮命中区低于 48，属产品决策，仍列待确认。
-7. **unit 门禁时间波动**：最近十次 103.5 至 169.4 秒，验收次 115.3 秒、UI 88.8 秒；均在 120 秒线附近，未做进一步提速。
+7. **unit 门禁时间波动**：最近十四次 103.5 至 169.4 秒，验收次 115.3 秒；E-101 至 E-103 各次 114.9 / 112.0 / 124.3 秒（E-103 同轮另三次 112.9 / 135.3 / 142.9 秒），UI 门禁用例 1027 至 1034 后的门禁时间 89.7 至 107.9 秒，均在 120 秒线附近，未做进一步提速。
 8. **冷启动口径**：headless 就绪不含渲染；首次启动 2868 ms 含 LaunchServices 注册；未做 `sudo purge`，系统文件缓存为热。
 9. **Apple 运行时走查未做**：只完成 Swift 包构建与 Xcode 编译；未在模拟器或真机核对玻璃渲染与层级符号观感。
 10. **37 个超过 500 行逻辑文件**按先前决定保持现状，文件规模硬性上限 1500 行，当前最大 1061 行。
+11. **E-103 审查剩余 Minor**：SSL 账户页 CA 卡四个操作按钮在半宽操作区换行为两行；负载均衡摘要窄屏单行截断与两处展示差异；回收站状态页状态信息重复展示；`log_viewer`、传输页签与监控折叠的 `reduceMotion` 尚无逐项用例；编排模板错误态用例未验证点击重试；工作区包没有包内独立测试；HarmonyOS 深色卡片上部分模块图标对比度低于 3:1。
 
 ## 七、复现命令
 

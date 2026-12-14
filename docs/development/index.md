@@ -15,7 +15,7 @@
 | `architecture_governance_log.md` | 12081 | 架构治理迭代记录 |
 | `architecture_governance_roi.md` | 143 | 架构治理 ROI 排序（2026-12-13，I-270 更新） |
 | `architecture_map.md` | 399 | KenPanel 架构地图与数据流 |
-| `cross_feature_dependencies.md` | 83 | 功能模块之间的横向依赖 |
+| `cross_feature_dependencies.md` | 73 | 功能模块之间的横向依赖 |
 | `cross_platform_ui_governance.md` | 316 | Cross-Platform UI Governance |
 | `developer_knowledge_mcp.md` | 61 | Developer Knowledge MCP 使用指南 |
 | `development_environment_setup.md` | 476 | 1Panel 移动端APP - 开发环境设置文档 |
@@ -23,10 +23,10 @@
 | `duplicate_endpoint_inventory.md` | 81 | 重复端点清单 |
 | `duplicate_function_inventory.md` | 54 | 重复函数清单 |
 | `duplicate_type_inventory.md` | 86 | 同名类型清单 |
-| `entropy_governance_progress.md` | 3215 | 架构降熵进度与任务池 |
+| `entropy_governance_progress.md` | 3267 | 架构降熵进度与任务池 |
 | `envelope_unwrapping_inventory.md` | 72 | 信封解包清单 |
 | `error_presentation_inventory.md` | 58 | 错误文案呈现清单 |
-| `goal_v2_acceptance_report.md` | 169 | Goal v2 验收报告（2026-12-15） |
+| `goal_v2_acceptance_report.md` | 173 | Goal v2 验收报告（2026-12-15） |
 | `governance_backlog.md` | 925 | 治理任务池 |
 | `guard_reference.md` | 95 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |

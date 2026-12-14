@@ -85,7 +85,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | 表现层 | `lib/features/*/pages`、`lib/features/*/widgets`、`lib/shared/shell`、`lib/shared/widgets`、`lib/ui` | 页面、组件、壳共享设施、桌面与平板外壳 | `lib/features` 合计 127,734 行（含业务与状态）；shared 8,073 行；ui 2,035 行 |
 | 状态层 | `lib/features/*/providers`、`controllers` | 加载、筛选、分页、错误、选择与开关状态；多数继承 `ChangeNotifier` 并混入 `SafeChangeNotifier` | 105 个 provider 文件、5 个 controller 文件 |
-| 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | 57 个功能模块服务文件；`lib/core/services` 下 29 个文件，放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
+| 业务层 | `lib/features/*/services`、`lib/core/services` | 业务规则、参数组装、响应加工、跨接口编排 | `lib/features` 保留 5 个模块内服务文件（`ai_service`、`files_service`、`api_diagnostics_service`、`terminal_workbench_service`、`website_ssl_service`）；`lib/core/services` 下 82 个 Dart 文件，放被多个模块共用的业务服务，例如分组服务的 `group_service.dart` |
 | 数据层 | `lib/data/repositories`、`lib/data/models` | 仓库负责取客户端与解析，仪表盘与主机列表接入只读短时缓存；模型 124 个文件 | 仓库 5,367 行；模型 35,800 行 |
 | 接口与基础设施层 | `lib/api/v2`、`lib/api/github`、`lib/core/network`、`core/storage`、`core/channel`、`core/platform` | 手写 Dio 客户端；HTTP、认证、安全存储、平台桥接、平台能力 | 35 个客户端文件；core 28,980 行，其中 channel 单目录 16,878 行、65 个文件 |
 | 核心配置层 | `lib/config`、`lib/core/theme`、`lib/l10n`、`lib/core/services/logger` | 路由、主题、国际化、日志 | 路由四文件 2,187 行；生成 l10n 56,272 行 |
@@ -94,7 +94,7 @@ flowchart TD
 
 规则只允许 `表现 -> 状态 -> 业务/数据 -> 接口/基础设施`。静态统计显示三类问题：
 
-- `lib/core` 反向依赖 `lib/features`：由 146 处降到 18 处，无 UI 业务服务已按域迁入 `lib/core/services/<域>/`，模型迁入 `lib/data/models/`。剩余 18 处是界面层与状态层引用（`websites` 的 Provider 与页面、`runtimes` 与 `files` 的 Provider、`alert_types` 的国际化文案），需要改调用方式才能继续下降。
+- `lib/core` 反向依赖 `lib/features`：由 146 处降到 18 处，被核心层引用的无 UI 业务服务已按域迁入 `lib/core/services/<域>/`，模型迁入 `lib/data/models/`。剩余 18 处是界面层与状态层引用（`websites` 的 Provider 与页面、`runtimes` 与 `files` 的 Provider、`alert_types` 的国际化文案），需要改调用方式才能继续下降。
 - Shell 双向枢纽已消除：`feature_to_shell` 由 158 降到 0，14 个共享设施迁入 `lib/shared/shell`，功能模块只依赖 shared 层。
 - 业务模块之间的双向依赖已消除：编排子域整体并入 `lib/features/containers/orchestration/`，`containers` 与 `orchestration` 之间的 12 条互相 import 变为模块内部引用，横向依赖由 41 条边降到 9 条边。
 - UI 层已不再直接 import `api/v2`，页面与组件都经 Service 或 Repository 取数。
@@ -140,7 +140,7 @@ sequenceDiagram
 | --- | --- |
 | 页面触发 | `lib/features/containers/containers_page.dart:117` |
 | Provider | `lib/features/containers/containers_provider.dart:194` |
-| Service 组装分页 | `lib/features/containers/container_service.dart:44` |
+| Service 组装分页 | `lib/core/services/containers/container_service.dart` |
 | Repository 取客户端 | `lib/data/repositories/container_repository.dart:15` |
 | API 方法 | `lib/api/v2/container_v2.dart:98` |
 | Dio 封装 | `lib/core/network/dio_client.dart:224` |
@@ -236,7 +236,7 @@ classDiagram
 当前边界问题：
 
 - 路由层直接 import `DPanelAdapter`，用具体适配器的常量判断面板类型（`lib/config/app_router.dart`）。UI 组合层认识具体面板实现。
-- DPanel 页面在 Widget 内直接调用 `PanelSession`，绕过 Provider、Service、Repository（`lib/features/server/panels/dpanel_module_sections.dart:86-116`），并且用 `_safeLoad` 把失败替换为空列表。
+- DPanel 页面在 Widget 内直接调用 `PanelSession`，绕过 Provider、Service、Repository（`lib/shared/panels/dpanel_module_sections.dart:86-116`），并且用 `_safeLoad` 把失败替换为空列表。
 - DPanel 的能力范围只有概览与容器，其他模块由 1Panel 专用判断拦截。能力矩阵没有单一声明处，分散在路由、模块注册与面板分区文件里。
 
 ## 5. 多端界面如何组织
@@ -328,7 +328,7 @@ flowchart LR
 | --- | --- | --- |
 | 模块枚举与展示元数据 | `shared/shell/models/client_module.dart` | 9 个壳内模块枚举值，图标、颜色、国际化标签、存储标识都在这一个文件 |
 | 模块页构造 | `features/shell/module_registry.dart` | 集中注册 9 个壳内模块的页面与 Provider |
-| 面板分区与入口 | `features/server/panels/one_panel_module_sections.dart`、`dpanel_module_sections.dart` | 两个文件合计原始 909 行 |
+| 面板分区与入口 | `lib/shared/panels/one_panel_module_sections.dart`、`dpanel_module_sections.dart` | 两个文件合计 910 行 |
 | 路由常量 | `config/app_route_constants.dart` | 144 个常量 |
 | 路由条目 | `config/app_route_entries.dart` | 1,473 行，页面构造与 Provider 注入 |
 | 壳内导航映射 | `shared/shell/shell_navigation.dart` | 路由到模块的映射 |

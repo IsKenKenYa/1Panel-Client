@@ -22,16 +22,16 @@
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
 | `core_to_features` | 18 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 9 条边、9 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 10 条边、10 处 import（含 1 条相对路径） | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
 | 超过 500 行逻辑文件 | 37 个（上限为 1,500 行，此区间保持现状） | 同上 |
-| 整对象监听 | 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
+| 整对象监听 | 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 51 处（`Selector` + `context.select`） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
-| 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
+| 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1027 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1034 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -43,12 +43,14 @@
 | 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 已完成（E-02） |
 | 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 已完成（E-03） |
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
-| 5 | `containers ↔ orchestration` 12 条边归口 | 两模块互相 import 页面与 Provider | 4 | 4 | 4 | 0.25 | 待确认（合并或上移） |
-| 6 | `core_to_features` 140 处下沉 | 全部在 `lib/core/channel`，调功能层服务 | 5 | 5 | 4 | 0.25 | 待确认（需要契约层设计） |
-| 7 | 超过 800 行界面文件分离 | 只剩 `installed_app_detail_page` 868 行 | 3 | 3 | 2 | 0.50 | 进行中（E-05、E-06、E-07、E-08 共分离四个页面） |
-| 8 | 超大状态类分离 | 四个已全部处理 | 3 | 3 | 2 | 0.50 | 已完成（E-10 至 E-13） |
-| 9 | 整对象监听改切片监听 | 175 处整对象对比 43 处切片 | 3 | 4 | 2 | 0.38 | 可开始 || 10 | 大 JSON 解析移入 `Isolate.run` | 容器、文件、日志列表 | 3 | 3 | 3 | 0.33 | 可开始 |
-| 11 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
+| 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；逐页像素级对照未做 | 4 | 4 | 2 | 0.50 | 可开始 |
+| 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `Theme/DesignTokens.xaml` 已生成未挂 `App.xaml`，`MainWindow` 仍用默认样式 | 4 | 3 | 3 | 0.44 | 阻塞（本机无 `dotnet` 与 Windows 环境） |
+| 7 | HarmonyOS 深色模块图标对比度与 4/8/12 栅格 | 深色卡片上 `moduleSettings` 等低于 3:1；现有页面为列表布局 | 3 | 3 | 2 | 0.50 | 待确认（需要设计确认栅格适用范围） |
+| 8 | 表单入口缺口：负载均衡创建/编辑/源文件、重定向、基础认证 | Flutter 轨道仅提供列表管理与删除 | 3 | 4 | 2 | 0.38 | 可开始（需先对照上游表单字段） |
+| 9 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
+| 10 | 桌面紧凑密度下按钮命中区降到 44 | 触控目标低于 48 的无障碍基线 | 2 | 2 | 2 | 0.50 | 待确认（产品） |
+| 11 | 高频轮询模块继续精准切片监听 | 整对象监听 170 处，切片 51 处；`monitoring`、`containers`、`dashboard` 已切片 | 3 | 3 | 2 | 0.50 | 可开始（按需，不做全仓机械改写） |
+| 12 | 500 至 1061 行逻辑文件保持现状 | 37 个文件，最大 1061 行，硬性上限 1500 行 | 1 | 5 | 2 | 0.10 | 判定不做 |
 
 ## 迭代记录
 
@@ -3061,7 +3063,7 @@ HAP 产物：`/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/build/ohos/hap/ent
 | `check_commit_messages --count 20` | 通过 |
 | `git status --short` | 空 |
 
-**报告内容**：E-80 至 E-99 共 82 个提交的哈希清单；指标前后对比（`core_to_features` 77 → 18、横向 24 条边 → 9 条边、模型 139、工作区包 2、令牌 58 条 5 个生成物、手写 `Card(` 85 → 50、`ListTile(` 107 → 82、切片 42 → 51、unit 1964 → 1975、UI 901 → 1019）；12 个核心页面与四端轨道对照表；14 条红队与复核发现及返修记录；10 项遗留边界（Windows 原生轨道因无 `dotnet` 未启动、12 页面视觉对照未完成、HarmonyOS 栅格未引入、Flutter 负载均衡创建编辑入口缺失、19 条接口路径与紧凑密度待产品决定等）。
+**报告内容**：E-80 至 E-99 共 82 个提交的哈希清单；指标前后对比（`core_to_features` 77 → 18、横向 24 条边 → 10 条边、模型 139、工作区包 2、令牌 61 条 5 个生成物、手写 `Card(` 85 → 40、`ListTile(` 107 → 82、切片 42 → 51、unit 1964 → 1975、UI 901 → 1034）；12 个核心页面与四端轨道对照表；15 条红队与复核发现及返修记录（E-103 追加至 18 条）；11 项遗留边界（Windows 原生轨道因无 `dotnet` 未启动、12 页面视觉对照未完成、HarmonyOS 栅格未引入、Flutter 表单入口缺口、19 条接口路径与紧凑密度待产品决定等）。
 
 **结论**：Goal 1、Goal 2.1、Goal 2.2 的列表与分区卡部分、Goal 3 全部达成；Goal 2.2 的 12 页面像素级视觉对照、Goal 2.3 的 Windows 轨道、HarmonyOS 4/8/12 栅格为遗留边界，Windows 与 Apple 运行时视觉走查未执行。分支可进入第三方审查；合入 `dev-v2` 前建议先安排 Windows 环境构建登记。
 
@@ -3136,6 +3138,54 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，112.0 秒 |
 | `test_runner ui` | 1027 通过、0 跳过、0 失败，89.7 秒 |
 
+### E-103 独立红队审查与返修（2026-12-15）
+
+**审查**：两名只读红队分别审查 E-91 至 E-102 的展示层与原生改动（81 个文件）与 E-80 至 E-90 的结构收口、工作区包与令牌改动（约 360 个文件）。审查发现横向依赖守卫漏统计相对路径、模块徽标色存在两套来源、主色填充按钮焦点环与填充色重合、基础认证删除缺二次确认、域名页缓存错误被丢弃、系统日志状态条出现空卡片、三处 `await` 后未校验 `mounted`、HarmonyOS 颜色守卫可被绕过等问题。
+
+#### 结构收口与守卫
+
+| 问题 | 处理 |
+| --- | --- |
+| 横向依赖守卫只匹配单引号 `package:` import | `check_cross_feature_imports.dart` 改为解析 `package:` 与相对路径的 import 与 export，跳过整行注释；基线补入 `security|settings/providers/settings_provider.dart 1` |
+| `settings → security` 引用安全验证页里的公共入口组件 | 把 `PanelAccountSettingsEntry` 迁入 `lib/shared/widgets/panel_account_settings_entry.dart`，`security_verification_page` 与 `security_settings_page` 共用；`settings` 不再引用 `security` |
+| `core_to_features` 与横向依赖口径不一致 | 完整计数为 10 条边、10 处 import（其中 1 条相对路径）；`cross_feature ≤ 10` 达成，只剩 `settings ↔ monitoring` 一组双向边 |
+| 模块徽标色存在两套来源：系统控制入口 9 处字面色与抽屉 7 处别名 | `tokens.json` 的 `color.module` 由 14 增至 17，补 `operations`、`alert`、`openresty`；`data.js` 与 `MASTER.md` 同步（`MASTER.md` 补系统控制 8 行）；`one_panel_module_sections.dart` 与 `mobile_more_modules_drawer.dart` 的 `iconColor` 全部改为 `GeneratedDesignTokens.module*` |
+| `MASTER.md` 只列 9 个模块色，守卫只做单向核对 | `check_design_tokens.dart` 增加反向缺行检查与两个入口文件的字面色检查；`MASTER.md` 与 `tokens.json` 双向逐项核对 |
+| 横向依赖清单停在 E-01 | `cross_feature_dependencies.md` 按当前 10 条边重写，补已归零清单与迁移批次状态 |
+| `architecture_map.md`、`not_in_swagger_paths_audit.md` 与阶段总计划残留旧路径 | 更新 `lib/core/services/**`、`lib/data/repositories/ai_repository.dart`、`lib/shared/panels/**`、`packages/kenpanel_cache/**` 等现行路径与文件数 |
+| 编排测试目录留在 `test/features/orchestration` | 迁至 `test/features/containers/orchestration/`，文档引用同步 |
+| 服务迁入核心层后日志包名仍带 `features.*` | `host_asset_service`、`command_service`、`group_service` 的包名改为 `core.services.*`；`check_log_packages.dart` 增加核心层与数据层不得使用 `features.*` 的检查 |
+
+#### 展示层与原生
+
+| 问题 | 处理 |
+| --- | --- |
+| 主色 `FilledButton` 的 2px 焦点环与主色填充重合 | 五个按钮主题的 `side` 改用 `BorderSide.strokeAlignOutside`，焦点环画在控件边界外侧 2px，对页面与卡片底色保持 3:1 以上对比；`focus_indicator_test` 与 `focus_ring_test` 断言外描对齐。探针测试确认全局输入框的 `enabledBorder` 与 `focusedBorder` 都来自主题 14dp 圆角，聚焦前后形状一致 |
+| 基础认证删除直接发请求 | 删除前增加 `ConfirmActionSheetWidget` 二次确认，取消不发送请求；补充确认与取消两条用例 |
+| 域名管理页已有数据时丢弃 `provider.error` | 页面接入 `PartialErrorToastListener`，保留列表并显示错误 Toast 与重试；补充缓存刷新失败用例 |
+| 系统日志状态条在 `canFilterByKeyword == true` 时渲染空卡片 | 没有说明文本时只渲染标题行，有说明文本时用 `SectionCard`；新增 `system_log_entries_status_bar_test.dart` 2 例 |
+| 三处 `await` 后未校验 `mounted` 即调用刷新 | `file_history_page`、`file_share_page`、`database_redis_persistence_page` 在 `await` 后先校验 `mounted`，刷新移入挂载判断内，失败路径补 `appLogger.eWithPackage`；各补一条"请求挂起期间销毁页面"用例 |
+| HarmonyOS 颜色守卫只识别 6 位十六进制，令牌检查看文件是否出现字符串 | 颜色规则覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色（主题页预设色板例外），跳过注释；`HarmonyModulesPage.ets` 要求至少 13 处 `DesignTokens.module*` 与令牌引入；探针文件验证 8 位十六进制与数值颜色均被拦截后删除 |
+| 代码审查中的其他项 | 修正 `monitor_chart_reduce_motion_test.dart` 的时长注释为 310ms（等待双击超时） |
+
+**测试**：新增 7 例（基础认证取消删除、域名缓存错误 Toast、系统日志状态条 2 例、文件分享与历史生命周期 2 例、Redis 持久化生命周期 1 例）；`focus_indicator_test` 与 `focus_ring_test` 增加外描对齐断言；`release_channel_config_test.dart` 的模块色对比度样本改为当前令牌集合。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，21.8 秒 |
+| `check_cross_feature_imports` | 10 条边、10 处 import |
+| `check_design_tokens` | 5 个生成物一致，颜色 49 条（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条 |
+| `check_harmony_design_guards` | 通过，94 个 ArkTS 文件 |
+| `check_log_packages` | 核心层与数据层 `features.*` 0 处；不带包名存量 0 处 |
+| 定向用例（焦点、安全、设置、网站列表卡、日志状态条） | 53 例通过 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，124.3 秒（略高于 120 秒线，属既有波动；同一轮另三次为 112.9 / 135.3 / 142.9 秒） |
+| `test_runner ui` | 1034 通过、0 跳过、0 失败，107.9 秒 |
+
+**留待后续的 Minor**：SSL 账户页 CA 卡四个操作按钮在半宽操作区换行为两行；负载均衡摘要窄屏单行截断与两处展示差异；回收站状态页状态信息重复展示；`log_viewer`、传输页签与监控折叠的 `reduceMotion` 尚无逐项用例；编排模板错误态用例未验证点击重试；工作区包没有包内独立测试。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3149,11 +3199,11 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 刷新入口透传 `forceRefresh` | 达成 | 十四个仓库 + 11 至 18 处刷新入口逐模块打通（E-66 至 E-69） |
 | 曲线重绘隔离 | 达成 | `RepaintBoundary` 由 1 处增至 5 处，四次反向验证（E-70） |
 | 大解析隔离 | 已实测，不需改动 | 2,000 条：解码 2ms、映射 1ms、日志 6ms（已隔离）（E-71） |
-| 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
+| 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十三次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / **112.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1027 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十四次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / **124.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1034 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -3163,7 +3213,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
 | `core_to_features ≤ 25` | 达成 | 当前 18（E-80 至 E-84 继续下降）；剩余为界面层与状态层引用（`websites` 5、`runtimes` 3、`files` 3、`alert_types` 3、零散 4） |
-| `cross_feature ≤ 10 条边` | 达成 | 当前 9 条边、9 处 import；编排子域并入容器模块后 `containers` 与 `orchestration` 的 12 条双向依赖归零（E-85） |
+| `cross_feature ≤ 10 条边` | 达成 | 当前 10 条边、10 处 import（含 1 条相对路径）；编排子域并入容器模块后 `containers` 与 `orchestration` 的 12 条双向依赖归零（E-85）；E-103 补全相对路径统计并把公共账号入口迁入 `lib/shared/widgets` |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
@@ -3178,8 +3228,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | WCAG 语义标签与 48 命中区 | 达成 | 15 个模块 a11y 用例，累计抓出 26 处真实缺陷 |
 | 对比度 ≥ 4.5:1 | 达成 | 两套主题 24 个配对，最低 6.46:1 |
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
-| 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
-| Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
+| 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 以 `strokeAlignOutside` 画在控件边界外侧，主色填充按钮上与页面底色保持对比；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91、E-103）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
+| Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并双向核对模块徽标色镜像，17 个模块色覆盖功能模块、系统控制入口与「更多」抽屉（E-88、E-90、E-103） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；其余模块逐页对照仍待做 |
 | 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，HAP 构建通过（E-99）。Windows 轨道未启动（本机无 `dotnet`） |
 
@@ -3196,11 +3246,13 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 | 事项 | 影响 | 需要谁定 |
 | --- | --- | --- |
-| `containers` 与 `orchestration` 是否合并为一个模块 | 已定：编排子域并入 `lib/features/containers/orchestration/`，横向依赖 41 → 9 条边，路由与入口不变（E-85） | 已拍板 |
+| `containers` 与 `orchestration` 是否合并为一个模块 | 已定：编排子域并入 `lib/features/containers/orchestration/`，横向依赖 41 → 10 条边，路由与入口不变（E-85、E-103） | 已拍板 |
 | `core_to_features` 剩余下沉方式 | 已定：无 UI 服务迁入 `lib/core/services/<domain>/`、模型迁入 `lib/data/models/`，按模块逐组推进；当前 18 处，目标已达成（E-80 至 E-84） | 已拍板 |
 | 19 条接口未收录路径的支持范围 | 11 条防火墙早期 V2 回退是否继续保留 | 产品 |
 | 桌面紧凑密度下把按钮命中区降到 44 | 触控目标低于 48 的无障碍基线，影响全应用排布 | 产品 |
-| 令牌与代码的三处颜色差异 | 已定：模块徽标色单列 `color.module.*` 并以令牌为唯一来源，`color.accent.*` 只作主强调色阶（E-90） | 已拍板 |
+| 令牌与代码的三处颜色差异 | 已定：模块徽标色单列 `color.module.*` 并以令牌为唯一来源，`color.accent.*` 只作主强调色阶；系统控制入口与「更多」抽屉已改用生成令牌（E-90、E-103） | 已拍板 |
+| 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效与焦点环已收口，逐页像素级对照未做 | 产品排期 |
+| Windows 原生轨道启动条件 | 需要 Windows 或 `dotnet` 环境完成构建与运行走查 | 环境 |
 
 ## 参考工程（只读分析）
 
