@@ -1286,6 +1286,45 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 | `ios/Podfile.lock` | 47 行增到 156 行，23 个 pod，差异全为新增 |
 | 工作区 | 除锁文件外无其他改动 |
 
+### E-50 HarmonyOS 与 macOS 构建验证（2026-12-14）
+
+补齐审计包里的另外两组平台证据。
+
+**HarmonyOS HAP（Flutter-OH 3.44.9+ohos-1.0.0，DevEco SDK API 26）**：
+
+| 项目 | 结果 |
+| --- | --- |
+| 工具链 | `hvigorw` 6.26.9、`ohpm`（26 系）、`node` v24.14.1、DevEco SDK 26 系 Release 版 |
+| 命令 | `flutter build hap --release`（Flutter-OH 完整路径） |
+| 增量构建 | 64 秒，退出码 0 |
+| clean 后全新构建 | **78 秒，退出码 0** |
+| 产物 | `build/ohos/hap/entry-default-signed.hap`，47.4MB（47,380,840 字节） |
+| 包内构成 | `libapp.so` 23.1MB、`libflutter.so` 17.0MB、`ets/modules.abc` 3.8MB |
+| 编译错误与告警 | 两轮日志中 `error`、`failed`、`fatal`、`warning` 关键词匹配数均为 0 |
+| 签名 | `hap-sign-tool` 的 `verify-app` 两轮均通过，`Digest verify result: true` |
+
+签名证书是 Development 调试证书（`Huawei CBG Root CA G2` 链），适用于侧载；发布到应用市场需要单独申请发布证书与 Profile。
+
+**macOS Debug（xcodebuild 门禁）**：
+
+| 项目 | 结果 |
+| --- | --- |
+| 前置 | `flutter build macos --debug`，52 秒，生成 `macos/Flutter/ephemeral` |
+| 门禁命令 | `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug build` |
+| 结果 | **BUILD SUCCEEDED**，46 秒，退出码 0 |
+
+**一处必须先知道的顺序问题**：直接跑 xcodebuild 会失败，报 `Unable to load contents of file list: macos/Flutter/ephemeral/FlutterInputs.xcfilelist`。原因是 `flutter clean` 会清掉 `macos/Flutter/ephemeral`，而 xcodebuild 依赖那份生成的文件列表。必须先执行一次 `flutter build macos`（或等价的 assemble）让 Flutter 重新生成，再跑 xcodebuild 门禁。CI 里若把 xcodebuild 放在 flutter 构建之前，会在这里断。
+
+**四端构建证据汇总**：
+
+| 平台 | 状态 | 证据 |
+| --- | --- | --- |
+| macOS Debug | 通过 | xcodebuild `BUILD SUCCEEDED`，46 秒 |
+| macOS Release | 通过 | `flutter build macos --release`，产物 121.8MB（E-43） |
+| iOS 模拟器 Debug | 通过 | xcodebuild `BUILD SUCCEEDED`，109 秒全量（E-49） |
+| HarmonyOS HAP Release | 通过 | 47.4MB 已签名，clean 构建 78 秒 |
+| Windows | 未执行 | 本机无 `dotnet` |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
