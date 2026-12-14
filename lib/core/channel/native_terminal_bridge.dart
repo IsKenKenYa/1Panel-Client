@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
-import '../../features/terminal/models/terminal_runtime_models.dart';
+import '../../data/models/terminal_runtime_models.dart';
 import '../../features/terminal/services/terminal_transport.dart';
 import '../../features/terminal/services/ws_terminal_transport.dart';
 import '../config/api_config.dart';

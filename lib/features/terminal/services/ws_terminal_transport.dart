@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/onepanel_websocket_connector.dart';
-import 'package:onepanel_client/features/terminal/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 
 import 'terminal_frame_codec.dart';
 import 'terminal_transport.dart';

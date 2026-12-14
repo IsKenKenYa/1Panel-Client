@@ -18,7 +18,7 @@ import '../../data/repositories/host_asset_repository.dart';
 import '../../features/host_assets/services/host_asset_service.dart';
 import '../../features/processes/services/process_service.dart';
 import '../../features/ssh/services/ssh_service.dart';
-import '../../features/terminal/models/terminal_runtime_models.dart';
+import '../../data/models/terminal_runtime_models.dart';
 import '../../features/terminal/services/terminal_transport.dart';
 import '../../features/terminal/services/ws_terminal_transport.dart';
 import '../../features/toolbox/services/toolbox_clam_service.dart';

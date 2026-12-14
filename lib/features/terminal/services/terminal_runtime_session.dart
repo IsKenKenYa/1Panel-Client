@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
-import 'package:onepanel_client/features/terminal/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 import 'package:xterm/xterm.dart';
 
 import 'package:onepanel_client/core/services/terminal/terminal_appearance.dart';
