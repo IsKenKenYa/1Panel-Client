@@ -5,9 +5,9 @@ import '../../data/models/database_models.dart';
 import '../../data/models/file_models.dart';
 import '../../data/repositories/database_repository.dart';
 import '../../data/repositories/logs_repository.dart';
-import '../../features/databases/databases_service.dart';
-import '../../features/databases/services/database_backup_service.dart';
-import '../../features/databases/services/database_user_service.dart';
+import 'package:onepanel_client/core/services/databases/database_backup_service.dart';
+import 'package:onepanel_client/core/services/databases/database_user_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 import '../config/api_config.dart';
 
 class HarmonyDatabaseHandlers {

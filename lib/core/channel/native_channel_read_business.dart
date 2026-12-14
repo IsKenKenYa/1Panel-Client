@@ -1,7 +1,7 @@
 import '../../data/models/app_models.dart';
 import '../../data/repositories/website_repository.dart';
 import '../../features/apps/app_service.dart';
-import '../../features/websites/services/websites_service.dart';
+import 'package:onepanel_client/core/services/websites/websites_service.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道应用与网站基础域：应用目录、已安装应用、建站预载与网站详情。

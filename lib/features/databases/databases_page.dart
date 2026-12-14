@@ -19,7 +19,7 @@ import 'package:onepanel_client/shared/widgets/operations/module_error_state_wid
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
 
 import 'databases_provider.dart';
-import 'databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 
 import '../../core/utils/snackbar_utils.dart';
 class DatabasesPage extends StatefulWidget {

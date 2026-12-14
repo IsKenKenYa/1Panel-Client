@@ -2,7 +2,7 @@ import '../../../data/models/website_ssl_crud_models.dart';
 import '../../../data/models/website_models.dart';
 import '../../../data/repositories/website_config_repository.dart';
 import '../../../data/repositories/website_repository.dart';
-import '../../../features/websites/services/websites_service.dart';
+import 'package:onepanel_client/core/services/websites/websites_service.dart';
 import '../../services/group_service.dart';
 import '../../services/logger/logger_service.dart';
 import 'write_channel_services.dart';

@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 
 import '../../../data/models/website_models.dart';
-import '../services/website_domain_service.dart';
+import 'package:onepanel_client/core/services/websites/website_domain_service.dart';
 
 class WebsiteDomainProvider extends ChangeNotifier with SafeChangeNotifier {
   final int websiteId;

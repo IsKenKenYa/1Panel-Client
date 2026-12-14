@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 
 import 'databases_provider.dart';
-import 'databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 import 'widgets/database_detail_actions_widget.dart';
 import 'widgets/database_detail_management_widget.dart';
 import 'widgets/database_detail_sections_widget.dart';

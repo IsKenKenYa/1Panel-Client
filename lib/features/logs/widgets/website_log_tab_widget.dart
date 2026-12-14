@@ -6,7 +6,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/website_log_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
-import 'package:onepanel_client/features/websites/services/websites_service.dart';
+import 'package:onepanel_client/core/services/websites/websites_service.dart';
 import 'package:onepanel_client/shared/widgets/app_skeleton.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';

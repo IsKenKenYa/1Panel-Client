@@ -8,7 +8,7 @@ import '../../../data/models/runtime_models.dart';
 import '../../../data/models/website_models.dart';
 import '../../../data/repositories/website_repository.dart';
 import 'website_detail_store.dart';
-import '../services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 
 class WebsiteConfigProvider extends ChangeNotifier with SafeChangeNotifier {
   final int websiteId;

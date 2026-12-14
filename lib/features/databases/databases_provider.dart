@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
-import 'package:onepanel_client/features/databases/databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 
 class DatabasesState {
   const DatabasesState({
