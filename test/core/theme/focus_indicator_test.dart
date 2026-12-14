@@ -43,6 +43,7 @@ void main() {
       final expected = BorderSide(
         color: AppTheme.focusRingColor(scheme),
         width: AppTheme.focusRingWidth,
+        strokeAlign: BorderSide.strokeAlignOutside,
       );
       final focused = <WidgetState>{WidgetState.focused};
       final sides = <String, WidgetStateProperty<BorderSide?>?>{
@@ -56,7 +57,9 @@ void main() {
         expect(
           entry.value?.resolve(focused),
           expected,
-          reason: '${entry.key} 聚焦时应有 ${expected.width}px 焦点环',
+          reason:
+              '${entry.key} 聚焦时应有 ${expected.width}px 外描焦点环，'
+              '主色填充按钮上环不与底色重合',
         );
         expect(
           entry.value?.resolve(<WidgetState>{}),

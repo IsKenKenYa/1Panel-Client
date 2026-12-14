@@ -70,6 +70,9 @@ class AppTheme {
       scheme.surfaceContainerHighest;
 
   /// 键盘焦点环宽度：对齐设计系统预览的 `:focus-visible` 2px 描边。
+  ///
+  /// 焦点环用 [BorderSide.strokeAlignOutside] 画在控件边界外侧，主色填充
+  /// 按钮的环不会与按钮底色重合，对页面底色的对比度仍由对比度探针校验。
   static const double focusRingWidth = 2;
 
   /// 键盘焦点环颜色：取主色；对页面与卡片底色的对比度由对比度探针按 3:1 校验。
@@ -128,7 +131,11 @@ class AppTheme {
         return null;
       }
       if (states.contains(WidgetState.focused)) {
-        return BorderSide(color: focusRing, width: focusRingWidth);
+        return BorderSide(
+          color: focusRing,
+          width: focusRingWidth,
+          strokeAlign: BorderSide.strokeAlignOutside,
+        );
       }
       return null;
     });

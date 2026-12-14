@@ -40,6 +40,11 @@ void main() {
     final shape = material.shape! as StadiumBorder;
     expect(shape.side.color, AppTheme.focusRingColor(theme.colorScheme));
     expect(shape.side.width, AppTheme.focusRingWidth);
+    expect(
+      shape.side.strokeAlign,
+      BorderSide.strokeAlignOutside,
+      reason: '焦点环画在按钮边界外侧，主色填充按钮上仍可与页面底色形成对比',
+    );
 
     focusNode.unfocus();
     await tester.pumpAndSettle();
