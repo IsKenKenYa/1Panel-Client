@@ -2131,6 +2131,41 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 
 **同类待办**：按核心层引用次数排序，还有 runtimes（12）、files（12）、backups（10）、toolbox（9）等服务组。每组一轮，按同样方式上移即可继续压低 `core_to_features`。
 
+### E-75 运行时模型与服务上移，核心层依赖再降 9（2026-12-14）
+
+按上一轮排出的顺序处理第二组。`core_to_features` 的 12 处运行时引用来自三个服务和四个模型，本轮全部上移。
+
+| 类别 | 文件 | 迁到 |
+| --- | --- | --- |
+| 服务（3 个，共 697 行） | `runtime_service`、`php_runtime_service`、`node_runtime_service` | `lib/core/services/runtimes/` |
+| 模型（4 个） | `runtime_detail_args`、`runtime_form_args`、`runtime_form_draft`、`runtime_manage_args` | `lib/data/models/` |
+
+两个空目录随之下线。共改 72 条 import，涉及 43 个已有文件加 1 个被搬迁文件内部引用：`lib/` 侧 28 个（路由 2、通道 4、运行时 Provider 9、页面 8、组件 5），`test/` 侧 15 个。`lib/core` 下服务引用改包路径、模型引用沿用文件内相对风格，与上一轮两种迁移的写法保持一致。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 120 | **111** |
+| 横向依赖 | 27 条边、31 处 import | 27 条边、31 处 import（本轮无横向变化） |
+
+模型文件数按目录统计从 125 变 129，三份文档与 `check_doc_metrics.dart` 同步更新。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 111/111` |
+| `check_cross_feature_imports` | 27 条边、31 处 import |
+| `check_doc_metrics` | 通过（模型 129、路径 795、调用 850） |
+| 运行时与通道用例 | 329 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**顺序**：按核心层引用次数从高到低推进，下一个是 files（12 处）。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2157,7 +2192,7 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 120（E-73、E-74 各降 2 与 4），主因是核心通道引用功能层服务，可按模块逐组上移 |
+| `core_to_features ≤ 40` | **未达成** | 当前 111（E-73 至 E-75 累计降 13），主因是核心通道引用功能层服务，可按模块逐组上移 |
 | `cross_feature ≤ 15 条边` | **未达成** | 当前 27 条边、31 处 import，其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
