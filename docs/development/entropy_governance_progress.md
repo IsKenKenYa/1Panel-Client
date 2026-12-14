@@ -1691,6 +1691,55 @@ E-59 查出 `auth_v2.dart` 与会话客户端同时实现 8 个端点。本轮�
 
 **两条 live 用例失败与本次无关**：`monitor_api_response_test.dart` 与 `ssh_api_client_test.dart` 需要真实可达的面板，基线运行同样失败；两个文件本轮未被修改，也不引用被删的类。
 
+### E-61 覆盖检查与排除清单对齐，撤销一批已判定不做的端点（2026-12-14）
+
+E-60 之后模块覆盖检查残留 14 条缺失。本轮先动手补齐，补完复查发现一件更重要的事：其中 8 条早在前几轮就被明确判定「不做」，并在 `test/scripts/api_coverage_exclusions.txt` 里逐条登记了理由与删除迭代号。
+
+| 端点 | 既有判定 |
+| --- | --- |
+| `/websites/group/change` | 上游前端无调用方，等产品确认分组改名流程（T-B36） |
+| `/settings/description/save` | 上游前端无调用方，用途待产品确认 |
+| `/settings/search` | 与 `/core/settings/search` 重复，应用以类型化端点为准（I-177、AD-09） |
+| `/websites/ssl/import` | 上游前端无调用方，证书导入走上传与推送两条链路（I-180） |
+| `/core/settings/ssl/reload` | 上游前端无调用方，且只接受回环地址（I-180） |
+| `/files/chunkdownload` | 应用下载走系统下载器，不做分块下载（I-198） |
+| `/files/share/check` | 公开分享页由浏览器承载，应用只管链接（I-198） |
+| `/websites/ssl/push` | 上游推送只在主节点与企业版出现，社区版无入口（I-207） |
+
+所以补进去的 8 个客户端方法、3 个模型、11 条用例全部撤销。把别人判定删掉的东西加回来，等于把已有的决策推翻，而且看起来指标还变好了。
+
+**真正需要修的只有两处**：
+
+1. **仪表盘路径字面量被脚本截断**：`getDashboardBase` 与 `getCurrentMetrics` 把三元表达式直接写进路径串，提取脚本读到 `${ioOption ` 就断了，于是产生伪端点 `GET /dashboard/base/{var}/{var}` 与 `GET /dashboard/current/${ioOption `。改为先把两个路径段算成变量再拼接，脚本能正确识别，`dashboard` 模块从缺失转为对齐。同时补 `Uri.encodeComponent`，避免入参含特殊字符时路径出错。
+2. **两个覆盖检查工具各用一套排除规则**：`report_api_coverage.dart` 读 `api_coverage_exclusions.txt`，`check_module_client_coverage.py` 完全不读，于是同一批端点在两个工具里结论相反。改为模块检查也读同一份清单，两个工具的结论从此一致。
+
+顺带修掉模块检查里的一处过期登记：`auth` 模块指向已删除的 `auth_v2.dart`，改为指向会话客户端，并让文件解析支持 `lib/core/network/` 目录。
+
+**读数变化**：
+
+| 工具 | 修正前 | 修正后 |
+| --- | --- | --- |
+| `check_module_client_coverage.py --all` | 缺失 14 条，退出码 2 | 缺失 0 条，退出码 **0** |
+| `report_api_coverage --strict` | 已覆盖 801 / 810 | 已覆盖 801 / 810，未覆盖 9 条全为既有登记 |
+| `check_doc_metrics` | 803 路径 / 858 调用（含 8 条回加端点） | **795 路径 / 850 调用**，与提交版本一致 |
+
+`dashboard` 与 `auth` 两个模块由缺失转为对齐，其余模块本就没有真实缺口。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_doc_metrics` | 通过（795 路径、850 调用） |
+| `report_api_coverage --strict` | 通过 |
+| `check_module_client_coverage.py --all` | 退出码 0，无缺失模块 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| 仪表盘路径用例 | 3 例通过（新增 `dashboard_path_segments_test.dart`） |
+| `test_runner unit` | 1954 通过、4 跳过、0 失败，118.9 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，90.7 秒 |
+
+**一处自我修正**：本轮我一开始按「补齐缺失」的方向推进，没有先读排除清单。清单就在被检查脚本的同一目录树里，检查工具却没有读它，这个不一致本身就是信号。以后遇到「工具报缺失」先看有没有配套排除清单。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
