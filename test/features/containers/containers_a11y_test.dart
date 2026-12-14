@@ -79,6 +79,7 @@ class _FixtureContainerService extends ContainerService {
   Future<PageResult<ComposeProject>> listComposesPage({
     int page = 1,
     int pageSize = 100,
+    bool forceRefresh = false,
   }) async {
     return PageResult<ComposeProject>(
       items: const [],

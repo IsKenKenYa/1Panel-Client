@@ -290,6 +290,25 @@ void main() {
     expect(hits[_volumePath], volumeHits);
   });
 
+  test('forceRefresh 绕过未过期的缓存', () async {
+    await repository.listComposeProjectsPage();
+    await repository.listComposeProjectsPage(forceRefresh: true);
+    expect(hits[_composePath], 2);
+
+    await repository.searchContainerRepos(
+      const SearchWithPage(page: 1, pageSize: 20),
+    );
+    await repository.searchContainerRepos(
+      const SearchWithPage(page: 1, pageSize: 20),
+      forceRefresh: true,
+    );
+    expect(hits[_repoPath], 2);
+
+    await repository.loadContainerForm('demo');
+    await repository.loadContainerForm('demo', forceRefresh: true);
+    expect(hits[_formPath], 2);
+  });
+
   test('不同服务器的缓存键不共享', () async {
     await repository.listContainerImages();
     await repository.listContainerImages();
