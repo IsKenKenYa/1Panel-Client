@@ -7,6 +7,7 @@ import 'package:onepanel_client/features/logs/utils/logs_l10n_helper.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
 
 /// 宿主系统日志条目查询页，对应上游 `/logs/system`。
@@ -116,45 +117,27 @@ class _StatusBar extends StatelessWidget {
         AppDesignTokens.spacingLg,
         0,
       ),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: AppDesignTokens.cardPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Wrap(
-                spacing: AppDesignTokens.spacingSm,
-                runSpacing: AppDesignTokens.spacingXs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  Text(
-                    status.source.name,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  if (status.version != null && status.version!.isNotEmpty)
-                    Text(
-                      status.version!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-              if (!status.canFilterByKeyword &&
-                  status.message != null &&
-                  status.message!.isNotEmpty) ...[
-                const SizedBox(height: AppDesignTokens.spacingXs),
-                Text(
-                  status.message!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+      child: SectionCard(
+        title: status.source.name,
+        action: status.version != null && status.version!.isNotEmpty
+            ? Text(
+                status.version!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-              ],
-            ],
-          ),
-        ),
+              )
+            : null,
+        padding: AppDesignTokens.cardPadding,
+        child: !status.canFilterByKeyword &&
+                status.message != null &&
+                status.message!.isNotEmpty
+            ? Text(
+                status.message!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }
