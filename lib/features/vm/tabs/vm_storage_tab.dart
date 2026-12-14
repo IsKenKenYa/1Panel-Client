@@ -35,7 +35,9 @@ class VmStorageTab extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
                 tooltip: l10n.commonRefresh,
-                onPressed: provider.isMutating ? null : provider.loadStorages,
+                onPressed: provider.isMutating
+                    ? null
+                    : () => provider.loadStorages(forceRefresh: true),
               ),
               FilledButton.tonalIcon(
                 onPressed: () => showVmStorageForm(context),
@@ -52,14 +54,14 @@ class VmStorageTab extends StatelessWidget {
             isEmpty:
                 provider.storages.isEmpty && provider.storageState.error == null,
             errorMessage: provider.storageState.error,
-            onRetry: provider.loadStorages,
+            onRetry: () => provider.loadStorages(forceRefresh: true),
             emptyTitle: l10n.vmStorageEmptyTitle,
             emptyDescription: l10n.vmStorageEmptyDescription,
             emptyIcon: Icons.storage_outlined,
             emptyActionLabel: l10n.vmStorageCreateAction,
             onEmptyAction: () => showVmStorageForm(context),
             child: RefreshIndicator(
-              onRefresh: provider.loadStorages,
+              onRefresh: () => provider.loadStorages(forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,

@@ -121,25 +121,27 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
     await loadAll();
   }
 
-  Future<void> loadAll() async {
+  Future<void> loadAll({bool forceRefresh = false}) async {
     await Future.wait([
-      loadEnvironment(),
-      loadVms(),
-      loadIsos(),
-      loadTemplates(),
-      loadNetworks(),
-      loadStorages(),
+      loadEnvironment(forceRefresh: forceRefresh),
+      loadVms(forceRefresh: forceRefresh),
+      loadIsos(forceRefresh: forceRefresh),
+      loadTemplates(forceRefresh: forceRefresh),
+      loadNetworks(forceRefresh: forceRefresh),
+      loadStorages(forceRefresh: forceRefresh),
     ]);
   }
 
   // ==================== 环境 ====================
 
-  Future<void> loadEnvironment() async {
+  Future<void> loadEnvironment({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _environmentState = const VmSectionState(isLoading: true);
     notifyListeners();
     try {
-      _environment = await _service.checkEnvironment();
+      _environment = await _service.checkEnvironment(
+        forceRefresh: forceRefresh,
+      );
       _environmentState = const VmSectionState();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -167,12 +169,15 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 实例 ====================
 
-  Future<void> loadVms() async {
+  Future<void> loadVms({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _vmState = const VmSectionState(isLoading: true);
     notifyListeners();
     try {
-      final result = await _service.searchVMs(info: _vmSearch);
+      final result = await _service.searchVMs(
+        info: _vmSearch,
+        forceRefresh: forceRefresh,
+      );
       _vms = result.items
           .where((vm) =>
               _vmStatusFilter == null || vm.status == _vmStatusFilter)
@@ -213,8 +218,16 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
     });
   }
 
-  Future<VMItem> loadVmDetail(String name, {bool checkDisks = false}) async {
-    return _service.getVMInfo(name, checkDisks: checkDisks);
+  Future<VMItem> loadVmDetail(
+    String name, {
+    bool checkDisks = false,
+    bool forceRefresh = false,
+  }) async {
+    return _service.getVMInfo(
+      name,
+      checkDisks: checkDisks,
+      forceRefresh: forceRefresh,
+    );
   }
 
   Future<VMHealthCheckResult> healthCheck(String name) async {
@@ -222,12 +235,15 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
   }
 
   /// 读取实时统计，供监控弹层按固定间隔轮询。
-  Future<VMStats> getStats(String name) async {
-    return _service.getVMStats(name);
+  Future<VMStats> getStats(String name, {bool forceRefresh = false}) async {
+    return _service.getVMStats(name, forceRefresh: forceRefresh);
   }
 
-  Future<VMGraphics> loadConsole(String name) async {
-    return _service.getConsole(name);
+  Future<VMGraphics> loadConsole(
+    String name, {
+    bool forceRefresh = false,
+  }) async {
+    return _service.getConsole(name, forceRefresh: forceRefresh);
   }
 
   /// 获取面板网页端 VNC 控制台地址。
@@ -285,8 +301,11 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 快照 ====================
 
-  Future<List<VMSnapshotItem>> listSnapshots(String name) async {
-    return _service.listSnapshots(name);
+  Future<List<VMSnapshotItem>> listSnapshots(
+    String name, {
+    bool forceRefresh = false,
+  }) async {
+    return _service.listSnapshots(name, forceRefresh: forceRefresh);
   }
 
   Future<void> createSnapshot(VMSnapshotReq request) async {
@@ -303,12 +322,12 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== ISO ====================
 
-  Future<void> loadIsos() async {
+  Future<void> loadIsos({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _isoState = const VmSectionState(isLoading: true);
     notifyListeners();
     try {
-      _isos = await _service.listIso();
+      _isos = await _service.listIso(forceRefresh: forceRefresh);
       _isoState = const VmSectionState();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -327,17 +346,20 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
   }
 
   /// 按关键字搜索 ISO，空关键字回到完整列表。
-  Future<void> searchIsos(String keyword) async {
+  Future<void> searchIsos(String keyword, {bool forceRefresh = false}) async {
     final trimmed = keyword.trim();
     if (trimmed.isEmpty) {
-      await loadIsos();
+      await loadIsos(forceRefresh: forceRefresh);
       return;
     }
     if (isDisposed) return;
     _isoState = const VmSectionState(isLoading: true);
     notifyListeners();
     try {
-      final page = await _service.searchIso(keyword: trimmed);
+      final page = await _service.searchIso(
+        keyword: trimmed,
+        forceRefresh: forceRefresh,
+      );
       _isos = page.items;
       _isoState = const VmSectionState();
     } catch (error, stackTrace) {
@@ -388,12 +410,12 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 模板 ====================
 
-  Future<void> loadTemplates() async {
+  Future<void> loadTemplates({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _templateState = const VmSectionState(isLoading: true);
     notifyListeners();
     try {
-      _templates = await _service.listTemplates();
+      _templates = await _service.listTemplates(forceRefresh: forceRefresh);
       _templateState = const VmSectionState();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -427,12 +449,12 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 网络 ====================
 
-  Future<void> loadNetworks() async {
+  Future<void> loadNetworks({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _networkState = const VmSectionState(isLoading: true);
     notifyListeners();
     try {
-      _networks = await _service.listNetworks();
+      _networks = await _service.listNetworks(forceRefresh: forceRefresh);
       _networkState = const VmSectionState();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -450,12 +472,16 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<List<VMNetworkBridgeItem>> listBridges() async {
-    return _service.listNetworkBridges();
+  Future<List<VMNetworkBridgeItem>> listBridges({
+    bool forceRefresh = false,
+  }) async {
+    return _service.listNetworkBridges(forceRefresh: forceRefresh);
   }
 
-  Future<List<VMNetworkInterfaceItem>> listInterfaces() async {
-    return _service.listNetworkInterfaces();
+  Future<List<VMNetworkInterfaceItem>> listInterfaces({
+    bool forceRefresh = false,
+  }) async {
+    return _service.listNetworkInterfaces(forceRefresh: forceRefresh);
   }
 
   Future<void> createNetwork(VMNetworkCreate request) async {
@@ -481,12 +507,12 @@ class VmProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 存储池 ====================
 
-  Future<void> loadStorages() async {
+  Future<void> loadStorages({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _storageState = const VmSectionState(isLoading: true);
     notifyListeners();
     try {
-      _storages = await _service.listStorages();
+      _storages = await _service.listStorages(forceRefresh: forceRefresh);
       _storageState = const VmSectionState();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(

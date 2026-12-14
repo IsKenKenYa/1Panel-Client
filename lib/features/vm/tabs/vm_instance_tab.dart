@@ -29,7 +29,7 @@ class VmInstanceTab extends StatelessWidget {
             isLoading: provider.vmState.isLoading && provider.vms.isEmpty,
             isEmpty: provider.vms.isEmpty && provider.vmState.error == null,
             errorMessage: provider.vmState.error,
-            onRetry: provider.loadVms,
+            onRetry: () => provider.loadVms(forceRefresh: true),
             emptyTitle: l10n.vmInstanceEmptyTitle,
             emptyDescription: l10n.vmInstanceEmptyDescription,
             emptyIcon: Icons.computer_outlined,
@@ -38,7 +38,7 @@ class VmInstanceTab extends StatelessWidget {
                 : null,
             onEmptyAction: () => showVmCreateDialog(context),
             child: RefreshIndicator(
-              onRefresh: provider.loadVms,
+              onRefresh: () => provider.loadVms(forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,

@@ -62,7 +62,9 @@ class _VmPageState extends State<VmPage> with SingleTickerProviderStateMixin {
             IconButton(
               icon: const Icon(Icons.refresh_outlined),
               tooltip: l10n.commonRefresh,
-              onPressed: provider.isMutating ? null : provider.loadAll,
+              onPressed: provider.isMutating
+                  ? null
+                  : () => provider.loadAll(forceRefresh: true),
             ),
           ],
           bottom: TabBar(

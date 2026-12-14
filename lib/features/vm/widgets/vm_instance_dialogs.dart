@@ -488,13 +488,16 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool forceRefresh = false}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final items = await widget.provider.listSnapshots(widget.vm.name);
+      final items = await widget.provider.listSnapshots(
+        widget.vm.name,
+        forceRefresh: forceRefresh,
+      );
       if (!mounted) {
         return;
       }
@@ -535,7 +538,9 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
-                onPressed: _loading || _saving ? null : _load,
+                onPressed: _loading || _saving
+                    ? null
+                    : () => _load(forceRefresh: true),
                 icon: const Icon(Icons.refresh_outlined, size: 18),
                 label: Text(l10n.commonRefresh),
               ),

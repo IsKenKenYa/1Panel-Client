@@ -23,7 +23,7 @@ class VmOverviewTab extends StatelessWidget {
     if (provider.vmState.error != null && provider.vms.isEmpty) {
       return ModuleErrorStateWidget(
         message: provider.vmState.error,
-        onRetry: provider.loadVms,
+        onRetry: () => provider.loadVms(forceRefresh: true),
       );
     }
 
@@ -66,8 +66,9 @@ class VmOverviewTab extends StatelessWidget {
           action: IconButton(
             icon: const Icon(Icons.refresh_outlined),
             tooltip: l10n.commonRefresh,
-            onPressed:
-                provider.storageState.isLoading ? null : provider.loadStorages,
+            onPressed: provider.storageState.isLoading
+                ? null
+                : () => provider.loadStorages(forceRefresh: true),
           ),
           children: <Widget>[
             if (provider.storages.isEmpty)

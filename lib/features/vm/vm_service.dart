@@ -39,9 +39,11 @@ class VMService extends BaseComponent {
 
   // ==================== 环境 ====================
 
-  Future<VMEnvironment> checkEnvironment() {
+  Future<VMEnvironment> checkEnvironment({bool forceRefresh = false}) {
     return runGuarded(() async {
-      final data = await _repository.getVMEnvironment();
+      final data = await _repository.getVMEnvironment(
+        forceRefresh: forceRefresh,
+      );
       if (data == null) {
         throw StateError('服务端未返回虚拟机环境检测结果');
       }
@@ -57,7 +59,12 @@ class VMService extends BaseComponent {
 
   // ==================== 实例 ====================
 
-  Future<VMSearchResult> searchVMs({String? info, int page = 1, int pageSize = 100}) {
+  Future<VMSearchResult> searchVMs({
+    String? info,
+    int page = 1,
+    int pageSize = 100,
+    bool forceRefresh = false,
+  }) {
     return runGuarded(() async {
       final data = await _repository.searchVMs(
         SearchWithPage(
@@ -65,6 +72,7 @@ class VMService extends BaseComponent {
           page: page,
           pageSize: pageSize,
         ),
+        forceRefresh: forceRefresh,
       );
       if (data == null) {
         throw StateError('服务端未返回虚拟机列表');
@@ -79,10 +87,15 @@ class VMService extends BaseComponent {
     });
   }
 
-  Future<VMItem> getVMInfo(String name, {bool checkDisks = false}) {
+  Future<VMItem> getVMInfo(
+    String name, {
+    bool checkDisks = false,
+    bool forceRefresh = false,
+  }) {
     return runGuarded(() async {
       final data = await _repository.getVMInfo(
         VMInfoReq(name: name, checkDisks: checkDisks),
+        forceRefresh: forceRefresh,
       );
       if (data == null) {
         throw StateError('服务端未返回虚拟机 $name 的详情');
@@ -102,10 +115,12 @@ class VMService extends BaseComponent {
     });
   }
 
-  Future<VMStats> getVMStats(String name) {
+  Future<VMStats> getVMStats(String name, {bool forceRefresh = false}) {
     return runGuarded(() async {
-      final data =
-          await _repository.getVMStats(OperationWithName(name: name));
+      final data = await _repository.getVMStats(
+        OperationWithName(name: name),
+        forceRefresh: forceRefresh,
+      );
       if (data == null) {
         throw StateError('服务端未返回虚拟机 $name 的实时统计');
       }
@@ -167,10 +182,12 @@ class VMService extends BaseComponent {
   }
 
   /// 加载图形控制台信息。
-  Future<VMGraphics> getConsole(String name) {
+  Future<VMGraphics> getConsole(String name, {bool forceRefresh = false}) {
     return runGuarded(() async {
-      final data =
-          await _repository.getVMConsole(OperationWithName(name: name));
+      final data = await _repository.getVMConsole(
+        OperationWithName(name: name),
+        forceRefresh: forceRefresh,
+      );
       if (data == null) {
         throw StateError('服务端未返回虚拟机 $name 的控制台信息');
       }
@@ -217,9 +234,11 @@ class VMService extends BaseComponent {
 
   // ==================== 模板 ====================
 
-  Future<List<VMTemplateItem>> listTemplates() {
+  Future<List<VMTemplateItem>> listTemplates({bool forceRefresh = false}) {
     return runGuarded(() async {
-      final data = await _repository.listVMTemplates();
+      final data = await _repository.listVMTemplates(
+        forceRefresh: forceRefresh,
+      );
       return data ?? const <VMTemplateItem>[];
     });
   }
@@ -246,10 +265,15 @@ class VMService extends BaseComponent {
 
   // ==================== 快照 ====================
 
-  Future<List<VMSnapshotItem>> listSnapshots(String name) {
+  Future<List<VMSnapshotItem>> listSnapshots(
+    String name, {
+    bool forceRefresh = false,
+  }) {
     return runGuarded(() async {
-      final data =
-          await _repository.listVMSnapshots(OperationWithName(name: name));
+      final data = await _repository.listVMSnapshots(
+        OperationWithName(name: name),
+        forceRefresh: forceRefresh,
+      );
       return data ?? const <VMSnapshotItem>[];
     });
   }
@@ -283,9 +307,9 @@ class VMService extends BaseComponent {
 
   // ==================== ISO ====================
 
-  Future<List<VMIsoItem>> listIso() {
+  Future<List<VMIsoItem>> listIso({bool forceRefresh = false}) {
     return runGuarded(() async {
-      final data = await _repository.listVMIso();
+      final data = await _repository.listVMIso(forceRefresh: forceRefresh);
       return data ?? const <VMIsoItem>[];
     });
   }
@@ -295,6 +319,7 @@ class VMService extends BaseComponent {
     String? keyword,
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) {
     return runGuarded(() async {
       final data = await _repository.searchVMIso(
@@ -303,6 +328,7 @@ class VMService extends BaseComponent {
           page: page,
           pageSize: pageSize,
         ),
+        forceRefresh: forceRefresh,
       );
       return data ??
           const PageResult<VMIsoItem>(
@@ -356,23 +382,31 @@ class VMService extends BaseComponent {
 
   // ==================== 网络 ====================
 
-  Future<List<VMNetworkItem>> listNetworks() {
+  Future<List<VMNetworkItem>> listNetworks({bool forceRefresh = false}) {
     return runGuarded(() async {
-      final data = await _repository.listVMNetworks();
+      final data = await _repository.listVMNetworks(forceRefresh: forceRefresh);
       return data ?? const <VMNetworkItem>[];
     });
   }
 
-  Future<List<VMNetworkBridgeItem>> listNetworkBridges() {
+  Future<List<VMNetworkBridgeItem>> listNetworkBridges({
+    bool forceRefresh = false,
+  }) {
     return runGuarded(() async {
-      final data = await _repository.listVMNetworkBridges();
+      final data = await _repository.listVMNetworkBridges(
+        forceRefresh: forceRefresh,
+      );
       return data ?? const <VMNetworkBridgeItem>[];
     });
   }
 
-  Future<List<VMNetworkInterfaceItem>> listNetworkInterfaces() {
+  Future<List<VMNetworkInterfaceItem>> listNetworkInterfaces({
+    bool forceRefresh = false,
+  }) {
     return runGuarded(() async {
-      final data = await _repository.listVMNetworkInterfaces();
+      final data = await _repository.listVMNetworkInterfaces(
+        forceRefresh: forceRefresh,
+      );
       return data ?? const <VMNetworkInterfaceItem>[];
     });
   }
@@ -397,9 +431,11 @@ class VMService extends BaseComponent {
 
   // ==================== 存储池 ====================
 
-  Future<List<VMStorageItem>> listStorages() {
+  Future<List<VMStorageItem>> listStorages({bool forceRefresh = false}) {
     return runGuarded(() async {
-      final data = await _repository.listVMStorages();
+      final data = await _repository.listVMStorages(
+        forceRefresh: forceRefresh,
+      );
       return data ?? const <VMStorageItem>[];
     });
   }

@@ -43,11 +43,12 @@ class VMRepository {
 
   // ==================== 环境 ====================
 
-  Future<VMEnvironment?> getVMEnvironment() async {
+  Future<VMEnvironment?> getVMEnvironment({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<VMEnvironment?>(
       key: _key(serverKey, 'environment'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).getVMEnvironment();
         return response.data;
@@ -62,7 +63,10 @@ class VMRepository {
 
   // ==================== 虚拟机实例 ====================
 
-  Future<VMSearchResult?> searchVMs(SearchWithPage request) async {
+  Future<VMSearchResult?> searchVMs(
+    SearchWithPage request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<VMSearchResult?>(
       key: _key(
@@ -70,6 +74,7 @@ class VMRepository {
         'search|${request.info ?? ''}|${request.page}|${request.pageSize}',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).searchVMs(request);
         return response.data;
@@ -82,11 +87,15 @@ class VMRepository {
     await _invalidate();
   }
 
-  Future<VMItem?> getVMInfo(VMInfoReq request) async {
+  Future<VMItem?> getVMInfo(
+    VMInfoReq request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<VMItem?>(
       key: _key(serverKey, 'info|${request.name}|${request.checkDisks}'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).getVMInfo(request);
         return response.data;
@@ -100,11 +109,15 @@ class VMRepository {
     return response.data;
   }
 
-  Future<VMStats?> getVMStats(OperationWithName request) async {
+  Future<VMStats?> getVMStats(
+    OperationWithName request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<VMStats?>(
       key: _key(serverKey, 'stats|${request.name}'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).getVMStats(request);
         return response.data;
@@ -147,11 +160,15 @@ class VMRepository {
     return response.data;
   }
 
-  Future<VMGraphics?> getVMConsole(OperationWithName request) async {
+  Future<VMGraphics?> getVMConsole(
+    OperationWithName request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<VMGraphics?>(
       key: _key(serverKey, 'console|${request.name}'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).getVMConsole(request);
         return response.data;
@@ -161,11 +178,14 @@ class VMRepository {
 
   // ==================== 模板 ====================
 
-  Future<List<VMTemplateItem>?> listVMTemplates() async {
+  Future<List<VMTemplateItem>?> listVMTemplates({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<VMTemplateItem>?>(
       key: _key(serverKey, 'templates'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).listVMTemplates();
         return response.data;
@@ -188,12 +208,14 @@ class VMRepository {
   // ==================== 快照 ====================
 
   Future<List<VMSnapshotItem>?> listVMSnapshots(
-    OperationWithName request,
-  ) async {
+    OperationWithName request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<VMSnapshotItem>?>(
       key: _key(serverKey, 'snapshots|${request.name}'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).listVMSnapshots(request);
         return response.data;
@@ -221,11 +243,12 @@ class VMRepository {
 
   // ==================== ISO ====================
 
-  Future<List<VMIsoItem>?> listVMIso() async {
+  Future<List<VMIsoItem>?> listVMIso({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<VMIsoItem>?>(
       key: _key(serverKey, 'iso'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).listVMIso();
         return response.data;
@@ -233,7 +256,10 @@ class VMRepository {
     );
   }
 
-  Future<PageResult<VMIsoItem>?> searchVMIso(SearchWithPage request) async {
+  Future<PageResult<VMIsoItem>?> searchVMIso(
+    SearchWithPage request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<VMIsoItem>?>(
       key: _key(
@@ -241,6 +267,7 @@ class VMRepository {
         'isoSearch|${request.info ?? ''}|${request.page}|${request.pageSize}',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).searchVMIso(request);
         return response.data;
@@ -276,11 +303,14 @@ class VMRepository {
 
   // ==================== 网络 ====================
 
-  Future<List<VMNetworkItem>?> listVMNetworks() async {
+  Future<List<VMNetworkItem>?> listVMNetworks({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<VMNetworkItem>?>(
       key: _key(serverKey, 'networks'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).listVMNetworks();
         return response.data;
@@ -288,11 +318,14 @@ class VMRepository {
     );
   }
 
-  Future<List<VMNetworkBridgeItem>?> listVMNetworkBridges() async {
+  Future<List<VMNetworkBridgeItem>?> listVMNetworkBridges({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<VMNetworkBridgeItem>?>(
       key: _key(serverKey, 'networkBridges'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).listVMNetworkBridges();
         return response.data;
@@ -300,11 +333,14 @@ class VMRepository {
     );
   }
 
-  Future<List<VMNetworkInterfaceItem>?> listVMNetworkInterfaces() async {
+  Future<List<VMNetworkInterfaceItem>?> listVMNetworkInterfaces({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<VMNetworkInterfaceItem>?>(
       key: _key(serverKey, 'networkInterfaces'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).listVMNetworkInterfaces();
         return response.data;
@@ -329,11 +365,14 @@ class VMRepository {
 
   // ==================== 存储池 ====================
 
-  Future<List<VMStorageItem>?> listVMStorages() async {
+  Future<List<VMStorageItem>?> listVMStorages({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<VMStorageItem>?>(
       key: _key(serverKey, 'storages'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).listVMStorages();
         return response.data;

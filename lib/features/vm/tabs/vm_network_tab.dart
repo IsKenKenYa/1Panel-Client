@@ -31,7 +31,9 @@ class VmNetworkTab extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
                 tooltip: l10n.commonRefresh,
-                onPressed: provider.isMutating ? null : provider.loadNetworks,
+                onPressed: provider.isMutating
+                    ? null
+                    : () => provider.loadNetworks(forceRefresh: true),
               ),
               FilledButton.tonalIcon(
                 onPressed: () => showVmNetworkForm(context),
@@ -49,14 +51,14 @@ class VmNetworkTab extends StatelessWidget {
                 provider.networks.isEmpty &&
                 provider.networkState.error == null,
             errorMessage: provider.networkState.error,
-            onRetry: provider.loadNetworks,
+            onRetry: () => provider.loadNetworks(forceRefresh: true),
             emptyTitle: l10n.vmNetworkEmptyTitle,
             emptyDescription: l10n.vmNetworkEmptyDescription,
             emptyIcon: Icons.lan_outlined,
             emptyActionLabel: l10n.vmNetworkCreateAction,
             onEmptyAction: () => showVmNetworkForm(context),
             child: RefreshIndicator(
-              onRefresh: provider.loadNetworks,
+              onRefresh: () => provider.loadNetworks(forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,
