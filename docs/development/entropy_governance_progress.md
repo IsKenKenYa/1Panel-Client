@@ -3042,6 +3042,29 @@ HAP 产物：`/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/build/ohos/hap/ent
 
 **范围外**：Windows 原生轨道本轮未启动，本机没有 `dotnet`，XAML 与 C# 改动无法编译核查，生成物 `Theme/DesignTokens.xaml` 仍未挂入 `App.xaml`，留待具备 Windows 构建环境的批次；HarmonyOS 4/8/12 栅格要求的 `GridRow`/`GridCol` 暂未引入，现有页面以 16vp 外边距与 8/12 间距的列表和分栏布局为主；未做真机视觉走查。
 
+### E-100 Goal v2 终极验收与审计报告（2026-12-15）
+
+按 Goal v2 第 4 节逐项执行验收，原始日志保存在 `.scratch/e100/`（已进 `.gitignore`），结构化审计报告见 [goal_v2_acceptance_report.md](goal_v2_acceptance_report.md)。
+
+| 验收项 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found! (ran in 9.0s)` |
+| `run_all_guards` | 30 项通过、0 失败，22.5 秒 |
+| `check_baseline_ratchet --base dev-v2` | 通过（`origin/dev-v2` 缺 6 个基线文件，核对 0/6） |
+| `report_large_files` | 1150 个 Dart 文件；界面超 800 行 0 个；逻辑超 500 行 37 个；最大 1061 行；超 1500 行 0 个 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，115.3 秒 |
+| `test_runner ui` | 1019 通过、0 跳过、0 失败，88.8 秒 |
+| `flutter build macos --release --dart-define=STARTUP_BENCH=true` | `✓ Built ... (122.1MB)`；`du -sh` 117M，可执行文件 35,497,856 字节，`App.framework` 52M |
+| 冷启动（三次） | 端到端 2868 / 499 / 450 ms；headless 就绪 33 / 29 / 30 ms；首次启动含 LaunchServices 注册 |
+| `flutter build ios --debug --no-codesign --simulator` | `✓ Built build/ios/iphonesimulator/Runner.app` |
+| Flutter-OH `build hap --release` | `✓ Built build/ohos/hap/entry-default-signed.hap (47.5MB)`，`ls -lh` 45M；恢复官方 SDK 后 analyze 0 issue |
+| `check_commit_messages --count 20` | 通过 |
+| `git status --short` | 空 |
+
+**报告内容**：E-80 至 E-99 共 82 个提交的哈希清单；指标前后对比（`core_to_features` 77 → 18、横向 24 条边 → 9 条边、模型 139、工作区包 2、令牌 58 条 5 个生成物、手写 `Card(` 85 → 50、`ListTile(` 107 → 82、切片 42 → 51、unit 1964 → 1975、UI 901 → 1019）；12 个核心页面与四端轨道对照表；14 条红队与复核发现及返修记录；10 项遗留边界（Windows 原生轨道因无 `dotnet` 未启动、12 页面视觉对照未完成、HarmonyOS 栅格未引入、Flutter 负载均衡创建编辑入口缺失、19 条接口路径与紧凑密度待产品决定等）。
+
+**结论**：Goal 1、Goal 2.1、Goal 2.2 的列表与分区卡部分、Goal 3 全部达成；Goal 2.2 的 12 页面像素级视觉对照、Goal 2.3 的 Windows 轨道、HarmonyOS 4/8/12 栅格为遗留边界，Windows 与 Apple 运行时视觉走查未执行。分支可进入第三方审查；合入 `dev-v2` 前建议先安排 Windows 环境构建登记。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3058,8 +3081,8 @@ HAP 产物：`/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/build/ohos/hap/ent
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / **124.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1019 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十一次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / **115.3** 秒，用例 1975 通过，在 120 秒线上下波动；E-100 验收次 115.3 秒 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1019 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 

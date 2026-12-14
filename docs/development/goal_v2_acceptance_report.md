@@ -1,0 +1,167 @@
+# Goal v2 验收报告（2026-12-15）
+
+- 分支：`architecture-entropy-20261214`（未合入 `dev-v2`，未推送）
+- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时 HEAD `05c866a6`
+- 交付物：设计令牌四端生成物（5 个）、两个工作区包、结构依赖读数、12 页面列表卡与分区卡统一、键盘焦点环、Apple 与 HarmonyOS 原生轨道改造、30 项守卫与双门禁
+- 所有命令在本机 macOS 27.3、Flutter 3.44.9、Xcode 27.2（SDK 27.2）、Flutter-OH 3.44.9+ohos-1.0.0、DevEco SDK 26.0.0 下执行；原始日志保存在 `.scratch/e100/`（已进 `.gitignore`）
+
+## 一、提交清单
+
+| 轮次 | 提交（短哈希） | 主题 |
+| --- | --- | --- |
+| E-80 | a0410ddc、4deeb35f、ed15c030、28e28cf4 | 设置与面板 SSL 服务迁入核心层，`core_to_features` 77 → 72 |
+| E-81 | a1a87275、bed73347、d9d736d4、12219480、11ffa185、d68ad926 | 服务器仓库与模型下沉数据层、AI 仓库与 MCP 服务归位，72 → 62；模型 136 |
+| E-82 | 6f985880、b9d97d73、6704b9ea、bc107693 | 虚拟机、终端传输、监控服务上移，62 → 50 |
+| E-83 | f8a20867、21d169ca、a99cff2a、f99f174a、b534a335、a08e4273 | 容器、应用、编排、OpenResty、SSH、脚本库六组上移，50 → 33；横向 23 → 19 条边 |
+| E-84 | 83c492d1、20180595、29a16dac、70d018fd、84db3a82 | 八服务与三模型归位，33 → 18；模型 139 |
+| E-85 | a6fd6f00、de1a6c98、f87f2d02、5b0920b8、258d36f6 | 编排子域并入容器模块，横向 19 → 9 条边；模块 33 → 32 |
+| E-86 | 138b0ae1、d98a08b3、f133f8ff | 启用 Dart 3.12 `workspace:`，抽出 `packages/kenpanel_cache` |
+| E-87 | 5a25f871、5ea3238e、c7ff2d68 | 抽出 `packages/kenpanel_design_tokens` |
+| E-88 | 43150649、5701c8f1、0b6ebfb0、03218986 | 令牌生成器扩到四端，守卫覆盖五个生成物；Swift 令牌加入两条 Runner 目标；Podfile.lock 按 SPM 同步 |
+| E-89 | 51c8f87a、61c7557f、7501b33f | 容器 10 页签与编排页切片监听；三模块零侵入重建计数回归 |
+| E-90 | ea34a508、7e904e87、fee595b0、65ed5d58、1ea26c65、5772944a | 收口设计系统在途改动；模块徽标色接入生成器与 Flutter 消费侧；守卫新增镜像核对 |
+| E-91 | e6e0ef03、fa03db05、42502f8a、c1c28355 | 键盘焦点环与焦点底色；桌面壳层 Tab 遍历回归 |
+| E-92 | 518034a3、d6423c64、4bb40a65、a2121315 | 日志条目卡与编排模板卡改用列表卡与标准状态组件 |
+| E-93 | 08a80638、06304fba、85b2c4f6、908c4921 | 文件列表卡族六页与传输队列统一 |
+| E-94 | d964d81c、ab26b08b、2a94ab37、2df3c316 | 网站条目卡族八页统一 |
+| E-95 | ce525406、f92162e1、793cfcd8 | 负载均衡页按上游结构渲染并修正删除请求体，补二次确认 |
+| E-96 | 10edaf84、4dd86076、6de2b69a、8a553595 | 数据库子页五页统一 `AppCard` / `SectionCard` 与标准状态 |
+| E-97 | 472a17fc、3895208b、c568e229 | Apple 原生浮层提示与状态胶囊改系统玻璃；空态与错误态符号层级渲染 |
+| E-98 | 1cd4c24d、d41d4821、c1f9d5ab、82088596 | 网站与日志的配置表单分区卡改 `SectionCard` |
+| E-99 | 239bf935、c841aa88、05c866a6 | HarmonyOS 模块入口接入 `DesignTokens`，错误色统一，守卫增三条规则 |
+
+## 二、终极验收门禁实测
+
+| 门禁 | 命令 | 结果 |
+| --- | --- | --- |
+| 静态分析 | `flutter analyze --no-pub` | `No issues found! (ran in 9.0s)`，退出 0 |
+| 架构与文档守卫 | `dart run test/scripts/run_all_guards.dart` | 30 项通过、0 失败，22.5 秒 |
+| 基线防上调 | `dart run test/scripts/check_baseline_ratchet.dart --base dev-v2` | 通过；`origin/dev-v2` 缺 6 个基线文件，核对 0/6 后跳过 |
+| 大文件报告 | `dart run test/scripts/report_large_files.dart` | 扫描 1150 个 Dart 文件；界面文件超 800 行 0 个；逻辑文件超 500 行 37 个；最大 1061 行（`toolbox_models.dart`）；超 1500 行 0 个 |
+| 单元门禁 | `time env RUN_LIVE_API_TESTS=false RUN_INTEGRATION_TESTS=false dart run test/scripts/test_runner.dart unit` | 1975 通过、4 跳过、0 失败，`real 115.28` 秒 |
+| UI 门禁 | `time env RUN_LIVE_API_TESTS=false RUN_INTEGRATION_TESTS=false dart run test/scripts/test_runner.dart ui` | 1019 通过、0 跳过、0 失败，`real 88.83` 秒 |
+| macOS 发布构建 | `flutter build macos --release --dart-define=STARTUP_BENCH=true` | `✓ Built build/macos/Build/Products/Release/onepanel_client.app (122.1MB)`；`du -sh` 117M，可执行文件 35,497,856 字节，`App.framework` 52M |
+| iOS 模拟器构建 | `flutter build ios --debug --no-codesign --simulator` | `✓ Built build/ios/iphonesimulator/Runner.app` |
+| HarmonyOS 发布构建 | Flutter-OH `pub get` 后 `build hap --release` | `✓ Built build/ohos/hap/entry-default-signed.hap (47.5MB)`；`ls -lh` 显示 45M；构建后已用官方 Flutter `pub get` 恢复工作区，`flutter analyze --no-pub` 为 `No issues found! (ran in 9.4s)` |
+| 提交信息 | `dart run test/scripts/check_commit_messages.dart --count 20` | 最近 20 条提交通过 |
+| 工作区 | `git status --short` | 空 |
+
+**冷启动复测（Release + `STARTUP_BENCH=true`，三次连续启动）**：
+
+```
+run1 elapsed=2868ms line=[2026-12-15 03:34:19.750 [WARN ][UNC:main] startupBench engineReady=0ms settingsReady=33ms firstFrame=33ms postFrameReady=33ms]
+run2 elapsed=499ms  line=[2026-12-15 03:34:22.386 [WARN ][UNC:main] startupBench engineReady=0ms settingsReady=29ms firstFrame=29ms postFrameReady=29ms]
+run3 elapsed=450ms  line=[2026-12-15 03:34:25.000 [WARN ][UNC:main] startupBench engineReady=0ms settingsReady=30ms firstFrame=30ms postFrameReady=30ms]
+```
+
+- Dart 侧 headless 就绪（`settingsReady`）33 / 29 / 30 ms，中位 30 ms；`engineReady` 均为 0 ms。
+- 从 `open` 到日志行：首次 2868 ms，后续 499 ms 与 450 ms。首次启动包含构建后 LaunchServices 注册开销，因此单独看后续两次；E-43 同口径三次为 400 / 430 / 557 ms（中位 430 ms），本次后续两次与它接近。
+- 口径限制沿用 E-43：headless 模式不调用 `runApp`，日志中的 `firstFrame` 等于 headless 就绪，不含渲染耗时；系统文件缓存是热的，未执行 `sudo purge`。
+
+## 三、指标前后对比总表
+
+| 指标 | Goal 起点（E-80 改动前实测） | E-99 结束 | 证据 |
+| --- | --- | --- | --- |
+| `feature_to_shell` | 0 | 0 | `check_architecture_boundaries` |
+| `core_to_features` | 77（目标 ≤25） | **18** | 同上；E-84 起保持 18，剩余为界面层与状态层引用 |
+| 横向依赖 | 24 条边、28 处 import（目标 ≤10 条边） | **9 条边、9 处 import** | `check_cross_feature_imports`；E-85 后保持 9 |
+| 功能模块目录 | 33 | **32** | E-85 合并编排子域 |
+| 数据模型文件 | 135 | **139** | E-81 起 136，E-84 增至 139；`check_doc_metrics` 期望 139 |
+| 超过 1500 行文件 | 0 | **0** | `report_large_files`；最大 1061 行 |
+| 工作区包 | 0 | **2**（`kenpanel_cache`、`kenpanel_design_tokens`） | E-86、E-87；单次 `pub get` |
+| 设计令牌 | 44 条（单端 Flutter） | **58 条**（颜色 46、间距 6、字号 6），5 个生成物（Flutter、iOS/macOS Swift、WinUI XAML、ArkUI ETS） | E-88、E-90；`check_design_tokens` |
+| 手写 `Card(`（features 与 pages） | 85 | **50**（守卫上限 104） | E-92 至 E-96、E-98 逐族收口 |
+| 手写 `ListTile(`（features 与 pages） | 107 | **82**（守卫上限 114） | 同上 |
+| 按字段切片监听 | 42 处 | **51 处** | E-89 |
+| 整对象监听 | 175 处（Consumer 94、watch 70、of 11） | **165 处**（Consumer 84、watch 70、of 11） | E-89 |
+| 单元门禁用例 | 1964 通过、4 跳过 | **1975 通过、4 跳过、0 失败** | 本轮新增 11 例（E-91、E-92、E-94、E-96 等） |
+| UI 门禁用例 | 901 通过 | **1019 通过、0 跳过、0 失败** | 本轮新增 118 例 |
+| 守卫项 | 30 项 | **30 项**（E-99 为已有项新增规则，未增加项数） | `run_all_guards` |
+| 模块无障碍用例 | 15 个模块各 1 份 | **15 个模块各 1 份，全部通过** | 三断点与语义探针包含在 UI 门禁内 |
+| 焦点指示器 | 无 `focusColor` 与按钮焦点环 | 2px 主色焦点环、焦点底色、12 例回归 | E-91 |
+| Apple 浮层玻璃 | 3 处硬编码 `Material`，无玻璃 API | 3 处改用 `chromeGlass`（OS 26 用 `.glassEffect` 与 `GlassEffectContainer`，回退 `.regularMaterial`）；2 个共享状态视图启用层级符号 | E-97；iOS 模拟器与 macOS 构建通过 |
+| HarmonyOS 令牌接入 | 0 个页面引用 `DesignTokens` | 13 个模块入口使用 `DesignTokens.module*` 与间距令牌；4 处硬编码颜色清零；守卫增 3 条规则 | E-99；HAP 47.5MB 构建通过 |
+| Windows 原生轨道 | 生成物未挂载 | **未改动**（本机无 `dotnet`） | 见遗留边界 |
+
+## 四、12 页面与四端改造对照表
+
+### 12 个核心运维页面（MDUI3 轨道）
+
+| 页面 | 本轮收口内容 | 状态与证据 |
+| --- | --- | --- |
+| Servers | 服务器卡片与详情头卡保持自定义摘要卡；指标色经 `metricHealthColor`；焦点环由主题覆盖 | 无障碍用例通过；自定义摘要卡保留（带指标色条与操作） |
+| Dashboard | 按字段切片，`dashboard_selector_rebuild_test.dart` 零侵入重建计数；指标色经 `metricHealthColor` | E-89；状态组件与骨架屏沿用前序批次 |
+| Containers | 10 个页签与编排页切片监听；编排模板卡改 `AppCard` 与标准状态；编排子域并入容器模块 | E-85、E-89、E-92；容器卡保留右键菜单与选择态 |
+| Files | 收藏、分享、历史、挂载、回收站列表与状态、上传历史、传输队列改 `AppCard` 与标准状态；行菜单补行标识 | E-93；文件主列表项卡、权限对话框保留自定义结构 |
+| Websites | SSL 账户、SSL 中心、模板、模板输出、负载均衡、重定向、域名管理、基础认证八页改 `AppCard`；负载均衡页修正数据映射与删除请求体；SSL 与配置页分区卡改 `SectionCard` | E-94、E-95、E-98；`website_overview/stats/workbench` 摘要卡保留 |
+| Apps | 应用商店与已安装应用卡片已采用共享卡片；无手写 `Card(` | 无障碍用例通过；本轮无改动 |
+| Databases | MongoDB、PostgreSQL 权限、慢日志改 `AppCard`；Redis 持久化与远程配置改 `SectionCard`；标准状态组件 | E-96；数据库列表行与详情沿用前序批次的 `AppCard` / `SectionCard` |
+| AI Studio | 模型、GPU、下载器等页签沿用前序批次卡片与治理；无手写 `Card(` | 无障碍用例通过；本轮无改动 |
+| Terminal | 设置页与终端预览卡保留自定义终端预览、设置分区；无列表卡族遗留 | 无障碍用例通过；本轮无改动 |
+| Firewall | 规则卡已在前序批次完成；本轮无手写列表卡遗留 | 无障碍用例通过；本轮无改动 |
+| Monitoring & Logs | 监控页切片且重建计数有回归；日志条目卡（登录、系统日志文件）改 `AppCard`；日志状态条与任务日志元数据卡改 `SectionCard` | E-89、E-92、E-98；操作日志卡、任务日志卡、系统日志多行条目卡保留自定义结构 |
+| Settings & Backups & Onboarding | 设置页沿用 `SectionCard`；备份记录卡在前序批次改 `AppCard`；引导页无卡片族遗留 | 无障碍用例通过；本轮无改动 |
+
+### 四端改造对照
+
+| 平台 | 材质与表面 | 图标与空态 | 设计令牌 | 构建与验证 | 剩余 |
+| --- | --- | --- | --- | --- | --- |
+| Flutter（Android / Linux / Web） | 列表卡统一 `AppCard`（1px 边框、零投影、悬停与焦点反馈）；配置与表单分区统一 `SectionCard`（标题外置、16dp 内边距）；三层反馈组件统一 | Material Symbols Outlined 经 `Icons.*_outlined`；空态、错误态、局部错误提示统一组件 | 58 条令牌、5 个生成物；Flutter 消费 `GeneratedDesignTokens` 与 `AppDesignTokens` | analyze 0；30 项守卫；unit 1975；ui 1019；macOS / iOS 构建通过 | 12 页面逐页像素级视觉复核未做；Linux 与 Web 未在本轮构建 |
+| Apple（iOS / macOS） | 系统导航由 `TabView`、`NavigationStack`、`NavigationSplitView` 在 OS 26 自动呈现 Liquid Glass；自定义浮层改用 `chromeGlass` 与 `ChromeGlassGroup`，更早系统回退材料；内容卡保持实体表面 | 共享 `EmptyStateView`、`ErrorView` 使用 `ContentUnavailableView`，符号启用层级渲染；`LabeledContent` 用于防火墙端口表单 | 两个 `DesignTokens.swift` 被 `ThemeManager` 引用 | `swift build` 通过；iOS 模拟器与 macOS Debug 构建 `BUILD SUCCEEDED` | 未做模拟器与真机运行时视觉走查；`InfoLine` 未改为 `LabeledContent` |
+| Windows（WinUI 3） | 窗口底衬支持 Mica、MicaAlt、Acrylic、None；标题栏扩展进客户区 | `MainWindow` 使用 Segoe Fluent Icons 码点 | `Theme/DesignTokens.xaml` 由生成器产出，但尚未挂入 `App.xaml` | 未执行（本机无 `dotnet`） | 整条轨道未在本 Goal 改动；DesignTokens 挂载、瞬态浮层 Acrylic、导航指示条颜色与构建验证全部待做 |
+| HarmonyOS（ArkUI） | 四档沉浸光感材质：标题栏 `ULTRA_THIN`、导航 `THIN`、菜单 `THICK`、半模态 `ULTRA_THICK`，守卫逐文件强制；内容卡为实体表面与 16 圆角 | Symbol 2.1 经 `SymbolGlyph($r('sys.symbol.*'))` 覆盖 61/109 个 ets 文件；`Image` 只用于图标与图片 | 模块入口 13 项接入 `DesignTokens.module*`，间距改用 `spacingSm/Md/Lg`；4 处硬编码颜色清零；守卫禁止十六进制颜色并强制令牌接入 | Flutter-OH 发布构建产出 47.5MB HAP；`check_harmony_design_guards` 通过 94 个文件，反向探针被拦截 | 4/8/12 栅格未引入 `GridRow`/`GridCol`；未做真机视觉走查 |
+
+## 五、红队与复核发现及返修记录
+
+| 轮次 | 发现 | 返修与结果 |
+| --- | --- | --- |
+| E-80 | 文档顶部基线表仍写 `core_to_features` 126、横向 30 条边，与实测不符 | 改为 72 与 23 条边 27 处，并注明 500 行区间保持现状 |
+| E-81 至 E-84 | 存在伪迁移风险：`backup_recover_service` 仍引用 `app_service`；`alert_types.dart` 含 `AppLocalizations` 文案方法 | 先上移被依赖服务再上移依赖方；`alert_types.dart` 留在功能层，未计入减少 |
+| E-85 | `containers` 与 `orchestration` 双向引用 12 条边 | 编排子域整体并入 `lib/features/containers/orchestration/`，路由与入口不变；横向依赖 19 → 9 条边 |
+| E-88 | iOS 构建首次因缺 `ios/Pods/Manifest.lock` 失败；`pod install` 后 `Podfile.lock` 净减 109 行 | 保留 SPM 接管后的锁文件，避免 Manifest 再次失配；iOS、macOS 构建通过 |
+| E-89 | `monitoring_page.dart` 存在假订阅 `context.select((p) => p)` | 改为 `context.read` 并注明理由；把 `repos_tab` 临时改回 `Consumer` 后重建计数用例失败 `Expected: <0> Actual: <79>`，恢复后通过 |
+| E-90 | 设计系统 15 项在途改动搁置 7.5 小时；`color.module` 三处各写一份；三处颜色差异结论未收口 | 先收口提交设计系统；模块徽标色以 `tokens.json` 为唯一来源；反向验证改 `data.js` 色值被守卫拒绝 |
+| E-90 | 流程问题：反向验证时使用 `sed -i` 改源码并把备份写入 `/tmp`，违反 AGENTS 禁令 | 已用文件编辑工具恢复并复跑守卫；偏差写入 E-90 记录，后续只用编辑工具 |
+| E-91 | unit 门禁耗时涨到 136.9 秒、缓存就绪后仍 124.6 秒，旧记录仍写「达成」 | 概览表改为「未达成（近期波动）」，后续改为「波动」并保留每次实测值 |
+| E-94 → E-95 | 负载均衡页把上游对象当单台服务器读取，删除请求体为 `{id}`，与 `NginxUpstream`、`WebsiteLBDelete` 不符 | E-95 按真实结构渲染并改请求体为 `{websiteID, name}`，补二次确认与取消用例；反向核对上游 DTO、服务与前端表格 |
+| E-95 | 文档顶部 UI 门禁数字滞后（961 应为 1003）；范围声明误写 Windows 原生已有负载均衡实现 | 核对后改为 1003；限制声明改为仅 Apple 原生已有实现 |
+| E-96 | 慢日志标题单行省略；Redis 持久化空态分支在仓库返回非空映射时不可达 | 在 E-96 边界说明记录，未为不可达分支写触发用例 |
+| E-97 | `xcodebuild` 首次因 `ios/Pods` 与 `macos/Pods` 缺 `Manifest.lock` 在 `Check Pods Manifest.lock` 失败 | `pod install` 后两端构建成功，`Podfile.lock` 无变化；虚拟机环境提示条保留内联材料，避免把内联提示当浮动浮层 |
+| E-98 | 清理后剩余 50 处裸 `Card(` 是否继续转换 | 逐项核对后确认属于摘要卡、上下文菜单行、对话框与编辑器卡，保留并写明理由；多行日志卡不换 `AppCard` |
+| E-99 | 守卫扩展需确认真的能拦截问题 | 临时探针文件写入 `#123456` 被拦截并退出 1，删除后通过；HAP 构建验证 ArkTS 改动可编译 |
+| E-99 | 误用 heredoc 在 `/tmp` 写入探针说明文件 | 已删除，后续探针改用编辑工具放在仓库 `.scratch/` 中间目录 |
+
+## 六、遗留边界与未执行项
+
+1. **Windows 原生轨道未启动**：本机没有 `dotnet`，WinUI 3 项目无法编译核查。`Theme/DesignTokens.xaml` 已生成但未挂入 `App.xaml`，瞬态浮层 Acrylic、导航指示条令牌色、Mica 与 Segoe 图标本轮均未改动。解除条件：在具备 Windows App SDK 与 `dotnet` 的 Windows 环境执行源码改动、`dotnet build` 与运行验证。
+2. **MDUI3 12 页面逐页视觉对照未完成**：本轮完成列表卡族、配置与表单分区卡、空态与错误态、指标色、焦点环与高频切片；页面级排版、留白、字体与动效尚未逐页对照设计原型做像素级复核。
+3. **HarmonyOS 4/8/12 栅格未引入**：`GridRow`/`GridCol` 使用数为 0，现有页面采用 16vp 边距与 8/12 间距的列表与分栏布局。
+4. **Flutter 轨道负载均衡页功能缺口**：仍只有列表与删除；创建、编辑与源文件编辑入口在 Apple 原生轨道有实现，Flutter 轨道未补。
+5. **19 条接口未收录路径**：含 11 条防火墙早期 V2 回退与 2 条 Go 路由证实路径，保留待产品确认支持范围。
+6. **桌面紧凑密度 44 命中区**：桌面紧凑密度下按钮命中区低于 48，属产品决策，仍列待确认。
+7. **unit 门禁时间波动**：最近十次 103.5 至 169.4 秒，验收次 115.3 秒、UI 88.8 秒；均在 120 秒线附近，未做进一步提速。
+8. **冷启动口径**：headless 就绪不含渲染；首次启动 2868 ms 含 LaunchServices 注册；未做 `sudo purge`，系统文件缓存为热。
+9. **Apple 运行时走查未做**：只完成 Swift 包构建与 Xcode 编译；未在模拟器或真机核对玻璃渲染与层级符号观感。
+10. **37 个超过 500 行逻辑文件**按先前决定保持现状，文件规模硬性上限 1500 行，当前最大 1061 行。
+
+## 七、复现命令
+
+```bash
+flutter analyze --no-pub
+dart run test/scripts/run_all_guards.dart
+dart run test/scripts/check_baseline_ratchet.dart --base dev-v2
+dart run test/scripts/report_large_files.dart
+time env RUN_LIVE_API_TESTS=false RUN_INTEGRATION_TESTS=false dart run test/scripts/test_runner.dart unit
+time env RUN_LIVE_API_TESTS=false RUN_INTEGRATION_TESTS=false dart run test/scripts/test_runner.dart ui
+flutter build macos --release --dart-define=STARTUP_BENCH=true
+flutter build ios --debug --no-codesign --simulator
+# 以下两条在 Flutter-OH 与 DevEco 环境执行，完成后用官方 Flutter 重新 pub get
+hflutter pub get
+hflutter build hap --release
+dart run test/scripts/check_commit_messages.dart --count 20
+git status --short
+```
+
+## 八、结论
+
+Goal 1 的四项结构指标与两个工作区包、Goal 2.1 的四端令牌生成、Goal 2.2 的列表卡族与配置表单分区卡、Goal 3 的切片监听、重建回归、焦点环与无障碍均已完成并有实测证据；Goal 2.2 的 12 页面逐页视觉对照与 Goal 2.3 的 Windows 原生轨道尚未完成，HarmonyOS 栅格属于剩余边界。Apple 与 HarmonyOS 两端已完成可编译的材质与令牌改造，iOS、macOS、HarmonyOS 构建均通过。本分支可进入第三方审查；合入 `dev-v2` 前建议先安排 Windows 环境的构建登记，并决定是否继续 12 页面逐页视觉升级与 Flutter 负载均衡页的创建、编辑入口。
