@@ -1,4 +1,3 @@
 # 原生通道直接取 API 客户端的存量基线。
-# 每行「文件路径|直接取用次数」，只允许下调。
+# 每行「文件路径|直接取用次数」，只允许下调。当前没有存量直接取用。
 # 处理方向见 docs/development/governance_backlog.md 的 T-B31。
-lib/core/channel/native_channel_database_deep_handlers.dart|2

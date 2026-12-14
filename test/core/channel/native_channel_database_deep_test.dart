@@ -8,6 +8,8 @@ import 'package:onepanel_client/api/v2/database_v2.dart';
 import 'package:onepanel_client/core/channel/native_channel_database_deep_handlers.dart';
 import 'package:onepanel_client/core/channel/native_channel_manager.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
+import 'package:onepanel_client/data/repositories/backup_repository.dart';
+import 'package:onepanel_client/data/repositories/database_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// WinUI3 数据库深度通道契约（B4）。
@@ -48,11 +50,6 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-  });
-
-  tearDown(() {
-    NativeChannelDatabaseDeepHandlers.databaseApiFactory = null;
-    NativeChannelDatabaseDeepHandlers.backupApiFactory = null;
   });
 
   group('注册查表：23 个 method 全部在 dispatch 注册', () {
@@ -97,19 +94,21 @@ void main() {
         'max_connections': '151',
       };
       final capturedPaths = <String>[];
-      NativeChannelDatabaseDeepHandlers.databaseApiFactory = () async =>
-          _fakeDatabaseApi((options) async {
-            capturedPaths.add(options.uri.path);
-            return _jsonBody(<String, dynamic>{
-              'code': 200,
-              'message': 'success',
-              'data': underlying,
-            });
+      final repository = DatabaseRepository(
+        api: _fakeDatabaseApi((options) async {
+          capturedPaths.add(options.uri.path);
+          return _jsonBody(<String, dynamic>{
+            'code': 200,
+            'message': 'success',
+            'data': underlying,
           });
+        }),
+      );
 
       final result =
           await NativeChannelDatabaseDeepHandlers.getMysqlVariables(
         <String, dynamic>{'type': 'mysql', 'name': 'mysql1'},
+        repository: repository,
       );
 
       expect(result, equals(underlying));
@@ -117,15 +116,17 @@ void main() {
     });
 
     test('getDatabaseConfFile 返回 {content: 底层字符串}', () async {
-      NativeChannelDatabaseDeepHandlers.databaseApiFactory = () async =>
-          _fakeDatabaseApi((options) async => _jsonBody(<String, dynamic>{
-                'code': 200,
-                'message': 'success',
-                'data': '[mysqld]\nport=3306',
-              }));
+      final repository = DatabaseRepository(
+        api: _fakeDatabaseApi((options) async => _jsonBody(<String, dynamic>{
+              'code': 200,
+              'message': 'success',
+              'data': '[mysqld]\nport=3306',
+            })),
+      );
 
       final result = await NativeChannelDatabaseDeepHandlers.getDatabaseConfFile(
         <String, dynamic>{'type': 'mysql-conf', 'name': 'mysql1'},
+        repository: repository,
       );
 
       expect(result['content'], '[mysqld]\nport=3306');
@@ -133,33 +134,35 @@ void main() {
 
     test('getDatabaseBackups 拼装 searchBackupRecords 分页结构', () async {
       final capturedBodies = <dynamic>[];
-      NativeChannelDatabaseDeepHandlers.backupApiFactory = () async =>
-          _fakeBackupApi((options) async {
-            capturedBodies.add(options.data);
-            return _jsonBody(<String, dynamic>{
-              'code': 200,
-              'message': 'success',
-              'data': <String, dynamic>{
-                'items': <dynamic>[
-                  <String, dynamic>{
-                    'id': 7,
-                    'name': 'mysql1',
-                    'type': 'mysql',
-                    'fileName': 'db-mysql1-2026.sql',
-                    'size': 1024,
-                    'status': 'Success',
-                  },
-                ],
-                'total': 1,
-                'page': 1,
-                'pageSize': 20,
-                'totalPages': 1,
-              },
-            });
+      final repository = BackupRepository(
+        backupApi: _fakeBackupApi((options) async {
+          capturedBodies.add(options.data);
+          return _jsonBody(<String, dynamic>{
+            'code': 200,
+            'message': 'success',
+            'data': <String, dynamic>{
+              'items': <dynamic>[
+                <String, dynamic>{
+                  'id': 7,
+                  'name': 'mysql1',
+                  'type': 'mysql',
+                  'fileName': 'db-mysql1-2026.sql',
+                  'size': 1024,
+                  'status': 'Success',
+                },
+              ],
+              'total': 1,
+              'page': 1,
+              'pageSize': 20,
+              'totalPages': 1,
+            },
           });
+        }),
+      );
 
       final result = await NativeChannelDatabaseDeepHandlers.getDatabaseBackups(
         <String, dynamic>{'type': 'mysql', 'name': 'mysql1', 'detailName': 'db1'},
+        repository: repository,
       );
 
       expect(result['total'], 1);
@@ -182,18 +185,20 @@ void main() {
     test('changeRedisPassword 成功返回 {success: true}，密码 base64 后走 value 键',
         () async {
       RequestOptions? captured;
-      NativeChannelDatabaseDeepHandlers.databaseApiFactory = () async =>
-          _fakeDatabaseApi((options) async {
-            captured = options;
-            return _jsonBody(<String, dynamic>{
-              'code': 200,
-              'message': 'success',
-            });
+      final repository = DatabaseRepository(
+        api: _fakeDatabaseApi((options) async {
+          captured = options;
+          return _jsonBody(<String, dynamic>{
+            'code': 200,
+            'message': 'success',
           });
+        }),
+      );
 
       final result =
           await NativeChannelDatabaseDeepHandlers.changeRedisPassword(
         <String, dynamic>{'database': 'redis-main', 'password': 's3cret'},
+        repository: repository,
       );
 
       expect(result['success'], isTrue);
@@ -206,14 +211,16 @@ void main() {
     });
 
     test('changeRedisPassword 失败返回 {success: false, error}', () async {
-      NativeChannelDatabaseDeepHandlers.databaseApiFactory = () async =>
-          _fakeDatabaseApi((options) async =>
-              _jsonBody(<String, dynamic>{'code': 400, 'message': 'redis error'},
-                  status: 400));
+      final repository = DatabaseRepository(
+        api: _fakeDatabaseApi((options) async =>
+            _jsonBody(<String, dynamic>{'code': 400, 'message': 'redis error'},
+                status: 400)),
+      );
 
       final result =
           await NativeChannelDatabaseDeepHandlers.changeRedisPassword(
         <String, dynamic>{'database': 'redis-main', 'password': 's3cret'},
+        repository: repository,
       );
 
       expect(result['success'], isFalse);
@@ -222,14 +229,15 @@ void main() {
 
     test('updateDatabaseUserPassword 成功返回 {success: true}，密码 base64', () async {
       RequestOptions? captured;
-      NativeChannelDatabaseDeepHandlers.databaseApiFactory = () async =>
-          _fakeDatabaseApi((options) async {
-            captured = options;
-            return _jsonBody(<String, dynamic>{
-              'code': 200,
-              'message': 'success',
-            });
+      final repository = DatabaseRepository(
+        api: _fakeDatabaseApi((options) async {
+          captured = options;
+          return _jsonBody(<String, dynamic>{
+            'code': 200,
+            'message': 'success',
           });
+        }),
+      );
 
       final result =
           await NativeChannelDatabaseDeepHandlers.updateDatabaseUserPassword(
@@ -239,6 +247,7 @@ void main() {
           'host': '%',
           'password': 'pw',
         },
+        repository: repository,
       );
 
       expect(result['success'], isTrue);
