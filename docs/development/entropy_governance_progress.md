@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1034 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1040 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -3077,7 +3077,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `lib/features/files/transfer_manager_page.dart` | 页签切换 `AnimatedSwitcher` 在减弱动态时持续时间为 0，否则用 `AppDesignTokens.motionFast` |
 | `lib/shared/widgets/log_viewer/log_viewer.dart` | 自动滚动在减弱动态时 `jumpTo` 到底部，否则用 `motionNormal` 与 `motionStandard` 动画；裸 `Curves.easeOut` 与 300ms 字面量移除 |
 | `lib/features/monitoring/widgets/monitor_chart.dart` | 提示框控制器时长改用 `motionFast`；点选采样时在减弱动态下直接把透明度置 1.0，否则执行渐入 |
-| `lib/features/monitoring/monitoring_page_widgets.dart` | 折叠箭头 `AnimatedRotation` 与展开区 `AnimatedSize` 在减弱动态时持续时间为 0，否则用 `motionFast` |
+| `lib/features/monitoring/monitoring_page_widgets.dart` | 折叠箭头 `AnimatedRotation` 在减弱动态时持续时间为 0；展开区在减弱动态时直接渲染终态（E-104 起不再使用零时长 `AnimatedSize`），否则用 `motionFast` |
 | `lib/shared/widgets/metric_card.dart` | 进度条曲线 `Curves.easeOutCubic` 改用 `AppDesignTokens.motionEmphasized` |
 
 改动后 `lib/features`、`lib/shared`、`lib/ui` 中裸 `Curves.` 引用为 0；剩余 `Duration(milliseconds:)` 只有 `settings_page` 的延迟刷新等待与 `AppSkeleton` 的周期性呼吸动画（后者已受 `disableAnimationsOf` 控制）。
@@ -3184,7 +3184,42 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，124.3 秒（略高于 120 秒线，属既有波动；同一轮另三次为 112.9 / 135.3 / 142.9 秒） |
 | `test_runner ui` | 1034 通过、0 跳过、0 失败，107.9 秒 |
 
-**留待后续的 Minor**：SSL 账户页 CA 卡四个操作按钮在半宽操作区换行为两行；负载均衡摘要窄屏单行截断与两处展示差异；回收站状态页状态信息重复展示；`log_viewer`、传输页签与监控折叠的 `reduceMotion` 尚无逐项用例；编排模板错误态用例未验证点击重试；工作区包没有包内独立测试。
+**留待后续的 Minor**：工作区包没有包内独立测试；HarmonyOS 深色卡片上部分模块图标对比度低于 3:1。其余展示与测试项已在 E-104 处理。
+
+### E-104 展示细节收口与 reduceMotion 回归补强（2026-12-15）
+
+**范围**：处理 E-103 审查剩余的展示 Minor 与测试缺口；补写监控折叠的 `reduceMotion` 用例时发现零时长 `AnimatedSize` 的真实运行时缺陷。
+
+| 位置 | 改动 |
+| --- | --- |
+| `lib/features/websites/pages/website_load_balancer_page.dart` | 未知调度算法回落 `websitesLoadBalanceAlgorithmDefault`，与前端 `getAlgorithm` 未命中时的默认文案一致；`failTimeout` 数值与单位之间加空格（`30 s`），与前端一致；服务器摘要 `maxLines` 由 1 改为 2，窄屏下换行展示 |
+| `lib/features/websites/pages/website_ssl_accounts_page.dart` | CA 卡四个操作按钮从 `trailing` 半宽 `Wrap` 移到卡片内容区右对齐的一行 `Row`，390dp 视口下不再换行 |
+| `lib/features/files/recycle_bin_status_page.dart` | 状态只保留在 trailing 徽标；副标题只展示大小，去掉重复的状态文案 |
+| `lib/features/monitoring/monitoring_page_widgets.dart` | 减弱动态时展开区直接渲染终态，正常模式用固定 `motionFast` 的 `AnimatedSize` |
+
+**发现与修复**：把 `AnimatedSize` 的时长设为 `Duration.zero` 后，在减弱动态模式下点击折叠会抛出 `A RenderAnimatedSize was mutated in its own performLayout implementation`。改为减弱动态时不渲染 `AnimatedSize`、直接渲染展开或收起后的内容，折叠箭头仍用零时长 `AnimatedRotation`。新增用例覆盖点击折叠后无异常。
+
+**测试**：新增 6 例，既有用例补断言。
+
+| 文件 | 用例 |
+| --- | --- |
+| `test/shared/widgets/log_viewer_reduce_motion_test.dart`（2 例） | 减弱动态时新日志到达直接跳到底部；关闭时先处于滚动动画中，`pumpAndSettle` 后到底部。日志解析走 `compute()` 后台 isolate，用例用 `tester.runAsync` 等待解析完成 |
+| `test/features/monitoring/monitoring_page_test.dart`（+1 例） | 减弱动态时折叠箭头 `AnimatedRotation` 时长为零、不出现 `AnimatedSize`，点击折叠无异常 |
+| `test/features/files/files_pages_smoke_test.dart`（+1 例） | 传输管理页 `AnimatedSwitcher` 时长为零，切到上传页签无异常 |
+| `test/features/websites/pages/website_domain_list_cards_test.dart`（+2 例） | 未知算法回落默认文案且不显示原始取值；390dp 窄屏摘要两行展示、内容含全部非零参数 |
+| `test/features/websites/pages/website_ssl_list_cards_test.dart` | CA 卡四个操作按钮在 390dp 下处于同一行 |
+| `test/features/containers/orchestration/compose_template_page_card_test.dart` | 补行 key `compose-template:7` 断言与点击 Retry 后重新加载的断言 |
+| `test/features/files/pages/recycle_transfer_cards_test.dart` | 启用与禁用状态卡只断言大小副标题与 trailing 状态徽标 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，22.6 秒 |
+| 定向用例（网站列表卡、回收站、日志、监控、文件页面、编排模板） | 全部通过 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，105.3 秒 |
+| `test_runner ui` | 1040 通过、0 跳过、0 失败，89.8 秒 |
 
 ## 目标达成度总览（2026-12-15 复核）
 
@@ -3202,8 +3237,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十四次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / **124.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1034 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十五次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / **105.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1040 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
