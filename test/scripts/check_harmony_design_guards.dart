@@ -5,6 +5,8 @@ const String nativeBridgePath =
     'ohos/entry/src/main/ets/native_ui/HarmonyNativeBridge.ets';
 const String nativeShellPath =
     'ohos/entry/src/main/ets/native_ui/HarmonyNativeShell.ets';
+const String designTokensPath = 'ohos/entry/src/main/ets/theme/DesignTokens.ets';
+final RegExp _hexColorPattern = RegExp(r'#[0-9A-Fa-f]{6}\b');
 
 void main() {
   final failures = <String>[];
@@ -76,6 +78,8 @@ void main() {
     'navigationMaterial',
     'uiMaterial.ImmersiveStyle.THIN',
   );
+
+  _checkDesignTokenUsage(failures, files);
 
   if (failures.isNotEmpty) {
     for (final failure in failures) {
@@ -150,5 +154,39 @@ void _checkMaterialDefinition(
   );
   if (!declaration.hasMatch(content)) {
     failures.add('$path $name 未使用 $requiredStyle');
+  }
+}
+
+/// 原生页面颜色与令牌约束：禁止硬编码十六进制颜色，至少一个页面接入
+/// `theme/DesignTokens`，且模块入口使用 `DesignTokens.module*` 模块徽标色。
+void _checkDesignTokenUsage(List<String> failures, List<File> files) {
+  if (!File(designTokensPath).existsSync()) {
+    failures.add('缺少设计令牌生成物: $designTokensPath');
+  }
+  var tokenConsumerCount = 0;
+  var moduleTokenConsumerCount = 0;
+  for (final file in files) {
+    final content = file.readAsStringSync();
+    if (content.contains('DesignTokens')) {
+      tokenConsumerCount++;
+    }
+    if (content.contains('DesignTokens.module')) {
+      moduleTokenConsumerCount++;
+    }
+    final lines = file.readAsLinesSync();
+    for (var index = 0; index < lines.length; index++) {
+      if (_hexColorPattern.hasMatch(lines[index])) {
+        failures.add(
+          '${file.path}:${index + 1} 原生页面禁止硬编码十六进制颜色，'
+          "改用 \$r('sys.color.*') 或 DesignTokens",
+        );
+      }
+    }
+  }
+  if (tokenConsumerCount == 0) {
+    failures.add('native_ui 下至少一个页面需要接入 theme/DesignTokens');
+  }
+  if (moduleTokenConsumerCount == 0) {
+    failures.add('模块入口需要使用 DesignTokens.module* 令牌');
   }
 }
