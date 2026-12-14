@@ -3006,6 +3006,42 @@ Goal 2.2 的收尾项。列表卡族收口后，剩余裸 `Card(` 多为配置�
 
 **边界**：剩余 50 处裸 `Card(` 为摘要卡、上下文菜单列表卡、对话框与编辑器卡（`server_card`、`container_card`、`website_overview/stats/workbench_card_widget`、`_EntryCard`、操作与任务日志卡、`permission_dialog`、`api_test_page` 等），保留原结构；这类卡片带自定义悬停、右键菜单、进度条或内嵌编辑器，换 `SectionCard` 会改变交互层级。
 
+### E-99 HarmonyOS 原生轨道接入设计令牌与颜色统一（2026-12-15）
+
+Goal 2.3 的 HarmonyOS 轨道。审计现状后确认材质、符号与实体卡片已有基础：
+
+| 项 | 现状 | 结论 |
+| --- | --- | --- |
+| 微透导航与浮层材质 | `HarmonyNativeShell` 的导航材质用 `uiMaterial.ImmersiveMaterial(THIN)`；`HarmonyNativeBridge` 定义 `sheetMaterial`（ULTRA_THICK）、`menuMaterial`（THICK）、`titleBarMaterial`（ULTRA_THIN） | 守卫逐文件检查 `.bindMenu`/`.bindContextMenu` 接 `menuMaterial`、`.bindSheet` 接 `sheetMaterial`，并核对四档材质定义，已覆盖 |
+| 符号 | `SymbolGlyph($r('sys.symbol.*'))` 覆盖 61/109 个 ets 文件；`Image(` 仅用于应用图标、文件内容与远程图片 | 已统一到 HarmonyOS Symbol |
+| 实体内容卡 | 158 处 `.borderRadius(16)`，配 `comp_background_primary` 或 `ohos_id_color_list_card_bg` | 保持实体表面，未用光感材质包裹内容卡 |
+| 可微透层之外的缺口 | `theme/DesignTokens.ets` 生成物没有任何页面引用；网站 SSL 三页有 4 处错误文字硬编码 `#D94838`；模块入口图标全部用系统主色，未用设计令牌的模块徽标色 | 本轮补齐 |
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `native_ui/modules/HarmonyModulesPage.ets` | 引入 `theme/DesignTokens`；`HarmonyModuleDestination` 增加 `accent` 字段；13 个模块入口（dashboard、files、containers、apps、websites、databases、ai、vm、verification、settings、firewall、terminal、monitoring）使用 `DesignTokens.module*` 模块徽标色，其余入口回退 `$r('sys.color.icon_primary')`；模块分组标题内边距、行间距与行内边距改用 `DesignTokens.spacingSm`/`spacingMd`/`spacingLg` |
+| `native_ui/websites/ssl/HarmonyWebsiteHttpsPage.ets`、`HarmonyWebsiteSslCenterPage.ets`、`HarmonyWebsiteCertificateForm.ets` | 4 处错误文字颜色 `#D94838` 改用 `$r('sys.color.ohos_id_color_alert')`，与数据库、服务器、模块页一致并随主题变化 |
+| `test/scripts/check_harmony_design_guards.dart` | 新增 `_checkDesignTokenUsage`：`native_ui` 下禁止 `#RRGGBB` 十六进制颜色字面量；至少一个页面引用 `DesignTokens`；模块入口必须使用 `DesignTokens.module*`；同时确认 `theme/DesignTokens.ets` 存在 |
+
+**反向验证**：临时新建 `native_ui/GuardProbeTemp.ets` 写入 `'#123456'`，守卫报「原生页面禁止硬编码十六进制颜色，改用 `$r('sys.color.*')` 或 DesignTokens」并退出 1；删除探针文件后通过。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `dart run test/scripts/check_harmony_design_guards.dart` | 通过，94 个 ArkTS 文件 |
+| Flutter-OH `pub get` 与 `build hap --release` | `✓ Built build/ohos/hap/entry-default-signed.hap (47.5MB)`，Hvigor `assembleHap` 54.5 秒 |
+| 构建后恢复官方 SDK | `flutter pub get` 后 `flutter analyze --no-pub` 为 `No issues found!`，`git status` 只有本轮 5 个文件改动 |
+| `run_all_guards` | 30 项通过、0 失败，22.0 秒 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，124.3 秒 |
+| `test_runner ui` | 1019 通过、0 跳过、0 失败，91.2 秒 |
+
+HAP 产物：`/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/build/ohos/hap/entry-default-signed.hap`（`ls -lh` 显示 45M，构建输出 47.5MB）。构建使用本机 Flutter-OH 与 DevEco SDK 26.0.0，构建完成后已用官方 Flutter 重新 `pub get` 恢复工作区。
+
+**范围外**：Windows 原生轨道本轮未启动，本机没有 `dotnet`，XAML 与 C# 改动无法编译核查，生成物 `Theme/DesignTokens.xaml` 仍未挂入 `App.xaml`，留待具备 Windows 构建环境的批次；HarmonyOS 4/8/12 栅格要求的 `GridRow`/`GridCol` 暂未引入，现有页面以 16vp 外边距与 8/12 间距的列表和分栏布局为主；未做真机视觉走查。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3022,8 +3058,8 @@ Goal 2.2 的收尾项。列表卡族收口后，剩余裸 `Card(` 多为配置�
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近九次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / **114.4** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1019 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / **124.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1019 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -3051,7 +3087,7 @@ Goal 2.2 的收尾项。列表卡族收口后，剩余裸 `Card(` 多为配置�
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的配置表单分区卡（E-98），「一屏多条目」列表卡族与网站/日志分区卡已统一；其余模块逐页对照仍待做 |
-| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。Windows 与 HarmonyOS 轨道未启动 |
+| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，HAP 构建通过（E-99）。Windows 轨道未启动（本机无 `dotnet`） |
 
 ### 本轮自己的改动带来的两处阈值变化
 
