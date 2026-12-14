@@ -3,10 +3,9 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
-import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/core/config/api_constants.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
-import 'package:onepanel_client/core/network/network_exceptions.dart';
+import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 
@@ -134,9 +133,19 @@ void main() {
             401,
           )),
         );
+        final sessionClient = PanelSessionClient(
+          baseUrl: TestEnvironment.baseUrl,
+        );
+        addTearDown(sessionClient.close);
         await expectLater(
-          AuthV2Api(client).listPasskeysAuth(),
-          throwsA(isA<NetworkException>()),
+          sessionClient.listPasskeys(),
+          throwsA(
+            isA<PanelSessionException>().having(
+              (error) => error.code,
+              '1Panel response code',
+              401,
+            ),
+          ),
         );
       });
 

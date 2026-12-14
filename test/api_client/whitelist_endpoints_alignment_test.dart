@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/api/v2/backup_account_v2.dart';
 import 'package:onepanel_client/api/v2/command_v2.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
@@ -10,6 +9,7 @@ import 'package:onepanel_client/api/v2/host_v2.dart';
 import 'package:onepanel_client/api/v2/script_library_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
+import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/script_library_models.dart';
 
@@ -187,7 +187,12 @@ void main() {
       });
 
       test('closeMfa sends no request body', () async {
-        await AuthV2Api(client).closeMfa();
+        final session = PanelSessionClient(
+          baseUrl: 'http://${server.address.host}:${server.port}',
+        );
+        addTearDown(session.close);
+
+        await session.closeMfa();
 
         expect(requestMethod, 'POST');
         expect(requestPath, '/api/v2/core/auth/mfa/close');

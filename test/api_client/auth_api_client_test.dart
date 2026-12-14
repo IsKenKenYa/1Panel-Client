@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
+import 'package:onepanel_client/core/network/panel_session_client.dart';
 
 import '../core/test_config_manager.dart';
 import '../test_env_config.dart';
@@ -9,7 +9,6 @@ void main() {
   final dotEnv = TestEnvConfig.loadDotEnv();
   final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
-  late AuthV2Api api;
   bool hasApiKey = false;
 
   setUpAll(() async {
@@ -22,7 +21,6 @@ void main() {
         baseUrl: TestEnvironment.baseUrl,
         apiKey: TestEnvironment.apiKey,
       );
-      api = AuthV2Api(client);
     }
   });
 
@@ -35,20 +33,26 @@ void main() {
 
     test('GET /core/auth/captcha 应该返回可解析验证码结构', skip: liveSkip, () async {
       final rawResponse = await client.dio.get('/api/v2/core/auth/captcha');
-      final response = await api.getCaptcha();
+      final session = PanelSessionClient(baseUrl: TestEnvironment.baseUrl);
+      addTearDown(session.close);
 
-      expect(response.statusCode, equals(200));
       if (isSecureLoginHtml(rawResponse.data)) {
-        expect(response.data, isNull);
-      } else {
-        expect(response.data, isNotNull);
-        expect(
-          response.data?.base64 != null ||
-              response.data?.imagePath != null ||
-              response.data?.captchaId != null,
-          isTrue,
+        await expectLater(
+          session.fetchCaptcha(),
+          throwsA(isA<PanelSessionException>()),
         );
+        return;
       }
+
+      final captcha = await session.fetchCaptcha();
+      expect(captcha, isNotNull);
+      final parsed = captcha!;
+      expect(
+        parsed.base64 != null ||
+            parsed.imagePath != null ||
+            parsed.captchaId != null,
+        isTrue,
+      );
     });
   });
 }

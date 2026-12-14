@@ -2,11 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/api/v2/host_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
-import 'package:onepanel_client/core/network/network_exceptions.dart';
+import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/data/models/host_models.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 
@@ -128,19 +127,36 @@ void main() {
     });
   });
 
-  group('AuthV2Api 检查账号接口响应', () {
+  group('会话客户端检查账号接口响应', () {
     test('Passkey 列表返回 HTML 时报告错误', () async {
+      final session = PanelSessionClient(baseUrl: baseUrl);
+      addTearDown(session.close);
+
       await expectLater(
-        AuthV2Api(client).listPasskeysAuth(),
-        throwsA(isA<EndpointNotFoundException>()),
+        session.listPasskeys(),
+        throwsA(
+          isA<PanelSessionException>().having(
+            (error) => error.serverKey,
+            'serverKey',
+            'ErrSessionHtmlFallback',
+          ),
+        ),
       );
     });
 
-    test('loadMfaInfo 拒绝 HTML 响应', () async {
-      final api = AuthV2Api(client);
+    test('loadMfaSetup 拒绝 HTML 响应', () async {
+      final session = PanelSessionClient(baseUrl: baseUrl);
+      addTearDown(session.close);
+
       await expectLater(
-        api.loadMfaInfo({'title': 'KenPanel', 'interval': 30}),
-        throwsA(isA<EndpointNotFoundException>()),
+        session.loadMfaSetup(),
+        throwsA(
+          isA<PanelSessionException>().having(
+            (error) => error.serverKey,
+            'serverKey',
+            'ErrSessionHtmlFallback',
+          ),
+        ),
       );
     });
   });
