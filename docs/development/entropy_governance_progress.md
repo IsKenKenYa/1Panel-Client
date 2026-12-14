@@ -1058,6 +1058,29 @@
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，99.9 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，96.4 秒 |
 
+### E-42 规则菜单补规则标识（2026-12-14）
+
+**痛点**：防火墙每条规则的行内操作菜单用 `PopupMenuButton` 的默认提示，所有规则同名。读屏用户在八条规则之间切换时，听到的是八个一样的菜单名，无法判断自己打开了哪条规则的操作。这是 E-36 走查时发现并如实报告、但当时因缺本地化文案键没修的缺陷。
+
+**做法**：
+
+1. 新增本地化键 `firewallRuleActionsMenu`，英文 `Rule actions for {target}`、中文 `规则操作：{target}`，带 `String` 占位符。
+2. `FirewallRuleActionMenu` 增加必填 `target` 参数，用它作为 `tooltip`。
+3. 三个页签的调用处各自传入已有的规则标题：规则页签用 `_ruleTitle(rule)`，IP 页签用地址，端口页签用描述或端口号。
+
+**测试同步**：防火墙无障碍用例原本断言八条菜单同名 `Show menu`，现在改为断言名称以 `Rule actions for ` 开头、数量正确、且八个名字互不相同；IP 与端口页签额外断言具体名称（如 `Rule actions for 203.0.113.7`、`Rule actions for Web console`）。这条断言从此会拦住「名称退化成同名」的回归。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败 |
+| 防火墙用例 | 57 例全部通过 |
+| 本地化 | `flutter gen-l10n` 重新生成，两份 ARB 与生成物同步 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，111.5 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，96.9 秒 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
