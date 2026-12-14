@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1056 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1060 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -3306,7 +3306,32 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，102.0 秒 |
 | `test_runner ui` | 1056 通过、0 跳过、0 失败，86.0 秒 |
 
-**剩余 Flutter 表单缺口**：基础认证路径规则页（`scope=path`）。
+**剩余 Flutter 表单缺口**：无。基础认证路径规则页（`scope=path`）在 E-108 补齐。
+
+### E-108 基础认证路径规则页（2026-12-15）
+
+**痛点**：上游 `auth-basic/index.vue` 有「全局」与「路径」两个页签，路径规则支持名称、路径、用户名、备注与新增、编辑、删除；Windows 与 Apple 原生轨道已有路径表单，Flutter 轨道只有全局页签，仓库与写通道已有 `getPathAuthConfig`、`updatePathAuthConfig`。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `lib/features/websites/pages/website_auth_basic_page.dart` | 改为 `TabBar` 两个页签（`hostAuthScopeGlobal` 与 `hostAuthPathSectionTitle`），`TabBarView` 分别承载全局与路径视图；全局与路径各自维护加载、错误与操作状态，互不阻塞；悬浮按钮随页签切换为 `hostAuthAddUser` 或 `hostAuthAddPath`；路径规则卡标题为名称、副标题为 `路径 · 用户名`（备注非空时追加），行菜单提供编辑与删除；删除经 `hostAuthPathDeleteConfirm` 确认后按名称提交完整路径规则与 `operate: delete`；路径表单提交 `{websiteID, operate, name, path, username, password, remark}` |
+| `lib/features/websites/widgets/website_auth_path_form_dialog.dart`（新建） | 路径规则表单经 `AppFormDialog` 承载：名称、路径、用户名、密码（随机 16 位与显示隐藏）、备注；编辑时名称与路径固定并显示 `hostAuthEditHelper`；必填校验使用 `hostAuthNameRequired`、`hostAuthPathRequired`、`hostAuthUsernameRequired`、`hostAuthPasswordRequired`，密码规则使用 `hostAuthPasswordInvalid` |
+| `test/features/websites/pages/website_config_test_support.dart` | 假仓库补路径数据、`getPathAuthConfig`、`updatePathAuthConfig`、`pathAuthUpdates` 与 `kPathAuthEntries` 夹具 |
+
+**测试**：`website_auth_basic_page_test.dart` 由 10 例增至 14 例：路径页签渲染规则卡与空态；悬浮按钮创建并校验必填与密码规则；编辑时名称与路径固定；删除取消不发请求、确认后按名称删除。既有全局页签用例继续通过。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，22.3 秒 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，100.3 秒 |
+| `test_runner ui` | 1060 通过、0 跳过、0 失败，83.7 秒 |
+
+**结论**：Flutter 轨道的网站配置表单入口（负载均衡、重定向、基础认证全局与路径）已补齐。
 
 ## 目标达成度总览（2026-12-15 复核）
 
@@ -3324,8 +3349,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十八次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / **102.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1056 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十九次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / **100.3** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1060 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
