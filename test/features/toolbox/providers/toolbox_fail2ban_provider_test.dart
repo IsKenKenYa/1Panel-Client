@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_fail2ban_provider.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_fail2ban_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_fail2ban_service.dart';
 
 class _FakeToolboxFail2banService extends ToolboxFail2banService {
   int loadSnapshotCallCount = 0;

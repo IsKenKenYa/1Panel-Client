@@ -31,6 +31,8 @@
 # 一条横向依赖清零，边数 27 降到 26，import 处数 31 降到 30。
 # 2026-12-14：备份账户服务迁入 lib/core/services/backups 后，settings 对
 # backups 的一条横向依赖清零，边数 26 降到 25，import 处数 30 降到 29。
+# 2026-12-14：工具箱七个服务迁入 lib/core/services/toolbox 后，本轮没有功能
+# 模块之间的横向依赖变化，边数 25 与 import 处数 29 保持不变。
 apps|containers/container_service.dart 1
 backups|apps/app_service.dart 1
 containers|files/files_service.dart 1

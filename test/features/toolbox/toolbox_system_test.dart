@@ -7,7 +7,7 @@ import 'package:onepanel_client/shared/shell/controllers/current_server_controll
 import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_system_page.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_system_provider.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_system_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_system_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

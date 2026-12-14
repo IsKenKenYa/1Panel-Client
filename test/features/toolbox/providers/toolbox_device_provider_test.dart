@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_provider.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_device_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 
 class _FakeToolboxDeviceService extends ToolboxDeviceService {

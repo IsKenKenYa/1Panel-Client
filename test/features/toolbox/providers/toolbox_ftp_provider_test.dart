@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_ftp_provider.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_ftp_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_ftp_service.dart';
 
 class _FakeToolboxFtpService extends ToolboxFtpService {
   int loadSnapshotCallCount = 0;

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/data/repositories/toolbox_repository.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_fail2ban_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_fail2ban_service.dart';
 
 class _FakeToolboxRepository extends ToolboxRepository {
   _FakeToolboxRepository({this.baseInfo = const Fail2banBaseInfo()});
