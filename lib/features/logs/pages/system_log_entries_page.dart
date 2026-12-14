@@ -110,6 +110,29 @@ class _StatusBar extends StatelessWidget {
     if (status == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final version = status.version;
+    final hasVersion = version != null && version.isNotEmpty;
+    final message = status.message;
+    final hasMessage = !status.canFilterByKeyword &&
+        message != null &&
+        message.isNotEmpty;
+    final header = Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            status.source.name,
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        if (hasVersion)
+          Text(
+            version,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppDesignTokens.spacingLg,
@@ -117,28 +140,26 @@ class _StatusBar extends StatelessWidget {
         AppDesignTokens.spacingLg,
         0,
       ),
-      child: SectionCard(
-        title: status.source.name,
-        action: status.version != null && status.version!.isNotEmpty
-            ? Text(
-                status.version!,
+      child: hasMessage
+          ? SectionCard(
+              title: status.source.name,
+              action: hasVersion
+                  ? Text(
+                      version,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    )
+                  : null,
+              padding: AppDesignTokens.cardPadding,
+              child: Text(
+                message,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
-              )
-            : null,
-        padding: AppDesignTokens.cardPadding,
-        child: !status.canFilterByKeyword &&
-                status.message != null &&
-                status.message!.isNotEmpty
-            ? Text(
-                status.message!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              )
-            : const SizedBox.shrink(),
-      ),
+              ),
+            )
+          : header,
     );
   }
 }
