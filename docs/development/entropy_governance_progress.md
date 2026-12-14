@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 919 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 925 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -2744,6 +2744,41 @@ Goal 3.2。设计总纲第 8 节要求「交互元素具备 `:focus-visible` 焦
 
 **焦点环与预览的差异**：预览 CSS 的 `outline` 在元素外侧偏移 2px；Flutter 的 Material 外形描边画在控件边界内，不再向外偏移，也未额外留白。宽度与颜色一致，视觉元素不越界。
 
+### E-92 列表卡族统一：日志条目卡与编排模板卡（2026-12-15）
+
+Goal 2.2 的遗留项。`阶段总计划.md` 的 UI-M3E-WALKTHROUGH-20261130 记录「未完成（后续批次）」有文件、网站、日志、数据库、编排五族列表卡；本轮收日志条目卡与编排模板卡两族，其余三族继续留在台账。
+
+**日志条目卡**：
+
+| 文件 | 改动 |
+| --- | --- |
+| `login_log_card_widget.dart` | `Card + ListTile` 改为 `AppCard` + `SectionEntryIconBadge`（成功用 `success` 色、失败用 `danger` 色）；标题为 IP，副标题按地址、客户端、状态、时间四行展示，每行 `maxLines: 1` 省略；保留复制按钮与回调 |
+| `system_log_file_card_widget.dart` | 改为 `AppCard` + 文档图标徽标 + 文件名 + 查看按钮 |
+
+**编排模板卡**：`compose_template_page.dart` 原先自建 `CircularProgressIndicator`、手写错误列、`Center(Text)` 空态与 `Card + ListTile`，且菜单没有行标识。改为复用同目录的 `OrchestrationResourcePageBody<ContainerTemplate>`，一次获得骨架屏、`ModuleErrorStateWidget`、`ModuleEmptyStateWidget`、`PartialErrorToastListener`、下拉刷新、宽屏双栏与行 key（`compose-template:<id>`）；条目改用 `AppCard` + 徽标 + 模板名 + 描述与等宽内容摘要 + 行内菜单，菜单 tooltip 使用 `commonActionsMenu(模板名)`，删除项用错误色。
+
+**测试（新增 6 例）**：
+
+| 文件 | 用例 |
+| --- | --- |
+| `test/features/logs/widgets/log_entry_cards_test.dart`（3 例） | 登录日志卡用 `AppCard` 渲染并展示成功徽标、四行信息与复制回调；失败状态用 `danger` 徽标且 320px 窄屏长文本不溢出；系统日志文件卡渲染图标徽标与查看回调 |
+| `test/features/orchestration/compose_template_page_card_test.dart`（3 例） | 模板条目用 `AppCard` 渲染且菜单 tooltip 含模板名；空列表使用 `ModuleEmptyStateWidget`；加载失败使用 `ModuleErrorStateWidget` |
+
+**手写控件读数**：`lib/features` 与 `lib/pages` 的 `Card(` 由 85 降到 82，`ListTile(` 由 107 降到 104，均在守卫基线上限（104 / 114）之内。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1150 个文件 |
+| `run_all_guards` | 30 项通过、0 失败，26.4 秒 |
+| 日志、编排、容器、日志黄金图与操作日志溢出用例 | 181 例通过 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，116.5 秒 |
+| `test_runner ui` | 925 通过、0 跳过、0 失败，101.7 秒 |
+
+**边界说明**：操作日志卡与任务日志卡未动。它们属于多行详情卡，不在台账的「日志条目卡（登录日志、系统日志文件）」清单内，且操作日志卡有溢出用例锁定「详情 3 行、接口路径 2 行」的排版，改动会改变既有回归断言。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2788,7 +2823,7 @@ Goal 3.2。设计总纲第 8 节要求「交互元素具备 `:focus-visible` 焦
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
-| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做，未逐页对标 12 个核心页面清单 |
+| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92），「一屏多条目」列表卡族还剩文件、网站、数据库子页三族 |
 | 三套原生轨道材质升级 | 未启动 | 需产品与平台侧决策 |
 
 ### 本轮自己的改动带来的两处阈值变化
