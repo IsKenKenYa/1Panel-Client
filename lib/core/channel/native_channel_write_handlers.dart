@@ -9,6 +9,8 @@ import 'write/gateway_write_handlers.dart';
 import 'write/host_write_handlers.dart';
 import 'write/observability_write_handlers.dart';
 import 'write/server_write_handlers.dart';
+import 'write/website_balancer_write_handlers.dart';
+import 'write/website_config_write_handlers.dart';
 import 'write/website_write_handlers.dart';
 
 /// 所有 Native Channel 写操作 handlers 的公开入口。
@@ -16,7 +18,9 @@ import 'write/website_write_handlers.dart';
 /// 被 [NativeChannelManager] 的 dispatch switch 调用。方法按业务域委托到
 /// `write/` 下的实现文件，公开通道名称、方法签名、参数与返回结构保持不变：
 /// - [NativeChannelServerWriteHandlers]：服务器配置、客户端设置、预览缓存
-/// - [NativeChannelWebsiteWriteHandlers]：网站生命周期与网站配置中心
+/// - [NativeChannelWebsiteWriteHandlers]：网站生命周期
+/// - [NativeChannelWebsiteConfigWriteHandlers]：网站配置中心
+/// - [NativeChannelWebsiteBalancerWriteHandlers]：网站负载均衡与域名
 /// - [NativeChannelContainerWriteHandlers]：容器运行时、镜像、网络、卷与编排
 /// - [NativeChannelAppWriteHandlers]：应用安装与启停、运行环境
 /// - [NativeChannelFileWriteHandlers]：文件与目录、设备上传下载、容器内文件
@@ -72,90 +76,95 @@ class NativeChannelWriteHandlers {
 
   /// 网站反向代理建/改。
   static Future<Map<String, dynamic>> updateWebsiteProxy(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteProxy(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteProxy(arguments);
 
   /// 删除网站反向代理。参数：`{id: int, name: String}`。
   static Future<Map<String, dynamic>> deleteWebsiteProxy(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.deleteWebsiteProxy(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.deleteWebsiteProxy(arguments);
 
   /// 网站反向代理启停。参数：`{id: int, name: String, status}`。
   static Future<Map<String, dynamic>> updateWebsiteProxyStatus(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteProxyStatus(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteProxyStatus(
+          arguments);
 
   /// 网站重定向操作。
   static Future<Map<String, dynamic>> updateWebsiteRedirect(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteRedirect(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteRedirect(arguments);
 
   /// 网站伪静态保存。
   static Future<Map<String, dynamic>> updateWebsiteRewrite(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteRewrite(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteRewrite(arguments);
 
   /// 网站 CORS 配置。
   static Future<Map<String, dynamic>> updateWebsiteCors(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteCors(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteCors(arguments);
 
   /// 网站防盗链配置。
   static Future<Map<String, dynamic>> updateWebsiteLeech(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteLeech(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteLeech(arguments);
 
   /// 网站 BasicAuth 操作。
   static Future<Map<String, dynamic>> updateWebsiteAuth(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteAuth(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteAuth(arguments);
 
   /// 网站反向代理缓存配置。
   static Future<Map<String, dynamic>> updateWebsiteProxyCache(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteProxyCache(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteProxyCache(
+          arguments);
 
   /// 清理网站代理缓存。参数：`{id: int 必填}`。
   static Future<Map<String, dynamic>> clearWebsiteProxyCache(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.clearWebsiteProxyCache(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.clearWebsiteProxyCache(arguments);
 
   /// 网站真实 IP 配置。
   static Future<Map<String, dynamic>> updateWebsiteRealIP(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteRealIP(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteRealIP(arguments);
 
   /// 网站 TCP/UDP 转发配置。
   static Future<Map<String, dynamic>> updateWebsiteStream(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteStream(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsiteStream(arguments);
 
   /// 新建网站负载均衡。
   static Future<Map<String, dynamic>> createWebsiteLoadBalancer(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.createWebsiteLoadBalancer(arguments);
+      NativeChannelWebsiteBalancerWriteHandlers.createWebsiteLoadBalancer(
+          arguments);
 
   /// 修改网站负载均衡。
   static Future<Map<String, dynamic>> updateWebsiteLoadBalancer(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteLoadBalancer(arguments);
+      NativeChannelWebsiteBalancerWriteHandlers.updateWebsiteLoadBalancer(
+          arguments);
 
   /// 删除网站负载均衡。参数：`{websiteID: int, name: String}`。
   static Future<Map<String, dynamic>> deleteWebsiteLoadBalancer(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.deleteWebsiteLoadBalancer(arguments);
+      NativeChannelWebsiteBalancerWriteHandlers.deleteWebsiteLoadBalancer(
+          arguments);
 
   /// 修改负载均衡源文件。
   static Future<Map<String, dynamic>> updateWebsiteLoadBalancerFile(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsiteLoadBalancerFile(
+      NativeChannelWebsiteBalancerWriteHandlers.updateWebsiteLoadBalancerFile(
           arguments);
 
   /// 网站路径 BasicAuth 操作。
   static Future<Map<String, dynamic>> updateWebsitePathAuth(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.updateWebsitePathAuth(arguments);
+      NativeChannelWebsiteConfigWriteHandlers.updateWebsitePathAuth(arguments);
 
   /// 网站追加域名。参数：`{websiteID: int, domains: [Map]}`
   static Future<Map<String, dynamic>> addWebsiteDomains(dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.addWebsiteDomains(arguments);
+      NativeChannelWebsiteBalancerWriteHandlers.addWebsiteDomains(arguments);
 
   /// 删除网站域名。参数：`{id: int}`。
   static Future<Map<String, dynamic>> deleteWebsiteDomain(
           dynamic arguments) =>
-      NativeChannelWebsiteWriteHandlers.deleteWebsiteDomain(arguments);
+      NativeChannelWebsiteBalancerWriteHandlers.deleteWebsiteDomain(arguments);
 
   /// OpenResty 未安装判定（/websites/check preCheck 返回项）。
   static bool openrestyMissingInPreCheck(List<Map<String, dynamic>> checks) =>
