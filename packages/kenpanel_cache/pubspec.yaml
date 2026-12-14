@@ -1,0 +1,9 @@
+name: kenpanel_cache
+description: 仓库只读查询的内存短期缓存，供 KenPanel 各数据仓库共用。
+publish_to: 'none'
+version: 0.1.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
