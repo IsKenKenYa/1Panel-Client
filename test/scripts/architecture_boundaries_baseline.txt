@@ -33,5 +33,7 @@
 # 2026-12-14：应用更新控制器、服务与缓存服务上移到 lib/core/services/app_update
 # 后，原生通道改为引用核心层，核心层对功能层的依赖由 127 降到 126。
 feature_to_shell 0
-core_to_features 126
+# 2026-12-14：终端运行时模型迁入 lib/data/models 后，两个原生通道文件不再
+# 从 features/terminal 取模型，核心层对功能层的依赖由 126 降到 124。
+core_to_features 124
 feature_reexport_core 0

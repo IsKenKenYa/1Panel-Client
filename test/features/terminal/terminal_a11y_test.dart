@@ -10,7 +10,7 @@ import 'package:onepanel_client/data/models/host_tree_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_session_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
-import 'package:onepanel_client/features/terminal/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 import 'package:onepanel_client/features/terminal/providers/terminal_workbench_provider.dart';
 import 'package:onepanel_client/features/terminal/services/terminal_transport.dart';
 import 'package:onepanel_client/features/terminal/services/terminal_workbench_service.dart';
