@@ -20,9 +20,9 @@
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
 | 架构守卫 | 30 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
-| `core_to_features` | 50 | 同上 |
+| `core_to_features` | 33 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 24 条边、28 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 19 条边、23 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
 | 超过 500 行逻辑文件 | 37 个（上限为 1,500 行，此区间保持现状） | 同上 |
@@ -2420,6 +2420,50 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 
 **下一个**：openresty、script_library、ssh、runtimes（各 3 处）。
+
+### E-83 六组服务并行上移，核心层依赖降到 33，横向依赖降到 19 条（2026-12-14）
+
+第十组三个子代理并行推进，覆盖六个模块。
+
+| 模块 | 迁移文件 | 行数 | 迁到 |
+| --- | --- | --- | --- |
+| 容器 | `container_service` | 578 | `lib/core/services/containers/` |
+| 应用 | `app_service` | 285 | `lib/core/services/apps/` |
+| 编排 | `orchestration_service` | 150 | `lib/core/services/orchestration/` |
+| OpenResty | `openresty_service` | 86 | `lib/core/services/openresty/` |
+| SSH | `ssh_service` | 126 | `lib/core/services/ssh/` |
+| 脚本库 | `script_library_service` | 45 | `lib/core/services/script_library/` |
+
+引用更新容器与应用 37 个文件 40 条、编排 14 个文件 14 条、三个小服务 27 个文件 29 条。三个搬空的 `services/` 目录已删除。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 50 | **33** |
+| 横向依赖 | 23 条边、27 处 import | **19 条边、23 处 import** |
+
+四条横向依赖同时清零：`apps` 对容器服务、`backups` 对应用服务、`security_gateway` 对 OpenResty 服务、`terminal` 对 SSH 服务。
+
+**一处拒绝搬迁的判断**：`lib/features/alert/alert_types.dart`（234 行）被核心通道引用 3 次，但它含 4 个以 `AppLocalizations` 为入参的展示文案方法，而 `lib/data/models/` 现有 0 个文件依赖国际化。搬进模型层会让模型层反向依赖国际化与 Flutter widget 层，违反分层方向。子代理只搬了编排服务，把这份文件留在原地并说明理由。
+
+**一处注释同步**：`write_channel_services.dart` 原注释写「`core -> features` 的依赖面只保留一处」，搬迁后与实际不符，改为「各业务域通过这里的入口取服务」。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 33/33` |
+| `check_cross_feature_imports` | 19 条边、23 处 import |
+| 容器与应用用例 | 360 例通过 |
+| 编排与告警用例 | 390 例通过 |
+| OpenResty、脚本库、SSH 用例 | 329 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**下一个**：把 `alert_types` 的纯类型部分迁到 `lib/shared/`（核心层可以引用共享层），其余 33 处里 5 处是 `websites` 的界面层引用，需要改用命名路由。
 
 ## 目标达成度总览（2026-12-14 复核）
 
