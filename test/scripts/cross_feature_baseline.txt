@@ -25,6 +25,8 @@
 # 2026-12-14：网站证书服务迁入 lib/core/services/website 后，security_gateway
 # 对 websites 的一条横向依赖清零，边数 28 降到 27，import 处数 32 降到 31；
 # 四个核心通道文件改为从核心层取服务，core_to_features 由 124 降到 120。
+# 2026-12-14：网站服务（网站、域名、配置）迁入 lib/core/services/websites 后，
+# logs 对 websites 的一条横向依赖清零，边数 25 降到 24，import 处数 29 降到 28。
 # 2026-12-14：运行时模型与三个运行时服务迁出 features/runtimes 后，本轮没有
 # 功能模块之间的横向依赖变化，边数 27 与 import 处数 31 保持不变。
 # 2026-12-14：文件传输服务迁入 lib/core/services/files 后，vm 对 files 的
@@ -48,7 +50,6 @@ containers|orchestration/volume_page.dart 1
 containers|terminal/terminal_page.dart 1
 dashboard|settings/providers/settings_provider.dart 1
 dashboard|settings/pages/upgrade_page.dart 1
-logs|websites/services/websites_service.dart 1
 monitoring|settings/pages/monitor_settings_page.dart 1
 orchestration|containers/containers_page_create_dialogs.dart 1
 orchestration|containers/containers_page_image_dialogs.dart 1

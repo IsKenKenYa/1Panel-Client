@@ -49,5 +49,8 @@ feature_to_shell 0
 # 2026-12-14：工具箱的查毒、设备、磁盘、Fail2ban、FTP、Supervisor 与系统清理
 # 七个服务迁入 lib/core/services/toolbox 后，四个核心通道文件的 9 处 import
 # 改为引用核心层，核心层对功能层的依赖由 94 降到 85。
-core_to_features 85
+# 2026-12-14：网站服务（网站、域名、配置）与数据库服务（数据库、用户、备份）迁入
+# lib/core/services 后，核心通道不再从这两个功能模块取服务，核心层对功能层的
+# 依赖由 85 降到 77。
+core_to_features 77
 feature_reexport_core 0

@@ -5,11 +5,11 @@ import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/features/databases/databases_detail_page.dart';
 import 'package:onepanel_client/features/databases/databases_form_page.dart';
 import 'package:onepanel_client/features/databases/databases_redis_page.dart';
-import 'package:onepanel_client/features/databases/databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 import 'package:onepanel_client/features/databases/pages/database_backup_page.dart';
 import 'package:onepanel_client/features/databases/pages/database_users_page.dart';
-import 'package:onepanel_client/features/databases/services/database_backup_service.dart';
-import 'package:onepanel_client/features/databases/services/database_user_service.dart';
+import 'package:onepanel_client/core/services/databases/database_backup_service.dart';
+import 'package:onepanel_client/core/services/databases/database_user_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart'
     as backup;

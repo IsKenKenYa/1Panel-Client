@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/features/databases/databases_provider.dart';
-import 'package:onepanel_client/features/databases/databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 
 class _FakeDetailService extends DatabasesService {
   _FakeDetailService({

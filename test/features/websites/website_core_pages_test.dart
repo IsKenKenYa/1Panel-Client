@@ -15,7 +15,7 @@ import 'package:onepanel_client/features/websites/providers/website_config_cente
 import 'package:onepanel_client/features/websites/providers/website_domain_provider.dart';
 import 'package:onepanel_client/features/websites/providers/website_lifecycle_provider.dart';
 import 'package:onepanel_client/features/websites/providers/websites_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_domain_service.dart';
+import 'package:onepanel_client/core/services/websites/website_domain_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 import 'website_core_provider_test.dart';

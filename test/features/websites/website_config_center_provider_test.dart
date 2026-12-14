@@ -4,7 +4,7 @@ import 'package:onepanel_client/data/models/file/file_info.dart';
 import 'package:onepanel_client/data/models/openresty_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/features/websites/providers/website_config_center_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 import 'package:onepanel_client/data/repositories/website_repository.dart';
 
 class _FakeWebsiteConfigService extends WebsiteConfigService {

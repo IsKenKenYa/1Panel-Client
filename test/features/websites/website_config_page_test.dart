@@ -7,7 +7,7 @@ import 'package:onepanel_client/data/models/runtime_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/features/websites/pages/website_config_page.dart';
 import 'package:onepanel_client/features/websites/providers/website_config_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 import 'package:onepanel_client/data/repositories/website_repository.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 

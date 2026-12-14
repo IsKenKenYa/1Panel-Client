@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/websites/providers/website_routing_rules_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 
 class _FakeWebsiteConfigService extends WebsiteConfigService {
   final List<String> names = <String>['default'];
