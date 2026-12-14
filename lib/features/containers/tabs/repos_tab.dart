@@ -84,7 +84,7 @@ class ReposTab extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     trailing: PopupMenuButton<String>(
-                      tooltip: l10n.commonMore,
+                      tooltip: l10n.commonActionsMenu(repo.name),
                       onSelected: (value) async {
                         if (value == 'edit') {
                           await showAdaptiveFormPanel<void>(

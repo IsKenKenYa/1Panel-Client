@@ -65,7 +65,7 @@ extension _FilesViewItemActions on _FilesViewState {
           ),
         ),
         trailing: FileListItem.actionMenu(
-          tooltip: l10n.commonMore,
+          tooltip: l10n.commonActionsMenu(file.name),
           onSelected: (value) =>
               _handleFileAction(context, provider, file, value, l10n),
           itemBuilder: (context) =>

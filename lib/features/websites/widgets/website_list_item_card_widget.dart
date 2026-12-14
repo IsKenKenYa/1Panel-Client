@@ -79,7 +79,9 @@ class WebsiteListItemCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 ),
                 PopupMenuButton<WebsiteListAction>(
-                  tooltip: l10n.commonMore,
+                  tooltip: l10n.commonActionsMenu(
+                    website.displayDomain ?? l10n.websitesUnknownDomain,
+                  ),
                   onSelected: onAction,
                   itemBuilder: (_) => [
                     if (!isRunning)

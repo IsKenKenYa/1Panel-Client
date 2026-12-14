@@ -62,7 +62,7 @@ class BackupAccountCardWidget extends StatelessWidget {
       ),
       trailing: hasMenu
           ? PopupMenuButton<String>(
-              tooltip: l10n.commonMore,
+              tooltip: l10n.commonActionsMenu(account.name),
               onSelected: (value) {
                 switch (value) {
                   case 'edit':
