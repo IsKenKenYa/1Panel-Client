@@ -1387,6 +1387,36 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，112.7 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，87.5 秒 |
 
+### E-53 拆分 SSL 账户表单部件（2026-12-14）
+
+**痛点**：`website_ssl_accounts_actions_part.dart` 914 行，一个 part 文件里塞了四个表单组件（DNS、ACME、证书颁发机构、申请证书）加两组 provider 动作扩展，超过 500 行推荐阈值八成。
+
+**做法**：按组件拆成三个 part。
+
+| 文件 | 内容 | 总行数 | 代码行 |
+| --- | --- | --- | --- |
+| `website_ssl_accounts_actions_part.dart` | 两组 extension（打开表单、续期下载与删除确认） | 230 | 212 |
+| `website_ssl_accounts_dns_acme_forms_part.dart` | DNS 与 ACME 表单及其状态，加两个授权解析辅助函数 | 398 | 375 |
+| `website_ssl_accounts_ca_obtain_forms_part.dart` | 证书颁发机构与申请证书表单及其状态 | 288 | 274 |
+
+主文件只多了两条 `part` 指令（412 行变 414 行）。
+
+**辅助函数归属**：`_parseAuthorization` 与 `_normalizeAuthorizationMap` 原先在 actions part 末尾，全仓只有 DNS 表单使用，因此跟随 DNS 表单进入新 part。`_readString` 与 `_readBool` 本来就在主文件，未动。part 之间共享同一库作用域，所以辅助函数跨 part 调用无需 import。
+
+**逐字核对**：子代理把 HEAD 版本按区间切片与新文件对应区间逐段 diff，五段全部一致，说明没有一行被改写。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 网站用例 | 89 例通过（改动前后同为 89） |
+| `report_large_files` | 超过 500 行的逻辑文件 49 个降到 **48 个**，清单里不再出现 `website_ssl_accounts*` |
+| `check_unreferenced_files` | 通过，两个新 part 没有被判为孤立文件 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，126.8 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，89.8 秒 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
