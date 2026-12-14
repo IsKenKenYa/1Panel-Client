@@ -2270,6 +2270,44 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 
 **文件规模口径更正**：本轮同时把「超 500 行逻辑文件」这一项从待办改为判定不做。500 行是脚本的推荐阈值，仓库硬性上限是 1500 行；当前全仓最大文件 1061 行（`toolbox_models.dart`），超过 1500 行的文件为 0 个，不需要继续按 500 行切分。
 
+### E-79 网站与数据库服务并行上移，核心层依赖降到 77（2026-12-14）
+
+第六组改成两个模块并行推进，写范围不重叠，基线由主控统一下调。
+
+| 模块 | 迁移文件 | 迁到 |
+| --- | --- | --- |
+| 网站 | `websites_service`、`website_domain_service`、`website_config_service` | `lib/core/services/websites/` |
+| 数据库 | `databases_service`、`database_user_service`、`database_backup_service` | `lib/core/services/databases/` |
+
+六个文件正文与迁移前逐字节一致。两个模块的服务目录层级与目标目录相同，文件内部相对 import 无需调整，这一点由 `flutter analyze` 与两模块全量用例验证。
+
+**引用更新**：网站 15 个文件 15 条，数据库 12 个文件 12 条 import。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 85 | **77** |
+| 横向依赖 | 25 条边、29 处 import | **24 条边、28 处 import** |
+
+`logs` 对网站服务那条横向依赖随之清零。
+
+**并行执行的观察**：两个子代理互相看见了对方的在途状态——网站侧中途两次全仓分析报出 125 处与 26 处问题，全部指向数据库侧已删除的服务文件。两个子代理都判断为对方在途改动、没有回退也没有修改，最终一次全仓分析为 0 issue。这说明并行时把基线文件收归主控、写范围互不重叠的做法是可用的。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 77/77` |
+| `check_cross_feature_imports` | 24 条边、28 处 import |
+| 网站、数据库与通道用例 | 382 例与数据库用例全部通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**下一个**：settings（5 处）与 ai（4 处）。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2296,8 +2334,8 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 85（E-73 至 E-78 累计降 39），主因是核心通道引用功能层服务，可按模块逐组上移 |
-| `cross_feature ≤ 15 条边` | **未达成** | 当前 25 条边、29 处 import，其余需先定 `containers/orchestration` 合并方案 |
+| `core_to_features ≤ 40` | **未达成** | 当前 77（E-73 至 E-79 累计降 69），主因是核心通道引用功能层服务与仓库，可按模块逐组上移 |
+| `cross_feature ≤ 15 条边` | **未达成** | 当前 24 条边、28 处 import，其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
