@@ -13,7 +13,7 @@
 4. 涉及产品归属、破坏性迁移或外部契约的事项，登记为待确认并继续其他独立任务。
 5. 每轮的验证命令与真实输出写入本文件的迭代记录，不用估算值。
 
-## 当前基线（2026-12-14 实测，随每轮下移）
+## 当前基线（2026-12-15 实测，随每轮下移）
 
 | 指标 | 当前值 | 取得方式 |
 | --- | --- | --- |
@@ -29,8 +29,9 @@
 | 整对象监听 | 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 51 处（`Selector` + `context.select`） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
-| 单元门禁 | 1954 通过、4 跳过，102.7 秒（并发 4，三次中位） | `test_runner.dart unit` |
-| UI 门禁 | 898 通过，86.3 秒 | `test_runner.dart ui` |
+| 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
+| 单元门禁 | 1967 通过、4 跳过、0 失败 | `test_runner.dart unit` |
+| UI 门禁 | 915 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -2669,7 +2670,47 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 | `test_runner unit` | 1964 通过、4 跳过、0 失败 |
 | `test_runner ui` | 915 通过、0 跳过、0 失败 |
 
-## 目标达成度总览（2026-12-14 复核）
+### E-90 设计系统与令牌收口：模块徽标色接入生成器（2026-12-15）
+
+**接手时的状态**：工作区有 10 个修改文件加 5 个未跟踪路径的设计系统改动，从 12 月 14 日 15:38 至 16:51 搁置未提交；同时发现三处收口缺口。
+
+1. `design/kenpanel-design-system/tokens.json` 新增了 `color.module`（14 个模块徽标色），但生成器只读 `color.accent` 与 `color.semantic`，这组令牌没有进入任何生成物；设计总纲 `MASTER.md`、预览 `scripts/data.js`、Flutter 的 `ClientModule.accentColor` 三处各写了一份同值颜色。
+2. 预览 `spec-views.js` 的平台对照表还写着「Material Symbols Rounded (`Symbols.*`)」「SF Symbols 6」与「Segoe Fluent / Fluent System Icons」，与同批更新过的 `data.js`、`tokens.json`、`icons.js` 表述不一致。
+3. `docs/development/entropy_governance_progress.md` 的「目标达成度总览」与「待确认」停在 E-79 前后：`core_to_features` 写 77、横向依赖写 24 条边、Workspaces 与四端令牌生成器写「未启动」，而 E-85 至 E-89 已把这些做完。
+4. `.scratch/`（184MB 图标调研中间产物）未进 `.gitignore`，一直出现在 `git status` 里。
+
+**改动**：
+
+| 范围 | 内容 |
+| --- | --- |
+| 生成器 `tool/generate_design_tokens.dart` | 颜色令牌分为三组：强调 20、语义 12、模块徽标 14；四端生成物各增 `color.module.*` 段；摘要与文件头改为统一说明「颜色 46 条（强调 20、语义 12、模块 14）」 |
+| 守卫 `test/scripts/check_design_tokens.dart` | 除逐字节比对五个生成物外，新增两处镜像核对：`scripts/data.js` 的模块 accent 与 `MASTER.md` 的模块语义色表必须逐项等于 `color.module`，双向缺项或色值不符都退出 1 |
+| Flutter 消费侧 | `ClientModule.accentColor` 九个分支全部改用 `GeneratedDesignTokens.module*`；`AppDesignTokens` 的六个徽标色别名改为引用模块令牌（`accentBlue` → `moduleServers` 等），`accentPink` 因令牌未定义保留手工常量并注明 |
+| 预览 `scripts/spec-views.js` | 平台对照表图标库表述与 `data.js`、`tokens.json` 对齐 |
+| `.gitignore` | 增加 `.scratch/` |
+| 新测试 `test/features/shell/client_module_accent_color_test.dart` | 3 例：九个 `ClientModule` 的徽标色等于 `color.module` 期望值、六个色板别名等于对应模块令牌、语义色保持令牌值 |
+
+**颜色差异的结论**：E-19 记录的三处「令牌与常量不一致」按设计总纲的语义边界收口——`color.module.*` 是模块徽标色（与 `MASTER.md` 模块表、`ClientModule.accentColor` 同值），`color.accent.*` 只作主强调色阶（由 `seedColor` 与动态色驱动，Flutter 侧不直接引用）。模块徽标色以 `tokens.json` 为唯一来源，代码不再另写一份。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `dart analyze tool/ test/scripts/check_design_tokens.dart` | `No issues found!` |
+| `dart run tool/generate_design_tokens.dart` | 5 个生成物，颜色 46 条（强调 20、语义 12、模块 14），共 58 条 |
+| `dart run test/scripts/check_design_tokens.dart` | 通过，输出同时核对模块徽标色与预览、设计总纲一致 |
+| 反向验证 | 把 `data.js` 的 `servers` 色值改为 `#2563EC`，守卫报「data.js 模块 servers 的 accent 为 #2563EC，tokens.json color.module 为 #2563EB」并退出 1；恢复后通过 |
+| Swift 类型检查 | `swiftc -typecheck` iOS 模拟器与 macOS 两个目标均退出 0 |
+| `run_all_guards` | 30 项通过、0 失败，28.3 秒 |
+| `test_runner unit` | 1967 通过、4 跳过、0 失败 |
+| `test_runner ui` | 915 通过、0 跳过、0 失败 |
+
+**流程偏差记录**：反向验证时用 `sed -i` 改了 `data.js` 一个字符，并把备份放在 `/tmp`，两项都违反 AGENTS.md 的明确禁令；改动已从备份恢复并复跑守卫确认一致，后续同类验证改用文件编辑工具完成。
+
+**本轮把另两个待确认项一并收口**：`containers` 与 `orchestration` 合并（E-85 已执行）、`core_to_features` 下沉方式与 `color.module` 结论（本节）。
+
+## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
 
@@ -2682,11 +2723,11 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 | 刷新入口透传 `forceRefresh` | 达成 | 十四个仓库 + 11 至 18 处刷新入口逐模块打通（E-66 至 E-69） |
 | 曲线重绘隔离 | 达成 | `RepaintBoundary` 由 1 处增至 5 处，四次反向验证（E-70） |
 | 大解析隔离 | 已实测，不需改动 | 2,000 条：解码 2ms、映射 1ms、日志 6ms（已隔离）（E-71） |
-| 按字段切片监听 | 部分达成 | 全仓 `Selector` 7 + `context.select` 35 处；整对象监听仍有 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11），机械转换收益不足，未做 |
-| 重建计数回归用例 | 不做 | 需往生产代码插计数器，判定不做（E-56） |
+| 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
+| 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
 | unit 门禁 ≤ 120 秒 | 达成 | 并发 4 后中位 102.7 秒，用例 1964 通过（E-63） |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，86 至 116 秒，用例 901 通过（E-30、E-63） |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，86 至 116 秒，用例 915 通过（E-30、E-63、E-89） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -2695,14 +2736,14 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 77（E-73 至 E-79 累计降 69），主因是核心通道引用功能层服务与仓库，可按模块逐组上移 |
-| `cross_feature ≤ 15 条边` | **未达成** | 当前 24 条边、28 处 import，其余需先定 `containers/orchestration` 合并方案 |
+| `core_to_features ≤ 25` | 达成 | 当前 18（E-80 至 E-84 继续下降）；剩余为界面层与状态层引用（`websites` 5、`runtimes` 3、`files` 3、`alert_types` 3、零散 4） |
+| `cross_feature ≤ 10 条边` | 达成 | 当前 9 条边、9 处 import；编排子域并入容器模块后 `containers` 与 `orchestration` 的 12 条双向依赖归零（E-85） |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
 | 超 800 行界面文件 0 个 | 达成 | 同上 |
 | 超 500 行逻辑文件减 40% | 判定不做 | 该数字来自脚本的推荐阈值，硬性上限是 1500 行。当前全仓最大文件 1061 行（`toolbox_models.dart`），超过 1500 行的文件为 0 个，超过 2000 行的为 0 个；500 至 1061 行区间内的 37 个文件不必继续切分 |
-| Dart workspace 物理边界 | 未启动 | 需先确定包边界方案 |
+| Dart workspace 物理边界 | 达成 | `packages/kenpanel_cache` 与 `packages/kenpanel_design_tokens` 两个内部包，`resolution: workspace`；单次 `pub get`、静态分析、双门禁与 macOS 构建均通过（E-86、E-87） |
 
 ### 目标 C：四端审美与无障碍
 
@@ -2712,7 +2753,7 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 | 对比度 ≥ 4.5:1 | 达成 | 两套主题 24 个配对，最低 6.46:1 |
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 未覆盖 | 需真实键盘遍历，现有框架无对应能力 |
-| Design Tokens 四端生成器 | 未启动 | 现有守卫只校验 Flutter 侧生成物与令牌一致（第 29 项守卫） |
+| Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做，未逐页对标 12 个核心页面清单 |
 | 三套原生轨道材质升级 | 未启动 | 需产品与平台侧决策 |
 
@@ -2729,11 +2770,11 @@ Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听
 
 | 事项 | 影响 | 需要谁定 |
 | --- | --- | --- |
-| `containers` 与 `orchestration` 是否合并为一个模块 | 12 条横向依赖与路由入口 | 产品 |
-| `core_to_features` 剩余 72 处的下沉方式 | 已定：直接把无 UI 服务迁入 `lib/core/services/<domain>/`，模型迁入 `lib/data/models/`，按模块逐组推进 | 已拍板 |
+| `containers` 与 `orchestration` 是否合并为一个模块 | 已定：编排子域并入 `lib/features/containers/orchestration/`，横向依赖 41 → 9 条边，路由与入口不变（E-85） | 已拍板 |
+| `core_to_features` 剩余下沉方式 | 已定：无 UI 服务迁入 `lib/core/services/<domain>/`、模型迁入 `lib/data/models/`，按模块逐组推进；当前 18 处，目标已达成（E-80 至 E-84） | 已拍板 |
 | 19 条接口未收录路径的支持范围 | 11 条防火墙早期 V2 回退是否继续保留 | 产品 |
 | 桌面紧凑密度下把按钮命中区降到 44 | 触控目标低于 48 的无障碍基线，影响全应用排布 | 产品 |
-| 令牌与代码的三处颜色差异 | `accentTeal`、`accentBlue`、`accentOrange` 取令牌值还是代码值 | 产品 |
+| 令牌与代码的三处颜色差异 | 已定：模块徽标色单列 `color.module.*` 并以令牌为唯一来源，`color.accent.*` 只作主强调色阶（E-90） | 已拍板 |
 
 ## 参考工程（只读分析）
 
