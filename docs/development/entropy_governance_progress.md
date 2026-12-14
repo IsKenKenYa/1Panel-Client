@@ -1144,6 +1144,38 @@ startupBench engineReady=6ms settingsReady=56ms firstFrame=56ms postFrameReady=5
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，118.6 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，118.5 秒 |
 
+### E-45 编排卡与其余行内菜单补标识（2026-12-14）
+
+把 E-44 的做法推到剩余的行内菜单，复用已有 `commonActionsMenu` 键，没有新增本地化条目。
+
+| 模块 | 菜单处数 | 传入名称 |
+| --- | --- | --- |
+| 编排：compose 卡 | 2 | 项目名 |
+| 编排：镜像卡 | 2 | 首标签或镜像 id |
+| 编排：网络卡 | 1 | 网络名 |
+| 编排：卷卡 | 1 | 卷名 |
+| 容器仓库行 | 1 | 仓库名 |
+| 容器模板行 | 1 | 模板名 |
+| 备份账户卡 | 1 | 账户名 |
+| 文件行 | 1 | 文件名 |
+| 站点卡 | 1 | 域名（缺失时用「未知域名」文案） |
+
+**一处任务描述与实际不符**：`app_store_page.dart` 的 `commonMore` 在 `AppBar.actions` 上，整页只有一个，内容是「同步本地应用」与「已忽略的更新」，属于页面级工具栏菜单。商店应用行本身没有菜单，`trailing` 是安装按钮或已安装标签。子代理没有编造名称，保持原样并如实报告，这是正确的处理。
+
+**测试断言同步**：文件、站点、备份三份无障碍用例原本按 `More` 计数，改为区分「顶栏 1 个 `More`」与「行菜单 N 个 `Actions for ` 且互不相同」，备份那份还分别断言两个账户的具体名称。用例数 573 未变。
+
+**剩余 12 处 `commonMore` 的性质**：`ai_ollama_tab`、`ai_mcp_tab`、`ai_agent_accounts`、`ai_agent_plugins`、`dpanel_module_sections`、`server_actions_menu` 六处的行内菜单待下一轮处理；`apps_page`、`app_store_page`、`containers_page_actions_part`、`orchestration_page`、`module_subnav` 是页面级或导航级单例，同名无歧义，不需要改。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 六个模块用例 | 573 例通过（改动前后同为 573） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，112.6 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，82.3 秒 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
