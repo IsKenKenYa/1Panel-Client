@@ -4,7 +4,12 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 /// 设计令牌生成器：读取 `design/kenpanel-design-system/tokens.json`（W3C DTCG），
-/// 生成 `packages/kenpanel_design_tokens/lib/generated_design_tokens.dart`。
+/// 生成 Flutter 常量与三端原生令牌文件：
+///
+/// - Flutter：`packages/kenpanel_design_tokens/lib/generated_design_tokens.dart`
+/// - Apple：`ios/Runner/Theme/DesignTokens.swift` 与 `macos/Runner/Theme/DesignTokens.swift`
+/// - Windows：`windows/runner/native_host/OnePanelNativeHost/Theme/DesignTokens.xaml`
+/// - HarmonyOS：`ohos/entry/src/main/ets/theme/DesignTokens.ets`
 ///
 /// 用法：
 ///   dart run tool/generate_design_tokens.dart
@@ -14,6 +19,33 @@ import 'package:path/path.dart' as p;
 const String tokensRelativePath = 'design/kenpanel-design-system/tokens.json';
 const String generatedRelativePath =
     'packages/kenpanel_design_tokens/lib/generated_design_tokens.dart';
+const List<String> swiftGeneratedRelativePaths = <String>[
+  'ios/Runner/Theme/DesignTokens.swift',
+  'macos/Runner/Theme/DesignTokens.swift',
+];
+const String xamlGeneratedRelativePath =
+    'windows/runner/native_host/OnePanelNativeHost/Theme/DesignTokens.xaml';
+const String etsGeneratedRelativePath =
+    'ohos/entry/src/main/ets/theme/DesignTokens.ets';
+
+/// 全部生成物路径，供生成器写入与守卫逐字节比对。
+List<String> allGeneratedRelativePaths() => <String>[
+  generatedRelativePath,
+  ...swiftGeneratedRelativePaths,
+  xamlGeneratedRelativePath,
+  etsGeneratedRelativePath,
+];
+
+/// 渲染全部生成物，键为相对路径。
+Map<String, String> renderAllGeneratedFiles(Map<String, dynamic> tokens) {
+  return <String, String>{
+    generatedRelativePath: renderGeneratedDesignTokens(tokens),
+    for (final path in swiftGeneratedRelativePaths)
+      path: renderSwiftDesignTokens(tokens),
+    xamlGeneratedRelativePath: renderXamlDesignTokens(tokens),
+    etsGeneratedRelativePath: renderEtsDesignTokens(tokens),
+  };
+}
 
 /// 强调色令牌的四种用途，按固定顺序生成。
 const List<String> accentColorModes = <String>[
@@ -38,12 +70,15 @@ void main() {
   }
 
   final tokens = decodeTokens(tokensFile.readAsStringSync());
-  final generatedFile = File(p.join(root, generatedRelativePath));
-  generatedFile.parent.createSync(recursive: true);
-  generatedFile.writeAsStringSync(renderGeneratedDesignTokens(tokens));
+  final outputs = renderAllGeneratedFiles(tokens);
+  for (final entry in outputs.entries) {
+    final file = File(p.join(root, entry.key));
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync(entry.value);
+    stdout.writeln('已生成 ${file.path}');
+  }
 
   final summary = summarizeDesignTokens(tokens);
-  stdout.writeln('已生成 ${generatedFile.path}');
   stdout.writeln(
     '令牌数量：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
     '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条；'
@@ -129,6 +164,182 @@ String renderGeneratedDesignTokens(Map<String, dynamic> tokens) {
   buffer.writeln('}');
 
   return buffer.toString();
+}
+
+/// 生成 Apple 端 `DesignTokens.swift` 的完整内容。
+///
+/// 颜色用 `Color(red:green:blue:)` 的 0 到 1 分量，尺寸用 `CGFloat`，
+/// 供 iOS 与 macOS 两条 SwiftUI 轨道直接复用同一份常量。
+String renderSwiftDesignTokens(Map<String, dynamic> tokens) {
+  final summary = summarizeDesignTokens(tokens);
+  final colors = _colorTokens(tokens);
+  final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
+  final typography = _typographyTokens(tokens);
+
+  final buffer = StringBuffer()
+    ..writeln(_nativeHeader('//', summary))
+    ..writeln('import SwiftUI')
+    ..writeln()
+    ..writeln('/// KenPanel 设计令牌，iOS 与 macOS 共用。')
+    ..writeln('enum DesignTokens {')
+    ..writeln('    // 颜色')
+    ..writeln('    // color.accent.*');
+  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
+  for (final color in colors.take(accentCount)) {
+    buffer.writeln(
+      '    static let ${color.name} = '
+      'Color(red: ${_swiftComponent(color.hex, 0)}, '
+      'green: ${_swiftComponent(color.hex, 2)}, '
+      'blue: ${_swiftComponent(color.hex, 4)})',
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('    // color.semantic.*');
+  for (final color in colors.skip(accentCount)) {
+    buffer.writeln(
+      '    static let ${color.name} = '
+      'Color(red: ${_swiftComponent(color.hex, 0)}, '
+      'green: ${_swiftComponent(color.hex, 2)}, '
+      'blue: ${_swiftComponent(color.hex, 4)})',
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('    // spacing.*');
+  for (final token in spacing) {
+    buffer.writeln(
+      '    static let ${token.name}: CGFloat = ${_formatDimension(token.value)}',
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('    // typography.scale.*');
+  for (final token in typography) {
+    buffer.writeln(
+      '    static let ${token.name}: CGFloat = ${_formatDimension(token.value)}',
+    );
+  }
+  buffer.writeln('}');
+  return buffer.toString();
+}
+
+/// 生成 Windows 端 `DesignTokens.xaml` 的完整内容。
+///
+/// 颜色写成 `#AARRGGBB`，尺寸写成 `x:Double`，由 WinUI 3 资源字典直接取用。
+String renderXamlDesignTokens(Map<String, dynamic> tokens) {
+  final summary = summarizeDesignTokens(tokens);
+  final colors = _colorTokens(tokens);
+  final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
+  final typography = _typographyTokens(tokens);
+
+  final buffer = StringBuffer()
+    ..writeln(_nativeHeader('<!--', summary, commentClose: '-->'))
+    ..writeln('<ResourceDictionary')
+    ..writeln('    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"')
+    ..writeln('    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">')
+    ..writeln('    <!-- color.accent.* -->');
+  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
+  for (final color in colors.take(accentCount)) {
+    buffer.writeln(
+      '    <Color x:Key="${_pascalCase(color.name)}">#FF${color.hex}</Color>',
+    );
+  }
+  buffer.writeln('    <!-- color.semantic.* -->');
+  for (final color in colors.skip(accentCount)) {
+    buffer.writeln(
+      '    <Color x:Key="${_pascalCase(color.name)}">#FF${color.hex}</Color>',
+    );
+  }
+  buffer.writeln('    <!-- spacing.* -->');
+  for (final token in spacing) {
+    buffer.writeln(
+      '    <x:Double x:Key="${_pascalCase(token.name)}">'
+      '${_formatDimension(token.value)}</x:Double>',
+    );
+  }
+  buffer.writeln('    <!-- typography.scale.* -->');
+  for (final token in typography) {
+    buffer.writeln(
+      '    <x:Double x:Key="${_pascalCase(token.name)}">'
+      '${_formatDimension(token.value)}</x:Double>',
+    );
+  }
+  buffer.writeln('</ResourceDictionary>');
+  return buffer.toString();
+}
+
+/// 生成 HarmonyOS 端 `DesignTokens.ets` 的完整内容。
+///
+/// 颜色保留 `#RRGGBB` 字符串，尺寸写成 number，供 ArkUI 页面直接取用。
+String renderEtsDesignTokens(Map<String, dynamic> tokens) {
+  final summary = summarizeDesignTokens(tokens);
+  final colors = _colorTokens(tokens);
+  final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
+  final typography = _typographyTokens(tokens);
+
+  final buffer = StringBuffer()
+    ..writeln(_nativeHeader('//', summary))
+    ..writeln('/// KenPanel 设计令牌，HarmonyOS 原生轨道取用。')
+    ..writeln('export class DesignTokens {')
+    ..writeln('  private constructor() {}')
+    ..writeln()
+    ..writeln('  // color.accent.*');
+  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
+  for (final color in colors.take(accentCount)) {
+    buffer.writeln(
+      "  static readonly ${color.name}: string = '#${color.hex}';",
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('  // color.semantic.*');
+  for (final color in colors.skip(accentCount)) {
+    buffer.writeln(
+      "  static readonly ${color.name}: string = '#${color.hex}';",
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('  // spacing.*');
+  for (final token in spacing) {
+    buffer.writeln(
+      '  static readonly ${token.name}: number = '
+      '${_formatDimension(token.value)};',
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('  // typography.scale.*');
+  for (final token in typography) {
+    buffer.writeln(
+      '  static readonly ${token.name}: number = '
+      '${_formatDimension(token.value)};',
+    );
+  }
+  buffer.writeln('}');
+  return buffer.toString();
+}
+
+/// 三端原生生成物的统一文件头。
+String _nativeHeader(String prefix, DesignTokenSummary summary, {String? commentClose}) {
+  final close = commentClose == null ? '' : ' $commentClose';
+  return '$prefix 本文件由 tool/generate_design_tokens.dart 从 '
+      'design/kenpanel-design-system/tokens.json 生成，不要手改。$close\n'
+      '$prefix 重新生成：dart run tool/generate_design_tokens.dart$close\n'
+      '$prefix 一致性校验：dart run test/scripts/check_design_tokens.dart$close\n'
+      '$prefix 令牌数量：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
+      '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条。$close';
+}
+
+/// 把 6 位十六进制颜色按 2 位一组取成 0 到 1 的分量。
+String _swiftComponent(String hex, int start) {
+  final value = int.parse(hex.substring(start, start + 2), radix: 16);
+  return (value / 255).toStringAsFixed(4);
+}
+
+String _pascalCase(String name) {
+  return name.substring(0, 1).toUpperCase() + name.substring(1);
 }
 
 /// 汇总生成物覆盖的令牌数量与平台键。

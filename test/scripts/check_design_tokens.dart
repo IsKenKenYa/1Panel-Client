@@ -5,8 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../tool/generate_design_tokens.dart' as generator;
 
 /// 设计令牌一致性守卫：在内存中按 `design/kenpanel-design-system/tokens.json`
-/// 重新生成 `packages/kenpanel_design_tokens/lib/generated_design_tokens.dart` 的内容，与仓库里
-/// 已提交的生成物逐字符比对。
+/// 重新生成 Flutter 常量与三端原生令牌文件，与仓库里已提交的生成物逐字符比对。
 ///
 /// 用法：
 ///   dart run test/scripts/check_design_tokens.dart
@@ -21,20 +20,26 @@ void main() {
     return;
   }
 
-  final generatedFile = File(p.join(root, generator.generatedRelativePath));
-  if (!generatedFile.existsSync()) {
-    stderr.writeln('设计令牌生成物不存在: ${generatedFile.path}');
-    stderr.writeln('请运行: dart run tool/generate_design_tokens.dart');
-    exitCode = 1;
-    return;
-  }
-
   final tokens = generator.decodeTokens(tokensFile.readAsStringSync());
-  final expected = generator.renderGeneratedDesignTokens(tokens);
-  final actual = generatedFile.readAsStringSync();
-  if (actual != expected) {
+  final expectedOutputs = generator.renderAllGeneratedFiles(tokens);
+  var mismatches = 0;
+  for (final entry in expectedOutputs.entries) {
+    final generatedFile = File(p.join(root, entry.key));
+    if (!generatedFile.existsSync()) {
+      stderr.writeln('设计令牌生成物不存在: ${generatedFile.path}');
+      stderr.writeln('请运行: dart run tool/generate_design_tokens.dart');
+      mismatches++;
+      continue;
+    }
+    final actual = generatedFile.readAsStringSync();
+    if (actual == entry.value) {
+      continue;
+    }
     stderr.writeln('设计令牌生成物与 tokens.json 不一致: ${generatedFile.path}');
-    _printDifference(expected, actual);
+    _printDifference(entry.value, actual);
+    mismatches++;
+  }
+  if (mismatches > 0) {
     stderr.writeln('请运行: dart run tool/generate_design_tokens.dart');
     exitCode = 1;
     return;
@@ -42,7 +47,8 @@ void main() {
 
   final summary = generator.summarizeDesignTokens(tokens);
   stdout.writeln(
-    '设计令牌一致：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
+    '设计令牌一致（${expectedOutputs.length} 个生成物）：'
+    '颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
     '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条；'
     '平台覆写 ${summary.platformKeys.length} 组'
     '（${summary.platformKeys.join('、')}）由原生轨道各自消费。',
