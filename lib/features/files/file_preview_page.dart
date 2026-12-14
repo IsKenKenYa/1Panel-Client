@@ -181,7 +181,11 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 const SizedBox(height: 16),
                 Text(errorMessage, textAlign: TextAlign.center),
               ],
@@ -436,7 +440,9 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
         ),
       ),
       backgroundDecoration: BoxDecoration(
-        color: isDark ? theme.colorScheme.surface : Colors.grey[200],
+        color: isDark
+            ? theme.colorScheme.surface
+            : theme.colorScheme.surfaceContainerHigh,
       ),
       minScale: PhotoViewComputedScale.contained,
       maxScale: PhotoViewComputedScale.covered * 3,
@@ -584,8 +590,6 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final isDark = theme.brightness == Brightness.dark;
-
     return Markdown(
       data: _content!,
       selectable: true,
@@ -596,10 +600,10 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
         p: theme.textTheme.bodyMedium,
         code: theme.textTheme.bodySmall?.copyWith(
           fontFamily: 'monospace',
-          backgroundColor: isDark ? Colors.grey[800] : Colors.grey[200],
+          backgroundColor: theme.colorScheme.surfaceContainerHighest,
         ),
         codeblockDecoration: BoxDecoration(
-          color: isDark ? Colors.grey[850] : Colors.grey[100],
+          color: theme.colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(8),
         ),
         blockquote: theme.textTheme.bodyMedium?.copyWith(
