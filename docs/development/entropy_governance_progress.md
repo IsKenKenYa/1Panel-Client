@@ -2542,6 +2542,34 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 
 **连带同步**：功能模块目录数由 33 变 32，三份文档与 `check_doc_metrics.dart` 的期望值一起更正；`architecture_map.md` 里「两个模块互相 import」的描述改为现状。
 
+### E-86 Dart 3.12 Pub Workspaces 试点：抽出 kenpanel_cache（2026-12-14）
+
+Goal 1 的最后一项。用 Pub Workspaces 把零 UI 依赖的基础设施抽成内部包，验证统一依赖解析与构建可用，同时建立编译期物理边界。
+
+**选择第一个包成员**：`lib/core/cache/read_query_cache.dart` 是无任何 import 的纯 Dart 文件（`ReadQueryTtl` 与 `ReadQueryCache` 两个类），只做内存缓存，天然适合独立。同目录的 `read_query_scope.dart` 依赖 `ApiConfig`，留在 `lib/core/cache/`，避免包反向依赖主工程。
+
+**改动**：
+
+| 项目 | 内容 |
+| --- | --- |
+| 新增包 | `packages/kenpanel_cache/`，含 `pubspec.yaml`（`resolution: workspace`）与 `lib/read_query_cache.dart` |
+| 根 `pubspec.yaml` | 增加 `workspace: - packages/kenpanel_cache` 与 `kenpanel_cache: {path: packages/kenpanel_cache}` 依赖 |
+| 引用更新 | 14 个仓库与 11 个测试共 25 条 import 改为 `package:kenpanel_cache/read_query_cache.dart` |
+
+**设计取舍**：设计令牌包暂不提取。`generated_design_tokens.dart` 由 `tool/generate_design_tokens.dart` 生成并被守卫逐字节校验，搬进包要同时改生成器输出路径、守卫与三处主题引用，与缓存包一起做会让本轮验证面过大。缓存包先落地并验证构建，令牌包单独一轮。
+
+**验证**（`flutter pub get` 后）：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter pub get` | `Got dependencies!`，workspace 解析成功 |
+| `flutter analyze --no-pub` | `No issues found!`（耗时从约 8 秒升到 19 秒，首次分析包含新包） |
+| 缓存与仓库用例 | 66 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+| `flutter build macos --debug` | 通过（workspace 未影响原生构建） |
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
