@@ -1,4 +1,4 @@
-import '../../data/models/vm/vm_models.dart';
+import '../../../data/models/vm/vm_models.dart';
 
 /// 虚拟机状态取值来自 dto.VMInfo.status。
 ///

@@ -6,7 +6,7 @@ import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 import 'package:xterm/xterm.dart';
 
 import 'package:onepanel_client/core/services/terminal/terminal_appearance.dart';
-import 'terminal_transport.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
 
 class TerminalRuntimeSession {
   TerminalRuntimeSession({

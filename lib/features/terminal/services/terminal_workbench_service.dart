@@ -1,6 +1,8 @@
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
+import 'package:onepanel_client/core/services/terminal/ws_terminal_transport.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/host_tree_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
@@ -9,8 +11,6 @@ import 'package:onepanel_client/data/models/ssh_settings_models.dart';
 import 'package:onepanel_client/features/ssh/services/ssh_service.dart';
 
 import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
-import 'terminal_transport.dart';
-import 'ws_terminal_transport.dart';
 
 class TerminalWorkbenchService {
   TerminalWorkbenchService({

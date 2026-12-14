@@ -1,9 +1,9 @@
-import '../../api/v2/vm_v2.dart';
-import '../../core/services/base_component.dart';
-import '../../data/models/common_models.dart';
-import '../../data/models/vm/vm_models.dart';
-import '../../data/models/vm/vm_resource_models.dart';
-import '../../data/repositories/vm_repository.dart';
+import '../../../api/v2/vm_v2.dart';
+import '../base_component.dart';
+import '../../../data/models/common_models.dart';
+import '../../../data/models/vm/vm_models.dart';
+import '../../../data/models/vm/vm_resource_models.dart';
+import '../../../data/repositories/vm_repository.dart';
 
 /// 虚拟机业务服务。
 ///
