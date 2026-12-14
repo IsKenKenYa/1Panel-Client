@@ -1249,6 +1249,43 @@ startupBench engineReady=6ms settingsReady=56ms firstFrame=56ms postFrameReady=5
 
 `governance_backlog.md` 的 T-B31 条目已改为已完成，并写明测试替换点从「注入 API 桩」改为「注入仓库替身」这一风险。
 
+### E-49 iOS 模拟器构建验证与 Pod 锁同步（2026-12-14）
+
+**背景**：终极审计包要求列出「iOS 模拟器构建」的真实结果，此前本会话没有这组证据。
+
+**环境**：Xcode 27.2（27B52）、仅 iOS 27.2 运行时、Flutter 3.44.9、Dart 3.12.2、CocoaPods 1.17.0、macOS 27.3 arm64。
+
+**构建命令**（与 `.github/workflows/ios-build.yml` 一致）：
+
+```
+xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build/ios_simulator_gate build
+```
+
+| 项目 | 结果 |
+| --- | --- |
+| 退出码 | 0，日志末行 `** BUILD SUCCEEDED **` |
+| 首次全量耗时 | 109 秒（含 2 秒 pod install） |
+| 增量复验耗时 | 23 秒 |
+| 编译错误 | 0 条 |
+| 告警 | 155 行，去重 33 处；仓库自身仅 1 处（Swift 6 并发提示，`ChannelManager.swift:168`），其余来自第三方依赖 |
+| 产物 | `Runner.app` 208M，其中 `App.framework` 128M（含 118MB Dart 快照）、`Flutter.framework` 41M，主可执行文件 39K |
+
+**顺带修掉一处真实缺陷**：构建前 `ios/Pods/Manifest.lock` 缺失，跳过 pod install 直接构建会在 `[CP] Check Pods Manifest.lock` 阶段失败。进一步核对发现提交里的 `ios/Podfile.lock` 只有 47 行、6 个 pod，而 `Podfile` 实际引入 23 个插件——锁文件落后于清单。
+
+执行 `pod install` 后锁文件变为 156 行、23 个 pod，差异全部是新增条目（`app_links`、`audioplayers_darwin`、`connectivity_plus`、`device_info_plus`、`file_picker`、`flutter_secure_storage_darwin`、`integration_test`、`liquid_glass_widgets`、`local_auth_darwin`、`package_info_plus`、`path_provider_foundation` 等）。用新锁文件重跑构建门禁仍为 `BUILD SUCCEEDED`。
+
+这个不同步的实际影响：干净检出后 `pod install` 每次都会重写锁文件，CI 工作区永远变脏；如果哪天把 CI 改成 `pod install --deployment` 会直接失败。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| iOS 模拟器构建（新锁文件） | 退出码 0，`BUILD SUCCEEDED`，0 编译错误 |
+| `ios/Podfile.lock` | 47 行增到 156 行，23 个 pod，差异全为新增 |
+| 工作区 | 除锁文件外无其他改动 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
