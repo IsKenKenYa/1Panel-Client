@@ -506,6 +506,7 @@ class ContainerService extends BaseComponent {
     String? keyword,
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) {
     return runGuarded(
       () => ContainerRepository().searchContainerRepos(
@@ -515,6 +516,7 @@ class ContainerService extends BaseComponent {
           page: page,
           pageSize: pageSize,
         ),
+        forceRefresh: forceRefresh,
       ),
     );
   }
@@ -563,9 +565,14 @@ class ContainerService extends BaseComponent {
   Future<PageResult<ComposeProject>> listComposesPage({
     int page = 1,
     int pageSize = 100,
+    bool forceRefresh = false,
   }) {
     return runGuarded(() {
-      return _repository.listComposeProjectsPage(page: page, pageSize: pageSize);
+      return _repository.listComposeProjectsPage(
+        page: page,
+        pageSize: pageSize,
+        forceRefresh: forceRefresh,
+      );
     });
   }
 }

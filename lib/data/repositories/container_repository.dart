@@ -50,6 +50,7 @@ class ContainerRepository {
   Future<PageResult<ComposeProject>> listComposeProjectsPage({
     int page = 1,
     int pageSize = 100,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<ComposeProject>>(
@@ -58,6 +59,7 @@ class ContainerRepository {
         'composePage|${jsonEncode(<String, int>{'page': page, 'pageSize': pageSize})}',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await _ensureComposeApi();
         final response =
@@ -81,11 +83,14 @@ class ContainerRepository {
   }
 
   /// 容器镜像列表（原始映射，供原生通道整形）。
-  Future<List<Map<String, dynamic>>> listContainerImages() async {
+  Future<List<Map<String, dynamic>>> listContainerImages({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<Map<String, dynamic>>>(
       key: _key(serverKey, 'images'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await ensureApi();
         final response = await api.getAllImages();
@@ -105,12 +110,14 @@ class ContainerRepository {
     int page = 1,
     int pageSize = 50,
     String? info,
+    bool forceRefresh = false,
   }) async {
     final request = SearchWithPage(page: page, pageSize: pageSize, info: info);
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<Map<String, dynamic>>>(
       key: _key(serverKey, 'networks|${jsonEncode(request.toJson())}'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await ensureApi();
         final response = await api.searchNetworks(request);
@@ -124,12 +131,14 @@ class ContainerRepository {
     int page = 1,
     int pageSize = 50,
     String? info,
+    bool forceRefresh = false,
   }) async {
     final request = SearchWithPage(page: page, pageSize: pageSize, info: info);
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<Map<String, dynamic>>>(
       key: _key(serverKey, 'volumes|${jsonEncode(request.toJson())}'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await ensureApi();
         final response = await api.searchVolumes(request);
@@ -139,11 +148,15 @@ class ContainerRepository {
   }
 
   /// 读取容器表单，保留上游未建模的字段。
-  Future<Map<String, dynamic>> loadContainerForm(String name) async {
+  Future<Map<String, dynamic>> loadContainerForm(
+    String name, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'form|$name'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await ensureApi();
         final response = await api.getContainerForm(name);
@@ -231,12 +244,14 @@ class ContainerRepository {
   }
 
   Future<PageResult<ContainerRepo>> searchContainerRepos(
-    SearchWithPage request,
-  ) async {
+    SearchWithPage request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<ContainerRepo>>(
       key: _key(serverKey, 'repos|${jsonEncode(request.toJson())}'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final api = await ensureApi();
         return (await api.searchContainerRepos(request)).data ??

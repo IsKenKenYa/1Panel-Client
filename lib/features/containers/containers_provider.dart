@@ -195,7 +195,7 @@ class ContainersProvider extends ChangeNotifier with SafeChangeNotifier {
 
   /// 刷新数据
   Future<void> refresh() async {
-    await loadAll();
+    await loadAll(forceRefresh: true);
   }
 
   /// 清除错误

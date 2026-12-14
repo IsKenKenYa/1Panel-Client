@@ -97,7 +97,9 @@ extension ContainersProviderLoad on ContainersProvider {
   }
 
   /// 加载所有数据
-  Future<void> loadAll() async {
+  ///
+  /// [forceRefresh] 为 true 时绕过只读缓存，供下拉刷新与手动刷新入口使用。
+  Future<void> loadAll({bool forceRefresh = false}) async {
     _data = _data.copyWith(isLoading: true, error: null);
     _containersState =
         _containersState.copyWith(isLoading: true, clearError: true);
@@ -188,7 +190,8 @@ extension ContainersProviderLoad on ContainersProvider {
       // the primary container/image/repo/template data from displaying.
       int composeTotal = 0, composeRunning = 0;
       try {
-        final composePage = await _service!.listComposesPage();
+        final composePage =
+            await _service!.listComposesPage(forceRefresh: forceRefresh);
         composeTotal = composePage.total;
         composeRunning = composePage.items
             .where((c) => c.status?.toLowerCase() == 'running')
