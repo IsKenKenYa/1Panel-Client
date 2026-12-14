@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/monitor_models.dart';
 import 'package:onepanel_client/features/monitoring/widgets/monitor_chart.dart';
 
-/// reduceMotion 开启时图表提示直达终态：点选采样后 100ms 时提示框已完全显示；
-/// 未开启时同一时刻仍处于渐入过程。
+/// reduceMotion 开启时图表提示直达终态：图表同时注册了双击手势，点选回调
+/// 要等 300ms 双击超时后才触发；测试推进 310ms 到达提示框第一帧，开启减弱
+/// 动态时相关淡入透明度全部为 1.0，未开启时仍有透明度小于 1.0 的帧。
 void main() {
   Widget chartApp(MonitorDataPoint point, {required bool disableAnimations}) {
     return MaterialApp(
