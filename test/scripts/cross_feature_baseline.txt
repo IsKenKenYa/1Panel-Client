@@ -22,6 +22,9 @@
 # 2026-12-14：终端运行时模型迁入 lib/data/models 后，containers 对 terminal
 # 的一条横向依赖清零，边数 29 降到 28，import 处数 33 降到 32；
 # 同时两个原生通道文件改为从数据层取模型，core_to_features 由 126 降到 124。
+# 2026-12-14：网站证书服务迁入 lib/core/services/website 后，security_gateway
+# 对 websites 的一条横向依赖清零，边数 28 降到 27，import 处数 32 降到 31；
+# 四个核心通道文件改为从核心层取服务，core_to_features 由 124 降到 120。
 apps|containers/container_service.dart 1
 backups|apps/app_service.dart 1
 containers|files/files_service.dart 1
@@ -43,7 +46,6 @@ orchestration|containers/containers_page_create_dialogs.dart 1
 orchestration|containers/containers_page_image_dialogs.dart 1
 security_gateway|openresty/services/openresty_service.dart 1
 security_gateway|settings/panel_ssl/services/panel_ssl_service.dart 1
-security_gateway|websites/services/website_certificate_service.dart 1
 settings|backups/services/backup_account_service.dart 1
 settings|monitoring/monitoring_provider.dart 1
 terminal|settings/pages/terminal_settings_page.dart 1

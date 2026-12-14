@@ -35,5 +35,7 @@
 feature_to_shell 0
 # 2026-12-14：终端运行时模型迁入 lib/data/models 后，两个原生通道文件不再
 # 从 features/terminal 取模型，核心层对功能层的依赖由 126 降到 124。
-core_to_features 124
+# 2026-12-14：网站证书服务迁入 lib/core/services/website 后，四个核心通道文件
+# 不再从 features/websites 取服务，核心层对功能层的依赖由 124 降到 120。
+core_to_features 120
 feature_reexport_core 0
