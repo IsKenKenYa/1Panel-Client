@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/services/containers/container_service.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 /// Container commit & prune operations page.
 /// Mirrors frontend's container commit dialog and prune action.
@@ -75,15 +76,12 @@ class _ContainerMaintenancePageState extends State<ContainerMaintenancePage> {
       body: ListView(
         padding: AppDesignTokens.cardPadding,
         children: [
-          Card(
-            child: Padding(
-              padding: AppDesignTokens.cardPadding,
-              child: Column(
+          SectionCard(
+            title: context.l10n.containerMaintenanceCommitTitle,
+            padding: AppDesignTokens.cardPadding,
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.l10n.containerMaintenanceCommitTitle,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 12),
                   TextField(
                     controller: _containerIdController,
                     decoration:  InputDecoration(
@@ -121,20 +119,15 @@ class _ContainerMaintenancePageState extends State<ContainerMaintenancePage> {
                   ),
                 ],
               ),
-            ),
           ),
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: AppDesignTokens.cardPadding,
-              child: Column(
+          SectionCard(
+            title: context.l10n.containerMaintenancePruneTitle,
+            padding: AppDesignTokens.cardPadding,
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.l10n.containerMaintenancePruneTitle,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  const Text(
-                      'Remove all stopped containers to reclaim disk space.'),
+                  Text(context.l10n.containerMaintenancePruneDesc),
                   const SizedBox(height: 12),
                   FilledButton.tonalIcon(
                     onPressed: _isPruning ? null : _pruneContainers,
@@ -148,7 +141,6 @@ class _ContainerMaintenancePageState extends State<ContainerMaintenancePage> {
                   ),
                 ],
               ),
-            ),
           ),
         ],
       ),

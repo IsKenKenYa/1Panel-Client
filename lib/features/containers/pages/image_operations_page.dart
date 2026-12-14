@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/repositories/orchestration_repository.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 
 /// Image build/push/save/tag operations page.
 /// Mirrors frontend's container image operations.
@@ -171,17 +172,12 @@ class _ImageOperationsPageState extends State<ImageOperationsPage> {
       body: ListView(
         padding: AppDesignTokens.cardPadding,
         children: [
-          Card(
-            child: Padding(
-              padding: AppDesignTokens.cardPadding,
-              child: Column(
+          SectionCard(
+            title: l10n.imageOpsPushImage,
+            padding: AppDesignTokens.cardPadding,
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.imageOpsPushImage,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
                   DropdownButtonFormField<int>(
                     initialValue: _selectedRepoID,
                     decoration: _decoration(l10n.containerImageRepo),
@@ -219,20 +215,14 @@ class _ImageOperationsPageState extends State<ImageOperationsPage> {
                   ),
                 ],
               ),
-            ),
           ),
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: AppDesignTokens.cardPadding,
-              child: Column(
+          SectionCard(
+            title: l10n.imageOpsSaveImage,
+            padding: AppDesignTokens.cardPadding,
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.imageOpsSaveImage,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
                   TextField(
                     controller: _saveTagNameController,
                     decoration: _decoration(l10n.containerImageTagName),
@@ -261,20 +251,14 @@ class _ImageOperationsPageState extends State<ImageOperationsPage> {
                   ),
                 ],
               ),
-            ),
           ),
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: AppDesignTokens.cardPadding,
-              child: Column(
+          SectionCard(
+            title: l10n.imageOpsTagImage,
+            padding: AppDesignTokens.cardPadding,
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.imageOpsTagImage,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
                   TextField(
                     controller: _tagSourceIdController,
                     decoration: _decoration(l10n.imageOpsSourceImage),
@@ -298,7 +282,6 @@ class _ImageOperationsPageState extends State<ImageOperationsPage> {
                   ),
                 ],
               ),
-            ),
           ),
         ],
       ),
