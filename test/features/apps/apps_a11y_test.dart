@@ -234,6 +234,13 @@ bool _hasNameContaining(List<String> names, String text) {
   return names.any((name) => name.contains(text));
 }
 
+/// 行内操作菜单的名称以所属应用区分，形如 `Actions for OpenResty`。
+List<String> _rowMenuNames(List<String> names) {
+  return names
+      .where((name) => name.startsWith('Actions for '))
+      .toList(growable: false);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -252,13 +259,17 @@ void main() {
           reason: names.join('\n'));
       expect(names, contains('More'));
       expect(find.byType(InstalledAppCard), findsNWidgets(3));
-      // 三张应用卡各自的「更多」菜单与卸载图标按钮都靠 tooltip 提供名称。
+      // 三张应用卡的操作菜单按应用名称区分，卸载图标按钮靠 tooltip 提供名称。
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(3));
+      expect(menuNames.toSet(), hasLength(3));
       expect(
-        find.descendant(
-          of: find.byType(InstalledAppCard),
-          matching: find.byTooltip('More'),
-        ),
-        findsNWidgets(3),
+        menuNames.toSet(),
+        equals(<String>{
+          'Actions for OpenResty',
+          'Actions for MySQL',
+          'Actions for Redis',
+        }),
       );
       expect(
         find.descendant(

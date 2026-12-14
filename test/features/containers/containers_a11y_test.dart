@@ -232,6 +232,13 @@ Future<List<String>> _tappableNames(WidgetTester tester) async {
   return names;
 }
 
+/// 行内操作菜单的名称以所属容器区分，形如 `Actions for web-proxy`。
+List<String> _rowMenuNames(List<String> names) {
+  return names
+      .where((name) => name.startsWith('Actions for '))
+      .toList(growable: false);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -249,14 +256,17 @@ void main() {
       expect(names, contains('Prune'));
       expect(names, contains('Create Container'));
       expect(names, contains('demo-panel'));
-      // 三张列表卡各有一个「更多」菜单按钮，子导航的溢出菜单也叫 More。
-      expect(names, contains('More'));
+      // 三张列表卡各有一个按容器名称区分的「更多」菜单按钮。
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(3));
+      expect(menuNames.toSet(), hasLength(3));
       expect(
-        find.descendant(
-          of: find.byType(ContainerCard),
-          matching: find.byTooltip('More'),
-        ),
-        findsNWidgets(3),
+        menuNames.toSet(),
+        equals(<String>{
+          'Actions for web-proxy',
+          'Actions for batch-worker',
+          'Actions for db-mysql',
+        }),
       );
       // 三张列表卡各自带行内操作按钮：运行中的卡片有停止与重启，已停止的卡片有启动。
       expect(names.where((name) => name == 'Stop'), hasLength(2));
@@ -304,13 +314,17 @@ void main() {
       final names = await _tappableNames(tester);
       expect(names, contains('Create Container'));
       expect(names, contains('Prune'));
-      expect(names, contains('More'));
+      // 三张列表卡的操作菜单按容器名称区分，读屏可以逐一定位。
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(3));
+      expect(menuNames.toSet(), hasLength(3));
       expect(
-        find.descendant(
-          of: find.byType(ContainerCard),
-          matching: find.byTooltip('More'),
-        ),
-        findsNWidgets(3),
+        menuNames.toSet(),
+        equals(<String>{
+          'Actions for web-proxy',
+          'Actions for batch-worker',
+          'Actions for db-mysql',
+        }),
       );
       expect(names.where((name) => name == 'Logs'), hasLength(3));
       expect(names.where((name) => name == 'Terminal'), hasLength(3));
@@ -362,7 +376,10 @@ void main() {
         // 关键操作：新建容器入口、清理入口与每张卡的行内操作按钮。
         expect(names, contains('Create Container'));
         expect(names, contains('Prune'));
-        expect(names, contains('More'));
+        // 首张卡的操作菜单以容器名称命名，同名菜单在同一屏内互不相同。
+        final menuNames = _rowMenuNames(names);
+        expect(menuNames, contains('Actions for web-proxy'));
+        expect(menuNames.toSet(), hasLength(menuNames.length));
         // 首张卡（运行中）必须带着停止、重启、终端与日志四个行内操作。
         expect(names, anyElement(startsWith('web-proxy')));
         expect(names, contains('Stop'));
@@ -382,6 +399,7 @@ void main() {
 
         final scrolledNames = await _tappableNames(tester);
         expect(scrolledNames, anyElement(startsWith('db-mysql')));
+        expect(_rowMenuNames(scrolledNames), contains('Actions for db-mysql'));
         expect(scrolledNames, contains('Logs'));
         expect(scrolledNames, contains('Terminal'));
       });
