@@ -43,5 +43,8 @@ feature_to_shell 0
 # 2026-12-14：文件浏览、文件传输、回收站与文件预览服务迁入
 # lib/core/services/files 后，五个核心通道文件的 9 处 import 改为引用核心层，
 # 核心层对功能层的依赖由 111 降到 102。
-core_to_features 102
+# 2026-12-14：备份模型迁入 lib/data/models/backups、备份账户、备份记录与
+# OAuth 回调服务迁入 lib/core/services/backups 后，四个核心通道文件的 8 处
+# import 改为引用数据层与核心层，核心层对功能层的依赖由 102 降到 94。
+core_to_features 94
 feature_reexport_core 0

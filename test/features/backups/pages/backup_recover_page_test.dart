@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
 import 'package:onepanel_client/data/models/database_option_models.dart';
-import 'package:onepanel_client/features/backups/models/backup_recover_args.dart';
+import 'package:onepanel_client/data/models/backups/backup_recover_args.dart';
 import 'package:onepanel_client/features/backups/pages/backup_recover_page.dart';
 import 'package:onepanel_client/features/backups/providers/backup_recover_provider.dart';
 import 'package:onepanel_client/features/backups/services/backup_recover_service.dart';

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_draft.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_form_args.dart';
+import 'package:onepanel_client/core/services/backups/backup_account_service.dart';
+import 'package:onepanel_client/core/services/backups/backup_oauth_callback_service.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_draft.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_form_args.dart';
 import 'package:onepanel_client/features/backups/providers/backup_account_form_provider.dart';
-import 'package:onepanel_client/features/backups/services/backup_account_service.dart';
-import 'package:onepanel_client/features/backups/services/backup_oauth_callback_service.dart';
 
 class _MockBackupAccountService extends Mock implements BackupAccountService {}
 
