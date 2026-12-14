@@ -411,7 +411,7 @@ void main() {
       expect(badge.icon, Icons.delete_outline);
       expect(badge.color, AppDesignTokens.success);
       expect(find.text('回收站'), findsOneWidget);
-      expect(find.text('状态: 启用 · 大小: 2.0 KB'), findsOneWidget);
+      expect(find.text('大小: 2.0 KB'), findsOneWidget);
       final label = tester.widget<StatusLabelWidget>(
         find.byType(StatusLabelWidget),
       );
@@ -441,7 +441,7 @@ void main() {
       );
       expect(badge.icon, Icons.delete_forever_outlined);
       expect(badge.color, isNull);
-      expect(find.text('状态: 禁用 · 大小: 1.0 MB'), findsOneWidget);
+      expect(find.text('大小: 1.0 MB'), findsOneWidget);
       final label = tester.widget<StatusLabelWidget>(
         find.byType(StatusLabelWidget),
       );

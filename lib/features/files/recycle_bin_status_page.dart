@@ -124,7 +124,6 @@ class _RecycleBinStatusPageState extends State<RecycleBinStatusPage> {
             ),
             title: l10n.recycleBinTitle,
             subtitle: Text(
-              '${l10n.commonStatus}: $statusText · '
               '${l10n.commonSize}: ${formatBytes(status.totalSize)}',
             ),
             trailing: StatusLabelWidget(
