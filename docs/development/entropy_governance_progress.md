@@ -26,8 +26,8 @@
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
 | 超过 500 行逻辑文件 | 37 个（上限为 1,500 行，此区间保持现状） | 同上 |
-| 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
-| 按字段切片监听 | 42 处（`Selector` 7、`context.select` 35） | 全仓计数 |
+| 整对象监听 | 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
+| 按字段切片监听 | 51 处（`Selector` + `context.select`） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 单元门禁 | 1954 通过、4 跳过，102.7 秒（并发 4，三次中位） | `test_runner.dart unit` |
 | UI 门禁 | 898 通过，86.3 秒 | `test_runner.dart ui` |
@@ -2626,7 +2626,48 @@ Goal 2.1。`tool/generate_design_tokens.dart` 从只生成 Flutter 常量扩成�
 | macOS | `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug build` | `** BUILD SUCCEEDED **`，同上 |
 | Windows | 无法执行（本机没有 `dotnet`） | XAML 由 SDK 默认通配自动纳入，静态核对无误 |
 
-**一处必须说明的连带改动**：iOS 构建首次在 `[CP] Check Pods Manifest.lock` 失败，原因是本机缺 `ios/Pods/Manifest.lock`。执行 `pod install` 后通过，但 `pod install` 按当前 SPM 配置（`.flutter-plugins-dependencies` 里 `swift_package_manager_enabled.ios = true`）删掉了 17 个已由 Swift Package Manager 接管的插件条目，`ios/Podfile.lock` 净减 109 行，`PODFILE CHECKSUM` 不变、版本未变。保留该改写：恢复旧锁文件会让 Manifest 再次失配，iOS 门禁直接失败。
+**一处必须说明的连带改动**：iOS 构建首次在 `[CP] Check Pods Manifest.lock` 失败，原因是本机缺 `ios/Pods/Manifest.lock`。执行 `pod install` 后通过，但 `pod install` 按当前 SPM 配置（`.flutter-plugins-dependencies` 里 `swift_package_manager_enabled.ios = true`）删掉了 17 个由 Swift Package Manager 接管的插件条目，`ios/Podfile.lock` 净减 109 行，`PODFILE CHECKSUM` 不变、版本未变。保留该改写：恢复旧锁文件会让 Manifest 再次失配，iOS 门禁直接失败。
+
+### E-89 高频轮询三模块切片监听与零侵入重建测试（2026-12-14）
+
+Goal 3.1。三个模块分别处理：容器模块存在真实的整对象监听，另外两个模块已切片但缺回归测试。
+
+**容器模块改造（10 个页面与页签）**：把外层 `Consumer<ContainersProvider>` 换成按字段 `Selector`，切片类型用 record，不新增值对象类。
+
+| 位置 | 切片字段 |
+| --- | --- |
+| `overview_tab` | `containerStats`、`status`、`isLoading`、`error` |
+| `repos_tab` | `repos`、`isLoading`、`error` |
+| `templates_tab` | `templates`、`isLoading`、`error` |
+| `config_tab` | `daemonJson`、`isLoading`、`error` |
+| `containers_page_sections_part` | `containers`、`containerStats`、`isLoading`、`error` |
+| 编排五个页面 | 各自的列表、`isLoading`、`error` |
+
+动作方法（`refresh`、`loadXxx`、`startContainer`）继续走 `context.read`，不在 build 中订阅整对象。加载态、错误态、空态判断顺序逐字保留。
+
+**零侵入重建计数**：三份新测试都用 Flutter 调试模式的重建回调 `debugOnRebuildDirtyWidget` 统计目标 `Element` 的 build 次数，生产代码里没有任何计数器。每份测试成对断言「无关字段变化重建次数为 0」与「相关字段变化重建次数大于 0」，两侧互为锁定：计数器失灵会让第二条失败，切片回退成整对象监听会让第一条失败。
+
+**灵敏度实测**：把 `repos_tab.dart` 临时改回 `Consumer` 后，仓库列表用例失败（`Expected: <0> Actual: <79>`），恢复 `Selector` 后通过。
+
+**顺带修掉一处假订阅**：`monitoring_page.dart` 原写 `context.select((MonitoringProvider p) => p)`，选中值是 provider 实例本身，实例不变所以永不触发重建，实际等价于 `read`，读起来却像订阅了整个 Provider。改为 `context.read` 并写明理由，行为不变。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| 切片监听（`Selector` + `context.select`） | 42 处 | **51 处** |
+| 整对象监听（`Consumer`） | 94 处 | **84 处** |
+| UI 门禁用例 | 901 | **915** |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 容器、仪表盘、监控用例 | 188 例通过（新增 14 例） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 915 通过、0 跳过、0 失败 |
 
 ## 目标达成度总览（2026-12-14 复核）
 
