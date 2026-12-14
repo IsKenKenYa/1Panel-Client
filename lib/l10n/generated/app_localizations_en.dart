@@ -39,6 +39,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonMore => 'More';
 
   @override
+  String commonActionsMenu(String target) {
+    return 'Actions for $target';
+  }
+
+  @override
   String get commonAdd => 'Add';
 
   @override

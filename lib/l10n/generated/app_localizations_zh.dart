@@ -39,6 +39,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonMore => '更多';
 
   @override
+  String commonActionsMenu(String target) {
+    return '$target 的操作';
+  }
+
+  @override
   String get commonAdd => '添加';
 
   @override

@@ -43,6 +43,7 @@ class InstalledAppCard extends StatelessWidget {
     final statusColor =
         isRunning ? AppDesignTokens.success : colorScheme.onSurfaceVariant;
     final unknownLabel = l10n.systemSettingsUnknown;
+    final target = app.appName ?? app.name ?? unknownLabel;
 
     final ports = <String>[
       if (app.httpPort != null && app.httpPort != 0)
@@ -60,7 +61,7 @@ class InstalledAppCard extends StatelessWidget {
         size: 50,
         borderRadius: AppDesignTokens.radiusMd,
       ),
-      title: app.appName ?? app.name ?? unknownLabel,
+      title: target,
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -123,7 +124,7 @@ class InstalledAppCard extends StatelessWidget {
           ),
           if (onMoveToTop != null)
             PopupMenuButton<String>(
-              tooltip: l10n.commonMore,
+              tooltip: l10n.commonActionsMenu(target),
               onSelected: (value) {
                 if (value == 'top') {
                   onMoveToTop?.call();

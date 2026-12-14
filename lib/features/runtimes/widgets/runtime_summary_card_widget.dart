@@ -81,7 +81,7 @@ class RuntimeSummaryCardWidget extends StatelessWidget {
         ],
       ),
       trailing: PopupMenuButton<String>(
-        tooltip: l10n.commonMore,
+        tooltip: l10n.commonActionsMenu(item.name ?? '-'),
         onSelected: (value) {
           switch (value) {
             case 'edit':

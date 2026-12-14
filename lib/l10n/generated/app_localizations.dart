@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'More'**
   String get commonMore;
 
+  /// No description provided for @commonActionsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {target}'**
+  String commonActionsMenu(String target);
+
   /// No description provided for @commonAdd.
   ///
   /// In en, this message translates to:

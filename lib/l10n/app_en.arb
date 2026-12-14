@@ -10,6 +10,14 @@
   "commonImport": "Import",
   "commonExport": "Export",
   "commonMore": "More",
+  "commonActionsMenu": "Actions for {target}",
+  "@commonActionsMenu": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "commonAdd": "Add",
   "commonEdit": "Edit",
   "commonLoad": "Load",
