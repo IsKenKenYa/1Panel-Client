@@ -21673,6 +21673,18 @@ abstract class AppLocalizations {
   /// **'Disable'**
   String get hostRedirectDisable;
 
+  /// No description provided for @hostRedirectDisableConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable redirect \'{0}\'?'**
+  String get hostRedirectDisableConfirmMessage;
+
+  /// No description provided for @hostRedirectDisableConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable redirect'**
+  String get hostRedirectDisableConfirmTitle;
+
   /// No description provided for @hostRedirectDomains.
   ///
   /// In en, this message translates to:
@@ -21703,11 +21715,29 @@ abstract class AppLocalizations {
   /// **'Edit Redirect'**
   String get hostRedirectEditTitle;
 
+  /// No description provided for @hostRedirectEnableConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable redirect \'{0}\'?'**
+  String get hostRedirectEnableConfirmMessage;
+
+  /// No description provided for @hostRedirectEnableConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable redirect'**
+  String get hostRedirectEnableConfirmTitle;
+
   /// No description provided for @hostRedirectEmpty.
   ///
   /// In en, this message translates to:
   /// **'No redirect rules yet.'**
   String get hostRedirectEmpty;
+
+  /// No description provided for @hostRedirectFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The redirect source file is empty or could not be read.'**
+  String get hostRedirectFileEmpty;
 
   /// No description provided for @hostRedirectKeep.
   ///

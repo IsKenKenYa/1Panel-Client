@@ -11526,6 +11526,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostRedirectDisable => 'Disable';
 
   @override
+  String get hostRedirectDisableConfirmMessage => 'Disable redirect {0}?';
+
+  @override
+  String get hostRedirectDisableConfirmTitle => 'Disable redirect';
+
+  @override
   String get hostRedirectDomains => 'Domains';
 
   @override
@@ -11542,7 +11548,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostRedirectEditTitle => 'Edit Redirect';
 
   @override
+  String get hostRedirectEnableConfirmMessage => 'Enable redirect {0}?';
+
+  @override
+  String get hostRedirectEnableConfirmTitle => 'Enable redirect';
+
+  @override
   String get hostRedirectEmpty => 'No redirect rules yet.';
+
+  @override
+  String get hostRedirectFileEmpty =>
+      'The redirect source file is empty or could not be read.';
 
   @override
   String get hostRedirectKeep => 'keep path';

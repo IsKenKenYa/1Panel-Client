@@ -11167,6 +11167,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostRedirectDisable => '禁用';
 
   @override
+  String get hostRedirectDisableConfirmMessage => '禁用重定向 {0}？';
+
+  @override
+  String get hostRedirectDisableConfirmTitle => '禁用重定向';
+
+  @override
   String get hostRedirectDomains => '域名';
 
   @override
@@ -11182,7 +11188,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostRedirectEditTitle => '编辑重定向';
 
   @override
+  String get hostRedirectEnableConfirmMessage => '启用重定向 {0}？';
+
+  @override
+  String get hostRedirectEnableConfirmTitle => '启用重定向';
+
+  @override
   String get hostRedirectEmpty => '暂无重定向规则。';
+
+  @override
+  String get hostRedirectFileEmpty => '重定向源文件为空或无法读取。';
 
   @override
   String get hostRedirectKeep => '保留路径';
