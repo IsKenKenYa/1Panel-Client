@@ -2,8 +2,8 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show ThemeMode;
+import 'package:onepanel_client/data/repositories/server_repository.dart';
 
-import '../../../features/server/server_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../config/api_config.dart';
 import '../../config/debug_seed_config.dart';

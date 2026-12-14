@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/ai_models.dart';
-import 'package:onepanel_client/features/ai/ai_repository.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// Ollama model management page (deep).

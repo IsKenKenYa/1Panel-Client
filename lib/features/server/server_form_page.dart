@@ -4,6 +4,7 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/network/browser_connection_policy.dart';
+import 'package:onepanel_client/core/services/server/server_connection_service.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
@@ -14,7 +15,6 @@ import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/shared/panels/panel_credential_fields.dart';
 import 'package:onepanel_client/shared/panels/panel_presentation.dart';
-import 'server_connection_service.dart';
 import 'widgets/panel_brand_icon.dart';
 
 class ServerFormPage extends StatefulWidget {

@@ -4,7 +4,7 @@ import '../../data/models/ai/agent_core_models.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/mcp_models.dart';
 import '../../data/repositories/monitor_repository.dart';
-import '../../features/ai/ai_repository.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
 import '../network/api_client_manager.dart';
 import '../services/logger/logger_service.dart';
 

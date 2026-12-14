@@ -6,6 +6,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 import 'package:onepanel_client/data/panels/panel_adapter.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
@@ -15,7 +16,6 @@ import 'package:onepanel_client/shared/widgets/operations/page_visibility_listen
 
 import 'package:onepanel_client/shared/panels/panel_presentation.dart';
 import 'server_list_interactions.dart';
-import 'server_models.dart';
 import 'server_provider.dart';
 import 'widgets/server_actions_menu.dart';
 import 'widgets/server_detail_header_card.dart';

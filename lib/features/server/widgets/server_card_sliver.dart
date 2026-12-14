@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
 import 'package:onepanel_client/features/server/widgets/server_card.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';

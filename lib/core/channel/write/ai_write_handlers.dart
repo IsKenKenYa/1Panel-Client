@@ -3,7 +3,7 @@ import '../../../data/models/ai/agent_core_models.dart';
 import '../../../data/models/mcp_models.dart';
 import '../../../data/models/setting_models.dart';
 import '../../../data/repositories/model_downloader_repository.dart';
-import '../../../features/ai/ai_repository.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
 import '../../services/logger/logger_service.dart';
 import 'write_channel_services.dart';
 import 'write_channel_support.dart';

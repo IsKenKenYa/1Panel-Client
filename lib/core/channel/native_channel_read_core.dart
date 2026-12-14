@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
+import 'package:onepanel_client/data/repositories/server_repository.dart';
 
 import '../config/api_config.dart';
 import '../services/app_preferences_service.dart';
 import '../services/logger/logger_service.dart';
-import '../../features/server/server_models.dart';
-import '../../features/server/server_repository.dart';
 import 'native_server_config.dart';
 
 /// 读通道连接与设置域：服务器列表、当前连接、界面渲染模式、语言与文案。

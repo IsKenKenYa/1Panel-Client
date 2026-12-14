@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
+import 'package:onepanel_client/data/repositories/agents_repository.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 /// AI Agent 插件管理页。

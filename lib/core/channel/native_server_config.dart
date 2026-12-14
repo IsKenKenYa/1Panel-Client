@@ -1,4 +1,5 @@
-import '../../features/server/server_connection_service.dart';
+import 'package:onepanel_client/core/services/server/server_connection_service.dart';
+
 import '../../shared/shell/controllers/pinned_modules_controller.dart';
 import '../../shared/shell/models/client_module.dart';
 import '../config/api_config.dart';

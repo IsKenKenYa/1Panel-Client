@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/ai/agent_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_hermes_session_models.dart';
 
-import 'agents_repository.dart';
+import 'package:onepanel_client/data/repositories/agents_repository.dart';
 
 part 'agents_provider_agent_actions.dart';
 part 'agents_provider_account_actions.dart';
