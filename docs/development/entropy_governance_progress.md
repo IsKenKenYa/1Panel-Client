@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1016 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1019 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -2972,6 +2972,40 @@ Goal 2.3 的 Apple 轨道。设计总纲约定：Liquid Glass 只用于浮动导
 
 **范围外**：Windows 与 HarmonyOS 原生轨道未动；只做编译验证，未在真机或模拟器做视觉走查；`InfoLine` 仍是自绘的标签值行（`LabeledContent` 已在防火墙端口表单使用），未替换，避免在 Form 外的标签与数值前景色变化。
 
+### E-98 配置与表单分区卡统一为 SectionCard（2026-12-15）
+
+Goal 2.2 的收尾项。列表卡族收口后，剩余裸 `Card(` 多为配置与表单分区卡，仍把 `titleMedium` 标题放在卡内并自行包 16dp 内边距，与 UI-M3E-WALKTHROUGH 规范「分区标题放在卡片外（`SectionCard.title`），卡片内容统一 16dp 内边距」不符。本轮收网站与日志两组。
+
+| 位置 | 改动 |
+| --- | --- |
+| `website_ssl_page.dart` | `_HttpsCard`、`_WebsiteSslCard`、`_CertificateList` 由 `Card > Padding > Column` 改 `SectionCard(title, padding: cardPadding, child: Column)`，标题移出卡片；证书项的按钮与分隔线保持 |
+| `website_config_page.dart` | `_ConfigEditorCard`、`_ScopeCard`、`_PhpVersionCard` 同样改 `SectionCard`；配置编辑器按钮、作用域下拉与 PHP 版本切换行为不变 |
+| `website_lifecycle_type_specific_form_widgets.dart` | 运行时、反向代理、父站点三张表单分组卡改 `SectionCard(padding: cardPadding, child)`，无外置标题，字段标签保持 |
+| `system_log_entries_page.dart` | `_StatusBar` 改 `SectionCard(title: 来源名, action: 版本号, padding: cardPadding)`，提示文本放入子内容；多行 `_EntryCard` 保留 |
+| `task_log_detail_page.dart` | `_MetadataCard` 改 `SectionCard(title: 任务名, padding: cardPadding)` |
+
+**测试**：
+
+| 文件 | 用例 |
+| --- | --- |
+| `test/features/websites/widgets/website_lifecycle_cards_test.dart`（新增 3 例） | 三张表单分组卡均由 `SectionCard` 承载、只有一层 `Card`、字段显示与回调保持（运行时与站点目录输入、代理地址与端口输入、代理类型下拉、父站点下拉） |
+| `test/features/logs/pages/task_log_detail_page_test.dart`（补断言） | 元数据卡的分区标题等于任务名，整页只有一层 `Card` |
+
+**读数**：`lib/features` 与 `lib/pages` 的 `Card(` 由 61 降到 50；`ListTile(` 保持 82；UI 门禁由 1016 增到 1019。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1150 个文件 |
+| `flutter test test/features/websites test/features/logs` | 169 例通过（随后新增 3 例，最终 UI 门禁 1019 项） |
+| `run_all_guards` | 30 项通过、0 失败，21.9 秒 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，114.4 秒 |
+| `test_runner ui` | 1019 通过、0 跳过、0 失败，96.8 秒 |
+
+**边界**：剩余 50 处裸 `Card(` 为摘要卡、上下文菜单列表卡、对话框与编辑器卡（`server_card`、`container_card`、`website_overview/stats/workbench_card_widget`、`_EntryCard`、操作与任务日志卡、`permission_dialog`、`api_test_page` 等），保留原结构；这类卡片带自定义悬停、右键菜单、进度条或内嵌编辑器，换 `SectionCard` 会改变交互层级。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2988,8 +3022,8 @@ Goal 2.3 的 Apple 轨道。设计总纲约定：Liquid Glass 只用于浮动导
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近八次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / **105.6** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1016 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近九次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / **114.4** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1019 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -3016,7 +3050,7 @@ Goal 2.3 的 Apple 轨道。设计总纲约定：Liquid Glass 只用于浮动导
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
-| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96），「一屏多条目」列表卡族已全部收口 |
+| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的配置表单分区卡（E-98），「一屏多条目」列表卡族与网站/日志分区卡已统一；其余模块逐页对照仍待做 |
 | 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。Windows 与 HarmonyOS 轨道未启动 |
 
 ### 本轮自己的改动带来的两处阈值变化
