@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
+import 'package:kenpanel_design_tokens/generated_design_tokens.dart';
 
 const List<ClientModule> kPinnableClientModules = [
   ClientModule.files,
@@ -192,26 +192,28 @@ extension ClientModuleX on ClientModule {
   }
 
   /// 模块统一语义色调，供入口卡片、抽屉与底栏定制共用。
+  ///
+  /// 每个模块对应设计令牌 `color.module.<模块键>`，改色只改令牌后重新生成。
   Color get accentColor {
     switch (this) {
       case ClientModule.files:
-        return AppDesignTokens.accentBlue;
+        return GeneratedDesignTokens.moduleFiles;
       case ClientModule.containers:
-        return AppDesignTokens.accentCyan;
+        return GeneratedDesignTokens.moduleContainers;
       case ClientModule.apps:
-        return AppDesignTokens.accentIndigo;
+        return GeneratedDesignTokens.moduleApps;
       case ClientModule.websites:
-        return AppDesignTokens.success;
+        return GeneratedDesignTokens.moduleWebsites;
       case ClientModule.ai:
-        return AppDesignTokens.accentPurple;
+        return GeneratedDesignTokens.moduleAi;
       case ClientModule.vm:
-        return AppDesignTokens.accentTeal;
+        return GeneratedDesignTokens.moduleVm;
       case ClientModule.verification:
-        return AppDesignTokens.danger;
+        return GeneratedDesignTokens.moduleVerification;
       case ClientModule.servers:
-        return AppDesignTokens.accentBlue;
+        return GeneratedDesignTokens.moduleServers;
       case ClientModule.settings:
-        return const Color(0xFF475569);
+        return GeneratedDesignTokens.moduleSettings;
     }
   }
 }

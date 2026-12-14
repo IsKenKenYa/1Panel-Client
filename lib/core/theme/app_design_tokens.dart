@@ -53,12 +53,17 @@ class AppDesignTokens {
   static const Color danger = GeneratedDesignTokens.semanticDanger;
 
   /// 模块入口与指标徽标的柔和语义色板（配合 SectionEntryIconBadge 深浅自动校正对比度）。
-  static const Color accentBlue = Color(0xFF2563EB);
-  static const Color accentTeal = Color(0xFF0D9488);
-  static const Color accentIndigo = Color(0xFF4F46E5);
-  static const Color accentPurple = Color(0xFF7C3AED);
-  static const Color accentCyan = Color(0xFF0891B2);
-  static const Color accentOrange = Color(0xFFEA580C);
+  ///
+  /// 取值来自设计令牌 `color.module.*`，改色只改
+  /// `design/kenpanel-design-system/tokens.json` 后重新生成，不在代码里另写一份。
+  static const Color accentBlue = GeneratedDesignTokens.moduleServers;
+  static const Color accentTeal = GeneratedDesignTokens.moduleVm;
+  static const Color accentIndigo = GeneratedDesignTokens.moduleApps;
+  static const Color accentPurple = GeneratedDesignTokens.moduleAi;
+  static const Color accentCyan = GeneratedDesignTokens.moduleContainers;
+  static const Color accentOrange = GeneratedDesignTokens.moduleDatabases;
+
+  /// 粉色只用于个别功能入口的图标点缀，设计令牌暂无对应项，保留手工常量。
   static const Color accentPink = Color(0xFFDB2777);
 
   static const EdgeInsets pagePadding = EdgeInsets.symmetric(
