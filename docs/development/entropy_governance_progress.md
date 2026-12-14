@@ -2166,6 +2166,46 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 
 **顺序**：按核心层引用次数从高到低推进，下一个是 files（12 处）。
 
+### E-76 文件服务上移，核心层依赖降到 102（2026-12-14）
+
+第三组。文件模块的四个业务服务被五个核心通道文件引用，共 9 处，本轮上移。
+
+| 文件 | 行数 | 迁到 |
+| --- | --- | --- |
+| `file_browser_service` | 501 | `lib/core/services/files/` |
+| `file_transfer_service` | 427 | 同上 |
+| `file_recycle_service` | 59 | 同上 |
+| `file_preview_service` | 80 | 同上 |
+
+四个文件正文与迁移前逐字节一致（用 `git show HEAD:<旧路径> | diff -` 逐一核对）。旧目录 `lib/features/files/services/` 清空后删除。
+
+**一处省事的前提**：旧目录 `lib/features/files/services` 与新目录 `lib/core/services/files` 在 `lib/` 下都是三级子目录，文件内 `../../../core/...`、`../../../data/...` 这类相对 import 解析目标不变，因此不需要改写文件内部引用。这个判断用 `flutter analyze` 与全量用例验证过。
+
+**引用更新**：15 个文件、22 处 import，统一改为包路径。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 111 | **102** |
+| 横向依赖 | 27 条边、31 处 import | **26 条边、30 处 import** |
+
+`vm` 对 `files/services/file_transfer_service.dart` 那条横向依赖也随之清零。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 102/102` |
+| `check_cross_feature_imports` | 26 条边、30 处 import |
+| 文件与通道用例 | 662 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**下一个**：backups（10 处）。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2192,8 +2232,8 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 111（E-73 至 E-75 累计降 13），主因是核心通道引用功能层服务，可按模块逐组上移 |
-| `cross_feature ≤ 15 条边` | **未达成** | 当前 27 条边、31 处 import，其余需先定 `containers/orchestration` 合并方案 |
+| `core_to_features ≤ 40` | **未达成** | 当前 102（E-73 至 E-76 累计降 22），主因是核心通道引用功能层服务，可按模块逐组上移 |
+| `cross_feature ≤ 15 条边` | **未达成** | 当前 26 条边、30 处 import，其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
