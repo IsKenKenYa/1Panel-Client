@@ -1,69 +1,49 @@
 part of 'transfer_manager_page.dart';
 
-class _DownloadTaskTile extends StatelessWidget {
+class DownloadTaskTile extends StatelessWidget {
   final DownloadTask task;
   final VoidCallback onRefresh;
 
-  const _DownloadTaskTile({required this.task, required this.onRefresh});
+  const DownloadTaskTile({
+    super.key,
+    required this.task,
+    required this.onRefresh,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final displayStatus = _getDisplayStatus(task);
+    final statusColor = _getStatusColor(displayStatus, theme);
 
-    return Card.filled(
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-      ),
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppCard(
+        leading: SectionEntryIconBadge(
+          icon: Icons.download,
+          color: statusColor,
+        ),
+        title: task.filename ?? l10n.systemSettingsUnknown,
+        subtitle: Text(
+          task.savedDir.split('/').last,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: StatusLabelWidget(
+          label: _getStatusText(displayStatus, l10n),
+          color: statusColor,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.download,
-                  color: _getStatusColor(displayStatus, theme),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        task.filename ?? l10n.systemSettingsUnknown,
-                        style: theme.textTheme.titleMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        task.savedDir.split('/').last,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                StatusLabelWidget(
-                  label: _getStatusText(displayStatus, l10n),
-                  color: _getStatusColor(displayStatus, theme),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
               child: LinearProgressIndicator(
                 value: (task.progress / 100).clamp(0, 1),
                 minHeight: 8,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation(
-                  _getStatusColor(displayStatus, theme),
-                ),
+                valueColor: AlwaysStoppedAnimation(statusColor),
               ),
             ),
             const SizedBox(height: 8),
@@ -74,7 +54,7 @@ class _DownloadTaskTile extends StatelessWidget {
                 Text(
                   _getStatusText(displayStatus, l10n),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: _getStatusColor(displayStatus, theme),
+                    color: statusColor,
                   ),
                 ),
               ],

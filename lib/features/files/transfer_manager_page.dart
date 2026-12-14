@@ -1,4 +1,3 @@
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -182,13 +181,13 @@ class _TransferManagerPageState extends State<TransferManagerPage> {
         if (active.isNotEmpty) ...[
           SectionTitle(l10n.transferTabActive),
           for (final task in active)
-            _DownloadTaskTile(task: task, onRefresh: provider.loadTasks),
+            DownloadTaskTile(task: task, onRefresh: provider.loadTasks),
           const SizedBox(height: 16),
         ],
         if (completed.isNotEmpty) ...[
           SectionTitle(l10n.transferTabCompleted),
           for (final task in completed)
-            _DownloadTaskTile(task: task, onRefresh: provider.loadTasks),
+            DownloadTaskTile(task: task, onRefresh: provider.loadTasks),
         ],
       ],
     );
@@ -213,12 +212,12 @@ class _TransferManagerPageState extends State<TransferManagerPage> {
           children: [
             if (active.isNotEmpty) ...[
               SectionTitle(l10n.transferTabActive),
-              for (final task in active) _UploadTaskTile(task: task),
+              for (final task in active) UploadTaskTile(task: task),
               const SizedBox(height: 16),
             ],
             if (pending.isNotEmpty) ...[
               SectionTitle(l10n.transferTabPending),
-              for (final task in pending) _UploadTaskTile(task: task),
+              for (final task in pending) UploadTaskTile(task: task),
             ],
           ],
         );

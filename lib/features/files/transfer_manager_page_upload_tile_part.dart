@@ -1,70 +1,46 @@
 part of 'transfer_manager_page.dart';
 
-class _UploadTaskTile extends StatelessWidget {
+class UploadTaskTile extends StatelessWidget {
   final TransferTask task;
 
-  const _UploadTaskTile({required this.task});
+  const UploadTaskTile({super.key, required this.task});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final statusColor = _getStatusColor(task.status, theme);
 
-    return Card.filled(
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-      ),
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppCard(
+        leading: SectionEntryIconBadge(
+          icon: Icons.upload_file,
+          color: statusColor,
+        ),
+        title: task.fileName ?? task.path.split('/').last,
+        subtitle: Text(
+          formatBytes(
+            task.totalSize,
+            format: ByteSizeFormat.fixedGB,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: StatusLabelWidget(
+          label: _getStatusText(task.status, l10n),
+          color: statusColor,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.upload_file,
-                  color: _getStatusColor(task.status, theme),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        task.fileName ?? task.path.split('/').last,
-                        style: theme.textTheme.titleMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        formatBytes(
-                          task.totalSize,
-                          format: ByteSizeFormat.fixedGB,
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                StatusLabelWidget(
-                  label: _getStatusText(task.status, l10n),
-                  color: _getStatusColor(task.status, theme),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
               child: LinearProgressIndicator(
                 value: task.progress.clamp(0, 1),
                 minHeight: 8,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation(
-                  _getStatusColor(task.status, theme),
-                ),
+                valueColor: AlwaysStoppedAnimation(statusColor),
               ),
             ),
             const SizedBox(height: 8),
@@ -75,7 +51,7 @@ class _UploadTaskTile extends StatelessWidget {
                 Text(
                   _getStatusText(task.status, l10n),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: _getStatusColor(task.status, theme),
+                    color: statusColor,
                   ),
                 ),
               ],
