@@ -15,10 +15,12 @@ class _FakeOrchestrationService extends OrchestrationService {
   _FakeOrchestrationService({this.templates = const [], this.fail = false});
 
   final List<ContainerTemplate> templates;
-  final bool fail;
+  bool fail;
+  int loadCount = 0;
 
   @override
   Future<List<ContainerTemplate>> loadTemplates() async {
+    loadCount++;
     if (fail) {
       throw Exception('templates-load-failed');
     }
@@ -67,6 +69,11 @@ void main() {
       findsOneWidget,
       reason: '行内动作菜单按模版名区分，读屏能判断打开的是哪一行',
     );
+    expect(
+      find.byKey(const ValueKey('compose-template:7')),
+      findsOneWidget,
+      reason: '行 key 供列表重建与滚动定位使用',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -81,16 +88,25 @@ void main() {
   });
 
   testWidgets('加载失败使用标准错误态组件并可重试', (tester) async {
+    final service = _FakeOrchestrationService(fail: true);
     await tester.pumpWidget(
       _wrap(
         const ComposeTemplatePage(),
-        _FakeOrchestrationService(fail: true),
+        service,
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.byType(ModuleErrorStateWidget), findsOneWidget);
     expect(find.byType(AppCard), findsNothing);
+    expect(service.loadCount, 1);
+
+    service.fail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ModuleErrorStateWidget), findsNothing);
+    expect(service.loadCount, 2);
     expect(tester.takeException(), isNull);
   });
 }
