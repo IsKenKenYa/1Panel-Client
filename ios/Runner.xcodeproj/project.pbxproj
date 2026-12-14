@@ -22,6 +22,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		B10S00010000000000000001 /* ChannelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000001 /* ChannelManager.swift */; };
 		B10S00010000000000000002 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000002 /* ThemeManager.swift */; };
+		4B1E7C2A9D3F5A6B8C0D2E01 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1E7C2A9D3F5A6B8C0D2E02 /* DesignTokens.swift */; };
 		B10S00010000000000000003 /* TranslationsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000003 /* TranslationsManager.swift */; };
 		B10S00010000000000000046 /* DataChannelAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000046 /* DataChannelAdapter.swift */; };
 		B10S00010000000000000007 /* ServersViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000007 /* ServersViewModel.swift */; };
@@ -158,6 +159,7 @@
 		EA13C6076B2AB20EBC2ED4BC /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		F10S00010000000000000001 /* ChannelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelManager.swift; sourceTree = "<group>"; };
 		F10S00010000000000000002 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+		4B1E7C2A9D3F5A6B8C0D2E02 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme/DesignTokens.swift; sourceTree = "<group>"; };
 		F10S00010000000000000003 /* TranslationsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationsManager.swift; sourceTree = "<group>"; };
 		F10S00010000000000000007 /* ServersViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServersViewModel.swift; sourceTree = "<group>"; };
 		F10S00010000000000000008 /* ServersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServersView.swift; sourceTree = "<group>"; };
@@ -353,6 +355,7 @@
 			isa = PBXGroup;
 			children = (
 				G10S00010000000000000001 /* UI */,
+				4B1E7C2A9D3F5A6B8C0D2E03 /* Theme */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -384,6 +387,14 @@
 				G10S0001000000000000000C /* Shell */,
 			);
 			path = UI;
+			sourceTree = "<group>";
+		};
+		4B1E7C2A9D3F5A6B8C0D2E03 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				4B1E7C2A9D3F5A6B8C0D2E02 /* DesignTokens.swift */,
+			);
+			name = Theme;
 			sourceTree = "<group>";
 		};
 		G10S00010000000000000002 /* Core */ = {
@@ -988,6 +999,7 @@
 				B10S00010000000000000056 /* RuntimeAndHostViews.swift in Sources */,
 				B10S00010000000000000057 /* ToolboxSSHOpenrestyViews.swift in Sources */,
 				B10S00010000000000000058 /* FirewallModuleModels.swift in Sources */,
+				4B1E7C2A9D3F5A6B8C0D2E01 /* DesignTokens.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

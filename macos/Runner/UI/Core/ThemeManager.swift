@@ -12,6 +12,9 @@ class ThemeManager: ObservableObject {
     let cardCornerRadius: CGFloat = 16.0
     let buttonCornerRadius: CGFloat = 20.0
     
+    /// 设计令牌 `spacing.md` 的编译期引用，保证 `Theme/DesignTokens.swift` 随 Runner target 编译。
+    static let spacingMd: CGFloat = DesignTokens.spacingMd
+
     private init() {
         // Listen for system appearance changes if needed
         // Future: Load from Dart via ChannelManager
