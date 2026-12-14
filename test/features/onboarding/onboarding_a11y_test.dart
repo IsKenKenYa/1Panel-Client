@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
-import 'package:onepanel_client/features/onboarding/coach_mark_overlay.dart';
+import 'package:onepanel_client/shared/widgets/coach_mark_overlay.dart';
 import 'package:onepanel_client/features/onboarding/onboarding_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
