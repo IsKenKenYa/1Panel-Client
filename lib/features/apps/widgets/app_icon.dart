@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/cache/app_icon_cache.dart';
+import '../../../core/services/logger/logger_service.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/models/app_models.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
@@ -34,6 +35,7 @@ class AppIcon extends StatefulWidget {
 
 class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
   static const int _maxMemoryEntries = 200;
+  static const String _logPackage = 'features.apps.app_icon';
   static final Map<String, Uint8List> _cache = {};
   Uint8List? _iconBytes;
   String? _activePanelScope;
@@ -186,7 +188,14 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
             resolvedScope = payload.panelScope;
           }
         }
-      } catch (_) {}
+      } catch (error, stackTrace) {
+        appLogger.dWithPackage(
+          _logPackage,
+          '按应用键读取图标失败，回退到按应用标识读取',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
 
       try {
         if (bytes == null && id != null) {
@@ -196,7 +205,14 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
             resolvedScope = payload.panelScope;
           }
         }
-      } catch (_) {}
+      } catch (error, stackTrace) {
+        appLogger.dWithPackage(
+          _logPackage,
+          '按应用标识读取图标失败，使用占位图标',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
 
       if (bytes != null && bytes.isNotEmpty) {
         final effectiveScope = panelScope == 'default' && resolvedScope != null
@@ -216,7 +232,14 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
           setState(() => _iconBytes = bytes);
         }
       }
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      appLogger.dWithPackage(
+        _logPackage,
+        '加载应用图标失败，使用占位图标',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   @override
