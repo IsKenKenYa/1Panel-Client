@@ -106,7 +106,9 @@ void main() {
           .hitTestable(),
       findsOneWidget,
     );
-    await tester.tap(find.byTooltip(l10n.commonMore).hitTestable());
+    await tester.tap(
+      find.byTooltip(l10n.commonActionsMenu(server.name)).hitTestable(),
+    );
     await tester.pumpAndSettle();
     expect(find.text(l10n.commonEdit).hitTestable(), findsOneWidget);
     expect(find.text(l10n.commonDelete).hitTestable(), findsOneWidget);

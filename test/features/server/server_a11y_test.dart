@@ -88,6 +88,13 @@ Future<List<String>> _tappableNames(WidgetTester tester) async {
   return names;
 }
 
+/// 行内操作菜单的名称以所属服务器区分，形如 `Actions for Production`。
+List<String> _rowMenuNames(List<String> names) {
+  return names
+      .where((name) => name.startsWith('Actions for '))
+      .toList(growable: false);
+}
+
 /// 渲染服务器列表页。
 ///
 /// [populated] 为 false 时不注入服务器目录，页面停留在首屏加载分支。
@@ -191,7 +198,16 @@ void main() {
         reason: names.join('\n'),
       );
       expect(names, contains('Add'), reason: names.join('\n'));
-      expect(names, contains('More'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(_fixtureServers.length));
+      expect(menuNames.toSet(), hasLength(_fixtureServers.length));
+      expect(
+        menuNames.toSet(),
+        equals(
+          _fixtureServers.map((server) => 'Actions for ${server.name}').toSet(),
+        ),
+        reason: names.join('\n'),
+      );
       expect(find.byType(ServerCard), findsNWidgets(_fixtureServers.length));
       expect(find.text('Production'), findsOneWidget);
 
@@ -232,7 +248,10 @@ void main() {
       final names = await _tappableNames(tester);
       expect(find.byType(ServerDetailHeaderCard), findsOneWidget);
       expect(names, contains('Production'), reason: names.join('\n'));
-      expect(names, contains('More'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(1));
+      expect(menuNames.toSet(), hasLength(1));
+      expect(menuNames, equals(<String>['Actions for Production']));
       expect(names, contains('Refresh'), reason: names.join('\n'));
       // 模块入口卡片也在遍历范围内，条目名称来自 ListTile 语义。
       expect(names, contains('Websites'), reason: names.join('\n'));
@@ -253,7 +272,10 @@ void main() {
 
       final names = await _tappableNames(tester);
       expect(names, contains('Production'), reason: names.join('\n'));
-      expect(names, contains('More'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(1));
+      expect(menuNames.toSet(), hasLength(1));
+      expect(menuNames, equals(<String>['Actions for Production']));
 
       final unlabeled = _violationsOfKind(
         await collectTappableA11yViolations(tester),
@@ -270,7 +292,9 @@ void main() {
 
       final names = await _tappableNames(tester);
       expect(names, contains('Add'), reason: names.join('\n'));
-      expect(names, contains('More'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(_fixtureServers.length));
+      expect(menuNames.toSet(), hasLength(_fixtureServers.length));
 
       final tooSmall = _violationsOfKind(
         await collectTappableA11yViolations(tester),
@@ -301,7 +325,10 @@ void main() {
 
       final names = await _tappableNames(tester);
       expect(names, contains('Production'), reason: names.join('\n'));
-      expect(names, contains('More'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(1));
+      expect(menuNames.toSet(), hasLength(1));
+      expect(menuNames, equals(<String>['Actions for Production']));
       expect(names, contains('Refresh'), reason: names.join('\n'));
       // 头卡渲染「当前服务器」徽标，徽标只做展示，不参与命中区判定。
       expect(find.widgetWithText(Chip, 'Current'), findsOneWidget);
@@ -319,7 +346,10 @@ void main() {
 
       final names = await _tappableNames(tester);
       expect(names, contains('Production'), reason: names.join('\n'));
-      expect(names, contains('More'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(1));
+      expect(menuNames.toSet(), hasLength(1));
+      expect(menuNames, equals(<String>['Actions for Production']));
 
       final tooSmall = _violationsOfKind(
         await collectTappableA11yViolations(tester),
@@ -346,7 +376,9 @@ void main() {
 
           final names = await _tappableNames(tester);
           expect(names, contains('Add'), reason: names.join('\n'));
-          expect(names, contains('More'), reason: names.join('\n'));
+          final menuNames = _rowMenuNames(names);
+          expect(menuNames, isNotEmpty, reason: names.join('\n'));
+          expect(menuNames.toSet(), hasLength(menuNames.length));
           expect(find.byType(ServerCard), findsWidgets);
           expect(find.text('Production'), findsOneWidget);
           expect(
@@ -355,7 +387,7 @@ void main() {
             reason: names.join('\n'),
           );
           expect(
-            find.byTooltip('More').hitTestable(),
+            find.byTooltip('Actions for Production').hitTestable(),
             findsWidgets,
             reason: '$label 卡片更多操作不可点',
           );
@@ -384,7 +416,10 @@ void main() {
 
           final names = await _tappableNames(tester);
           expect(names, contains('Production'), reason: names.join('\n'));
-          expect(names, contains('More'), reason: names.join('\n'));
+          final menuNames = _rowMenuNames(names);
+          expect(menuNames, hasLength(1));
+          expect(menuNames.toSet(), hasLength(1));
+          expect(menuNames, equals(<String>['Actions for Production']));
           expect(find.byType(ServerDetailHeaderCard), findsOneWidget);
           expect(
             find.text('Refresh').hitTestable(),

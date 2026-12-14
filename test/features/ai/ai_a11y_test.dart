@@ -186,6 +186,13 @@ Future<List<String>> _tappableNames(WidgetTester tester) async {
   return names;
 }
 
+/// 行内操作菜单的名称以所属行区分，形如 `Actions for llama3.2:3b`。
+List<String> _rowMenuNames(List<String> names) {
+  return names
+      .where((name) => name.startsWith('Actions for '))
+      .toList(growable: false);
+}
+
 /// 在分区导航里切到指定分页。
 ///
 /// 手机宽度下六个分页超出可滚动标签栏的可视范围，先把目标分页滚进视口再点击；
@@ -280,16 +287,23 @@ void main() {
       expect(names, contains('demo-panel'), reason: names.join('\n'));
       expect(names, contains('Create Model'), reason: names.join('\n'));
       expect(names, contains('Sync Models'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(_fixtureModels.length));
+      expect(menuNames.toSet(), hasLength(_fixtureModels.length));
       expect(
-        names.where((name) => name == 'More'),
-        hasLength(_fixtureModels.length),
+        menuNames.toSet(),
+        equals(
+          _fixtureModels.map((model) => 'Actions for ${model.name}').toSet(),
+        ),
         reason: names.join('\n'),
       );
-      expect(
-        find.byTooltip('More').hitTestable(),
-        findsNWidgets(_fixtureModels.length),
-        reason: '模型卡的更多操作入口不可点',
-      );
+      for (final model in _fixtureModels) {
+        expect(
+          find.byTooltip('Actions for ${model.name}').hitTestable(),
+          findsOneWidget,
+          reason: '${model.name} 模型卡的更多操作入口不可点',
+        );
+      }
       expect(
         find.byTooltip('Sync Models').hitTestable(),
         findsOneWidget,
@@ -329,11 +343,9 @@ void main() {
       final names = await _tappableNames(tester);
       expect(names, contains('Create Model'), reason: names.join('\n'));
       expect(names, contains('Sync Models'), reason: names.join('\n'));
-      expect(
-        names.where((name) => name == 'More'),
-        hasLength(_fixtureModels.length),
-        reason: names.join('\n'),
-      );
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(_fixtureModels.length));
+      expect(menuNames.toSet(), hasLength(_fixtureModels.length));
 
       final tooSmall = _violationsOfKind(
         await collectTappableA11yViolations(tester),
@@ -373,16 +385,25 @@ void main() {
       expect(names, contains('Bind domain'), reason: names.join('\n'));
       expect(names, contains('Refresh'), reason: names.join('\n'));
       expect(names, contains('Edit'), reason: names.join('\n'));
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(_fixtureMcpServers.length));
+      expect(menuNames.toSet(), hasLength(_fixtureMcpServers.length));
       expect(
-        names.where((name) => name == 'More'),
-        hasLength(_fixtureMcpServers.length),
+        menuNames.toSet(),
+        equals(
+          _fixtureMcpServers
+              .map((server) => 'Actions for ${server.name}')
+              .toSet(),
+        ),
         reason: names.join('\n'),
       );
-      expect(
-        find.byTooltip('More').hitTestable(),
-        findsNWidgets(_fixtureMcpServers.length),
-        reason: '服务卡的更多操作入口不可点',
-      );
+      for (final server in _fixtureMcpServers) {
+        expect(
+          find.byTooltip('Actions for ${server.name}').hitTestable(),
+          findsOneWidget,
+          reason: '${server.name} 服务卡的更多操作入口不可点',
+        );
+      }
       expect(
         find.byTooltip('Refresh').hitTestable(),
         findsOneWidget,
@@ -429,11 +450,9 @@ void main() {
       expect(names, contains('Create server'), reason: names.join('\n'));
       expect(names, contains('Bind domain'), reason: names.join('\n'));
       expect(names, contains('Edit'), reason: names.join('\n'));
-      expect(
-        names.where((name) => name == 'More'),
-        hasLength(_fixtureMcpServers.length),
-        reason: names.join('\n'),
-      );
+      final menuNames = _rowMenuNames(names);
+      expect(menuNames, hasLength(_fixtureMcpServers.length));
+      expect(menuNames.toSet(), hasLength(_fixtureMcpServers.length));
 
       final tooSmall = _violationsOfKind(
         await collectTappableA11yViolations(tester),
@@ -525,11 +544,16 @@ void main() {
           expect(names, contains('Create Model'), reason: names.join('\n'));
           expect(names, contains('Sync Models'), reason: names.join('\n'));
           expect(find.text('llama3.2:3b'), findsOneWidget);
-          expect(
-            find.byTooltip('More').hitTestable(),
-            findsNWidgets(_fixtureModels.length),
-            reason: '$label 模型卡更多操作不可点',
-          );
+          final menuNames = _rowMenuNames(names);
+          expect(menuNames, hasLength(_fixtureModels.length));
+          expect(menuNames.toSet(), hasLength(_fixtureModels.length));
+          for (final model in _fixtureModels) {
+            expect(
+              find.byTooltip('Actions for ${model.name}').hitTestable(),
+              findsOneWidget,
+              reason: '$label ${model.name} 模型卡更多操作不可点',
+            );
+          }
           expect(
             find.text('Create Model').hitTestable(),
             findsWidgets,
@@ -559,11 +583,16 @@ void main() {
           expect(names, contains('Create server'), reason: names.join('\n'));
           expect(names, contains('Bind domain'), reason: names.join('\n'));
           expect(find.text('filesystem-server'), findsOneWidget);
-          expect(
-            find.byTooltip('More').hitTestable(),
-            findsNWidgets(_fixtureMcpServers.length),
-            reason: '$label 服务卡更多操作不可点',
-          );
+          final menuNames = _rowMenuNames(names);
+          expect(menuNames, hasLength(_fixtureMcpServers.length));
+          expect(menuNames.toSet(), hasLength(_fixtureMcpServers.length));
+          for (final server in _fixtureMcpServers) {
+            expect(
+              find.byTooltip('Actions for ${server.name}').hitTestable(),
+              findsOneWidget,
+              reason: '$label ${server.name} 服务卡更多操作不可点',
+            );
+          }
           expect(
             find.text('Create server').hitTestable(),
             findsWidgets,
