@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 925 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 961 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -2779,6 +2779,45 @@ Goal 2.2 的遗留项。`阶段总计划.md` 的 UI-M3E-WALKTHROUGH-20261130 记
 
 **边界说明**：操作日志卡与任务日志卡未动。它们属于多行详情卡，不在台账的「日志条目卡（登录日志、系统日志文件）」清单内，且操作日志卡有溢出用例锁定「详情 3 行、接口路径 2 行」的排版，改动会改变既有回归断言。
 
+### E-93 文件列表卡族统一：六页与传输队列（2026-12-15）
+
+Goal 2.2 的遗留项，接 E-92 之后收文件族。原状：收藏、分享、历史、挂载、回收站、上传历史、传输队列仍在用裸 `Card + ListTile`、`Card.filled` 或手写加载/错误/空态；`mounts_page.dart` 的 `_buildBody` 参数还是 `dynamic l10n`；回收站状态页把 `Status:`、`Size:` 写死在代码里。
+
+**改动**（两个子代理并行，写范围互不重叠）：
+
+| 页面 | 改动 |
+| --- | --- |
+| 收藏 | `AppCard` + 文件/目录徽标；星标与菜单放 `trailing`；菜单 tooltip 改用 `commonActionsMenu(file.name)`，菜单项从 `ListTile` 改为 `Row(icon, text)`；补齐 `AdaptiveWidthContainer` 与 `AsyncStatePageBodyWidget` 骨架屏 |
+| 分享、历史、挂载 | `AppCard` 列表卡保留原有删除、恢复、打开操作与 tooltip；手写加载/错误/空态改为骨架屏、`ModuleErrorStateWidget`、`ModuleEmptyStateWidget`；挂载页把 `dynamic l10n` 改为 `AppLocalizations`，进度条与容量移入 `AppCard.child` |
+| 回收站列表 | `AppCard` + 选中态背景、`GestureDetector` 右键/长按多选、菜单加行标识 tooltip；加载改为骨架屏，空态分空回收站与搜索无结果，刷新失败走 `PartialErrorToastListener`，外层加 `AdaptiveWidthContainer` 与 `shellListBottomPadding` |
+| 回收站状态 | 标准加载/错误/空态；`Status:`/`Size:` 改用既有 `commonStatus`、`commonSize`、`systemSettingsEnabled/Disabled/Unknown`，未新增 l10n 键 |
+| 上传历史 | 裸 `ListTile` 改 `AppCard`；加载/错误/空态标准组件；保留搜索、分页与触底加载 |
+| 传输队列 | 下载与上传任务卡从 `Card.filled` 改为 `AppCard`：状态徽标、文件名、大小或目录、状态标签、进度条与操作按钮全部保留；两个 part 中的行卡类公开为 `DownloadTaskTile`、`UploadTaskTile` |
+
+**测试注入**：收藏、分享、历史、回收站、回收站状态页新增可选服务或 Provider 构造参数（无参用法与 `const` 构造保持可用），传输行卡直接构造；测试替身继承真实服务子类，未新增公共抽象层。
+
+**测试**：新增 36 例。
+
+| 文件 | 用例数 | 覆盖 |
+| --- | --- | --- |
+| `test/features/files/pages/file_list_cards_test.dart` | 17 | 四页的骨架屏、空态、错误态、错误重试、`AppCard` 渲染、徽标图标与语义色、收藏页行标识 tooltip 与取消收藏、挂载进度与容量文案 |
+| `test/features/files/pages/recycle_transfer_cards_test.dart` | 19 | 回收站骨架屏/空态/搜索无结果/错误/选中与取消选中/菜单行标识；状态页中英文状态与大小、重试；上传历史分页与搜索参数；下载与上传任务卡各状态、按钮与更多动作面板 |
+
+**读数**：`Card(` 由 82 降到 76，`ListTile(` 由 104 降到 95（守卫上限 104 / 114）；`test/features/files` 用例由 369 增到 405；UI 门禁由 925 增到 961。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1150 个文件 |
+| `run_all_guards` | 30 项通过、0 失败，25.7 秒 |
+| `flutter test test/features/files` | 405 例通过 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，151.1 秒 |
+| `test_runner ui` | 961 通过、0 跳过、0 失败，90.6 秒 |
+
+**未改的部分**：四页刷新时会先进入加载态再清空错误，不存在「保留旧数据同时报错」的展示路径，因此未接 `PartialErrorToastListener`；分享、历史、挂载保留直接操作图标而非改成菜单；回收站状态页 `status == null` 分支在服务返回非空模型的约束下不可达，仅改为标准空态，未单独写触发用例。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2823,7 +2862,7 @@ Goal 2.2 的遗留项。`阶段总计划.md` 的 UI-M3E-WALKTHROUGH-20261130 记
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
-| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92），「一屏多条目」列表卡族还剩文件、网站、数据库子页三族 |
+| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93），「一屏多条目」列表卡族还剩网站、数据库子页两族 |
 | 三套原生轨道材质升级 | 未启动 | 需产品与平台侧决策 |
 
 ### 本轮自己的改动带来的两处阈值变化
