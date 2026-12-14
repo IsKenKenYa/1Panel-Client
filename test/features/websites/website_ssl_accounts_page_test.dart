@@ -5,6 +5,7 @@ import 'package:onepanel_client/data/repositories/website_ssl_repository.dart';
 import 'package:onepanel_client/features/websites/pages/website_ssl_accounts_page.dart';
 import 'package:onepanel_client/features/websites/providers/website_ssl_accounts_provider.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
+import 'package:onepanel_client/shared/widgets/app_card.dart';
 
 class _FakeWebsiteSslRepository extends WebsiteSslRepository {
   _FakeWebsiteSslRepository()
@@ -301,7 +302,7 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('ops@example.com'),
-          matching: find.byType(ListTile),
+          matching: find.byType(AppCard),
         ),
         matching: find.byIcon(Icons.delete_outline),
       ),
@@ -331,7 +332,7 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('internal-ca'),
-          matching: find.byType(ListTile),
+          matching: find.byType(AppCard),
         ),
         matching: find.byIcon(Icons.delete_outline),
       ),
