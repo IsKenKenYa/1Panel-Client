@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/orchestration/widgets/orchestration_resource_page_body.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/orchestration_resource_page_body.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 

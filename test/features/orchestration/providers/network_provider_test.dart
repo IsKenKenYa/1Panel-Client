@@ -5,7 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/core/services/orchestration/orchestration_service.dart';
 import 'package:onepanel_client/data/models/container_docker_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/network_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/network_provider.dart';
 
 class MockOrchestrationService extends Mock implements OrchestrationService {}
 

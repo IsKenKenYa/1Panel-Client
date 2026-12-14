@@ -32,6 +32,9 @@
 # 2026-12-14：容器、应用、编排、OpenResty、SSH 与脚本库服务迁入 lib/core/services 后，
 # apps 对 containers、backups 对 apps、security_gateway 对 openresty、terminal 对 ssh
 # 四条横向依赖同时清零，边数 23 降到 19，import 处数 27 降到 23。
+# 2026-12-14：编排子域整体并入 lib/features/containers/orchestration 后，
+# containers 与 orchestration 之间的 12 条双向依赖全部成为模块内部引用，
+# 边数 19 降到 9，import 处数 23 降到 9。
 # 2026-12-14：运行时模型与三个运行时服务迁出 features/runtimes 后，本轮没有
 # 功能模块之间的横向依赖变化，边数 27 与 import 处数 31 保持不变。
 # 2026-12-14：文件传输服务迁入 lib/core/services/files 后，vm 对 files 的
@@ -42,20 +45,10 @@
 # 模块之间的横向依赖变化，边数 25 与 import 处数 29 保持不变。
 containers|files/files_service.dart 1
 containers|files/widgets/dialogs/server_directory_picker_dialog.dart 1
-containers|orchestration/compose_page.dart 1
-containers|orchestration/image_page.dart 1
-containers|orchestration/network_page.dart 1
-containers|orchestration/providers/compose_provider.dart 2
-containers|orchestration/providers/image_provider.dart 2
-containers|orchestration/providers/network_provider.dart 2
-containers|orchestration/providers/volume_provider.dart 2
-containers|orchestration/volume_page.dart 1
 containers|terminal/terminal_page.dart 1
 dashboard|settings/providers/settings_provider.dart 1
 dashboard|settings/pages/upgrade_page.dart 1
 monitoring|settings/pages/monitor_settings_page.dart 1
-orchestration|containers/containers_page_create_dialogs.dart 1
-orchestration|containers/containers_page_image_dialogs.dart 1
 settings|monitoring/monitoring_provider.dart 1
 terminal|settings/pages/terminal_settings_page.dart 1
 websites|security_gateway/providers/security_gateway_center_provider.dart 1

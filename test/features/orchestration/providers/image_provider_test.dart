@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/services/orchestration/orchestration_servic
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/container_image_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/image_provider.dart';
 
 class MockOrchestrationService extends Mock implements OrchestrationService {}
 

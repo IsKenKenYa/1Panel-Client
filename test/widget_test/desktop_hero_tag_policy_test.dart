@@ -24,7 +24,7 @@ void main() {
       'lib/features/settings/pages/snapshot_page.dart',
       'lib/features/files/file_preview_page.dart',
       'lib/shared/widgets/log_viewer/log_theme_editor.dart',
-      'lib/features/orchestration/orchestration_page.dart',
+      'lib/features/containers/orchestration/orchestration_page.dart',
       'lib/features/containers/containers_page/containers_page_actions_part.dart',
     ];
 

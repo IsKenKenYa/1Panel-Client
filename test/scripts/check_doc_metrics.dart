@@ -24,7 +24,7 @@ void main() {
     '139': metrics.modelFiles.toString(),
     '34': metrics.apiClientFiles.toString(),
     '58': metrics.swaggerModules.toString(),
-    '33': metrics.featureModules.toString(),
+    '32': metrics.featureModules.toString(),
     '795': metrics.distinctPaths.toString(),
     '850': metrics.pathCalls.toString(),
   };
@@ -41,7 +41,7 @@ void main() {
   if (metrics.modelFiles != 139 ||
       metrics.apiClientFiles != 34 ||
       metrics.swaggerModules != 58 ||
-      metrics.featureModules != 33 ||
+      metrics.featureModules != 32 ||
       metrics.distinctPaths != 795 ||
       metrics.pathCalls != 850) {
     failures.add(

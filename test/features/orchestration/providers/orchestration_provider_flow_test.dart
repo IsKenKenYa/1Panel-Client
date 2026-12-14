@@ -3,10 +3,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/core/services/orchestration/orchestration_service.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/data/models/docker_models.dart';
-import 'package:onepanel_client/features/orchestration/providers/compose_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/image_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/network_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/volume_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/compose_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/image_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/network_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/volume_provider.dart';
 
 class MockOrchestrationService extends Mock implements OrchestrationService {}
 

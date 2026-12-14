@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/orchestration/compose_page.dart';
-import 'package:onepanel_client/features/orchestration/orchestration_page.dart';
-import 'package:onepanel_client/features/orchestration/providers/compose_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/compose_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/orchestration_page.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/compose_provider.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
