@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import '../../api/v2/ai_v2.dart';
-import '../../core/network/api_client_manager.dart';
-import '../../data/models/ai_models.dart';
-import '../../data/models/common_models.dart';
+import 'package:onepanel_client/api/v2/ai_v2.dart';
+import 'package:onepanel_client/core/network/api_client_manager.dart';
+import 'package:onepanel_client/data/models/ai_models.dart';
+import 'package:onepanel_client/data/models/common_models.dart';
 
 /// AI数据仓库类
 class AIRepository {
