@@ -30,7 +30,8 @@ void main() {
       status: 'running',
     );
 
-    when(() => appService.getAppDetail('2', '8.0.0', 'app')).thenAnswer(
+    when(() => appService.getAppDetail('2', '8.0.0', 'app', forceRefresh: true))
+        .thenAnswer(
       (_) async => AppItem(
         id: 2,
         name: 'MySQL',
@@ -38,7 +39,8 @@ void main() {
         readMe: 'README',
       ),
     );
-    when(() => appService.getAppServices('mysql')).thenAnswer(
+    when(() => appService.getAppServices('mysql', forceRefresh: true))
+        .thenAnswer(
       (_) async => [
         AppServiceResponse(
           from: 'panel',
@@ -49,7 +51,8 @@ void main() {
         ),
       ],
     );
-    when(() => appService.getAppInstallParams('1')).thenAnswer(
+    when(() => appService.getAppInstallParams('1', forceRefresh: true))
+        .thenAnswer(
       (_) async => AppConfig(
         params: const [],
         cpuQuota: 0,

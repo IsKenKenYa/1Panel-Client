@@ -35,10 +35,12 @@ void main() {
 
     test('refresh keeps partial data and exposes section-level errors',
         () async {
-      when(() => appService.getAppDetail('2', '8.0.0', 'app')).thenThrow(
+      when(() => appService.getAppDetail('2', '8.0.0', 'app', forceRefresh: true))
+          .thenThrow(
         Exception('detail failed'),
       );
-      when(() => appService.getAppServices('mysql')).thenAnswer(
+      when(() => appService.getAppServices('mysql', forceRefresh: true))
+          .thenAnswer(
         (_) async => [
           AppServiceResponse(
             config: null,
@@ -49,7 +51,8 @@ void main() {
           ),
         ],
       );
-      when(() => appService.getAppInstallParams('1')).thenThrow(
+      when(() => appService.getAppInstallParams('1', forceRefresh: true))
+          .thenThrow(
         Exception('config failed'),
       );
       when(() => appService.getAppUpdateVersions('1')).thenAnswer(
@@ -74,12 +77,14 @@ void main() {
     });
 
     test('findInstalledContainer matches names with leading slash', () async {
-      when(() => appService.getAppDetail('2', '8.0.0', 'app')).thenAnswer(
+      when(() => appService.getAppDetail('2', '8.0.0', 'app', forceRefresh: true))
+          .thenAnswer(
         (_) async => AppItem(id: 2, name: 'MySQL', type: 'app'),
       );
-      when(() => appService.getAppServices('mysql'))
+      when(() => appService.getAppServices('mysql', forceRefresh: true))
           .thenAnswer((_) async => const []);
-      when(() => appService.getAppInstallParams('1')).thenAnswer(
+      when(() => appService.getAppInstallParams('1', forceRefresh: true))
+          .thenAnswer(
         (_) async => AppConfig(
           params: const [],
           cpuQuota: 0,

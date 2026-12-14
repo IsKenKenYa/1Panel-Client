@@ -200,6 +200,21 @@ void main() {
     expect(api.installInfoLoads, 1);
   });
 
+  test('forceRefresh 绕过未过期的缓存', () async {
+    final request = AppSearchRequest(page: 1, pageSize: 20, name: 'mysql');
+    await repository.searchApps(request);
+    await repository.searchApps(request, forceRefresh: true);
+    expect(api.searchLoads, 2);
+
+    await repository.getInstalledApps();
+    await repository.getInstalledApps(forceRefresh: true);
+    expect(api.installedLoads, 2);
+
+    await repository.getAppDetail('1', '2.0', 'app');
+    await repository.getAppDetail('1', '2.0', 'app', forceRefresh: true);
+    expect(api.detailLoads, 2);
+  });
+
   test('不同参数的查询使用不同缓存键', () async {
     await repository.searchApps(
       AppSearchRequest(page: 1, pageSize: 20, name: 'mysql'),

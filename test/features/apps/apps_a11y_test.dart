@@ -85,7 +85,10 @@ class _StubAppService extends AppService {
   }
 
   @override
-  Future<AppSearchResponse> searchApps(AppSearchRequest request) async {
+  Future<AppSearchResponse> searchApps(
+    AppSearchRequest request, {
+    bool forceRefresh = false,
+  }) async {
     return AppSearchResponse(items: const <AppItem>[], total: 0);
   }
 
@@ -107,8 +110,9 @@ class _FixtureAppService extends _StubAppService {
 
   @override
   Future<PageResult<AppInstallInfo>> searchInstalledApps(
-    AppInstalledSearchRequest request,
-  ) async {
+    AppInstalledSearchRequest request, {
+    bool forceRefresh = false,
+  }) async {
     return PageResult<AppInstallInfo>(
       items: apps,
       total: apps.length,
@@ -118,12 +122,17 @@ class _FixtureAppService extends _StubAppService {
   }
 
   @override
-  Future<List<AppInstallInfo>> getInstalledApps() async {
+  Future<List<AppInstallInfo>> getInstalledApps({
+    bool forceRefresh = false,
+  }) async {
     return apps;
   }
 
   @override
-  Future<AppSearchResponse> searchApps(AppSearchRequest request) async {
+  Future<AppSearchResponse> searchApps(
+    AppSearchRequest request, {
+    bool forceRefresh = false,
+  }) async {
     return AppSearchResponse(items: storeApps, total: storeApps.length);
   }
 }
@@ -135,8 +144,9 @@ class _PendingAppService extends _StubAppService {
 
   @override
   Future<PageResult<AppInstallInfo>> searchInstalledApps(
-    AppInstalledSearchRequest request,
-  ) {
+    AppInstalledSearchRequest request, {
+    bool forceRefresh = false,
+  }) {
     return _pending.future;
   }
 }
