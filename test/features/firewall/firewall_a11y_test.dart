@@ -464,8 +464,11 @@ void main() {
       expect(names, contains('Select'));
       expect(names, contains('Unbind'));
       expect(names, anyElement(contains('1PANEL_INPUT')));
-      // 八条规则各自的行内操作菜单。
-      expect(names.where((name) => name == 'Show menu'), hasLength(8));
+      // 八条规则各自的行内操作菜单，名称带规则标识，读屏能分辨是哪条规则。
+      final ruleMenuNames =
+          names.where((name) => name.startsWith('Rule actions for ')).toList();
+      expect(ruleMenuNames, hasLength(8));
+      expect(ruleMenuNames.toSet(), hasLength(8));
       // 规则行本身在非选择模式下不可点击，按可见文本确认规则都渲染了。
       expect(find.text('Allow SSH'), findsOneWidget);
       expect(find.text('Drop HTTPS'), findsOneWidget);
@@ -486,7 +489,8 @@ void main() {
       expect(names, contains('Search'));
       expect(names, contains('Create'));
       expect(names, contains('Select'));
-      expect(names.where((name) => name == 'Show menu'), hasLength(2));
+      expect(names.where((name) => name.startsWith('Rule actions for ')), hasLength(2));
+      expect(names, contains('Rule actions for 203.0.113.7'));
       expect(find.text('203.0.113.7'), findsOneWidget);
       expect(find.text('198.51.100.4'), findsOneWidget);
 
@@ -504,7 +508,8 @@ void main() {
       expect(names, anyElement(startsWith('Ports')));
       expect(names, contains('Search'));
       expect(names, contains('Create'));
-      expect(names.where((name) => name == 'Show menu'), hasLength(2));
+      expect(names.where((name) => name.startsWith('Rule actions for ')), hasLength(2));
+      expect(names, contains('Rule actions for Web console'));
       expect(find.text('Web console'), findsOneWidget);
       expect(find.text('Redis blocked'), findsOneWidget);
 
@@ -557,7 +562,7 @@ void main() {
       expect(names, contains('Create'));
       expect(names, contains('Select'));
       expect(names, contains('Unbind'));
-      expect(names.where((name) => name == 'Show menu'), hasLength(8));
+      expect(names.where((name) => name.startsWith('Rule actions for ')), hasLength(8));
 
       await _expectNoSmallTapTarget(tester);
     });
@@ -586,7 +591,7 @@ void main() {
       final names = await _tappableNames(tester);
       expect(names, contains('Search'));
       expect(names, contains('Create'));
-      expect(names.where((name) => name == 'Show menu'), hasLength(2));
+      expect(names.where((name) => name.startsWith('Rule actions for ')), hasLength(2));
 
       await _expectNoSmallTapTarget(tester);
     });
@@ -759,7 +764,7 @@ void main() {
 
         // 首条规则在三个断点下都必须参与渲染，并保留行内操作菜单。
         expect(find.text('Allow SSH'), findsOneWidget);
-        expect(names, contains('Show menu'));
+        expect(names, contains('Rule actions for Allow SSH'));
 
         // 列表可滚动：把末尾的规则滚进视口后，规则行与操作同样必须命中。
         final beforeScroll = tester.getTopLeft(find.text('Drop Redis')).dy;
@@ -774,7 +779,7 @@ void main() {
         );
         expect(find.text('Allow DNS'), findsOneWidget);
         final scrolledNames = await _tappableNames(tester);
-        expect(scrolledNames, contains('Show menu'));
+        expect(scrolledNames, anyElement(startsWith('Rule actions for ')));
         expect(find.text('Allow NTP'), findsOneWidget);
       });
     }
