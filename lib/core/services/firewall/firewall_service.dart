@@ -1,11 +1,11 @@
-import '../../core/services/base_component.dart';
-import '../../core/config/api_config.dart';
-import '../../core/network/network_exceptions.dart';
-import '../../api/v2/firewall_v2.dart';
-import '../../data/models/common_models.dart';
-import '../../data/models/firewall_models.dart';
-import '../../data/models/firewall_v2_models.dart';
-import '../../data/repositories/firewall_repository.dart';
+import '../base_component.dart';
+import '../../config/api_config.dart';
+import '../../network/network_exceptions.dart';
+import '../../../api/v2/firewall_v2.dart';
+import '../../../data/models/common_models.dart';
+import '../../../data/models/firewall_models.dart';
+import '../../../data/models/firewall_v2_models.dart';
+import '../../../data/repositories/firewall_repository.dart';
 
 abstract class FirewallServiceInterface {
   Future<FirewallBaseInfo> loadBaseInfo({String tab});

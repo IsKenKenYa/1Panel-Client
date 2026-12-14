@@ -1,6 +1,6 @@
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/data/repositories/database_user_repository.dart';
-import 'package:onepanel_client/features/databases/database_support.dart';
+import 'package:onepanel_client/core/services/databases/database_support.dart';
 
 class DatabaseUserContext {
   const DatabaseUserContext({
