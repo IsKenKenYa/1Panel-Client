@@ -2601,6 +2601,33 @@ Goal 1 的最后一项。用 Pub Workspaces 把零 UI 依赖的基础设施抽�
 
 工作区现在有两个成员包，都验证过单次 `pub get`、静态分析、双门禁与原生构建。
 
+### E-88 令牌生成器扩到四端，守卫覆盖五个生成物（2026-12-14）
+
+Goal 2.1。`tool/generate_design_tokens.dart` 从只生成 Flutter 常量扩成四端生成器，`check_design_tokens.dart` 改为逐个比对全部生成物。
+
+| 端 | 生成物 | 规模 |
+| --- | --- | --- |
+| Flutter | `packages/kenpanel_design_tokens/lib/generated_design_tokens.dart` | 44 条常量 |
+| Apple | `ios/Runner/Theme/DesignTokens.swift`、`macos/Runner/Theme/DesignTokens.swift` | 各 44 条 |
+| Windows | `windows/runner/native_host/OnePanelNativeHost/Theme/DesignTokens.xaml` | 44 个资源键 |
+| HarmonyOS | `ohos/entry/src/main/ets/theme/DesignTokens.ets` | 44 条静态只读字段 |
+
+**生成规则**：颜色各端按自身习惯表达（Flutter `Color(0xFF...)`、Swift `Color(red:green:blue:)` 的 0 到 1 分量、XAML `#AARRGGBB` 资源键、ArkTS `#RRGGBB` 字符串），尺寸统一取 px 数值；XAML 键名用 PascalCase，其余沿用 camelCase。命名一律由 `tokens.json` 的键推导，不接受手写。
+
+**守卫**：由「比较一个文件」改为「遍历五个生成物逐个比对」，任一不一致即列出差异行并退出 1。实测输出「设计令牌一致（5 个生成物）」。
+
+**Swift 文件接入工程**：两个 `DesignTokens.swift` 分别加入 iOS 与 macOS 的 `project.pbxproj`（PBXFileReference、PBXBuildFile、`Theme` 分组、Sources 阶段各 3 处），并在 `Runner/UI/Core/ThemeManager.swift` 加一条编译期引用 `static let spacingMd: CGFloat = DesignTokens.spacingMd`，令牌文件缺失或常量改名会直接编译失败。
+
+**原生构建验证**：
+
+| 端 | 命令 | 结果 |
+| --- | --- | --- |
+| iOS | `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build` | `** BUILD SUCCEEDED **`，日志有 `SwiftCompile ... DesignTokens.swift` |
+| macOS | `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug build` | `** BUILD SUCCEEDED **`，同上 |
+| Windows | 无法执行（本机没有 `dotnet`） | XAML 由 SDK 默认通配自动纳入，静态核对无误 |
+
+**一处必须说明的连带改动**：iOS 构建首次在 `[CP] Check Pods Manifest.lock` 失败，原因是本机缺 `ios/Pods/Manifest.lock`。执行 `pod install` 后通过，但 `pod install` 按当前 SPM 配置（`.flutter-plugins-dependencies` 里 `swift_package_manager_enabled.ios = true`）删掉了 17 个已由 Swift Package Manager 接管的插件条目，`ios/Podfile.lock` 净减 109 行，`PODFILE CHECKSUM` 不变、版本未变。保留该改写：恢复旧锁文件会让 Manifest 再次失配，iOS 门禁直接失败。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
