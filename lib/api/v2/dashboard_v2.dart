@@ -38,9 +38,10 @@ class DashboardV2Api {
     String? ioOption,
     String? netOption,
   }) async {
+    final io = Uri.encodeComponent(ioOption ?? 'default');
+    final net = Uri.encodeComponent(netOption ?? 'default');
     final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath(
-          '/dashboard/base/${ioOption ?? 'default'}/${netOption ?? 'default'}'),
+      ApiConstants.buildApiPath('/dashboard/base/$io/$net'),
     );
     return Response(
       data: ApiResponseParser.extractMapData(response),
@@ -78,9 +79,10 @@ class DashboardV2Api {
     String? ioOption,
     String? netOption,
   }) async {
+    final io = Uri.encodeComponent(ioOption ?? 'default');
+    final net = Uri.encodeComponent(netOption ?? 'default');
     final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath(
-          '/dashboard/current/${ioOption ?? 'default'}/${netOption ?? 'default'}'),
+      ApiConstants.buildApiPath('/dashboard/current/$io/$net'),
     );
     return Response(
       data: ApiResponseParser.extractData(response, SystemMetrics.fromJson),
