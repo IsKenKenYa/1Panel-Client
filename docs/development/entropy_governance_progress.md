@@ -30,7 +30,7 @@
 | 按字段切片监听 | 51 处（`Selector` + `context.select`） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
-| 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
+| 单元门禁 | 1990 通过、4 跳过、0 失败 | `test_runner.dart unit` |
 | UI 门禁 | 1060 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
@@ -3355,7 +3355,31 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，99.0 秒 |
 | `test_runner ui` | 1060 通过、0 跳过、0 失败，87.0 秒 |
 
-**剩余 Minor**：工作区包没有包内独立测试；HarmonyOS 4/8/12 栅格待设计确认适用范围。
+**剩余 Minor**：工作区包内独立测试在 E-110 补齐；HarmonyOS 4/8/12 栅格待设计确认适用范围。
+
+### E-110 工作区包内独立测试（2026-12-15）
+
+**痛点**：`packages/kenpanel_cache` 与 `packages/kenpanel_design_tokens` 的测试都留在主工程 `test/` 下；缓存包依赖主工程仓库与网络层，令牌包只通过主工程间接校验，两个包无法独立验证，也不便后续被其他工程复用。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `packages/kenpanel_cache/pubspec.yaml`、`test/read_query_cache_test.dart`（新建） | 增加 `flutter_test` 开发依赖；包内 11 例只依赖 `ReadQueryCache`：TTL 常量、命中不重复加载、TTL 边界重载、同键并发合并、强刷后旧读不覆盖新值、前缀失效只清目标前缀、服务器与版本前缀隔离、失败不写缓存、空键抛出 `ArgumentError`、超出 `maxEntries` 淘汰最旧条目、`clear` 后在途结果不写回 |
+| `packages/kenpanel_design_tokens/pubspec.yaml`、`test/generated_design_tokens_test.dart`（新建） | 增加 `flutter_test` 开发依赖；包内 4 例校验生成物：17 个模块徽标色与令牌值一致且不透明、强调色 20 项、语义与状态文字色 12 项、间距与字号 6 项刻度 |
+| `test/scripts/test_runner.dart` | 单元门禁的 `baseUnitPaths` 增加 `packages/kenpanel_cache/test/` 与 `packages/kenpanel_design_tokens/test/`，包内测试随 `test_runner unit` 一起执行并计入统计 |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| 包内独立执行 | `flutter test packages/kenpanel_cache/test packages/kenpanel_design_tokens/test --no-pub` 15 例通过 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，21.9 秒 |
+| `test_runner unit` | **1990 通过**、4 跳过、0 失败，两次实测 121.5 秒与 **103.7** 秒（首次略高于 120 秒线） |
+| `test_runner ui` | 1060 通过、0 跳过、0 失败，91.3 秒 |
+
+**结论**：两个工作区包各有包内独立测试并纳入单元门禁；此前遗留的包内测试缺口清零。
 
 ## 目标达成度总览（2026-12-15 复核）
 
@@ -3373,7 +3397,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / **99.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十二次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / **103.7** 秒，用例 1990 通过（E-110 起含工作区包内 15 例），在 120 秒线上下波动 |
 | UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1060 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
