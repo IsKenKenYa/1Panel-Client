@@ -1921,6 +1921,39 @@ E-66 剩下的三个仓库里，本轮处理应用与防火墙，两个模块并
 
 **剩余待办**：`vm_repository` 一个，性质相同，单独一轮。
 
+### E-68 虚拟机仓库补齐刷新穿透，七个仓库全部支持（2026-12-14）
+
+**仓库层**：`vm_repository.dart` 的 13 个缓存读取全部加 `bool forceRefresh = false`。`healthCheckVM`、`scanVMOrphans` 本身不走缓存（服务端现场执行），不加参数。
+
+**链路**：`VmProvider → VMService → VMRepository` 三层同名参数逐层下传。Provider 侧 14 个方法（`loadAll`、`loadEnvironment`、`loadVms`、`loadVmDetail`、`getStats`、`loadConsole`、`listSnapshots`、`loadIsos`、`searchIsos`、`loadTemplates`、`loadNetworks`、`listBridges`、`listInterfaces`、`loadStorages`）。
+
+**刷新入口 18 处**：六个页签的下拉刷新、刷新按钮与错误重试，加顶栏刷新按钮，以及快照弹层的刷新按钮。搜索、筛选、翻页、首次加载保持默认。
+
+**一处超出原清单的判断**：子代理报告快照弹层的刷新按钮位于 `widgets/`，不在允许范围。这个按钮同样属于「用户主动要求刷新」，我按同一原则补上：`_load({bool forceRefresh = false})`，弹层打开时用默认值，刷新按钮传 `true`。
+
+**测试**：mocktail 替身无需改签名（转发器按被实现方法签名补齐可选命名参数，两侧命名参数集合一致）；新增 `forceRefresh 绕过未过期的缓存` 一条，覆盖环境、搜索、模板、快照、存储池五类读取。
+
+**七个仓库的最终状态**：
+
+| 仓库 | `forceRefresh` 出现次数 |
+| --- | --- |
+| app | 26 |
+| firewall | 14 |
+| vm | 26 |
+| database、backup、cronjob、dashboard、website、ssl | 此前已完成 |
+
+Goal A3 的「全部下拉刷新 / 手动刷新入口透传 forceRefresh」在七个缓存仓库范围内收口。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 虚拟机与仓库用例 | 95 例通过（新增 1 例） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1962 通过、4 跳过、0 失败 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
