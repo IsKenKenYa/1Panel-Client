@@ -9,7 +9,7 @@ import '../../features/websites/providers/website_certificate_detail_provider.da
 import '../../features/websites/providers/website_site_ssl_provider.dart';
 import '../../features/websites/providers/website_ssl_accounts_provider.dart';
 import '../../features/websites/providers/website_ssl_center_provider.dart';
-import '../../features/websites/services/website_certificate_service.dart';
+import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import '../config/api_config.dart';
 import '../platform/services/platform_file_service.dart';
 

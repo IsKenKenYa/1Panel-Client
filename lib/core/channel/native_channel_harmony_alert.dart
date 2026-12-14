@@ -4,7 +4,7 @@ import '../../data/models/alert_models.dart';
 import '../../data/repositories/alert_repository.dart';
 import '../../data/repositories/website_repository.dart';
 import '../../features/alert/alert_types.dart';
-import '../../features/websites/services/website_certificate_service.dart';
+import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import 'native_alert_payloads.dart';
 
 class NativeChannelHarmonyAlert {
