@@ -61,7 +61,7 @@
 | `dashboard` | `settings/settings_provider.dart` | 1 | 合理 | 仪表盘读取设置，保持单向 |
 | `dashboard` | `settings/upgrade_page.dart` | 1 | 合理 | 仪表盘跳转升级页，保持单向 |
 | `settings` | `backups/services/backup_account_service.dart` | 1 | 合理 | 清除缓存需要备份账户服务，保持单向 |
-| `security_gateway` | `settings/panel_ssl/services/panel_ssl_service.dart` | 1 | 合理 | 安全网关复用面板 SSL 服务，保持单向 |
+| `security_gateway` | `settings/panel_ssl/services/panel_ssl_service.dart` | 1 | 已完成 | 面板 SSL 服务迁入 `lib/core/services/settings/panel_ssl_service.dart` |
 | `security_gateway` | `openresty/services/openresty_service.dart` | 1 | 合理 | 安全网关复用 OpenResty 服务，保持单向 |
 
 ## 迁移批次

@@ -13,21 +13,21 @@
 4. 涉及产品归属、破坏性迁移或外部契约的事项，登记为待确认并继续其他独立任务。
 5. 每轮的验证命令与真实输出写入本文件的迭代记录，不用估算值。
 
-## 当前基线（2026-12-14 实测）
+## 当前基线（2026-12-14 实测，随每轮下移）
 
 | 指标 | 当前值 | 取得方式 |
 | --- | --- | --- |
 | 静态分析 | 0 issue | `flutter analyze --no-pub` |
 | 架构守卫 | 30 项全部通过 | `run_all_guards.dart` |
 | `feature_to_shell` | 0 | `check_architecture_boundaries.dart` |
-| `core_to_features` | 126 | 同上 |
+| `core_to_features` | 77 | 同上 |
 | `feature_reexport_core` | 0 | 同上 |
-| 功能模块横向依赖 | 30 条边、35 处 import | `check_cross_feature_imports.dart` |
+| 功能模块横向依赖 | 24 条边、28 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
-| 超过 500 行逻辑文件 | 36 个 | 同上 |
+| 超过 500 行逻辑文件 | 37 个（上限为 1,500 行，此区间保持现状） | 同上 |
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
-| 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
+| 按字段切片监听 | 42 处（`Selector` 7、`context.select` 35） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 单元门禁 | 1954 通过、4 跳过，102.7 秒（并发 4，三次中位） | `test_runner.dart unit` |
 | UI 门禁 | 898 通过，86.3 秒 | `test_runner.dart ui` |
@@ -2308,6 +2308,42 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 
 **下一个**：settings（5 处）与 ai（4 处）。
 
+### E-80 设置与面板 SSL 服务上移，核心层依赖降到 72（2026-12-14）
+
+第七组。两个服务的依赖全部落在 `api/v2`、`core/`、`data/`、`shared/`，没有其他功能模块引用，可以安全上移。
+
+| 文件 | 行数 | 迁到 |
+| --- | --- | --- |
+| `settings_service` | 378 | `lib/core/services/settings/` |
+| `panel_ssl_service` | 51 | 同上 |
+
+搬迁前后 SHA-1 一致，空目录 `lib/features/settings/panel_ssl/services/` 已删除。引用更新 14 个文件、15 条 import，其中 6 条原本是相对路径，改成了包路径。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 77 | **72** |
+| 横向依赖 | 24 条边、28 处 import | **23 条边、27 处 import** |
+
+`security_gateway` 对面板 SSL 服务那条横向依赖随之清零。两处指向旧路径的文档链接同步更正。
+
+**顺带更正文档顶部基线表**：`core_to_features` 从 126 改为 72，横向依赖从 30 条边 35 处改为 23 条边 27 处，超过 500 行逻辑文件标注为「上限 1,500 行，此区间保持现状」，切片监听从 43 处改为实测的 42 处。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 72/72` |
+| `check_cross_feature_imports` | 23 条边、27 处 import |
+| 设置、安全网关、通道用例 | 389 例通过，另有安全验证页 7 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**下一个**：server（5 处）与 ai（4 处）。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2369,7 +2405,7 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 事项 | 影响 | 需要谁定 |
 | --- | --- | --- |
 | `containers` 与 `orchestration` 是否合并为一个模块 | 12 条横向依赖与路由入口 | 产品 |
-| `core_to_features` 剩余 94 处的下沉方式 | 原生通道与功能层服务的接口层设计 | 架构 |
+| `core_to_features` 剩余 72 处的下沉方式 | 已定：直接把无 UI 服务迁入 `lib/core/services/<domain>/`，模型迁入 `lib/data/models/`，按模块逐组推进 | 已拍板 |
 | 19 条接口未收录路径的支持范围 | 11 条防火墙早期 V2 回退是否继续保留 | 产品 |
 | 桌面紧凑密度下把按钮命中区降到 44 | 触控目标低于 48 的无障碍基线，影响全应用排布 | 产品 |
 | 令牌与代码的三处颜色差异 | `accentTeal`、`accentBlue`、`accentOrange` 取令牌值还是代码值 | 产品 |
