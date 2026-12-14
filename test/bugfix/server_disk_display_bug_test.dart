@@ -5,8 +5,8 @@ import 'package:logger/logger.dart';
 import 'package:onepanel_client/data/panels/one_panel_adapter.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/panels/panel_registry.dart';
+import 'package:onepanel_client/data/repositories/server_repository.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
-import 'package:onepanel_client/features/server/server_repository.dart';
 
 import '../core/test_config_manager.dart';
 

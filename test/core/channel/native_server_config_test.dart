@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/channel/native_channel_read_core.dart';
 import 'package:onepanel_client/core/channel/native_server_config.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 
 void main() {
   const fields = {

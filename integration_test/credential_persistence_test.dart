@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/storage/platform_secure_storage.dart';
-import 'package:onepanel_client/features/server/server_repository.dart';
+import 'package:onepanel_client/data/repositories/server_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

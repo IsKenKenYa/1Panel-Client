@@ -7,7 +7,7 @@ import 'package:onepanel_client/data/models/ai/agent_account_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_core_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
-import 'package:onepanel_client/features/ai/agents/agents_repository.dart';
+import 'package:onepanel_client/data/repositories/agents_repository.dart';
 import 'package:onepanel_client/features/ai/pages/ai_accounts_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_account_models_page.dart';
 import 'package:onepanel_client/features/ai/pages/ai_agent_channels_page.dart';

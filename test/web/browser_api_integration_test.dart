@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/container_log_stream_v2.dart';
 import 'package:onepanel_client/api/v2/file_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
+import 'package:onepanel_client/core/services/server/server_connection_service.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
-import 'package:onepanel_client/features/server/server_connection_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

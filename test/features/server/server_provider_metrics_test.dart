@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
-import 'package:onepanel_client/features/server/server_repository.dart';
+import 'package:onepanel_client/data/repositories/server_repository.dart';
 
 /// 记录每次指标请求的服务器 id，并按 id 返回各自快照。
 class _RecordingServerRepository extends ServerRepository {

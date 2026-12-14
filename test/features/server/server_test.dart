@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/panels/one_panel_adapter.dart';
-import 'package:onepanel_client/features/server/server_connection_service.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/core/services/server/server_connection_service.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 
 void main() {
