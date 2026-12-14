@@ -200,24 +200,25 @@ class _PhpSupervisorPageState extends State<PhpSupervisorPage> {
 
   Widget _buildStateChip(BuildContext context, String state) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
     late final Color color;
     late final String text;
 
     switch (state) {
       case 'RUNNING':
-        color = Colors.green;
+        color = AppDesignTokens.success;
         text = l10n.runtimeStatusRunning;
         break;
       case 'STARTING':
-        color = Colors.orange;
+        color = AppDesignTokens.info;
         text = l10n.runtimeStatusStarting;
         break;
       case 'WARNING':
-        color = Colors.amber;
+        color = AppDesignTokens.warning;
         text = l10n.runtimeSupervisorStatusWarning;
         break;
       default:
-        color = Colors.grey;
+        color = colorScheme.onSurfaceVariant;
         text = l10n.runtimeStatusStopped;
         break;
     }
@@ -226,7 +227,7 @@ class _PhpSupervisorPageState extends State<PhpSupervisorPage> {
       visualDensity: AdaptiveLayoutSpec.of(context).adaptiveDensity,
       backgroundColor: color.withValues(alpha: 0.12),
       side: BorderSide(color: color.withValues(alpha: 0.3)),
-      label: Text(text, style: TextStyle(color: color)),
+      label: Text(text, style: TextStyle(color: colorScheme.onSurface)),
     );
   }
 
