@@ -391,6 +391,32 @@ void main() {
     expect(api.storageLoads, 1);
   });
 
+  test('forceRefresh 绕过未过期的缓存', () async {
+    await repository.getVMEnvironment();
+    await repository.getVMEnvironment(forceRefresh: true);
+    expect(api.environmentLoads, 2);
+
+    const search = SearchWithPage();
+    await repository.searchVMs(search);
+    await repository.searchVMs(search, forceRefresh: true);
+    expect(api.searchLoads, 2);
+
+    await repository.listVMTemplates();
+    await repository.listVMTemplates(forceRefresh: true);
+    expect(api.templateLoads, 2);
+
+    await repository.listVMSnapshots(const OperationWithName(name: 'demo'));
+    await repository.listVMSnapshots(
+      const OperationWithName(name: 'demo'),
+      forceRefresh: true,
+    );
+    expect(api.snapshotLoads, 2);
+
+    await repository.listVMStorages();
+    await repository.listVMStorages(forceRefresh: true);
+    expect(api.storageLoads, 2);
+  });
+
   test('不同参数的查询使用不同缓存键', () async {
     await repository.searchVMs(const SearchWithPage());
     await repository.searchVMs(const SearchWithPage(info: 'demo'));
