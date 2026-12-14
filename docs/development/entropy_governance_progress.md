@@ -2932,6 +2932,46 @@ Goal 2.2 列表卡族的最后一项。五个数据库子页原状：MongoDB、P
 
 **边界**：慢日志条目的 SQL 在 `AppCard.title` 中单行省略，原两行展示收为一行；远程配置页本身是表单页，空数据时仍渲染表单，不另加空态；Redis 持久化页的 `_config == null` 空态分支保留为标准空态，仓库返回非空映射时不会走到该分支。
 
+### E-97 Apple 原生浮层玻璃与状态符号层级（2026-12-15）
+
+Goal 2.3 的 Apple 轨道。设计总纲约定：Liquid Glass 只用于浮动导航、底栏胶囊、工具栏、Sheet 与 Dialog；滚动内容卡与列表使用实体表面；多个玻璃元素放进 `GlassEffectContainer`；`.glassEffect(...)` 放在布局修饰符之后并配 `#available` 回退；空态使用 `ContentUnavailableView`；符号使用 SF Symbols 层级渲染。
+
+**现状审计**：
+
+| 区域 | 现状 | 结论 |
+| --- | --- | --- |
+| 系统导航 | iOS `AppShellView` 用 `TabView`（iOS 18+ 起 `.sidebarAdaptable`）与 `NavigationStack`；macOS 用 `NavigationSplitView` 加 `List(.listStyle(.sidebar))` | OS 26 由系统自动呈现 Liquid Glass 侧栏、工具栏与悬浮胶囊标签，未再叠加自定义材质 |
+| 空态与错误 | 共享 `EmptyStateView`、`ErrorView` 在 iOS 17 / macOS 14 起使用 `ContentUnavailableView`，被 67 个文件引用 | 已统一，本轮补符号层级渲染 |
+| 浮层与胶囊 | `OperationNotice` 底部提示、`WebsiteLoadBalancerViews` 状态胶囊、`MonitorHistoryView` 状态胶囊硬编码 `.regularMaterial` 或 `.thinMaterial` | 改为 OS 26 折射玻璃，更早系统回退材料 |
+| 虚拟化环境提示条 | iOS 与 macOS 虚拟机页顶部全宽 `.thinMaterial` 提示 | 贴顶内联提示，不是浮动导航或弹层，保留材料 |
+| 内容卡与列表 | `List`、`Form`、`GroupBox` 与实体背景 | 无自定义玻璃包裹内容卡 |
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `shared/apple_ui/Sources/AppleSharedUI/Components/ChromeGlass.swift`（新增） | `chromeGlass(in:)`：iOS 26 与 macOS 26 起调用 `.glassEffect(.regular, in:)`，更早系统用 `.background(.regularMaterial, in:)`；`ChromeGlassGroup`：OS 26 起把子视图放进 `GlassEffectContainer(spacing:)`，更早系统直接透传。两处都带 `#available` |
+| `OperationNotice.swift` | 底部提示外层用 `ChromeGlassGroup`，提示本体改用 16 连续曲率圆角的 `chromeGlass`；VoiceOver 公告、可读性隐藏、不拦截点击与 `id(message)` 保留 |
+| `WebsiteLoadBalancerViews.swift` | 状态胶囊 `.chromeGlass(in: Capsule())` |
+| `MonitorHistoryView.swift` | 状态胶囊 `.chromeGlass(in: Capsule())` |
+| `EmptyStateView.swift`、`ErrorView.swift` | `ContentUnavailableView` 中的 `Label` 与旧系统回退的 `Image(systemName:)` 统一加 `.symbolRenderingMode(.hierarchical)` |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `swift build --package-path shared/apple_ui` | `Build complete! (6.30秒)` |
+| `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'generic/platform=iOS Simulator' build` | `** BUILD SUCCEEDED **`（Xcode 27.2，iOS SDK 27.2，部署目标 iOS 16.0） |
+| `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug build` | `** BUILD SUCCEEDED **`（macOS SDK 27.2，部署目标 macOS 13.5） |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，22.0 秒 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，105.6 秒 |
+| `test_runner ui` | 1016 通过、0 跳过、0 失败，84.5 秒 |
+
+首次构建时 `ios/Pods` 与 `macos/Pods` 的 `Manifest.lock` 不存在，`Check Pods Manifest.lock` 报错；执行 `pod install`（iOS 6 个 Pod、macOS 4 个 Pod）后两者均构建成功，`Podfile.lock` 与生成文件没有变化。
+
+**范围外**：Windows 与 HarmonyOS 原生轨道未动；只做编译验证，未在真机或模拟器做视觉走查；`InfoLine` 仍是自绘的标签值行（`LabeledContent` 已在防火墙端口表单使用），未替换，避免在 Form 外的标签与数值前景色变化。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2948,8 +2988,8 @@ Goal 2.2 列表卡族的最后一项。五个数据库子页原状：MongoDB、P
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近七次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / **103.5** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，85 至 116 秒，用例 1016 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近八次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / **105.6** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1016 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -2977,7 +3017,7 @@ Goal 2.2 列表卡族的最后一项。五个数据库子页原状：MongoDB、P
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96），「一屏多条目」列表卡族已全部收口 |
-| 三套原生轨道材质升级 | 未启动 | 需产品与平台侧决策 |
+| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。Windows 与 HarmonyOS 轨道未启动 |
 
 ### 本轮自己的改动带来的两处阈值变化
 
