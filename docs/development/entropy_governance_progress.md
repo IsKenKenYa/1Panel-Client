@@ -1942,7 +1942,9 @@ E-66 剩下的三个仓库里，本轮处理应用与防火墙，两个模块并
 | vm | 26 |
 | database、backup、cronjob、dashboard、website、ssl | 此前已完成 |
 
-Goal A3 的「全部下拉刷新 / 手动刷新入口透传 forceRefresh」在七个缓存仓库范围内收口。
+Goal A3 点名的六个高频模块（containers、apps、websites、databases、backups、cronjobs）与其相邻的 dashboard、firewall、vm 已全部支持刷新穿透。
+
+还剩两个缓存仓库没有 `forceRefresh`：`alert_repository` 与 `model_downloader_repository`。它们不在 Goal A3 点名范围内，但同样接了只读缓存，性质一致，登记为后续待办。
 
 **验证**：
 
