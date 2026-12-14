@@ -1496,6 +1496,41 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，125.9 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，93.5 秒 |
 
+### E-57 修正接口覆盖检查的三个归属错误（2026-12-14）
+
+AGENTS 把 `missing_in_client` 定为进入 API 测试阶段前的阻断项。本轮跑了 `check_module_client_coverage.py --all`，先把检查本身的归属错误修掉，再记录真实数字。
+
+**修掉的三处**：
+
+| 问题 | 现象 | 处理 |
+| --- | --- | --- |
+| `container` 没把 `compose_v2.dart` 算进客户端文件 | 10 条 `/containers/compose/*` 被判缺失，实际全部实现在 `compose_v2.dart` | 客户端文件列表补上该文件，缺失 10 条降为 2 条 |
+| 路径过滤器只作用于客户端一侧 | `/runtimes/php/container/*` 属于运行时模块，被 `container` 关键字捞进 Swagger 侧，客户端侧过滤掉后形成 2 条假缺失 | 过滤器改为两侧同时生效，`container` 变为 73 对 73 完全对齐 |
+| `backup` 指向不存在的 `snapshot_v2.dart` | 整个模块被判 `missing_client_file`，实际快照端点实现在 `setting_v2.dart` | 映射改为 `setting_v2.dart`，模块变为对齐，全仓不再有 `missing_client_file` |
+
+**修正后的真实读数**：`check_module_client_coverage.py --all` 退出码 2，缺失合计 **63 条**，比修正前的 73 条少 10 条。修正前那 73 条里有 10 条是归属错误造成的误报。
+
+| 模块 | 缺失 | 模块 | 缺失 |
+| --- | --- | --- | --- |
+| setting | 11 | group | 3 |
+| file | 11 | website_ssl | 2 |
+| auth | 9 | host | 2 |
+| ssl | 6 | ai | 2 |
+| log | 5 | website / ssh / dashboard / cronjob / app | 各 1 |
+| system_ssl | 4 | | |
+| process | 3 | | |
+
+抽查 `setting` 的 11 条，都是真实缺口：应用商店配置读写、SSH 连接信息、监控采集设置、SSL 重载、描述保存、设置搜索、SSH 默认项。这些端点确实没有客户端方法。
+
+**一处需要更正的记录**：`docs/development/modules/阶段总计划.md` 的 B26 条写着「`check_module_client_coverage.py --all` exit 0（31 模块组，missing_in_client 全清零）」。在固定快照 `v2.5.1`（`806de6307`，与当时一致）上，用当前脚本重跑得到的是 63 条缺失、退出码 2。具体原因需要逐条核对当时的模块关键词范围才能定论，本轮不做推断。这份记录在收口前必须重新核验，不能作为「已清零」的证据使用。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `check_module_client_coverage.py --all` | 缺失 73 条降为 63 条，`missing_client_file` 清零 |
+| `run_all_guards` | 30 项通过、0 失败 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
