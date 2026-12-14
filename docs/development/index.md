@@ -23,7 +23,7 @@
 | `duplicate_endpoint_inventory.md` | 81 | 重复端点清单 |
 | `duplicate_function_inventory.md` | 54 | 重复函数清单 |
 | `duplicate_type_inventory.md` | 86 | 同名类型清单 |
-| `entropy_governance_progress.md` | 3180 | 架构降熵进度与任务池 |
+| `entropy_governance_progress.md` | 3215 | 架构降熵进度与任务池 |
 | `envelope_unwrapping_inventory.md` | 72 | 信封解包清单 |
 | `error_presentation_inventory.md` | 58 | 错误文案呈现清单 |
 | `goal_v2_acceptance_report.md` | 169 | Goal v2 验收报告（2026-12-15） |

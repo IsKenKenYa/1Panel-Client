@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1022 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1027 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -3101,6 +3101,41 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 **流程偏差**：调试图表测试时曾用一次 `sed -i.bak` 修改本轮新建的测试文件（把 100 改成 200），违反 AGENTS 对源码与测试修改工具的禁令；已删除备份文件并用编辑工具重写该测试，后续只用编辑工具。
 
+### E-102 容器、运行时与设置的分区卡统一为 SectionCard（2026-12-15）
+
+接 E-98 之后，把剩余配置与表单分区卡里符合条件的 10 处裸 `Card(` 改用 `SectionCard`，并补一处硬编码英文说明。
+
+| 位置 | 改动 |
+| --- | --- |
+| `lib/features/containers/pages/image_operations_page.dart` | Push Image、Save Image to Tar、Tag Image 三张表单卡改 `SectionCard(title, padding: cardPadding, child: Column)` |
+| `lib/features/containers/pages/container_maintenance_page.dart` | Commit Container、Prune Stopped Containers 两张卡改 `SectionCard`；清理说明由硬编码英文改为新键 `containerMaintenancePruneDesc`（英文与中文两份 ARB，`flutter gen-l10n` 重建三个生成文件） |
+| `lib/features/containers/tabs/overview_tab.dart` | `_buildStatsCard`、`_buildDetailStatsCard` 改 `SectionCard(title)`；两处 `dynamic l10n` 参数改为 `AppLocalizations` |
+| `lib/features/runtimes/widgets/runtime_detail_config_tab_widget.dart`、`runtime_detail_advanced_tab_widget.dart` | 配置与高级分区卡改 `SectionCard(padding: cardPadding, child: Column)` |
+| `lib/features/settings/pages/menu_settings_page.dart` | 说明卡改 `SectionCard(padding: cardPadding, child: Text)` |
+
+**保留的自定义卡**：`container_inline_summary_card`（双栏摘要卡）、`terminal_settings_preview_card_part`（终端预览底色）、`runtime_detail_overview_tab_widget`（运行时概览头卡，标题为 `titleLarge`）、`about_page`（品牌卡）、`api_test_page`（调试页并有黄金图基线）、`php_supervisor` / `php_extensions` / `node_scripts`（带状态与按钮的多行卡片）。
+
+**测试**：新增 5 例。
+
+| 文件 | 用例 |
+| --- | --- |
+| `test/features/containers/pages/section_cards_test.dart`（3 例） | 容器维护页两张 `SectionCard` 标题与清理说明；清理说明随语言切换为中文；镜像操作页三张 `SectionCard` 与标题顺序（用 800×1600 视口覆盖懒加载列表） |
+| `test/features/runtimes/widgets/section_cards_test.dart`（2 例） | 运行时配置页由 `SectionCard` 承载并保留镜像、路径与参数行；高级页由 `SectionCard` 承载并保留备注输入与保存按钮 |
+
+**读数**：`lib/features` 与 `lib/pages` 的 `Card(` 由 50 降到 40；`ListTile(` 保持 82；新增 1 个本地化键；UI 门禁用例 1022 → 1027。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter gen-l10n` | 退出 0，更新 `app_localizations.dart`、`app_localizations_en.dart`、`app_localizations_zh.dart` |
+| `run_all_guards` | 30 项通过、0 失败，21.7 秒 |
+| 定向用例（容器、运行时、设置、共享组件与运行时配置溢出回归） | 183 例通过；新增 5 例另行通过 |
+| `check_flutter_ui_guards` | 通过，1150 个文件 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，112.0 秒 |
+| `test_runner ui` | 1027 通过、0 跳过、0 失败，89.7 秒 |
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3117,8 +3152,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十二次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / **114.9** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1022 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十三次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / **112.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1027 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -3145,7 +3180,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
-| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的配置表单分区卡（E-98）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；其余模块逐页对照仍待做 |
+| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；其余模块逐页对照仍待做 |
 | 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，HAP 构建通过（E-99）。Windows 轨道未启动（本机无 `dotnet`） |
 
 ### 本轮自己的改动带来的两处阈值变化
