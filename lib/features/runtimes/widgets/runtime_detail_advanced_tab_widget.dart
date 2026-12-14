@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
 
 class RuntimeDetailAdvancedTabWidget extends StatelessWidget {
   const RuntimeDetailAdvancedTabWidget({

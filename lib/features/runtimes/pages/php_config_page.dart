@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
+import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/providers/php_config_provider.dart';
 import 'package:onepanel_client/features/runtimes/utils/runtime_l10n_helper.dart';
 import 'package:onepanel_client/features/runtimes/widgets/php_config/php_basic_config_section_widget.dart';

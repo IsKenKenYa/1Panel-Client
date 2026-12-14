@@ -1,5 +1,5 @@
 import '../../../data/models/app_models.dart';
-import '../../../features/runtimes/services/runtime_service.dart';
+import 'package:onepanel_client/core/services/runtimes/runtime_service.dart';
 import '../../services/logger/logger_service.dart';
 import 'write_channel_support.dart';
 import 'write_channel_services.dart';

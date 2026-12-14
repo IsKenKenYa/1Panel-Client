@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 
-import '../../features/runtimes/models/runtime_form_args.dart';
-import '../../features/runtimes/models/runtime_form_draft.dart';
+import '../../data/models/runtime_form_args.dart';
+import '../../data/models/runtime_form_draft.dart';
 import '../../features/runtimes/providers/runtime_form_provider.dart';
-import '../../features/runtimes/services/runtime_service.dart';
+import 'package:onepanel_client/core/services/runtimes/runtime_service.dart';
 
 class NativeChannelWebsiteRuntimesHandlers {
   static Future<dynamic> dispatch(String method, dynamic arguments) async {

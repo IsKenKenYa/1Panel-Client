@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_detail_args.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_form_args.dart';
+import 'package:onepanel_client/data/models/runtime_detail_args.dart';
+import 'package:onepanel_client/data/models/runtime_form_args.dart';
 import 'package:onepanel_client/features/runtimes/providers/runtime_detail_provider.dart';
 import 'package:onepanel_client/features/runtimes/utils/runtime_l10n_helper.dart';
 import 'package:onepanel_client/features/runtimes/widgets/runtime_detail_advanced_tab_widget.dart';

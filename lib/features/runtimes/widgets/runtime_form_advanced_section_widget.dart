@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_form_draft.dart';
+import 'package:onepanel_client/data/models/runtime_form_draft.dart';
 
 class RuntimeFormAdvancedSectionWidget extends StatelessWidget {
   const RuntimeFormAdvancedSectionWidget({

@@ -4,7 +4,7 @@ import '../../features/host_assets/services/host_asset_service.dart';
 import '../../data/models/host_asset_models.dart';
 import '../../features/monitoring/monitoring_service.dart';
 import 'native_monitoring_payloads.dart';
-import '../../features/runtimes/services/runtime_service.dart';
+import 'package:onepanel_client/core/services/runtimes/runtime_service.dart';
 import '../../features/toolbox/services/toolbox_disk_service.dart';
 import '../services/logger/logger_service.dart';
 

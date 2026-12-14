@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_detail_args.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
+import 'package:onepanel_client/data/models/runtime_detail_args.dart';
+import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/ui/routing/route_registry.dart';

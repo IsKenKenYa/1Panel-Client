@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../models/runtime_manage_args.dart';
+import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 
 /// 运行态详情页 Provider 共用的初始化流程。
 ///

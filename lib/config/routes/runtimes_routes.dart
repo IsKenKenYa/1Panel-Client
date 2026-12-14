@@ -2,8 +2,8 @@
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/config/app_router_pages.dart';
 import 'package:onepanel_client/config/routes/route_entry_helpers.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_detail_args.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_form_args.dart';
+import 'package:onepanel_client/data/models/runtime_detail_args.dart';
+import 'package:onepanel_client/data/models/runtime_form_args.dart';
 import 'package:onepanel_client/features/runtimes/pages/node_modules_page.dart';
 import 'package:onepanel_client/features/runtimes/pages/node_scripts_page.dart';
 import 'package:onepanel_client/features/runtimes/pages/php_config_page.dart';
