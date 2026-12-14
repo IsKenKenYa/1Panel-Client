@@ -214,10 +214,15 @@ void _checkDesignTokenUsage(List<String> failures, List<File> files) {
   if (!modulesPage.existsSync()) {
     failures.add('缺少模块入口页: $modulesPagePath');
   } else {
-    if (!modulesPage
-        .readAsStringSync()
-        .contains("from '../../theme/DesignTokens'")) {
+    final modulesContent = modulesPage.readAsStringSync();
+    if (!modulesContent.contains("from '../../theme/DesignTokens'")) {
       failures.add('HarmonyModulesPage.ets 需要从 ../../theme/DesignTokens 引入令牌');
+    }
+    if (!modulesContent.contains('accessibleAccent(') ||
+        !modulesContent.contains('isDarkMode(')) {
+      failures.add(
+        'HarmonyModulesPage.ets 的模块图标色需要经 accessibleAccent 在深色模式下校正对比度',
+      );
     }
     if (moduleAccentCount < 13) {
       failures.add(

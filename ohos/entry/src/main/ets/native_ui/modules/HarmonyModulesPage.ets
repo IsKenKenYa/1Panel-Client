@@ -1,3 +1,4 @@
+import { common, ConfigurationConstant } from '@kit.AbilityKit';
 import { HarmonyNativeBridge, sheetMaterial } from '../HarmonyNativeBridge';
 import { DesignTokens } from '../../theme/DesignTokens';
 
@@ -23,6 +24,7 @@ export struct HarmonyModulesPage {
   @State private pinSheetVisible: boolean = false;
   @State private savingPins: boolean = false;
   @State private pinError: string = '';
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
 
   private readonly bridge: HarmonyNativeBridge = HarmonyNativeBridge.instance;
   private readonly destinations: HarmonyModuleDestination[] = [
@@ -212,8 +214,64 @@ export struct HarmonyModulesPage {
       })
   }
 
+  private isDarkMode(): boolean {
+    if (this.themeMode === 'dark') {
+      return true;
+    }
+    if (this.themeMode === 'light') {
+      return false;
+    }
+    const context = this.getUIContext().getHostContext();
+    if (context === undefined) {
+      return false;
+    }
+    return (context as common.UIAbilityContext).config.colorMode ===
+      ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+  }
+
+  private relativeLuminance(color: string): number {
+    const hex = color.startsWith('#') ? color.substring(1) : color;
+    if (hex.length !== 6) {
+      return 0;
+    }
+    const red = parseInt(hex.substring(0, 2), 16) / 255;
+    const green = parseInt(hex.substring(2, 4), 16) / 255;
+    const blue = parseInt(hex.substring(4, 6), 16) / 255;
+    const linear = (channel: number): number =>
+      channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+    return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+  }
+
+  private mixWithWhite(color: string, amount: number): string {
+    const hex = color.startsWith('#') ? color.substring(1) : color;
+    const channel = (start: number): string => {
+      const value = parseInt(hex.substring(start, start + 2), 16);
+      const mixed = Math.round(value + (255 - value) * amount);
+      return mixed.toString(16).padStart(2, '0').toUpperCase();
+    };
+    return `#${channel(0)}${channel(2)}${channel(4)}`;
+  }
+
+  /// 深色卡片上亮度不足的模块色向白色提亮到 3:1 以上，浅色模式与已达标的深色保持令牌原值。
+  private accessibleAccent(color: string): string {
+    if (!this.isDarkMode() || this.relativeLuminance(color) >= 0.2) {
+      return color;
+    }
+    let amount = 0.1;
+    let mixed = this.mixWithWhite(color, amount);
+    while (this.relativeLuminance(mixed) < 0.2 && amount < 1) {
+      amount += 0.1;
+      mixed = this.mixWithWhite(color, amount);
+    }
+    return mixed;
+  }
+
   private iconColor(destination: HarmonyModuleDestination): ResourceColor {
-    return destination.accent ?? $r('sys.color.icon_primary');
+    const accent = destination.accent;
+    if (accent === undefined) {
+      return $r('sys.color.icon_primary');
+    }
+    return this.accessibleAccent(accent);
   }
 
   @Builder
