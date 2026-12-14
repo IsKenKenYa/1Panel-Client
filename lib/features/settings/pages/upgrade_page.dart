@@ -3,6 +3,7 @@ import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
 
@@ -69,24 +70,9 @@ class _UpgradePageState extends State<UpgradePage> {
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text(l10n.commonLoadFailedTitle),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () {
-                      setState(() {
-                        _loadData();
-                      });
-                    },
-                    child: Text(l10n.commonRetry),
-                  ),
-                ],
-              ),
+            return ModuleErrorStateWidget(
+              message: ErrorMessageUtils.userFacingMessage(snapshot.error!),
+              onRetry: () => setState(_loadData),
             );
           }
 
@@ -123,9 +109,9 @@ class _UpgradePageState extends State<UpgradePage> {
                         child: Center(
                           child: Column(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.error_outline,
-                                color: Colors.red,
+                                color: Theme.of(context).colorScheme.error,
                                 size: 48,
                               ),
                               const SizedBox(height: 8),
@@ -145,7 +131,7 @@ class _UpgradePageState extends State<UpgradePage> {
                             children: [
                               const Icon(
                                 Icons.check_circle,
-                                color: Colors.green,
+                                color: AppDesignTokens.success,
                                 size: 48,
                               ),
                               const SizedBox(height: 8),
