@@ -1444,6 +1444,36 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 | 超过 1500 行强制上限 | 0 个 |
 | `run_all_guards` | 30 项通过、0 失败 |
 
+### E-55 拆网站写通道处理器（2026-12-14）
+
+**痛点**：`website_write_handlers.dart` 836 行，一个类装了 28 个静态 handler，混了三块职责：网站生命周期、配置中心（代理、重定向、伪静态、跨域、防盗链、认证、缓存、真实 IP、流媒体、路径认证）、负载均衡与域名。
+
+**做法**：按业务域拆成三个类三个文件，沿用同目录 `observability_write_handlers.dart`、`app_write_handlers.dart` 已经确立的「一个域一个 handler 类」模式。
+
+| 文件 | 类 | handler 数 | 物理行 | 逻辑行 |
+| --- | --- | --- | --- | --- |
+| `website_write_handlers.dart` | `NativeChannelWebsiteWriteHandlers` | 4（生命周期） | 172 | 143 |
+| `website_config_write_handlers.dart` | `NativeChannelWebsiteConfigWriteHandlers` | 13（配置中心） | 468 | 387 |
+| `website_balancer_write_handlers.dart` | `NativeChannelWebsiteBalancerWriteHandlers` | 6（负载均衡与域名） | 209 | 183 |
+
+**逐字核对**：子代理用 `diff -B` 把原文件对应行段与三个新文件比对，除类声明与类注释外无差异；再做行集合比对，原文件独有的只有两条旧类注释，新文件独有的只有三条新类注释与两个新类声明。
+
+**分发器**：`native_channel_write_handlers.dart` 里 19 处调用目标改到新类，文件头说明由一条拆成三条。该文件从 846 行增到 855 行，多出的 9 行来自新类名更长导致的换行；逻辑行 459，仍在阈值内。
+
+**一处指令外的判断**：`openrestyMissingInPreCheck` 不在我给的方法清单里，子代理查证它只被同文件的 `createWebsite` 调用、分发器也直接转发它，于是留在生命周期文件并沿用原类名，避免无谓改动。这个处理是对的。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 通道用例 | 293 例通过（改动前后同为 293） |
+| `report_large_files` | 超过 500 行的逻辑文件 36 个降到 **35 个**，清单里不再出现这四个文件 |
+| `check_unreferenced_files` | 通过，两个新文件没有被判为孤立文件 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，122.2 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，104.8 秒 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
