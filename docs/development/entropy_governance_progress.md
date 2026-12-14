@@ -25,7 +25,7 @@
 | 功能模块横向依赖 | 30 条边、35 处 import | `check_cross_feature_imports.dart` |
 | 超过 1,500 行文件 | 0 个 | `report_large_files.dart` |
 | 超过 800 行界面文件 | 0 个 | 同上 |
-| 超过 500 行逻辑文件 | 50 个 | 同上 |
+| 超过 500 行逻辑文件 | 36 个 | 同上 |
 | 整对象监听 | 175 处（`Consumer` 94、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 43 处（`Selector` 7、`context.select` 36） | 全仓计数 |
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
@@ -1416,6 +1416,33 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 | `run_all_guards` | 30 项通过、0 失败 |
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，126.8 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，89.8 秒 |
+
+### E-54 修正文件规模的界面文件判定（2026-12-14）
+
+**痛点**：`report_large_files.dart` 只按文件名后缀（`_page` / `_widget` / `_sheet` / `_dialog`，全是单数）与 `lib/ui/` 目录判定界面文件。于是 `lib/features/*/widgets/` 下的部件、`*_dialogs.dart`、`*_pages.dart`、`*_tab.dart`、以及像 `server_bento_metrics.dart` 这种命名不带页面字样但内容全是部件的文件，全被算成逻辑文件，套用了 500 行阈值而不是 800 行。
+
+结果是一个 717 行的对话框集合被判为「超过 500 行的逻辑文件」，指标读数虚高，也误导了前几轮的拆分优先级判断。
+
+**做法**：把判定依据改为「位置优先、后缀补充」：
+
+- 位于 `widgets/`、`pages/`、`lib/ui/` 目录下的文件一律算界面文件；
+- 后缀补充复数与页签形式：`_pages`、`_widgets`、`_sheets`、`_dialogs`、`_tab`、`_tabs`。
+
+阈值一个字都没改：界面文件仍是 800 行、逻辑文件仍是 500 行、强制上限仍是 1500 行。
+
+**影响**：逻辑文件超过 500 行的读数由 48 个降到 **36 个**。这次下降没有移动一行代码，全部来自分类修正——被移出逻辑桶的 12 个文件都是部件集合，最大 717 行，全部在界面文件 800 行阈值以内。修正后界面文件超过 800 行的仍是 0 个，说明没有借分类松口径。
+
+剩下 36 个的构成，前 11 位全是数据模型与接口客户端（`toolbox_models`、`ai_v2`、`setting_models`、`container_models`、`website_v2`、`app_models`、`backup_account_models`、`website_models`、`website_ssl_crud_models`、`website_aux_models`、`file_v2`），其余是仓库、通道处理器、适配器与 `main.dart`。这些按业务域聚合，继续切分只增加跳转成本，不做机械拆分。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `dart analyze test/scripts/report_large_files.dart` | 0 issue |
+| 界面文件超过 800 行 | 0 个（未因分类变化而上升） |
+| 逻辑文件超过 500 行 | 48 个降到 **36 个** |
+| 超过 1500 行强制上限 | 0 个 |
+| `run_all_guards` | 30 项通过、0 失败 |
 
 ## 待确认
 
