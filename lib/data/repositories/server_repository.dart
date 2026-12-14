@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/panels/panel_adapter.dart';
 import 'package:onepanel_client/data/panels/panel_registry.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
-import 'server_models.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 
 /// 服务器仓库
 ///
@@ -56,12 +56,12 @@ class ServerRepository {
     } catch (e, stack) {
       if (e is NetworkException) {
         appLogger.wWithPackage(
-          'features.server.repository',
+          'server.repository',
           'Network error loading server metrics: ${e.message}',
         );
       } else {
         appLogger.eWithPackage(
-          'features.server.repository',
+          'server.repository',
           'Error loading server metrics',
           error: e,
           stackTrace: stack,
