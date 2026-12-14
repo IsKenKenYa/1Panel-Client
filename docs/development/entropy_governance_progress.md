@@ -2206,6 +2206,43 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 
 **下一个**：backups（10 处）。
 
+### E-77 备份模型与服务上移，核心层依赖降到 94（2026-12-14）
+
+第四组。这组有一处需要区别对待的例外。
+
+| 类别 | 文件 | 迁到 |
+| --- | --- | --- |
+| 模型（6 个） | 备份账户草稿、表单参数、记录项、记录参数、恢复参数与来源 | `lib/data/models/backups/` |
+| 服务（3 个） | `backup_account_service`、`backup_record_service`、`backup_oauth_callback_service` | `lib/core/services/backups/` |
+
+**例外：`backup_recover_service` 留在原地。** 它引用 `features/apps/app_service.dart`，直接搬到核心层会把「功能模块之间的一条横向依赖」变成「核心层对应用模块的依赖」，只是把一个数字换成另一个数字，并没有真的降低耦合。它只改了引用已迁移模型的三处 import。
+
+**引用更新**：30 个文件、66 条 import（模型 45 条、服务 21 条）。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 102 | **94** |
+| 横向依赖 | 26 条边、30 处 import | **25 条边、29 处 import** |
+
+`settings` 对备份账户服务那条横向依赖随之清零。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 94/94` |
+| `check_cross_feature_imports` | 25 条边、29 处 import |
+| 备份与通道用例 | 341 例通过 |
+| `check_doc_metrics` | 通过（模型 135、路径 795、调用 850） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**下一个**：toolbox（9 处）。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2232,8 +2269,8 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 102（E-73 至 E-76 累计降 22），主因是核心通道引用功能层服务，可按模块逐组上移 |
-| `cross_feature ≤ 15 条边` | **未达成** | 当前 26 条边、30 处 import，其余需先定 `containers/orchestration` 合并方案 |
+| `core_to_features ≤ 40` | **未达成** | 当前 94（E-73 至 E-77 累计降 30），主因是核心通道引用功能层服务，可按模块逐组上移 |
+| `cross_feature ≤ 15 条边` | **未达成** | 当前 25 条边、29 处 import，其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
