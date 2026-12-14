@@ -56,7 +56,7 @@ class CommandService {
     required String fileName,
   }) {
     appLogger.dWithPackage(
-      'features.commands.services.command',
+      'core.services.commands.command',
       'parseImportPreviewCsv: fileName=$fileName, bytes=${bytes.length}',
     );
     return _repository.uploadCommandsCsv(bytes: bytes, fileName: fileName);
@@ -73,7 +73,7 @@ class CommandService {
     }
 
     appLogger.dWithPackage(
-      'features.commands.services.command',
+      'core.services.commands.command',
       'exportCommandsCsv: path=$path',
     );
     final fileApi = await _clientManager.getFileApi();

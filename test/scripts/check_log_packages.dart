@@ -26,6 +26,17 @@ void main(List<String> args) {
   }
 
   final found = _scan(Directory(p.join(Directory.current.path, 'lib')));
+  final stalePackages = _findStaleFeaturePackages(
+    Directory(p.join(Directory.current.path, 'lib')),
+  );
+  if (stalePackages.isNotEmpty) {
+    stderr.writeln('核心层与数据层的日志包名不应再使用 features.* 前缀：');
+    for (final item in stalePackages) {
+      stderr.writeln('  - $item');
+    }
+    exitCode = 1;
+    return;
+  }
   final newViolations = <String>[];
   final decreased = <String>[];
   for (final entry in found.entries) {
@@ -82,6 +93,41 @@ Map<String, int> _scan(Directory libDir) {
     }
   }
   return result;
+}
+
+final _staleFeaturePackagePattern = RegExp(
+  r'''WithPackage\(\s*['"]features\.[a-z_]+''',
+);
+
+/// 服务迁入核心层或数据层后，日志包名要跟随新位置；仍在 `lib/core` 与
+/// `lib/data` 里使用 `features.*` 前缀说明搬迁时漏改了包名。
+List<String> _findStaleFeaturePackages(Directory libDir) {
+  final stale = <String>[];
+  if (!libDir.existsSync()) {
+    return stale;
+  }
+  for (final file
+      in libDir.listSync(recursive: true, followLinks: false).whereType<File>()) {
+    if (!file.path.endsWith('.dart')) {
+      continue;
+    }
+    final relative = p
+        .relative(file.path, from: Directory.current.path)
+        .replaceAll('\\', '/');
+    if (!relative.startsWith('lib/core/') && !relative.startsWith('lib/data/')) {
+      continue;
+    }
+    final lines = file.readAsLinesSync();
+    for (var index = 0; index < lines.length; index++) {
+      if (lines[index].trimLeft().startsWith('//')) {
+        continue;
+      }
+      if (_staleFeaturePackagePattern.hasMatch(lines[index])) {
+        stale.add('$relative:${index + 1} 日志包名仍以 features.* 开头');
+      }
+    }
+  }
+  return stale;
 }
 
 Map<String, int>? _readBaseline(File file) {

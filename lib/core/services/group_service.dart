@@ -35,14 +35,14 @@ class GroupService {
     final cacheKey = await _cacheKey(type, scope);
     if (!forceRefresh && _cache.containsKey(cacheKey)) {
       appLogger.dWithPackage(
-        'features.group.services.group',
+        'core.services.group',
         'listGroups cache hit: type=$type, scope=$scope',
       );
       return _cache[cacheKey]!;
     }
 
     appLogger.dWithPackage(
-      'features.group.services.group',
+      'core.services.group',
       'listGroups cache miss: type=$type, scope=$scope',
     );
     final groups = await _repository.listGroups(type, scope: scope);

@@ -64,7 +64,7 @@ class HostAssetService {
 
   HostOperate fromHostInfo(HostInfo info) {
     appLogger.dWithPackage(
-      'features.host_assets.services.host_asset',
+      'core.services.host_assets.host_asset',
       'fromHostInfo: id=${info.id}',
     );
     return HostOperate(
