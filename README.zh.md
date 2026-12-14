@@ -433,7 +433,7 @@ lib/
 │       ├── logs_models.dart         # 日志系统模型 ✅
 │       ├── system_group_models.dart # 系统组模型 ✅
 │       └── ... (64 个其他模型文件) # 完整模型覆盖
-├── features/           # 33 个功能模块
+├── features/           # 32 个功能模块
 │   ├── ai/             # AI 管理（Ollama、MCP 服务器、代理）
 │   ├── apps/           # 应用商店管理
 │   ├── auth/           # 身份认证

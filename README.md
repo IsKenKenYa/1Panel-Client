@@ -478,7 +478,7 @@ lib/
 │       ├── logs_models.dart         # Logging system models ✅
 │       ├── system_group_models.dart # System group models ✅
 │       └── ... (64 other model files) # Complete model coverage
-├── features/           # 33 feature modules
+├── features/           # 32 feature modules
 │   ├── ai/             # AI management (Ollama, MCP servers, agents)
 │   ├── apps/           # App store management
 │   ├── auth/           # Authentication
