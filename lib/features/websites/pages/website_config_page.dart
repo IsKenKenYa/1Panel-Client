@@ -186,44 +186,38 @@ class _ConfigEditorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesConfigEditorTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                FilledButton.icon(
-                  onPressed: onReload,
-                  icon: const Icon(Icons.refresh_outlined),
-                  label: Text(l10n.commonRefresh),
-                ),
-                const SizedBox(width: 12),
-                FilledButton.icon(
-                  onPressed: onSave,
-                  icon: const Icon(Icons.save_outlined),
-                  label: Text(l10n.commonSave),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              minLines: 12,
-              maxLines: 18,
-              decoration: InputDecoration(
-                hintText: l10n.websitesConfigHint,
-                border: const OutlineInputBorder(),
+    return SectionCard(
+      title: l10n.websitesConfigEditorTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              FilledButton.icon(
+                onPressed: onReload,
+                icon: const Icon(Icons.refresh_outlined),
+                label: Text(l10n.commonRefresh),
               ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                onPressed: onSave,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l10n.commonSave),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            minLines: 12,
+            maxLines: 18,
+            decoration: InputDecoration(
+              hintText: l10n.websitesConfigHint,
+              border: const OutlineInputBorder(),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -247,17 +241,12 @@ class _ScopeCard extends StatelessWidget {
     final l10n = context.l10n;
     final params = response?.params ?? const [];
 
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesConfigScopeTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
+    return SectionCard(
+      title: l10n.websitesConfigScopeTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             DropdownButtonFormField<NginxKey>(
               initialValue: scope,
               decoration: InputDecoration(
@@ -316,8 +305,7 @@ class _ScopeCard extends StatelessWidget {
                   );
                 }).toList(),
               ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -372,17 +360,12 @@ class _PhpVersionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesPhpVersionTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
+    return SectionCard(
+      title: l10n.websitesPhpVersionTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Text(
               '${l10n.websitesRuntimeLabel}: ${currentRuntimeName ?? '-'}',
               style: Theme.of(context).textTheme.bodyMedium,
@@ -421,7 +404,6 @@ class _PhpVersionCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
