@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 /// 设计令牌生成器：读取 `design/kenpanel-design-system/tokens.json`（W3C DTCG），
-/// 生成 `lib/core/theme/generated_design_tokens.dart`。
+/// 生成 `packages/kenpanel_design_tokens/lib/generated_design_tokens.dart`。
 ///
 /// 用法：
 ///   dart run tool/generate_design_tokens.dart
@@ -13,7 +13,7 @@ import 'package:path/path.dart' as p;
 /// `test/scripts/check_design_tokens.dart` 复用本文件的渲染函数在内存中重新生成并比对。
 const String tokensRelativePath = 'design/kenpanel-design-system/tokens.json';
 const String generatedRelativePath =
-    'lib/core/theme/generated_design_tokens.dart';
+    'packages/kenpanel_design_tokens/lib/generated_design_tokens.dart';
 
 /// 强调色令牌的四种用途，按固定顺序生成。
 const List<String> accentColorModes = <String>[

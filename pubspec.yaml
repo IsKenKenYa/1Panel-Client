@@ -24,6 +24,7 @@ environment:
 # Dart 3.12 Pub Workspaces：内部基础设施包与其使用方共享同一份依赖解析。
 workspace:
   - packages/kenpanel_cache
+  - packages/kenpanel_design_tokens
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -38,6 +39,8 @@ dependencies:
   # 内部基础设施包（Pub Workspaces 成员）
   kenpanel_cache:
     path: packages/kenpanel_cache
+  kenpanel_design_tokens:
+    path: packages/kenpanel_design_tokens
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
