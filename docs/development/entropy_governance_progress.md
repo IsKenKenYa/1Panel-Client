@@ -1355,6 +1355,38 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 
 技能第三类里的「可见键盘焦点环」尚未自动化：它需要真实键盘 Tab 遍历与焦点描边的运行时观测，现有 Flutter 测试框架没有对应能力。这一项在审计包里如实标注为未覆盖。
 
+### E-52 拆分数据库仓库（2026-12-14）
+
+**痛点**：`database_repository.dart` 在本轮工期里新增 18 个方法（供原生通道使用），从 652 行涨到 955 行、逻辑行 867，超过 500 行推荐阈值两倍以上。它同时承担列表查询、增删改、用户与授权、Redis 配置、远程库管理、MongoDB 特权六类职责，违反「单文件职责不超过 2 个业务域」。这是我自己在 E-48 里造成的膨胀。
+
+**做法**：按业务域拆成主文件加四个 part，方法体逐字保留。
+
+| 文件 | 职责 | 总行数 | 逻辑行数 |
+| --- | --- | --- | --- |
+| `database_repository.dart` | 字段、构造、私有工具、列表与详情读取 | 340 | 316 |
+| `database_repository_crud_part.dart` | 增删改与库级操作（6 个方法） | 164 | 151 |
+| `database_repository_users_part.dart` | 用户、授权与 MongoDB 特权（13 个方法） | 204 | 185 |
+| `database_repository_redis_part.dart` | Redis 配置与状态（9 个方法） | 74 | 64 |
+| `database_repository_remote_part.dart` | 远程库与实例级配置读写（18 个方法） | 190 | 167 |
+
+五个文件都在 500 行以内。part 与主文件同属一个库，扩展内可以直接访问 `_getApi()`、`_invalidate()`、`_cache` 等私有成员，所以不用改任何方法体。
+
+`confFileType` 留在主文件：它是带 `@visibleForTesting` 的静态方法，扩展声明无法提供可用的静态成员，且既有测试按类静态成员调用它。
+
+**等价性验证**：子代理对比了原文件与五个新文件的方法名集合（77 条完全一致）与行多重集（除原类结尾一个 `}` 外完全一致），说明没有任何一行被改写或丢弃。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 数据库、通道、仓库缓存用例 | 393 例通过（数据库与通道 350 加仓库 43） |
+| `report_large_files` | 超过 500 行的逻辑文件 50 个降到 **49 个**，清单里不再出现 `database_repository*` |
+| `check_duplicate_functions` / `check_unreferenced_files` | 均通过，四个 part 没有被判为孤立文件 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，112.7 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，87.5 秒 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
