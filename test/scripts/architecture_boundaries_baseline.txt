@@ -58,5 +58,7 @@ feature_to_shell 0
 # 服务器连接服务与 MCP 服务迁入 lib/core/services 后，core_to_features 由 72 降到 62。
 # 2026-12-14：虚拟机服务、终端传输层与监控服务迁入 lib/core/services 后，
 # 核心通道改为引用核心层，core_to_features 由 62 降到 50。
-core_to_features 50
+# 2026-12-14：容器、应用、编排、OpenResty、脚本库与 SSH 服务迁入 lib/core/services 后，
+# 核心通道不再从这些功能模块取服务，core_to_features 由 50 降到 33。
+core_to_features 33
 feature_reexport_core 0
