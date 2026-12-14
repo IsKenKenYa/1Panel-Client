@@ -6,8 +6,6 @@
 # docs/development/entropy_governance_progress.md 的待确认事项。
 lib/core/layout/adaptive_layout.dart 1
 lib/core/theme/app_theme.dart 1
-lib/features/backups/widgets/backup_account_card_widget.dart 2
-lib/features/backups/widgets/backup_record_card_widget.dart 2
 lib/features/cronjobs/widgets/cronjob_card_widget.dart 2
 lib/features/processes/widgets/process_summary_card_widget.dart 2
 lib/features/runtimes/widgets/runtime_summary_card_widget.dart 3

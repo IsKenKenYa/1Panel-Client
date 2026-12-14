@@ -93,17 +93,11 @@ class BackupRecordCardWidget extends StatelessWidget {
             children: <Widget>[
               OutlinedButton.icon(
                 onPressed: onDownload,
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.download_outlined, size: 16),
                 label: Text(l10n.backupRecordsDownloadAction),
               ),
               FilledButton.tonalIcon(
                 onPressed: onRecover,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.restore_rounded, size: 16),
                 label: Text(l10n.backupRecordsRecoverAction),
               ),

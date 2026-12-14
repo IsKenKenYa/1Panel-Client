@@ -124,17 +124,11 @@ class BackupAccountCardWidget extends StatelessWidget {
             children: <Widget>[
               OutlinedButton.icon(
                 onPressed: onTest,
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.network_check_rounded, size: 16),
                 label: Text(l10n.backupFormTestConnectionAction),
               ),
               FilledButton.tonalIcon(
                 onPressed: onBrowseFiles,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
                 icon: const Icon(Icons.folder_open_outlined, size: 16),
                 label: Text(l10n.backupAccountCardBrowseFilesAction),
               ),
