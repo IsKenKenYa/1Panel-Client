@@ -316,7 +316,7 @@ class AnimatedLinearMeter extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         child: TweenAnimationBuilder<double>(
           duration: disableAnim ? Duration.zero : AppDesignTokens.motionNormal,
-          curve: Curves.easeOutCubic,
+          curve: AppDesignTokens.motionEmphasized,
           tween: Tween<double>(end: target),
           builder: (context, value, _) {
             return LinearProgressIndicator(
