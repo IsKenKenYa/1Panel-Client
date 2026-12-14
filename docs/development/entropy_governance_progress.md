@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 961 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1003 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -2860,6 +2860,39 @@ Goal 2.2 的遗留项，接 E-93 之后收网站族。原状：SSL 账户、SSL 
 
 **边界**：SSL 中心页筛选面板保留一个裸 `Card`，它承载到期窗口、搜索与 Provider 筛选控件，不属于条目卡；负载均衡页只有刷新与删除，重定向页只有删除确认弹窗，基础认证页只有删除，本轮未新增表单或编辑入口。
 
+### E-95 负载均衡页数据映射与删除请求修正（2026-12-15）
+
+E-94 发现的缺陷单独成轮。原实现把 `/websites/{id}/lbs` 返回的每个上游对象当成单台后端服务器：读取顶层 `server`、`weight`、`maxFails`、`failTimeout`、`id`，删除时发送 `{'id': id}`。真实返回结构与请求体如下：
+
+| 依据 | 内容 |
+| --- | --- |
+| `docs/OpenSource/1Panel/agent/app/dto/nginx.go` | `NginxUpstream{name, algorithm, servers[], content}`；每台服务器为 `NginxUpstreamServer{server, weight, failTimeout, failTimeoutUnit, maxFails, maxConns, flag}` |
+| `docs/OpenSource/1Panel/agent/app/dto/request/website.go` | `WebsiteLBDelete{websiteID, name}` |
+| `docs/OpenSource/1Panel/agent/app/service/website_lb.go` | 按 `req.Name` 定位 `<name>.conf` 并删除；`GetLoadBalances` 逐个读取 upstream 文件 |
+| `docs/OpenSource/1Panel/frontend/src/views/website/website/config/basic/load-balance/index.vue` | 表格列：名称、算法（本地化）、服务器表；每台服务器只显示非零权重/超时/失败次数/连接数与状态策略 |
+| `lib/core/channel/write/website_balancer_write_handlers.dart` | Flutter 原生写通道已按 `{websiteID, name}` 调用 `deleteWebsiteLoadBalancer` |
+
+**改动**（`website_load_balancer_page.dart`）：
+
+- 卡片改为按上游展示：标题为 `name`，副标题为 `调度算法: <本地化算法>`（`default`/`ip_hash`/`least_conn` 映射到 `websitesLoadBalanceAlgorithm*` 既有键，未知值原样显示），`AppCard.child` 逐行列出每台上游服务器。
+- 服务器行按前端表格规则组合：地址 + 非零 `weight` + 非零 `failTimeout`（带单位）+ 非零 `maxFails` + 非零 `maxConns` + 非空 `flag`（`backup`/`down` 映射到既有策略文案）；值为 0 或空策略不展示。
+- 删除改为 `{'websiteID': widget.websiteId, 'name': name}`；菜单选中后先经 `ConfirmActionSheetWidget` 二次确认（`deleteConfirmTitle` / `deleteCannotUndoMessage` / `commonDelete`），取消不发请求。
+- 行内菜单 tooltip 使用上游名称 `commonActionsMenu(name)`。
+
+**测试**：`website_domain_list_cards_test.dart` 的负载均衡组同步到真实返回结构：数据用例断言上游名、算法副标题、三台服务器的摘要行、0 值隐藏、行标识 tooltip；中文用例断言算法与参数标签；删除用例断言确认弹窗与 `{'websiteID': 1, 'name': 'app_upstream'}` 请求体、刷新后剩一张卡；新增取消删除不发送请求用例。替身仓库的删除逻辑由按 `id` 过滤改为按 `name` 过滤。`test/features/websites` 由 130 例增到 131 例。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `flutter test test/features/websites` | 131 例通过 |
+| `run_all_guards` | 30 项通过、0 失败，22.0 秒 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，104.5 秒 |
+| `test_runner ui` | 1003 通过、0 跳过、0 失败，85.1 秒 |
+
+**已知范围**：Flutter 轨道该页仍只有列表与删除；1Panel 前端的创建、编辑与源文件编辑入口在 Apple 原生轨道已有实现（`WebsiteLoadBalancerStore`），Flutter 轨道尚未补齐，属于功能缺口，不在本轮修正范围。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2876,8 +2909,8 @@ Goal 2.2 的遗留项，接 E-93 之后收网站族。原状：SSL 账户、SSL 
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近五次 133.4 / 136.9 / 169.4 / 151.1 / **106.7** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，86 至 116 秒，用例 1002 通过（E-30、E-63、E-89、E-91、E-94） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近六次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / **104.5** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，85 至 116 秒，用例 1003 通过（E-30、E-63、E-89、E-91、E-94、E-95） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
