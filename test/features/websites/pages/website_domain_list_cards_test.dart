@@ -6,7 +6,6 @@ import 'package:onepanel_client/core/services/websites/website_domain_service.da
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
-import 'package:onepanel_client/data/repositories/website_config_repository.dart';
 import 'package:onepanel_client/features/websites/pages/website_auth_basic_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_domain_management_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_load_balancer_page.dart';
@@ -19,99 +18,7 @@ import 'package:onepanel_client/shared/widgets/operations/module_empty_state_wid
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
 
-/// 网站条目卡数据替身：提供固定的负载均衡、重定向与基础认证数据。
-class _FakeWebsiteConfigRepository extends WebsiteConfigRepository {
-  _FakeWebsiteConfigRepository({
-    List<Map<String, dynamic>>? loadBalancers,
-    List<Map<String, dynamic>>? redirectRules,
-    List<Map<String, dynamic>>? authUsers,
-    this.failLoad = false,
-    this.pendingLoadBalancers,
-    this.pendingRedirectRules,
-    this.pendingAuthConfig,
-  }) : loadBalancers = loadBalancers ?? <Map<String, dynamic>>[],
-       redirectRules = redirectRules ?? <Map<String, dynamic>>[],
-       authUsers = authUsers ?? <Map<String, dynamic>>[];
-
-  List<Map<String, dynamic>> loadBalancers;
-  List<Map<String, dynamic>> redirectRules;
-  List<Map<String, dynamic>> authUsers;
-  bool failLoad;
-  final Completer<List<Map<String, dynamic>>>? pendingLoadBalancers;
-  final Completer<List<Map<String, dynamic>>>? pendingRedirectRules;
-  final Completer<Map<String, dynamic>>? pendingAuthConfig;
-  final List<Map<String, dynamic>> deletedBalancers = <Map<String, dynamic>>[];
-  final List<int> deletedRedirectRules = <int>[];
-  final List<Map<String, dynamic>> authUpdates = <Map<String, dynamic>>[];
-
-  @override
-  Future<List<Map<String, dynamic>>> getWebsiteLoadBalancers(
-    int websiteId,
-  ) async {
-    if (pendingLoadBalancers != null) {
-      return pendingLoadBalancers!.future;
-    }
-    if (failLoad) {
-      throw Exception('load balancer load failed');
-    }
-    return List<Map<String, dynamic>>.of(loadBalancers);
-  }
-
-  @override
-  Future<void> deleteWebsiteLoadBalancer(Map<String, dynamic> request) async {
-    deletedBalancers.add(request);
-    loadBalancers = loadBalancers
-        .where((item) => item['name'] != request['name'])
-        .toList(growable: false);
-  }
-
-  @override
-  Future<List<Map<String, dynamic>>> getRedirectRules(int websiteId) async {
-    if (pendingRedirectRules != null) {
-      return pendingRedirectRules!.future;
-    }
-    if (failLoad) {
-      throw Exception('redirect load failed');
-    }
-    return List<Map<String, dynamic>>.of(redirectRules);
-  }
-
-  @override
-  Future<void> deleteRedirectRule({
-    required int websiteId,
-    required int ruleId,
-  }) async {
-    deletedRedirectRules.add(ruleId);
-    redirectRules = redirectRules
-        .where((item) => item['id'] != ruleId)
-        .toList(growable: false);
-  }
-
-  @override
-  Future<Map<String, dynamic>> getWebsiteAuthConfig(
-    Map<String, dynamic> request,
-  ) async {
-    if (pendingAuthConfig != null) {
-      return pendingAuthConfig!.future;
-    }
-    if (failLoad) {
-      throw Exception('auth load failed');
-    }
-    return <String, dynamic>{
-      'data': List<Map<String, dynamic>>.of(authUsers),
-    };
-  }
-
-  @override
-  Future<void> updateWebsiteAuthConfig(Map<String, dynamic> request) async {
-    authUpdates.add(request);
-    if (request['operate'] == 'delete') {
-      authUsers = authUsers
-          .where((item) => item['id'] != request['id'])
-          .toList(growable: false);
-    }
-  }
-}
+import 'website_config_test_support.dart';
 
 /// 域名管理页数据替身：维持域名列表、SSL 开关与增删结果。
 class _FakeWebsiteDomainService extends WebsiteDomainService {
@@ -224,31 +131,6 @@ const List<Map<String, dynamic>> _loadBalancerEntries = <Map<String, dynamic>>[
   },
 ];
 
-const List<Map<String, dynamic>> _redirectEntries = <Map<String, dynamic>>[
-  <String, dynamic>{
-    'id': 11,
-    'source': '/old',
-    'target': 'https://example.com/new',
-    'type': 301,
-  },
-  <String, dynamic>{
-    'id': 12,
-    'source': '/blog',
-    'target': 'https://example.com/news',
-    'type': 302,
-  },
-];
-
-const List<WebsiteDomain> _domainEntries = <WebsiteDomain>[
-  WebsiteDomain(id: 1, domain: 'example.com', port: 80, ssl: false),
-  WebsiteDomain(id: 2, domain: 'api.example.com', port: 443, ssl: true),
-];
-
-const List<Map<String, dynamic>> _authUserEntries = <Map<String, dynamic>>[
-  <String, dynamic>{'id': 21, 'username': 'alice', 'remark': 'ops'},
-  <String, dynamic>{'id': 22, 'username': 'bob', 'remark': 'dev'},
-];
-
 Future<void> _pumpPage(
   WidgetTester tester,
   Widget page, {
@@ -279,7 +161,7 @@ void main() {
         WebsiteLoadBalancerPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(
+          repository: FakeWebsiteConfigRepository(
             pendingLoadBalancers: pending,
           ),
         ),
@@ -297,7 +179,7 @@ void main() {
         WebsiteLoadBalancerPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(
+          repository: FakeWebsiteConfigRepository(
             loadBalancers: _loadBalancerEntries,
           ),
         ),
@@ -359,7 +241,7 @@ void main() {
         WebsiteLoadBalancerPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(
+          repository: FakeWebsiteConfigRepository(
             loadBalancers: _loadBalancerEntries,
           ),
         ),
@@ -384,7 +266,7 @@ void main() {
     });
 
     testWidgets('未知调度算法回落默认文案，不显示原始取值', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
+      final repository = FakeWebsiteConfigRepository(
         loadBalancers: <Map<String, dynamic>>[
           <String, dynamic>{
             'name': 'custom_upstream',
@@ -415,7 +297,7 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      final repository = _FakeWebsiteConfigRepository(
+      final repository = FakeWebsiteConfigRepository(
         loadBalancers: <Map<String, dynamic>>[
           <String, dynamic>{
             'name': 'app_upstream',
@@ -461,7 +343,7 @@ void main() {
         WebsiteLoadBalancerPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(),
+          repository: FakeWebsiteConfigRepository(),
         ),
       );
 
@@ -471,7 +353,7 @@ void main() {
     });
 
     testWidgets('加载失败使用标准错误态并可重试', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
+      final repository = FakeWebsiteConfigRepository(
         loadBalancers: _loadBalancerEntries,
         failLoad: true,
       );
@@ -499,7 +381,7 @@ void main() {
     });
 
     testWidgets('行标识菜单经确认后按 websiteID 与 name 删除上游', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
+      final repository = FakeWebsiteConfigRepository(
         loadBalancers: _loadBalancerEntries,
       );
       await _pumpPage(
@@ -533,7 +415,7 @@ void main() {
     });
 
     testWidgets('取消删除确认不发送请求', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
+      final repository = FakeWebsiteConfigRepository(
         loadBalancers: _loadBalancerEntries,
       );
       await _pumpPage(
@@ -568,7 +450,7 @@ void main() {
         WebsiteRedirectPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(
+          repository: FakeWebsiteConfigRepository(
             pendingRedirectRules: pending,
           ),
         ),
@@ -580,26 +462,32 @@ void main() {
       expect(find.byType(AppCard), findsNothing);
     });
 
-    testWidgets('有数据时用 AppCard 渲染源路径、目标地址与行标识菜单', (tester) async {
+    testWidgets('有数据时用 AppCard 按上游结构渲染名称、来源与目标地址', (tester) async {
       await _pumpPage(
         tester,
         WebsiteRedirectPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(
-            redirectRules: _redirectEntries,
+          repository: FakeWebsiteConfigRepository(
+            redirectRules: kRedirectEntries,
           ),
         ),
       );
 
       expect(find.byType(AppCard), findsNWidgets(2));
       expect(find.byType(Card), findsNWidgets(2), reason: '卡片只由 AppCard 提供');
-      expect(find.text('/old'), findsOneWidget);
-      expect(find.text('-> https://example.com/new (301)'), findsOneWidget);
-      expect(find.text('/blog'), findsOneWidget);
-      expect(find.text('-> https://example.com/news (302)'), findsOneWidget);
-      expect(find.byTooltip('Actions for /old'), findsOneWidget);
-      expect(find.byTooltip('Actions for /blog'), findsOneWidget);
+      expect(find.text('old-domain'), findsOneWidget);
+      expect(
+        find.text('old.example.com -> https://example.com/new (301)'),
+        findsOneWidget,
+      );
+      expect(find.text('blog-path'), findsOneWidget);
+      expect(
+        find.text('/blog -> https://example.com/news (302)'),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Actions for old-domain'), findsOneWidget);
+      expect(find.byTooltip('Actions for blog-path'), findsOneWidget);
 
       final badges = tester
           .widgetList<SectionEntryIconBadge>(
@@ -623,7 +511,7 @@ void main() {
         WebsiteRedirectPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(),
+          repository: FakeWebsiteConfigRepository(),
         ),
       );
 
@@ -633,8 +521,8 @@ void main() {
     });
 
     testWidgets('加载失败使用标准错误态并可重试', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
-        redirectRules: _redirectEntries,
+      final repository = FakeWebsiteConfigRepository(
+        redirectRules: kRedirectEntries,
         failLoad: true,
       );
       await _pumpPage(
@@ -660,8 +548,8 @@ void main() {
     });
 
     testWidgets('删除菜单打开确认弹窗，确认后调用删除并刷新', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
-        redirectRules: _redirectEntries,
+      final repository = FakeWebsiteConfigRepository(
+        redirectRules: kRedirectEntries,
       );
       await _pumpPage(
         tester,
@@ -672,28 +560,34 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('Actions for /old'));
+      await tester.tap(find.byTooltip('Actions for old-domain'));
       await tester.pumpAndSettle();
+      expect(find.text('Edit'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
       expect(find.byType(ListTile), findsNothing);
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Confirm Deletion'), findsOneWidget);
-      expect(find.text('This action cannot be undone.'), findsOneWidget);
+      expect(find.text('Delete redirect'), findsOneWidget);
+      expect(find.text('Delete redirect old-domain?'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 
-      expect(repository.deletedRedirectRules, <int>[11]);
+      final deleteRequest = repository.redirectUpdates.single;
+      expect(deleteRequest['websiteID'], 1);
+      expect(deleteRequest['operate'], 'delete');
+      expect(deleteRequest['name'], 'old-domain');
+      expect(deleteRequest['type'], 'domain');
+      expect(deleteRequest['domains'], <String>['old.example.com']);
       expect(find.byType(AppCard), findsOneWidget);
-      expect(find.text('/old'), findsNothing);
-      expect(find.text('/blog'), findsOneWidget);
+      expect(find.text('old-domain'), findsNothing);
+      expect(find.text('blog-path'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('取消确认弹窗不删除规则', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
-        redirectRules: _redirectEntries,
+      final repository = FakeWebsiteConfigRepository(
+        redirectRules: kRedirectEntries,
       );
       await _pumpPage(
         tester,
@@ -704,17 +598,178 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('Actions for /blog'));
+      await tester.tap(find.byTooltip('Actions for blog-path'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      expect(find.text('Confirm Deletion'), findsOneWidget);
+      expect(find.text('Delete redirect'), findsOneWidget);
 
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      expect(repository.deletedRedirectRules, isEmpty);
+      expect(repository.redirectUpdates, isEmpty);
       expect(find.byType(AppCard), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('悬浮按钮创建域名重定向并提交上游请求体', (tester) async {
+      final repository = FakeWebsiteConfigRepository();
+      await _pumpPage(
+        tester,
+        WebsiteRedirectPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Add Redirect'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(TextField), findsNWidgets(3));
+
+      await tester.enterText(find.byType(TextField).at(0), 'new-domain');
+      await tester.enterText(
+        find.byType(TextField).at(1),
+        'new.example.com\nnew2.example.com',
+      );
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'https://example.com/new',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      final request = repository.redirectUpdates.single;
+      expect(request['websiteID'], 1);
+      expect(request['operate'], 'create');
+      expect(request['name'], 'new-domain');
+      expect(request['type'], 'domain');
+      expect(request['redirect'], '301');
+      expect(
+        request['domains'],
+        <String>['new.example.com', 'new2.example.com'],
+      );
+      expect(request['target'], 'https://example.com/new');
+      expect(request['keepPath'], isTrue);
+      expect(find.text('new-domain'), findsOneWidget);
+      expect(
+        find.textContaining('new.example.com, new2.example.com'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('重定向表单校验必填项并保留输入', (tester) async {
+      final repository = FakeWebsiteConfigRepository();
+      await _pumpPage(
+        tester,
+        WebsiteRedirectPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(2), '');
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Name is required.'), findsOneWidget);
+      expect(find.text('At least one domain is required.'), findsOneWidget);
+      expect(find.text('Target URL is required.'), findsOneWidget);
+      expect(repository.redirectUpdates, isEmpty);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('编辑菜单打开表单，名称与类型固定并可保存', (tester) async {
+      final repository = FakeWebsiteConfigRepository(
+        redirectRules: kRedirectEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteRedirectPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Actions for old-domain'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Redirect'), findsOneWidget);
+      final nameField = tester.widget<TextField>(find.byType(TextField).at(0));
+      expect(nameField.enabled, isFalse);
+      expect(nameField.controller?.text, 'old-domain');
+
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'https://example.com/changed',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      final request = repository.redirectUpdates.single;
+      expect(request['operate'], 'edit');
+      expect(request['name'], 'old-domain');
+      expect(request['type'], 'domain');
+      expect(request['target'], 'https://example.com/changed');
+      expect(
+        find.textContaining('https://example.com/changed'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('404 类型自动使用 404 名称并支持站点根路径开关', (tester) async {
+      final repository = FakeWebsiteConfigRepository();
+      await _pumpPage(
+        tester,
+        WebsiteRedirectPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('404').last);
+      await tester.pumpAndSettle();
+
+      final nameField = tester.widget<TextField>(find.byType(TextField).at(0));
+      expect(nameField.controller?.text, '404');
+      expect(nameField.enabled, isFalse);
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.text('Redirect site root to this rule'), findsOneWidget);
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      final request = repository.redirectUpdates.single;
+      expect(request['name'], '404');
+      expect(request['type'], '404');
+      expect(request['redirectRoot'], isTrue);
+      expect(request.containsKey('domains'), isFalse);
+      expect(request.containsKey('path'), isFalse);
       expect(tester.takeException(), isNull);
     });
   });
@@ -742,7 +797,7 @@ void main() {
     testWidgets('有数据时用 AppCard 渲染端口、主域名标记与行标识菜单', (tester) async {
       final provider = WebsiteDomainProvider(
         websiteId: 1,
-        service: _FakeWebsiteDomainService(domains: _domainEntries),
+        service: _FakeWebsiteDomainService(domains: kDomainEntries),
       );
       await provider.loadDomains();
       await _pumpPage(
@@ -801,7 +856,7 @@ void main() {
 
     testWidgets('加载失败使用标准错误态并可重试', (tester) async {
       final service = _FakeWebsiteDomainService(
-        domains: _domainEntries,
+        domains: kDomainEntries,
         failLoad: true,
       );
       final provider = WebsiteDomainProvider(websiteId: 1, service: service);
@@ -826,7 +881,7 @@ void main() {
     });
 
     testWidgets('切换 SSL 开关调用服务并刷新状态', (tester) async {
-      final service = _FakeWebsiteDomainService(domains: _domainEntries);
+      final service = _FakeWebsiteDomainService(domains: kDomainEntries);
       final provider = WebsiteDomainProvider(websiteId: 1, service: service);
       await provider.loadDomains();
       await _pumpPage(
@@ -856,7 +911,7 @@ void main() {
 
     testWidgets('已有域名时切换 SSL 失败仍显示错误 Toast 并保留列表', (tester) async {
       final service = _FakeWebsiteDomainService(
-        domains: _domainEntries,
+        domains: kDomainEntries,
         failMutation: true,
       );
       final provider = WebsiteDomainProvider(websiteId: 1, service: service);
@@ -878,7 +933,7 @@ void main() {
     });
 
     testWidgets('编辑菜单打开编辑表单，删除菜单确认后删除并刷新', (tester) async {
-      final service = _FakeWebsiteDomainService(domains: _domainEntries);
+      final service = _FakeWebsiteDomainService(domains: kDomainEntries);
       final provider = WebsiteDomainProvider(websiteId: 1, service: service);
       await provider.loadDomains();
       await _pumpPage(
@@ -927,7 +982,7 @@ void main() {
     testWidgets('悬浮按钮保留新增域名表单', (tester) async {
       final provider = WebsiteDomainProvider(
         websiteId: 1,
-        service: _FakeWebsiteDomainService(domains: _domainEntries),
+        service: _FakeWebsiteDomainService(domains: kDomainEntries),
       );
       await provider.loadDomains();
       await _pumpPage(
@@ -956,7 +1011,7 @@ void main() {
         WebsiteAuthBasicPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(
+          repository: FakeWebsiteConfigRepository(
             pendingAuthConfig: pending,
           ),
         ),
@@ -974,8 +1029,8 @@ void main() {
         WebsiteAuthBasicPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(
-            authUsers: _authUserEntries,
+          repository: FakeWebsiteConfigRepository(
+            authUsers: kAuthUserEntries,
           ),
         ),
       );
@@ -989,6 +1044,11 @@ void main() {
       expect(find.text('dev'), findsOneWidget);
       expect(find.byTooltip('Actions for alice'), findsOneWidget);
       expect(find.byTooltip('Actions for bob'), findsOneWidget);
+      final enableTile = tester.widget<SwitchListTile>(
+        find.byType(SwitchListTile),
+      );
+      expect(enableTile.value, isTrue, reason: '响应 enable 字段控制全局开关');
+      expect(enableTile.onChanged, isNotNull);
 
       final badges = tester
           .widgetList<SectionEntryIconBadge>(
@@ -1012,7 +1072,7 @@ void main() {
         WebsiteAuthBasicPage(
           websiteId: 1,
           displayName: 'demo',
-          repository: _FakeWebsiteConfigRepository(),
+          repository: FakeWebsiteConfigRepository(),
         ),
       );
 
@@ -1022,8 +1082,8 @@ void main() {
     });
 
     testWidgets('加载失败使用标准错误态并可重试', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
-        authUsers: _authUserEntries,
+      final repository = FakeWebsiteConfigRepository(
+        authUsers: kAuthUserEntries,
         failLoad: true,
       );
       await _pumpPage(
@@ -1049,8 +1109,8 @@ void main() {
     });
 
     testWidgets('行标识菜单经确认后删除并刷新列表', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
-        authUsers: _authUserEntries,
+      final repository = FakeWebsiteConfigRepository(
+        authUsers: kAuthUserEntries,
       );
       await _pumpPage(
         tester,
@@ -1064,17 +1124,27 @@ void main() {
       await tester.tap(find.byTooltip('Actions for alice'));
       await tester.pumpAndSettle();
       expect(find.text('Delete'), findsOneWidget);
-      expect(find.byType(ListTile), findsNothing);
 
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      expect(find.text('Confirm Deletion'), findsOneWidget);
-      expect(find.text('This action cannot be undone.'), findsOneWidget);
+      expect(find.text('Delete'), findsWidgets);
+      expect(
+        find.text('Delete this basic authentication user? '
+            'This cannot be undone.'),
+        findsOneWidget,
+      );
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 
       expect(repository.authUpdates, <Map<String, dynamic>>[
-        <String, dynamic>{'websiteId': 1, 'id': 21, 'operate': 'delete'},
+        <String, dynamic>{
+          'websiteID': 1,
+          'operate': 'delete',
+          'scope': 'root',
+          'username': 'alice',
+          'password': '',
+          'remark': 'ops',
+        },
       ]);
       expect(find.byType(AppCard), findsOneWidget);
       expect(find.text('alice'), findsNothing);
@@ -1083,8 +1153,8 @@ void main() {
     });
 
     testWidgets('基础认证删除取消时不发送请求', (tester) async {
-      final repository = _FakeWebsiteConfigRepository(
-        authUsers: _authUserEntries,
+      final repository = FakeWebsiteConfigRepository(
+        authUsers: kAuthUserEntries,
       );
       await _pumpPage(
         tester,
@@ -1099,7 +1169,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      expect(find.text('Confirm Deletion'), findsOneWidget);
+      expect(
+        find.text('Delete this basic authentication user? '
+            'This cannot be undone.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -1107,6 +1181,202 @@ void main() {
       expect(repository.authUpdates, isEmpty);
       expect(find.byType(AppCard), findsNWidgets(2));
       expect(find.text('alice'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('悬浮按钮创建基础认证用户并提交上游请求体', (tester) async {
+      final repository = FakeWebsiteConfigRepository();
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Add user'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(TextField), findsNWidgets(3));
+
+      await tester.enterText(find.byType(TextField).at(0), 'carol');
+      await tester.enterText(find.byType(TextField).at(1), r'Passw0rd!');
+      await tester.enterText(find.byType(TextField).at(2), 'qa');
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(repository.authUpdates, <Map<String, dynamic>>[
+        <String, dynamic>{
+          'websiteID': 1,
+          'operate': 'create',
+          'scope': 'root',
+          'username': 'carol',
+          'password': r'Passw0rd!',
+          'remark': 'qa',
+        },
+      ]);
+      expect(find.text('carol'), findsOneWidget);
+      expect(find.text('qa'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('基础认证表单校验用户名、密码规则与随机密码', (tester) async {
+      final repository = FakeWebsiteConfigRepository();
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+      expect(find.text('Username is required.'), findsOneWidget);
+      expect(find.text('Password is required.'), findsOneWidget);
+      expect(repository.authUpdates, isEmpty);
+
+      await tester.enterText(find.byType(TextField).at(0), 'carol');
+      await tester.enterText(find.byType(TextField).at(1), 'bad pass');
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Password may only contain letters, digits and '
+          r'_-.@$!%*?& (max 72 characters).',
+        ),
+        findsOneWidget,
+      );
+      expect(repository.authUpdates, isEmpty);
+
+      await tester.tap(find.byTooltip('Random'));
+      await tester.pumpAndSettle();
+      final password = tester
+          .widget<TextField>(find.byType(TextField).at(1))
+          .controller
+          ?.text;
+      expect(password, hasLength(16));
+      expect(
+        RegExp(r'^[A-Za-z0-9]{16}$').hasMatch(password ?? ''),
+        isTrue,
+        reason: '随机密码取自上游字符集',
+      );
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('编辑菜单打开表单，用户名固定并重置密码与备注', (tester) async {
+      final repository = FakeWebsiteConfigRepository(
+        authUsers: kAuthUserEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Actions for alice'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Edit'), findsWidgets);
+      expect(
+        find.text('The password cannot be echoed. Editing resets the password.'),
+        findsOneWidget,
+      );
+      final usernameField = tester.widget<TextField>(
+        find.byType(TextField).at(0),
+      );
+      expect(usernameField.enabled, isFalse);
+      expect(usernameField.controller?.text, 'alice');
+      expect(
+        tester.widget<TextField>(find.byType(TextField).at(1)).controller?.text,
+        isEmpty,
+      );
+
+      await tester.enterText(find.byType(TextField).at(1), r'NewPass1!');
+      await tester.enterText(find.byType(TextField).at(2), 'ops2');
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(repository.authUpdates, <Map<String, dynamic>>[
+        <String, dynamic>{
+          'websiteID': 1,
+          'operate': 'edit',
+          'scope': 'root',
+          'username': 'alice',
+          'password': r'NewPass1!',
+          'remark': 'ops2',
+        },
+      ]);
+      expect(find.text('ops2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('全局开关经确认后写入 enable 或 disable 并刷新', (tester) async {
+      final repository = FakeWebsiteConfigRepository(
+        authUsers: kAuthUserEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Disable basic authentication for this website?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(repository.authUpdates, isEmpty);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(repository.authUpdates, <Map<String, dynamic>>[
+        <String, dynamic>{
+          'websiteID': 1,
+          'operate': 'disable',
+          'scope': 'root',
+          'username': '',
+          'password': '',
+          'remark': '',
+        },
+      ]);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+        reason: '保存后重新加载 enable 字段',
+      );
       expect(tester.takeException(), isNull);
     });
   });
