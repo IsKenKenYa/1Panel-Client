@@ -175,21 +175,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             child: InkWell(
                               borderRadius: BorderRadius.circular(99),
                               onTap: () => _goToPage(i),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 12,
-                                ),
-                                child: AnimatedContainer(
-                                  duration: AppDesignTokens.motionNormal,
-                                  curve: AppDesignTokens.motionEmphasized,
-                                  height: 8,
-                                  width: i == _index ? 28 : 8,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(99),
-                                    color: i == _index
-                                        ? scheme.primary
-                                        : scheme.outlineVariant,
+                              // 命中区固定 48x48 逻辑像素，指示点居中显示并保持 8 像素高度；
+                              // 指示点宽度切换时行宽不变，点按区域不会互相重叠。
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: Center(
+                                  child: AnimatedContainer(
+                                    duration: AppDesignTokens.motionNormal,
+                                    curve: AppDesignTokens.motionEmphasized,
+                                    height: 8,
+                                    width: i == _index ? 28 : 8,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(99),
+                                      color: i == _index
+                                          ? scheme.primary
+                                          : scheme.outlineVariant,
+                                    ),
                                   ),
                                 ),
                               ),
