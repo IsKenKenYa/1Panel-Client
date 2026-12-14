@@ -37,6 +37,12 @@ const Set<String> _legacyOversizedFiles = <String>{};
 
 const Set<String> _legacyDirectApiImportFiles = <String>{};
 
+/// 语义状态色必须走 AppDesignTokens 或 ColorScheme；仅主题种子色板与图表参考线序列保留 Material 命名色。
+const Set<String> _rawStatusColorAllowedFiles = <String>{
+  'lib/features/settings/pages/theme_settings_page.dart',
+  'lib/features/monitoring/widgets/monitor_chart.dart',
+};
+
 const Map<String, int> _rawUiBaselineCeilings = <String, int>{
   'Card(': 104,
   'ListTile(': 114,
@@ -54,6 +60,9 @@ final RegExp _repoDirectHttpPattern = RegExp(r'\bclient\.(?:get|post|put|delete)
 final RegExp _rawCardPattern = RegExp(r'\bCard\s*\(');
 final RegExp _rawListTilePattern = RegExp(r'\bListTile\s*\(');
 final RegExp _rawScaffoldPattern = RegExp(r'\bScaffold\s*\(');
+final RegExp _rawStatusColorPattern = RegExp(
+  r'\bColors\.(?:red|green|orange|amber|redAccent|blue|indigo|teal|cyan|lightBlue|lightGreen|lime|yellow|deepOrange|pink|purple|deepPurple|brown|blueGrey|grey)\b',
+);
 final RegExp _directApiImportPattern = RegExp(r'''import\s+['"].*api/v2/''');
 final RegExp _directDioImportPattern = RegExp(
   r'''import\s+['"]package:dio/dio\.dart['"]''',
@@ -124,6 +133,18 @@ void main() {
             _rawSnackBarPattern.hasMatch(lines[i])) {
           failures.add(
             '$path:${i + 1} 禁止直接调用 ScaffoldMessenger.of 或构造 SnackBar，请使用 SnackBarUtils',
+          );
+        }
+      }
+    }
+
+    if ((path.startsWith('lib/features/') || path.startsWith('lib/pages/')) &&
+        !_rawStatusColorAllowedFiles.contains(path)) {
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (_rawStatusColorPattern.hasMatch(lines[i])) {
+          failures.add(
+            '$path:${i + 1} 禁止直接使用 Material 状态命名色，请改用 AppDesignTokens 或 ColorScheme',
           );
         }
       }
