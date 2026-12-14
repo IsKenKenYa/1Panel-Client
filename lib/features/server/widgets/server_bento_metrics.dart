@@ -568,26 +568,28 @@ class _ArcGaugeTile extends StatelessWidget {
             child: SizedBox(
               width: 66,
               height: 42,
-              child: CustomPaint(
-                painter: _SemiArcGaugePainter(
-                  fraction: percent == null
-                      ? 0
-                      : (percent! / 100).clamp(0.0, 1.0),
-                  activeColor: color,
-                  trackColor: scheme.surfaceContainerHighest,
-                ),
-                child: Align(
-                  alignment: const Alignment(0, 0.72),
-                  child: Text(
-                    valueText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: percent == null
-                          ? scheme.onSurfaceVariant
-                          : scheme.onSurface,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _SemiArcGaugePainter(
+                    fraction: percent == null
+                        ? 0
+                        : (percent! / 100).clamp(0.0, 1.0),
+                    activeColor: color,
+                    trackColor: scheme.surfaceContainerHighest,
+                  ),
+                  child: Align(
+                    alignment: const Alignment(0, 0.72),
+                    child: Text(
+                      valueText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: percent == null
+                            ? scheme.onSurfaceVariant
+                            : scheme.onSurface,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
