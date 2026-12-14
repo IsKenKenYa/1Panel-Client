@@ -1176,6 +1176,33 @@ startupBench engineReady=6ms settingsReady=56ms firstFrame=56ms postFrameReady=5
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，112.6 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，82.3 秒 |
 
+### E-46 收尾剩余六处行内菜单（2026-12-14）
+
+| 位置 | 传入名称 |
+| --- | --- |
+| AI 模型卡 | 模型名 |
+| AI MCP 服务卡 | 服务名 |
+| AI 渠道账户行 | 账户名 |
+| AI 插件行 | 插件名 |
+| DPanel 面板容器卡 | 容器名 |
+| 服务器操作菜单 | 服务器名 |
+
+服务器操作菜单是可复用组件，新增必填参数 `serverName`，两处调用方（详情页与卡片）分别传入配置名。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| AI、服务器、共享组件用例 | 191 例通过（改动前后同为 191） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，130.8 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，93.9 秒 |
+
+**行内菜单改造三批完成后的现状**：已带行标识的菜单共 21 处。剩余 13 个文件里的 `commonMore` 大部分是页面级工具栏、抽屉入口与模块导航单例，一屏只有一个，同名无歧义。
+
+有一处待下轮确认：`lib/features/files/transfer_manager_page_download_tile_part.dart` 的 `commonMore` 从命名看像是每个下载条目的菜单，若确认是行内菜单，需要一并补标识。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
