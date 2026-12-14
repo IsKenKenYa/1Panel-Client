@@ -2570,6 +2570,37 @@ Goal 1 的最后一项。用 Pub Workspaces 把零 UI 依赖的基础设施抽�
 | `test_runner ui` | 901 通过、0 跳过、0 失败 |
 | `flutter build macos --debug` | 通过（workspace 未影响原生构建） |
 
+### E-87 抽出第二个工作区包 kenpanel_design_tokens（2026-12-14）
+
+上一轮留下的令牌包。生成物与生成器、守卫、主题引用四处要一起改，本轮一次收口。
+
+**改动**：
+
+| 项目 | 内容 |
+| --- | --- |
+| 新增包 | `packages/kenpanel_design_tokens/`，`pubspec.yaml` 带 `resolution: workspace`，依赖 flutter sdk |
+| 生成物迁移 | `lib/core/theme/generated_design_tokens.dart` → `packages/kenpanel_design_tokens/lib/generated_design_tokens.dart`（44 条常量） |
+| 生成器 | `generatedRelativePath` 改为新路径，注释同步 |
+| 根 `pubspec.yaml` | 工作区成员与路径依赖各加一项 |
+| 引用更新 | `app_design_tokens.dart` 改为 `package:kenpanel_design_tokens/generated_design_tokens.dart`；守卫脚本路径由生成器常量提供，无需改逻辑 |
+
+**为什么只搬生成物**：`metric_colors.dart` 依赖 `AppDesignTokens`（它再依赖生成物），把度量色一起搬需要连带搬主题常量，收益小于改动面。生成物是纯常量、依赖只有 `flutter/material.dart`，是这一层里最干净的边界。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter pub get` | 解析成功 |
+| `dart run tool/generate_design_tokens.dart` | 生成到新路径，44 条常量 |
+| `check_design_tokens` | 设计令牌一致，逐字节比对通过 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+| `flutter build macos --debug` | 通过 |
+
+工作区现在有两个成员包，都验证过单次 `pub get`、静态分析、双门禁与原生构建。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
