@@ -22,12 +22,16 @@ from datetime import datetime
 from pathlib import Path
 
 from analyze_module_api import (
+    KEYWORD_EXCLUDE_MATCHERS,
+    KEYWORD_MATCHERS,
     OPENAPI_FILE,
     collect_endpoint_signatures,
     extract_module_apis,
     get_all_supported_keywords,
     load_openapi,
 )
+# 与 Swagger 侧共用同一套路径匹配实现，避免两侧判定规则漂移。
+from analyze_module_api import _path_matches
 
 
 SCRIPT_DIR = Path(__file__).parent
@@ -445,6 +449,66 @@ def _load_client_signatures(file_paths):
     return signatures, missing_files
 
 
+_ALL_CLIENT_SIGNATURES = None
+
+
+def _load_all_client_signatures():
+    """扫描 lib/api/v2 下全部客户端文件，返回「签名 -> 贡献文件集合」。
+
+    模块归属按路径判定，与 Swagger 侧使用同一套 KEYWORD_MATCHERS，
+    因此端点实现在哪个客户端文件里不影响归属。
+    """
+    global _ALL_CLIENT_SIGNATURES
+    if _ALL_CLIENT_SIGNATURES is not None:
+        return _ALL_CLIENT_SIGNATURES
+
+    mapping = {}
+    for file_path in sorted(API_V2_DIR.glob('*.dart')):
+        content = file_path.read_text(encoding='utf-8')
+        signatures = set()
+        for pattern in CLIENT_ROUTE_PATTERNS:
+            for groups in pattern.findall(content):
+                if len(groups) == 2:
+                    method, path = groups
+                else:
+                    method, base, suffix = groups
+                    path = f'{base}{suffix}'
+                method_upper = method.upper()
+                if method_upper in METHOD_SET:
+                    signatures.add((method_upper, _normalize_path(path)))
+        for primary, legacy in FALLBACK_PATH_PAIR_PATTERN.findall(content):
+            if primary:
+                signatures.add(('POST', _normalize_path(primary)))
+            if legacy:
+                signatures.add(('POST', _normalize_path(legacy)))
+        for method_upper, path in _scan_template_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
+        for signature in signatures:
+            mapping.setdefault(signature, set()).add(file_path.name)
+
+    _ALL_CLIENT_SIGNATURES = mapping
+    return mapping
+
+
+def _filter_client_signatures(keyword, mapping):
+    """按模块关键字与路径过滤器从全量签名中挑选该模块的客户端端点。"""
+    keyword_lower = keyword.lower()
+    matchers = KEYWORD_MATCHERS.get(keyword_lower, [f'/{keyword_lower}'])
+    exclude_matchers = KEYWORD_EXCLUDE_MATCHERS.get(keyword_lower, [])
+
+    signatures = set()
+    for method, path in mapping:
+        path_lower = path.lower()
+        if not any(_path_matches(path_lower, matcher) for matcher in matchers):
+            continue
+        if any(
+            _path_matches(path_lower, matcher) for matcher in exclude_matchers
+        ):
+            continue
+        signatures.add((method, path))
+    return _apply_module_path_filters(keyword, signatures)
+
+
 _TEMPLATE_METHOD_PATTERN = re.compile(
     r"\.\s*(get|post|put|delete|patch)(?:<[^\(]*>)?\s*\(",
     re.IGNORECASE,
@@ -493,6 +557,16 @@ def _build_result(keyword, openapi_data):
 
     client_signatures, missing_files = _load_client_signatures(client_files)
     client_signatures = _apply_module_path_filters(keyword, client_signatures)
+    all_signatures = _load_all_client_signatures()
+    attributed_signatures = _filter_client_signatures(keyword, all_signatures)
+    client_signatures |= attributed_signatures
+    contributing_files = sorted(
+        {
+            name
+            for signature in attributed_signatures
+            for name in all_signatures.get(signature, ())
+        }
+    )
     allowlist = _normalize_signatures(LEGACY_EXTRA_ALLOWLIST.get(keyword, set()))
     missing_allowlist = _normalize_signatures(
         KNOWN_MISSING_ALLOWLIST.get(keyword, set())
@@ -519,7 +593,10 @@ def _build_result(keyword, openapi_data):
         'status': status,
         'swaggerEndpointCount': len(swagger_signatures),
         'clientEndpointCount': len(client_signatures),
-        'clientFiles': [str(API_V2_DIR / name) for name in client_files],
+        'clientFiles': [
+            str(API_V2_DIR / name)
+            for name in sorted(set(client_files) | set(contributing_files))
+        ],
         'missingClientFiles': missing_files,
         'missingInClient': _to_json_rows(unexpected_missing),
         'allowedMissingInClient': _to_json_rows(
