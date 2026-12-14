@@ -8,6 +8,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
+import 'package:onepanel_client/features/websites/widgets/website_auth_path_form_dialog.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
@@ -36,19 +37,43 @@ class WebsiteAuthBasicPage extends StatefulWidget {
   State<WebsiteAuthBasicPage> createState() => _WebsiteAuthBasicPageState();
 }
 
-class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
+class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage>
+    with SingleTickerProviderStateMixin {
   late final WebsiteConfigRepository _repository;
+  late final TabController _tabController;
+  int _tabIndex = 0;
   List<Map<String, dynamic>> _users = [];
   bool _enabled = false;
   bool _isLoading = true;
   bool _isOperating = false;
   String? _error;
+  List<Map<String, dynamic>> _pathUsers = [];
+  bool _isPathLoading = true;
+  bool _isPathOperating = false;
+  String? _pathError;
 
   @override
   void initState() {
     super.initState();
     _repository = widget.repository ?? WebsiteConfigRepository();
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_onTabChanged);
     _load();
+    _loadPath();
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _onTabChanged() {
+    if (!mounted || _tabIndex == _tabController.index) {
+      return;
+    }
+    setState(() => _tabIndex = _tabController.index);
   }
 
   Future<void> _load() async {
@@ -234,65 +259,275 @@ class _WebsiteAuthBasicPageState extends State<WebsiteAuthBasicPage> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text('${widget.displayName} - ${l10n.websiteAuthBasicTitle}'),
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: <Widget>[
+            Tab(text: l10n.hostAuthScopeGlobal),
+            Tab(text: l10n.hostAuthPathSectionTitle),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: l10n.commonRefresh,
             icon: const Icon(Icons.refresh_outlined),
-            onPressed: _isOperating ? null : _load,
+            onPressed: _isOperating || _isPathOperating
+                ? null
+                : () {
+                    _load();
+                    _loadPath();
+                  },
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'website_auth_basic_create_fab',
-        onPressed: _isOperating || _isLoading ? null : () => _openForm(),
+        onPressed: _tabIndex == 0
+            ? (_isOperating || _isLoading ? null : () => _openForm())
+            : (_isPathOperating || _isPathLoading
+                  ? null
+                  : () => _openPathForm()),
         icon: const Icon(Icons.add_outlined),
-        label: Text(l10n.hostAuthAddUser),
+        label: Text(_tabIndex == 0 ? l10n.hostAuthAddUser : l10n.hostAuthAddPath),
       ),
       body: AdaptiveWidthContainer(
         maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
-        child: Column(
+        child: TabBarView(
+          controller: _tabController,
           children: <Widget>[
-            if (_error == null && !_isLoading)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppDesignTokens.spacingLg,
-                  AppDesignTokens.spacingSm,
-                  AppDesignTokens.spacingLg,
-                  0,
-                ),
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.hostAuthEnableSwitch),
-                  value: _enabled,
-                  onChanged: _isOperating || _users.isEmpty
-                      ? null
-                      : _toggleEnable,
-                ),
-              ),
-            Expanded(
-              child: AsyncStatePageBodyWidget(
-                isLoading: _isLoading,
-                errorMessage: _error,
-                onRetry: _load,
-                child: _users.isEmpty
-                    ? ModuleEmptyStateWidget(
-                        icon: Icons.person_outline,
-                        title: l10n.websiteAuthBasicEmpty,
-                      )
-                    : ListView.separated(
-                        padding: AppDesignTokens.pagePadding +
-                            shellListBottomPadding(context),
-                        itemCount: _users.length,
-                        separatorBuilder: (_, _) => const SizedBox(
-                          height: AppDesignTokens.listCardGap,
-                        ),
-                        itemBuilder: (context, index) =>
-                            _buildUserCard(context, _users[index]),
-                      ),
-              ),
-            ),
+            _buildGlobalTab(context, l10n),
+            _buildPathTab(context, l10n),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildGlobalTab(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      children: <Widget>[
+        if (_error == null && !_isLoading)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppDesignTokens.spacingLg,
+              AppDesignTokens.spacingSm,
+              AppDesignTokens.spacingLg,
+              0,
+            ),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.hostAuthEnableSwitch),
+              value: _enabled,
+              onChanged: _isOperating || _users.isEmpty ? null : _toggleEnable,
+            ),
+          ),
+        Expanded(
+          child: AsyncStatePageBodyWidget(
+            isLoading: _isLoading,
+            errorMessage: _error,
+            onRetry: _load,
+            child: _users.isEmpty
+                ? ModuleEmptyStateWidget(
+                    icon: Icons.person_outline,
+                    title: l10n.websiteAuthBasicEmpty,
+                  )
+                : ListView.separated(
+                    padding:
+                        AppDesignTokens.pagePadding + shellListBottomPadding(context),
+                    itemCount: _users.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppDesignTokens.listCardGap),
+                    itemBuilder: (context, index) =>
+                        _buildUserCard(context, _users[index]),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPathTab(BuildContext context, AppLocalizations l10n) {
+    return AsyncStatePageBodyWidget(
+      isLoading: _isPathLoading,
+      errorMessage: _pathError,
+      onRetry: _loadPath,
+      child: _pathUsers.isEmpty
+          ? ModuleEmptyStateWidget(
+              icon: Icons.lock_outline,
+              title: l10n.hostAuthPathEmpty,
+            )
+          : ListView.separated(
+              padding: AppDesignTokens.pagePadding + shellListBottomPadding(context),
+              itemCount: _pathUsers.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppDesignTokens.listCardGap),
+              itemBuilder: (context, index) =>
+                  _buildPathCard(context, _pathUsers[index]),
+            ),
+    );
+  }
+
+  Future<void> _loadPath() async {
+    setState(() {
+      _isPathLoading = true;
+      _pathError = null;
+    });
+    try {
+      final result = await _repository.getPathAuthConfig({
+        'websiteID': widget.websiteId,
+      });
+      if (mounted) {
+        setState(() {
+          _pathUsers = result
+              .whereType<Map>()
+              .map((entry) => Map<String, dynamic>.from(entry))
+              .toList();
+          _isPathLoading = false;
+        });
+      }
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.auth_basic',
+        'load path auth config failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        setState(() {
+          _pathError = ErrorMessageUtils.userFacingMessage(e);
+          _isPathLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _openPathForm({Map<String, dynamic>? existing}) async {
+    if (_isPathOperating) {
+      return;
+    }
+    final request = await showWebsiteAuthPathFormDialog(
+      context,
+      websiteId: widget.websiteId,
+      existing: existing,
+    );
+    if (request == null || !mounted) {
+      return;
+    }
+    final l10n = context.l10n;
+    final isEdit = request['operate'] == 'edit';
+    setState(() => _isPathOperating = true);
+    try {
+      await _repository.updatePathAuthConfig(request);
+      if (!mounted) {
+        return;
+      }
+      SnackBarUtils.showSuccess(
+        context,
+        isEdit ? l10n.commonSaveSuccess : l10n.commonCreateSuccess,
+      );
+      await _loadPath();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.auth_basic',
+        'save path auth rule failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.hostAuthSaveFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPathOperating = false);
+      }
+    }
+  }
+
+  Future<void> _deletePath(Map<String, dynamic> rule) async {
+    final l10n = context.l10n;
+    final name = rule['name']?.toString() ?? '';
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.commonDelete,
+      message: l10n.hostAuthPathDeleteConfirm.replaceAll('{0}', name),
+      confirmLabel: l10n.commonDelete,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() => _isPathOperating = true);
+    try {
+      await _repository.updatePathAuthConfig(<String, dynamic>{
+        'websiteID': widget.websiteId,
+        'operate': 'delete',
+        'name': name,
+        'path': rule['path']?.toString() ?? '',
+        'username': rule['username']?.toString() ?? '',
+        'password': '',
+        'remark': rule['remark']?.toString() ?? '',
+      });
+      if (!mounted) {
+        return;
+      }
+      SnackBarUtils.showSuccess(context, l10n.hostAuthSaved);
+      await _loadPath();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.auth_basic',
+        'delete path auth rule failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.hostAuthDeleteFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPathOperating = false);
+      }
+    }
+  }
+
+  Widget _buildPathCard(BuildContext context, Map<String, dynamic> rule) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final name = rule['name']?.toString() ?? '';
+    final path = rule['path']?.toString() ?? '';
+    final username = rule['username']?.toString() ?? '';
+    final remark = rule['remark']?.toString() ?? '';
+    final subtitle = remark.isEmpty
+        ? '$path · $username'
+        : '$path · $username · $remark';
+    return AppCard(
+      leading: const SectionEntryIconBadge(
+        icon: Icons.lock_outline,
+        color: AppDesignTokens.accentOrange,
+      ),
+      title: name,
+      subtitle: Text(subtitle),
+      trailing: PopupMenuButton<_AuthBasicRowAction>(
+        tooltip: l10n.commonActionsMenu(name),
+        onSelected: (action) {
+          switch (action) {
+            case _AuthBasicRowAction.edit:
+              _openPathForm(existing: rule);
+            case _AuthBasicRowAction.delete:
+              _deletePath(rule);
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: _AuthBasicRowAction.edit,
+            child: Text(l10n.commonEdit),
+          ),
+          PopupMenuItem(
+            value: _AuthBasicRowAction.delete,
+            child: Text(
+              l10n.commonDelete,
+              style: TextStyle(color: colorScheme.error),
+            ),
+          ),
+        ],
       ),
     );
   }
