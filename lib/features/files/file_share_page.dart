@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
@@ -45,9 +46,16 @@ class _FileSharePageState extends State<FileSharePage> {
   Future<void> _deleteShare(String path) async {
     try {
       await _service.deleteShare(path);
-      if (mounted) SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
-      _loadShares();
-    } catch (e) {
+      if (!mounted) return;
+      SnackBarUtils.showSuccess(context, context.l10n.commonDeleted);
+      await _loadShares();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.files.file_share',
+        'delete share failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
       if (mounted) SnackBarUtils.showError(context, context.l10n.commonDeleteFailed);
     }
   }

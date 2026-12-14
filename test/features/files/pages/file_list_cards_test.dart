@@ -71,14 +71,18 @@ class _ShareService extends FileTransferService {
     this.shares = const <Map<String, dynamic>>[],
     this.fail = false,
     this.pending,
+    this.deletePending,
   });
 
   final List<Map<String, dynamic>> shares;
   bool fail;
   final Completer<List<Map<String, dynamic>>>? pending;
+  final Completer<void>? deletePending;
+  int searchCount = 0;
 
   @override
   Future<List<Map<String, dynamic>>> searchShares() async {
+    searchCount++;
     if (pending != null) {
       return pending!.future;
     }
@@ -86,6 +90,13 @@ class _ShareService extends FileTransferService {
       throw Exception('shares-load-failed');
     }
     return shares;
+  }
+
+  @override
+  Future<void> deleteShare(String path) async {
+    if (deletePending != null) {
+      await deletePending!.future;
+    }
   }
 }
 
@@ -95,16 +106,20 @@ class _HistoryService extends FileTransferService {
     this.history = const <Map<String, dynamic>>[],
     this.fail = false,
     this.pending,
+    this.deletePending,
   });
 
   final List<Map<String, dynamic>> history;
   bool fail;
   final Completer<List<dynamic>>? pending;
+  final Completer<void>? deletePending;
+  int searchCount = 0;
 
   @override
   Future<List<dynamic>> searchHistoryByRequest(
     Map<String, dynamic> request,
   ) async {
+    searchCount++;
     if (pending != null) {
       return pending!.future;
     }
@@ -112,6 +127,13 @@ class _HistoryService extends FileTransferService {
       throw Exception('history-load-failed');
     }
     return history;
+  }
+
+  @override
+  Future<void> deleteHistoryByRequest(Map<String, dynamic> request) async {
+    if (deletePending != null) {
+      await deletePending!.future;
+    }
   }
 }
 
@@ -351,6 +373,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('删除请求挂起期间页面销毁，完成后不刷新也不抛异常', (tester) async {
+      final deletePending = Completer<void>();
+      final service = _ShareService(
+        shares: _shareEntries,
+        deletePending: deletePending,
+      );
+      await _pumpPage(tester, FileSharePage(service: service));
+      expect(service.searchCount, 1);
+
+      await tester.tap(find.byTooltip('Delete').first);
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      deletePending.complete();
+      await tester.pump();
+
+      expect(service.searchCount, 1, reason: '页面销毁后不再调用列表刷新');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('空列表使用标准空态组件', (tester) async {
       await _pumpPage(tester, FileSharePage(service: _ShareService()));
 
@@ -413,6 +454,28 @@ void main() {
       );
       expect(badge.icon, Icons.history);
       expect(badge.color, AppDesignTokens.accentIndigo);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('删除请求挂起期间页面销毁，完成后不刷新也不抛异常', (tester) async {
+      final deletePending = Completer<void>();
+      final service = _HistoryService(
+        history: _historyEntries,
+        deletePending: deletePending,
+      );
+      await _pumpPage(
+        tester,
+        FileHistoryPage(path: '/tmp/demo.txt', service: service),
+      );
+      expect(service.searchCount, 1);
+
+      await tester.tap(find.byTooltip('Delete').first);
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      deletePending.complete();
+      await tester.pump();
+
+      expect(service.searchCount, 1, reason: '页面销毁后不再调用列表刷新');
       expect(tester.takeException(), isNull);
     });
 
