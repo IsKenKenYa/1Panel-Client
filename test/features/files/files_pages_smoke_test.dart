@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/core/services/transfer/transfer_manager.dart';
 import 'package:onepanel_client/features/files/favorites_page.dart';
 import 'package:onepanel_client/features/files/file_history_page.dart';
 import 'package:onepanel_client/features/files/file_permission_page.dart';
@@ -25,6 +26,9 @@ Widget _wrap(Widget child) {
         ChangeNotifierProvider<FilesProvider>(create: (_) => FilesProvider()),
         ChangeNotifierProvider<TransferManagerProvider>(
           create: (_) => TransferManagerProvider(),
+        ),
+        ChangeNotifierProvider<TransferManager>(
+          create: (_) => TransferManager(),
         ),
       ],
       child: child,
@@ -89,6 +93,32 @@ void main() {
     await tester.pump();
 
     expect(find.byType(TransferManagerPage), findsOneWidget);
+  });
+
+  testWidgets('传输管理页在减弱动态下切换动画时长为零', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const MediaQuery(
+          data: MediaQueryData(
+            size: Size(800, 600),
+            disableAnimations: true,
+          ),
+          child: TransferManagerPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final switcher = tester.widget<AnimatedSwitcher>(
+      find.byType(AnimatedSwitcher),
+    );
+    expect(switcher.duration, Duration.zero);
+
+    await tester.tap(find.text('Uploads'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(AnimatedSwitcher), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('上传历史页呈现页面骨架', (tester) async {
