@@ -36,7 +36,10 @@ class ModelFeaturedSection extends StatelessWidget {
             tooltip: l10n.commonRefresh,
             onPressed: provider.featuredLoading
                 ? null
-                : () => provider.loadFeatured(family: provider.featuredFamily),
+                : () => provider.loadFeatured(
+                      family: provider.featuredFamily,
+                      forceRefresh: true,
+                    ),
           ),
         ],
       ),
@@ -325,7 +328,9 @@ class ModelTasksSection extends StatelessWidget {
       action: IconButton(
         icon: const Icon(Icons.refresh_outlined),
         tooltip: l10n.commonRefresh,
-        onPressed: provider.taskLoading ? null : provider.loadTasks,
+        onPressed: provider.taskLoading
+            ? null
+            : () => provider.loadTasks(forceRefresh: true),
       ),
       children: <Widget>[
         if (tasks.isEmpty)
@@ -602,7 +607,9 @@ class ModelLocalSection extends StatelessWidget {
       action: IconButton(
         icon: const Icon(Icons.refresh_outlined),
         tooltip: l10n.commonRefresh,
-        onPressed: provider.localLoading ? null : provider.loadLocalModels,
+        onPressed: provider.localLoading
+            ? null
+            : () => provider.loadLocalModels(forceRefresh: true),
       ),
       children: <Widget>[
         if (models.isEmpty)

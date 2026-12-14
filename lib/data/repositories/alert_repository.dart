@@ -55,6 +55,7 @@ class AlertRepository {
     String? type,
     String? status,
     String? method,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<AlertInfo>>(
@@ -63,6 +64,7 @@ class AlertRepository {
         'search|${type ?? ''}|${status ?? ''}|${method ?? ''}|$page|$pageSize',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi()).searchAlerts(
           AlertSearch(
@@ -103,11 +105,12 @@ class AlertRepository {
 
   // ==================== 目标选项 ====================
 
-  Future<List<AlertDisk>> listDisks() async {
+  Future<List<AlertDisk>> listDisks({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<AlertDisk>>(
       key: _key(serverKey, 'disks'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi()).listAlertDisks();
         return response.data ?? const <AlertDisk>[];
@@ -115,11 +118,12 @@ class AlertRepository {
     );
   }
 
-  Future<List<AlertClam>> listClams() async {
+  Future<List<AlertClam>> listClams({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<AlertClam>>(
       key: _key(serverKey, 'clams'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi()).listAlertClams();
         return response.data ?? const <AlertClam>[];
@@ -127,11 +131,15 @@ class AlertRepository {
     );
   }
 
-  Future<List<AlertCronJob>> listCronJobs({String? type}) async {
+  Future<List<AlertCronJob>> listCronJobs({
+    String? type,
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<AlertCronJob>>(
       key: _key(serverKey, 'cronJobs|${type ?? ''}'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi())
             .listAlertCronJobs(AlertCronJobReq(type: type));
@@ -146,11 +154,13 @@ class AlertRepository {
     int page = 1,
     int pageSize = 20,
     String? status,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<AlertLog>>(
       key: _key(serverKey, 'logs|${status ?? ''}|$page|$pageSize'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi()).searchAlertLogs(
           AlertLogSearch(page: page, pageSize: pageSize, status: status),
@@ -167,11 +177,12 @@ class AlertRepository {
 
   // ==================== 通知渠道 ====================
 
-  Future<List<AlertConfigInfo>> listConfigs() async {
+  Future<List<AlertConfigInfo>> listConfigs({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<AlertConfigInfo>>(
       key: _key(serverKey, 'configs'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi()).listAlertConfigs(
           const AlertConfigFilterReq(excludeTypes: hiddenConfigTypes),
@@ -188,11 +199,13 @@ class AlertRepository {
   Future<PageResult<AlertConfigInfo>> searchConfigs({
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<AlertConfigInfo>>(
       key: _key(serverKey, 'configSearch|$page|$pageSize'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi()).searchAlertConfigs(
           AlertConfigPageReq(page: page, pageSize: pageSize),

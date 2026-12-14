@@ -108,24 +108,27 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     await loadAll();
   }
 
-  Future<void> loadAll() async {
+  Future<void> loadAll({bool forceRefresh = false}) async {
     await Future.wait(<Future<void>>[
-      loadFeatured(),
-      loadTasks(),
-      loadLocalModels(),
+      loadFeatured(forceRefresh: forceRefresh),
+      loadTasks(forceRefresh: forceRefresh),
+      loadLocalModels(forceRefresh: forceRefresh),
     ]);
   }
 
   // ==================== 推荐 ====================
 
-  Future<void> loadFeatured({String? family}) async {
+  Future<void> loadFeatured({String? family, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _featuredLoading = true;
     _featuredError = null;
     _featuredFamily = family;
     notifyListeners();
     try {
-      _featured = await _repository.searchFeatured(family: family);
+      _featured = await _repository.searchFeatured(
+        family: family,
+        forceRefresh: forceRefresh,
+      );
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
         'features.ai.model_downloader',
@@ -245,13 +248,15 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 任务 ====================
 
-  Future<void> loadTasks() async {
+  Future<void> loadTasks({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _taskLoading = true;
     _taskError = null;
     notifyListeners();
     try {
-      final result = await _repository.searchTasks();
+      final result = await _repository.searchTasks(
+        forceRefresh: forceRefresh,
+      );
       _tasks = result.items;
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -294,13 +299,16 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 本地 ====================
 
-  Future<void> loadLocalModels({String? info}) async {
+  Future<void> loadLocalModels({String? info, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _localLoading = true;
     _localError = null;
     notifyListeners();
     try {
-      final result = await _repository.searchLocal(info: info);
+      final result = await _repository.searchLocal(
+        info: info,
+        forceRefresh: forceRefresh,
+      );
       _localModels = result.items;
     } catch (error, stackTrace) {
       appLogger.eWithPackage(

@@ -26,12 +26,12 @@ class AlertLogTab extends StatelessWidget {
             isLoading: provider.logLoading && provider.logs.isEmpty,
             isEmpty: provider.logs.isEmpty && provider.logError == null,
             errorMessage: provider.logError,
-            onRetry: provider.loadLogs,
+            onRetry: () => provider.loadLogs(forceRefresh: true),
             emptyTitle: l10n.alertLogEmptyTitle,
             emptyDescription: l10n.alertLogEmptyDescription,
             emptyIcon: Icons.receipt_long_outlined,
             child: RefreshIndicator(
-              onRefresh: provider.loadLogs,
+              onRefresh: () => provider.loadLogs(forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,

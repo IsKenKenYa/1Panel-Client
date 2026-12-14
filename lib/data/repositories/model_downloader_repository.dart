@@ -58,6 +58,7 @@ class ModelDownloaderRepository {
     int pageSize = 20,
     String? family,
     String? info,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<FeaturedModelPage>(
@@ -66,6 +67,7 @@ class ModelDownloaderRepository {
         'featured|${family ?? ''}|${info ?? ''}|$page|$pageSize',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).searchFeaturedModels(
           FeaturedModelSearch(
@@ -103,6 +105,7 @@ class ModelDownloaderRepository {
     int pageSize = 20,
     String? query,
     String? sort,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<ModelItem>>(
@@ -111,6 +114,7 @@ class ModelDownloaderRepository {
         'hfSearch|${query ?? ''}|${sort ?? ''}|$page|$pageSize',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).searchHuggingFaceModels(
           ModelSearch(page: page, pageSize: pageSize, query: query, sort: sort),
@@ -120,11 +124,16 @@ class ModelDownloaderRepository {
     );
   }
 
-  Future<ModelInfo> getHuggingFaceInfo(String repoID, {String? revision}) async {
+  Future<ModelInfo> getHuggingFaceInfo(
+    String repoID, {
+    String? revision,
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<ModelInfo>(
       key: _key(serverKey, 'hfInfo|$repoID|${revision ?? ''}'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).getHuggingFaceModelInfo(
           ModelInfoReq(repoID: repoID, revision: revision),
@@ -158,6 +167,7 @@ class ModelDownloaderRepository {
     int pageSize = 20,
     String? query,
     String? sort,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<ModelItem>>(
@@ -166,6 +176,7 @@ class ModelDownloaderRepository {
         'modelScopeSearch|${query ?? ''}|${sort ?? ''}|$page|$pageSize',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).searchModelScopeModels(
           ModelSearch(page: page, pageSize: pageSize, query: query, sort: sort),
@@ -175,11 +186,16 @@ class ModelDownloaderRepository {
     );
   }
 
-  Future<ModelInfo> getModelScopeInfo(String repoID, {String? revision}) async {
+  Future<ModelInfo> getModelScopeInfo(
+    String repoID, {
+    String? revision,
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<ModelInfo>(
       key: _key(serverKey, 'modelScopeInfo|$repoID|${revision ?? ''}'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).getModelScopeModelInfo(
           ModelInfoReq(repoID: repoID, revision: revision),
@@ -215,6 +231,7 @@ class ModelDownloaderRepository {
     int pageSize = 20,
     String? info,
     String? downloadType,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<LocalModelItem>>(
@@ -223,6 +240,7 @@ class ModelDownloaderRepository {
         'local|${info ?? ''}|${downloadType ?? ''}|$page|$pageSize',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).searchLocalModels(
           LocalModelSearch(
@@ -259,6 +277,7 @@ class ModelDownloaderRepository {
     int pageSize = 20,
     String? status,
     bool includeLocal = false,
+    bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<ModelDownloadTaskItem>>(
@@ -267,6 +286,7 @@ class ModelDownloaderRepository {
         'tasks|${status ?? ''}|$includeLocal|$page|$pageSize',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await ensureApi()).searchDownloadTasks(
           ModelDownloadTaskSearch(
@@ -302,11 +322,12 @@ class ModelDownloaderRepository {
 
   // ==================== 设置 ====================
 
-  Future<ModelDownloaderSetting> getSettings() async {
+  Future<ModelDownloaderSetting> getSettings({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<ModelDownloaderSetting>(
       key: _key(serverKey, 'settings'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response =
             await (await ensureSettingApi()).getModelDownloaderSettings();

@@ -32,14 +32,14 @@ class AlertRuleTab extends StatelessWidget {
             isLoading: provider.ruleLoading && provider.rules.isEmpty,
             isEmpty: provider.rules.isEmpty && provider.ruleError == null,
             errorMessage: provider.ruleError,
-            onRetry: provider.loadRules,
+            onRetry: () => provider.loadRules(forceRefresh: true),
             emptyTitle: l10n.alertRuleEmptyTitle,
             emptyDescription: l10n.alertRuleEmptyDescription,
             emptyIcon: Icons.notifications_active_outlined,
             emptyActionLabel: l10n.alertRuleCreateAction,
             onEmptyAction: () => showAlertRuleForm(context),
             child: RefreshIndicator(
-              onRefresh: provider.loadRules,
+              onRefresh: () => provider.loadRules(forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,

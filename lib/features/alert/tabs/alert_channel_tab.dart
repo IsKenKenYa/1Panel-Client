@@ -35,7 +35,9 @@ class AlertChannelTab extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
                 tooltip: l10n.commonRefresh,
-                onPressed: provider.isMutating ? null : provider.loadChannels,
+                onPressed: provider.isMutating
+                    ? null
+                    : () => provider.loadChannels(forceRefresh: true),
               ),
               const Spacer(),
               FilledButton.tonalIcon(
@@ -53,14 +55,16 @@ class AlertChannelTab extends StatelessWidget {
             isEmpty: provider.channelPageItems.isEmpty &&
                 provider.channelError == null,
             errorMessage: provider.channelError,
-            onRetry: () => provider.loadChannelPage(reset: true),
+            onRetry: () =>
+                provider.loadChannelPage(reset: true, forceRefresh: true),
             emptyTitle: l10n.alertChannelEmptyTitle,
             emptyDescription: l10n.alertChannelEmptyDescription,
             emptyIcon: Icons.campaign_outlined,
             emptyActionLabel: l10n.alertChannelCreateAction,
             onEmptyAction: () => showAlertChannelForm(context),
             child: RefreshIndicator(
-              onRefresh: () => provider.loadChannelPage(reset: true),
+              onRefresh: () =>
+                  provider.loadChannelPage(reset: true, forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,

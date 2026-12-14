@@ -1956,6 +1956,37 @@ Goal A3 点名的六个高频模块（containers、apps、websites、databases�
 | `test_runner unit` | 1962 通过、4 跳过、0 失败 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败 |
 
+### E-69 告警与模型下载器仓库补齐刷新穿透，十四个缓存仓库全部收口（2026-12-14）
+
+上一轮更正覆盖范围时登记的两个遗留仓库，本轮处理完。
+
+| 仓库 | 缓存读取数 | Provider 链路 |
+| --- | --- | --- |
+| `alert_repository` | 7 | `AlertProvider` 五个 load 方法 |
+| `model_downloader_repository` | 8 | `ModelDownloaderProvider` 四个 load 方法 |
+
+**刷新入口 11 处**：告警中心的刷新按钮、三个页签的错误重试与下拉刷新、通知渠道分页刷新；模型下载器推荐分区、下载任务分区、本地模型分区三个刷新按钮，以及两条错误重试入口。
+
+**这轮没有 Service 层可改**：两个模块都没有独立的 Service 文件（`ai_service.dart` 只包装 Ollama 相关接口，不接触模型下载器仓库），链路是 Provider → Repository → API，所以参数只经过两层。
+
+**两处按「不加无人使用的参数」原则保持默认**：`AlertProvider.loadTargetOptions` 与 `ModelDownloaderProvider.loadSettings` 只由表单与设置抽屉打开时调用，没有刷新入口会传 `true`。
+
+**一处超出清单的补充**：子代理报告模型下载器的两条错误重试入口（`model_downloader_tab_widget.dart` 的 `ModuleErrorStateWidget.onRetry` 与 `PartialErrorToastListener.onRetry`）仍在用默认值。错误重试与刷新同性质——用户点它就是要重新拉数据，所以按同一原则补上 `forceRefresh: true`。
+
+**新增用例两条**：`alert_repository_cache_test.dart`、`model_downloader_repository_cache_test.dart`，各覆盖该仓库全部缓存读取的强制刷新。
+
+**十四个缓存仓库的最终状态**：全部支持 `forceRefresh`，其中 Goal A3 点名的六个高频模块（containers、apps、websites、databases、backups、cronjobs）与相邻的 dashboard、firewall、vm、alert、model_downloader，以及 host_asset、website_ssl、cronjob_form 都已在链路与刷新入口上打通。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| AI、告警、仓库用例 | 175 例通过（新增 2 例） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |

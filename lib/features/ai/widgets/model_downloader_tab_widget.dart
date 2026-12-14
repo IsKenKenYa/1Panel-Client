@@ -47,7 +47,7 @@ class _ModelDownloaderTabWidgetState extends State<ModelDownloaderTabWidget> {
         provider.tasks.isEmpty) {
       return ModuleErrorStateWidget(
         message: provider.featuredError,
-        onRetry: provider.loadAll,
+        onRetry: () => provider.loadAll(forceRefresh: true),
       );
     }
 
@@ -56,7 +56,7 @@ class _ModelDownloaderTabWidgetState extends State<ModelDownloaderTabWidget> {
           provider.featuredError ?? provider.searchError ?? provider.localError,
       hasCachedData:
           provider.featured.items.isNotEmpty || provider.localModels.isNotEmpty,
-      onRetry: provider.loadAll,
+      onRetry: () => provider.loadAll(forceRefresh: true),
       child: ListView(
         padding: EdgeInsets.fromLTRB(
           spec.pagePadding.left,

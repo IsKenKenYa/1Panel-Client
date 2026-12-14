@@ -99,18 +99,18 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     await loadAll();
   }
 
-  Future<void> loadAll() async {
+  Future<void> loadAll({bool forceRefresh = false}) async {
     await Future.wait(<Future<void>>[
-      loadRules(),
-      loadLogs(),
-      loadChannels(),
-      loadChannelPage(reset: true),
+      loadRules(forceRefresh: forceRefresh),
+      loadLogs(forceRefresh: forceRefresh),
+      loadChannels(forceRefresh: forceRefresh),
+      loadChannelPage(reset: true, forceRefresh: forceRefresh),
     ]);
   }
 
   // ==================== 任务 ====================
 
-  Future<void> loadRules({int page = 1}) async {
+  Future<void> loadRules({int page = 1, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _ruleLoading = true;
     _ruleError = null;
@@ -121,6 +121,7 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
         page: page,
         type: _ruleType,
         status: _ruleStatus,
+        forceRefresh: forceRefresh,
       );
       _rules = result.items;
       _ruleTotal = result.total;
@@ -205,14 +206,18 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 日志 ====================
 
-  Future<void> loadLogs({int page = 1}) async {
+  Future<void> loadLogs({int page = 1, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _logLoading = true;
     _logError = null;
     _logPage = page;
     notifyListeners();
     try {
-      final result = await _repository.searchLogs(page: page, status: _logStatus);
+      final result = await _repository.searchLogs(
+        page: page,
+        status: _logStatus,
+        forceRefresh: forceRefresh,
+      );
       _logs = result.items;
       _logTotal = result.total;
     } catch (error, stackTrace) {
@@ -246,13 +251,13 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 渠道 ====================
 
-  Future<void> loadChannels() async {
+  Future<void> loadChannels({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _channelLoading = true;
     _channelError = null;
     notifyListeners();
     try {
-      _channels = await _repository.listConfigs();
+      _channels = await _repository.listConfigs(forceRefresh: forceRefresh);
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
         'features.alert.provider',
@@ -271,7 +276,10 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
   }
 
   /// 分页读取通知渠道列表；[reset] 为真时从第一页重新读取。
-  Future<void> loadChannelPage({bool reset = false}) async {
+  Future<void> loadChannelPage({
+    bool reset = false,
+    bool forceRefresh = false,
+  }) async {
     if (isDisposed) return;
     final page = reset ? 1 : _channelPage + 1;
     if (!reset && _channelPageItems.length >= _channelTotal) return;
@@ -279,7 +287,10 @@ class AlertProvider extends ChangeNotifier with SafeChangeNotifier {
     _channelError = null;
     notifyListeners();
     try {
-      final result = await _repository.searchConfigs(page: page);
+      final result = await _repository.searchConfigs(
+        page: page,
+        forceRefresh: forceRefresh,
+      );
       _channelPage = page;
       _channelTotal = result.total;
       _channelPageItems =
