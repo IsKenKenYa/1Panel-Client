@@ -5,7 +5,8 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 import 'package:onepanel_client/features/containers/orchestration/providers/compose_template_provider.dart';
 import 'package:onepanel_client/features/containers/orchestration/widgets/compose_template_dialog.dart';
-import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
+import 'package:onepanel_client/features/containers/orchestration/widgets/orchestration_resource_page_body.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 /// 编排模版管理页。
@@ -76,84 +77,83 @@ class _ComposeTemplatePageState extends State<ComposeTemplatePage> {
       builder: (context, slice, child) {
         final (templates, isLoading, error) = slice;
         final provider = context.read<ComposeTemplateProvider>();
-
-        if (isLoading && templates.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (error != null && templates.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(ErrorMessageUtils.truncateForToast(error)),
-                TextButton(
-                  onPressed: provider.loadTemplates,
-                  child: Text(l10n.commonRetry),
-                ),
-              ],
-            ),
-          );
-        }
-        if (templates.isEmpty) {
-          return Center(child: Text(l10n.composeTemplateEmpty));
-        }
-        return RefreshIndicator(
+        return OrchestrationResourcePageBody<ContainerTemplate>(
+          items: templates,
+          error: error,
+          isLoading: isLoading,
           onRefresh: provider.loadTemplates,
-          child: ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            itemCount: templates.length,
-            itemBuilder: (context, index) {
-              final template = templates[index];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  title: Text(
-                    template.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (template.description.isNotEmpty)
-                        Text(template.description,
-                            maxLines: 2, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 4),
-                      Text(
-                        template.content,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontFamily: 'monospace', fontSize: 11),
-                      ),
-                    ],
-                  ),
-                  isThreeLine: true,
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        _editTemplate(template: template);
-                      }
-                      if (value == 'delete') {
-                        _deleteTemplate(template);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Text(l10n.commonEdit),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text(l10n.commonDelete),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+          emptyMessage: l10n.composeTemplateEmpty,
+          itemKey: (template) => 'compose-template:${template.id}',
+          itemBuilder: (template) => _buildTemplateCard(
+            context,
+            template,
+            l10n,
           ),
         );
       },
+    );
+  }
+
+  /// 编排模版条目卡：图标徽标 + 模版名 + 描述与内容摘要 + 行内动作菜单。
+  Widget _buildTemplateCard(
+    BuildContext context,
+    ContainerTemplate template,
+    AppLocalizations l10n,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return AppCard(
+      leading: const SectionEntryIconBadge(icon: Icons.description_outlined),
+      title: template.name,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (template.description.isNotEmpty)
+            Text(
+              template.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          if (template.content.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              template.content,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontFamily: 'monospace',
+                fontSize: 11,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+      ),
+      trailing: PopupMenuButton<String>(
+        tooltip: l10n.commonActionsMenu(template.name),
+        onSelected: (value) {
+          if (value == 'edit') {
+            _editTemplate(template: template);
+          }
+          if (value == 'delete') {
+            _deleteTemplate(template);
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: 'edit',
+            child: Text(l10n.commonEdit),
+          ),
+          PopupMenuItem(
+            value: 'delete',
+            child: Text(
+              l10n.commonDelete,
+              style: TextStyle(color: colorScheme.error),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
