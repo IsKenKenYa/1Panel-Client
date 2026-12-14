@@ -110,6 +110,9 @@ class ServerCard extends StatelessWidget {
     };
 
     return GestureDetector(
+      // 右键菜单只面向指针设备；卡片本身的点击语义由内层 InkWell 提供，
+      // 这里关掉语义，避免多出一个没有名称的可点击节点。
+      excludeFromSemantics: true,
       onSecondaryTapDown: (details) =>
           _showContextMenu(context, details.globalPosition),
       child: Card(
