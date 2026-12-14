@@ -92,9 +92,13 @@ class _AppsPageViewState extends State<_AppsPageView> {
 
   Future<void> _refreshCurrent() async {
     if (_selectedSection == _AppsSection.store) {
-      await context.read<AppStoreProvider>().loadApps(refresh: true);
+      await context
+          .read<AppStoreProvider>()
+          .loadApps(refresh: true, forceRefresh: true);
     } else {
-      await context.read<InstalledAppsProvider>().loadInstalledApps();
+      await context
+          .read<InstalledAppsProvider>()
+          .loadInstalledApps(forceRefresh: true);
     }
   }
 

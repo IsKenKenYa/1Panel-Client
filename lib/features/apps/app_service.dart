@@ -81,17 +81,31 @@ class AppService extends BaseComponent {
     _repository.resetForServerChange();
   }
 
-  Future<AppSearchResponse> searchApps(AppSearchRequest request) {
-    return runGuarded(() => _repository.searchApps(request));
+  Future<AppSearchResponse> searchApps(
+    AppSearchRequest request, {
+    bool forceRefresh = false,
+  }) {
+    return runGuarded(
+      () => _repository.searchApps(request, forceRefresh: forceRefresh),
+    );
   }
 
-  Future<List<AppInstallInfo>> getInstalledApps() {
-    return runGuarded(() => _repository.getInstalledApps());
+  Future<List<AppInstallInfo>> getInstalledApps({bool forceRefresh = false}) {
+    return runGuarded(
+      () => _repository.getInstalledApps(forceRefresh: forceRefresh),
+    );
   }
 
   Future<PageResult<AppInstallInfo>> searchInstalledApps(
-      AppInstalledSearchRequest request) {
-    return runGuarded(() => _repository.searchInstalledApps(request));
+    AppInstalledSearchRequest request, {
+    bool forceRefresh = false,
+  }) {
+    return runGuarded(
+      () => _repository.searchInstalledApps(
+        request,
+        forceRefresh: forceRefresh,
+      ),
+    );
   }
 
   Future<AppInstallInfo> installApp(AppInstallCreateRequest request) {
@@ -143,25 +157,51 @@ class AppService extends BaseComponent {
     return runGuarded(() => _repository.getAppByKey(key));
   }
 
-  Future<AppItem> getAppDetail(String appId, String version, String type) {
-    return runGuarded(() => _repository.getAppDetail(appId, version, type));
+  Future<AppItem> getAppDetail(
+    String appId,
+    String version,
+    String type, {
+    bool forceRefresh = false,
+  }) {
+    return runGuarded(
+      () => _repository.getAppDetail(
+        appId,
+        version,
+        type,
+        forceRefresh: forceRefresh,
+      ),
+    );
   }
 
   Future<AppDetailSimple> getAppDetailNode(String appKey, String version) {
     return runGuarded(() => _repository.getAppDetailNode(appKey, version));
   }
 
-  Future<AppInstallInfo> getAppInstallInfo(String appInstallId) {
-    return runGuarded(() => _repository.getAppInstallInfo(appInstallId));
+  Future<AppInstallInfo> getAppInstallInfo(
+    String appInstallId, {
+    bool forceRefresh = false,
+  }) {
+    return runGuarded(
+      () => _repository.getAppInstallInfo(
+        appInstallId,
+        forceRefresh: forceRefresh,
+      ),
+    );
   }
 
   Future<Map<String, dynamic>> getAppInstallConfig(String name, String key) {
     return runGuarded(() => _repository.getAppInstallConfig(name, key));
   }
 
-  Future<AppConfig> getAppInstallParams(String appInstallId) {
+  Future<AppConfig> getAppInstallParams(
+    String appInstallId, {
+    bool forceRefresh = false,
+  }) {
     return runGuarded(
-      () => _repository.getAppInstallParams(int.parse(appInstallId)),
+      () => _repository.getAppInstallParams(
+        int.parse(appInstallId),
+        forceRefresh: forceRefresh,
+      ),
     );
   }
 
@@ -218,8 +258,13 @@ class AppService extends BaseComponent {
     return runGuarded(() => _repository.getAppUpdateVersions(appInstallId));
   }
 
-  Future<List<AppServiceResponse>> getAppServices(String key) {
-    return runGuarded(() => _repository.getAppServices(key));
+  Future<List<AppServiceResponse>> getAppServices(
+    String key, {
+    bool forceRefresh = false,
+  }) {
+    return runGuarded(
+      () => _repository.getAppServices(key, forceRefresh: forceRefresh),
+    );
   }
 
   Future<void> updateApp(String appInstallId) {

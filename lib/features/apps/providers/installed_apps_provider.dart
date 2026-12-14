@@ -66,7 +66,9 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
     _pollingTimer = null;
   }
 
-  Future<List<AppInstallInfo>> _loadAllInstalledApps() async {
+  Future<List<AppInstallInfo>> _loadAllInstalledApps({
+    bool forceRefresh = false,
+  }) async {
     const int pageSize = PagedQuery.listPageSize;
     final List<AppInstallInfo> allItems = [];
     int page = 1;
@@ -78,6 +80,7 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
           page: page,
           pageSize: pageSize,
         ),
+        forceRefresh: forceRefresh,
       );
       allItems.addAll(result.items);
       total = result.total;
@@ -96,10 +99,13 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
       return allItems;
     }
     // Fallback for environments where search endpoint is restricted.
-    return _appService.getInstalledApps();
+    return _appService.getInstalledApps(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadInstalledApps({bool silent = false}) async {
+  Future<void> loadInstalledApps({
+    bool silent = false,
+    bool forceRefresh = false,
+  }) async {
     if (isDisposed) return;
     
     if (!silent) {
@@ -109,7 +115,8 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
 
     try {
-      _installedApps = await _loadAllInstalledApps();
+      _installedApps =
+          await _loadAllInstalledApps(forceRefresh: forceRefresh);
       if (isDisposed) return;
       _calculateStats();
     } catch (e) {

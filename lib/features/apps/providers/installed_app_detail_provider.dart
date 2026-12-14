@@ -54,6 +54,7 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
     await refresh();
   }
 
+  /// 重新读取详情各分区数据，绕过只读缓存。
   Future<void> refresh() async {
     if (isDisposed) return;
     
@@ -67,7 +68,10 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
 
     try {
       if (_appInfo == null && _appId != null) {
-        _appInfo = await _appService.getAppInstallInfo(_appId!);
+        _appInfo = await _appService.getAppInstallInfo(
+          _appId!,
+          forceRefresh: true,
+        );
         if (isDisposed) return;
       }
 
@@ -89,6 +93,7 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
             _appInfo!.appId!.toString(),
             version,
             type,
+            forceRefresh: true,
           );
           if (isDisposed) return;
         } catch (e) {
@@ -105,7 +110,10 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
 
       if (_appInfo!.appKey != null && _appInfo!.appKey!.isNotEmpty) {
         try {
-          _services = await _appService.getAppServices(_appInfo!.appKey!);
+          _services = await _appService.getAppServices(
+            _appInfo!.appKey!,
+            forceRefresh: true,
+          );
           if (isDisposed) return;
         } catch (e) {
           if (!isDisposed) {
@@ -122,8 +130,10 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
 
       if (_appInfo!.id != null) {
         try {
-          _appConfig =
-              await _appService.getAppInstallParams(_appInfo!.id.toString());
+          _appConfig = await _appService.getAppInstallParams(
+            _appInfo!.id.toString(),
+            forceRefresh: true,
+          );
           if (isDisposed) return;
         } catch (e) {
           if (!isDisposed) {

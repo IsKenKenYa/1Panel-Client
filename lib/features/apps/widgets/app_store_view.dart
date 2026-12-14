@@ -65,11 +65,15 @@ class _AppStoreViewState extends State<AppStoreView> {
     });
   }
 
-  Future<void> _loadApps({bool refresh = false}) async {
+  Future<void> _loadApps({
+    bool refresh = false,
+    bool forceRefresh = false,
+  }) async {
     if (!mounted) return;
     final query = _searchController.text.trim();
     await context.read<AppStoreProvider>().loadApps(
           refresh: refresh,
+          forceRefresh: forceRefresh,
           name: query.isEmpty ? null : query,
           tags: _selectedTags.isEmpty ? null : _selectedTags.toList(),
         );
@@ -233,7 +237,7 @@ class _AppStoreViewState extends State<AppStoreView> {
     if (provider.error != null && provider.apps.isEmpty) {
       return ModuleErrorStateWidget(
         message: provider.error,
-        onRetry: () => _loadApps(refresh: true),
+        onRetry: () => _loadApps(refresh: true, forceRefresh: true),
       );
     }
 
@@ -243,7 +247,7 @@ class _AppStoreViewState extends State<AppStoreView> {
         title: l10n.commonEmpty,
         actions: [
           FilledButton.tonalIcon(
-            onPressed: () => _loadApps(refresh: true),
+            onPressed: () => _loadApps(refresh: true, forceRefresh: true),
             icon: const Icon(Icons.refresh_outlined),
             label: Text(l10n.commonRefresh),
           ),
@@ -258,7 +262,7 @@ class _AppStoreViewState extends State<AppStoreView> {
     return PartialErrorToastListener(
       errorMessage: provider.error,
       hasCachedData: provider.apps.isNotEmpty,
-      onRetry: () => _loadApps(refresh: true),
+      onRetry: () => _loadApps(refresh: true, forceRefresh: true),
       child: NotificationListener<ScrollNotification>(
         onNotification: (scrollInfo) {
           if (scrollInfo.metrics.pixels >=
@@ -270,7 +274,7 @@ class _AppStoreViewState extends State<AppStoreView> {
           return false;
         },
         child: RefreshIndicator(
-          onRefresh: () => _loadApps(refresh: true),
+          onRefresh: () => _loadApps(refresh: true, forceRefresh: true),
           child: AdaptiveWidthContainer(
             maxWidth: spec.contentMaxWidth,
             child: LayoutBuilder(

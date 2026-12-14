@@ -41,27 +41,35 @@ class AppRepository {
     _cache.invalidatePrefix(_key(await readQueryServerKey(), ''));
   }
 
-  Future<AppSearchResponse> searchApps(AppSearchRequest request) async {
+  Future<AppSearchResponse> searchApps(
+    AppSearchRequest request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<AppSearchResponse>(
       key: _key(serverKey, 'search|${jsonEncode(request.toJson())}'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).searchApps(request),
     );
   }
 
-  Future<List<AppInstallInfo>> getInstalledApps() async {
+  Future<List<AppInstallInfo>> getInstalledApps({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<AppInstallInfo>>(
       key: _key(serverKey, 'installed'),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getInstalledApps(),
     );
   }
 
   Future<PageResult<AppInstallInfo>> searchInstalledApps(
-    AppInstalledSearchRequest request,
-  ) async {
+    AppInstalledSearchRequest request, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<PageResult<AppInstallInfo>>(
       key: _key(
@@ -69,15 +77,17 @@ class AppRepository {
         'installedSearch|${jsonEncode(request.toJson())}',
       ),
       ttl: ReadQueryTtl.list,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).searchInstalledApps(request),
     );
   }
 
-  Future<List<dynamic>> getAppTags() async {
+  Future<List<dynamic>> getAppTags({bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<dynamic>>(
       key: _key(serverKey, 'tags'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async {
         final response = await (await _ensureApi()).getAppTags();
         return response.data ?? const <dynamic>[];
@@ -85,11 +95,12 @@ class AppRepository {
     );
   }
 
-  Future<AppItem> getAppByKey(String key) async {
+  Future<AppItem> getAppByKey(String key, {bool forceRefresh = false}) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<AppItem>(
       key: _key(serverKey, 'byKey|$key'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppByKey(key),
     );
   }
@@ -97,84 +108,107 @@ class AppRepository {
   Future<AppItem> getAppDetail(
     String appId,
     String version,
-    String type,
-  ) async {
+    String type, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<AppItem>(
       key: _key(serverKey, 'detail|$appId|$version|$type'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppDetail(appId, version, type),
     );
   }
 
   Future<AppDetailSimple> getAppDetailNode(
     String appKey,
-    String version,
-  ) async {
+    String version, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<AppDetailSimple>(
       key: _key(serverKey, 'detailNode|$appKey|$version'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppDetailNode(appKey, version),
     );
   }
 
-  Future<AppInstallInfo> getAppInstallInfo(String appInstallId) async {
+  Future<AppInstallInfo> getAppInstallInfo(
+    String appInstallId, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<AppInstallInfo>(
       key: _key(serverKey, 'installInfo|$appInstallId'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppInstallInfo(appInstallId),
     );
   }
 
-  Future<List<AppServiceResponse>> getAppServices(String key) async {
+  Future<List<AppServiceResponse>> getAppServices(
+    String key, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<List<AppServiceResponse>>(
       key: _key(serverKey, 'services|$key'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppServices(key),
     );
   }
 
   Future<Map<String, dynamic>> getAppInstallConfig(
     String name,
-    String key,
-  ) async {
+    String key, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'installConfig|$name|$key'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppInstallConfig(name, key),
     );
   }
 
-  Future<AppConfig> getAppInstallParams(int appInstallId) async {
+  Future<AppConfig> getAppInstallParams(
+    int appInstallId, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<AppConfig>(
       key: _key(serverKey, 'installParams|$appInstallId'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppInstallParams(appInstallId),
     );
   }
 
-  Future<AppstoreConfigResponse> getAppstoreConfig() async {
+  Future<AppstoreConfigResponse> getAppstoreConfig({
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<AppstoreConfigResponse>(
       key: _key(serverKey, 'storeConfig'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppstoreConfig(),
     );
   }
 
   Future<Map<String, dynamic>> getAppConnInfo(
     String name,
-    String key,
-  ) async {
+    String key, {
+    bool forceRefresh = false,
+  }) async {
     final serverKey = await readQueryServerKey();
     return _cache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'connInfo|$name|$key'),
       ttl: ReadQueryTtl.metadata,
+      forceRefresh: forceRefresh,
       load: () async => (await _ensureApi()).getAppConnInfo(name, key),
     );
   }

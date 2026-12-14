@@ -55,6 +55,7 @@ class AppStoreProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> loadApps({
     bool refresh = false,
+    bool forceRefresh = false,
     int pageSize = PagedQuery.searchPageSize,
     String? name,
     String? type,
@@ -87,7 +88,10 @@ class AppStoreProvider extends ChangeNotifier with SafeChangeNotifier {
         recommend: recommend,
         tags: tags,
       );
-      final response = await _appService.searchApps(request);
+      final response = await _appService.searchApps(
+        request,
+        forceRefresh: forceRefresh,
+      );
       
       if (isDisposed) return;
 

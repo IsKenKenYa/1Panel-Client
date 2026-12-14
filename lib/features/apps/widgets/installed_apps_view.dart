@@ -55,7 +55,9 @@ class _InstalledAppsViewState extends State<InstalledAppsView> {
   }
 
   Future<void> _handleRefresh() async {
-    await context.read<InstalledAppsProvider>().loadInstalledApps();
+    await context
+        .read<InstalledAppsProvider>()
+        .loadInstalledApps(forceRefresh: true);
   }
 
   Future<void> _handleUpgrade(AppInstallInfo app) async {
