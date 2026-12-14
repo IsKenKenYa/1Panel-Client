@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1048 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1053 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -3253,7 +3253,35 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，100.0 秒 |
 | `test_runner ui` | 1048 通过、0 跳过、0 失败，90.1 秒 |
 
-**剩余 Flutter 表单缺口**：负载均衡页的创建、编辑与源文件编辑入口；重定向页的启用与停用开关、源文件编辑；基础认证路径规则页（`scope=path`）。以上入口在 Windows 与 Apple 原生轨道已有实现。
+**剩余 Flutter 表单缺口**：重定向页的启用与停用开关、源文件编辑；基础认证路径规则页（`scope=path`）。负载均衡页的创建、编辑与源文件编辑已在 E-106 补齐。
+
+### E-106 负载均衡页补齐创建、编辑与源文件编辑（2026-12-15）
+
+**痛点**：E-95 修正了负载均衡列表的字段映射与删除请求体，Flutter 轨道仍只有列表与删除。上游 `load-balance/index.vue`、`form/index.vue` 与 `operate/index.vue` 提供创建与编辑（名称、算法、服务器列表、失败超时单位）以及源文件编辑；Windows 与 Apple 原生轨道已有对应入口；仓库与写通道已有 `createLoadBalancer`、`updateLoadBalancer`、`updateWebsiteLoadBalancerFile` 及校验规则。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `lib/features/websites/widgets/website_load_balancer_form_dialog.dart`（新建） | `showWebsiteLoadBalancerFormDialog` 经 `AppFormDialog` 承载：名称（编辑时固定）、算法（`default`、`ip_hash`、`least_conn`）、服务器条目（地址、权重、状态策略、最大失败次数、最大连接数、失败超时与单位 `s` 至 `y`）、添加与删除服务器；校验必填、范围（权重 0 至 100、最大失败次数 0 至 1000、最大连接数 0 至 10000、失败超时 0 至 300）、重复地址；`ip_hash` 下隐藏并清除备份策略；空数字按 0 提交，与写通道默认值一致 |
+| `lib/features/websites/pages/website_load_balancer_page.dart` | 悬浮按钮 `New Load Balancer` 打开创建表单；行菜单提供编辑、源文件与删除；保存调用 `createLoadBalancer` 或 `updateLoadBalancer`；源文件经 `RawConfigForm` 原文编辑并调用 `saveLoadBalancerFile`，内容为空时提示 `websitesLoadBalanceFileEmpty`；失败路径记录 `appLogger.eWithPackage` |
+| `test/features/websites/pages/website_config_test_support.dart` | 网站配置假仓库补 `createLoadBalancer`、`updateLoadBalancer`、`saveLoadBalancerFile` 与 `lbWrites` 记录 |
+| 测试文件拆分 | `website_domain_list_cards_test.dart` 含基础认证与负载均衡用例后 1632 行，超出 1500 行上限；基础认证 10 例迁入 `website_auth_basic_page_test.dart`（415 行），原文件降到 1254 行 |
+
+**测试**：新增 5 例。悬浮按钮创建并校验请求体；必填、权重范围与重复地址校验；添加与删除服务器条目、`ip_hash` 下清除备份策略；编辑时名称固定并提交更新请求；源文件原文编辑并保存。既有菜单用例补 Edit 与 Source file 断言。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1152 个文件 |
+| `run_all_guards` | 30 项通过、0 失败，21.9 秒 |
+| 定向用例（负载均衡、重定向、域名、基础认证与 UI 一致性守卫） | 44 例通过 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，97.6 秒 |
+| `test_runner ui` | 1053 通过、0 跳过、0 失败，84.1 秒 |
+
+**剩余表单缺口**：重定向页启用与停用开关、源文件编辑；基础认证路径规则页（`scope=path`）。
 
 ## 目标达成度总览（2026-12-15 复核）
 
@@ -3271,8 +3299,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十六次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / **100.0** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1048 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近十七次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / **97.6** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1053 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
