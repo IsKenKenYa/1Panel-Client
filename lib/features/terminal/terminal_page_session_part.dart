@@ -207,10 +207,14 @@ class _TerminalSessionViewport extends StatelessWidget {
                 },
                 size: 18,
                 color: switch (session.connectionState) {
-                  TerminalSessionConnectionState.connected => Colors.green,
-                  TerminalSessionConnectionState.connecting => Colors.orange,
-                  TerminalSessionConnectionState.closed => Colors.grey,
-                  TerminalSessionConnectionState.error => Colors.redAccent,
+                  TerminalSessionConnectionState.connected =>
+                    AppDesignTokens.success,
+                  TerminalSessionConnectionState.connecting =>
+                    AppDesignTokens.warning,
+                  TerminalSessionConnectionState.closed =>
+                    Theme.of(context).colorScheme.onSurfaceVariant,
+                  TerminalSessionConnectionState.error =>
+                    Theme.of(context).colorScheme.error,
                   TerminalSessionConnectionState.idle => null,
                 },
               ),
