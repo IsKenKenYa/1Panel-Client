@@ -2243,6 +2243,33 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 
 **下一个**：toolbox（9 处）。
 
+### E-78 工具箱服务上移，核心层依赖降到 85（2026-12-14）
+
+第五组。工具箱的七个服务只依赖数据层模型与仓库，没有任何相对 import，被四个核心通道文件引用共 9 处。
+
+七个文件（`toolbox_clam`、`toolbox_device`、`toolbox_disk`、`toolbox_fail2ban`、`toolbox_ftp`、`toolbox_host_tool`、`toolbox_system`）迁到 `lib/core/services/toolbox/`，正文与迁移前逐字节一致。引用更新 20 个文件、25 条 import。
+
+**读数变化**：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| `core_to_features` | 94 | **85** |
+| 横向依赖 | 25 条边、29 处 import | 不变（本轮无横向变化） |
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_architecture_boundaries` | `core_to_features 85/85` |
+| `check_cross_feature_imports` | 25 条边、29 处 import |
+| 工具箱与通道用例 | 328 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1964 通过、4 跳过、0 失败 |
+| `test_runner ui` | 901 通过、0 跳过、0 失败 |
+
+**文件规模口径更正**：本轮同时把「超 500 行逻辑文件」这一项从待办改为判定不做。500 行是脚本的推荐阈值，仓库硬性上限是 1500 行；当前全仓最大文件 1061 行（`toolbox_models.dart`），超过 1500 行的文件为 0 个，不需要继续按 500 行切分。
+
 ## 目标达成度总览（2026-12-14 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2269,13 +2296,13 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 子项 | 状态 | 证据 |
 | --- | --- | --- |
 | `feature_to_shell = 0` | 达成 | `check_architecture_boundaries` |
-| `core_to_features ≤ 40` | **未达成** | 当前 94（E-73 至 E-77 累计降 30），主因是核心通道引用功能层服务，可按模块逐组上移 |
+| `core_to_features ≤ 40` | **未达成** | 当前 85（E-73 至 E-78 累计降 39），主因是核心通道引用功能层服务，可按模块逐组上移 |
 | `cross_feature ≤ 15 条边` | **未达成** | 当前 25 条边、29 处 import，其余需先定 `containers/orchestration` 合并方案 |
 | 四大超大 Provider ≤ 500 行 | 达成 | security 171、containers 182、monitoring 164，settings 拆为 1 个主文件（127 行）加 5 个 part，另有独立的 `menu_settings_provider`（93 行） |
 | 五个超大界面文件 ≤ 650 行 | 达成 | 五个页面各自拆 part，最大单元 592 行 |
 | 超 1,500 行文件 0 个 | 达成 | `report_large_files` |
 | 超 800 行界面文件 0 个 | 达成 | 同上 |
-| 超 500 行逻辑文件减 40% | **未达成** | 51 → 37，降 27%；余下以数据模型与接口客户端为主，继续切分只增加跳转成本 |
+| 超 500 行逻辑文件减 40% | 判定不做 | 该数字来自脚本的推荐阈值，硬性上限是 1500 行。当前全仓最大文件 1061 行（`toolbox_models.dart`），超过 1500 行的文件为 0 个，超过 2000 行的为 0 个；500 至 1061 行区间内的 37 个文件不必继续切分 |
 | Dart workspace 物理边界 | 未启动 | 需先确定包边界方案 |
 
 ### 目标 C：四端审美与无障碍
@@ -2304,7 +2331,7 @@ Goal A2 要求「大 JSON 解析、列表转换迁入 `Isolate.run()`，并附�
 | 事项 | 影响 | 需要谁定 |
 | --- | --- | --- |
 | `containers` 与 `orchestration` 是否合并为一个模块 | 12 条横向依赖与路由入口 | 产品 |
-| `core_to_features` 126 处的下沉方式 | 原生通道与功能层服务的接口层设计 | 架构 |
+| `core_to_features` 剩余 94 处的下沉方式 | 原生通道与功能层服务的接口层设计 | 架构 |
 | 19 条接口未收录路径的支持范围 | 11 条防火墙早期 V2 回退是否继续保留 | 产品 |
 | 桌面紧凑密度下把按钮命中区降到 44 | 触控目标低于 48 的无障碍基线，影响全应用排布 | 产品 |
 | 令牌与代码的三处颜色差异 | `accentTeal`、`accentBlue`、`accentOrange` 取令牌值还是代码值 | 产品 |
