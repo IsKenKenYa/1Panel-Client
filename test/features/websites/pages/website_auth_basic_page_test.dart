@@ -411,5 +411,235 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('路径认证页签渲染规则卡与空态', (tester) async {
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: FakeWebsiteConfigRepository(
+            authUsers: kAuthUserEntries,
+            pathAuthUsers: kPathAuthEntries,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Path authentication'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppCard), findsOneWidget);
+      expect(find.text('admin-area'), findsOneWidget);
+      expect(find.text('/admin · ops · ops only'), findsOneWidget);
+      expect(find.byTooltip('Actions for admin-area'), findsOneWidget);
+      final badge = tester.widget<SectionEntryIconBadge>(
+        find.byType(SectionEntryIconBadge),
+      );
+      expect(badge.icon, Icons.lock_outline);
+      expect(badge.color, AppDesignTokens.accentOrange);
+
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          key: const ValueKey('auth-empty'),
+          websiteId: 1,
+          displayName: 'demo',
+          repository: FakeWebsiteConfigRepository(),
+        ),
+      );
+      await tester.tap(find.text('Path authentication'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ModuleEmptyStateWidget), findsOneWidget);
+      expect(find.text('No path authentication rules'), findsOneWidget);
+      expect(find.byType(AppCard), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('路径认证悬浮按钮创建并校验必填与密码规则', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final repository = FakeWebsiteConfigRepository();
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+      await tester.tap(find.text('Path authentication'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add path'), findsOneWidget);
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Add path'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(TextField), findsNWidgets(5));
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+      expect(find.text('Name is required.'), findsOneWidget);
+      expect(find.text('Path is required.'), findsOneWidget);
+      expect(find.text('Username is required.'), findsOneWidget);
+      expect(find.text('Password is required.'), findsOneWidget);
+      expect(repository.pathAuthUpdates, isEmpty);
+
+      await tester.enterText(find.byType(TextField).at(0), 'admin-area');
+      await tester.enterText(find.byType(TextField).at(1), '/admin');
+      await tester.enterText(find.byType(TextField).at(2), 'ops');
+      await tester.enterText(find.byType(TextField).at(3), 'bad pass');
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Password may only contain letters, digits and '
+          r'_-.@$!%*?& (max 72 characters).',
+        ),
+        findsOneWidget,
+      );
+      expect(repository.pathAuthUpdates, isEmpty);
+
+      await tester.enterText(find.byType(TextField).at(3), r'PathPass1!');
+      await tester.enterText(find.byType(TextField).at(4), 'qa');
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(repository.pathAuthUpdates, <Map<String, dynamic>>[
+        <String, dynamic>{
+          'websiteID': 1,
+          'operate': 'create',
+          'name': 'admin-area',
+          'path': '/admin',
+          'username': 'ops',
+          'password': r'PathPass1!',
+          'remark': 'qa',
+        },
+      ]);
+      expect(find.text('admin-area'), findsOneWidget);
+      expect(find.text('/admin · ops · qa'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('路径认证编辑时名称与路径固定并提交更新', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final repository = FakeWebsiteConfigRepository(
+        pathAuthUsers: kPathAuthEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+      await tester.tap(find.text('Path authentication'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Actions for admin-area'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.text('The password cannot be echoed. Editing resets the password.'),
+        findsOneWidget,
+      );
+      final nameField = tester.widget<TextField>(find.byType(TextField).at(0));
+      final pathField = tester.widget<TextField>(find.byType(TextField).at(1));
+      expect(nameField.enabled, isFalse);
+      expect(nameField.controller?.text, 'admin-area');
+      expect(pathField.enabled, isFalse);
+      expect(pathField.controller?.text, '/admin');
+      expect(
+        tester.widget<TextField>(find.byType(TextField).at(3)).controller?.text,
+        isEmpty,
+      );
+
+      await tester.enterText(find.byType(TextField).at(3), r'NewPath1!');
+      await tester.enterText(find.byType(TextField).at(4), 'ops2');
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(repository.pathAuthUpdates, <Map<String, dynamic>>[
+        <String, dynamic>{
+          'websiteID': 1,
+          'operate': 'edit',
+          'name': 'admin-area',
+          'path': '/admin',
+          'username': 'ops',
+          'password': r'NewPath1!',
+          'remark': 'ops2',
+        },
+      ]);
+      expect(find.text('/admin · ops · ops2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('路径认证删除取消不发请求，确认后按名称删除', (tester) async {
+      final repository = FakeWebsiteConfigRepository(
+        pathAuthUsers: kPathAuthEntries,
+      );
+      await _pumpPage(
+        tester,
+        WebsiteAuthBasicPage(
+          websiteId: 1,
+          displayName: 'demo',
+          repository: repository,
+        ),
+      );
+      await tester.tap(find.text('Path authentication'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Actions for admin-area'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Delete path authentication rule admin-area? '
+          'This cannot be undone.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(repository.pathAuthUpdates, isEmpty);
+      expect(find.byType(AppCard), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Actions for admin-area'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repository.pathAuthUpdates, <Map<String, dynamic>>[
+        <String, dynamic>{
+          'websiteID': 1,
+          'operate': 'delete',
+          'name': 'admin-area',
+          'path': '/admin',
+          'username': 'ops',
+          'password': '',
+          'remark': 'ops only',
+        },
+      ]);
+      expect(find.byType(ModuleEmptyStateWidget), findsOneWidget);
+      expect(find.text('No path authentication rules'), findsOneWidget);
+      expect(find.text('admin-area'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

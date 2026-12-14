@@ -9,17 +9,20 @@ class FakeWebsiteConfigRepository extends WebsiteConfigRepository {
     List<Map<String, dynamic>>? loadBalancers,
     List<Map<String, dynamic>>? redirectRules,
     List<Map<String, dynamic>>? authUsers,
+    List<Map<String, dynamic>>? pathAuthUsers,
     this.failLoad = false,
     this.pendingLoadBalancers,
     this.pendingRedirectRules,
     this.pendingAuthConfig,
   }) : loadBalancers = loadBalancers ?? <Map<String, dynamic>>[],
        redirectRules = redirectRules ?? <Map<String, dynamic>>[],
-       authUsers = authUsers ?? <Map<String, dynamic>>[];
+       authUsers = authUsers ?? <Map<String, dynamic>>[],
+       pathAuthUsers = pathAuthUsers ?? <Map<String, dynamic>>[];
 
   List<Map<String, dynamic>> loadBalancers;
   List<Map<String, dynamic>> redirectRules;
   List<Map<String, dynamic>> authUsers;
+  List<Map<String, dynamic>> pathAuthUsers;
   bool authEnabled = true;
   bool failLoad;
   final Completer<List<Map<String, dynamic>>>? pendingLoadBalancers;
@@ -30,6 +33,7 @@ class FakeWebsiteConfigRepository extends WebsiteConfigRepository {
   final List<Map<String, dynamic>> redirectFileWrites =
       <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> authUpdates = <Map<String, dynamic>>[];
+  final List<Map<String, dynamic>> pathAuthUpdates = <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> lbWrites = <Map<String, dynamic>>[];
 
   @override
@@ -197,6 +201,54 @@ class FakeWebsiteConfigRepository extends WebsiteConfigRepository {
         authEnabled = false;
     }
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> getPathAuthConfig(
+    Map<String, dynamic> request,
+  ) async {
+    if (failLoad) {
+      throw Exception('path auth load failed');
+    }
+    return List<Map<String, dynamic>>.of(pathAuthUsers);
+  }
+
+  @override
+  Future<void> updatePathAuthConfig(Map<String, dynamic> request) async {
+    pathAuthUpdates.add(request);
+    final name = request['name']?.toString() ?? '';
+    final path = request['path']?.toString() ?? '';
+    final username = request['username']?.toString() ?? '';
+    final remark = request['remark']?.toString() ?? '';
+    switch (request['operate']) {
+      case 'create':
+        pathAuthUsers = <Map<String, dynamic>>[
+          ...pathAuthUsers,
+          <String, dynamic>{
+            'name': name,
+            'path': path,
+            'username': username,
+            'remark': remark,
+          },
+        ];
+      case 'edit':
+        pathAuthUsers = pathAuthUsers
+            .map(
+              (item) => item['name'] == name
+                  ? <String, dynamic>{
+                      'name': item['name'],
+                      'path': item['path'],
+                      'username': username,
+                      'remark': remark,
+                    }
+                  : item,
+            )
+            .toList(growable: false);
+      case 'delete':
+        pathAuthUsers = pathAuthUsers
+            .where((item) => item['name'] != name)
+            .toList(growable: false);
+    }
+  }
 }
 
 const List<Map<String, dynamic>> kRedirectEntries = <Map<String, dynamic>>[
@@ -236,4 +288,13 @@ const List<WebsiteDomain> kDomainEntries = <WebsiteDomain>[
 const List<Map<String, dynamic>> kAuthUserEntries = <Map<String, dynamic>>[
   <String, dynamic>{'username': 'alice', 'remark': 'ops'},
   <String, dynamic>{'username': 'bob', 'remark': 'dev'},
+];
+
+const List<Map<String, dynamic>> kPathAuthEntries = <Map<String, dynamic>>[
+  <String, dynamic>{
+    'name': 'admin-area',
+    'path': '/admin',
+    'username': 'ops',
+    'remark': 'ops only',
+  },
 ];
