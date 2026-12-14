@@ -276,20 +276,6 @@ class WebsiteConfigRepository {
     await api.updateWebsiteRedirectConfig(request);
   }
 
-  /// Delete a redirect rule (via update with filtered list).
-  Future<void> deleteRedirectRule({
-    required int websiteId,
-    required int ruleId,
-  }) async {
-    final rules = await getRedirectRules(websiteId);
-    final filtered = rules.where((r) => r['id'] != ruleId).toList();
-    final api = await _ensureApi();
-    await api.updateWebsiteRedirectConfig({
-      'websiteId': websiteId,
-      'redirectRules': filtered,
-    });
-  }
-
   /// Get CORS config for a website.
   Future<Map<String, dynamic>> getCorsConfig(int websiteId) async {
     final api = await _ensureApi();
