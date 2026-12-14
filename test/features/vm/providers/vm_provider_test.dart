@@ -4,7 +4,7 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
-import 'package:onepanel_client/features/vm/vm_service.dart';
+import 'package:onepanel_client/core/services/vm/vm_service.dart';
 
 class _MockVMService extends Mock implements VMService {}
 

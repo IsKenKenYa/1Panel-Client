@@ -56,5 +56,7 @@ feature_to_shell 0
 # 四个核心通道文件改为引用核心层，核心层对功能层的依赖由 77 降到 72。
 # 2026-12-14：服务器仓库与模型下沉到 lib/data、AI 两个仓库下沉到 lib/data/repositories、
 # 服务器连接服务与 MCP 服务迁入 lib/core/services 后，core_to_features 由 72 降到 62。
-core_to_features 62
+# 2026-12-14：虚拟机服务、终端传输层与监控服务迁入 lib/core/services 后，
+# 核心通道改为引用核心层，core_to_features 由 62 降到 50。
+core_to_features 50
 feature_reexport_core 0

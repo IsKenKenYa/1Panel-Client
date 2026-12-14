@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/terminal/services/terminal_frame_codec.dart';
-import 'package:onepanel_client/features/terminal/services/terminal_transport.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_frame_codec.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
 
 void main() {
   group('TerminalFrameCodec', () {

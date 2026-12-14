@@ -13,7 +13,7 @@ import 'package:onepanel_client/features/alert/providers/alert_provider.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/vm_page.dart';
-import 'package:onepanel_client/features/vm/vm_service.dart';
+import 'package:onepanel_client/core/services/vm/vm_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
