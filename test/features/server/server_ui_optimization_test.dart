@@ -46,6 +46,21 @@ void main() {
       expect(find.textContaining('28.4%'), findsOneWidget);
       expect(find.textContaining('52%'), findsOneWidget);
       expect(find.textContaining('6%'), findsOneWidget);
+
+      final arcGaugePaint = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint &&
+            widget.painter.runtimeType.toString() == '_SemiArcGaugePainter',
+      );
+      expect(arcGaugePaint, findsNWidgets(2));
+      for (final element in arcGaugePaint.evaluate()) {
+        Widget? nearestAncestor;
+        element.visitAncestorElements((ancestor) {
+          nearestAncestor = ancestor.widget;
+          return false;
+        });
+        expect(nearestAncestor, isA<RepaintBoundary>());
+      }
     });
   });
 }

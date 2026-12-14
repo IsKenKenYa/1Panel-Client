@@ -338,5 +338,28 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('wraps the chart in a RepaintBoundary', (tester) async {
+      await tester.pumpWidget(wrap(
+        const SizedBox(
+          width: 200,
+          height: 64,
+          child: VmSparkline(samples: <double>[0, 12, 30, 18, 44]),
+        ),
+      ));
+
+      final chartPaint = find.descendant(
+        of: find.byType(VmSparkline),
+        matching: find.byType(CustomPaint),
+      );
+      expect(chartPaint, findsOneWidget);
+      Widget? nearestAncestor;
+      tester.element(chartPaint).visitAncestorElements((ancestor) {
+        nearestAncestor = ancestor.widget;
+        return false;
+      });
+      expect(nearestAncestor, isA<RepaintBoundary>());
+      expect(tester.takeException(), isNull);
+    });
   });
 }
