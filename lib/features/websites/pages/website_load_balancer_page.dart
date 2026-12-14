@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/repositories/website_config_repository.dart';
+import 'package:onepanel_client/features/websites/widgets/website_load_balancer_form_dialog.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/shared/widgets/forms/raw_config_form.dart';
 
-enum _LoadBalancerRowAction { delete }
+enum _LoadBalancerRowAction { edit, sourceFile, delete }
 
 /// Website load balancer detail page.
 /// Mirrors frontend's website load-balance tab: upstream management.
@@ -35,6 +38,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
   late final WebsiteConfigRepository _repository;
   List<Map<String, dynamic>> _balancers = [];
   bool _isLoading = true;
+  bool _isSaving = false;
   String? _error;
 
   @override
@@ -80,6 +84,7 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
     if (confirmed != true || !mounted) {
       return;
     }
+    setState(() => _isSaving = true);
     try {
       await _repository.deleteWebsiteLoadBalancer({
         'websiteID': widget.websiteId,
@@ -90,9 +95,118 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
       }
       SnackBarUtils.showSuccess(context, l10n.commonDeleted);
       await _load();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.load_balancer',
+        'delete load balancer failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
       if (mounted) {
         SnackBarUtils.showError(context, l10n.commonDeleteFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  Future<void> _openForm({Map<String, dynamic>? existing}) async {
+    if (_isSaving) {
+      return;
+    }
+    final request = await showWebsiteLoadBalancerFormDialog(
+      context,
+      websiteId: widget.websiteId,
+      existing: existing,
+    );
+    if (request == null || !mounted) {
+      return;
+    }
+    await _submit(request, isEdit: existing != null);
+  }
+
+  Future<void> _submit(
+    Map<String, dynamic> request, {
+    required bool isEdit,
+  }) async {
+    final l10n = context.l10n;
+    setState(() => _isSaving = true);
+    try {
+      if (isEdit) {
+        await _repository.updateLoadBalancer(request);
+      } else {
+        await _repository.createLoadBalancer(request);
+      }
+      if (!mounted) {
+        return;
+      }
+      SnackBarUtils.showSuccess(
+        context,
+        isEdit ? l10n.commonSaveSuccess : l10n.commonCreateSuccess,
+      );
+      await _load();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.load_balancer',
+        'save load balancer failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.commonSaveFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  Future<void> _editSourceFile(Map<String, dynamic> lb) async {
+    final l10n = context.l10n;
+    final name = (lb['name']?.toString() ?? '').trim();
+    final content = lb['content']?.toString() ?? '';
+    if (content.trim().isEmpty) {
+      SnackBarUtils.showError(context, l10n.websitesLoadBalanceFileEmpty);
+      return;
+    }
+    final result = await showAdaptiveFormPanel<String>(
+      context,
+      builder: (_) => RawConfigForm(
+        title: '${l10n.websiteSourceFileLabel} - $name',
+        initial: content,
+      ),
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() => _isSaving = true);
+    try {
+      await _repository.saveLoadBalancerFile(<String, dynamic>{
+        'websiteID': widget.websiteId,
+        'name': name,
+        'content': result,
+      });
+      if (!mounted) {
+        return;
+      }
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+      await _load();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.websites.load_balancer',
+        'save load balancer source file failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.commonSaveFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
       }
     }
   }
@@ -171,9 +285,15 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
           IconButton(
             tooltip: l10n.commonRefresh,
             icon: const Icon(Icons.refresh_outlined),
-            onPressed: _load,
+            onPressed: _isSaving ? null : _load,
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'website_load_balancer_create_fab',
+        onPressed: _isSaving ? null : () => _openForm(),
+        icon: const Icon(Icons.add_outlined),
+        label: Text(l10n.websitesLoadBalanceCreateTitle),
       ),
       body: AdaptiveWidthContainer(
         maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
@@ -220,8 +340,25 @@ class _WebsiteLoadBalancerPageState extends State<WebsiteLoadBalancerPage> {
       ),
       trailing: PopupMenuButton<_LoadBalancerRowAction>(
         tooltip: l10n.commonActionsMenu(name.isEmpty ? '-' : name),
-        onSelected: (_) => _deleteBalancer(name),
+        onSelected: (action) {
+          switch (action) {
+            case _LoadBalancerRowAction.edit:
+              _openForm(existing: lb);
+            case _LoadBalancerRowAction.sourceFile:
+              _editSourceFile(lb);
+            case _LoadBalancerRowAction.delete:
+              _deleteBalancer(name);
+          }
+        },
         itemBuilder: (context) => [
+          PopupMenuItem(
+            value: _LoadBalancerRowAction.edit,
+            child: Text(l10n.commonEdit),
+          ),
+          PopupMenuItem(
+            value: _LoadBalancerRowAction.sourceFile,
+            child: Text(l10n.websiteSourceFileLabel),
+          ),
           PopupMenuItem(
             value: _LoadBalancerRowAction.delete,
             child: Text(

@@ -28,6 +28,7 @@ class FakeWebsiteConfigRepository extends WebsiteConfigRepository {
   final List<Map<String, dynamic>> deletedBalancers = <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> redirectUpdates = <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> authUpdates = <Map<String, dynamic>>[];
+  final List<Map<String, dynamic>> lbWrites = <Map<String, dynamic>>[];
 
   @override
   Future<List<Map<String, dynamic>>> getWebsiteLoadBalancers(
@@ -47,6 +48,41 @@ class FakeWebsiteConfigRepository extends WebsiteConfigRepository {
     deletedBalancers.add(request);
     loadBalancers = loadBalancers
         .where((item) => item['name'] != request['name'])
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> createLoadBalancer(Map<String, dynamic> request) async {
+    lbWrites.add(<String, dynamic>{'action': 'create', ...request});
+    loadBalancers = <Map<String, dynamic>>[
+      ...loadBalancers,
+      Map<String, dynamic>.from(request),
+    ];
+  }
+
+  @override
+  Future<void> updateLoadBalancer(Map<String, dynamic> request) async {
+    lbWrites.add(<String, dynamic>{'action': 'update', ...request});
+    final name = request['name']?.toString() ?? '';
+    loadBalancers = loadBalancers
+        .map(
+          (item) => item['name'] == name
+              ? <String, dynamic>{...item, ...request}
+              : item,
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> saveLoadBalancerFile(Map<String, dynamic> request) async {
+    lbWrites.add(<String, dynamic>{'action': 'file', ...request});
+    final name = request['name']?.toString() ?? '';
+    loadBalancers = loadBalancers
+        .map(
+          (item) => item['name'] == name
+              ? <String, dynamic>{...item, 'content': request['content']}
+              : item,
+        )
         .toList(growable: false);
   }
 
