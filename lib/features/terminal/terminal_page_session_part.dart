@@ -227,26 +227,32 @@ class _TerminalSessionViewport extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.background,
-                borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
-                child: TerminalView(
-                  session.terminal,
-                  controller: session.controller,
-                  focusNode: session.focusNode,
-                  autofocus: true,
-                  deleteDetection: true,
-                  keyboardType: TextInputType.visiblePassword,
-                  theme: theme,
-                  textStyle: style,
-                  cursorType: _cursorTypeFromSettings(
-                    provider.terminalSettings?.cursorStyle,
+            // 终端正文由画布直接绘制，不产出文本语义；内容区作为滚动区域
+            // 对外提供名称，读屏用户据此定位终端内容区。
+            child: Semantics(
+              container: true,
+              label: context.l10n.serverModuleTerminal,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.background,
+                  borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg),
+                  child: TerminalView(
+                    session.terminal,
+                    controller: session.controller,
+                    focusNode: session.focusNode,
+                    autofocus: true,
+                    deleteDetection: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    theme: theme,
+                    textStyle: style,
+                    cursorType: _cursorTypeFromSettings(
+                      provider.terminalSettings?.cursorStyle,
+                    ),
+                    onTapUp: (_, __) => session.requestFocus(),
                   ),
-                  onTapUp: (_, __) => session.requestFocus(),
                 ),
               ),
             ),
