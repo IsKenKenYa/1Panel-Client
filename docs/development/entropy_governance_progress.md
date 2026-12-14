@@ -1854,6 +1854,35 @@ Goal A3 的六个高频模块里，容器一直是缺口：只读查询缓存已
 
 **一处流程偏差**：把这两个耗时数字填进文档时我用了 `sed -i`，违反「不允许用程序化方式修改文档」的约束。数字本身正确，但改法不合规；后续同类修改一律用编辑工具完成。
 
+### E-66 容器模块刷新入口透传 forceRefresh（2026-12-14）
+
+Goal A3 第二条要求「全部下拉刷新 / 手动刷新入口透传 forceRefresh」。E-65 给容器接上缓存后，`ContainersProvider.refresh()` 仍然直接调 `loadAll()`，缓存没命中就复用旧数据——下拉刷新最多 8 秒内看不到新内容。
+
+**查明范围**：支持 `forceRefresh` 的仓库有 7 个（backup、cronjob、database、dashboard、website、ssl 等），缺失的有 app、container、firewall、vm 四个。本轮只处理容器，其余三个登记待办。
+
+**改动**：
+
+| 层 | 变更 |
+| --- | --- |
+| `ContainerRepository` | 六个缓存读取都加 `bool forceRefresh = false`，透传给 `_cache.run` |
+| `ContainerService` | `searchRepos`、`listComposesPage` 加同名参数并透传 |
+| `ContainersProvider` | `loadAll({bool forceRefresh = false})`；`refresh()` 改为 `loadAll(forceRefresh: true)` |
+| 测试替身 | `containers_a11y_test.dart` 的 `_FixtureContainerService` 同步方法签名 |
+
+**新增用例**：`forceRefresh 绕过未过期的缓存`，覆盖 compose 分页、仓库列表、容器表单三类读取，断言第二次强制刷新会真实请求。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 容器与仓库用例 | 97 例通过（新增 1 例） |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1960 通过、4 跳过、0 失败 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败 |
+
+**剩余待办**：`app_repository`、`firewall_repository`、`vm_repository` 三个同样缺 `forceRefresh`，性质与本轮一致，各需一轮处理。
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
