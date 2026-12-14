@@ -1474,6 +1474,28 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug
 | `test_runner unit` | 1952 通过、4 跳过、0 失败，122.2 秒 |
 | `test_runner ui` | 898 通过、0 跳过、0 失败，104.8 秒 |
 
+### E-56 三处性能候选的判定与一处修正（2026-12-14）
+
+本轮先核对了三处候选改动，两处判定不做，一处已改。
+
+**候选一：日志视口补 `itemExtent`。** 日志行在 `scrollLine` 与 `scrollPage` 两种模式下 `softWrap` 关闭，行高等于字号乘行高，看起来适合固定行高。但行高还受 `MediaQuery.textScaler` 影响：用户把系统字号调大后，真实行高与 `fontSize * lineHeight` 不再相等，固定 `itemExtent` 会裁掉下半行。要在缩放后仍准确，需要在 `build` 里换算 `textScaler` 并随其变化重建整个列表，代价大于收益。判定不做。
+
+**候选二：六个高频模块的「重建计数」回归用例。** 要统计某个子组件被重建了几次，需要在被测组件内部插入计数点。现有实现里的目标子组件全是私有类，测试拿不到插入点；唯一可行的做法是往生产代码里加 `@visibleForTesting` 计数器，那会把测试痕迹留在产品代码里。判定不做，理由记录在此，避免后续重复评估。
+
+**候选三：`dashboard_page.dart` 的整对象监听。** 文件里九处 `context.select` 中有八处是按字段切片，第一处写的是 `context.select((DashboardProvider state) => state)`，取回的是 provider 实例本身。选择器比较的是实例，每次通知都比对相等，所以这一处从不重建；它只在 `ObjectKey` 与 `setPageVisible` 回调里用到 provider，本来就不需要重建。
+
+改成 `context.read<DashboardProvider>()`：语义与运行时行为都对齐「只取用、不订阅」，也不再让一处不选择任何字段的写法混在八处真正的字段切片里。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| 仪表盘用例 | 97 例通过 |
+| `run_all_guards` | 30 项通过、0 失败 |
+| `test_runner unit` | 1952 通过、4 跳过、0 失败，125.9 秒 |
+| `test_runner ui` | 898 通过、0 跳过、0 失败，93.5 秒 |
+
 ## 待确认
 
 | 事项 | 影响 | 需要谁定 |
