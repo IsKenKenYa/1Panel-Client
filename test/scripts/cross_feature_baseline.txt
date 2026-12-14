@@ -52,3 +52,8 @@ monitoring|settings/pages/monitor_settings_page.dart 1
 settings|monitoring/monitoring_provider.dart 1
 terminal|settings/pages/terminal_settings_page.dart 1
 websites|security_gateway/providers/security_gateway_center_provider.dart 1
+# 2026-12-15（E-103）：守卫改为同时解析相对路径 import 与 export，补入此前
+# 未被统计的一条：安全验证页读取 SettingsProvider 的面板安全入口配置。
+# 同时删除 settings 页里对 security 验证页的一条未使用 import，settings 与
+# security 的双向依赖只剩这一条；完整计数为 10 条边、10 处 import。
+security|settings/providers/settings_provider.dart 1

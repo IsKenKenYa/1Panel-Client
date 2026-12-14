@@ -28,7 +28,7 @@ Future<void> main(List<String> args) async {
   }
 
   final featureRoot = p.join(root, 'lib/features');
-  final counts = _scan(Directory(featureRoot));
+  final counts = _scan(Directory(featureRoot), root);
   final increased = <String>[];
   final decreased = <String>[];
   for (final entry in counts.entries) {
@@ -66,26 +66,38 @@ Future<void> main(List<String> args) async {
   );
 }
 
-final _featureImportPattern = RegExp(
-  r"'package:onepanel_client/features/([^']+)'",
-);
-
-Map<String, int> _scan(Directory featureRoot) {
+/// 扫描功能模块之间的 import 与 export。
+///
+/// 同时解析 `package:onepanel_client/features/...` 与相对路径（如
+/// `../settings/providers/settings_provider.dart`），并跳过整行注释。
+/// 过去的正则只匹配单引号 package import，相对路径依赖不会被统计。
+Map<String, int> _scan(Directory featureRoot, String root) {
   final counts = <String, int>{};
   if (!featureRoot.existsSync()) {
     return counts;
   }
+  final featureRootAbs = p.normalize(featureRoot.absolute.path);
   for (final file in featureRoot
       .listSync(recursive: true, followLinks: false)
       .whereType<File>()) {
     if (!file.path.endsWith('.dart')) {
       continue;
     }
-    final relative = p.relative(file.path, from: featureRoot.path);
+    final source = p.normalize(file.absolute.path);
+    final relative = p.relative(source, from: featureRootAbs);
     final sourceModule = p.split(relative).first;
-    final content = file.readAsStringSync();
-    for (final match in _featureImportPattern.allMatches(content)) {
-      final target = match.group(1)!;
+    for (final directive in _importsOf(file)) {
+      final resolved = _resolveImport(
+        root: root,
+        source: source,
+        directive: directive,
+      );
+      if (resolved == null || !p.isWithin(featureRootAbs, resolved)) {
+        continue;
+      }
+      final target = p
+          .relative(resolved, from: featureRootAbs)
+          .replaceAll('\\', '/');
       final targetModule = p.split(target).first;
       if (targetModule == sourceModule) {
         continue;
@@ -98,6 +110,43 @@ Map<String, int> _scan(Directory featureRoot) {
     }
   }
   return counts;
+}
+
+List<String> _importsOf(File file) {
+  final directives = <String>[];
+  for (final line in file.readAsLinesSync()) {
+    final trimmed = line.trimLeft();
+    if (trimmed.startsWith('//') ||
+        (!trimmed.startsWith('import ') && !trimmed.startsWith('export '))) {
+      continue;
+    }
+    final start = trimmed.indexOf("'");
+    if (start < 0) {
+      continue;
+    }
+    final end = trimmed.indexOf("'", start + 1);
+    if (end < 0) {
+      continue;
+    }
+    directives.add(trimmed.substring(start + 1, end));
+  }
+  return directives;
+}
+
+String? _resolveImport({
+  required String root,
+  required String source,
+  required String directive,
+}) {
+  if (directive.startsWith('package:onepanel_client/')) {
+    return p.normalize(
+      p.join(root, 'lib', directive.substring('package:onepanel_client/'.length)),
+    );
+  }
+  if (directive.startsWith('package:') || directive.startsWith('dart:')) {
+    return null;
+  }
+  return p.normalize(p.join(p.dirname(source), directive));
 }
 
 Map<String, int>? _readBaseline(File file) {
