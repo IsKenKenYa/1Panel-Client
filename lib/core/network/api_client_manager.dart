@@ -1,6 +1,5 @@
 import '../../api/v2/alert_v2.dart';
 import '../../api/v2/app_v2.dart';
-import '../../api/v2/auth_v2.dart';
 import '../../api/v2/backup_account_v2.dart';
 import '../../api/v2/command_v2.dart';
 import '../../api/v2/compose_v2.dart';
@@ -87,8 +86,6 @@ class ApiClientManager {
   }
 
   Future<AppV2Api> getAppApi() async => AppV2Api(await getCurrentClient());
-
-  Future<AuthV2Api> getAuthApi() async => AuthV2Api(await getCurrentClient());
 
   Future<BackupAccountV2Api> getBackupAccountApi() async =>
       BackupAccountV2Api(await getCurrentClient());
