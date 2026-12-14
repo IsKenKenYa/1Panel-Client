@@ -1,7 +1,7 @@
 // 本文件由 tool/generate_design_tokens.dart 从 design/kenpanel-design-system/tokens.json 生成，不要手改。
 // 重新生成：dart run tool/generate_design_tokens.dart
 // 一致性校验：dart run test/scripts/check_design_tokens.dart
-// 令牌数量：颜色 32 条、间距 6 条、字号 6 条，共 44 条。
+// 令牌数量：颜色 46 条（强调 20 条、语义 12 条、模块徽标 14 条）、间距 6 条、字号 6 条，共 58 条。
 import SwiftUI
 
 /// KenPanel 设计令牌，iOS 与 macOS 共用。
@@ -42,6 +42,22 @@ enum DesignTokens {
     static let semanticInfo = Color(red: 0.0078, green: 0.5176, blue: 0.7804)
     static let semanticInfoTextLight = Color(red: 0.0275, green: 0.3490, blue: 0.5216)
     static let semanticInfoTextDark = Color(red: 0.4902, green: 0.8275, blue: 0.9882)
+
+    // color.module.*
+    static let moduleServers = Color(red: 0.1451, green: 0.3882, blue: 0.9216)
+    static let moduleFiles = Color(red: 0.1451, green: 0.3882, blue: 0.9216)
+    static let moduleContainers = Color(red: 0.0314, green: 0.5686, blue: 0.6980)
+    static let moduleApps = Color(red: 0.3098, green: 0.2745, blue: 0.8980)
+    static let moduleWebsites = Color(red: 0.0863, green: 0.6392, blue: 0.2902)
+    static let moduleAi = Color(red: 0.4863, green: 0.2275, blue: 0.9294)
+    static let moduleVm = Color(red: 0.0510, green: 0.5804, blue: 0.5333)
+    static let moduleVerification = Color(red: 0.8627, green: 0.1490, blue: 0.1490)
+    static let moduleSettings = Color(red: 0.2784, green: 0.3333, blue: 0.4118)
+    static let moduleDashboard = Color(red: 0.0863, green: 0.6392, blue: 0.2902)
+    static let moduleDatabases = Color(red: 0.9176, green: 0.3451, blue: 0.0471)
+    static let moduleMonitoring = Color(red: 0.0510, green: 0.5804, blue: 0.5333)
+    static let moduleFirewall = Color(red: 0.8627, green: 0.1490, blue: 0.1490)
+    static let moduleTerminal = Color(red: 0.3922, green: 0.4549, blue: 0.5451)
 
     // spacing.*
     static let spacingXs: CGFloat = 4

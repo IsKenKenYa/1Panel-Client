@@ -80,11 +80,18 @@ void main() {
 
   final summary = summarizeDesignTokens(tokens);
   stdout.writeln(
-    '令牌数量：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
-    '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条；'
+    '令牌数量：${tokenSummaryLine(summary)}；'
     '平台覆写 ${summary.platformKeys.length} 组'
     '（${summary.platformKeys.join('、')}），由原生轨道各自消费。',
   );
+}
+
+/// 令牌数量说明，生成器、生成物文件头与守卫共用同一段文字。
+String tokenSummaryLine(DesignTokenSummary summary) {
+  return '颜色 ${summary.colorCount} 条（强调 ${summary.accentColorCount} 条、'
+      '语义 ${summary.semanticColorCount} 条、模块徽标 ${summary.moduleColorCount} 条）、'
+      '间距 ${summary.spacingCount} 条、'
+      '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条';
 }
 
 /// 解析 tokens.json 文本，顶层必须是 JSON 对象。
@@ -99,7 +106,7 @@ Map<String, dynamic> decodeTokens(String source) {
 /// 生成 `generated_design_tokens.dart` 的完整内容。
 String renderGeneratedDesignTokens(Map<String, dynamic> tokens) {
   final summary = summarizeDesignTokens(tokens);
-  final colors = _colorTokens(tokens);
+  final colors = _colorGroups(tokens);
   final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
   final typography = _typographyTokens(tokens);
 
@@ -114,21 +121,17 @@ String renderGeneratedDesignTokens(Map<String, dynamic> tokens) {
     ..writeln('// 平台覆写 platforms.* 由原生轨道各自消费，本文件不生成对应的 Flutter 常量：')
     ..writeln('//   ${summary.platformKeys.join(' / ')}')
     ..writeln('//')
-    ..writeln(
-      '// 令牌数量：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
-      '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条。',
-    )
+    ..writeln('// 令牌数量：${tokenSummaryLine(summary)}。')
     ..writeln()
     ..writeln("import 'package:flutter/material.dart';")
     ..writeln()
     ..writeln('class GeneratedDesignTokens {')
     ..writeln('  const GeneratedDesignTokens._();');
 
-  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
   buffer
     ..writeln()
     ..writeln('  // color.accent.*（light / dark / onLight / onDark）');
-  for (final color in colors.take(accentCount)) {
+  for (final color in colors.accent) {
     buffer.writeln(
       '  static const Color ${color.name} = Color(0xFF${color.hex});',
     );
@@ -137,7 +140,16 @@ String renderGeneratedDesignTokens(Map<String, dynamic> tokens) {
   buffer
     ..writeln()
     ..writeln('  // color.semantic.*');
-  for (final color in colors.skip(accentCount)) {
+  for (final color in colors.semantic) {
+    buffer.writeln(
+      '  static const Color ${color.name} = Color(0xFF${color.hex});',
+    );
+  }
+
+  buffer
+    ..writeln()
+    ..writeln('  // color.module.*（模块入口徽标语义色）');
+  for (final color in colors.module) {
     buffer.writeln(
       '  static const Color ${color.name} = Color(0xFF${color.hex});',
     );
@@ -172,7 +184,7 @@ String renderGeneratedDesignTokens(Map<String, dynamic> tokens) {
 /// 供 iOS 与 macOS 两条 SwiftUI 轨道直接复用同一份常量。
 String renderSwiftDesignTokens(Map<String, dynamic> tokens) {
   final summary = summarizeDesignTokens(tokens);
-  final colors = _colorTokens(tokens);
+  final colors = _colorGroups(tokens);
   final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
   final typography = _typographyTokens(tokens);
 
@@ -184,8 +196,7 @@ String renderSwiftDesignTokens(Map<String, dynamic> tokens) {
     ..writeln('enum DesignTokens {')
     ..writeln('    // 颜色')
     ..writeln('    // color.accent.*');
-  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
-  for (final color in colors.take(accentCount)) {
+  for (final color in colors.accent) {
     buffer.writeln(
       '    static let ${color.name} = '
       'Color(red: ${_swiftComponent(color.hex, 0)}, '
@@ -196,7 +207,18 @@ String renderSwiftDesignTokens(Map<String, dynamic> tokens) {
   buffer
     ..writeln()
     ..writeln('    // color.semantic.*');
-  for (final color in colors.skip(accentCount)) {
+  for (final color in colors.semantic) {
+    buffer.writeln(
+      '    static let ${color.name} = '
+      'Color(red: ${_swiftComponent(color.hex, 0)}, '
+      'green: ${_swiftComponent(color.hex, 2)}, '
+      'blue: ${_swiftComponent(color.hex, 4)})',
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('    // color.module.*');
+  for (final color in colors.module) {
     buffer.writeln(
       '    static let ${color.name} = '
       'Color(red: ${_swiftComponent(color.hex, 0)}, '
@@ -229,7 +251,7 @@ String renderSwiftDesignTokens(Map<String, dynamic> tokens) {
 /// 颜色写成 `#AARRGGBB`，尺寸写成 `x:Double`，由 WinUI 3 资源字典直接取用。
 String renderXamlDesignTokens(Map<String, dynamic> tokens) {
   final summary = summarizeDesignTokens(tokens);
-  final colors = _colorTokens(tokens);
+  final colors = _colorGroups(tokens);
   final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
   final typography = _typographyTokens(tokens);
 
@@ -239,14 +261,19 @@ String renderXamlDesignTokens(Map<String, dynamic> tokens) {
     ..writeln('    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"')
     ..writeln('    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">')
     ..writeln('    <!-- color.accent.* -->');
-  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
-  for (final color in colors.take(accentCount)) {
+  for (final color in colors.accent) {
     buffer.writeln(
       '    <Color x:Key="${_pascalCase(color.name)}">#FF${color.hex}</Color>',
     );
   }
   buffer.writeln('    <!-- color.semantic.* -->');
-  for (final color in colors.skip(accentCount)) {
+  for (final color in colors.semantic) {
+    buffer.writeln(
+      '    <Color x:Key="${_pascalCase(color.name)}">#FF${color.hex}</Color>',
+    );
+  }
+  buffer.writeln('    <!-- color.module.* -->');
+  for (final color in colors.module) {
     buffer.writeln(
       '    <Color x:Key="${_pascalCase(color.name)}">#FF${color.hex}</Color>',
     );
@@ -274,7 +301,7 @@ String renderXamlDesignTokens(Map<String, dynamic> tokens) {
 /// 颜色保留 `#RRGGBB` 字符串，尺寸写成 number，供 ArkUI 页面直接取用。
 String renderEtsDesignTokens(Map<String, dynamic> tokens) {
   final summary = summarizeDesignTokens(tokens);
-  final colors = _colorTokens(tokens);
+  final colors = _colorGroups(tokens);
   final spacing = _dimensionTokens(tokens, 'spacing', 'spacing');
   final typography = _typographyTokens(tokens);
 
@@ -285,8 +312,7 @@ String renderEtsDesignTokens(Map<String, dynamic> tokens) {
     ..writeln('  private constructor() {}')
     ..writeln()
     ..writeln('  // color.accent.*');
-  final accentCount = _accentGroupKeys(tokens).length * accentColorModes.length;
-  for (final color in colors.take(accentCount)) {
+  for (final color in colors.accent) {
     buffer.writeln(
       "  static readonly ${color.name}: string = '#${color.hex}';",
     );
@@ -294,7 +320,15 @@ String renderEtsDesignTokens(Map<String, dynamic> tokens) {
   buffer
     ..writeln()
     ..writeln('  // color.semantic.*');
-  for (final color in colors.skip(accentCount)) {
+  for (final color in colors.semantic) {
+    buffer.writeln(
+      "  static readonly ${color.name}: string = '#${color.hex}';",
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('  // color.module.*');
+  for (final color in colors.module) {
     buffer.writeln(
       "  static readonly ${color.name}: string = '#${color.hex}';",
     );
@@ -328,8 +362,7 @@ String _nativeHeader(String prefix, DesignTokenSummary summary, {String? comment
       'design/kenpanel-design-system/tokens.json 生成，不要手改。$close\n'
       '$prefix 重新生成：dart run tool/generate_design_tokens.dart$close\n'
       '$prefix 一致性校验：dart run test/scripts/check_design_tokens.dart$close\n'
-      '$prefix 令牌数量：颜色 ${summary.colorCount} 条、间距 ${summary.spacingCount} 条、'
-      '字号 ${summary.typographyCount} 条，共 ${summary.totalCount} 条。$close';
+      '$prefix 令牌数量：${tokenSummaryLine(summary)}。$close';
 }
 
 /// 把 6 位十六进制颜色按 2 位一组取成 0 到 1 的分量。
@@ -344,25 +377,30 @@ String _pascalCase(String name) {
 
 /// 汇总生成物覆盖的令牌数量与平台键。
 DesignTokenSummary summarizeDesignTokens(Map<String, dynamic> tokens) {
+  final colors = _colorGroups(tokens);
   return DesignTokenSummary(
-    colorCount: _colorTokens(tokens).length,
+    accentColorCount: colors.accent.length,
+    semanticColorCount: colors.semantic.length,
+    moduleColorCount: colors.module.length,
     spacingCount: _dimensionTokens(tokens, 'spacing', 'spacing').length,
     typographyCount: _typographyTokens(tokens).length,
     platformKeys: _platformKeys(tokens),
   );
 }
 
-List<_ColorToken> _colorTokens(Map<String, dynamic> tokens) {
+/// 三类颜色令牌：强调色、语义色与模块徽标色。
+_ColorGroups _colorGroups(Map<String, dynamic> tokens) {
   final colorGroup = _jsonObject(tokens, 'color');
   final accent = _jsonObject(colorGroup, 'accent');
   final semantic = _jsonObject(colorGroup, 'semantic');
+  final module = _jsonObject(colorGroup, 'module');
 
-  final colors = <_ColorToken>[];
+  final accents = <_ColorToken>[];
   for (final key in _accentGroupKeys(tokens)) {
     final group = _jsonObject(accent, key);
     for (final mode in accentColorModes) {
       final path = 'color.accent.$key.$mode';
-      colors.add(
+      accents.add(
         _ColorToken(
           name: _identifier(<String>['accent', key, mode], path),
           hex: _hexColorValue(_jsonObject(group, mode, path), path),
@@ -370,16 +408,42 @@ List<_ColorToken> _colorTokens(Map<String, dynamic> tokens) {
       );
     }
   }
+  final semantics = <_ColorToken>[];
   for (final entry in semantic.entries) {
     final path = 'color.semantic.${entry.key}';
-    colors.add(
+    semantics.add(
       _ColorToken(
         name: _identifier(<String>['semantic', entry.key], path),
         hex: _hexColorValue(_jsonObject(semantic, entry.key, path), path),
       ),
     );
   }
-  return colors;
+  final modules = <_ColorToken>[];
+  for (final entry in module.entries) {
+    if (entry.key.startsWith(r'$')) {
+      continue;
+    }
+    final path = 'color.module.${entry.key}';
+    modules.add(
+      _ColorToken(
+        name: _identifier(<String>['module', entry.key], path),
+        hex: _hexColorValue(_jsonObject(module, entry.key, path), path),
+      ),
+    );
+  }
+  return _ColorGroups(accent: accents, semantic: semantics, module: modules);
+}
+
+class _ColorGroups {
+  const _ColorGroups({
+    required this.accent,
+    required this.semantic,
+    required this.module,
+  });
+
+  final List<_ColorToken> accent;
+  final List<_ColorToken> semantic;
+  final List<_ColorToken> module;
 }
 
 List<String> _accentGroupKeys(Map<String, dynamic> tokens) {
@@ -477,16 +541,23 @@ String _formatDimension(double value) {
 /// 生成结果摘要，供生成器与守卫打印。
 class DesignTokenSummary {
   const DesignTokenSummary({
-    required this.colorCount,
+    required this.accentColorCount,
+    required this.semanticColorCount,
+    required this.moduleColorCount,
     required this.spacingCount,
     required this.typographyCount,
     required this.platformKeys,
   });
 
-  final int colorCount;
+  final int accentColorCount;
+  final int semanticColorCount;
+  final int moduleColorCount;
   final int spacingCount;
   final int typographyCount;
   final List<String> platformKeys;
+
+  int get colorCount =>
+      accentColorCount + semanticColorCount + moduleColorCount;
 
   int get totalCount => colorCount + spacingCount + typographyCount;
 }
