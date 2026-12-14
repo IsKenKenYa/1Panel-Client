@@ -31,7 +31,7 @@
 | 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 46 条颜色（强调 20、语义 12、模块 14）、间距 6、字号 6，共 58 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1975 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1003 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1016 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 
 ## 任务池与 ROI
 
@@ -2893,6 +2893,45 @@ E-94 发现的缺陷单独成轮。原实现把 `/websites/{id}/lbs` 返回的�
 
 **已知范围**：Flutter 轨道该页仍只有列表与删除；1Panel 前端的创建、编辑与源文件编辑入口在 Apple 原生轨道已有实现（`WebsiteLoadBalancerStore`），Flutter 轨道尚未补齐，属于功能缺口，不在本轮修正范围。
 
+### E-96 数据库子页卡片统一（2026-12-15）
+
+Goal 2.2 列表卡族的最后一项。五个数据库子页原状：MongoDB、PostgreSQL 权限、慢日志三页用裸 `Card + ListTile` 与手写加载/错误/空态；Redis 持久化页用裸 `Card` 直接承载两个 `SwitchListTile`；远程数据库配置页用裸 `Card + Padding` 包住七个 `TextField`。
+
+| 页面 | 改动 |
+| --- | --- |
+| MongoDB | 条目改 `AppCard` + `SectionEntryIconBadge(Icons.storage_outlined, accentTeal)`，标题为库名，副标题为 `databaseMongodbSizeWith`；加载、错误、空态改骨架屏、`ModuleErrorStateWidget`、`ModuleEmptyStateWidget`；外层 `AdaptiveWidthContainer` |
+| PostgreSQL 权限 | 条目改 `AppCard` + `verified_user_outlined` 徽标（`accentIndigo`），副标题为 `databasePgPrivilegeWith`；状态组件同上 |
+| 慢日志 | 条目改 `AppCard` + `timer_outlined` 徽标（`accentOrange`），标题为 SQL，副标题为时间与耗时；状态组件同上 |
+| Redis 持久化 | 裸 `Card` 改 `SectionCard`（`padding: EdgeInsets.zero`），两个 `SwitchListTile.adaptive` 加分隔线与次级图标；加载、错误、空态改标准组件；保存请求体与成功/失败提示不变 |
+| 远程数据库配置 | 裸 `Card + Padding` 改 `SectionCard(padding: cardPadding)`；加载、错误改标准组件与重试；七个字段、测试连接、保存前必须测试通过、`_buildRequest` 字段与请求体全部保留 |
+
+五页各加可选 `repository` 构造参数（无参用法与 `const` 用法不变），测试注入持有 fake HTTP 适配器的真实 `DatabaseRepository`，经 `DatabaseV2Api` 走完仓库与响应解包链路，不直接替换仓库方法。
+
+**测试**：新增 `test/features/databases/pages/database_subpage_cards_test.dart`，13 例。
+
+| 分组 | 用例 |
+| --- | --- |
+| MongoDB（3） | 首屏骨架屏后两张 `AppCard` 与库名、大小、徽标图标与颜色；空列表标准空态；加载失败标准错误态并重试恢复 |
+| PostgreSQL 权限（3） | 两张 `AppCard` 与库名、权限摘要、徽标；标准空态；标准错误态 |
+| 慢日志（3） | `AppCard` 渲染 SQL、时间与耗时、徽标；标准空态；标准错误态 |
+| Redis 持久化（2） | `SectionCard` 承载两个开关且无 `AppCard`，AOF 初始为开、RDB 初始为关；点击 AOF 开关发送 `{'database': 'redis_db', 'aofEnable': false}` 并重新加载为新值；加载失败标准错误态 |
+| 远程配置（2） | `SectionCard` 承载预填表单（地址、端口、用户名），未通过连接测试时保存禁用；点击测试连接发送 `/databases/db/check` 且包含 `name`/`type`/`address`，提示测试通过；点击保存发送 `/databases/db/update` 且包含 `name`/`type`/`from: remote`；加载失败标准错误态并重试恢复 |
+
+**读数**：`lib/features` 与 `lib/pages` 的 `Card(` 由 66 降到 61，`ListTile(` 由 85 降到 82；`test/features/databases` 用例由 57 增到 70；UI 门禁由 1003 增到 1016。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `check_flutter_ui_guards` | 通过，1150 个文件 |
+| `flutter test test/features/databases` | 70 例通过 |
+| `run_all_guards` | 30 项通过、0 失败，22.7 秒 |
+| `test_runner unit` | 1975 通过、4 跳过、0 失败，103.5 秒 |
+| `test_runner ui` | 1016 通过、0 跳过、0 失败，85.0 秒 |
+
+**边界**：慢日志条目的 SQL 在 `AppCard.title` 中单行省略，原两行展示收为一行；远程配置页本身是表单页，空数据时仍渲染表单，不另加空态；Redis 持久化页的 `_config == null` 空态分支保留为标准空态，仓库返回非空映射时不会走到该分支。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -2909,8 +2948,8 @@ E-94 发现的缺陷单独成轮。原实现把 `/websites/{id}/lbs` 返回的�
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` + `context.select`），整对象监听 165 处（`Consumer` 84、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近六次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / **104.5** 秒，用例 1975 通过，在 120 秒线上下波动 |
-| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，85 至 116 秒，用例 1003 通过（E-30、E-63、E-89、E-91、E-94、E-95） |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近七次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / **103.5** 秒，用例 1975 通过，在 120 秒线上下波动 |
+| UI 门禁 ≤ 120 秒 | 达成 | 并发 4，85 至 116 秒，用例 1016 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
 
@@ -2937,7 +2976,7 @@ E-94 发现的缺陷单独成轮。原实现把 `/websites/{id}/lbs` 返回的�
 | 三断点零溢出 | 达成 | 390 / 820 / 1280 三档，175 例 |
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 与焦点底色；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并核对模块徽标色镜像（E-88、E-90） |
-| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94），「一屏多条目」列表卡族只剩数据库子页 |
+| MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96），「一屏多条目」列表卡族已全部收口 |
 | 三套原生轨道材质升级 | 未启动 | 需产品与平台侧决策 |
 
 ### 本轮自己的改动带来的两处阈值变化
