@@ -3,8 +3,8 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/dashboard_models.dart';
 import 'package:onepanel_client/data/models/monitor_models.dart';
 import 'package:onepanel_client/data/repositories/dashboard_repository.dart';
-import 'package:onepanel_client/features/dashboard/models/dashboard_view_models.dart';
-import 'package:onepanel_client/features/dashboard/services/dashboard_service.dart';
+import 'package:onepanel_client/data/models/dashboard_view_models.dart';
+import 'package:onepanel_client/core/services/dashboard/dashboard_service.dart';
 
 class _StubDashboardRepository extends DashboardRepository {
   _StubDashboardRepository(this.snapshots);

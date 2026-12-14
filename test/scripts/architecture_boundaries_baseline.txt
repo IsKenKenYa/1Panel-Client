@@ -60,5 +60,8 @@ feature_to_shell 0
 # 核心通道改为引用核心层，core_to_features 由 62 降到 50。
 # 2026-12-14：容器、应用、编排、OpenResty、脚本库与 SSH 服务迁入 lib/core/services 后，
 # 核心通道不再从这些功能模块取服务，core_to_features 由 50 降到 33。
-core_to_features 33
+# 2026-12-14：日志、主机资产、防火墙、命令、备份恢复、进程、仪表盘、计划任务表单
+# 八个服务与三个模型迁入 lib/core/services 与 lib/data/models 后，
+# core_to_features 由 33 降到 18。
+core_to_features 18
 feature_reexport_core 0

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 import 'package:onepanel_client/data/models/dashboard_models.dart';
 import 'package:onepanel_client/features/dashboard/dashboard_provider.dart';
-import 'package:onepanel_client/features/dashboard/services/dashboard_service.dart';
+import 'package:onepanel_client/core/services/dashboard/dashboard_service.dart';
 
 class _FakeDashboardService extends DashboardService {
   _FakeDashboardService({

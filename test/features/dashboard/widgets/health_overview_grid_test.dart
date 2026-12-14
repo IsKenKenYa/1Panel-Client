@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/dashboard/dashboard_provider.dart';
-import 'package:onepanel_client/features/dashboard/models/dashboard_view_models.dart';
+import 'package:onepanel_client/data/models/dashboard_view_models.dart';
 import 'package:onepanel_client/features/dashboard/widgets/health_overview_grid.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

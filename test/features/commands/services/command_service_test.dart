@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/repositories/command_repository.dart';
-import 'package:onepanel_client/features/commands/services/command_service.dart';
+import 'package:onepanel_client/core/services/commands/command_service.dart';
 
 class _FakeCommandRepository extends CommandRepository {
   _FakeCommandRepository(this.items);

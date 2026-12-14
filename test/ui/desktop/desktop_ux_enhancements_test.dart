@@ -13,7 +13,7 @@ import 'package:onepanel_client/data/models/monitor_models.dart';
 import 'package:onepanel_client/features/containers/widgets/container_card.dart';
 import 'package:onepanel_client/features/dashboard/dashboard_page.dart';
 import 'package:onepanel_client/features/dashboard/dashboard_provider.dart';
-import 'package:onepanel_client/features/dashboard/services/dashboard_service.dart';
+import 'package:onepanel_client/core/services/dashboard/dashboard_service.dart';
 import 'package:onepanel_client/data/models/server_models.dart';
 import 'package:onepanel_client/features/dashboard/widgets/widgets.dart';
 import 'package:onepanel_client/features/server/widgets/server_card.dart';

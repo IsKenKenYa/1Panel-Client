@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/dashboard/models/dashboard_view_models.dart';
+import 'package:onepanel_client/data/models/dashboard_view_models.dart';
 import 'package:onepanel_client/features/dashboard/widgets/health_overview_grid.dart';
 
 import 'ui_overflow_test_utils.dart';

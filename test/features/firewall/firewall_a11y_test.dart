@@ -8,7 +8,7 @@ import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/firewall_models.dart';
 import 'package:onepanel_client/features/firewall/firewall_page.dart';
-import 'package:onepanel_client/features/firewall/firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';

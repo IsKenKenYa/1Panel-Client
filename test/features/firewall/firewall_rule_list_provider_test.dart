@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/firewall_models.dart';
-import 'package:onepanel_client/features/firewall/firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 import 'package:onepanel_client/features/firewall/providers/firewall_rule_list_provider.dart';
 
 class _FakeFirewallRuleService implements FirewallServiceInterface {

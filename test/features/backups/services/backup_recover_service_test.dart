@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
 import 'package:onepanel_client/data/models/backups/backup_recover_args.dart';
-import 'package:onepanel_client/features/backups/services/backup_recover_service.dart';
+import 'package:onepanel_client/core/services/backups/backup_recover_service.dart';
 
 void main() {
   final service = BackupRecoverService();

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/system_log_models.dart';
 import 'package:onepanel_client/features/logs/providers/system_log_entries_provider.dart';
-import 'package:onepanel_client/features/logs/services/logs_service.dart';
+import 'package:onepanel_client/core/services/logs/logs_service.dart';
 
 class _MockLogsService extends Mock implements LogsService {}
 

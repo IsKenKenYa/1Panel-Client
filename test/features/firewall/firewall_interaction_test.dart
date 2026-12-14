@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/firewall_models.dart';
 import 'package:onepanel_client/features/firewall/firewall_rule_form_page.dart';
-import 'package:onepanel_client/features/firewall/firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 import 'package:onepanel_client/features/firewall/firewall_status_tab.dart';
 import 'package:onepanel_client/features/firewall/providers/firewall_status_provider.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
