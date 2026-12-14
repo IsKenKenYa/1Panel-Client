@@ -48,11 +48,9 @@ class _MenuSettingsPageState extends State<MenuSettingsPage> {
       body: ListView(
         padding: AppDesignTokens.cardPadding,
         children: <Widget>[
-          Card(
-            child: Padding(
-              padding: AppDesignTokens.cardPadding,
-              child: Text(l10n.menuSettingsDescription),
-            ),
+          SectionCard(
+            padding: AppDesignTokens.cardPadding,
+            child: Text(l10n.menuSettingsDescription),
           ),
           const SizedBox(height: 12),
           TextField(
