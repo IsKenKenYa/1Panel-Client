@@ -68,7 +68,7 @@ The client adapts 1Panel and DPanel at different depths; the available capabilit
 
 ### 1Panel (Full Adaptation)
 
-1Panel coverage includes **58 V2 API modules and 805 distinct API paths**.
+1Panel coverage includes **58 V2 API modules and 795 distinct API paths**.
 
 #### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
@@ -191,14 +191,13 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 The app uses a Dio-based network layer and routes each panel through `PanelRegistry`: 1Panel uses the signed V2 OpenAPI with HMAC-SHA256, while DPanel uses account login and a session token. Both share retries, timeouts, interceptors, and logging.
 
-### 🎯 **API Implementation Status: Production Ready (805 API Paths)**
+### 🎯 **API Implementation Status: Production Ready (795 API Paths)**
 
-After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 860 call sites across 805 distinct paths:
+After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 850 call sites across 795 distinct paths:
 
 #### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
 - ✅ **App Management** - `app_v2.dart`
-- ✅ **Authentication** - `auth_v2.dart`
 - ✅ **Backup Management** - `backup_account_v2.dart`
 - ✅ **Command Management** - `command_v2.dart`
 - ✅ **Container Management** - `container_v2.dart`, `compose_v2.dart`, `container_log_stream_v2.dart`
@@ -263,7 +262,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **DPanel Session**: Account login, access token, safety entrance cookie, and TOTP verification
 - ✅ **API Path Management**: Automatic `/api/v2` prefix handling for 1Panel endpoints
 - ✅ **Constants Management**: Unified API configuration and path management
-- ✅ **Complete Type Safety**: All 805 distinct API paths with strongly-typed models
+- ✅ **Complete Type Safety**: All 795 distinct API paths with strongly-typed models
 - ✅ **Unified Architecture**: Consistent patterns across all API clients
 - ✅ **Build Integration**: Automated code generation for models and serialization
 - ✅ **Timeout Management**: Configurable timeouts for all operations
@@ -275,9 +274,9 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 ### API Integration Status
 
 #### ✅ **Complete Implementation Overview**
-**Total Coverage**: 805 distinct API paths (860 call sites) across all functional areas from official 1Panel V2 documentation
+**Total Coverage**: 795 distinct API paths (850 call sites) across all functional areas from official 1Panel V2 documentation
 
-**API Files**: 58 V2 API modules with 35 client files and complete implementation
+**API Files**: 58 V2 API modules with 34 client files and complete implementation
 **Data Models**: 124 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
@@ -411,7 +410,6 @@ lib/
 ├── api/v2/              # Type-safe API clients (1Panel V2 APIs) - 58 V2 API modules
 │   ├── ai_v2.dart       # AI management API ✅
 │   ├── app_v2.dart      # Application management API ✅
-│   ├── auth_v2.dart     # Authentication API ✅
 │   ├── backup_account_v2.dart  # Backup account API ✅
 │   ├── command_v2.dart         # Command management API ✅
 │   ├── compose_v2.dart         # Docker Compose API ✅
