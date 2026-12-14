@@ -87,6 +87,102 @@ class DatabaseRepository {
     await _invalidate();
   }
 
+  /// 数据库基础信息。原生通道按实例类型与实例名寻址，直接透传服务端结构。
+  Future<Map<String, dynamic>> loadDatabaseBaseInfo({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadDatabaseBaseInfo(type: type, name: name)).data ?? {};
+  }
+
+  /// 数据库配置文件内容；`type` 是文件类型（mysql-conf 之类），由调用方给出。
+  Future<String> loadDatabaseConfigFile({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadDatabaseConfigFile(type: type, name: name)).data ?? '';
+  }
+
+  Future<Map<String, dynamic>> loadMysqlStatus({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadMysqlStatus(type: type, name: name)).data ?? {};
+  }
+
+  Future<Map<String, dynamic>> loadRedisConf({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadRedisConf(type: type, name: name)).data ?? {};
+  }
+
+  Future<Map<String, dynamic>> loadRedisStatus({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadRedisStatus(type: type, name: name)).data ?? {};
+  }
+
+  Future<bool> loadRemoteAccess({
+    required String type,
+    required String name,
+  }) async {
+    final api = await _getApi();
+    return (await api.loadRemoteAccess(type: type, name: name)).data ?? false;
+  }
+
+  /// 保存数据库配置文件内容。
+  Future<void> updateDatabaseConfigFile({
+    required String type,
+    required String database,
+    required String file,
+  }) async {
+    final api = await _getApi();
+    await api.updateDatabaseConfigFile(<String, dynamic>{
+      'type': type,
+      'database': database,
+      'file': file,
+    });
+  }
+
+  /// 更新 MySQL 运行变量；`variables` 为 `[{param, value}]` 列表。
+  Future<void> updateMysqlVariables({
+    required String type,
+    required String database,
+    required List<dynamic> variables,
+  }) async {
+    final api = await _getApi();
+    await api.updateMysqlVariables(<String, dynamic>{
+      'type': type,
+      'database': database,
+      'variables': variables,
+    });
+  }
+
+  /// 修改远程访问范围；`id` 为空表示当前根用户。
+  Future<void> updateMysqlAccess({
+    int? id,
+    required String from,
+    required String type,
+    required String database,
+    required String value,
+  }) async {
+    final api = await _getApi();
+    await api.updateMysqlAccess(<String, dynamic>{
+      if (id != null) 'id': id,
+      'from': from,
+      'type': type,
+      'database': database,
+      'value': value,
+    });
+  }
+
   Future<Map<String, dynamic>> getRemoteDatabase(String name) async {
     final api = await _getApi();
     return (await api.getRemoteDatabase(name)).data ?? {};
@@ -531,6 +627,15 @@ class DatabaseRepository {
     await _invalidate();
   }
 
+  /// 修改 Redis 密码。上游前端先把密码 base64 编码，再以 `value` 键提交。
+  Future<void> changeRedisPassword(String database, String password) async {
+    final api = await _getApi();
+    await api.changeRedisPassword(<String, dynamic>{
+      'database': database,
+      'value': base64Encode(utf8.encode(password)),
+    });
+  }
+
   Future<bool> checkRedisCliAvailable() async {
     final api = await _getApi();
     return (await api.checkRedisCli()).data ?? false;
@@ -556,6 +661,116 @@ class DatabaseRepository {
         .map((entry) => '${entry['username'] ?? ''}')
         .where((name) => name.isNotEmpty)
         .toList(growable: false);
+  }
+
+  /// 数据库用户列表；`database` 为实例名。
+  Future<List<Map<String, dynamic>>> searchDatabaseUsers(String database) async {
+    final api = await _getApi();
+    return (await api.searchDatabaseUsers(database)).data ??
+        const <Map<String, dynamic>>[];
+  }
+
+  /// 数据库授权列表；`database` 为实例名。
+  Future<List<Map<String, dynamic>>> searchDatabaseGrants(
+      String database) async {
+    final api = await _getApi();
+    return (await api.searchDatabaseGrants(database)).data ??
+        const <Map<String, dynamic>>[];
+  }
+
+  /// 创建数据库用户。password 与前端 encodeBase64Fields 一致，需 base64 编码。
+  Future<void> createDatabaseUser({
+    required String database,
+    required String username,
+    required String host,
+    required String password,
+    String description = '',
+  }) async {
+    final api = await _getApi();
+    await api.createDatabaseUser(<String, dynamic>{
+      'database': database,
+      'username': username,
+      'host': host,
+      'password': base64Encode(utf8.encode(password)),
+      'description': description,
+    });
+  }
+
+  Future<void> deleteDatabaseUser({
+    required String database,
+    required String username,
+    required String host,
+  }) async {
+    final api = await _getApi();
+    await api.deleteDatabaseUser(<String, dynamic>{
+      'database': database,
+      'username': username,
+      'host': host,
+    });
+  }
+
+  /// 修改数据库用户的主机与描述。
+  Future<void> updateDatabaseUser({
+    required String database,
+    required String username,
+    required String host,
+    required String newHost,
+    required String description,
+  }) async {
+    final api = await _getApi();
+    await api.updateDatabaseUser(<String, dynamic>{
+      'database': database,
+      'username': username,
+      'host': host,
+      'newHost': newHost,
+      'description': description,
+    });
+  }
+
+  /// 修改数据库用户密码。password 同样需要 base64 编码。
+  Future<void> updateDatabaseUserPassword({
+    required String database,
+    required String username,
+    required String host,
+    required String password,
+  }) async {
+    final api = await _getApi();
+    await api.updateDatabaseUserPassword(<String, dynamic>{
+      'database': database,
+      'username': username,
+      'host': host,
+      'password': base64Encode(utf8.encode(password)),
+    });
+  }
+
+  Future<void> createDatabaseGrant({
+    required String database,
+    required String db,
+    required String username,
+    required String host,
+  }) async {
+    final api = await _getApi();
+    await api.createDatabaseGrant(<String, dynamic>{
+      'database': database,
+      'db': db,
+      'username': username,
+      'host': host,
+    });
+  }
+
+  Future<void> deleteDatabaseGrant({
+    required String database,
+    required String db,
+    required String username,
+    required String host,
+  }) async {
+    final api = await _getApi();
+    await api.deleteDatabaseGrant(<String, dynamic>{
+      'database': database,
+      'db': db,
+      'username': username,
+      'host': host,
+    });
   }
 
   Future<void> bindUser(
