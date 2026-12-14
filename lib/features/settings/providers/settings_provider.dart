@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../settings_data.dart';
-import '../settings_service.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
 import '../../../core/services/logger/logger_service.dart';
 
 part 'settings_provider_files_part.dart';

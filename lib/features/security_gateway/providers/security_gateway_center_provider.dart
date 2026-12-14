@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/data/models/ssl_models.dart';
 import 'package:onepanel_client/features/openresty/services/openresty_service.dart';
-import 'package:onepanel_client/features/settings/panel_ssl/services/panel_ssl_service.dart';
+import 'package:onepanel_client/core/services/settings/panel_ssl_service.dart';
 import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import 'package:onepanel_client/shared/security_gateway/models/security_gateway_models.dart';
 import 'package:onepanel_client/shared/security_gateway/security_gateway_snapshot_store.dart';

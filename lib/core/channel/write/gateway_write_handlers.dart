@@ -1,6 +1,6 @@
 import '../../../data/models/website_ssl_crud_models.dart';
 import '../../../features/openresty/services/openresty_service.dart';
-import '../../../features/settings/panel_ssl/services/panel_ssl_service.dart';
+import 'package:onepanel_client/core/services/settings/panel_ssl_service.dart';
 import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import '../../network/network_exceptions.dart';
 import '../../services/logger/logger_service.dart';

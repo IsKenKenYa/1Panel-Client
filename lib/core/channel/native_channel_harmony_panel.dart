@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import '../../core/config/api_config.dart';
 import '../../features/monitoring/monitoring_service.dart';
 import '../services/backups/backup_account_service.dart';
-import '../../features/settings/panel_ssl/services/panel_ssl_service.dart';
-import '../../features/settings/settings_service.dart';
+import 'package:onepanel_client/core/services/settings/panel_ssl_service.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
 import '../../shared/security_gateway/utils/security_gateway_utils.dart';
 
 class NativeChannelHarmonyPanel {

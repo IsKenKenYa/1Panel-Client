@@ -14,7 +14,7 @@ import '../../features/logs/services/logs_service.dart';
 import '../../features/openresty/services/openresty_service.dart';
 import '../../features/script_library/services/script_library_service.dart';
 import '../../data/models/script_library_models.dart';
-import '../../features/settings/panel_ssl/services/panel_ssl_service.dart';
+import 'package:onepanel_client/core/services/settings/panel_ssl_service.dart';
 import '../../features/ssh/services/ssh_service.dart';
 import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import '../services/logger/logger_service.dart';

@@ -2,7 +2,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config/api_config.dart';
 import '../network/browser_connection_policy.dart';
-import '../../features/settings/settings_service.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
 
 class NativeChannelHarmonySecurityVerification {
   static Future<Map<String, String?>> getPanelEntrance(
