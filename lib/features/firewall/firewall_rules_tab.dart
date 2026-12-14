@@ -201,6 +201,7 @@ class _FirewallRulesTabState extends State<FirewallRulesTab>
                     !rule.canDelete
                 ? null
                 : FirewallRuleActionMenu(
+                    target: _ruleTitle(rule),
                     enabled: !provider.isMutating &&
                         (rule.supportsLegacyChanges || !provider.isLoading),
                     canEdit: rule.supportsLegacyChanges && !provider.useFilterApi,

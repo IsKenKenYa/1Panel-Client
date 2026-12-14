@@ -1788,6 +1788,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firewallToggleStrategyAction => 'Toggle Strategy';
 
   @override
+  String firewallRuleActionsMenu(String target) {
+    return 'Rule actions for $target';
+  }
+
+  @override
   String get firewallOperationConfirmTitle => 'Confirm firewall change';
 
   @override

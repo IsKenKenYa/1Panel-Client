@@ -797,6 +797,14 @@
   "firewallDescriptionLabel": "Description",
   "firewallRuleSectionTitle": "Rule Configuration",
   "firewallToggleStrategyAction": "Toggle Strategy",
+  "firewallRuleActionsMenu": "Rule actions for {target}",
+  "@firewallRuleActionsMenu": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "firewallOperationConfirmTitle": "Confirm firewall change",
   "firewallStartConfirmMessage": "Start the firewall service? New rules will begin taking effect immediately.",
   "firewallStopConfirmMessage": "Stop the firewall service? This may expose services without packet filtering.",

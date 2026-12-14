@@ -139,6 +139,7 @@ class _FirewallIpTabState extends State<FirewallIpTab>
                     !rule.canDelete
                 ? null
                 : FirewallRuleActionMenu(
+                    target: rule.address ?? '${l10n.firewallTabIps} ${rule.id ?? '—'}',
                     enabled: !provider.isMutating &&
                         (rule.supportsLegacyChanges || !provider.isLoading),
                     canEdit: rule.supportsLegacyChanges,

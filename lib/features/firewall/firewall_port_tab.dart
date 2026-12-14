@@ -144,6 +144,8 @@ class _FirewallPortTabState extends State<FirewallPortTab>
                     !rule.canDelete
                 ? null
                 : FirewallRuleActionMenu(
+                    target: rule.description ??
+                        '${l10n.firewallPortLabel} ${rule.port ?? '—'}',
                     enabled: !provider.isMutating &&
                         (rule.supportsLegacyChanges || !provider.isLoading),
                     canEdit: rule.supportsLegacyChanges,

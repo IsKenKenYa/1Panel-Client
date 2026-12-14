@@ -770,6 +770,14 @@
   "firewallDescriptionLabel": "描述",
   "firewallRuleSectionTitle": "规则配置",
   "firewallToggleStrategyAction": "切换策略",
+  "firewallRuleActionsMenu": "规则操作：{target}",
+  "@firewallRuleActionsMenu": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "firewallOperationConfirmTitle": "确认防火墙变更",
   "firewallStartConfirmMessage": "确定启动防火墙服务吗？新规则会立即开始生效。",
   "firewallStopConfirmMessage": "确定停止防火墙服务吗？这可能导致服务暴露在无包过滤状态下。",

@@ -1742,6 +1742,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get firewallToggleStrategyAction => '切换策略';
 
   @override
+  String firewallRuleActionsMenu(String target) {
+    return '规则操作：$target';
+  }
+
+  @override
   String get firewallOperationConfirmTitle => '确认防火墙变更';
 
   @override

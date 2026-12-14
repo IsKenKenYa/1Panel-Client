@@ -3440,6 +3440,12 @@ abstract class AppLocalizations {
   /// **'Toggle Strategy'**
   String get firewallToggleStrategyAction;
 
+  /// No description provided for @firewallRuleActionsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule actions for {target}'**
+  String firewallRuleActionsMenu(String target);
+
   /// No description provided for @firewallOperationConfirmTitle.
   ///
   /// In en, this message translates to:

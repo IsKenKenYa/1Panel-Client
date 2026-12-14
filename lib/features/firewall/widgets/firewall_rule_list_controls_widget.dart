@@ -6,12 +6,15 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 class FirewallRuleActionMenu extends StatelessWidget {
   const FirewallRuleActionMenu({
     super.key,
+    required this.target,
     required this.enabled,
     required this.canEdit,
     required this.canToggle,
     required this.onSelected,
   });
 
+  /// 规则的可读标识，用于让读屏区分不同规则的操作菜单。
+  final String target;
   final bool enabled;
   final bool canEdit;
   final bool canToggle;
@@ -22,6 +25,7 @@ class FirewallRuleActionMenu extends StatelessWidget {
     final l10n = context.l10n;
     return PopupMenuButton<String>(
       enabled: enabled,
+      tooltip: l10n.firewallRuleActionsMenu(target),
       onSelected: onSelected,
       itemBuilder: (_) => [
         if (canEdit)
