@@ -32,6 +32,7 @@
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1990 通过、4 跳过、0 失败 | `test_runner.dart unit` |
 | UI 门禁 | 1068 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| Web 专项门禁 | Chrome 测试 10 通过、3 跳过；`build/web` 57M；部署 dry-run 读取 305 个文件 | `flutter test --platform chrome test/web/`、`pnpm build:web`、`pnpm check:web` |
 
 ## 任务池与 ROI
 
@@ -3394,7 +3395,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `flutter build ios --debug --no-codesign --simulator` | `✓ Built build/ios/iphonesimulator/Runner.app`（Xcode 构建 27.6 秒） |
 | `node scripts/web/build.mjs` | `✓ Built build/web`；`build/web` 57M；等价于 `flutter build web --release --no-web-resources-cdn --pwa-strategy none`，图标字体经裁剪 |
 | 冷启动口径 | 沿用 E-43 与 E-100 限制：headless 不含渲染，文件缓存为热，未执行 `sudo purge` |
-| 未执行项 | Linux 桌面构建（本机为 macOS，无 Linux 构建环境）；`pnpm check:web`（Cloudflare 部署 dry-run 需登录）；HAP 沿用 E-109 产物 |
+| 未执行项 | Linux 桌面构建（本机为 macOS，无 Linux 构建环境）；`pnpm check:web` 与 Chrome Web 测试在 E-117 补齐；HAP 沿用 E-109 产物 |
 
 **验证（代码未变，门禁沿用 E-110 读数，静态检查在文档更新后复跑）**：
 
@@ -3537,7 +3538,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 - 验收报告第二节新增「当前 HEAD 最终门禁复跑（E-115）」小节。
 - 验收报告第八节结论改为当前完成度、门禁读数与剩余边界；遗留边界第 7、8 条同步 unit 与冷启动读数。
 
-**结论**：当前 HEAD 全部门禁与构建通过，验收报告与进度文档的提交清单、门禁读数、四端对照与边界清单保持一致；剩余边界集中在 Windows 构建与运行、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、19 条接口路径与紧凑密度、Linux 桌面与 `pnpm check:web`。
+**结论**：当前 HEAD 全部门禁与构建通过，验收报告与进度文档的提交清单、门禁读数、四端对照与边界清单保持一致；剩余边界集中在 Windows 构建与运行、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、19 条接口路径与紧凑密度、Linux 桌面（`pnpm check:web` 在 E-117 通过）。
 
 ### E-116 桌面核心页面键盘 Tab 遍历回归（2026-12-15）
 
@@ -3560,6 +3561,22 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner ui` | 1068 通过、0 跳过、0 失败，88.6 秒 |
 
 **结论**：键盘 Tab 遍历回归覆盖桌面壳层（E-91）与重定向页、基础认证页、服务器表单（E-116），焦点环与焦点底色由 `AppTheme` 统一提供。
+
+### E-117 Web 专项门禁收口（2026-12-15）
+
+**痛点**：验收边界把 `pnpm check:web` 记为需登录未执行，`flutter test --platform chrome test/web/` 也未在验收中执行；Web 轨道的三条专项门禁此前只有 `pnpm build:web` 有实测记录。
+
+**实测**：
+
+| 命令 | 结果 |
+| --- | --- |
+| `flutter test --platform chrome test/web/ --no-pub` | `+10 ~3: All other tests passed!`：10 通过、3 跳过、0 失败，6 秒；Chrome 来自 `CHROME_EXECUTABLE` |
+| `pnpm build:web` | 退出 0；`✓ Built build/web`；`build/web` 57M；编译 35.2 秒；图标字体经裁剪 |
+| `pnpm check:web` | 退出 0；`Build Output written to .cloudflare/output`；读取 305 个静态文件；`Total Upload: 0.00 KiB`；`--dry-run: exiting now`；`.cloudflare/` 在 `.gitignore`，工作区保持干净 |
+
+**边界更新**：Web 三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需登录即可执行；剩余未执行的只有 Linux 桌面构建（本机为 macOS）。
+
+**结论**：Web 专项门禁收口完成，验收报告边界第 12 条与结论同步更新。
 
 ## 目标达成度总览（2026-12-15 复核）
 
