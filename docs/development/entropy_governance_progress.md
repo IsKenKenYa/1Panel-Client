@@ -28,9 +28,9 @@
 | 超过 500 行逻辑文件 | 37 个（上限为 1,500 行，此区间保持现状） | 同上 |
 | 整对象监听 | 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11） | 全仓计数 |
 | 按字段切片监听 | 51 处（`Selector` + `context.select`） | 全仓计数 |
-| 接口定义未收录路径 | 19 条 | `report_api_coverage.dart --not-in-swagger` |
+| 接口定义未收录路径 | 13 条（2 条当前 1Panel Go 路由、11 条旧版回退；全部登记归类，待核对 0 条） | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
-| 单元门禁 | 1990 通过、4 跳过、0 失败 | `test_runner.dart unit` |
+| 单元门禁 | 1988 通过、4 跳过、0 失败 | `test_runner.dart unit` |
 | UI 门禁 | 1068 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 | Web 专项门禁 | Chrome 测试 10 通过、3 跳过；`build/web` 57M；部署 dry-run 读取 305 个文件 | `flutter test --platform chrome test/web/`、`pnpm build:web`、`pnpm check:web` |
 
@@ -45,10 +45,10 @@
 | 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 已完成（E-03） |
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
 | 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；E-113 完成代码级逐页核对，像素级对照未做 | 4 | 4 | 2 | 0.50 | 进行中（代码级完成） |
-| 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `DesignTokens.xaml` 已挂入 `App.xaml` 并生成 29 个画刷，破坏性确认按钮用语义危险色画刷；Mica/Acrylic 底衬、导航与 Segoe 图标沿用既有实现；源码与静态核查完成 | 4 | 3 | 3 | 0.70 | 阻塞（构建与运行待 Windows 环境） |
+| 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `DesignTokens.xaml` 已挂入 `App.xaml` 并生成 29 个画刷，破坏性确认按钮用语义危险色画刷；GitHub Actions `Windows Native Build` 已通过（Flutter Windows bundle、`dotnet build` 0 错误、`dotnet test` 137 通过，E-119）；桌面运行走查待人工 | 4 | 3 | 3 | 0.70 | 构建已通过（运行走查待人工） |
 | 7 | HarmonyOS 4/8/12 栅格 | 服务器列表改用 `GridRow`/`GridCol`，4/8/12 栏映射 1/2/3 列卡片 | 3 | 3 | 2 | 0.50 | 已完成（E-112） |
 | 8 | 表单入口缺口：负载均衡创建/编辑/源文件、重定向、基础认证 | Flutter 轨道仅提供列表管理与删除 | 3 | 4 | 2 | 0.38 | 可开始（需先对照上游表单字段） |
-| 9 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
+| 9 | 19 条接口未收录路径 | 核对 1Panel 源码与历史：2 条当前 Go 路由（补对齐测试）、11 条旧版防火墙回退（登记历史证据）、6 条改走当前接口（browser/ollama/工具箱）；E-119 后 13 条全部归类 | 2 | 3 | 3 | 0.22 | 已完成（E-119） |
 | 10 | 桌面紧凑密度下按钮命中区降到 44 | 桌面指针 ≥36px、触控 ≥44px 属决策第 6 条允许范围；紧凑密度仅桌面启用，移动端保持 ≥48dp | 2 | 2 | 2 | 0.50 | 已按决策第 6 条确认 |
 | 11 | 高频轮询模块继续精准切片监听 | 整对象监听 170 处，切片 51 处；`monitoring`、`containers`、`dashboard` 已切片 | 3 | 3 | 2 | 0.50 | 可开始（按需，不做全仓机械改写） |
 | 12 | 500 至 1061 行逻辑文件保持现状 | 37 个文件，最大 1061 行，硬性上限 1500 行 | 1 | 5 | 2 | 0.10 | 判定不做 |
@@ -3599,6 +3599,53 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 **结论**：验收报告与决策表保持一致，第三方审查所需基线、高风险区域、复现命令与合入建议齐备；剩余边界均为环境或产品确认项。
 
+### E-119 GitHub Actions 验证与 19 条未收录路径显式更新（2026-12-15）
+
+**触发来源**：用户要求使用 GitHub Actions 与 `gh` CLI 观察测试结果，并核对 19 条未收录路径中 1Panel 实际存在的路由后明确更新。
+
+**GitHub Actions**（分支 `architecture-entropy-20261214` 已推送到 `origin`，仅用于触发 CI，未合入 `dev-v2`）：
+
+| 运行 | 结果 |
+| --- | --- |
+| Windows Native Build #49451085597（`e83c6d17`） | 成功，7 分 17 秒：Flutter Windows debug bundle 构建；`dotnet build` 0 错误、4 警告；`dotnet test` 137 通过、0 失败 |
+| iOS Build #49453872658（`e83c6d17`） | 失败：`liquid-glass-widgets` 要求 iOS 15.0，直接 `pod install` 加 `xcodebuild` 时 `FlutterGeneratedPluginSwiftPackage` 仍为 iOS 13.0 |
+| Windows Native Build #49457308593（`5973c58e`） | 成功，8 分 12 秒：Flutter Windows bundle；`dotnet build` 0 错误、4 警告；`dotnet test` 137 通过、0 失败 |
+| iOS Build #49457313131（`5973c58e`） | 成功，16 分 10 秒：workflow 改用 `flutter build ios --debug --no-codesign --simulator` 后 `Build iOS` 步骤通过（`✓ Built build/ios/iphonesimulator/Runner.app`），`ModulePageInventoryTests` 为 `TEST SUCCEEDED` |
+
+**iOS 构建失败原因与修复**：`ios/Podfile` 与 `Runner` 目标部署目标为 16.0，但 Flutter 生成的 `FlutterGeneratedPluginSwiftPackage` 默认平台为 13.0；CI 原先直接 `pod install` 后 `xcodebuild`，跳过了 Flutter 在构建时按项目部署目标抬升插件包平台的处理。`.github/workflows/ios-build.yml` 改为 `flutter build ios --debug --no-codesign --simulator`，由 Flutter 统一入口生成并构建，随后继续执行 `run_ios_native_tests.sh`。
+
+**19 条未收录路径核对与更新**（依据：1Panel v2.5.1 快照、GitHub 上游 1Panel `dev-v2` 最新路由、1Panel 仓库历史提交与前端 API 模块）：
+
+| 分类 | 数量 | 路径与处理 |
+| --- | --- | --- |
+| 当前 1Panel Go 路由证实 | 2 | `/files/chunkupload/stop`（`ro_file.go:42`、`StopChunkUpload`、前端 `files.ts:144`）；`/hosts/firewall/port`（`ro_host.go:29`、`UpdatePanelFirewallPort`，面板 core 列为内部端点）。接口定义缺 `@Router` 注解；保留客户端方法，补 2 例路径与请求体校验用例，登记为 `current-1panel` |
+| 旧版 1Panel 路由 | 11 | 防火墙旧路由在 `791523012`（`refactor: rebuild firewall management #13628`）之前存在，现版本改走 `/hosts/firewall/rules/*`、`/hosts/firewall/filter/operate`、`/hosts/firewall/forward/*`；客户端主路径已用新接口，旧路径只在旧版 V2 回退分支使用；登记为 `legacy-1panel` 并写清新接口映射 |
+| 改走当前 1Panel 接口 | 6 | `/ai/agents/browser/get|update` 改用 `/ai/agents/other/get|update`（`browserEnabled`）；`/ai/ollama/model/sync`（1Panel #14211 已移除）改为重新请求 `/ai/ollama/model/search`；`/toolbox/clean/data|tree|log` 从不被 1Panel 提供，改用 `/toolbox/scan` 与 `/toolbox/clean` |
+
+**代码与模型更新**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `lib/api/v2/ai_v2.dart`、`lib/data/models/ai/agent_setting_models.dart`、`lib/core/channel/native_channel_harmony_compute.dart` | 删除浏览器专用方法与三个模型；Harmony 通道 `getNativeAgentSettings` 从 `getAgentOtherConfig` 派生 `browser.enabled`，`saveNativeAgentBrowser` 读取现有其他配置后复用 `updateOtherConfig` |
+| `lib/api/v2/ai_v2.dart`、`lib/data/models/ai_models.dart`、`lib/data/repositories/ai_repository.dart`、`lib/features/ai/ai_service.dart`、`lib/features/ai/providers/ai_provider.dart`、`lib/features/ai/pages/ai_ollama_models_page.dart`、`lib/core/channel/write/ai_write_handlers.dart` | 删除 `/ai/ollama/model/sync` 与 `OllamaModelDropList`；同步按钮与 `syncOllamaModelsNative` 改为请求 `/ai/ollama/model/search` 刷新模型列表 |
+| `lib/api/v2/toolbox_v2.dart`、`lib/data/models/toolbox_models.dart`、`lib/data/repositories/toolbox_repository.dart`、`lib/core/services/toolbox/toolbox_system_service.dart`、`lib/features/toolbox/providers/toolbox_system_provider.dart`、`lib/features/toolbox/pages/toolbox_system_page.dart` | 清理页改用 `/toolbox/scan` 返回的六类 `CleanData`/`CleanTree` 与 `/toolbox/clean` 的 `[]Clean{treeType, name, size}`；按 `canDelete` 节点勾选、`isCheck` 默认勾选、清理后重新扫描；移除清理历史与旧模型；更新中英文 `toolboxSystemIntro` 文案并重建本地化生成物 |
+| `test/scripts/not_in_swagger_paths.txt`、`test/scripts/report_api_coverage.dart` | 新增 13 条未收录路径登记（路径、归类、依据）；报告输出已归类与待核对数量；`--strict` 对未归类多余路径与失效登记失败 |
+
+**测试与文档**：更新 AI、工具箱、路径校验、SPA 回退信封、集成测试；移除 `OllamaModelDropList` 与旧清理模型用例；`ai_v2_alignment_test` 改测 `/ai/agents/other/get|update`；校验用例覆盖 `/toolbox/scan`、`/toolbox/clean`、`/files/chunkupload/stop`、`/hosts/firewall/port`。重写 `not_in_swagger_paths_audit.md`，刷新 `api_coverage_inventory.md`、AI 模块索引与架构、`b3_ai_channel_contract.md`、`WindowsBridge.cs` 注释、README / README.zh / CLAUDE 与 `check_doc_metrics` 期望值（路径 795 → 789、调用 850 → 844）。
+
+**覆盖读数**：客户端路径 820 → 814；客户端有、接口定义没有 19 → 13（已归类 13、待核对 0）；无调用方方法 4 → 3（保留方法）；未覆盖 9 条全部在排除清单。
+
+**验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| GitHub Actions Windows Native Build | 通过（`5973c58e`）：`dotnet build` 0 错误；`dotnet test` 137 通过 |
+| GitHub Actions iOS Build | 通过（`5973c58e`）：`Build iOS` 步骤通过，`ModulePageInventoryTests` `TEST SUCCEEDED` |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，23.5 秒 |
+| `test_runner unit` | 1988 通过、4 跳过、0 失败，112.6 秒 |
+| `test_runner ui` | 1068 通过、0 跳过、0 失败，97.4 秒 |
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3615,7 +3662,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十七次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / 105.4 / 108.3 / 107.9 / **107.8** 秒，用例 1990 通过（E-110 起含工作区包内 15 例），在 120 秒线上下波动 |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十八次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / 105.4 / 108.3 / 107.9 / 107.8 / **112.6** 秒，用例 1988 通过（E-110 起含工作区包内 15 例；E-119 移除 2 个旧端点用例），在 120 秒线上下波动 |
 | UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1068 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108、E-113、E-115、E-116） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
@@ -3644,7 +3691,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 以 `strokeAlignOutside` 画在控件边界外侧，主色填充按钮上与页面底色保持对比；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91、E-103）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并双向核对模块徽标色镜像，17 个模块色覆盖功能模块、系统控制入口与「更多」抽屉（E-88、E-90、E-103） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；12 页面代码级逐页核对与状态色收口（E-113）；像素级视觉对照仍待做 |
-| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 栅格，HAP 构建通过（E-99、E-109、E-112）。Windows 轨道：Mica/Acrylic 底衬、自绘标题栏、导航与 Segoe 图标已有实现；E-114 挂入 `DesignTokens.xaml` 并让破坏性确认按钮使用语义危险色画刷；本机无 `dotnet`，构建与运行未执行 |
+| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97、E-119 Actions 验证 iOS）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 栅格，HAP 构建通过（E-99、E-109、E-112）。Windows 轨道：Mica/Acrylic 底衬、自绘标题栏、导航与 Segoe 图标已有实现；E-114 挂入 `DesignTokens.xaml` 并让破坏性确认按钮使用语义危险色画刷；E-119 GitHub Actions 验证 `dotnet build` 0 错误与 `dotnet test` 137 通过；桌面运行走查待人工 |
 
 ### 本轮自己的改动带来的两处阈值变化
 
@@ -3661,11 +3708,11 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | --- | --- | --- |
 | `containers` 与 `orchestration` 是否合并为一个模块 | 已定：编排子域并入 `lib/features/containers/orchestration/`，横向依赖 41 → 10 条边，路由与入口不变（E-85、E-103） | 已拍板 |
 | `core_to_features` 剩余下沉方式 | 已定：无 UI 服务迁入 `lib/core/services/<domain>/`、模型迁入 `lib/data/models/`，按模块逐组推进；当前 18 处，目标已达成（E-80 至 E-84） | 已拍板 |
-| 19 条接口未收录路径的支持范围 | 11 条防火墙早期 V2 回退是否继续保留 | 产品 |
-| 桌面紧凑密度下把按钮命中区降到 44 | 触控目标低于 48 的无障碍基线，影响全应用排布 | 产品 |
+| 19 条接口未收录路径的支持范围 | 已定：E-119 核对 1Panel 源码与历史后归为 13 条（2 条当前 Go 路由、11 条旧版防火墙回退），全部登记在 `not_in_swagger_paths.txt`；6 条假端点已改走当前接口 | 已拍板 |
+| 桌面紧凑密度下把按钮命中区降到 44 | 已定：按决策第 6 条确认（桌面指针 ≥36px、触控 ≥44px，移动与触控保持 ≥48dp） | 已拍板 |
 | 令牌与代码的三处颜色差异 | 已定：模块徽标色单列 `color.module.*` 并以令牌为唯一来源，`color.accent.*` 只作主强调色阶；系统控制入口与「更多」抽屉已改用生成令牌（E-90、E-103） | 已拍板 |
 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效与焦点环已收口，逐页像素级对照未做 | 产品排期 |
-| Windows 原生轨道启动条件 | 需要 Windows 或 `dotnet` 环境完成构建与运行走查 | 环境 |
+| Windows 原生轨道启动条件 | 构建与 137 项原生测试已由 GitHub Actions 通过（E-119）；桌面运行走查待 Windows 桌面环境或人工确认 | 环境 |
 
 ## 参考工程（只读分析）
 

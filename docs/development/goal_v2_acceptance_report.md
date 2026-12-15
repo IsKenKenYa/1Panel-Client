@@ -1,11 +1,11 @@
 # Goal v2 验收报告（2026-12-15）
 
 - 分支：`architecture-entropy-20261214`（未合入 `dev-v2`，未推送）
-- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时代码 HEAD `05c866a6`，验收文档提交后 HEAD `c9ac1798`；验收后追加 E-100 至 E-117 共 71 个提交（`c9ac1798..004892a1`）；E-115 最终门禁复跑时代码 HEAD `f13618c0`，E-116、E-117 追加测试与 Web 门禁记录
+- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时代码 HEAD `05c866a6`，验收文档提交后 HEAD `c9ac1798`；验收后追加 E-100 至 E-119 共 78 个提交（`c9ac1798..5973c58e`）；E-115 最终门禁复跑时代码 HEAD `f13618c0`，E-116、E-117 追加测试与 Web 门禁记录，E-118 第三方审查交接清单，E-119 通过 GitHub Actions 验证 Windows 与 iOS 构建并更新 19 条未收录路径（代码 HEAD `5973c58e`）
 - 交付物：设计令牌四端生成物（5 个）、两个工作区包、结构依赖读数、12 页面列表卡与分区卡统一、键盘焦点环、Apple 与 HarmonyOS 原生轨道改造、30 项守卫与双门禁
 - 所有命令在本机 macOS 27.3、Flutter 3.44.9、Xcode 27.2（SDK 27.2）、Flutter-OH 3.44.9+ohos-1.0.0、DevEco SDK 26.0.0 下执行；E-100 原始日志保存在 `.scratch/e100/`，E-111 与 E-115 复测日志保存在 `.scratch/e111/`、`.scratch/e115/`（均已进 `.gitignore`）
 
-> 追加记录（2026-12-15，E-101 至 E-117）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，裸 `Curves.` 引用由 2 处降到 0；把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard`，手写 `Card(` 由 50 降到 40；两名只读红队分别审查 E-80 至 E-90 与 E-91 至 E-102，返修横向依赖守卫（补相对路径、删除未使用引用、迁出公共账号入口，最终 10 条边 10 处 import）、模块徽标色单一来源（模块令牌 14 → 17、MASTER 双向核对、系统控制入口与抽屉改用生成令牌、令牌总数 61）、焦点环外描对齐、基础认证删除二次确认、域名页缓存错误 Toast、系统日志空卡片、三处 `await` 后 `mounted` 校验、HarmonyOS 颜色守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色，并修正引用旧路径的文档；收口剩余展示 Minor（负载均衡窄屏摘要与未知算法、SSL CA 操作区单行、回收站状态去重）并修复零时长 `AnimatedSize` 在减弱动态折叠时的布局期异常；网站重定向与基础认证两页按上游结构还原列表映射与删除请求体，补齐新增、编辑、校验与全局启用开关；负载均衡页补齐创建、编辑、服务器条目校验与源文件原文编辑；重定向页补启用停用开关与源文件原文编辑；基础认证页增加路径规则页签、创建、编辑、删除与校验；HarmonyOS 模块入口图标在深色模式下按亮度向白色提亮到 3:1 以上并加入守卫规则；两个工作区包各补包内独立测试（缓存 11 例、令牌 4 例）并纳入单元门禁；E-111 复测 macOS Release、iOS 模拟器 Debug 与 Web Release 构建，并重测 macOS 冷启动；E-112 服务器列表改用 `GridRow`/`GridCol` 接入 4/8/12 栏响应式栅格并加入守卫规则；E-113 完成 12 页面代码级逐页核对，收口升级页、终端连接状态色、wget 辅助页与路径选择图标，新增 Material 状态命名色守卫；E-114 在 Windows 宿主挂载 `DesignTokens.xaml`、生成 29 个语义与模块色画刷，破坏性确认按钮改用语义危险色并加入令牌消费守卫，`dotnet build` 受本机环境限制未执行；E-115 在 `f13618c0` 复跑全部门禁与构建并补全 E-100 至 E-114 提交清单；E-116 补充桌面核心页面键盘 Tab 遍历回归（重定向页、基础认证页、服务器表单）；E-117 执行 Web 三条专项门禁（Chrome 测试、`build:web`、`check:web`），三项通过。UI 门禁用例 1019 → 1068，unit 1975 → 1990，其余验收数据与遗留边界不变。详见进度文档 E-101 至 E-117。
+> 追加记录（2026-12-15，E-101 至 E-119）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，裸 `Curves.` 引用由 2 处降到 0；把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard`，手写 `Card(` 由 50 降到 40；两名只读红队分别审查 E-80 至 E-90 与 E-91 至 E-102，返修横向依赖守卫（补相对路径、删除未使用引用、迁出公共账号入口，最终 10 条边 10 处 import）、模块徽标色单一来源（模块令牌 14 → 17、MASTER 双向核对、系统控制入口与抽屉改用生成令牌、令牌总数 61）、焦点环外描、基础认证删除二次确认、域名页缓存错误 Toast、系统日志空卡片、三处 `await` 后 `mounted` 校验、HarmonyOS 颜色守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色，并修正引用旧路径的文档；收口剩余展示 Minor（负载均衡窄屏摘要与未知算法、SSL CA 操作区单行、回收站状态去重）并修复零时长 `AnimatedSize` 在减弱动态折叠时的布局期异常；网站重定向与基础认证两页按上游结构还原列表映射与删除请求体，补齐新增、编辑、校验与全局启用开关；负载均衡页补齐创建、编辑、服务器条目校验与源文件原文编辑；重定向页补启用停用开关与源文件原文编辑；基础认证页增加路径规则页签、创建、编辑、删除与校验；HarmonyOS 模块入口图标在深色模式下按亮度向白色提亮到 3:1 以上并加入守卫规则；两个工作区包各补包内独立测试（缓存 11 例、令牌 4 例）并纳入单元门禁；E-111 复测 macOS Release、iOS 模拟器 Debug 与 Web Release 构建，并重测 macOS 冷启动；E-112 服务器列表改用 `GridRow`/`GridCol` 接入 4/8/12 栏响应式栅格并加入守卫规则；E-113 完成 12 页面代码级逐页核对，收口升级页、终端连接状态色、wget 辅助页与路径选择图标，新增 Material 状态命名色守卫；E-114 在 Windows 宿主挂载 `DesignTokens.xaml`、生成 29 个语义与模块色画刷，破坏性确认按钮改用语义危险色并加入令牌消费守卫，`dotnet build` 受本机环境限制未执行；E-115 在 `f13618c0` 复跑全部门禁与构建并补全 E-100 至 E-114 提交清单；E-116 补充桌面核心页面键盘 Tab 遍历回归（重定向页、基础认证页、服务器表单）；E-117 执行 Web 三条专项门禁（Chrome 测试、`build:web`、`check:web`），三项通过；E-118 补第三方审查交接清单并核对未决项；E-119 通过 GitHub Actions 验证 Windows 构建与 137 项原生测试（0 错误）、修复 iOS 构建入口并验证 `ModulePageInventoryTests` 通过，同时按 1Panel 源码与历史把 19 条未收录路径处理为 13 条已登记归类路径，浏览器配置、Ollama 刷新与工具箱清理改走当前 1Panel 接口。UI 门禁用例 1019 → 1068，unit 1975 → 1988，其余验收数据与遗留边界不变。详见进度文档 E-101 至 E-119。
 
 ## 一、提交清单
 
@@ -46,6 +46,11 @@
 | E-112 | 47e1bad2、08941f9c | HarmonyOS 服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 并加守卫规则；HAP 重建 |
 | E-113 | 4da271c1、e7afbe5b、21d6610d、1eb53056、db31f016、3c001edb、00728f76、fc6ddfd9 | 12 页面代码级核对，状态色、升级页错误态、wget 页、路径选择与文件预览收口；新增 5 例，UI 1060 → 1065 |
 | E-114 | 59a6cb35、b5275897、ec6b56ef、f13618c0 | Windows 令牌生成 29 个画刷、宿主挂载与破坏性确认语义色、令牌消费守卫 |
+| E-115 | b104f662 | 在 `f13618c0` 复跑全部门禁与构建，补全 E-100 至 E-114 提交清单与最终门禁小节 |
+| E-116 | 1bbb0820、3ca90357 | 桌面核心页面键盘 Tab 遍历回归（重定向页、基础认证页、服务器表单），UI 1065 → 1068 |
+| E-117 | 004892a1 | 执行 Web 三条专项门禁：Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` 退出 0 |
+| E-118 | e83c6d17 | 补第三方审查交接清单与未决项核对（紧凑密度、19 条路径按决策改写） |
+| E-119 | 4267a832、d95ae426、3f693c00、7ae3bc6e、25c77a93、5973c58e | GitHub Actions 验证 Windows 与 iOS 构建；浏览器配置、Ollama 刷新、工具箱清理改走当前 1Panel 接口；19 条未收录路径归到 13 条全部登记 |
 
 ## 二、终极验收门禁实测
 
@@ -120,6 +125,21 @@ E-101 至 E-114 改动后在 `f13618c0` 重新执行全部验收门禁与构建�
 
 Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需登录即可执行。
 
+### GitHub Actions 跨平台验证（E-119，2026-12-15）
+
+分支 `architecture-entropy-20261214` 推送到 `origin`（仅用于触发 CI，未合入 `dev-v2`），通过 `gh workflow run` 触发：
+
+| 运行 | 结果 |
+| --- | --- |
+| Windows Native Build #49451085597（`e83c6d17`） | 成功，7 分 17 秒：Flutter Windows debug bundle 构建；`dotnet build` 0 错误、4 警告；`dotnet test` 137 通过、0 失败 |
+| iOS Build #49453872658（`e83c6d17`） | 失败，3 分 48 秒：`liquid-glass-widgets` 要求 iOS 15.0，而直接 `pod install` 加 `xcodebuild` 时 `FlutterGeneratedPluginSwiftPackage` 仍为 iOS 13.0 |
+| Windows Native Build #49457308593（`5973c58e`） | 成功，8 分 12 秒：Flutter Windows debug bundle；`dotnet build` 0 错误、4 警告；`dotnet test` 137 通过、0 失败 |
+| iOS Build #49457313131（`5973c58e`） | 成功，16 分 10 秒：`Build iOS` 步骤产出 `Runner.app`，`ModulePageInventoryTests` 为 `TEST SUCCEEDED` |
+
+`.github/workflows/ios-build.yml` 原先直接执行 `pod install` 与 `xcodebuild`，绕过了 Flutter 在构建时按 `IPHONEOS_DEPLOYMENT_TARGET` 抬升插件包平台的处理；已改为 `flutter build ios --debug --no-codesign --simulator`，随后继续执行 `run_ios_native_tests.sh`。
+
+E-119 本地复跑：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 项通过（23.5 秒）；`test_runner unit` 1988 通过、4 跳过、0 失败（112.6 秒）；`test_runner ui` 1068 通过、0 跳过、0 失败（97.4 秒）；`report_api_coverage --strict` 退出 0（未收录 13 条全部归类）。
+
 ## 三、指标前后对比总表
 
 | 指标 | Goal 起点（E-80 改动前实测） | E-99 结束 | 证据 |
@@ -136,7 +156,7 @@ Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需�
 | 手写 `ListTile(`（features 与 pages） | 107（E-92 前实测） | **82**（守卫上限 114）；E-113 后为 **81** | 同上 |
 | 按字段切片监听 | 42 处 | **51 处** | E-89 |
 | 整对象监听 | 180 处（Consumer 94、Consumer2/3 5、watch 70、of 11） | **170 处**（Consumer 84、Consumer2/3 5、watch 70、of 11） | E-89；E-103 将 `Consumer2/3` 计入 |
-| 单元门禁用例 | 1964 通过、4 跳过 | **1975 通过、4 跳过、0 失败**；E-110 起为 **1990 通过、4 跳过、0 失败**（含缓存包 11 例与令牌包 4 例） | E-90 新增 3 例、E-91 新增 8 例；E-92 至 E-99 的用例增量进入 UI 门禁；E-110 纳入工作区包内测试 |
+| 单元门禁用例 | 1964 通过、4 跳过 | **1975 通过、4 跳过、0 失败**；E-110 起为 1990；E-119 移除旧端点用例后为 **1988 通过、4 跳过、0 失败**（含缓存包 11 例与令牌包 4 例） | E-90 新增 3 例、E-91 新增 8 例；E-92 至 E-99 的用例增量进入 UI 门禁；E-110 纳入工作区包内测试；E-119 删除 Ollama 下拉与旧清理历史用例 |
 | UI 门禁用例 | 901 通过 | **1019 通过、0 跳过、0 失败**；E-101 至 E-116 后为 **1068** | 本轮新增 118 例；E-101 新增 3 例、E-102 新增 5 例、E-103 新增 7 例、E-104 新增 6 例、E-105 新增 8 例、E-106 新增 5 例、E-107 新增 3 例、E-108 新增 4 例、E-113 新增 5 例、E-116 新增 3 例 |
 | 守卫项 | 30 项 | **30 项**（E-99 为已有项新增规则，未增加项数） | `run_all_guards` |
 | 模块无障碍用例 | 15 个模块各 1 份 | **15 个模块各 1 份，全部通过** | 三断点与语义探针包含在 UI 门禁内 |
@@ -145,6 +165,7 @@ Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需�
 | HarmonyOS 令牌接入 | 0 个页面引用 `DesignTokens` | 13 个模块入口使用 `DesignTokens.module*` 与间距令牌；4 处硬编码颜色清零；守卫增 3 条规则；深色模块图标经 `accessibleAccent` 提亮到 3:1 以上；服务器列表接入 4/8/12 栏栅格并加守卫规则 | E-99、E-109、E-112；HAP 47.6MB 构建通过 |
 | Windows 原生轨道 | 生成物未挂载 | **源码与静态核查完成**：`DesignTokens.xaml` 挂入 `App.xaml`，生成 29 个语义与模块色画刷；破坏性确认按钮改用 `KenPanelSemanticDangerBrush`；`dotnet build` 未执行（本机无 Windows 环境） | E-114；见遗留边界 |
 | Web 专项门禁 | 验收内未执行 | **3 项通过**：Chrome Web 测试 10 通过、3 跳过；`pnpm build:web` 产出 57M；`pnpm check:web` dry-run 读取 305 个文件 | E-117 |
+| 客户端路径与端点数 | 客户端路径 820、未收录 19 | **客户端路径 814、未收录 13（全部登记归类，待核对 0）**；路径 789、调用 844；无调用方方法 3 | E-119；`report_api_coverage --strict`、README / CLAUDE / `check_doc_metrics` |
 
 ## 四、12 页面与四端改造对照表
 
@@ -171,7 +192,7 @@ Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需�
 | --- | --- | --- | --- | --- | --- |
 | Flutter（Android / Linux / Web） | 列表卡统一 `AppCard`（1px 边框、零投影、悬停与焦点反馈）；配置与表单分区统一 `SectionCard`（标题外置、16dp 内边距）；三层反馈组件统一 | Material Symbols Outlined 经 `Icons.*_outlined`；空态、错误态、局部错误提示统一组件 | 61 条令牌、5 个生成物；Flutter 消费 `GeneratedDesignTokens` 与 `AppDesignTokens` | analyze 0；30 项守卫；unit 1990；ui 1068；macOS / iOS / Web 构建通过（E-111）；12 页面代码级核对完成（E-113） | 12 页面逐页像素级视觉复核未做；Linux 桌面未构建（本机为 macOS） |
 | Apple（iOS / macOS） | 系统导航由 `TabView`、`NavigationStack`、`NavigationSplitView` 在 OS 26 自动呈现 Liquid Glass；自定义浮层改用 `chromeGlass` 与 `ChromeGlassGroup`，更早系统回退材料；内容卡保持实体表面 | 共享 `EmptyStateView`、`ErrorView` 使用 `ContentUnavailableView`，符号启用层级渲染；`LabeledContent` 用于防火墙端口表单 | 两个 `DesignTokens.swift` 被 `ThemeManager` 引用 | `swift build` 通过；iOS 模拟器与 macOS Debug 构建 `BUILD SUCCEEDED` | 未做模拟器与真机运行时视觉走查；`InfoLine` 未改为 `LabeledContent` |
-| Windows（WinUI 3） | 窗口底衬支持 Mica、MicaAlt、Acrylic、None；标题栏扩展进客户区；瞬态对话框与菜单沿用 Fluent 默认表面 | `MainWindow` 使用 Segoe Fluent Icons 码点 | `Theme/DesignTokens.xaml` 挂入 `App.xaml`，生成 29 个 `KenPanel*Brush`；破坏性确认按钮取用语义危险色画刷；`check_design_tokens` 核对挂载与消费 | 未执行 `dotnet build`（本机无 `dotnet`）；`xmllint` 校验三份 XAML 良构；`check_design_tokens` 通过 | 构建与运行走查待 Windows 环境；瞬态浮层 Acrylic 与导航指示条沿用 Fluent 默认实现，未做源码覆盖 |
+| Windows（WinUI 3） | 窗口底衬支持 Mica、MicaAlt、Acrylic、None；标题栏扩展进客户区；瞬态对话框与菜单沿用 Fluent 默认表面 | `MainWindow` 使用 Segoe Fluent Icons 码点 | `Theme/DesignTokens.xaml` 挂入 `App.xaml`，生成 29 个 `KenPanel*Brush`；破坏性确认按钮取用语义危险色画刷；`check_design_tokens` 核对挂载与消费 | **GitHub Actions `Windows Native Build` 通过**（`5973c58e`）：`dotnet build` 0 错误、4 警告；`dotnet test` 137 通过、0 失败；`xmllint` 校验三份 XAML 良构 | 桌面运行走查（破坏性确认对话框与深色观感）待人工；瞬态浮层 Acrylic 与导航指示条沿用 Fluent 默认实现，未做源码覆盖 |
 | HarmonyOS（ArkUI） | 四档沉浸光感材质：标题栏 `ULTRA_THIN`、导航 `THIN`、菜单 `THICK`、半模态 `ULTRA_THICK`，守卫逐文件强制；内容卡为实体表面与 16 圆角 | Symbol 2.1 经 `SymbolGlyph($r('sys.symbol.*'))` 覆盖 61/109 个 ets 文件；`Image` 只用于图标与图片 | 模块入口 13 项接入 `DesignTokens.module*`，间距改用 `spacingSm/Md/Lg`；4 处硬编码颜色清零；深色模式模块图标经 `accessibleAccent` 提亮到 3:1 以上；服务器列表用 `GridRow`/`GridCol` 按 4/8/12 栏映射 1/2/3 列；守卫禁止 3/4/6/8 位十六进制与 `0x` 数值颜色（主题页色板例外），要求模块入口至少 13 处 `DesignTokens.module*` 并经 `accessibleAccent` 校正，且至少一个页面使用 4/8/12 三档栅格 | Flutter-OH 发布构建产出 47.6MB HAP；`check_harmony_design_guards` 通过 94 个文件，反向探针被拦截 | 未做真机或模拟器视觉走查 |
 
 ## 五、红队与复核发现及返修记录
@@ -196,7 +217,7 @@ Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需�
 | E-101 | 审计发现 2 处裸 `Curves` 与 5 处动画未尊重 `reduceMotion` | 引导翻页、传输页签、日志滚动、图表提示与折叠动画改为减弱动态直达终态；裸 `Curves` 清零；新增 3 例 |
 | E-102 | 容器、运行时与设置仍有 10 处配置表单分区卡与 1 处硬编码英文说明 | 统一改为 `SectionCard`，清理说明补 `containerMaintenancePruneDesc` 键；新增 5 例；`Card(` 50 → 40 |
 | E-103 | 两名只读红队审查 E-80 至 E-102：横向依赖守卫漏相对路径、模块徽标色两套来源、主色填充按钮焦点环不可见、基础认证删除无确认、域名页缓存错误被丢弃、系统日志状态条空卡片、三处 `await` 后未校验 `mounted`、HarmonyOS 颜色守卫可绕过、日志包名与旧路径文档滞后 | 逐项返修：横向依赖 10 条边 10 处 import（含 1 条相对路径，`settings ↔ security` 循环清零）；模块令牌 14 → 17，系统控制入口与抽屉改用生成令牌，`MASTER.md` 双向核对；焦点环改用 `strokeAlignOutside`；删除确认、错误 Toast、状态条标题行、`mounted` 校验与日志补全；HarmonyOS 守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色并以探针验证；`cross_feature_dependencies.md`、`architecture_map.md` 与审计文档路径更新；新增 7 例 |
-| E-104 | 补写监控折叠 `reduceMotion` 用例时发现零时长 `AnimatedSize` 切换会抛出布局期异常；负载均衡摘要窄屏单行截断、未知算法未回落默认文案、超时单位缺空格；SSL CA 卡四个操作按钮在半宽操作区换行；回收站状态重复展示；日志滚动、传输页签、监控折叠缺少 `reduceMotion` 用例；编排模板用例未验证行 key 与重试 | 减弱动态时展开区直接渲染终态，不再使用零时长 `AnimatedSize`；负载均衡摘要改两行并补齐文案与空格；CA 操作按钮移到卡片内容区右对齐一行；回收站副标题只留大小；新增日志滚动 2 例、监控折叠 1 例、传输页签 1 例、负载均衡 2 例，并补 CA 单行、编排模板行 key 与点击 Retry 断言；新增 6 例，UI 1034 → 1040 |
+| E-104 | 补写监控折叠 `reduceMotion` 用例时发现零时长 `AnimatedSize` 切换会抛出布局期异常；负载均衡摘要窄屏单行截断、未知算法未回落默认文案、超时单位缺空格；SSL CA 卡四个操作按钮在半宽操作区换行；回收站状态重复展示；日志滚动、传输页签、监控折叠缺少 `reduceMotion` 用例；编排模板用例未验证行 key 与重试 | 减弱动态时展开区直接渲染终态，不再使用零时长 `AnimatedSize`；负载均衡摘要改两行并补齐文案与空格；CA 操作按钮移到卡片内容区靠右一行；回收站副标题只留大小；新增日志滚动 2 例、监控折叠 1 例、传输页签 1 例、负载均衡 2 例，并补 CA 单行、编排模板行 key 与点击 Retry 断言；新增 6 例，UI 1034 → 1040 |
 | E-105 | 重定向页按旧字段 `source`/`target`/数字 `type` 渲染，删除走旧 `{websiteId, redirectRules}` 请求体；基础认证页按 `result['data']` 读取列表、删除发送 `id`，上游为 `{enable, items}` 且按 `username` 删除；两页缺少新增与编辑表单，上游与 Windows、Apple 原生轨道已有实现 | 重定向页按 `NginxRedirectConfig` 渲染名称与来源、目标、重定向码，删除提交完整规则与 `operate: delete`，补新增与编辑表单（domain/path/404、根路径开关、必填校验）；基础认证页读取 `{enable, items}`，补全局启用开关、新增与编辑表单（用户名固定、密码重置、随机密码、密码规则）、按 `username` 删除；删除仓库 `deleteRedirectRule`；新增 8 例，UI 1040 → 1048 |
 | E-106 | Flutter 负载均衡页只有列表与删除，创建、编辑与源文件编辑入口缺失；上游表单与 Windows、Apple 原生轨道已有实现 | 新增 `website_load_balancer_form_dialog.dart`：名称（编辑固定）、算法、服务器条目（地址、权重、策略、最大失败次数、最大连接数、失败超时与单位）、添加与删除服务器、必填与范围校验、重复地址校验、`ip_hash` 下清除备份策略；负载均衡页接悬浮按钮创建、行菜单编辑、源文件经 `RawConfigForm` 原文编辑并保存；测试文件 1632 行超限，基础认证用例迁出后为 1254 行；新增 5 例，UI 1048 → 1053 |
 | E-107 | 重定向页缺启用与停用开关与源文件编辑；停用规则仍可编辑 | 行菜单增加源文件与启用停用；停用规则的编辑与源文件入口禁用；停用或启用经确认后提交完整规则与 `operate: enable/disable` 并刷新；源文件经 `RawConfigForm` 原文编辑并调用 `updateRedirectFile`，空内容提示 `hostRedirectFileEmpty`；中英文新增 5 个键并重建生成物；新增 3 例，UI 1053 → 1056 |
@@ -208,14 +229,15 @@ Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需�
 | E-114 | Windows 宿主从未引用生成的 `Theme/DesignTokens.xaml`；破坏性确认按钮使用 `Microsoft.UI.Colors.Red`，未使用语义令牌；令牌守卫未检查宿主是否消费生成物 | `renderXamlDesignTokens` 追加语义与模块色 `SolidColorBrush`（29 个，颜色经同字典 `{StaticResource}` 引用）；`App.xaml` 合并 `DesignTokens.xaml`；`ConfirmDialog.cs` 破坏性按钮改用 `KenPanelSemanticDangerBrush`；`check_design_tokens` 核对挂载与消费；`xmllint` 校验三份 XAML 良构；`dotnet build` 未执行（本机无 `dotnet`） |
 | E-116 | 桌面核心页面仅有壳层键盘 Tab 遍历回归，重定向页、基础认证页与服务器表单没有键盘路径验证 | 新增 `test/ui/desktop/core_pages_keyboard_focus_test.dart` 3 例：重定向页覆盖刷新、行菜单与悬浮按钮并可 Shift+Tab 回退，Enter 激活悬浮按钮打开新增表单；基础认证页覆盖页签、刷新、开关、行菜单与悬浮按钮；服务器表单覆盖文本输入框与操作按钮；UI 1065 → 1068 |
 | E-117 | 复核发现 Web 专项门禁未执行：Chrome Web 测试无记录，`pnpm check:web` 记为需登录未执行 | 执行三条 Web 专项门禁：`flutter test --platform chrome test/web/` 10 通过、3 跳过、0 失败；`pnpm build:web` 产出 57M；`pnpm check:web` dry-run 无需登录，读取 305 个静态文件后退出 0；`.cloudflare/` 已进 `.gitignore`，工作区保持干净 |
+| E-119 | 用户要求用 GitHub Actions 验证，并核对 19 条未收录路径中 1Panel 实际存在的路由后明确更新；Windows 构建与 iOS CI 尚未在 Actions 验证 | 推送分支并用 `gh workflow run` 验证：Windows 构建与 137 项原生测试通过；iOS CI 因 SPM 插件包平台仍为 13.0 失败，改用 `flutter build ios` 入口后通过；核对 1Panel 源码、上游 `dev-v2` 与历史提交后：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口（浏览器配置、Ollama 刷新、工具箱清理）；`report_api_coverage --strict` 对未归类路径与失效登记失败；客户端路径 820 → 814、未收录 19 → 13（待核对 0）、unit 1990 → 1988 |
 
 ## 六、遗留边界与未执行项
 
-1. **Windows 原生轨道构建与运行未执行**：E-114 完成令牌接线（`App.xaml` 合并 `DesignTokens.xaml`、29 个画刷、破坏性确认按钮语义危险色）与静态核查；Mica/Acrylic 底衬、自绘标题栏、导航与 Segoe 图标已有实现。本机没有 `dotnet` 与 Windows App SDK，`dotnet build`、运行走查以及瞬态浮层 Acrylic 覆盖与导航指示条令牌色未执行。解除条件：在具备 Windows App SDK 与 `dotnet` 的 Windows 环境完成构建与运行验证。
+1. **Windows 原生轨道运行走查未执行**：E-114 完成令牌接线与静态核查；E-119 通过 GitHub Actions `Windows Native Build` 验证 `dotnet build`（0 错误、4 警告）、Flutter Windows debug bundle 与 `dotnet test`（137 通过、0 失败）。桌面运行走查（打开破坏性确认对话框核对语义危险色画刷、深色观感、瞬态浮层 Acrylic 与导航指示条）仍待 Windows 桌面人工确认。
 2. **MDUI3 12 页面逐页像素级视觉对照未完成**：E-113 已完成 12 页面代码级逐页核对（卡片组件、标准状态、语义色、焦点与动效）；页面级排版、留白与字体的像素级对照尚未做，AGENTS 禁止以视觉猜测替代检查，需人机协作或截图对照环境。
 3. **HarmonyOS 4/8/12 栅格已引入（E-112）**：服务器列表使用 `GridRow`/`GridCol`，按 4/8/12 栏映射手机 1 列、平板 2 列、桌面 3 列；守卫要求至少一个页面使用 4/8/12 三档；未做真机或模拟器视觉走查仍列在运行时走查项。
 4. **Flutter 轨道网站配置表单入口已补齐**：负载均衡（创建、编辑、源文件编辑）、重定向（创建、编辑、启停、源文件编辑）、基础认证（全局开关、用户创建编辑删除、路径规则创建编辑删除）均已接入；此前记录的缺口清零。
-5. **19 条接口未收录路径**：含 11 条防火墙早期 V2 回退与 2 条 Go 路由证实路径；按决策第 4 条保留，不阻塞合入，如需补录或移除由产品另行决定。
+5. **19 条接口未收录路径已核对并登记（E-119）**：按 1Panel 当前源码、上游 `dev-v2` 路由与历史提交核对后归为 13 条：2 条当前 Go 路由（`/files/chunkupload/stop`、`/hosts/firewall/port`，接口定义缺 `@Router` 注解，已补校验用例）、11 条旧版防火墙回退（`791523012` #13628 之前存在）；另有 6 条假端点已改走当前 1Panel 接口（浏览器配置 → Agents 其他配置、Ollama 刷新 → 模型搜索、工具箱清理 → scan 与 clean）。13 条全部登记在 `test/scripts/not_in_swagger_paths.txt`，`report_api_coverage --strict` 对未归类与失效登记失败。
 6. **桌面紧凑密度 44dp 已按决策确认**：按决策第 6 条，Windows 桌面指针场景允许 ≥36px、触控模式允许 ≥44px，移动与触控保持 ≥48dp；紧凑密度只经 `AdaptiveLayoutSpec` 在桌面启用，移动端保持 `VisualDensity.standard`；无需继续待确认。
 7. **unit 门禁时间波动**：最近二十七次 97.6 至 169.4 秒，验收次 115.3 秒；E-101 至 E-116 各次 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / 105.4 / 108.3 / 107.9 / 107.8 秒（E-103 同轮另三次 112.9 / 135.3 / 142.9 秒），UI 门禁用例 1027 至 1068 后的门禁时间 83.7 至 107.9 秒，均在 120 秒线附近，未做进一步提速。
 8. **冷启动口径**：headless 就绪不含渲染；首次启动 E-100 为 2868 ms、E-111 为 1387 ms、E-115 为 1611 ms，均含构建后 LaunchServices 注册开销；后续两次 E-100 为 499 / 450 ms、E-111 为 404 / 390 ms、E-115 为 484 / 402 ms；未做 `sudo purge`，系统文件缓存为热。
@@ -247,7 +269,7 @@ git status --short
 
 ## 八、结论
 
-Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码改造，其中 iOS、macOS、HarmonyOS 构建通过，Windows 完成令牌接线与静态核查。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁，Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` dry-run 读取 305 个文件；当前门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1990 通过（107.8 秒）、ui 1068 通过（88.6 秒）、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。剩余边界集中在环境与产品决策：Windows `dotnet build` 与运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、19 条接口路径与 Linux 桌面构建；桌面紧凑密度按决策第 6 条视为已确认，37 个 500 行以上逻辑文件按决策第 1 条保持现状。本分支可提交第三方审查（交接清单见第九节）；合入 `dev-v2` 前需在 Windows 环境登记构建结果，并由产品确认 19 条未收录路径与 12 页面像素级视觉验收方式。
+Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码与构建验证：iOS、macOS、HarmonyOS 本机构建通过，Windows 与 iOS 由 GitHub Actions 验证（Windows `dotnet build` 0 错误、`dotnet test` 137 通过；iOS `ModulePageInventoryTests` 通过）。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁（Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` 退出 0）；E-119 按 1Panel 当前源码、上游 `dev-v2` 与历史提交核对 19 条未收录路径：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口，13 条全部登记在 `not_in_swagger_paths.txt`（待核对 0），客户端路径 820 → 814；当前本地门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1988 通过、ui 1068 通过、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。剩余边界集中在环境与人工确认：Windows 桌面运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、Linux 桌面构建；桌面紧凑密度按决策第 6 条视为已确认，37 个 500 行以上逻辑文件按决策第 1 条保持现状。本分支可提交第三方审查（交接清单见第九节）；合入 `dev-v2` 前需在 Windows 桌面完成运行走查，并由产品确认 12 页面像素级视觉验收方式。
 
 ## 九、第三方审查交接清单
 
@@ -258,30 +280,31 @@ Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、G
 | 分支 | `architecture-entropy-20261214`（未合入 `dev-v2`，未推送） |
 | 起点 | `d8306b4b` |
 | E-100 验收 | 代码 `05c866a6`，文档 `c9ac1798` |
-| 追加提交 | E-100 至 E-117 共 71 个（`c9ac1798..004892a1`） |
-| 最终门禁复跑 | 代码 `f13618c0`（E-115）；E-116、E-117 追加测试与 Web 门禁记录 |
+| 追加提交 | E-100 至 E-119 共 78 个（`c9ac1798..5973c58e`） |
+| 最终门禁复跑 | 代码 `f13618c0`（E-115）；E-116、E-117 追加测试与 Web 门禁记录；E-119 代码 HEAD `5973c58e` 由 GitHub Actions 验证 Windows 与 iOS 构建，本地门禁读数见进度 E-119 |
 | 复现命令 | 见第七节 |
 
 ### 高风险区域与审查建议
 
 | 区域 | 文件 | 风险点与建议核查内容 |
 | --- | --- | --- |
-| Windows 原生轨道（未编译） | `App.xaml`、`ConfirmDialog.cs`、`tool/generate_design_tokens.dart`、`Theme/DesignTokens.xaml` | 本机无 `dotnet`，`dotnet build` 与运行走查未执行。建议在 Windows 环境编译并打开破坏性确认对话框，核对 `KenPanelSemanticDangerBrush` 经合并字典可解析（`AccentButtonStyle` 已有同类查找先例）；核对 29 个 `KenPanel*Brush` 的 `{StaticResource}` 引用同字典颜色 |
+| Windows 原生轨道（Actions 已编译） | `App.xaml`、`ConfirmDialog.cs`、`tool/generate_design_tokens.dart`、`Theme/DesignTokens.xaml` | GitHub Actions `Windows Native Build #49457308593` 已通过 Flutter Windows bundle、`dotnet build`（0 错误）与 `dotnet test`（137 通过）。建议人工在 Windows 桌面打开破坏性确认对话框，核对 `KenPanelSemanticDangerBrush` 经合并字典可解析（`AccentButtonStyle` 已有同类查找先例）与深色观感；核对 29 个 `KenPanel*Brush` 的 `{StaticResource}` 引用同字典颜色 |
 | 令牌生成器与守卫 | `tool/generate_design_tokens.dart`、`test/scripts/check_design_tokens.dart`、5 个生成物 | 新增画刷输出后其余四端生成物字节不变；守卫逐字节比对并核对 `App.xaml` 合并与 `ConfirmDialog.cs` 消费。修改生成器后需运行 `dart run tool/generate_design_tokens.dart` 与 `dart run test/scripts/check_design_tokens.dart` |
 | HarmonyOS 原生轨道 | `HarmonyModulesPage.ets`、`HarmonyServersPage.ets`、`check_harmony_design_guards.dart` | 深色模块图标经 `accessibleAccent` 亮度校正，4/8/12 栏栅格经 `GridRow`/`GridCol` 映射 1/2/3 列；HAP 构建 47.6MB 通过。建议真机或模拟器核对深色图标对比度、栅格列数与窄屏表现；真机视觉走查未执行 |
 | 网站配置表单 | `website_redirect_page.dart`、`website_load_balancer_page.dart`、`website_auth_basic_page.dart`、`website_auth_path_form_dialog.dart` | 重定向启停、源文件编辑、负载均衡创建编辑、基础认证全局与路径规则；请求体按上游 DTO 组装，有 widget 回归覆盖。建议对照上游表单核对字段与确认文案 |
 | 状态色与辅助页收口 | `upgrade_page.dart`、`php_supervisor_page.dart`、`terminal_page_session_part.dart`、`wget_manager_page.dart`、`file_preview_page.dart`、`path_selector_dialog.dart` | `check_flutter_ui_guards` 新增 Material 状态命名色规则，白名单仅主题种子色板与图表参考线；wget 页改为标准状态组件与可注入服务。建议核对深色主题下 Chip 与错误态观感 |
 | 键盘遍历测试 | `test/ui/desktop/core_pages_keyboard_focus_test.dart` | 3 例基于 `sendKeyEvent` 与焦点节点祖先匹配；页面结构调整后需同步更新焦点路径 |
 | Web 轨道 | `test/web/`、`scripts/web/build.mjs` | 三条专项门禁通过，日志在 `.scratch/e117-*`；未执行实际部署与 Cloudflare 线上验证 |
+| 1Panel 接口未收录路径 | `test/scripts/not_in_swagger_paths.txt`、`report_api_coverage.dart`、`lib/api/v2/ai_v2.dart`、`toolbox_v2.dart`、`firewall_v2.dart` | 13 条已登记归类，`--strict` 对未归类与失效登记失败；建议核对 11 条旧版防火墙回退是否仍需要保留（现版本已走 `/hosts/firewall/rules/*`） |
 
 ### 已按决策关闭项
 
 - 文件规模：1,500 行上限内保持内聚，37 个 500 行以上逻辑文件按决策第 1 条保持现状（最大 1061 行）。
-- 19 条未收录路径：按决策第 4 条保留，不消耗本轮精力，不阻塞合入。
+- 19 条未收录路径：E-119 按 1Panel 当前源码、上游 `dev-v2` 与历史提交核对后归为 13 条（2 条当前 Go 路由、11 条旧版防火墙回退），全部登记在 `test/scripts/not_in_swagger_paths.txt`；6 条假端点改走当前接口；不再有待产品确认的路径。
 - 桌面紧凑密度：按决策第 6 条确认（桌面指针 ≥36px、触控 ≥44px，移动与触控 ≥48dp）。
-- Windows 轨道：按决策第 7 条完成源码与静态核查，构建与运行待 Windows 环境登记。
+- Windows 轨道：按决策第 7 条完成源码与静态核查；E-119 已由 GitHub Actions 完成构建与 137 项原生测试，桌面运行走查待人工。
 - Apple、HarmonyOS 轨道：源码与构建完成，运行时视觉走查待人工或截图对照环境。
 
 ### 合入建议
 
-本分支已完成 Goal 1、Goal 2.1、Goal 3 与 Goal 2.2 的代码级收口，两个工作区包与 Web、Apple、HarmonyOS 构建通过；建议第三方审查按上表高风险区域核对 diff 与门禁日志，并在 Windows 环境补 `dotnet build` 与运行走查后合入 `dev-v2`。12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、Linux 桌面构建与 19 条路径的产品决定可与合入并行处理。
+本分支已完成 Goal 1、Goal 2.1、Goal 3 与 Goal 2.2 的代码级收口；Windows 构建与 137 项原生测试、iOS 构建与页面清单测试、macOS、Web 与 HarmonyOS 构建均通过；19 条未收录路径已按 1Panel 源码与历史核对并登记归类。建议第三方审查按上表高风险区域核对 diff 与门禁日志，并在 Windows 桌面完成运行走查后合入 `dev-v2`。12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查与 Linux 桌面构建可与合入并行处理。

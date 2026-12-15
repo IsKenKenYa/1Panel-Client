@@ -16,7 +16,7 @@
 | 已覆盖 | 801 | 两边路径集合的交集，覆盖率 98.9% |
 | 未覆盖 | 9 | 全部在 `test/scripts/api_coverage_exclusions.txt` 里写明理由，见第 2 节 |
 | 客户端有、接口定义没有 | 13 | 全部登记在 `test/scripts/not_in_swagger_paths.txt`：2 条当前 1Panel 路由、11 条旧版回退；见第 4 节与 `not_in_swagger_paths_audit.md` |
-| 客户端方法无调用方 | 3 | 全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`，见第 5 节 |
+| 客户端方法无调用方 | 3 | 全部是已登记保留方法，登记在 `test/scripts/no_caller_exclusions.txt`，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 167 个。
 
@@ -33,7 +33,7 @@
 | `/websites/ssl/import` | 上游前端没有调用方，证书导入走上传与推送两条链路；客户端方法在 I-180 删除 |
 | `/core/settings/ssl/reload` | 上游前端没有调用方，证书更新通过上传与推送完成；客户端方法在 I-180 删除 |
 | `/files/chunkdownload` | 上游前端没有调用方，应用下载走系统下载器；客户端方法与分块模型在 I-198 删除（AD-11） |
-| `/files/share/check` | 公开分享落地页由浏览器承载，应用内只管理分享链接；客户端方法在 I-198 删除（AD-11） |
+| `/files/share/check` | 公开分享访问页由浏览器承载，应用内只管理分享链接；客户端方法在 I-198 删除（AD-11） |
 | `/websites/ssl/push` | 证书推送只在主节点与企业版功能里出现，社区版没有入口；客户端方法在 I-207 删除 |
 
 下面是已恢复批次的记录，保留作交叉核对。
@@ -77,14 +77,14 @@
 
 13 条全部登记在 `test/scripts/not_in_swagger_paths.txt`：
 
-- `current-1panel` 2 条：`/files/chunkupload/stop`、`/hosts/firewall/port`，当前 1Panel 有 Go 路由但接口定义缺 `@Router` 注解；已补对齐用例。
+- `current-1panel` 2 条：`/files/chunkupload/stop`、`/hosts/firewall/port`，当前 1Panel 有 Go 路由但接口定义缺 `@Router` 注解；已补校验用例。
 - `legacy-1panel` 11 条：防火墙旧路由，1Panel 在 `791523012`（#13628）之前提供，现版本已改走 `/hosts/firewall/rules/*` 等新接口；客户端只在旧版 V2 回退分支使用。
 
 E-119 移除并改走当前 1Panel 接口的 6 条：`/ai/agents/browser/get|update`（改用 `/ai/agents/other/get|update`）、`/ai/ollama/model/sync`（改用 `/ai/ollama/model/search` 刷新）、`/toolbox/clean/data|tree|log`（改用 `/toolbox/scan` 与 `/toolbox/clean`）。逐条证据见 `not_in_swagger_paths_audit.md`。
 
 ## 5. 客户端方法无调用方
 
-共 3 个，全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`：
+共 3 个，全部是已登记保留方法，登记在 `test/scripts/no_caller_exclusions.txt`：
 
 | 客户端 | 方法 | 原因 |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ E-119 移除并改走当前 1Panel 接口的 6 条：`/ai/agents/browser/get|upd
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
 | 端点：每条路径有客户端方法 | 801/810 | 9 条，全部在排除清单 |
-| 端点：每个客户端方法有调用方与界面入口 | 3 个契约保留方法 | 0 个未登记 |
+| 端点：每个客户端方法有调用方与界面入口 | 3 个已登记保留方法 | 0 个未登记 |
 | 页面：每个 Dart 页面有一个 widget 用例 | 167/167 | 0 |
 | 原生页面：每套原生壳每页一个用例 | 162/162 | 0 |
 

@@ -27,7 +27,7 @@
 
 | 归类 | 条件 | 处理 |
 | --- | --- | --- |
-| `current-1panel` | 当前 1Panel 有 Go 路由，但处理器缺 `@Router` 注解导致接口定义未收录 | 保留客户端方法；在 `not_in_swagger_paths.txt` 登记路由证据，并补对齐用例 |
+| `current-1panel` | 当前 1Panel 有 Go 路由，但处理器缺 `@Router` 注解导致接口定义未收录 | 保留客户端方法；在 `not_in_swagger_paths.txt` 登记路由证据，并补校验用例 |
 | `legacy-1panel` | 旧版 1Panel 有该路由，现版本已重建并改走新路径 | 保留旧版回退分支；登记历史提交与新路径映射，说明仅旧版回退使用 |
 | 删除或改走新路径 | 1Panel 当前与历史都没有该路径，或上游已移除并给出等价接口 | 删除客户端方法、模型与假端点；改走当前 1Panel 接口 |
 
@@ -35,8 +35,8 @@
 
 | 路径 | 客户端方法 | 1Panel 证据 | 客户端处理 |
 | --- | --- | --- | --- |
-| `/files/chunkupload/stop` | `stopChunkUpload` | `agent/router/ro_file.go:42`；`agent/app/api/v2/file.go` 的 `StopChunkUpload`（请求体 `{key}`）；`frontend/src/api/modules/files.ts:144` | 路径与请求体已一致；补充对齐用例 |
-| `/hosts/firewall/port` | `operatePort` | `agent/router/ro_host.go:29`；`agent/app/api/v2/firewall.go` 的 `UpdatePanelFirewallPort`（请求体 `{oldPort, newPort}`）；`core/init/router/proxy.go` 的 `isInternalOnlyAgentEndpoint` 只允许内部转发 | 客户端只在旧版设置探测失败时回退使用；补充对齐用例，并记录内部端点限制 |
+| `/files/chunkupload/stop` | `stopChunkUpload` | `agent/router/ro_file.go:42`；`agent/app/api/v2/file.go` 的 `StopChunkUpload`（请求体 `{key}`）；`frontend/src/api/modules/files.ts:144` | 路径与请求体已一致；补充校验用例 |
+| `/hosts/firewall/port` | `operatePort` | `agent/router/ro_host.go:29`；`agent/app/api/v2/firewall.go` 的 `UpdatePanelFirewallPort`（请求体 `{oldPort, newPort}`）；`core/init/router/proxy.go` 的 `isInternalOnlyAgentEndpoint` 只允许内部转发 | 客户端只在旧版设置探测失败时回退使用；补充校验用例，并记录内部端点限制 |
 
 ## 2. 旧版 1Panel 证实、现版本已重建（11 条，`legacy-1panel`）
 
@@ -85,4 +85,4 @@
 dart run test/scripts/report_api_coverage.dart --not-in-swagger --strict
 ```
 
-2026-12-15 复跑结果：客户端路径 814 条；覆盖率 801/810；未覆盖 9 条全部在 `api_coverage_exclusions.txt`；客户端有、接口定义没有 13 条，已归类 13 条、待核对 0 条；无调用方方法 3 个，全部为契约保留项。
+2026-12-15 复跑结果：客户端路径 814 条；覆盖率 801/810；未覆盖 9 条全部在 `api_coverage_exclusions.txt`；客户端有、接口定义没有 13 条，已归类 13 条、待核对 0 条；无调用方方法 3 个，全部为已登记保留方法。
