@@ -366,6 +366,12 @@ void main() {
     }
     await pumpUntilText(tester, 'UISECRETABCDEF12');
     await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 30 && accountProvider.isBusy; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
     expect(find.textContaining('UISECRETABCDEF12'), findsOneWidget);
 
     await tester.ensureVisible(find.text('绑定MFA'));
@@ -376,6 +382,12 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
     await pumpUntilText(tester, '解绑MFA');
+    for (var i = 0; i < 30 && accountProvider.isBusy; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('解绑MFA'), findsOneWidget);
