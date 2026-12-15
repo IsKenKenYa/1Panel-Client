@@ -157,7 +157,11 @@ E-119 本地复跑：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 �
 
 Linux 桌面构建已由 GitHub Actions 验证，首次运行（`eeadeb50`）与缓存修复后（`c3512e35`）均通过。
 
-`ad8937de` 运行结果：Doc Sync Check、Linux Build、Windows Native Build、macOS Build、iOS Build 与 Flutter CI 均通过（Flutter CI 的 Analyze 与 Unit Tests 两个 job 通过）；Flutter UI Tests 在 macOS runner 上 1063 项通过、1 个失败套件：4 个 golden 在 CI 环境有 0.02% 至 0.03%（66 至 97 像素）差异。`settings_logs_golden_test.dart` 新增 0.5% 容差的 golden 比较器（超出阈值仍失败），本机 4 项通过，待推送重跑 UI 门禁确认。
+`ad8937de` 运行结果：Doc Sync Check、Linux Build、Windows Native Build、macOS Build、iOS Build 与 Flutter CI 均通过（Flutter CI 的 Analyze 与 Unit Tests 两个 job 通过）；Flutter UI Tests 在 macOS runner 上 1063 项通过、1 个失败套件：4 个 golden 在 CI 环境有 0.02% 至 0.03%（66 至 97 像素）差异。`settings_logs_golden_test.dart` 新增 0.5% 容差的 golden 比较器（超出阈值仍失败），本机 1068 项 UI 用例通过（93.8 秒）。`3bc18f90` 上 Flutter CI、Linux、Windows、macOS、iOS 与 Doc Sync 通过；Flutter UI Tests 运行，E-121 推送后重新触发。
+
+### iOS 最低系统版本统一为 16.0（E-121，2026-12-15）
+
+用户确认跟随 `liquid_glass_widgets` 要求，最低支持 iOS 15 及以上，旧设备用户可自行编译修改。`ios/Podfile` 与 Runner 目标原本已是 16.0；本轮把 Pods 的 post_install 下限从 15.0 抬到 16.0，`AppFrameworkInfo.plist` 增加 `MinimumOSVersion = 16.0`，README 与 README.zh 标注 iOS 16.0 及以上，`pod install` 同步 `Podfile.lock`。验证：`flutter build ios --debug --no-codesign --simulator` 通过（Xcode 构建 22.8 秒，`Runner.app`），生成的 `FlutterGeneratedPluginSwiftPackage` 平台为 `.iOS("16.0")`，`ios/Pods/Pods.xcodeproj` 的部署目标全部为 16.0。
 
 ## 三、指标前后对比总表
 
@@ -249,7 +253,8 @@ Linux 桌面构建已由 GitHub Actions 验证，首次运行（`eeadeb50`）与
 | E-116 | 桌面核心页面仅有壳层键盘 Tab 遍历回归，重定向页、基础认证页与服务器表单没有键盘路径验证 | 新增 `test/ui/desktop/core_pages_keyboard_focus_test.dart` 3 例：重定向页覆盖刷新、行菜单与悬浮按钮并可 Shift+Tab 回退，Enter 激活悬浮按钮打开新增表单；基础认证页覆盖页签、刷新、开关、行菜单与悬浮按钮；服务器表单覆盖文本输入框与操作按钮；UI 1065 → 1068 |
 | E-117 | 复核发现 Web 专项门禁未执行：Chrome Web 测试无记录，`pnpm check:web` 记为需登录未执行 | 执行三条 Web 专项门禁：`flutter test --platform chrome test/web/` 10 通过、3 跳过、0 失败；`pnpm build:web` 产出 57M；`pnpm check:web` dry-run 无需登录，读取 305 个静态文件后退出 0；`.cloudflare/` 已进 `.gitignore`，工作区保持干净 |
 | E-119 | 用户要求用 GitHub Actions 验证，并核对 19 条未收录路径中 1Panel 实际存在的路由后明确更新；Windows 构建与 iOS CI 尚未在 Actions 验证 | 推送分支并用 `gh workflow run` 验证：Windows 构建与 137 项原生测试通过；iOS CI 因 SPM 插件包平台仍为 13.0 失败，改用 `flutter build ios` 入口后通过；核对 1Panel 源码、上游 `dev-v2` 与历史提交后：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口（浏览器配置、Ollama 刷新、工具箱清理）；`report_api_coverage --strict` 对未归类路径与失效登记失败；客户端路径 820 → 814、未收录 19 → 13（待核对 0）、unit 1990 → 1988 |
-| E-120 | PR 全矩阵验证缺少 Linux 构建工作流；Flutter CI 未检出 1Panel 子模块、提交消息守卫误判 PR 合并提交；Linux Build 缓存 `.dart_tool` 后失败；UI golden 在 ubuntu 像素差 | 新建 `linux-build.yml` 并在 PR 触发七个工作流：Flutter CI 增加 `submodules: recursive`；提交消息守卫跳过合并提交与浅克隆 `Merge <sha> into <sha>`；Linux Build 只缓存 pub-cache 并清理旧构建；UI 门禁改 macos-latest；`c3512e35` 上 Doc Sync、Windows、macOS、iOS、Linux 通过，Unit Tests 通过；Linux 发布构建产出 48M bundle |
+| E-120 | PR 全矩阵验证缺少 Linux 构建工作流；Flutter CI 未检出 1Panel 子模块、提交消息守卫误判 PR 合并提交；Linux Build 缓存 `.dart_tool` 后失败；UI golden 在 ubuntu 像素差 | 新建 `linux-build.yml` 并在 PR 触发七个工作流：Flutter CI 增加 `submodules: recursive`；提交消息守卫跳过合并提交与浅克隆 `Merge <sha> into <sha>`；Linux Build 只缓存 pub-cache 并清理旧构建；UI 门禁改 macos-latest 并放宽超时到 60 分钟、并发 6；golden 比较器允许 0.5% 渲染环境差异；Linux 发布构建产出 48M bundle；`3bc18f90` 上 Flutter CI、Linux、Windows、macOS、iOS 与 Doc Sync 通过 |
+| E-121 | 用户决定跟随 `liquid_glass_widgets` 要求，最低支持 iOS 15 及以上；Pods 下限仍为 15.0、`AppFrameworkInfo.plist` 未声明最低版本、README 未标注最低系统版本 | 统一为 iOS 16.0 及以上：`ios/Podfile` post_install 下限 15.0 → 16.0，`AppFrameworkInfo.plist` 增加 `MinimumOSVersion = 16.0`，README/README.zh 标注 iOS 16.0 及以上，`pod install` 同步 `Podfile.lock`；本地 iOS 模拟器构建通过，生成的 SPM 插件包平台与 Pods 部署目标均为 16.0 |
 
 ## 六、遗留边界与未执行项
 

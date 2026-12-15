@@ -48,7 +48,7 @@
 | 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `DesignTokens.xaml` 已挂入 `App.xaml` 并生成 29 个画刷，破坏性确认按钮用语义危险色画刷；GitHub Actions `Windows Native Build` 已通过（Flutter Windows bundle、`dotnet build` 0 错误、`dotnet test` 137 通过，E-119）；桌面运行走查待人工 | 4 | 3 | 3 | 0.70 | 构建已通过（运行走查待人工） |
 | 7 | HarmonyOS 4/8/12 栅格 | 服务器列表改用 `GridRow`/`GridCol`，4/8/12 栏映射 1/2/3 列卡片 | 3 | 3 | 2 | 0.50 | 已完成（E-112） |
 | 8 | 表单入口缺口：负载均衡创建/编辑/源文件、重定向、基础认证 | Flutter 轨道仅提供列表管理与删除 | 3 | 4 | 2 | 0.38 | 可开始（需先对照上游表单字段） |
-| 9 | 19 条接口未收录路径 | 核对 1Panel 源码与历史：2 条当前 Go 路由（补对齐测试）、11 条旧版防火墙回退（登记历史证据）、6 条改走当前接口（browser/ollama/工具箱）；E-119 后 13 条全部归类 | 2 | 3 | 3 | 0.22 | 已完成（E-119） |
+| 9 | 19 条接口未收录路径 | 核对 1Panel 源码与历史：2 条当前 Go 路由（补校验用例）、11 条旧版防火墙回退（登记历史证据）、6 条改走当前接口（browser/ollama/工具箱）；E-119 后 13 条全部归类 | 2 | 3 | 3 | 0.22 | 已完成（E-119） |
 | 10 | 桌面紧凑密度下按钮命中区降到 44 | 桌面指针 ≥36px、触控 ≥44px 属决策第 6 条允许范围；紧凑密度仅桌面启用，移动端保持 ≥48dp | 2 | 2 | 2 | 0.50 | 已按决策第 6 条确认 |
 | 11 | 高频轮询模块继续精准切片监听 | 整对象监听 170 处，切片 51 处；`monitoring`、`containers`、`dashboard` 已切片 | 3 | 3 | 2 | 0.50 | 可开始（按需，不做全仓机械改写） |
 | 12 | 500 至 1061 行逻辑文件保持现状 | 37 个文件，最大 1061 行，硬性上限 1500 行 | 1 | 5 | 2 | 0.10 | 判定不做 |
@@ -3667,7 +3667,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 - 修复后运行（`c3512e35`）：Doc Sync Check 通过；Windows、macOS、iOS 通过；Linux Build 通过（`flutter build linux --release`，bundle 48M，可执行文件 51K）；Flutter UI Tests 在 macOS runner 上运行 30 分钟被取消（命中 30 分钟超时）。
 - Flutter CI 剩余失败：Analyze 的提交消息守卫在浅克隆下仍把 PR 合并提交 `Merge c3512e35... into 723c64f...` 判为不合规；脚本已按 `Merge <sha> into <sha>` 格式跳过，待重跑确认。
 - 再运行（`ad8937de`）：Doc Sync Check 通过；Linux Build 通过；Windows Native Build 通过；macOS Build 通过；iOS Build 通过；Flutter CI 通过（Analyze 与 Unit Tests 均通过）；Flutter UI Tests 完成 36 分 37 秒，1063 项通过、1 个失败套件（4 个 golden 在 macOS CI 上有 0.02% 至 0.03% 像素差）。
-- golden 比较器加入 0.5% 容差后，本机 golden 用例 4 项通过、`flutter analyze --no-pub` 0 issue；需推送后重跑 UI 门禁确认。
+- golden 比较器加入 0.5% 容差后，本机 golden 用例 4 项通过、`flutter analyze --no-pub` 0 issue；`3bc18f90` 上 Flutter CI、Linux、Windows、macOS、iOS 与 Doc Sync 通过，Flutter UI Tests 在 macOS runner 上运行（E-121 推送后重新触发）。
 
 **Linux 构建结果**：首次 PR 运行（`eeadeb50`）与修复缓存后的 `c3512e35` 均构建 `build/linux/x64/release/bundle/onepanel_client` 成功；首次实测 bundle 48M、可执行文件 51K。Linux 桌面构建边界已由 GitHub Actions 验证。
 
@@ -3678,7 +3678,22 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `flutter analyze --no-pub` | `No issues found!` |
 | `run_all_guards` | 30 项通过、0 失败 |
 | `test_runner unit` | 1988 通过、4 跳过、0 失败，112.6 秒 |
-| `test_runner ui` | 1068 通过、0 跳过、0 失败，97.4 秒（本机）；CI 在 macOS runner 上 1063 通过、1 个 golden 套件因 0.02% 至 0.03% 像素差失败，加 0.5% 容差后待重跑 |
+| `test_runner ui` | 1068 通过、0 跳过、0 失败，93.8 秒（本机，含 golden 容差比较器）；macOS CI 上 1063 通过、1 个 golden 套件因 0.02% 至 0.03% 像素差失败，加 0.5% 容差后随 E-121 重跑 |
+
+### E-121 iOS 最低系统版本统一为 16.0（2026-12-15）
+
+**触发来源**：用户确认跟随 `liquid_glass_widgets` 要求，最低支持 iOS 15 及以上，旧设备用户可自行编译修改。
+
+**现状与决定**：`ios/Podfile` 与 `Runner` 目标的部署目标已是 16.0（应用使用 iOS 16 的 `NavigationStack` 等 API），但 Pods 的 post_install 下限仍为 15.0，`AppFrameworkInfo.plist` 未声明最低版本，README 未标注最低系统版本。本轮统一为 **iOS 16.0 及以上**。
+
+| 位置 | 内容 |
+| --- | --- |
+| `ios/Podfile` | post_install 把 Pods 的 `IPHONEOS_DEPLOYMENT_TARGET` 下限从 15.0 抬到 16.0，与 `platform :ios, '16.0'` 及 Runner 目标一致 |
+| `ios/Flutter/AppFrameworkInfo.plist` | 增加 `MinimumOSVersion = 16.0` |
+| `README.md`、`README.zh.md` | 平台支持注明 iOS 16.0 及以上 |
+| `ios/Podfile.lock` | `pod install` 后同步 Podfile 校验和 |
+
+**验证**：`pod install --project-directory=ios` 成功（23 个 Pod）；`flutter build ios --debug --no-codesign --simulator` 成功（Xcode 构建 22.8 秒，`✓ Built build/ios/iphonesimulator/Runner.app`）；生成的 `FlutterGeneratedPluginSwiftPackage` 平台为 `.iOS("16.0")`；`ios/Pods/Pods.xcodeproj` 的 `IPHONEOS_DEPLOYMENT_TARGET` 全部为 16.0。CI 侧 `ios-build.yml` 使用 `flutter build ios` 入口，生成的插件包平台随项目部署目标抬升，此前的 iOS 13.0 平台限制不再出现。
 
 ## 目标达成度总览（2026-12-15 复核）
 
