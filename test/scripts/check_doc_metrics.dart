@@ -25,8 +25,8 @@ void main() {
     '34': metrics.apiClientFiles.toString(),
     '58': metrics.swaggerModules.toString(),
     '32': metrics.featureModules.toString(),
-    '795': metrics.distinctPaths.toString(),
-    '850': metrics.pathCalls.toString(),
+    '789': metrics.distinctPaths.toString(),
+    '844': metrics.pathCalls.toString(),
   };
 
   final failures = <String>[];
@@ -42,8 +42,8 @@ void main() {
       metrics.apiClientFiles != 34 ||
       metrics.swaggerModules != 58 ||
       metrics.featureModules != 32 ||
-      metrics.distinctPaths != 795 ||
-      metrics.pathCalls != 850) {
+      metrics.distinctPaths != 789 ||
+      metrics.pathCalls != 844) {
     failures.add(
       '代码统计已变化：模型 ${metrics.modelFiles}、客户端 ${metrics.apiClientFiles}、'
       'V2 接口模块 ${metrics.swaggerModules}、功能模块 ${metrics.featureModules}、'

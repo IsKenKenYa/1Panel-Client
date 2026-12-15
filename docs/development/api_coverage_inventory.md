@@ -2,7 +2,7 @@
 
 > 生成方式：`dart run test/scripts/report_api_coverage.dart`（只输出报告，不阻断提交）
 > 接口定义来源：`docs/OpenSource/1Panel/core/cmd/server/docs/swagger.json`（只读）
-> 统计日期：2026-12-04
+> 统计日期：2026-12-15（E-119 刷新）
 
 这份文档记录「接口定义里有、客户端里有、界面能用到」三者之间的差集，用于把端点覆盖率推到 100%。
 
@@ -12,11 +12,11 @@
 | --- | --- | --- |
 | V2 接口模块 | 58 | swagger 每个接口的 `tags` 去重 |
 | 接口路径 | 810 | swagger `paths` 去重，路径参数统一归一为 `{}` |
-| 客户端路径 | 820 | `lib/` 内所有 `buildApiPath` 与 `primaryPath`/`legacyPath`，含会话传输与终端与进程的传输层，去重 |
+| 客户端路径 | 814 | `lib/` 内所有 `buildApiPath` 与 `primaryPath`/`legacyPath`，含会话传输与终端与进程的传输层，去重；E-119 移除浏览器、Ollama 同步与工具箱清理共 6 条旧路径 |
 | 已覆盖 | 801 | 两边路径集合的交集，覆盖率 98.9% |
 | 未覆盖 | 9 | 全部在 `test/scripts/api_coverage_exclusions.txt` 里写明理由，见第 2 节 |
-| 客户端有、接口定义没有 | 19 | 见第 4 节与 `not_in_swagger_paths_audit.md` |
-| 客户端方法无调用方 | 4 | 全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`，见第 5 节 |
+| 客户端有、接口定义没有 | 13 | 全部登记在 `test/scripts/not_in_swagger_paths.txt`：2 条当前 1Panel 路由、11 条旧版回退；见第 4 节与 `not_in_swagger_paths_audit.md` |
+| 客户端方法无调用方 | 3 | 全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`，见第 5 节 |
 
 功能模块目录共 33 个，每个目录都有页面；页面文件 167 个。
 
@@ -71,20 +71,24 @@
 
 虚拟机的 1 条是 `/vms/console/ws`，按第 2.4 节的确定做法不建客户端；网站的 1 条是 `/websites/group/change`，上游前端没有调用方，等 T-B36 的产品确认。
 
-## 4. 客户端有、接口定义没有的 19 条
+## 4. 客户端有、接口定义没有的 13 条
 
-路径来自 `lib/api/v2/` 与 1Panel 相关客户端，按批次处理。DPanel 面板路由、GitHub 发布接口与文件系统字面量不计入 1Panel 接口覆盖。
+路径来自 `lib/api/v2/` 与 1Panel 相关客户端。DPanel 面板路由、GitHub 发布接口与文件系统字面量不计入 1Panel 接口覆盖。
 
-分类、逐条路径与处理顺序见 `not_in_swagger_paths_audit.md`。报告脚本只输出归属文件，不维护逐条明细。
+13 条全部登记在 `test/scripts/not_in_swagger_paths.txt`：
+
+- `current-1panel` 2 条：`/files/chunkupload/stop`、`/hosts/firewall/port`，当前 1Panel 有 Go 路由但接口定义缺 `@Router` 注解；已补对齐用例。
+- `legacy-1panel` 11 条：防火墙旧路由，1Panel 在 `791523012`（#13628）之前提供，现版本已改走 `/hosts/firewall/rules/*` 等新接口；客户端只在旧版 V2 回退分支使用。
+
+E-119 移除并改走当前 1Panel 接口的 6 条：`/ai/agents/browser/get|update`（改用 `/ai/agents/other/get|update`）、`/ai/ollama/model/sync`（改用 `/ai/ollama/model/search` 刷新）、`/toolbox/clean/data|tree|log`（改用 `/toolbox/scan` 与 `/toolbox/clean`）。逐条证据见 `not_in_swagger_paths_audit.md`。
 
 ## 5. 客户端方法无调用方
 
-共 4 个，全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`：
+共 3 个，全部是契约保留项，登记在 `test/scripts/no_caller_exclusions.txt`：
 
 | 客户端 | 方法 | 原因 |
 | --- | --- | --- |
 | `script_library_v2.dart` | `createScript`、`updateScript` | 上游前端使用，应用内脚本库暂无创建与编辑入口 |
-| `auth_v2.dart` | `updateCurrentUser` | 上游前端使用，应用内暂无资料编辑入口 |
 | `ai_v2.dart` | `batchInstallAgent` | 上游前端没有调用方，按 AD-13 保留不实现 |
 
 未登记的无调用方方法会让 `report_api_coverage --strict` 失败，见 AD-15。
@@ -94,7 +98,7 @@
 | 目标 | 当前 | 还差 |
 | --- | --- | --- |
 | 端点：每条路径有客户端方法 | 801/810 | 9 条，全部在排除清单 |
-| 端点：每个客户端方法有调用方与界面入口 | 4 个契约保留方法 | 0 个未登记 |
+| 端点：每个客户端方法有调用方与界面入口 | 3 个契约保留方法 | 0 个未登记 |
 | 页面：每个 Dart 页面有一个 widget 用例 | 167/167 | 0 |
 | 原生页面：每套原生壳每页一个用例 | 162/162 | 0 |
 

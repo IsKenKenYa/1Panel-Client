@@ -23,7 +23,6 @@ AI管理模块旨在为用户提供便捷的本地AI服务部署和管理能力�
 | `/ai/ollama/model/load` | POST | 加载模型 | ✅ 完成 | ❌ 待开发 |
 | `/ai/ollama/model/recreate` | POST | 重建模型 | ✅ 完成 | ❌ 待开发 |
 | `/ai/ollama/model/search` | POST | 搜索模型 | ✅ 完成 | ❌ 待开发 |
-| `/ai/ollama/model/sync` | POST | 同步模型 | ✅ 完成 | ❌ 待开发 |
 | `/ai/mcp/domain/bind` | POST | 绑定MCP域名 | ✅ 完成 | ❌ 待开发 |
 | `/ai/mcp/domain/get` | GET | 获取MCP域名 | ✅ 完成 | ❌ 待开发 |
 | `/ai/mcp/domain/update` | POST | 更新MCP域名 | ✅ 完成 | ❌ 待开发 |
