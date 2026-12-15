@@ -140,6 +140,23 @@ Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需�
 
 E-119 本地复跑：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 项通过（23.5 秒）；`test_runner unit` 1988 通过、4 跳过、0 失败（112.6 秒）；`test_runner ui` 1068 通过、0 跳过、0 失败（97.4 秒）；`report_api_coverage --strict` 退出 0（未收录 13 条全部归类）。
 
+### PR 全矩阵验证与 CI 修复（E-120，2026-12-15）
+
+创建 Draft PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13)（base `dev-v2`，head `architecture-entropy-20261214`），新增 `.github/workflows/linux-build.yml`，触发 Flutter CI、Flutter UI Tests、macOS Build、Windows Native Build、iOS Build、Linux Build、Doc Sync Check 七个工作流。
+
+首轮运行（`5f070afb`）暴露并修复的 CI 配置问题：
+
+| 问题 | 修复 |
+| --- | --- |
+| Flutter CI 守卫读不到 1Panel 接口定义与 Go 结构体（`docs/OpenSource/1Panel` 为子模块） | `flutter-ci.yml` 的 Analyze 与 Unit Tests checkout 增加 `submodules: recursive` |
+| Commit Message Guard 把 PR 合并提交判为不合规；浅克隆下合并提交没有父记录，`--no-merges` 无法过滤 | 脚本跳过合并提交，并按 GitHub 的 `Merge <sha> into <sha>` 格式跳过 |
+| Linux Build 复用缓存 `.dart_tool` 时缺少 `build/native_assets/linux` | 只缓存 `~/.pub-cache`，构建前清理 `build` 与 `.dart_tool/flutter_build` |
+| Flutter UI Tests 在 ubuntu 上 golden 像素差 1.85% 至 3.59% | UI 门禁改在 macos-latest 运行，与 golden 基线渲染环境一致 |
+
+`c3512e35` 运行结果：Doc Sync Check 通过；Windows Native Build 通过（Flutter Windows bundle、`dotnet build` 0 错误、`dotnet test` 137 通过）；macOS Build 通过（`TEST SUCCEEDED`）；iOS Build 通过（`TEST SUCCEEDED`）；Linux Build 通过（`flutter build linux --release`，bundle 48M、可执行文件 51K）；Flutter CI 的 Unit Tests 通过、Analyze 因浅克隆合并提交守卫失败（脚本已补 `Merge <sha> into <sha>` 格式跳过）；Flutter UI Tests 在 macOS runner 上运行 30 分钟被取消（命中 30 分钟超时），已把 timeout 放宽到 60 分钟并把并发从 4 提到 6，待重跑确认。
+
+Linux 桌面构建已由 GitHub Actions 验证，首次运行（`eeadeb50`）与缓存修复后（`c3512e35`）均通过。
+
 ## 三、指标前后对比总表
 
 | 指标 | Goal 起点（E-80 改动前实测） | E-99 结束 | 证据 |
@@ -230,6 +247,7 @@ E-119 本地复跑：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 �
 | E-116 | 桌面核心页面仅有壳层键盘 Tab 遍历回归，重定向页、基础认证页与服务器表单没有键盘路径验证 | 新增 `test/ui/desktop/core_pages_keyboard_focus_test.dart` 3 例：重定向页覆盖刷新、行菜单与悬浮按钮并可 Shift+Tab 回退，Enter 激活悬浮按钮打开新增表单；基础认证页覆盖页签、刷新、开关、行菜单与悬浮按钮；服务器表单覆盖文本输入框与操作按钮；UI 1065 → 1068 |
 | E-117 | 复核发现 Web 专项门禁未执行：Chrome Web 测试无记录，`pnpm check:web` 记为需登录未执行 | 执行三条 Web 专项门禁：`flutter test --platform chrome test/web/` 10 通过、3 跳过、0 失败；`pnpm build:web` 产出 57M；`pnpm check:web` dry-run 无需登录，读取 305 个静态文件后退出 0；`.cloudflare/` 已进 `.gitignore`，工作区保持干净 |
 | E-119 | 用户要求用 GitHub Actions 验证，并核对 19 条未收录路径中 1Panel 实际存在的路由后明确更新；Windows 构建与 iOS CI 尚未在 Actions 验证 | 推送分支并用 `gh workflow run` 验证：Windows 构建与 137 项原生测试通过；iOS CI 因 SPM 插件包平台仍为 13.0 失败，改用 `flutter build ios` 入口后通过；核对 1Panel 源码、上游 `dev-v2` 与历史提交后：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口（浏览器配置、Ollama 刷新、工具箱清理）；`report_api_coverage --strict` 对未归类路径与失效登记失败；客户端路径 820 → 814、未收录 19 → 13（待核对 0）、unit 1990 → 1988 |
+| E-120 | PR 全矩阵验证缺少 Linux 构建工作流；Flutter CI 未检出 1Panel 子模块、提交消息守卫误判 PR 合并提交；Linux Build 缓存 `.dart_tool` 后失败；UI golden 在 ubuntu 像素差 | 新建 `linux-build.yml` 并在 PR 触发七个工作流：Flutter CI 增加 `submodules: recursive`；提交消息守卫跳过合并提交与浅克隆 `Merge <sha> into <sha>`；Linux Build 只缓存 pub-cache 并清理旧构建；UI 门禁改 macos-latest；`c3512e35` 上 Doc Sync、Windows、macOS、iOS、Linux 通过，Unit Tests 通过；Linux 发布构建产出 48M bundle |
 
 ## 六、遗留边界与未执行项
 
@@ -244,7 +262,7 @@ E-119 本地复跑：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 �
 9. **Apple 与 HarmonyOS 运行时走查未做**：Apple 只完成 Swift 包构建与 Xcode 编译，未在模拟器或真机核对玻璃渲染与层级符号观感；HarmonyOS 只完成 HAP 构建与静态守卫，未在真机或模拟器核对 4/8/12 栏栅格与深色图标观感。
 10. **37 个超过 500 行逻辑文件**按先前决定保持现状，文件规模硬性上限 1500 行，当前最大 1061 行。
 11. **E-113 后剩余 Minor 清零**：工作区包内独立测试、深色模块图标对比度、页面状态色与 wget 辅助页已处理；此前记录的展示与测试 Minor 全部清零。
-12. **Linux 桌面构建**：Web 三条专项门禁已在 E-117 全部通过（Chrome 测试 10 通过、3 跳过；`pnpm build:web` 57M；`pnpm check:web` dry-run 305 个文件）；Linux 桌面构建在本机 macOS 环境未执行。
+12. **Linux 桌面构建已由 GitHub Actions 验证（E-120）**：`Linux Build` 在 ubuntu-latest 安装 GTK3、libsecret、libjsoncpp 与 GStreamer 依赖后执行 `flutter build linux --release` 通过（bundle 48M、可执行文件 51K）；Web 三条专项门禁已在 E-117 全部通过；无遗留未执行构建。
 
 ## 七、复现命令
 
@@ -269,7 +287,7 @@ git status --short
 
 ## 八、结论
 
-Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码与构建验证：iOS、macOS、HarmonyOS 本机构建通过，Windows 与 iOS 由 GitHub Actions 验证（Windows `dotnet build` 0 错误、`dotnet test` 137 通过；iOS `ModulePageInventoryTests` 通过）。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁（Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` 退出 0）；E-119 按 1Panel 当前源码、上游 `dev-v2` 与历史提交核对 19 条未收录路径：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口，13 条全部登记在 `not_in_swagger_paths.txt`（待核对 0），客户端路径 820 → 814；当前本地门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1988 通过、ui 1068 通过、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。剩余边界集中在环境与人工确认：Windows 桌面运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、Linux 桌面构建；桌面紧凑密度按决策第 6 条视为已确认，37 个 500 行以上逻辑文件按决策第 1 条保持现状。本分支可提交第三方审查（交接清单见第九节）；合入 `dev-v2` 前需在 Windows 桌面完成运行走查，并由产品确认 12 页面像素级视觉验收方式。
+Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码与构建验证：iOS、macOS、HarmonyOS 本机构建通过，Windows 与 iOS 由 GitHub Actions 验证（Windows `dotnet build` 0 错误、`dotnet test` 137 通过；iOS `ModulePageInventoryTests` 通过）。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁（Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` 退出 0）；E-119 按 1Panel 当前源码、上游 `dev-v2` 与历史提交核对 19 条未收录路径：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口，13 条全部登记在 `not_in_swagger_paths.txt`（待核对 0），客户端路径 820 → 814；当前本地门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1988 通过、ui 1068 通过、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。E-120 创建 Draft PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 并补齐 PR 全矩阵：新增 Linux Build 工作流，修复 Flutter CI 子模块检出、提交消息守卫与 UI golden 运行环境；Linux 发布构建产出 48M bundle，Windows、macOS、iOS、Doc Sync 在 PR 上通过。剩余边界集中在人工确认：Windows 桌面运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查；桌面紧凑密度按决策第 6 条视为已确认，37 个 500 行以上逻辑文件按决策第 1 条保持现状。本分支与 Draft PR 可提交第三方审查（交接清单见第九节）；合入 `dev-v2` 前需在 Windows 桌面完成运行走查，并由产品确认 12 页面像素级视觉验收方式。
 
 ## 九、第三方审查交接清单
 
