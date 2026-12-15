@@ -44,7 +44,7 @@
 | 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 已完成（E-03） |
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
 | 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；E-113 完成代码级逐页核对，像素级对照未做 | 4 | 4 | 2 | 0.50 | 进行中（代码级完成） |
-| 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `Theme/DesignTokens.xaml` 已生成未挂 `App.xaml`，`MainWindow` 仍用默认样式 | 4 | 3 | 3 | 0.44 | 阻塞（本机无 `dotnet` 与 Windows 环境） |
+| 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `DesignTokens.xaml` 已挂入 `App.xaml` 并生成 29 个画刷，破坏性确认按钮用语义危险色画刷；Mica/Acrylic 底衬、导航与 Segoe 图标沿用既有实现；源码与静态核查完成 | 4 | 3 | 3 | 0.70 | 阻塞（构建与运行待 Windows 环境） |
 | 7 | HarmonyOS 4/8/12 栅格 | 服务器列表改用 `GridRow`/`GridCol`，4/8/12 栏映射 1/2/3 列卡片 | 3 | 3 | 2 | 0.50 | 已完成（E-112） |
 | 8 | 表单入口缺口：负载均衡创建/编辑/源文件、重定向、基础认证 | Flutter 轨道仅提供列表管理与删除 | 3 | 4 | 2 | 0.38 | 可开始（需先对照上游表单字段） |
 | 9 | 剩余 19 条接口未收录路径 | 11 条防火墙早期 V2 回退等 | 2 | 3 | 3 | 0.22 | 待确认（支持范围） |
@@ -3479,6 +3479,36 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `test_runner unit` | 1990 通过、4 跳过、0 失败，105.4 秒 |
 | `test_runner ui` | 1065 通过、0 跳过、0 失败，89.1 秒 |
 
+### E-114 Windows 轨道令牌接线与静态核查（2026-12-15）
+
+**痛点**：`Theme/DesignTokens.xaml` 由生成器产出后从未被 Windows 宿主引用；原生宿主的 Mica/Acrylic 底衬、自绘标题栏、Segoe Fluent Icons 与导航已有实现，缺失的是设计令牌从生成物到运行时的接线，以及破坏性确认按钮仍使用 `Microsoft.UI.Colors.Red`。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `tool/generate_design_tokens.dart` | `renderXamlDesignTokens` 在颜色之后追加语义色与模块色的 `SolidColorBrush` 映射（`KenPanelSemanticDangerBrush` 等共 29 个），颜色经同一字典内的 `{StaticResource}` 引用，保持单一来源；重新生成后其余四端生成物字节不变 |
+| `windows/runner/native_host/OnePanelNativeHost/App.xaml` | 合并 `ms-appx:///Theme/DesignTokens.xaml`，令牌资源在应用级可用 |
+| `windows/runner/native_host/OnePanelNativeHost/ConfirmDialog.cs` | 破坏性确认按钮的底色改为读取 `KenPanelSemanticDangerBrush`，删掉 `Microsoft.UI.Colors.Red`；保留白色文字（相对 `#DC2626` 对比度约 4.7:1） |
+| `test/scripts/check_design_tokens.dart` | 新增 `_checkWindowsTokenConsumption`：`App.xaml` 必须合并 `Theme/DesignTokens.xaml`，`ConfirmDialog.cs` 必须引用 `KenPanelSemanticDangerBrush` |
+
+**沿用既有实现（本轮未改）**：`WindowBackdrop.cs` 的 `MicaBackdrop` / `MicaAlt` / `DesktopAcrylicBackdrop` 与设置页底衬切换；`MainWindow.xaml` 的自绘标题栏、`NavigationView` 与 `FontIcon` Segoe Fluent 码点；瞬态 `ContentDialog`、菜单与浮层使用 Fluent 默认表面。
+
+**静态核查**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `xmllint --noout` | `DesignTokens.xaml`、`App.xaml`、`MainWindow.xaml` 良构 |
+| 生成物 | 29 个 `KenPanel*Brush`（12 语义 + 17 模块），`{StaticResource}` 均指向同字典已定义颜色 |
+| `check_design_tokens` | 通过：5 个生成物、61 条令牌、Windows 宿主挂载与消费检查通过 |
+| `flutter analyze --no-pub` | `No issues found!` |
+| `run_all_guards` | 30 项通过、0 失败，21.9 秒 |
+| `test_runner unit` | 1990 通过、4 跳过、0 失败，108.3 秒 |
+| `test_runner ui` | 1065 通过、0 跳过、0 失败，88.4 秒 |
+| `dotnet build` | **未执行**：本机没有 `dotnet` 与 Windows App SDK 运行环境；构建与运行走查待 Windows 环境 |
+
+**结论**：Windows 原生轨道的令牌接线与破坏性确认按钮语义色完成，静态检查通过；构建与运行验证仍受本机环境限制，登记为遗留边界。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3495,7 +3525,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十四次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / **105.4** 秒，用例 1990 通过（E-110 起含工作区包内 15 例），在 120 秒线上下波动 |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十五次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / 105.4 / **108.3** 秒，用例 1990 通过（E-110 起含工作区包内 15 例），在 120 秒线上下波动 |
 | UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1065 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108、E-113） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
@@ -3524,7 +3554,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 以 `strokeAlignOutside` 画在控件边界外侧，主色填充按钮上与页面底色保持对比；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91、E-103）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并双向核对模块徽标色镜像，17 个模块色覆盖功能模块、系统控制入口与「更多」抽屉（E-88、E-90、E-103） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；12 页面代码级逐页核对与状态色收口（E-113）；像素级视觉对照仍待做 |
-| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 栅格，HAP 构建通过（E-99、E-109、E-112）。Windows 轨道未启动（本机无 `dotnet`） |
+| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 栅格，HAP 构建通过（E-99、E-109、E-112）。Windows 轨道：Mica/Acrylic 底衬、自绘标题栏、导航与 Segoe 图标已有实现；E-114 挂入 `DesignTokens.xaml` 并让破坏性确认按钮使用语义危险色画刷；本机无 `dotnet`，构建与运行未执行 |
 
 ### 本轮自己的改动带来的两处阈值变化
 
