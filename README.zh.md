@@ -351,7 +351,7 @@ HarmonyOS 环境准备与 Flutter SIG 版本线见 `docs/development/harmonyos_b
 ## 📱 平台支持
 
 - ✅ **Android**: 完整支持
-- ✅ **iOS / iPadOS**: 支持（SwiftUI 原生轨道 + MDUI3）
+- ✅ **iOS / iPadOS**: 支持（iOS 16.0 及以上；SwiftUI 原生轨道 + MDUI3）
 - ✅ **HarmonyOS**: 支持（通过 Flutter-OH）
 - ✅ **Windows**: 支持（Fluent 原生轨道 + MDUI3）
 - ✅ **macOS**: 支持（SwiftUI 原生轨道 + MDUI3）

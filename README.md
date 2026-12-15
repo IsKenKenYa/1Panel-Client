@@ -396,7 +396,7 @@ HarmonyOS environment setup and the Flutter SIG version line are documented in `
 ## 📱 Platform Support
 
 - ✅ **Android**: Full support
-- ✅ **iOS / iPadOS**: Supported (SwiftUI native track + MDUI3)
+- ✅ **iOS / iPadOS**: Supported (iOS 16.0+; SwiftUI native track + MDUI3)
 - ✅ **HarmonyOS**: Supported (via Flutter-OH)
 - ✅ **Windows**: Supported (Fluent native track + MDUI3)
 - ✅ **macOS**: Supported (SwiftUI native track + MDUI3)
