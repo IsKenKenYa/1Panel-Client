@@ -44,7 +44,7 @@
 | 2 | 设置页骨架 `settings_scaffold` 上移 | 1 条横向依赖，`app_update` 复用 | 2 | 1 | 1 | 2.00 | 已完成（E-02） |
 | 3 | `onboarding → server/panels/panel_presentation` 上移 | 1 条横向依赖 | 2 | 1 | 1 | 2.00 | 已完成（E-03） |
 | 4 | 应用锁迁入 `lib/core/security` | `settings ↔ security` 3 处 | 3 | 2 | 2 | 0.75 | 已完成（E-04） |
-| 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；E-113 完成代码级逐页核对，像素级对照未做 | 4 | 4 | 2 | 0.50 | 进行中（代码级完成） |
+| 5 | 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效、焦点环已收口；E-113 完成代码级逐页核对；E-122 在 iOS 与 HarmonyOS 模拟器完成首批核心页走查，像素级对照未做 | 4 | 4 | 2 | 0.50 | 进行中（代码级与首批模拟器走查完成） |
 | 6 | Windows 原生轨道（Mica/Acrylic + 令牌挂载） | `DesignTokens.xaml` 已挂入 `App.xaml` 并生成 29 个画刷，破坏性确认按钮用语义危险色画刷；GitHub Actions `Windows Native Build` 已通过（Flutter Windows bundle、`dotnet build` 0 错误、`dotnet test` 137 通过，E-119）；桌面运行走查待人工 | 4 | 3 | 3 | 0.70 | 构建已通过（运行走查待人工） |
 | 7 | HarmonyOS 4/8/12 栅格 | 服务器列表改用 `GridRow`/`GridCol`，4/8/12 栏映射 1/2/3 列卡片 | 3 | 3 | 2 | 0.50 | 已完成（E-112） |
 | 8 | 表单入口缺口：负载均衡创建/编辑/源文件、重定向、基础认证 | Flutter 轨道仅提供列表管理与删除 | 3 | 4 | 2 | 0.38 | 可开始（需先对照上游表单字段） |
@@ -3699,6 +3699,28 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 **GitHub Actions 验证**：`14636089` 上 `Linux Build`、`Windows Native Build`、`macOS Build`、`iOS Build`、`Flutter CI`、`Doc Sync Check` 通过；`d75436aa` 上七个工作流全部通过（含 `Flutter UI Tests` 1068 通过），`iOS Build` 在最低 16.0 配置下产出 `Runner.app` 并通过 `ModulePageInventoryTests`。
 
+### E-122 鸿蒙与 iOS 模拟器启动及首批核心页运行时走查（2026-12-15）
+
+**触发来源**：用户要求查看 `hflutter`，启动本地已有的鸿蒙模拟器与 iOS 模拟器（不新建实例），按 `deveco-native-flow`、`deveco-studio-emulator`、`ios-simulator-browser` 技能进行运行时走查。
+
+**工具与环境核对**：
+- `hflutter` 未在 PATH 中；等效完整路径 `/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter/bin/flutter` 可用，版本 `Flutter 3.44.9+ohos-1.0.0`、Dart 3.12.2；现有 HAP 为 `build/ohos/hap/entry-default-signed.hap`（45M）。
+- DevEco Studio 位于 `/Volumes/FanXiangMac/Applications/DevEco-Studio.app/Contents`；`emulator -list -details` 列出三个已有实例：`MateBook Pro`（2in1）、`Pura 90 Pro Max`（phone，HarmonyOS 7.0.0(26.0.0)）、`WideFold26`（widefold），均未运行且均未新建。
+- `deveco-studio-emulator` 的 `scripts/setup.js` 在仓库 `package.json` 的 `"type": "module"` 下按 ESM 解析失败，`start-emulator.js` 只处理 Windows 的 `Emulator.exe`；macOS 按该技能 `macos-background-startup.md` 的官方命令直接启动模拟器，并用 `hdc` 与 `uitest` 操作。
+- iOS 侧 Xcode 27.2 不包含独立 `Simulator.app`，设备界面为 `DeviceHub.app`；`serve-sim` 镜像运行在 `http://localhost:3200`。`cua` 在本机读取原生窗口时超时，运行时观察改用 `serve-sim` 的 `ax` 与 `screenshot` 命令、`xcrun simctl` 与 `hdc` 截图；这些工具均为本地只读观察与设备输入。
+
+**鸿蒙模拟器**：
+- 启动已有 `Pura 90 Pro Max`（冷启动，未新建实例），`hdc list targets` 返回 `127.0.0.1:5555`；应用 `com.iskenkenya.onepanel` 已安装，`hdc shell aa start -a EntryAbility -b com.iskenkenya.onepanel` 启动后 `AbilityRecord` 为 `FOREGROUND`。
+- 截图走查（`.scratch/e122-harmony-*.jpeg`）：服务器页显示「美国」在线卡片（CPU 0.0%、内存 33.4%、在线）；文件页展示根目录 `/` 下真实目录（`bin.usrm-is-merged`、`boot`、`cdrom`、`dev`、`etc`、`home`、`lib.usrm-is-merged`、`lost+found`、`media`）；容器管理页展示镜像、网络、存储卷、仓库、编排、编排模版入口；设置页展示主题「浅色」、界面风格「原生界面」、语言「系统」、应用锁、文件与存储、服务器管理、面板设置与帮助与关于。
+- 未发现崩溃、溢出遮挡或假数据；页面布局与 4/8/12 栏栅格在手机形态下为单列卡片。
+
+**iOS 模拟器**：
+- 启动已有 `iPhone 18 Pro`（UDID `7A489002-C6E1-4EC5-8E2E-A1010F78F6F0`，未新建实例）；安装 `build/ios/iphonesimulator/Runner.app`（版本 0.6.2）并启动。因 `serve-sim` 报告 Device Hub 旧输入通道断开，执行 `serve-sim repair-input` 后重启 `serve-sim` 并重新启动应用；`serve-sim tap` 点击坐标完成操作，未重新创建模拟器。
+- Beta 风险提示勾选并同意后进入应用。截图走查（`.scratch/e122-ios-*.png`）：服务器页展示「美国」「US-Test」两张卡片与离线状态（模拟器未保存 API Key，连接失败属预期）；设置页展示主题与显示、界面风格、语言、应用锁、文件与存储、服务器管理、当前面板设置；文件页与容器页展示标准「加载失败」状态与重试按钮，提示凭据缺失（`Saved credential for this connection is missing...`，当前为英文文案）；「更多」抽屉展示当前服务器、底部标签、功能模块（应用管理、网站管理、AI、虚拟机、安全）与系统控制。
+- 未发现崩溃或布局溢出；iOS 日志仅有 UIKit `UIFocus` 提示，无 error/fault 级别业务错误。数据页完整走查需要在模拟器内配置服务器与 API Key。
+
+**结论**：两个平台均已在本地已有模拟器中启动并完成首批核心页面运行时走查；Apple 与 HarmonyOS 运行时视觉走查从「未做」转为「首批页面完成」，12 页面像素级对照与 Windows 桌面运行走查仍需后续人工或环境确认。本轮无源码改动。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3744,7 +3766,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 可见键盘焦点环 | 达成 | `AppTheme` 焦点环 2px 以 `strokeAlignOutside` 画在控件边界外侧，主色填充按钮上与页面底色保持对比；按钮、图标按钮、输入框、可点击卡片与桌面壳层 Tab 遍历共 12 例回归（E-91、E-103）；导航项与列表行由 `ThemeData.focusColor` 提供焦点底色 |
 | Design Tokens 四端生成器 | 达成 | 五个生成物：Flutter、iOS/macOS Swift、WinUI 3 XAML、ArkUI ETS；守卫逐字节比对并双向核对模块徽标色镜像，17 个模块色覆盖功能模块、系统控制入口与「更多」抽屉（E-88、E-90、E-103） |
 | MDUI3 Expressive 逐页升级 | 部分达成 | 多个模块已重做；2026-12-15 收口日志条目卡与编排模板卡（E-92）、文件列表卡族（E-93）、网站条目卡族（E-94）、数据库子页卡片（E-96）、网站与日志的分区卡（E-98）、容器与运行时与设置的分区卡（E-102）；`reduceMotion` 终态直达与裸 `Curves` 清零（E-101）；12 页面代码级逐页核对与状态色收口（E-113）；像素级视觉对照仍待做 |
-| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97、E-119 Actions 验证 iOS）。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 栅格，HAP 构建通过（E-99、E-109、E-112）。Windows 轨道：Mica/Acrylic 底衬、自绘标题栏、导航与 Segoe 图标已有实现；E-114 挂入 `DesignTokens.xaml` 并让破坏性确认按钮使用语义危险色画刷；E-119 GitHub Actions 验证 `dotnet build` 0 错误与 `dotnet test` 137 通过；桌面运行走查待人工 |
+| 三套原生轨道材质升级 | 部分达成 | Apple 轨道：系统导航自动 Liquid Glass，浮层提示与状态胶囊改为 OS 26 折射玻璃并回退材料，空态符号层级渲染；iOS 与 macOS 构建通过（E-97、E-119 Actions 验证 iOS）；E-122 在已有 iPhone 18 Pro 模拟器完成服务器、设置、文件、容器与更多抽屉走查。HarmonyOS 轨道：四档沉浸光感材质守卫覆盖，模块入口接入 `DesignTokens.module*` 与间距令牌，硬编码颜色清零，深色模式下图标经亮度校正达到 3:1 以上，服务器列表接入 4/8/12 栏 `GridRow`/`GridCol` 栅格，HAP 构建通过（E-99、E-109、E-112）；E-122 在已有 Pura 90 Pro Max 模拟器完成服务器、文件、容器管理与设置走查。Windows 轨道：Mica/Acrylic 底衬、自绘标题栏、导航与 Segoe 图标已有实现；E-114 挂入 `DesignTokens.xaml` 并让破坏性确认按钮使用语义危险色画刷；E-119 GitHub Actions 验证 `dotnet build` 0 错误与 `dotnet test` 137 通过；桌面运行走查待人工 |
 
 ### 本轮自己的改动带来的两处阈值变化
 
@@ -3764,7 +3786,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 19 条接口未收录路径的支持范围 | 已定：E-119 核对 1Panel 源码与历史后归为 13 条（2 条当前 Go 路由、11 条旧版防火墙回退），全部登记在 `not_in_swagger_paths.txt`；6 条假端点已改走当前接口 | 已拍板 |
 | 桌面紧凑密度下把按钮命中区降到 44 | 已定：按决策第 6 条确认（桌面指针 ≥36px、触控 ≥44px，移动与触控保持 ≥48dp） | 已拍板 |
 | 令牌与代码的三处颜色差异 | 已定：模块徽标色单列 `color.module.*` 并以令牌为唯一来源，`color.accent.*` 只作主强调色阶；系统控制入口与「更多」抽屉已改用生成令牌（E-90、E-103） | 已拍板 |
-| 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效与焦点环已收口，逐页像素级对照未做 | 产品排期 |
+| 12 个核心页面逐页视觉对照 | 列表卡族、分区卡、动效与焦点环已收口；E-122 已在 iOS 与 HarmonyOS 模拟器走查 9 个核心页面；逐页像素级对照未做 | 产品排期 |
+| Apple 与 HarmonyOS 运行时视觉走查 | E-122 已在已有模拟器完成首批核心页走查；完整数据页需要模拟器内配置服务器与 API Key，全量 12 页观感对照待排期 | 产品排期/环境 |
 | Windows 原生轨道启动条件 | 构建与 137 项原生测试已由 GitHub Actions 通过（E-119）；桌面运行走查待 Windows 桌面环境或人工确认 | 环境 |
 
 ## 参考工程（只读分析）
