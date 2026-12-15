@@ -151,6 +151,14 @@ void main(List<String> args) {
   final excluded = _loadExclusions(root);
   final excludedHit = uncovered.where(excluded.containsKey).toList()..sort();
   final remaining = uncovered.where((path) => !excluded.containsKey(path)).toList()..sort();
+  final classifications = _loadNotInSwaggerClassifications(root);
+  final unclassifiedNotInSwagger =
+      notInSwagger.where((path) => !classifications.containsKey(path)).toList()
+        ..sort();
+  final staleClassifications = classifications.keys
+      .where((path) => !notInSwagger.contains(path))
+      .toList()
+    ..sort();
 
   final moduleTags = <String>{
     for (final tags in tagsByPath.values) ...tags,
@@ -172,11 +180,24 @@ void main(List<String> args) {
   for (final path in excludedHit) {
     stdout.writeln('  排除 $path  理由=${excluded[path]}');
   }
-  stdout.writeln('客户端有、接口定义没有：${notInSwagger.length} 条（需要核对归属）');
+  stdout.writeln(
+    '客户端有、接口定义没有：${notInSwagger.length} 条（已归类 '
+    '${notInSwagger.length - unclassifiedNotInSwagger.length} 条，'
+    '待核对 ${unclassifiedNotInSwagger.length} 条）',
+  );
+  for (final path in staleClassifications) {
+    stdout.writeln('  登记已不存在 $path，请从 not_in_swagger_paths.txt 移除');
+  }
   if (args.contains('--not-in-swagger')) {
     final paths = notInSwagger.toList()..sort();
     for (final path in paths) {
-      stdout.writeln('  $path | ${pathSource[path] ?? '未知'}');
+      final classification = classifications[path];
+      final suffix = classification == null
+          ? '未归类'
+          : '${classification.category} | ${classification.evidence}';
+      stdout.writeln(
+        '  $path | ${pathSource[path] ?? '未知'} | $suffix',
+      );
     }
   }
 
@@ -224,6 +245,16 @@ void main(List<String> args) {
   if (unexplainedCallers.isNotEmpty) {
     failures.add('还有 ${unexplainedCallers.length} 个客户端方法没有调用方且未登记');
   }
+  if (unclassifiedNotInSwagger.isNotEmpty) {
+    failures.add(
+      '还有 ${unclassifiedNotInSwagger.length} 条客户端多余路径没有登记归属',
+    );
+  }
+  if (staleClassifications.isNotEmpty) {
+    failures.add(
+      'not_in_swagger_paths.txt 有 ${staleClassifications.length} 条登记已不在客户端路径中',
+    );
+  }
   if (strict && failures.isNotEmpty) {
     stderr.writeln(failures.join('；'));
     exitCode = 1;
@@ -262,6 +293,31 @@ Map<String, String> _loadExclusions(String root) {
       continue;
     }
     result[parts[0].trim()] = parts.sublist(1).join('|').trim();
+  }
+  return result;
+}
+
+/// 读取「客户端有、接口定义没有」的路径登记，格式：路径 | 归类 | 依据。
+Map<String, ({String category, String evidence})>
+    _loadNotInSwaggerClassifications(String root) {
+  final file = File(p.join(root, 'test/scripts/not_in_swagger_paths.txt'));
+  if (!file.existsSync()) {
+    return const <String, ({String category, String evidence})>{};
+  }
+  final result = <String, ({String category, String evidence})>{};
+  for (final line in file.readAsLinesSync()) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty || trimmed.startsWith('#')) {
+      continue;
+    }
+    final parts = trimmed.split('|');
+    if (parts.length < 3) {
+      continue;
+    }
+    result[parts[0].trim()] = (
+      category: parts[1].trim(),
+      evidence: parts.sublist(2).join('|').trim(),
+    );
   }
   return result;
 }

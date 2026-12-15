@@ -1,0 +1,19 @@
+# 客户端有、Swagger 接口定义没有的路径登记。
+# 格式：路径 | 归类 | 依据
+# 归类：
+#   current-1panel：当前 1Panel 源码有对应 Go 路由，但接口定义缺 @Router 注解
+#   legacy-1panel：旧版 1Panel 源码有对应路由，现版本已重建，客户端仅旧版回退使用
+# 未登记的客户端多余路径会让 report_api_coverage --strict 失败。
+/files/chunkupload/stop | current-1panel | 1Panel agent/router/ro_file.go:42、agent/app/api/v2/file.go StopChunkUpload、frontend/src/api/modules/files.ts:144；接口定义缺 @Router 注解
+/hosts/firewall/port | current-1panel | 1Panel agent/router/ro_host.go:29、agent/app/api/v2/firewall.go UpdatePanelFirewallPort；面板 core 仅内部转发（core/init/router/proxy.go isInternalOnlyAgentEndpoint），客户端仅在旧版设置探测失败时回退使用；接口定义缺 @Router 注解
+/hosts/firewall/ip | legacy-1panel | 1Panel 791523012（refactor: rebuild firewall management #13628）之前存在；现版本改走 /hosts/firewall/rules 与 /hosts/firewall/rules/update；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/batch | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/rules/delete 与批量规则接口；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/update/addr | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/rules/update；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/update/description | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/rules/update；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/update/port | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/rules/update；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/filter/chain/status | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/base、/hosts/firewall/filter/operate 与 /hosts/firewall/rules/backups；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/filter/rule/search | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/rules/search；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/filter/rule/operate | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/filter/operate 与 /hosts/firewall/rules/*；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/filter/rule/batch | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/rules/delete 与 /hosts/firewall/rules/reorder；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/forward | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/forward/base、/hosts/firewall/forward/search、/hosts/firewall/forward/operate 与 /hosts/firewall/forward/enable；客户端仅旧版 V2 回退分支使用
+/hosts/firewall/search | legacy-1panel | 1Panel 791523012 之前存在；现版本改走 /hosts/firewall/rules/search；客户端仅旧版 V2 回退分支使用
