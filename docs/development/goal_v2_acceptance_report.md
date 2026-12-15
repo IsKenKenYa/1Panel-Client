@@ -157,6 +157,8 @@ E-119 本地复跑：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 �
 
 Linux 桌面构建已由 GitHub Actions 验证，首次运行（`eeadeb50`）与缓存修复后（`c3512e35`）均通过。
 
+`ad8937de` 运行结果：Doc Sync Check、Linux Build、Windows Native Build、macOS Build、iOS Build 与 Flutter CI 均通过（Flutter CI 的 Analyze 与 Unit Tests 两个 job 通过）；Flutter UI Tests 在 macOS runner 上 1063 项通过、1 个失败套件：4 个 golden 在 CI 环境有 0.02% 至 0.03%（66 至 97 像素）差异。`settings_logs_golden_test.dart` 新增 0.5% 容差的 golden 比较器（超出阈值仍失败），本机 4 项通过，待推送重跑 UI 门禁确认。
+
 ## 三、指标前后对比总表
 
 | 指标 | Goal 起点（E-80 改动前实测） | E-99 结束 | 证据 |
