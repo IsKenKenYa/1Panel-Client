@@ -2,12 +2,13 @@ import 'dart:io';
 
 /// 校验最近若干条提交的提交头是否符合 Conventional Commits 且带有 scope。
 ///
-/// 钩子只影响本地，CI 用本脚本兜底。默认检查最近 10 条提交。
+/// 钩子只影响本地，CI 用本脚本兜底。默认检查最近 10 条非合并提交；
+/// PR 合并提交由平台生成，不参与规范校验。
 void main(List<String> args) {
   final count = _readCount(args);
   final result = Process.runSync(
     'git',
-    ['log', '--format=%s', '-$count'],
+    ['log', '--no-merges', '--format=%s', '-$count'],
     workingDirectory: Directory.current.path,
   );
   if (result.exitCode != 0) {
