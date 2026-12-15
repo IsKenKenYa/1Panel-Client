@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
+import 'package:onepanel_client/core/theme/metric_colors.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import '../dashboard_provider.dart';
 

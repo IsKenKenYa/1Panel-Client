@@ -115,6 +115,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('SmoothAreaChart 的曲线绘制由 RepaintBoundary 隔离重绘', (tester) async {
+    final now = DateTime(2026, 11, 28, 12, 0, 10);
+    await tester.pumpWidget(
+      wrap(
+        SmoothAreaChart(
+          now: now,
+          series: [
+            SmoothAreaSeries(
+              color: Colors.blue,
+              points: [
+                SmoothChartPoint(
+                  time: now.subtract(const Duration(seconds: 5)),
+                  value: 4096,
+                ),
+                SmoothChartPoint(time: now, value: 2048),
+              ],
+            ),
+          ],
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SmoothAreaChart), findsOneWidget);
+    final chartPaint = find.descendant(
+      of: find.byType(SmoothAreaChart),
+      matching: find.byType(CustomPaint),
+    );
+    expect(chartPaint, findsOneWidget);
+    Widget? nearestAncestor;
+    tester.element(chartPaint).visitAncestorElements((ancestor) {
+      nearestAncestor = ancestor.widget;
+      return false;
+    });
+    expect(nearestAncestor, isA<RepaintBoundary>());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('TextPreviewSheet 支持切换行号显示', (tester) async {
     await tester.pumpWidget(
       wrap(

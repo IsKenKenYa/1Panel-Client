@@ -233,6 +233,7 @@ class _WebsiteSslBody extends StatelessWidget {
       context,
       builder: (_) => WebsiteSslUploadDialog(
         onUpload: provider.uploadCertificate,
+        onUploadFiles: provider.uploadCertificateFiles,
         includeDescription: true,
       ),
     );
@@ -630,34 +631,28 @@ class _HttpsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final enable = config?.enable ?? false;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesHttpsConfigTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              '${l10n.websitesHttpsEnableLabel}: ${enable ? l10n.systemSettingsEnabled : l10n.systemSettingsDisabled}',
-            ),
-            Text(
-              '${l10n.websitesHttpsModeLabel}: ${config?.httpConfig ?? '-'}',
-            ),
-            Text(
-              '${l10n.websitesSslPrimaryDomain}: ${config?.ssl?.primaryDomain ?? '-'}',
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: onEdit,
-              icon: const Icon(Icons.tune),
-              label: Text(l10n.commonEdit),
-            ),
-          ],
-        ),
+    return SectionCard(
+      title: l10n.websitesHttpsConfigTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${l10n.websitesHttpsEnableLabel}: ${enable ? l10n.systemSettingsEnabled : l10n.systemSettingsDisabled}',
+          ),
+          Text(
+            '${l10n.websitesHttpsModeLabel}: ${config?.httpConfig ?? '-'}',
+          ),
+          Text(
+            '${l10n.websitesSslPrimaryDomain}: ${config?.ssl?.primaryDomain ?? '-'}',
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: onEdit,
+            icon: const Icon(Icons.tune),
+            label: Text(l10n.commonEdit),
+          ),
+        ],
       ),
     );
   }
@@ -672,35 +667,29 @@ class _WebsiteSslCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return SectionCard(
+      title: l10n.websitesSslInfoTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (ssl == null)
+            Text(l10n.websitesSslNoCert)
+          else ...[
             Text(
-              l10n.websitesSslInfoTitle,
-              style: Theme.of(context).textTheme.titleMedium,
+              '${l10n.websitesSslPrimaryDomain}: ${ssl?.primaryDomain ?? '-'}',
             ),
-            const SizedBox(height: 12),
-            if (ssl == null)
-              Text(l10n.websitesSslNoCert)
-            else ...[
-              Text(
-                '${l10n.websitesSslPrimaryDomain}: ${ssl?.primaryDomain ?? '-'}',
-              ),
-              Text('${l10n.websitesSslExpireDate}: ${ssl?.expireDate ?? '-'}'),
-              Text('${l10n.websitesSslStatus}: ${ssl?.status ?? '-'}'),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.websitesSslAutoRenew),
-                value: ssl?.autoRenew ?? false,
-                onChanged: (value) => onToggleAutoRenew(ssl!, value),
-              ),
-            ],
+            Text('${l10n.websitesSslExpireDate}: ${ssl?.expireDate ?? '-'}'),
+            Text('${l10n.websitesSslStatus}: ${ssl?.status ?? '-'}'),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.websitesSslAutoRenew),
+              value: ssl?.autoRenew ?? false,
+              onChanged: (value) => onToggleAutoRenew(ssl!, value),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -726,32 +715,26 @@ class _CertificateList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesSslListTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            if (certificates.isEmpty)
-              Text(l10n.websitesSslListEmpty)
-            else
-              ...certificates.map(
-                (cert) => _CertificateItem(
-                  cert: cert,
-                  onApply: onApply,
-                  onResolve: onResolve,
-                  onUpdate: onUpdate,
-                  onDelete: onDelete,
-                  onDownload: onDownload,
-                ),
+    return SectionCard(
+      title: l10n.websitesSslListTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (certificates.isEmpty)
+            Text(l10n.websitesSslListEmpty)
+          else
+            ...certificates.map(
+              (cert) => _CertificateItem(
+                cert: cert,
+                onApply: onApply,
+                onResolve: onResolve,
+                onUpdate: onUpdate,
+                onDelete: onDelete,
+                onDownload: onDownload,
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

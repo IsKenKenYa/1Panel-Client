@@ -84,6 +84,281 @@ extension AgentsProviderAgentActions on AgentsProvider {
     }
   }
 
+  Future<bool> resetAgentToken(int id) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.resetAgentToken(id);
+      await _loadAgents();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'reset agent token failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<bool> updateAgentModelConfig({
+    required int agentId,
+    required int accountId,
+    required String model,
+  }) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.updateAgentModelConfig(
+        agentId: agentId,
+        accountId: accountId,
+        model: model,
+      );
+      await _loadAgents();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'update agent model config failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<AgentFeishuConfig> fetchFeishuConfig(int agentId) {
+    return _repository.getFeishuConfig(agentId);
+  }
+
+  Future<AgentTelegramConfig> fetchTelegramConfig(int agentId) {
+    return _repository.getTelegramConfig(agentId);
+  }
+
+  Future<AgentDiscordConfig> fetchDiscordConfig(int agentId) {
+    return _repository.getDiscordConfig(agentId);
+  }
+
+  Future<AgentWecomConfig> fetchWecomConfig(int agentId) {
+    return _repository.getWecomConfig(agentId);
+  }
+
+  Future<AgentDingTalkConfig> fetchDingTalkConfig(int agentId) {
+    return _repository.getDingTalkConfig(agentId);
+  }
+
+  Future<AgentQQBotConfig> fetchQQBotConfig(int agentId) {
+    return _repository.getQQBotConfig(agentId);
+  }
+
+  Future<bool> updateFeishuConfig(AgentFeishuConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateFeishuConfig(request),
+      label: 'update feishu config failed',
+    );
+  }
+
+  Future<bool> updateTelegramConfig(AgentTelegramConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateTelegramConfig(request),
+      label: 'update telegram config failed',
+    );
+  }
+
+  Future<bool> _updateChannelConfig({
+    required Future<void> Function() apply,
+    required String label,
+  }) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await apply();
+      await refreshSelectedAgent();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, label);
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<bool> updateDiscordConfig(AgentDiscordConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateDiscordConfig(request),
+      label: 'update discord config failed',
+    );
+  }
+
+  Future<bool> updateWecomConfig(AgentWecomConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateWecomConfig(request),
+      label: 'update wecom config failed',
+    );
+  }
+
+  Future<bool> updateDingTalkConfig(AgentDingTalkConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateDingTalkConfig(request),
+      label: 'update dingtalk config failed',
+    );
+  }
+
+  Future<bool> updateQQBotConfig(AgentQQBotConfigUpdateReq request) {
+    return _updateChannelConfig(
+      apply: () => _repository.updateQQBotConfig(request),
+      label: 'update qqbot config failed',
+    );
+  }
+
+  Future<bool> fetchWeixinChannelEnabled(int agentId) {
+    return _repository.getWeixinChannelEnabled(agentId);
+  }
+
+  Future<String?> loginWeixinChannel(int agentId, String taskId) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.loginWeixinChannel(agentId, taskId);
+      return taskId;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'login weixin channel failed');
+      return null;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<bool> deleteWeixinChannel(int agentId) {
+    return _updateChannelConfig(
+      apply: () => _repository.deleteWeixinChannel(agentId),
+      label: 'delete weixin channel failed',
+    );
+  }
+
+  Future<Map<String, bool>> fetchChannelPlugins(
+    int agentId,
+    List<String> types,
+  ) async {
+    final results = <String, bool>{};
+    for (final type in types) {
+      try {
+        results[type] = await _repository.checkAgentPlugin(agentId, type);
+      } catch (error, stackTrace) {
+        _captureError(error, stackTrace, 'check channel plugin failed');
+        results[type] = false;
+      }
+    }
+    return results;
+  }
+
+  Future<String?> installChannelPlugin(
+    int agentId,
+    String type,
+    String taskId,
+  ) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.installAgentPlugin(agentId, type, taskId);
+      return taskId;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'install channel plugin failed');
+      return null;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<bool> approveChannelPairing({
+    required int agentId,
+    required String type,
+    required String pairingCode,
+    String? accountId,
+  }) async {
+    _isMutating = true;
+    _error = null;
+    _emitChange();
+    try {
+      await _repository.approveChannelPairing(
+        agentId: agentId,
+        type: type,
+        pairingCode: pairingCode,
+        accountId: accountId,
+      );
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'approve channel pairing failed');
+      return false;
+    } finally {
+      _isMutating = false;
+      _emitChange();
+    }
+  }
+
+  Future<List<AgentHermesChatSessionItem>> fetchHermesChatSessions(
+    int agentId,
+  ) {
+    return _repository.listHermesChatSessions(agentId);
+  }
+
+  Future<bool> renameHermesChatSession(
+    int agentId,
+    String id,
+    String title,
+  ) async {
+    try {
+      await _repository.renameHermesChatSession(agentId, id, title);
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'rename hermes session failed');
+      return false;
+    }
+  }
+
+  Future<bool> deleteHermesChatSession(int agentId, String id) async {
+    try {
+      await _repository.deleteHermesChatSession(agentId, id);
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'delete hermes session failed');
+      return false;
+    }
+  }
+
+  Future<List<AgentDeleteCheckResource>> fetchAgentDeleteBlockers(
+    int agentId,
+  ) {
+    return _repository.checkAgentDelete(agentId);
+  }
+
+  Future<bool> unbindAgentWebsite(int agentId) {
+    return _updateChannelConfig(
+      apply: () => _repository.unbindAgentWebsite(agentId),
+      label: 'unbind agent website failed',
+    );
+  }
+
+  Future<bool> uninstallAgentSkill(String name) async {
+    final agentId = _selectedAgent?.id;
+    if (agentId == null || agentId <= 0) {
+      return false;
+    }
+    try {
+      await _repository.uninstallAgentSkill(agentId, name);
+      await refreshSelectedAgent();
+      return true;
+    } catch (error, stackTrace) {
+      _captureError(error, stackTrace, 'uninstall agent skill failed');
+      return false;
+    }
+  }
+
   Future<void> selectAgent(
     AgentItem agent, {
     bool notifyBeforeLoad = true,
@@ -140,7 +415,7 @@ extension AgentsProviderAgentActions on AgentsProvider {
         'feishu': AgentChannelSnapshot(
           key: 'feishu',
           enabled: feishu.enabled,
-          policy: feishu.dmPolicy,
+          policy: feishu.groupPolicy,
         ),
         'telegram': AgentChannelSnapshot(
           key: 'telegram',

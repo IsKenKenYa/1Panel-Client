@@ -18,7 +18,7 @@ void main() {
     api = DiskManagementV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
   group('DiskManagementV2Api', () {
     group('getCompleteDiskInfo', () {
@@ -74,7 +74,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: jsonResponse,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks'),
+              requestOptions: opts('/api/v2/hosts/disks'),
             ));
 
         final response = await api.getCompleteDiskInfo();
@@ -102,7 +102,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: jsonResponse,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks'),
+              requestOptions: opts('/api/v2/hosts/disks'),
             ));
 
         final response = await api.getCompleteDiskInfo();
@@ -122,7 +122,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks'),
+              requestOptions: opts('/api/v2/hosts/disks'),
             ));
 
         final response = await api.getCompleteDiskInfo();
@@ -146,7 +146,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: {'code': 200, 'data': 'mount success'},
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks/mount'),
+              requestOptions: opts('/api/v2/hosts/disks/mount'),
             ));
 
         final response = await api.mountDisk(request);
@@ -168,7 +168,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: {'code': 200, 'data': null},
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks/mount'),
+              requestOptions: opts('/api/v2/hosts/disks/mount'),
             ));
 
         final response = await api.mountDisk(request);
@@ -192,7 +192,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: {'code': 200, 'data': 'partition success'},
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks/partition'),
+              requestOptions: opts('/api/v2/hosts/disks/partition'),
             ));
 
         final response = await api.partitionDisk(request);
@@ -214,7 +214,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: {'code': 200, 'data': null},
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks/partition'),
+              requestOptions: opts('/api/v2/hosts/disks/partition'),
             ));
 
         final response = await api.partitionDisk(request);
@@ -233,7 +233,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: {'code': 200, 'data': 'unmount success'},
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks/unmount'),
+              requestOptions: opts('/api/v2/hosts/disks/unmount'),
             ));
 
         final response = await api.unmountDisk(request);
@@ -251,7 +251,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: {'code': 200, 'data': null},
               statusCode: 200,
-              requestOptions: _opts('/api/v2/hosts/disks/unmount'),
+              requestOptions: opts('/api/v2/hosts/disks/unmount'),
             ));
 
         final response = await api.unmountDisk(request);

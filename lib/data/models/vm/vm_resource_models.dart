@@ -387,8 +387,10 @@ class VMNetworkItem extends Equatable {
   final String status;
   final String error;
   final int vmCount;
+  @JsonKey(defaultValue: <VMResourceRef>[])
   final List<VMResourceRef> vms;
   final bool registered;
+  @JsonKey(defaultValue: <VMNetworkIPUsage>[])
   final List<VMNetworkIPUsage> usedIPs;
 
   const VMNetworkItem({
@@ -444,6 +446,7 @@ class VMNetworkItem extends Equatable {
 @JsonSerializable()
 class VMNetworkInterfaceItem extends Equatable {
   final String name;
+  @JsonKey(defaultValue: <String>[])
   final List<String> addresses;
 
   const VMNetworkInterfaceItem({
@@ -572,6 +575,7 @@ class VMStorageItem extends Equatable {
   final int capacity;
   final int available;
   final int vmCount;
+  @JsonKey(defaultValue: <VMResourceRef>[])
   final List<VMResourceRef> vms;
 
   const VMStorageItem({
@@ -773,6 +777,7 @@ class VMOrphanItem extends Equatable {
 /// 孤儿数据清理请求（dto.VMOrphanClean）。
 @JsonSerializable()
 class VMOrphanClean extends Equatable {
+  @JsonKey(defaultValue: <VMOrphanItem>[])
   final List<VMOrphanItem> items;
 
   const VMOrphanClean({required this.items});

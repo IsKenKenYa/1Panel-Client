@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/core/services/runtimes/runtime_service.dart';
+import 'package:onepanel_client/data/models/runtime_detail_args.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_detail_args.dart';
 import 'package:onepanel_client/features/runtimes/pages/runtime_detail_page.dart';
 import 'package:onepanel_client/features/runtimes/providers/runtime_detail_provider.dart';
-import 'package:onepanel_client/features/runtimes/services/runtime_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

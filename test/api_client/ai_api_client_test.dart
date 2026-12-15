@@ -5,8 +5,11 @@ import 'package:onepanel_client/api/v2/ai_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late AIV2Api api;
   bool hasApiKey = false;
@@ -32,12 +35,7 @@ void main() {
   });
 
   group('AI API客户端测试', () {
-    test('GET /ai/agents/providers 应该兼容真实返回体', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('GET /ai/agents/providers 应该兼容真实返回体', skip: liveSkip, () async {
       final Response rawResponse;
       try {
         rawResponse = await client.dio.get('/api/v2/ai/agents/providers');
@@ -66,12 +64,7 @@ void main() {
       }
     });
 
-    test('GET /ai/gpu/load 应该兼容真实返回体', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('GET /ai/gpu/load 应该兼容真实返回体', skip: liveSkip, () async {
       final rawResponse = await client.dio.get('/api/v2/ai/gpu/load');
       final response = await api.loadGpuInfo();
 
@@ -90,12 +83,7 @@ void main() {
       }
     });
 
-    test('GET /ai/mcp/domain/get 应该兼容真实返回体', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('GET /ai/mcp/domain/get 应该兼容真实返回体', skip: liveSkip, () async {
       final rawResponse = await client.dio.get('/api/v2/ai/mcp/domain/get');
       final response = await api.getMcpBindDomain();
 

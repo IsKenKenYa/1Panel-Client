@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import '../../data/models/alert_models.dart';
+import '../../data/repositories/alert_repository.dart';
 import '../../data/repositories/website_repository.dart';
-import '../../features/alert/alert_service.dart';
 import '../../features/alert/alert_types.dart';
-import '../../features/websites/services/website_certificate_service.dart';
+import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import 'native_alert_payloads.dart';
 
 class NativeChannelHarmonyAlert {
@@ -12,13 +12,13 @@ class NativeChannelHarmonyAlert {
     String method,
     Map<String, dynamic> fields,
   ) async {
-    final service = AlertService();
+    final repository = AlertRepository();
     switch (method) {
       case 'getAlertRuleTargets':
         switch (fields['type'] as String) {
           case 'disk':
             return [
-              for (final item in await service.listDisks())
+              for (final item in await repository.listDisks())
                 {'id': item.path, 'label': item.path},
             ];
           case 'ssl':
@@ -49,12 +49,12 @@ class NativeChannelHarmonyAlert {
             ];
           case 'clams':
             return [
-              for (final item in await service.listClams())
+              for (final item in await repository.listClams())
                 {'id': '${item.id}', 'label': item.name},
             ];
           case 'cronJob':
             return [
-              for (final item in await service.listCronJobs())
+              for (final item in await repository.listCronJobs())
                 {'id': '${item.id}', 'label': item.name, 'type': item.type},
             ];
         }
@@ -78,9 +78,9 @@ class NativeChannelHarmonyAlert {
           });
         }
         if (id == null) {
-          await service.createAlert(AlertCreate.fromJson(request));
+          await repository.createAlert(AlertCreate.fromJson(request));
         } else {
-          await service.updateAlert(AlertUpdate.fromJson(request));
+          await repository.updateAlert(AlertUpdate.fromJson(request));
         }
       case 'getAlertWebhookPresets':
         return {
@@ -91,7 +91,7 @@ class NativeChannelHarmonyAlert {
         };
       case 'saveAlertWebhook':
         final displayName = (fields['title'] as String).trim();
-        await service.saveConfig(
+        await repository.saveConfig(
           AlertConfigUpdate(
             id: fields['id'] as int? ?? 0,
             type: 'custom',
@@ -105,7 +105,7 @@ class NativeChannelHarmonyAlert {
       case 'testAlertWebhook':
         final displayName = (fields['title'] as String).trim();
         return alertConfigTestResultPayload(
-          await service.testConfig(
+          await repository.testConfig(
             AlertConfigTest(
               id: fields['id'] as int?,
               type: 'custom',

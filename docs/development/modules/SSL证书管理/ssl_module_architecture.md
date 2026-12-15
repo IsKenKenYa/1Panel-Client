@@ -183,7 +183,7 @@ SSL证书管理模块旨在为用户提供便捷、安全的SSL证书管理能�
 │  │              SSLV2Api                            │   │
 │  │  - createWebsiteSSL, getWebsiteSSLById          │   │
 │  │  - applySSL, uploadSSL, searchWebsiteSSL        │   │
-│  │  - autoRenewSSL, downloadSSLFile, etc.          │   │
+│  │  - downloadSSLFile, etc.                        │   │
 │  └─────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────┘
                           │

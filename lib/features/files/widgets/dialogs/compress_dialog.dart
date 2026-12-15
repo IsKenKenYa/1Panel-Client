@@ -58,9 +58,33 @@ void showCompressDialog(
       appLogger.dWithPackage(
           'compress_dialog', 'showCompressDialog: 用户输入名称=$name, type=$type');
       try {
-        await provider.compressFiles(
-            files, provider.data.currentPath, name, type);
-        appLogger.iWithPackage('compress_dialog', 'showCompressDialog: 压缩成功');
+        final taskId =
+            'compress-${DateTime.now().microsecondsSinceEpoch}';
+        SnackBarUtils.showInfo(
+          context,
+          l10n.filesCompressing,
+          action: SnackBarAction(
+            label: l10n.commonCancel,
+            onPressed: () => provider.stopCompress(taskId),
+          ),
+        );
+        provider
+            .compressFiles(files, provider.data.currentPath, name, type,
+                taskId: taskId)
+            .then((_) {
+          appLogger.iWithPackage('compress_dialog', 'showCompressDialog: 压缩成功');
+          if (context.mounted) {
+            SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+          }
+        }).catchError((Object e, StackTrace stackTrace) {
+          appLogger.eWithPackage('compress_dialog', 'showCompressDialog: 压缩失败',
+              error: e, stackTrace: stackTrace);
+          if (context.mounted) {
+            SnackBarUtils.showErrorWithDebugDetails(
+                context, l10n.filesCompressFailed,
+                error: e, stackTrace: stackTrace);
+          }
+        });
       } catch (e, stackTrace) {
         appLogger.eWithPackage('compress_dialog', 'showCompressDialog: 压缩失败',
             error: e, stackTrace: stackTrace);

@@ -229,6 +229,7 @@ class PasskeyService {
     return response.toJson();
   }
 
+  /// 使用已登记的通行密钥完成登录验证，返回提交给服务端的凭据。
   Future<Map<String, dynamic>> authenticateCredential(
     Map<String, dynamic> publicKey,
   ) async {

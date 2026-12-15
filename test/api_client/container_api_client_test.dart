@@ -2,12 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../api_client_test_base.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/container_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late ContainerV2Api api;
   bool hasApiKey = false;
@@ -18,7 +21,7 @@ void main() {
     hasApiKey = TestEnvironment.apiKey.isNotEmpty &&
         TestEnvironment.apiKey != 'your_api_key_here';
 
-    if (hasApiKey) {
+    if (TestEnvironment.canRunIntegrationTests) {
       client = DioClient(
         baseUrl: TestEnvironment.baseUrl,
         apiKey: TestEnvironment.apiKey,
@@ -46,21 +49,11 @@ void main() {
       debugPrint('API密钥: ${hasApiKey ? "已配置" : "未配置"}');
       debugPrint('========================================\n');
 
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
       expect(hasApiKey, isTrue, reason: 'API密钥应该已配置');
     });
 
     group('getContainerStatus - 获取容器状态统计', () {
-      test('应该成功获取容器状态统计', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取容器状态统计', skip: liveSkip, () async {
         final response = await api.getContainerStatus();
 
         expect(response.statusCode, equals(200));
@@ -90,12 +83,7 @@ void main() {
     });
 
     group('searchContainers - 搜索容器列表', () {
-      test('应该成功获取容器列表', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取容器列表', skip: liveSkip, () async {
         final request = PageContainer(page: 1, pageSize: 10);
         final response = await api.searchContainers(request);
 
@@ -124,12 +112,7 @@ void main() {
     });
 
     group('listContainerStats - 获取容器统计列表', () {
-      test('应该成功获取容器统计列表', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取容器统计列表', skip: liveSkip, () async {
         final response = await api.listContainerStats();
 
         expect(response.statusCode, equals(200));
@@ -146,12 +129,7 @@ void main() {
     });
 
     group('Docker & File Endpoints', () {
-      test('getDockerStatus - 获取Docker服务状态', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('getDockerStatus - 获取Docker服务状态', skip: liveSkip, () async {
         final response = await api.getDockerStatus();
         expect(response.statusCode, equals(200));
         expect(response.data, isNotNull);
@@ -159,12 +137,7 @@ void main() {
             '✅ Docker status: active=${response.data!.isActive}, exist=${response.data!.isExist}');
       });
 
-      test('listContainersByImage - 获取按镜像分组容器列表', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('listContainersByImage - 获取按镜像分组容器列表', skip: liveSkip, () async {
         try {
           final response = await api.listContainersByImage();
           expect(response.statusCode, equals(200));
@@ -176,8 +149,8 @@ void main() {
         }
       });
 
-      test('getContainerItemStats - 获取容器资源统计', () async {
-        if (!hasApiKey || sampleContainer == null) {
+      test('getContainerItemStats - 获取容器资源统计', skip: liveSkip, () async {
+        if (sampleContainer == null) {
           debugPrint('⚠️  跳过测试: 无可用容器');
           return;
         }
@@ -189,8 +162,8 @@ void main() {
         debugPrint('✅ Container item stats: ${response.data!.toJson()}');
       });
 
-      test('getContainerUsers - 获取容器用户列表', () async {
-        if (!hasApiKey || sampleContainer == null) {
+      test('getContainerUsers - 获取容器用户列表', skip: liveSkip, () async {
+        if (sampleContainer == null) {
           debugPrint('⚠️  跳过测试: 无可用容器');
           return;
         }
@@ -201,8 +174,8 @@ void main() {
         debugPrint('✅ Container users: ${response.data}');
       });
 
-      test('containers/files - 搜索/内容/大小/下载', () async {
-        if (!hasApiKey || sampleContainer == null) {
+      test('containers/files - 搜索/内容/大小/下载', skip: liveSkip, () async {
+        if (sampleContainer == null) {
           debugPrint('⚠️  跳过测试: 无可用容器');
           return;
         }
@@ -254,8 +227,8 @@ void main() {
         }
       });
 
-      test('inspectContainer - 获取容器详情', () async {
-        if (!hasApiKey || sampleContainer == null) {
+      test('inspectContainer - 获取容器详情', skip: liveSkip, () async {
+        if (sampleContainer == null) {
           debugPrint('⚠️  跳过测试: 无可用容器');
           return;
         }
@@ -267,8 +240,8 @@ void main() {
         expect(response.data, isNotNull);
       });
 
-      test('getContainerLogs - 获取容器日志', () async {
-        if (!hasApiKey || sampleContainer == null) {
+      test('getContainerLogs - 获取容器日志', skip: liveSkip, () async {
+        if (sampleContainer == null) {
           debugPrint('⚠️  跳过测试: 无可用容器');
           return;
         }
@@ -283,12 +256,7 @@ void main() {
     });
 
     group('getImageOptions - 获取镜像选项', () {
-      test('应该成功获取镜像选项', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取镜像选项', skip: liveSkip, () async {
         final response = await api.getImageOptions();
 
         expect(response.statusCode, equals(200));
@@ -304,12 +272,7 @@ void main() {
     });
 
     group('getAllImages - 获取所有镜像', () {
-      test('应该成功获取所有镜像', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取所有镜像', skip: liveSkip, () async {
         final response = await api.getAllImages();
 
         expect(response.statusCode, equals(200));
@@ -333,12 +296,7 @@ void main() {
     });
 
     group('getNetworkOptions - 获取网络选项', () {
-      test('应该成功获取网络选项', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取网络选项', skip: liveSkip, () async {
         final response = await api.getNetworkOptions();
 
         expect(response.statusCode, equals(200));
@@ -353,12 +311,7 @@ void main() {
     });
 
     group('searchNetworks - 搜索网络列表', () {
-      test('应该成功获取网络列表', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取网络列表', skip: liveSkip, () async {
         final request = SearchWithPage(page: 1, pageSize: 10);
         final response = await api.searchNetworks(request);
 
@@ -382,12 +335,7 @@ void main() {
     });
 
     group('getVolumeOptions - 获取卷选项', () {
-      test('应该成功获取卷选项', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取卷选项', skip: liveSkip, () async {
         final response = await api.getVolumeOptions();
 
         expect(response.statusCode, equals(200));
@@ -402,12 +350,7 @@ void main() {
     });
 
     group('searchVolumes - 搜索卷列表', () {
-      test('应该成功获取卷列表', () async {
-        if (!hasApiKey) {
-          debugPrint('⚠️  跳过测试: API密钥未配置');
-          return;
-        }
-
+      test('应该成功获取卷列表', skip: liveSkip, () async {
         final request = SearchWithPage(page: 1, pageSize: 10);
         final response = await api.searchVolumes(request);
 
@@ -426,12 +369,7 @@ void main() {
   });
 
   group('Container API性能测试', () {
-    test('getContainerStatus响应时间应该小于3秒', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getContainerStatus响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getContainerStatus');
       timer.start();
       await api.getContainerStatus();
@@ -440,12 +378,7 @@ void main() {
       expect(timer.duration.inMilliseconds, lessThan(3000));
     });
 
-    test('searchContainers响应时间应该小于3秒', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('searchContainers响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('searchContainers');
       timer.start();
       await api.searchContainers(PageContainer(page: 1, pageSize: 10));
@@ -454,12 +387,7 @@ void main() {
       expect(timer.duration.inMilliseconds, lessThan(3000));
     });
 
-    test('getAllImages响应时间应该小于3秒', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('getAllImages响应时间应该小于3秒', skip: liveSkip, () async {
       final timer = TestPerformanceTimer('getAllImages');
       timer.start();
       await api.getAllImages();

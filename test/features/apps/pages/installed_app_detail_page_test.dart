@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/app_config_models.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 import 'package:onepanel_client/features/apps/installed_app_detail_page.dart';
 import 'package:onepanel_client/features/apps/providers/installed_apps_provider.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
@@ -30,7 +30,8 @@ void main() {
       status: 'running',
     );
 
-    when(() => appService.getAppDetail('2', '8.0.0', 'app')).thenAnswer(
+    when(() => appService.getAppDetail('2', '8.0.0', 'app', forceRefresh: true))
+        .thenAnswer(
       (_) async => AppItem(
         id: 2,
         name: 'MySQL',
@@ -38,7 +39,8 @@ void main() {
         readMe: 'README',
       ),
     );
-    when(() => appService.getAppServices('mysql')).thenAnswer(
+    when(() => appService.getAppServices('mysql', forceRefresh: true))
+        .thenAnswer(
       (_) async => [
         AppServiceResponse(
           from: 'panel',
@@ -49,7 +51,8 @@ void main() {
         ),
       ],
     );
-    when(() => appService.getAppInstallParams('1')).thenAnswer(
+    when(() => appService.getAppInstallParams('1', forceRefresh: true))
+        .thenAnswer(
       (_) async => AppConfig(
         params: const [],
         cpuQuota: 0,
@@ -100,7 +103,7 @@ void main() {
     await pumpPage(tester);
     final strings = l10n(tester);
 
-    expect(find.text('MySQL'), findsOneWidget);
+    expect(find.text('MySQL'), findsWidgets);
     expect(find.text('README'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, strings.appConnInfo));

@@ -1,0 +1,17 @@
+name: kenpanel_design_tokens
+description: KenPanel 设计令牌的 Flutter 侧常量，由 design/kenpanel-design-system/tokens.json 生成。
+publish_to: 'none'
+version: 0.1.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

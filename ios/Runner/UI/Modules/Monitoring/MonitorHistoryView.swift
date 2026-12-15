@@ -311,7 +311,7 @@ struct MonitoringSettingsSheet: View {
                         .font(.caption)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(.thinMaterial, in: Capsule())
+                        .chromeGlass(in: Capsule())
                         .padding(20)
                 }
             }

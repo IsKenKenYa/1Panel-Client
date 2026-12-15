@@ -9,6 +9,7 @@ import '../../../data/models/runtime_models.dart';
 import '../../../data/models/website_models.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import '../providers/website_config_provider.dart';
+import '../widgets/website_composer_form.dart';
 import '../widgets/website_common_widgets.dart';
 
 class WebsiteConfigPage extends StatelessWidget {
@@ -97,6 +98,21 @@ class _WebsiteConfigBodyState extends State<_WebsiteConfigBody> {
                 onPressed: provider.loadAll,
                 tooltip: l10n.commonRefresh,
               ),
+              PopupMenuButton<String>(
+                tooltip: l10n.websitesComposerTitle,
+                icon: const Icon(Icons.terminal_outlined),
+                onSelected: (value) {
+                  if (value == 'composer') {
+                    _runComposer(context, provider);
+                  }
+                },
+                itemBuilder: (context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'composer',
+                    child: Text(l10n.websitesComposerTitle),
+                  ),
+                ],
+              ),
             ],
           ),
           body: ListView(
@@ -131,6 +147,23 @@ class _WebsiteConfigBodyState extends State<_WebsiteConfigBody> {
                   }
                 },
               ),
+              const SizedBox(height: 12),
+              _CrossSiteCard(
+                enabled: provider.website?.openBaseDir == true,
+                isUpdating: provider.isUpdatingCrossSite,
+                onChanged: (value) async {
+                  final success = await provider.toggleCrossSite(value);
+                  if (!context.mounted) return;
+                  if (success) {
+                    SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+                  } else {
+                    SnackBarUtils.showError(
+                      context,
+                      provider.error ?? l10n.commonSaveFailed,
+                    );
+                  }
+                },
+              ),
             ],
           ),
         );
@@ -153,44 +186,38 @@ class _ConfigEditorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesConfigEditorTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                FilledButton.icon(
-                  onPressed: onReload,
-                  icon: const Icon(Icons.refresh_outlined),
-                  label: Text(l10n.commonRefresh),
-                ),
-                const SizedBox(width: 12),
-                FilledButton.icon(
-                  onPressed: onSave,
-                  icon: const Icon(Icons.save_outlined),
-                  label: Text(l10n.commonSave),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              minLines: 12,
-              maxLines: 18,
-              decoration: InputDecoration(
-                hintText: l10n.websitesConfigHint,
-                border: const OutlineInputBorder(),
+    return SectionCard(
+      title: l10n.websitesConfigEditorTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              FilledButton.icon(
+                onPressed: onReload,
+                icon: const Icon(Icons.refresh_outlined),
+                label: Text(l10n.commonRefresh),
               ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                onPressed: onSave,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l10n.commonSave),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            minLines: 12,
+            maxLines: 18,
+            decoration: InputDecoration(
+              hintText: l10n.websitesConfigHint,
+              border: const OutlineInputBorder(),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -214,17 +241,12 @@ class _ScopeCard extends StatelessWidget {
     final l10n = context.l10n;
     final params = response?.params ?? const [];
 
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesConfigScopeTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
+    return SectionCard(
+      title: l10n.websitesConfigScopeTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             DropdownButtonFormField<NginxKey>(
               initialValue: scope,
               decoration: InputDecoration(
@@ -283,8 +305,7 @@ class _ScopeCard extends StatelessWidget {
                   );
                 }).toList(),
               ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -339,17 +360,12 @@ class _PhpVersionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: AppDesignTokens.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.websitesPhpVersionTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
+    return SectionCard(
+      title: l10n.websitesPhpVersionTitle,
+      padding: AppDesignTokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Text(
               '${l10n.websitesRuntimeLabel}: ${currentRuntimeName ?? '-'}',
               style: Theme.of(context).textTheme.bodyMedium,
@@ -388,7 +404,64 @@ class _PhpVersionCard extends StatelessWidget {
             ),
           ],
         ),
+    );
+  }
+}
+
+class _CrossSiteCard extends StatelessWidget {
+  const _CrossSiteCard({
+    required this.enabled,
+    required this.isUpdating,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final bool isUpdating;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SectionCard(
+      title: l10n.websitesCrossSiteProtection,
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.websitesCrossSiteProtection),
+        value: enabled,
+        onChanged: isUpdating ? null : onChanged,
       ),
+    );
+  }
+}
+
+Future<void> _runComposer(
+  BuildContext context,
+  WebsiteConfigProvider provider,
+) async {
+  final l10n = context.l10n;
+  final result = await showAdaptiveFormPanel<
+      ({String command, String dir, String user, String extCommand})>(
+    context,
+    builder: (_) => const WebsiteComposerForm(),
+  );
+  if (result == null || !context.mounted) return;
+  if (result.dir.isEmpty) {
+    SnackBarUtils.showError(context, l10n.websitesComposerDir);
+    return;
+  }
+  final ok = await provider.executeComposer(
+    command: result.command,
+    dir: result.dir,
+    user: result.user,
+    extCommand: result.extCommand.isEmpty ? null : result.extCommand,
+  );
+  if (!context.mounted) return;
+  if (ok) {
+    SnackBarUtils.showSuccess(context, l10n.commonOperationSuccess);
+  } else {
+    SnackBarUtils.showError(
+      context,
+      provider.error ?? l10n.commonOperationFailed,
     );
   }
 }

@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/data/models/toolbox_models.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_provider.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_device_info_widget.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'package:onepanel_client/shared/widgets/forms/raw_config_form.dart';
 import 'package:provider/provider.dart';
 
 part 'toolbox_device_page_actions_part.dart';
@@ -37,15 +40,24 @@ class _ToolboxDevicePageState extends State<ToolboxDevicePage>
     return ServerAwarePageScaffold(
       title: l10n.toolboxDeviceTitle,
       onServerChanged: () => context.read<ToolboxDeviceProvider>().load(),
+      actions: <Widget>[
+        IconButton(
+          onPressed: provider.isSaving
+              ? null
+              : () => _showRawConfigDialog(context, provider),
+          icon: const Icon(Icons.code_outlined),
+          tooltip: l10n.toolboxDeviceSaveRawConfig,
+        ),
+      ],
       body: ListView(
         padding: AppDesignTokens.cardPadding,
         children: [
           if (provider.isLoading) const LinearProgressIndicator(),
-          if (provider.error != null)
+          if (provider.error != null || provider.issue != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                _localizedError(context, provider.error!),
+                _failureMessage(context, provider),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),

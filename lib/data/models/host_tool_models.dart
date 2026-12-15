@@ -371,3 +371,43 @@ class HostToolProcessFileRequest extends Equatable {
   @override
   List<Object?> get props => <Object?>[name, operate, file, content];
 }
+
+/// 保存 supervisord 配置文件。上游 `request.HostToolConfigUpdate`：
+/// `type` 固定为 `supervisord`，`content` 为完整配置文件文本。
+class HostToolConfigUpdate extends Equatable {
+  const HostToolConfigUpdate({
+    this.type = 'supervisord',
+    required this.content,
+  });
+
+  final String type;
+  final String content;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'type': type,
+        'content': content,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[type, content];
+}
+
+/// 读取 supervisor 进程文件。上游 `request.HostSupervisorProcessFileGetReq`：
+/// `name` 为进程名，`file` 取 `out.log`、`err.log` 或 `config`。
+class HostSupervisorProcessFileGetRequest extends Equatable {
+  const HostSupervisorProcessFileGetRequest({
+    required this.name,
+    required this.file,
+  });
+
+  final String name;
+  final String file;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'name': name,
+        'file': file,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[name, file];
+}

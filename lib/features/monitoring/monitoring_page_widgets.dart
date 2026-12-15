@@ -83,9 +83,35 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
     final currentValue = timeSeries != null && timeSeries.data.isNotEmpty
         ? '${timeSeries.data.last.value.toStringAsFixed(1)}${widget.unit}'
         : null;
+    // AnimatedSize 在零时长下切换会触发布局期重排异常；减弱动态时直接渲染终态。
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final body = !_isExpanded
+        ? const SizedBox.shrink()
+        : timeSeries == null || timeSeries.data.isEmpty
+        ? _EmptyView(
+            title: l10n.commonEmpty,
+            hint: widget.emptyHint ?? l10n.monitorSeriesEmptyDesc,
+          )
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppDesignTokens.spacingMd,
+              AppDesignTokens.spacingSm,
+              AppDesignTokens.spacingMd,
+              AppDesignTokens.spacingMd,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildStatsRow(context, timeSeries, widget.unit),
+                const SizedBox(height: AppDesignTokens.spacingMd),
+                _buildSimpleChart(context, timeSeries, widget.unit),
+              ],
+            ),
+          );
 
     return SectionCard(
       title: widget.title,
+      // 折叠按钮只有箭头图标，用卡片标题作为读屏可访问名称。
       action: IconButton.filledTonal(
         onPressed: () {
           setState(() {
@@ -93,10 +119,15 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
             PageStorage.maybeOf(context)?.writeState(context, _isExpanded);
           });
         },
-        icon: AnimatedRotation(
-          turns: _isExpanded ? 0.5 : 0,
-          duration: const Duration(milliseconds: 200),
-          child: const Icon(Icons.keyboard_arrow_down_rounded),
+        icon: Semantics(
+          label: widget.title,
+          child: AnimatedRotation(
+            turns: _isExpanded ? 0.5 : 0,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppDesignTokens.motionFast,
+            child: const Icon(Icons.keyboard_arrow_down_rounded),
+          ),
         ),
       ),
       child: Column(
@@ -130,33 +161,14 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
               ),
               child: widget.selector!,
             ),
-          AnimatedSize(
-            alignment: Alignment.topCenter,
-            duration: const Duration(milliseconds: 200),
-            child: !_isExpanded
-                ? const SizedBox.shrink()
-                : timeSeries == null || timeSeries.data.isEmpty
-                ? _EmptyView(
-                    title: l10n.commonEmpty,
-                    hint: widget.emptyHint ?? l10n.monitorSeriesEmptyDesc,
-                  )
-                : Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppDesignTokens.spacingMd,
-                      AppDesignTokens.spacingSm,
-                      AppDesignTokens.spacingMd,
-                      AppDesignTokens.spacingMd,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildStatsRow(context, timeSeries, widget.unit),
-                        const SizedBox(height: AppDesignTokens.spacingMd),
-                        _buildSimpleChart(context, timeSeries, widget.unit),
-                      ],
-                    ),
-                  ),
-          ),
+          if (disableAnimations)
+            body
+          else
+            AnimatedSize(
+              alignment: Alignment.topCenter,
+              duration: AppDesignTokens.motionFast,
+              child: body,
+            ),
         ],
       ),
     );
@@ -229,7 +241,7 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
           minY: timeSeries.min,
           maxY: timeSeries.max,
           unit: unit,
-          label: timeSeries.name,
+          label: widget.title,
           color: Theme.of(context).colorScheme.primary,
         ),
       ),

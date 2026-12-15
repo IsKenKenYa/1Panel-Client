@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/runtime_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel runtime environment API client.
 ///
@@ -15,14 +16,7 @@ class RuntimeV2Api {
 
   // Server may return either `{data: {…}}` or `{…}` directly; normalize both.
   Map<String, dynamic> _extractMapPayload(dynamic raw) {
-    if (raw is Map<String, dynamic>) {
-      final nested = raw['data'];
-      if (nested is Map<String, dynamic>) {
-        return nested;
-      }
-      return raw;
-    }
-    return const <String, dynamic>{};
+    return ApiResponseParser.asMap(raw, fallbackToRootMap: true);
   }
 
   Future<Response<RuntimeInfo>> createRuntime(RuntimeCreate request) async {
@@ -32,7 +26,7 @@ class RuntimeV2Api {
     );
     return Response<RuntimeInfo>(
       data: RuntimeInfo.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -46,7 +40,7 @@ class RuntimeV2Api {
     );
     return Response<RuntimeInfo>(
       data: RuntimeInfo.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -77,7 +71,7 @@ class RuntimeV2Api {
     );
     return Response<PageResult<RuntimeInfo>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => RuntimeInfo.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -106,7 +100,7 @@ class RuntimeV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/runtimes/installed/delete/check/$id'),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<Map<String, dynamic>>>(
       data: rawItems.whereType<Map<String, dynamic>>().toList(growable: false),
       statusCode: response.statusCode,
@@ -121,7 +115,7 @@ class RuntimeV2Api {
     );
     return Response<PHPExtensionsRes>(
       data: PHPExtensionsRes.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -201,7 +195,7 @@ class RuntimeV2Api {
     );
     return Response<PHPConfig>(
       data: PHPConfig.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -224,7 +218,7 @@ class RuntimeV2Api {
       ApiConstants.buildApiPath('/runtimes/php/file'),
       data: request.toJson(),
     );
-    final rawData = response.data?['data'];
+    final rawData = ApiResponseParser.unwrap(response.data);
     final fileContent = switch (rawData) {
       Map<String, dynamic> map => PHPConfigFileContent.fromJson(map),
       String text => PHPConfigFileContent(content: text),
@@ -250,7 +244,7 @@ class RuntimeV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/runtimes/php/fpm/config/$id'),
     );
-    final rawData = response.data?['data'];
+    final rawData = ApiResponseParser.unwrap(response.data);
 
     final config = switch (rawData) {
       Map<String, dynamic> map when map.containsKey('params') =>
@@ -281,7 +275,7 @@ class RuntimeV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/runtimes/php/container/$id'),
     );
-    final rawData = response.data?['data'];
+    final rawData = ApiResponseParser.unwrap(response.data);
     final config = switch (rawData) {
       Map<String, dynamic> map => PHPContainerConfig.fromJson(map),
       _ => PHPContainerConfig(id: id),
@@ -308,8 +302,7 @@ class RuntimeV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/runtimes/supervisor/process/$id'),
     );
-    final rawData = response.data?['data'];
-    final items = (rawData is List<dynamic> ? rawData : const <dynamic>[])
+    final items = ApiResponseParser.asList(response.data)
         .whereType<Map<String, dynamic>>()
         .map(SupervisorProcessInfo.fromJson)
         .toList(growable: false);
@@ -367,8 +360,7 @@ class RuntimeV2Api {
       ApiConstants.buildApiPath('/runtimes/node/modules'),
       data: request.toJson(),
     );
-    final rawData = response.data?['data'];
-    final items = (rawData is List<dynamic> ? rawData : const <dynamic>[])
+    final items = ApiResponseParser.asList(response.data)
         .whereType<Map<String, dynamic>>()
         .map(NodeModuleInfo.fromJson)
         .toList(growable: false);
@@ -394,8 +386,7 @@ class RuntimeV2Api {
       ApiConstants.buildApiPath('/runtimes/node/package'),
       data: request.toJson(),
     );
-    final rawData = response.data?['data'];
-    final items = (rawData is List<dynamic> ? rawData : const <dynamic>[])
+    final items = ApiResponseParser.asList(response.data)
         .whereType<Map<String, dynamic>>()
         .map(NodeScriptInfo.fromJson)
         .toList(growable: false);
@@ -412,7 +403,7 @@ class RuntimeV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/runtimes/php/fpm/status/$id'),
     );
-    final rawData = response.data?['data'];
+    final rawData = ApiResponseParser.unwrap(response.data);
 
     final items = switch (rawData) {
       List<dynamic> _ => rawData

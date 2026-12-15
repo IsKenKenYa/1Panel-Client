@@ -6,9 +6,13 @@ import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:dio/dio.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import '../api_client_test_base.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   late AppV2Api api;
   bool hasApiKey = false;
@@ -90,8 +94,8 @@ void main() {
   }
 
   group('1. App Store Discovery & Info', () {
-    test('POST /apps/sync/remote - Sync Remote Apps', () async {
-      if (!hasApiKey) return;
+    test('POST /apps/sync/remote - Sync Remote Apps',
+        skip: destructiveSkip ?? liveSkip, () async {
       try {
         await api.syncRemoteApps();
         resultCollector.addSuccess('Sync Remote Apps', Duration.zero);
@@ -101,8 +105,8 @@ void main() {
       }
     });
 
-    test('POST /apps/sync/local - Sync Local Apps', () async {
-      if (!hasApiKey) return;
+    test('POST /apps/sync/local - Sync Local Apps',
+        skip: destructiveSkip ?? liveSkip, () async {
       try {
         await api.syncLocalApps();
         resultCollector.addSuccess('Sync Local Apps', Duration.zero);
@@ -112,8 +116,7 @@ void main() {
       }
     });
 
-    test('POST /apps/search - Search for Redis', () async {
-      if (!hasApiKey) return;
+    test('POST /apps/search - Search for Redis', skip: liveSkip, () async {
       final testName = 'Search App';
       try {
         final request =
@@ -132,8 +135,8 @@ void main() {
       }
     });
 
-    test('GET /apps/detail/... - Get App Detail', () async {
-      if (!hasApiKey || targetApp == null) return;
+    test('GET /apps/detail/... - Get App Detail', skip: liveSkip, () async {
+      if (targetApp == null) return;
       final testName = 'Get App Detail';
       try {
         // Fetch full detail first by key to ensure we have versions
@@ -166,8 +169,8 @@ void main() {
       }
     });
 
-    test('GET /apps/details/:id - Get Detail by ID', () async {
-      if (!hasApiKey || appDetailId == null) return;
+    test('GET /apps/details/:id - Get Detail by ID', skip: liveSkip, () async {
+      if (appDetailId == null) return;
       try {
         final item = await api.getAppDetails(appDetailId.toString());
         logResponse('/apps/details/:id', item.name);
@@ -179,8 +182,8 @@ void main() {
       }
     });
 
-    test('GET /apps/:key - Get App by Key', () async {
-      if (!hasApiKey || appKey == null) return;
+    test('GET /apps/:key - Get App by Key', skip: liveSkip, () async {
+      if (appKey == null) return;
       try {
         final item = await api.getAppByKey(appKey!);
         logResponse('/apps/:key', item.name);
@@ -192,8 +195,8 @@ void main() {
       }
     });
 
-    test('GET /apps/icon/:key - Get App Icon (Key)', () async {
-      if (!hasApiKey || appKey == null) return;
+    test('GET /apps/icon/:key - Get App Icon (Key)', skip: liveSkip, () async {
+      if (appKey == null) return;
       try {
         final response = await api.getAppIcon(appKey!);
         debugPrint('✅ Icon size: ${response.data?.length} bytes');
@@ -205,8 +208,9 @@ void main() {
       }
     });
 
-    test('GET /apps/detail/node/:appKey/:version - Get Detail Node', () async {
-      if (!hasApiKey || appKey == null || appVersion == null) return;
+    test('GET /apps/detail/node/:appKey/:version - Get Detail Node',
+        skip: liveSkip, () async {
+      if (appKey == null || appVersion == null) return;
       try {
         final detail = await api.getAppDetailNode(appKey!, appVersion!);
         logResponse('/apps/detail/node/:appKey/:version', detail.toJson());
@@ -219,8 +223,7 @@ void main() {
   });
 
   group('2. App Installation', () {
-    test('Cleanup before install', () async {
-      if (!hasApiKey) return;
+    test('Cleanup before install', skip: destructiveSkip ?? liveSkip, () async {
       final search = await api.searchInstalledApps(
           AppInstalledSearchRequest(page: 1, pageSize: 10, name: installName));
       if (search.items.isNotEmpty) {
@@ -231,8 +234,8 @@ void main() {
       }
     });
 
-    test('POST /apps/installed/check - Check Install', () async {
-      if (!hasApiKey || targetApp == null || appVersion == null) return;
+    test('POST /apps/installed/check - Check Install', skip: liveSkip, () async {
+      if (targetApp == null || appVersion == null) return;
       try {
         final req = AppInstalledCheckRequest(
             key: targetApp!.key!, version: appVersion!, type: appType!);
@@ -245,8 +248,8 @@ void main() {
       }
     });
 
-    test('POST /apps/installed/conf - Get Install Config', () async {
-      if (!hasApiKey || targetApp == null) return;
+    test('POST /apps/installed/conf - Get Install Config', skip: liveSkip, () async {
+      if (targetApp == null) return;
       try {
         final config =
             await api.getAppInstallConfig(targetApp!.name!, targetApp!.key!);
@@ -259,8 +262,9 @@ void main() {
       }
     });
 
-    test('POST /apps/install - Install App', () async {
-      if (!hasApiKey || appDetailId == null) return;
+    test('POST /apps/install - Install App',
+        skip: destructiveSkip ?? liveSkip, () async {
+      if (appDetailId == null) return;
       final testName = 'Install App ($installName)';
       try {
         // Check limits
@@ -300,8 +304,8 @@ void main() {
   });
 
   group('3. Installed App Management', () {
-    test('GET /apps/installed/list - List Installed', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('GET /apps/installed/list - List Installed', skip: liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         final list = await api.getInstalledApps();
         final found = list.any((app) => app.id == installedAppId);
@@ -314,8 +318,8 @@ void main() {
       }
     });
 
-    test('GET /apps/installed/info/:id - Get Install Info', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('GET /apps/installed/info/:id - Get Install Info', skip: liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         final info = await api.getAppInstallInfo(installedAppId.toString());
         logResponse('/apps/installed/info', info.toJson());
@@ -327,8 +331,9 @@ void main() {
       }
     });
 
-    test('GET /apps/installed/params/:id - Get Install Params', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('GET /apps/installed/params/:id - Get Install Params',
+        skip: liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         final params = await api.getAppInstallParams(installedAppId!);
         logResponse('/apps/installed/params', params.toJson());
@@ -340,8 +345,8 @@ void main() {
       }
     });
 
-    test('POST /apps/installed/conninfo - Get Conn Info', () async {
-      if (!hasApiKey || targetApp == null) return;
+    test('POST /apps/installed/conninfo - Get Conn Info', skip: liveSkip, () async {
+      if (targetApp == null) return;
       try {
         final info = await api.getAppConnInfo(installName, targetApp!.key!);
         logResponse('/apps/installed/conninfo', info);
@@ -352,8 +357,9 @@ void main() {
       }
     });
 
-    test('POST /apps/installed/op - Stop/Start/Restart', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('POST /apps/installed/op - Stop/Start/Restart',
+        skip: destructiveSkip ?? liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         debugPrint('⏹ Stopping app...');
         await api.operateApp(AppInstalledOperateRequest(
@@ -377,8 +383,9 @@ void main() {
       }
     }, timeout: const Timeout(Duration(minutes: 10)));
 
-    test('POST /apps/installed/params/update - Update Params', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('POST /apps/installed/params/update - Update Params',
+        skip: destructiveSkip ?? liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         final config = await api.getAppInstallParams(installedAppId!);
         logResponse('getAppInstallParams', config.toJson());
@@ -411,8 +418,9 @@ void main() {
       }
     });
 
-    test('POST /apps/installed/config/update - Update Config', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('POST /apps/installed/config/update - Update Config',
+        skip: destructiveSkip ?? liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         final info = await api.getAppInstallInfo(installedAppId.toString());
         await api.updateAppInstallConfig(
@@ -428,8 +436,9 @@ void main() {
       }
     });
 
-    test('POST /apps/installed/port/change - Change Port', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('POST /apps/installed/port/change - Change Port',
+        skip: destructiveSkip ?? liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         final info = await api.getAppInstallInfo(installedAppId.toString());
         if (info.appKey == null || info.name == null) {
@@ -458,8 +467,8 @@ void main() {
   });
 
   group('4. Configuration & Services', () {
-    test('GET /apps/services/:key - Get App Services', () async {
-      if (!hasApiKey || appKey == null) return;
+    test('GET /apps/services/:key - Get App Services', skip: liveSkip, () async {
+      if (appKey == null) return;
       try {
         final services = await api.getAppServices(appKey!);
         logResponse('/apps/services/:key', services.length);
@@ -470,8 +479,8 @@ void main() {
       }
     });
 
-    test('GET /core/settings/apps/store/config - Get Store Config', () async {
-      if (!hasApiKey) return;
+    test('GET /core/settings/apps/store/config - Get Store Config',
+        skip: liveSkip, () async {
       try {
         final config = await api.getAppstoreConfig();
         logResponse('/core/settings/apps/store/config', config.toJson());
@@ -483,8 +492,7 @@ void main() {
     });
 
     test('POST /core/settings/apps/store/update - Update Store Config',
-        () async {
-      if (!hasApiKey) return;
+        skip: destructiveSkip ?? liveSkip, () async {
       try {
         final config = await api.getAppstoreConfig();
         final current = config.upgradeBackup ?? 'Enable';
@@ -501,8 +509,8 @@ void main() {
       }
     });
 
-    test('POST /apps/update - Update App Cache (Check Update)', () async {
-      if (!hasApiKey) return;
+    test('POST /apps/update - Update App Cache (Check Update)',
+        skip: liveSkip, () async {
       try {
         final res = await api.checkAppUpdate();
         logResponse('/apps/checkupdate', res.toJson());
@@ -515,8 +523,8 @@ void main() {
   });
 
   group('5. Edge Cases & Cleanup', () {
-    test('POST /apps/installed/sync - Sync App Status', () async {
-      if (!hasApiKey) return;
+    test('POST /apps/installed/sync - Sync App Status',
+        skip: destructiveSkip ?? liveSkip, () async {
       try {
         await api.syncAppStatus();
         resultCollector.addSuccess('Sync App Status', Duration.zero);
@@ -526,8 +534,8 @@ void main() {
       }
     });
 
-    test('POST /apps/installed/loadport - Load App Port', () async {
-      if (!hasApiKey || targetApp == null) return;
+    test('POST /apps/installed/loadport - Load App Port', skip: liveSkip, () async {
+      if (targetApp == null) return;
       try {
         await api.loadAppPort({
           'name': targetApp!.name,
@@ -540,8 +548,9 @@ void main() {
       }
     });
 
-    test('Ignore & Cancel Ignore Update', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('Ignore & Cancel Ignore Update', skip: destructiveSkip ?? liveSkip,
+        () async {
+      if (installedAppId == null) return;
       try {
         await api.ignoreAppUpdate(AppInstalledIgnoreUpgradeRequest(
           appInstallId: installedAppId!,
@@ -565,8 +574,8 @@ void main() {
       }
     });
 
-    test('Get Update Versions', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('Get Update Versions', skip: liveSkip, () async {
+      if (installedAppId == null) return;
       try {
         final versions =
             await api.getAppUpdateVersions(installedAppId.toString());
@@ -578,8 +587,9 @@ void main() {
       }
     });
 
-    test('POST /apps/uninstall/:id - Uninstall App', () async {
-      if (!hasApiKey || installedAppId == null) return;
+    test('POST /apps/uninstall/:id - Uninstall App',
+        skip: destructiveSkip ?? liveSkip, () async {
+      if (installedAppId == null) return;
       final testName = 'Uninstall App';
       try {
         debugPrint('🗑 Uninstalling app...');
@@ -611,12 +621,7 @@ void main() {
 
   // 7. Edge Cases & Error Handling
   group('Edge Cases', () {
-    test('Get App Icon - Invalid ID (404/500)', () async {
-      if (!hasApiKey) {
-        resultCollector.addSkipped(
-            'Get App Icon - Invalid ID (404/500)', 'API key not configured');
-        return;
-      }
+    test('Get App Icon - Invalid ID (404/500)', skip: liveSkip, () async {
       try {
         await api.getAppIcon('999999');
       } catch (e) {
@@ -625,12 +630,7 @@ void main() {
       }
     });
 
-    test('Get App Detail - Invalid ID', () async {
-      if (!hasApiKey) {
-        resultCollector.addSkipped(
-            'Get App Detail - Invalid ID', 'API key not configured');
-        return;
-      }
+    test('Get App Detail - Invalid ID', skip: liveSkip, () async {
       try {
         await api.getAppDetail('999999', 'latest', 'unknown');
         fail('Should throw exception');
@@ -641,12 +641,8 @@ void main() {
       }
     });
 
-    test('Install App - Missing Required Fields', () async {
-      if (!hasApiKey) {
-        resultCollector.addSkipped(
-            'Install App - Missing Required Fields', 'API key not configured');
-        return;
-      }
+    test('Install App - Missing Required Fields',
+        skip: destructiveSkip ?? liveSkip, () async {
       try {
         // Sending empty name which should be required
         await api.installApp(AppInstallCreateRequest(

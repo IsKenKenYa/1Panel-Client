@@ -1,0 +1,59 @@
+# 功能模块之间的横向依赖存量基线。
+# 每行「源模块|features 下的目标路径 次数」，只允许下调。
+# shell 相关依赖由 architecture_boundaries 的 feature_to_shell 统计，本文件不重复记录。
+# 迁移目标见 docs/development/cross_feature_dependencies.md。
+# 2026-12-14：分组选择器整条能力（状态、列表、编辑与选择面板）迁入
+# lib/shared/group 后，commands、cronjobs、host_assets 与 script_library
+# 四条横向依赖清零，边数 41 降到 37，import 处数 51 降到 44。
+# 2026-12-14：设置页骨架迁入 lib/shared/widgets 后，app_update 对 settings
+# 的一条横向依赖清零，边数 37 降到 36，import 处数 44 降到 43。
+# 2026-12-14：面板呈现与模块分区整条能力迁入 lib/shared/panels 后，
+# onboarding 对 server 的一条横向依赖清零，边数 36 降到 35，import 处数 43 降到 42。
+# 2026-12-14：应用锁能力迁入 lib/core/security 后，settings 对 security 的
+# 两条横向依赖清零，边数 35 降到 33，import 处数 42 降到 39。
+# 2026-12-14：应用更新控制器、更新服务与更新缓存服务上移到
+# lib/core/services/app_update 后，settings 对 app_update 的两条横向依赖
+# 清零，边数 33 降到 31，import 处数 39 降到 36。
+# 2026-12-14：终端外观配置上移到 lib/core/services/terminal 后，settings 对
+# terminal 的一条横向依赖清零，边数 31 降到 30，import 处数 36 降到 35。
+# 2026-12-14：引导浮层（CoachMarkOverlay 与 CoachMarkStep）迁入
+# lib/shared/widgets 后，server 对 onboarding 的 2 处 import 清零，
+# 边数 30 降到 29，import 处数 35 降到 33。
+# 2026-12-14：终端运行时模型迁入 lib/data/models 后，containers 对 terminal
+# 的一条横向依赖清零，边数 29 降到 28，import 处数 33 降到 32；
+# 同时两个原生通道文件改为从数据层取模型，core_to_features 由 126 降到 124。
+# 2026-12-14：网站证书服务迁入 lib/core/services/website 后，security_gateway
+# 对 websites 的一条横向依赖清零，边数 28 降到 27，import 处数 32 降到 31；
+# 四个核心通道文件改为从核心层取服务，core_to_features 由 124 降到 120。
+# 2026-12-14：网站服务（网站、域名、配置）迁入 lib/core/services/websites 后，
+# logs 对 websites 的一条横向依赖清零，边数 25 降到 24，import 处数 29 降到 28。
+# 2026-12-14：面板 SSL 服务迁入 lib/core/services/settings 后，security_gateway
+# 对 settings 的一条横向依赖清零，边数 24 降到 23，import 处数 28 降到 27。
+# 2026-12-14：容器、应用、编排、OpenResty、SSH 与脚本库服务迁入 lib/core/services 后，
+# apps 对 containers、backups 对 apps、security_gateway 对 openresty、terminal 对 ssh
+# 四条横向依赖同时清零，边数 23 降到 19，import 处数 27 降到 23。
+# 2026-12-14：编排子域整体并入 lib/features/containers/orchestration 后，
+# containers 与 orchestration 之间的 12 条双向依赖全部成为模块内部引用，
+# 边数 19 降到 9，import 处数 23 降到 9。
+# 2026-12-14：运行时模型与三个运行时服务迁出 features/runtimes 后，本轮没有
+# 功能模块之间的横向依赖变化，边数 27 与 import 处数 31 保持不变。
+# 2026-12-14：文件传输服务迁入 lib/core/services/files 后，vm 对 files 的
+# 一条横向依赖清零，边数 27 降到 26，import 处数 31 降到 30。
+# 2026-12-14：备份账户服务迁入 lib/core/services/backups 后，settings 对
+# backups 的一条横向依赖清零，边数 26 降到 25，import 处数 30 降到 29。
+# 2026-12-14：工具箱七个服务迁入 lib/core/services/toolbox 后，本轮没有功能
+# 模块之间的横向依赖变化，边数 25 与 import 处数 29 保持不变。
+containers|files/files_service.dart 1
+containers|files/widgets/dialogs/server_directory_picker_dialog.dart 1
+containers|terminal/terminal_page.dart 1
+dashboard|settings/providers/settings_provider.dart 1
+dashboard|settings/pages/upgrade_page.dart 1
+monitoring|settings/pages/monitor_settings_page.dart 1
+settings|monitoring/monitoring_provider.dart 1
+terminal|settings/pages/terminal_settings_page.dart 1
+websites|security_gateway/providers/security_gateway_center_provider.dart 1
+# 2026-12-15（E-103）：守卫改为同时解析相对路径 import 与 export，补入此前
+# 未被统计的一条：安全验证页读取 SettingsProvider 的面板安全入口配置。
+# 同时删除 settings 页里对 security 验证页的一条未使用 import，settings 与
+# security 的双向依赖只剩这一条；完整计数为 10 条边、10 处 import。
+security|settings/providers/settings_provider.dart 1

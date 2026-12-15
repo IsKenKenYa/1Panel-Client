@@ -35,7 +35,9 @@ class AppSearchRequest {
 /// 应用搜索响应模型
 @JsonSerializable()
 class AppSearchResponse {
+  @JsonKey(defaultValue: <AppItem>[])
   final List<AppItem> items;
+  @JsonKey(defaultValue: 0)
   final int total;
 
   AppSearchResponse({
@@ -127,6 +129,7 @@ class AppItem {
 /// 应用安装参数
 @JsonSerializable()
 class AppParams {
+  @JsonKey(defaultValue: <AppFormField>[])
   final List<AppFormField> formFields;
 
   AppParams({required this.formFields});
@@ -366,6 +369,7 @@ class App {
   final String? shortDescEn;
   final String? shortDescZh;
   final String status;
+  @JsonKey(defaultValue: <String>[])
   final List<String> tags;
   final String type;
   final String updatedAt;
@@ -870,7 +874,9 @@ class AppInstallInfo {
 /// 应用列表响应模型
 @JsonSerializable()
 class AppListResponse {
+  @JsonKey(defaultValue: <AppInstallInfo>[])
   final List<AppInstallInfo> apps;
+  @JsonKey(defaultValue: 0)
   final int total;
 
   AppListResponse({
@@ -886,7 +892,9 @@ class AppListResponse {
 /// 应用更新响应模型
 @JsonSerializable()
 class AppUpdateResponse {
+  @JsonKey(defaultValue: <AppInstallInfo>[])
   final List<AppInstallInfo> updates;
+  @JsonKey(defaultValue: 0)
   final int total;
 
   AppUpdateResponse({
@@ -921,30 +929,3 @@ class AppVersion {
   Map<String, dynamic> toJson() => _$AppVersionToJson(this);
 }
 
-/// 分页结果模型
-@JsonSerializable(
-  genericArgumentFactories: true,
-)
-class PageResult<T> {
-  @JsonKey(defaultValue: [])
-  final List<T> items;
-  
-  @JsonKey(defaultValue: 0)
-  final int total;
-
-  PageResult({
-    required this.items,
-    required this.total,
-  });
-
-  factory PageResult.fromJson(
-    Map<String, dynamic> json,
-    T Function(Object? json) fromJsonT,
-  ) {
-    return _$PageResultFromJson(json, fromJsonT);
-  }
-
-  Map<String, dynamic> toJson(Object Function(T value) toJsonT) {
-    return _$PageResultToJson(this, toJsonT);
-  }
-}

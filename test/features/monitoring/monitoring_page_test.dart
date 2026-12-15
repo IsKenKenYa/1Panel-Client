@@ -6,12 +6,11 @@ import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/data/models/monitoring_runtime_models.dart';
 import 'package:onepanel_client/data/models/monitor_models.dart';
-import 'package:onepanel_client/data/repositories/monitor_repository.dart';
 import 'package:onepanel_client/features/monitoring/data/datasources/monitor_local_datasource.dart';
 import 'package:onepanel_client/features/monitoring/monitoring_page.dart';
 import 'package:onepanel_client/features/monitoring/monitoring_provider.dart';
-import 'package:onepanel_client/features/monitoring/monitoring_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/core/services/monitoring/monitoring_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 class _FakeCurrentServerController extends CurrentServerController {
@@ -244,6 +243,62 @@ void main() {
 
     expect(provider.gpuAutoRefreshEnabled, isFalse);
     expect(service.updateSettingsCallCount, 0);
+
+    provider.toggleAutoRefresh(false);
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+    await tester.pumpAndSettle();
+    provider.dispose();
+  });
+
+  testWidgets('reduceMotion 开启时折叠箭头与展开区域动画时长为零', (tester) async {
+    final provider = MonitoringProvider(
+      service: _FakeMonitoringService(),
+      dataSource: _FakeMonitorLocalDataSource(),
+    );
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<CurrentServerController>.value(
+            value: _FakeCurrentServerController(),
+          ),
+          ChangeNotifierProvider<MonitoringProvider>.value(
+            value: provider,
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const MediaQuery(
+            data: MediaQueryData(
+              size: Size(800, 600),
+              disableAnimations: true,
+            ),
+            child: MonitoringPage(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rotations = tester
+        .widgetList<AnimatedRotation>(find.byType(AnimatedRotation))
+        .toList(growable: false);
+    expect(rotations, isNotEmpty);
+    expect(
+      rotations.every((widget) => widget.duration == Duration.zero),
+      isTrue,
+      reason: '减弱动态时折叠箭头立即转到终态',
+    );
+    expect(
+      find.byType(AnimatedSize),
+      findsNothing,
+      reason: '减弱动态时展开区域直接渲染终态，不使用 AnimatedSize',
+    );
+
+    await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded).first);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
 
     provider.toggleAutoRefresh(false);
     await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));

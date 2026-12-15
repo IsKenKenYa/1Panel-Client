@@ -108,6 +108,61 @@ mixin _ToolboxClamPageActionsPart on State<ToolboxClamPage> {
           : (provider.error ?? l10n.commonSaveFailed),
     );
   }
+
+  Future<void> _updateStatus(
+    BuildContext context,
+    ToolboxClamProvider provider,
+  ) async {
+    final l10n = context.l10n;
+    if (provider.tasks.isEmpty) {
+      SnackBarUtils.showError(context, l10n.toolboxClamUpdateStatus);
+      return;
+    }
+    final selected = await showAppSelectionDialog<ClamBaseInfo>(
+      context,
+      title: l10n.toolboxClamUpdateStatus,
+      builder: (dialogContext) => ListView(
+        shrinkWrap: true,
+        children: <Widget>[
+          for (final task in provider.tasks)
+            ListTile(
+              title: Text(task.name ?? ''),
+              onTap: () => Navigator.of(dialogContext).pop(task),
+            ),
+        ],
+      ),
+    );
+    if (selected == null || !context.mounted) return;
+    final statusController = TextEditingController();
+    final status = await showAppDialog<String>(
+      context,
+      builder: (dialogContext) => AppFormPanel(
+        title: l10n.toolboxClamUpdateStatus,
+        content: TextField(
+          controller: statusController,
+          decoration: InputDecoration(hintText: l10n.toolboxClamUpdateStatus),
+        ),
+        onConfirm: () async =>
+            Navigator.of(dialogContext).pop(statusController.text.trim()),
+      ),
+    );
+    if (status == null || status.isEmpty || !context.mounted) return;
+    final taskId = selected.id;
+    if (taskId == null) {
+      SnackBarUtils.showError(context, l10n.commonOperationFailed);
+      return;
+    }
+    final ok = await provider.updateStatus(id: taskId, status: status);
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonOperationSuccess);
+    } else {
+      SnackBarUtils.showError(
+        context,
+        provider.error ?? l10n.commonOperationFailed,
+      );
+    }
+  }
 }
 
 class _ClamTaskForm extends StatefulWidget {

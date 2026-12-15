@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_save_button.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/group/widgets/group_selector_sheet_widget.dart';
+import 'package:onepanel_client/shared/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/features/host_assets/models/host_asset_form_args.dart';
 import 'package:onepanel_client/features/host_assets/providers/host_asset_form_provider.dart';
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_form_auth_section_widget.dart';
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_form_basic_section_widget.dart';
 import 'package:onepanel_client/features/host_assets/widgets/host_asset_form_connection_section_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:provider/provider.dart';
 

@@ -8,21 +8,18 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
     final l10n = context.l10n;
     final result =
         await showAdaptiveFormPanel<
-          ({String hostname, String dns, String ntp, String swap})
+          ({String hostname, String dns, String ntp})
         >(context, builder: (_) => _DeviceConfigForm(provider: provider));
     if (result == null || !context.mounted) return;
     final success = await provider.saveConfig(
       hostname: result.hostname,
       dns: result.dns,
       ntp: result.ntp,
-      swap: result.swap,
     );
     if (!context.mounted) return;
     SnackBarUtils.showSuccess(
       context,
-      success
-          ? l10n.commonSaveSuccess
-          : (provider.error ?? l10n.commonSaveFailed),
+      success ? l10n.commonSaveSuccess : _failureMessage(context, provider),
     );
   }
 
@@ -41,7 +38,7 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
       context,
       success
           ? l10n.toolboxDeviceCheckDnsSuccess
-          : (provider.error == 'dns-empty'
+          : (provider.issue == ToolboxDeviceIssue.dnsEmpty
                 ? l10n.toolboxDeviceDnsRequired
                 : l10n.toolboxDeviceCheckDnsFailed),
     );
@@ -67,10 +64,7 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
             } else {
               SnackBarUtils.showError(
                 context,
-                _localizedError(
-                  context,
-                  provider.error ?? l10n.commonSaveFailed,
-                ),
+                _failureMessage(context, provider),
               );
             }
           }
@@ -85,48 +79,174 @@ mixin _ToolboxDevicePageActionsPart on State<ToolboxDevicePage> {
     ToolboxDeviceProvider provider,
   ) async {
     final l10n = context.l10n;
-    await showAppTextInputDialog(
+    final requests = await showAdaptiveFormPanel<List<SwapHelper>>(
       context,
-      title: l10n.toolboxDeviceSwap,
-      initialValue: provider.swap == '-' ? '' : provider.swap,
-      labelText: l10n.toolboxDeviceSwap,
-      confirmLabel: l10n.commonSave,
-      autofocus: false,
-      trim: false,
-      allowEmpty: true,
-      onSubmit: (value) async {
-        final success = await provider.updateSwap(value);
-        if (context.mounted) {
-          if (success) {
-            SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
-          } else {
-            SnackBarUtils.showError(
-              context,
-              _localizedError(context, provider.error ?? l10n.commonSaveFailed),
-            );
-          }
-        }
-        return success;
-      },
+      builder: (_) => _SwapConfigForm(provider: provider),
     );
+    if (requests == null || requests.isEmpty || !context.mounted) return;
+
+    for (final request in requests) {
+      final success = await provider.updateSwap(
+        path: request.path,
+        sizeMb: request.size,
+        used: request.used,
+        isNew: request.isNew,
+      );
+      if (!context.mounted) return;
+      if (success) {
+        SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+      } else {
+        SnackBarUtils.showError(
+          context,
+          _failureMessage(context, provider),
+        );
+        return;
+      }
+    }
   }
 
-  String _localizedError(BuildContext context, String error) {
-    final l10n = context.l10n;
-    switch (error) {
-      case 'dns-empty':
-        return l10n.toolboxDeviceDnsRequired;
-      case 'swap-empty':
-        return l10n.toolboxDeviceSwap;
-      case 'password-empty':
-        return l10n.authPasswordRequired;
-      case 'password-too-short':
-        return l10n.securitySettingsPasswordPolicy;
-      case 'password-mismatch':
-        return l10n.securitySettingsPasswordMismatch;
-      default:
-        return error;
+  /// 本次失败的展示文案：输入校验失败先取校验原因，其余取错误消息。
+  String _failureMessage(BuildContext context, ToolboxDeviceProvider provider) {
+    final issue = provider.issue;
+    if (issue != null) {
+      return _localizedIssue(context, issue);
     }
+    return provider.error ?? context.l10n.commonSaveFailed;
+  }
+
+  String _localizedIssue(BuildContext context, ToolboxDeviceIssue issue) {
+    final l10n = context.l10n;
+    return switch (issue) {
+      ToolboxDeviceIssue.dnsEmpty => l10n.toolboxDeviceDnsRequired,
+      ToolboxDeviceIssue.swapPathEmpty => l10n.commonPath,
+      ToolboxDeviceIssue.passwordEmpty => l10n.authPasswordRequired,
+      ToolboxDeviceIssue.passwordTooShort => l10n.securitySettingsPasswordPolicy,
+      ToolboxDeviceIssue.passwordMismatch => l10n.securitySettingsPasswordMismatch,
+    };
+  }
+
+  Future<void> _showRawConfigDialog(
+    BuildContext context,
+    ToolboxDeviceProvider provider,
+  ) async {
+    final l10n = context.l10n;
+    final initial = provider.conf.entries
+        .map((entry) => '${entry.key}=${entry.value}')
+        .join('\n');
+    final result = await showAdaptiveFormPanel<String>(
+      context,
+      builder: (_) => RawConfigForm(
+        title: l10n.toolboxDeviceSaveRawConfig,
+        initial: initial,
+      ),
+    );
+    if (result == null || !context.mounted) return;
+    final ok = await provider.saveRawConfig(result);
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+    } else {
+      SnackBarUtils.showError(
+        context,
+        provider.error ?? l10n.commonOperationFailed,
+      );
+    }
+  }
+}
+
+/// 交换分区编辑表单。
+///
+/// 上游按条目提交，所以这里逐条列出当前交换分区，用户改哪条就提交哪条；末尾
+/// 一行的路径可填写，用于新建交换文件。大小以 MB 为单位，填 0 表示关闭该分区。
+class _SwapConfigForm extends StatefulWidget {
+  const _SwapConfigForm({required this.provider});
+
+  final ToolboxDeviceProvider provider;
+
+  @override
+  State<_SwapConfigForm> createState() => _SwapConfigFormState();
+}
+
+class _SwapConfigFormState extends State<_SwapConfigForm> {
+  late final List<SwapHelper> _existing = widget.provider.baseInfo.swapDetails;
+  late final List<TextEditingController> _sizeControllers = _existing
+      .map((entry) => TextEditingController(text: entry.size.toString()))
+      .toList();
+  final TextEditingController _newPathController = TextEditingController();
+  final TextEditingController _newSizeController = TextEditingController();
+
+  @override
+  void dispose() {
+    for (final controller in _sizeControllers) {
+      controller.dispose();
+    }
+    _newPathController.dispose();
+    _newSizeController.dispose();
+    super.dispose();
+  }
+
+  List<SwapHelper> _collectChanges() {
+    final requests = <SwapHelper>[];
+    for (var index = 0; index < _existing.length; index += 1) {
+      final entry = _existing[index];
+      final size = int.tryParse(_sizeControllers[index].text.trim());
+      if (size == null || size == entry.size) {
+        continue;
+      }
+      requests.add(SwapHelper(
+        path: entry.path,
+        size: size,
+        used: entry.used,
+        isNew: entry.isNew,
+      ));
+    }
+    final newPath = _newPathController.text.trim();
+    final newSize = int.tryParse(_newSizeController.text.trim());
+    if (newPath.isNotEmpty && newSize != null) {
+      requests.add(SwapHelper(path: newPath, size: newSize, used: '0', isNew: true));
+    }
+    return requests;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppFormPanel(
+      title: l10n.toolboxDeviceSwap,
+      confirmLabel: l10n.commonSave,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var index = 0; index < _existing.length; index += 1) ...[
+            Text(_existing[index].path, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: AppDesignTokens.spacingSm),
+            TextField(
+              controller: _sizeControllers[index],
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: '${l10n.commonSize} (MB)',
+              ),
+            ),
+            const SizedBox(height: AppDesignTokens.spacingMd),
+          ],
+          Text(l10n.toolboxDeviceSwapNewEntry,
+              style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: AppDesignTokens.spacingSm),
+          TextField(
+            controller: _newPathController,
+            decoration: InputDecoration(labelText: l10n.commonPath),
+          ),
+          const SizedBox(height: AppDesignTokens.spacingSm),
+          TextField(
+            controller: _newSizeController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: '${l10n.commonSize} (MB)'),
+          ),
+        ],
+      ),
+      onConfirm: () async => Navigator.of(context).pop(_collectChanges()),
+    );
   }
 }
 
@@ -149,16 +269,12 @@ class _DeviceConfigFormState extends State<_DeviceConfigForm> {
   late final _ntpController = TextEditingController(
     text: widget.provider.ntp == '-' ? '' : widget.provider.ntp,
   );
-  late final _swapController = TextEditingController(
-    text: widget.provider.swap == '-' ? '' : widget.provider.swap,
-  );
 
   @override
   void dispose() {
     _hostnameController.dispose();
     _dnsController.dispose();
     _ntpController.dispose();
-    _swapController.dispose();
     super.dispose();
   }
 
@@ -185,18 +301,12 @@ class _DeviceConfigFormState extends State<_DeviceConfigForm> {
             controller: _ntpController,
             decoration: InputDecoration(labelText: l10n.toolboxDeviceNtp),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _swapController,
-            decoration: InputDecoration(labelText: l10n.toolboxDeviceSwap),
-          ),
         ],
       ),
       onConfirm: () async => Navigator.of(context).pop((
         hostname: _hostnameController.text,
         dns: _dnsController.text,
         ntp: _ntpController.text,
-        swap: _swapController.text,
       )),
     );
   }
@@ -285,4 +395,5 @@ class _DevicePasswordFormState extends State<_DevicePasswordForm> {
       },
     );
   }
+
 }

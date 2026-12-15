@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/data/models/openresty_models.dart';
-import 'package:onepanel_client/features/openresty/services/openresty_service.dart';
+import 'package:onepanel_client/core/services/openresty/openresty_service.dart';
 import 'package:onepanel_client/shared/security_gateway/models/security_gateway_models.dart';
 import 'package:onepanel_client/shared/security_gateway/security_gateway_snapshot_store.dart';
 
@@ -205,14 +205,6 @@ class OpenRestyProvider extends ChangeNotifier with SafeChangeNotifier {
     } finally {
       notifyListeners();
     }
-  }
-
-  Map<String, dynamic> _decodeJsonObject(String value) {
-    final decoded = jsonDecode(value);
-    if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('JSON must be an object');
-    }
-    return decoded;
   }
 
   String _prettyJson(Object? value) {

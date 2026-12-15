@@ -21,11 +21,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          submodules: recursive
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.x"
+          flutter-version: "3.44.9"
           channel: stable
           cache: true
 
@@ -52,8 +53,19 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
-      - name: Flutter Analyze
-        run: flutter analyze 2>&1 | tee analyze-output.txt
+      - name: Reject Baseline Increase
+        env:
+          BASE_REF: ${{ github.base_ref || 'dev-v2' }}
+        run: dart run test/scripts/check_baseline_ratchet.dart --base "$BASE_REF"
+
+      - name: Static Analysis Baseline
+        run: dart run test/scripts/check_analyze_baseline.dart
+
+      - name: Architecture Guards
+        run: dart run test/scripts/run_all_guards.dart
+
+      - name: Commit Message Guard
+        run: dart run test/scripts/check_commit_messages.dart --count 10
 
       - name: Analyze Summary
         if: always()
@@ -82,11 +94,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          submodules: recursive
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.x"
+          flutter-version: "3.44.9"
           channel: stable
           cache: true
 
@@ -114,27 +127,12 @@ jobs:
         run: flutter pub get
 
       - name: Run Unit Tests
+        env:
+          RUN_LIVE_API_TESTS: "false"
+          RUN_INTEGRATION_TESTS: "false"
         run: |
           mkdir -p test-results
-          MAX_RETRIES=2
-          ATTEMPT=0
-          while true; do
-            ATTEMPT=$((ATTEMPT + 1))
-            echo "::group::Test attempt $ATTEMPT"
-            flutter test test/features test/api test/core test/data test/auth test/config test/shared --no-pub > test-results/unit-test-output.txt 2>&1
-            TEST_EXIT_CODE=$?
-            cat test-results/unit-test-output.txt
-            echo "::endgroup::"
-            if [ $TEST_EXIT_CODE -eq 0 ]; then
-              break
-            fi
-            if [ $ATTEMPT -le $MAX_RETRIES ] && grep -qE "Connection|SocketException|TimeoutException" test-results/unit-test-output.txt; then
-              echo "::warning::Network-related failure detected, retrying ($ATTEMPT/$MAX_RETRIES)..."
-              continue
-            fi
-            break
-          done
-          exit $TEST_EXIT_CODE
+          dart run test/scripts/test_runner.dart unit 2>&1 | tee test-results/unit-test-output.txt
 
       - name: Upload Test Results
         if: failure()
@@ -153,12 +151,17 @@ jobs:
           echo "**Flutter Version:** $FLUTTER_VER" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           if [ -f test-results/unit-test-output.txt ]; then
-            PASSED=$(grep -oP '\d+(?= passed)' test-results/unit-test-output.txt | tail -1 || echo "N/A")
-            FAILED=$(grep -oP '\d+(?= failed)' test-results/unit-test-output.txt | tail -1 || echo "0")
+            PASSED=$(grep -oP '通过 \K\d+' test-results/unit-test-output.txt | tail -1)
+            PASSED=${PASSED:-N/A}
+            SKIPPED=$(grep -oP '跳过 \K\d+' test-results/unit-test-output.txt | tail -1)
+            SKIPPED=${SKIPPED:-N/A}
+            FAILED=$(grep -oP '失败套件 \K\d+' test-results/unit-test-output.txt | tail -1)
+            FAILED=${FAILED:-N/A}
             echo "| Metric | Count |" >> $GITHUB_STEP_SUMMARY
             echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
             echo "| Passed | $PASSED |" >> $GITHUB_STEP_SUMMARY
-            echo "| Failed | $FAILED |" >> $GITHUB_STEP_SUMMARY
+            echo "| Skipped | $SKIPPED |" >> $GITHUB_STEP_SUMMARY
+            echo "| Failed suites | $FAILED |" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
             tail -30 test-results/unit-test-output.txt >> $GITHUB_STEP_SUMMARY

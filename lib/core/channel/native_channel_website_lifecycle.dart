@@ -1,6 +1,6 @@
 import '../../data/models/website_models.dart';
 import '../../data/repositories/website_repository.dart';
-import '../../features/websites/services/website_domain_service.dart';
+import 'package:onepanel_client/core/services/websites/website_domain_service.dart';
 
 class NativeChannelWebsiteLifecycleHandlers {
   static Future<dynamic> dispatch(String method, dynamic arguments) async {

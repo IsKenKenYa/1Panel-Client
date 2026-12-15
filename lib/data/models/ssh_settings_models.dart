@@ -228,3 +228,67 @@ class SshDefaultConnectionVisibilityUpdate extends Equatable {
   @override
   List<Object?> get props => <Object?>[withReset, defaultConn];
 }
+
+/// 本地 SSH 连接保存请求。
+class SSHConnectionSave {
+  final String? addr;
+  final int? port;
+  final String? user;
+  final String? authMode;
+  final String? password;
+  final String? privateKey;
+  final String? passPhrase;
+  final String? localSSHConnShow;
+
+  const SSHConnectionSave(
+      {this.addr,
+      this.port,
+      this.user,
+      this.authMode,
+      this.password,
+      this.privateKey,
+      this.passPhrase,
+      this.localSSHConnShow});
+
+  Map<String, dynamic> toJson() => {
+        if (addr != null) 'addr': addr,
+        if (port != null) 'port': port,
+        if (user != null) 'user': user,
+        if (authMode != null) 'authMode': authMode,
+        if (password != null) 'password': password,
+        if (privateKey != null) 'privateKey': privateKey,
+        if (passPhrase != null) 'passPhrase': passPhrase,
+        if (localSSHConnShow != null) 'localSSHConnShow': localSSHConnShow,
+      };
+}
+
+/// 本地 SSH 连接检查请求。
+class SSHConnectionCheck {
+  final String? addr;
+  final int? port;
+  final String? user;
+  final String? authMode;
+  final String? password;
+  final String? privateKey;
+  final String? passPhrase;
+
+  const SSHConnectionCheck({
+    this.addr,
+    this.port,
+    this.user,
+    this.authMode,
+    this.password,
+    this.privateKey,
+    this.passPhrase,
+  });
+
+  Map<String, dynamic> toJson() => {
+        if (addr != null) 'addr': addr,
+        if (port != null) 'port': port,
+        if (user != null) 'user': user,
+        if (authMode != null) 'authMode': authMode,
+        if (password != null) 'password': password,
+        if (privateKey != null) 'privateKey': privateKey,
+        if (passPhrase != null) 'passPhrase': passPhrase,
+      };
+}

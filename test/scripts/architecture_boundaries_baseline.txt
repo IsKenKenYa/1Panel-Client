@@ -1,0 +1,67 @@
+# 架构边界存量基线。
+# feature_to_shell: 非 shell 功能模块 import features/shell 的次数。
+# core_to_features: lib/core import lib/features 的次数。
+# feature_reexport_core: 功能模块直接转发 lib/core 的 export 指令次数。
+# 只允许下调；新增依赖必须先迁移到 shared 或 core，或经评审后调整基线。
+# 2026-12-03（I-41）：设置页从 lib/pages 迁入 lib/features/settings 后，
+# 它们 import features/shell 的 4 条依赖（current_server_controller、
+# shell_navigation、shell_drawer_scope、shell_list_bottom_padding）首次被统计，
+# 基线从 154 调整为 158。这 4 条依赖本来就存在，迁移只是让它们可见。
+# 2026-12-03（I-45）：GroupService 从 features/group/services 迁入
+# lib/core/services 后，core 里两处通道不再 import features/group，
+# core_to_features 由 148 降到 146。
+# 2026-12-03（I-57）：删除遗留认证模块后，它 import features/shell 的 1 条
+# 依赖消失，feature_to_shell 由 158 降到 157。
+# 2026-12-04（I-141）：工具箱新增系统清理页，按既有模块页面的写法 import
+# features/shell 的 server_aware_page_scaffold 等 1 条依赖，feature_to_shell
+# 由 157 回到 158。该依赖与其余模块页面一致，属于页面骨架的既有用法。
+# 2026-12-13：shell 的共享设施（页面骨架、服务器感知控制器、壳内导航、
+# 底部让位、客户端模块枚举、抽屉入口与服务器切换等 14 个文件）迁入
+# lib/shared/shell 后，feature_to_shell 由 158 降到 0，core_to_features 由
+# 146 降到 140（core 通道改为引用 shared/shell）。
+# 2026-12-14：应用锁能力（控制器与路由守卫）迁入 lib/core/security 后，
+# 核心层对功能层的依赖由 140 降到 138。
+# 2026-12-14：网站模板服务删除、能力归口 WebsiteRepository 后，原生通道
+# 改为引用数据层，核心层对功能层的依赖由 138 降到 137。
+# 2026-12-14：防火墙 V2 服务删除、能力归口 FirewallRepository 后，两个原生
+# 通道文件改为引用数据层，核心层对功能层的依赖由 137 降到 135。
+# 2026-12-14：网站 SSL 账户服务与告警服务删除、能力分别归口
+# WebsiteSslRepository 与 AlertRepository 后，五个通道文件改为引用数据层，
+# 核心层对功能层的依赖由 135 降到 130。
+# 2026-12-14：模型下载器服务删除、能力归口 ModelDownloaderRepository 后，
+# 三个通道文件改为引用数据层，核心层对功能层的依赖由 130 降到 127。
+# 2026-12-14：应用更新控制器、服务与缓存服务上移到 lib/core/services/app_update
+# 后，原生通道改为引用核心层，核心层对功能层的依赖由 127 降到 126。
+feature_to_shell 0
+# 2026-12-14：终端运行时模型迁入 lib/data/models 后，两个原生通道文件不再
+# 从 features/terminal 取模型，核心层对功能层的依赖由 126 降到 124。
+# 2026-12-14：网站证书服务迁入 lib/core/services/website 后，四个核心通道文件
+# 不再从 features/websites 取服务，核心层对功能层的依赖由 124 降到 120。
+# 2026-12-14：运行时模型迁入 lib/data/models、运行时服务迁入
+# lib/core/services/runtimes 后，四个核心通道文件的 9 处 import 改为引用
+# 数据层与核心层，核心层对功能层的依赖由 120 降到 111。
+# 2026-12-14：文件浏览、文件传输、回收站与文件预览服务迁入
+# lib/core/services/files 后，五个核心通道文件的 9 处 import 改为引用核心层，
+# 核心层对功能层的依赖由 111 降到 102。
+# 2026-12-14：备份模型迁入 lib/data/models/backups、备份账户、备份记录与
+# OAuth 回调服务迁入 lib/core/services/backups 后，四个核心通道文件的 8 处
+# import 改为引用数据层与核心层，核心层对功能层的依赖由 102 降到 94。
+# 2026-12-14：工具箱的查毒、设备、磁盘、Fail2ban、FTP、Supervisor 与系统清理
+# 七个服务迁入 lib/core/services/toolbox 后，四个核心通道文件的 9 处 import
+# 改为引用核心层，核心层对功能层的依赖由 94 降到 85。
+# 2026-12-14：网站服务（网站、域名、配置）与数据库服务（数据库、用户、备份）迁入
+# lib/core/services 后，核心通道不再从这两个功能模块取服务，核心层对功能层的
+# 依赖由 85 降到 77。
+# 2026-12-14：设置服务与面板 SSL 服务迁入 lib/core/services/settings 后，
+# 四个核心通道文件改为引用核心层，核心层对功能层的依赖由 77 降到 72。
+# 2026-12-14：服务器仓库与模型下沉到 lib/data、AI 两个仓库下沉到 lib/data/repositories、
+# 服务器连接服务与 MCP 服务迁入 lib/core/services 后，core_to_features 由 72 降到 62。
+# 2026-12-14：虚拟机服务、终端传输层与监控服务迁入 lib/core/services 后，
+# 核心通道改为引用核心层，core_to_features 由 62 降到 50。
+# 2026-12-14：容器、应用、编排、OpenResty、脚本库与 SSH 服务迁入 lib/core/services 后，
+# 核心通道不再从这些功能模块取服务，core_to_features 由 50 降到 33。
+# 2026-12-14：日志、主机资产、防火墙、命令、备份恢复、进程、仪表盘、计划任务表单
+# 八个服务与三个模型迁入 lib/core/services 与 lib/data/models 后，
+# core_to_features 由 33 降到 18。
+core_to_features 18
+feature_reexport_core 0

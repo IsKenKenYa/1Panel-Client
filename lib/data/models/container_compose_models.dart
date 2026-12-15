@@ -37,6 +37,7 @@ class ContainerCompose extends Equatable {
   final int? containerCount;
   final int? runningCount;
   final List<dynamic>? containers;
+  final bool? isPinned;
 
   const ContainerCompose({
     required this.id,
@@ -52,6 +53,7 @@ class ContainerCompose extends Equatable {
     this.containerCount,
     this.runningCount,
     this.containers,
+    this.isPinned,
   });
 
   factory ContainerCompose.fromJson(Map<String, dynamic> json) {
@@ -80,6 +82,7 @@ class ContainerCompose extends Equatable {
       containerCount: (json['containerCount'] as num?)?.toInt(),
       runningCount: (json['runningCount'] as num?)?.toInt(),
       containers: json['containers'] as List?,
+      isPinned: json['isPinned'] as bool?,
     );
   }
 
@@ -98,6 +101,7 @@ class ContainerCompose extends Equatable {
       'containerCount': containerCount,
       'runningCount': runningCount,
       'containers': containers,
+      'isPinned': isPinned,
     };
   }
 
@@ -116,6 +120,7 @@ class ContainerCompose extends Equatable {
         containerCount,
         runningCount,
         containers,
+        isPinned,
       ];
 }
 

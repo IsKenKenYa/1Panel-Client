@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
@@ -51,7 +52,7 @@ class _VmOrphanDialogState extends State<VmOrphanDialog> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = ErrorMessageUtils.userFacingMessage(error));
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
@@ -77,7 +78,7 @@ class _VmOrphanDialogState extends State<VmOrphanDialog> {
       SnackBarUtils.showSuccess(context, l10n.commonOperationSuccess);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = ErrorMessageUtils.userFacingMessage(error));
     } finally {
       if (mounted) setState(() => _cleaning = false);
     }

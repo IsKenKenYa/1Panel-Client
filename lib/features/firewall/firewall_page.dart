@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 
 import 'providers/firewall_status_provider.dart';
 import 'providers/firewall_rule_list_provider.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 import 'firewall_status_tab.dart';
 import 'firewall_ip_tab.dart';
 import 'firewall_port_tab.dart';
@@ -17,9 +18,13 @@ class FirewallPage extends StatelessWidget {
   const FirewallPage({
     super.key,
     this.initialTab = 0,
+    this.service,
   });
 
   final int initialTab;
+
+  /// 数据服务，缺省时每个页签自行创建；用例注入固定数据来源。
+  final FirewallServiceInterface? service;
 
   @override
   Widget build(BuildContext context) {
@@ -47,15 +52,29 @@ class FirewallPage extends StatelessWidget {
             ),
           ),
         ],
-        bottom: TabBar(tabs: tabs),
+        bottom: TabBar(
+          indicatorPadding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: 6,
+          ),
+          tabs: tabs,
+        ),
         body: KeyedSubtree(
           key: ValueKey('firewall:${serverId ?? 'none'}'),
           child: MultiProvider(
             providers: [
-              ChangeNotifierProvider(create: (_) => FirewallStatusProvider()),
-              ChangeNotifierProvider(create: (_) => FirewallRulesProvider()),
-              ChangeNotifierProvider(create: (_) => FirewallIpProvider()),
-              ChangeNotifierProvider(create: (_) => FirewallPortsProvider()),
+              ChangeNotifierProvider(
+                create: (_) => FirewallStatusProvider(service: service),
+              ),
+              ChangeNotifierProvider(
+                create: (_) => FirewallRulesProvider(service: service),
+              ),
+              ChangeNotifierProvider(
+                create: (_) => FirewallIpProvider(service: service),
+              ),
+              ChangeNotifierProvider(
+                create: (_) => FirewallPortsProvider(service: service),
+              ),
             ],
             child: const TabBarView(
               children: [

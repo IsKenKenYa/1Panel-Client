@@ -9,7 +9,7 @@ extension _FilesViewItemActions on _FilesViewState {
     final colorScheme = theme.colorScheme;
     final isFavorite = provider.data.isFavorite(file.path);
     final metadata = <String>[
-      isDir ? l10n.filesTypeDirectory : _formatFileSize(file.size),
+      isDir ? l10n.filesTypeDirectory : formatBytes(file.size),
     ];
     if (file.permission != null && file.permission!.isNotEmpty) {
       metadata.add(file.permission!);
@@ -44,10 +44,10 @@ extension _FilesViewItemActions on _FilesViewState {
           child: Icon(
             isDir
                 ? Icons.folder_outlined
-                : _getFileIcon(file.name),
+                : fileTypeIcon(file.name),
             color: isDir
                 ? colorScheme.onPrimaryContainer
-                : _getFileIconColor(file.name, colorScheme),
+                : fileTypeIconColor(file.name, colorScheme),
             size: 20,
           ),
         ),
@@ -65,6 +65,7 @@ extension _FilesViewItemActions on _FilesViewState {
           ),
         ),
         trailing: FileListItem.actionMenu(
+          tooltip: l10n.commonActionsMenu(file.name),
           onSelected: (value) =>
               _handleFileAction(context, provider, file, value, l10n),
           itemBuilder: (context) =>
@@ -92,36 +93,40 @@ extension _FilesViewItemActions on _FilesViewState {
     if (isDesktop) {
       // Add right-click menu and keyboard selection
       final selectableContent = content;
-      content = GestureDetector(
-        onSecondaryTapDown: (details) {
-          if (!isSelected) {
-            provider.selectOnly(file.path);
-          }
-          _showDesktopContextMenu(
-              context, details.globalPosition, provider, file, l10n);
-        },
-        onDoubleTap: () {
-          if (isDir) {
-            provider.navigateTo(file.path);
-          } else {
-            _openFilePreview(context, file);
-          }
-        },
-        onTap: () {
-          final isShiftPressed = KeyboardUtils.isShiftPressed();
-          final isControlPressed = KeyboardUtils.isModifierPressed();
+      // 桌面行的点选与右键菜单由外层手势识别器承载，读屏需要自己的名称来源。
+      content = Semantics(
+        label: file.name,
+        child: GestureDetector(
+          onSecondaryTapDown: (details) {
+            if (!isSelected) {
+              provider.selectOnly(file.path);
+            }
+            _showDesktopContextMenu(
+                context, details.globalPosition, provider, file, l10n);
+          },
+          onDoubleTap: () {
+            if (isDir) {
+              provider.navigateTo(file.path);
+            } else {
+              _openFilePreview(context, file);
+            }
+          },
+          onTap: () {
+            final isShiftPressed = KeyboardUtils.isShiftPressed();
+            final isControlPressed = KeyboardUtils.isModifierPressed();
 
-          if (isControlPressed) {
-            provider.toggleSelection(file.path);
-            if (index != null) provider.setLastSelectedIndex(index);
-          } else if (isShiftPressed && index != null) {
-            provider.selectRange(index);
-          } else {
-            provider.selectOnly(file.path);
-            if (index != null) provider.setLastSelectedIndex(index);
-          }
-        },
-        child: selectableContent,
+            if (isControlPressed) {
+              provider.toggleSelection(file.path);
+              if (index != null) provider.setLastSelectedIndex(index);
+            } else if (isShiftPressed && index != null) {
+              provider.selectRange(index);
+            } else {
+              provider.selectOnly(file.path);
+              if (index != null) provider.setLastSelectedIndex(index);
+            }
+          },
+          child: selectableContent,
+        ),
       );
 
       // Add Drag & Drop support
@@ -141,10 +146,10 @@ extension _FilesViewItemActions on _FilesViewState {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  isDir ? Icons.folder_outlined : _getFileIcon(file.name),
+                  isDir ? Icons.folder_outlined : fileTypeIcon(file.name),
                   color: isDir
                       ? colorScheme.primary
-                      : _getFileIconColor(file.name, colorScheme),
+                      : fileTypeIconColor(file.name, colorScheme),
                   size: 24,
                 ),
                 const SizedBox(width: 8),

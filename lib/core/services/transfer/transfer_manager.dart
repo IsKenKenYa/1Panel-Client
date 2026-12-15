@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:io';
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:onepanel_client/core/services/transfer/one_panel_download_source.dart';
@@ -37,17 +35,6 @@ class TransferManager extends ChangeNotifier with SafeChangeNotifier {
       return await FlutterDownloader.loadTasks();
     } catch (e) {
       appLogger.wWithPackage('transfer', 'getDownloaderTasks: 查询失败 $e');
-      return null;
-    }
-  }
-
-  /// 获取 flutter_downloader 的进行中任务
-  Future<List<DownloadTask>?> getRunningDownloaderTasks() async {
-    try {
-      return await FlutterDownloader.loadTasksWithRawQuery(
-        query: "SELECT * FROM task WHERE status = 2",
-      );
-    } catch (e) {
       return null;
     }
   }
@@ -228,16 +215,6 @@ class TransferManager extends ChangeNotifier with SafeChangeNotifier {
   int get activeCount => _activeTasks.length;
   int get pendingCount => _pendingQueue.length;
 
-  void setApi(FileV2Api api) {
-    _api = api;
-  }
-
-  Future<String> _generateTaskId(String path, TransferType type) async {
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final hash = md5.convert(utf8.encode('$path$type$timestamp')).toString();
-    return hash.substring(0, 8);
-  }
-
   void _processQueue() {
     while (_activeTasks.length < _maxConcurrent && _pendingQueue.isNotEmpty) {
       final task = _pendingQueue.removeFirst();
@@ -334,32 +311,6 @@ class TransferManager extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<TransferTask> createUploadTask({
-    required String path,
-    required File file,
-    String? fileName,
-  }) async {
-    final stat = await file.stat();
-    final totalSize = stat.size;
-    final totalChunks = (totalSize / _defaultChunkSize).ceil();
-
-    final task = TransferTask(
-      id: await _generateTaskId(path, TransferType.upload),
-      path: path,
-      fileName: fileName ?? file.path.split('/').last,
-      totalSize: totalSize,
-      type: TransferType.upload,
-      totalChunks: totalChunks,
-      createdAt: DateTime.now(),
-    );
-
-    _pendingQueue.add(task);
-    notifyListeners();
-    _processQueue();
-
-    return task;
-  }
-
   void pauseTask(String taskId) {
     final task = _activeTasks[taskId];
     if (task != null) {
@@ -410,23 +361,6 @@ class TransferManager extends ChangeNotifier with SafeChangeNotifier {
         task.status == TransferStatus.cancelled);
 
     notifyListeners();
-  }
-
-  /// 获取所有任务（合并上传和下载）
-  /// 注意：此方法返回 Future，UI 层需要使用 FutureBuilder
-  Future<List<dynamic>> getAllTasks() async {
-    final downloadTasks = await getAllDownloadTasks();
-    final uploadTasks = [..._activeTasks.values, ..._pendingQueue];
-    return [...downloadTasks, ...uploadTasks];
-  }
-
-  /// 获取已完成的任务
-  Future<List<dynamic>> getCompletedTasks() async {
-    final downloadTasks = await getCompletedDownloaderTasks() ?? [];
-    final uploadTasks = _activeTasks.values
-        .where((t) => t.status == TransferStatus.completed)
-        .toList();
-    return [...downloadTasks, ...uploadTasks];
   }
 
   @override

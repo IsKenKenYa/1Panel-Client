@@ -59,7 +59,7 @@ class DatabaseUserRepository {
     required String password,
   }) async {
     final api = await _getApi();
-    await api.updateDatabaseUserPassword(<String, dynamic>{
+    await api.saveDatabaseUserPassword(<String, dynamic>{
       'database': item.lookupName,
       'username': username,
       'host': host,

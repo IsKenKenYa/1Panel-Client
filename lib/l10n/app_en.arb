@@ -10,6 +10,14 @@
   "commonImport": "Import",
   "commonExport": "Export",
   "commonMore": "More",
+  "commonActionsMenu": "Actions for {target}",
+  "@commonActionsMenu": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "commonAdd": "Add",
   "commonEdit": "Edit",
   "commonLoad": "Load",
@@ -59,6 +67,10 @@
   "websitesSelectionEnable": "Select",
   "websitesSelectionDisable": "Cancel selection",
   "websitesSetGroupAction": "Set Group",
+  "websitesSetHttpsAction": "Set HTTPS",
+  "@websitesSetHttpsAction": {
+    "description": "Batch action that sets HTTPS for selected websites"
+  },
   "websitesLifecycleCreateTitle": "Create Website",
   "websitesLifecycleEditTitle": "Edit Website",
   "websitesLifecycleTypeLabel": "Website type",
@@ -116,6 +128,38 @@
   "websitesTabSsl": "SSL",
   "websitesTabCertificates": "Certificates",
   "websitesTabRewrite": "Rewrite",
+  "websitesCustomRewriteSave": "Save as custom rewrite",
+  "@websitesCustomRewriteSave": {
+    "description": "Action that saves the current rewrite content as a custom rewrite"
+  },
+  "websitesCustomRewriteDelete": "Delete custom rewrite",
+  "@websitesCustomRewriteDelete": {
+    "description": "Action that deletes a custom rewrite"
+  },
+  "websitesCrossSiteProtection": "Prevent cross-site access",
+  "@websitesCrossSiteProtection": {
+    "description": "Toggle that enables open_basedir protection for the website"
+  },
+  "websitesComposerTitle": "Run Composer",
+  "@websitesComposerTitle": {
+    "description": "Action that runs a Composer command for the website"
+  },
+  "websitesComposerCommand": "Composer command",
+  "@websitesComposerCommand": {
+    "description": "Label of the Composer command selector"
+  },
+  "websitesComposerExtCommand": "Extra parameters",
+  "@websitesComposerExtCommand": {
+    "description": "Label of extra Composer command parameters"
+  },
+  "websitesComposerUser": "Run as user",
+  "@websitesComposerUser": {
+    "description": "Label of the user that runs the Composer command"
+  },
+  "websitesComposerDir": "Working directory",
+  "@websitesComposerDir": {
+    "description": "Label of the Composer working directory"
+  },
   "websitesTabProxy": "Proxy",
   "websitesSslInfoTitle": "Certificate",
   "websitesSslNoCert": "No certificate bound",
@@ -237,6 +281,9 @@
   "websitesSslUploadTypeLabel": "Upload method",
   "websitesSslUploadTypePaste": "Paste content",
   "websitesSslUploadTypeLocal": "Local path",
+  "websitesSslUploadTypeFile": "Upload files",
+  "websitesSslCertificateFileLabel": "Choose certificate file",
+  "websitesSslPrivateKeyFileLabel": "Choose private key file",
   "websitesSslUploadTypeDeviceFiles": "Device files",
   "websitesSslUploadTypeServerFiles": "Server file paths",
   "websitesSslCertificateLabel": "Certificate",
@@ -639,6 +686,8 @@
   "databaseRemoteUnbindServerChanged": "The active server changed. Refresh the database list and try again.",
   "databaseMongodbTab": "MongoDB",
   "databaseOverviewTitle": "Overview",
+  "databaseGrantedUsersTitle": "Authorized users",
+  "databaseGrantedUsersEmpty": "No user is authorized for this database",
   "databaseConfigTitle": "Config File",
   "databaseBaseInfoTitle": "Base Info",
   "databaseStatusTitle": "Status",
@@ -658,6 +707,10 @@
   "databaseBindUserAction": "Bind User",
   "databaseTestConnectionAction": "Test Connection",
   "databaseRedisConfigTitle": "Redis Config",
+  "databaseRedisCliTitle": "Redis CLI",
+  "databaseRedisCliInstalled": "Redis CLI is ready",
+  "databaseRedisCliMissing": "Redis CLI is not installed",
+  "databaseRedisCliInstall": "Install",
   "databaseRedisTimeoutLabel": "Timeout",
   "databaseRedisMaxClientsLabel": "Max Clients",
   "databaseRedisPersistenceTitle": "Redis Persistence",
@@ -752,6 +805,14 @@
   "firewallDescriptionLabel": "Description",
   "firewallRuleSectionTitle": "Rule Configuration",
   "firewallToggleStrategyAction": "Toggle Strategy",
+  "firewallRuleActionsMenu": "Rule actions for {target}",
+  "@firewallRuleActionsMenu": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "firewallOperationConfirmTitle": "Confirm firewall change",
   "firewallStartConfirmMessage": "Start the firewall service? New rules will begin taking effect immediately.",
   "firewallStopConfirmMessage": "Stop the firewall service? This may expose services without packet filtering.",
@@ -895,7 +956,9 @@
   "filesRenameFailed": "Rename failed",
   "filesDeleteFailed": "Delete failed",
   "filesCompressFailed": "Compress failed",
+  "filesCompressing": "Compressing files, you can cancel from the notice.",
   "filesExtractFailed": "Extract failed",
+  "filesDecompressing": "Extracting files, you can cancel from the notice.",
   "filesCreateFailed": "Create failed",
   "filesDownloadFailed": "Download failed",
   "filesDownloadSuccess": "Download successful",
@@ -908,6 +971,7 @@
     }
   },
   "filesDownloadCancelled": "Download cancelled",
+  "filesDownloadDirectoryUnsupported": "Folders cannot be downloaded",
   "filesMoveSuccess": "Moved",
   "filesMoveDestination": "Destination directory",
   "filesUploadSuccess": "Uploaded",
@@ -1116,8 +1180,8 @@
   "aboutBuildDateLabel": "Build date",
   "aboutOfficialDomainLabel": "Official domain",
   "aboutProjectSectionTitle": "Project",
-  "aboutProjectSummary": "KenPanel is a third-party client for managing 1Panel servers across multiple environments.",
-  "aboutProjectFeatureList": "Core capabilities: multi-server management, file and website operations, terminal access, and status monitoring.",
+  "aboutProjectSummary": "KenPanel is a third-party cross-platform client for mainstream Linux panels such as 1Panel and DPanel, with unified multi-environment management and ongoing community panel support.",
+  "aboutProjectFeatureList": "Core capabilities: multi-server management, container and file operations, website management, terminal access, and status monitoring.",
   "aboutFeedbackAction": "Open GitHub Issues",
   "aboutFeedbackHint": "Report bugs, usability issues, and suggestions in the official issue tracker.",
   "aboutReleaseNotesSectionTitle": "Release notes",
@@ -1267,6 +1331,8 @@
   "appLockLockOnProtectedModule": "Require unlock for protected modules",
   "appLockLockOnProtectedModuleDesc": "Only selected modules will require another verification",
   "appLockRelockAfterMinutes": "Relock after background time",
+  "appLockRelockAfterMinutesDesc": "How long the app can stay in the background before asking again",
+  "appLockBehaviorSection": "Lock behavior",
   "appLockRelockAfterMinutesOption": "{minutes} min",
   "@appLockRelockAfterMinutesOption": {
     "placeholders": {
@@ -1276,6 +1342,7 @@
     }
   },
   "appLockProtectedModules": "Protected modules",
+  "appLockProtectedModulesDesc": "Choose the modules that require another verification",
   "appLockSelectAll": "Select all",
   "appLockClearAll": "Clear",
   "appLockNoProtectedModules": "Module protection is currently disabled.",
@@ -1608,6 +1675,35 @@
   "panelSettingsVersion": "System Version",
   "panelSettingsPort": "Listen Port",
   "panelSettingsBindAddress": "Bind Address",
+  "panelSettingsAccessTitle": "Panel Access",
+  "panelSettingsPortEditTitle": "Change Listen Port",
+  "panelSettingsPortField": "New port",
+  "panelSettingsPortInvalid": "Enter a port between 1 and 65535",
+  "panelSettingsBindEditTitle": "Change Bind Address",
+  "panelSettingsBindField": "Bind address",
+  "panelSettingsBindHint": "Leave empty to listen on all interfaces",
+  "fileHistorySettingsTitle": "File Version History",
+  "fileHistorySettingsEnable": "Keep file versions",
+  "fileHistorySettingsMaxPerPath": "Versions per path",
+  "fileHistorySettingsDiskQuota": "Disk quota",
+  "fileHistorySettingsMaxPerPathLabel": "Versions per path",
+  "fileHistorySettingsDiskQuotaLabel": "Disk quota (MB)",
+  "fileHistorySettingsInvalidNumber": "Enter a whole number in the allowed range",
+  "terminalSettingsAiTitle": "AI Assistant",
+  "terminalSettingsAiEnable": "Enable AI assistant",
+  "terminalSettingsAiAccount": "AI account",
+  "terminalSettingsAiAccountField": "AI account ID",
+  "terminalSettingsAiPrefix": "Command prefix",
+  "terminalSettingsAiPrefixField": "Prefix added before AI commands",
+  "terminalSettingsAiRiskCommands": "Risk commands",
+  "terminalSettingsAiRiskCommandsField": "Commands that require confirmation",
+  "filesAiSettingsTitle": "File AI Assistant",
+  "filesAiSettingsEnable": "Enable AI assistant for files",
+  "filesAiSettingsAccount": "AI account",
+  "filesAiSettingsAccountField": "AI account ID",
+  "terminalSettingsTestSavedConnection": "Test saved connection",
+  "terminalSettingsConnectionOk": "Local connection works",
+  "terminalSettingsConnectionFailed": "Local connection failed",
   "panelSettingsInterface": "Interface Settings",
   "panelSettingsTheme": "Theme",
   "panelSettingsLanguage": "Language",
@@ -1760,6 +1856,7 @@
   "snapshotDeleteErrorTitle": "Failed to delete snapshot",
   "proxySettingsTitle": "Proxy Settings",
   "proxySettingsEnable": "Enable Proxy",
+  "proxySettingsConnectionSection": "Proxy server",
   "proxySettingsType": "Proxy Type",
   "proxySettingsHttp": "HTTP Proxy",
   "proxySettingsHttps": "HTTPS Proxy",
@@ -1837,6 +1934,8 @@
   "filesReload": "Reload",
   "filesEditorReloadConfirm": "Switching encoding will reload the file and discard unsaved changes. Continue?",
   "filesEncodingConvert": "Convert Encoding",
+  "filesConvertLogs": "Conversion records",
+  "filesConvertLogsEmpty": "No conversion records",
   "filesEncodingFrom": "From encoding",
   "filesEncodingTo": "To encoding",
   "filesEncodingBackup": "Backup original file",
@@ -1991,7 +2090,22 @@
   "appStoreInstall": "Install",
   "appStoreInstalled": "Installed",
   "appStoreUpdate": "Update",
+  "appStoreUpdatable": "Updates",
+  "appStoreUpdatesEmptyTitle": "No updates available",
+  "appStoreUpdatesEmptyDesc": "All installed apps are up to date.",
+  "appStoreAllCategories": "All",
+  "appDetailSpecsTitle": "Specifications",
+  "appDetailKeyLabel": "App Key",
+  "appDetailArchLabel": "Architectures",
+  "appDetailMemoryLabel": "Memory Required",
+  "appDetailGpuLabel": "GPU Support",
+  "appDetailLatestVersionLabel": "Latest Version",
+  "appDetailWebsiteLabel": "Website",
+  "appDetailGithubLabel": "GitHub",
+  "appDetailSupported": "Supported",
+  "appDetailUnsupported": "Not Supported",
   "appStoreSearchHint": "Search apps",
+  "appMoveToTop": "Move to top",
   "appStoreSync": "Sync Apps",
   "appStoreSyncSuccess": "Apps synced successfully",
   "appStoreSyncFailed": "Failed to sync apps",
@@ -2164,6 +2278,11 @@
   "containerReposEmpty": "No repositories",
   "containerImageNameHelper": "Image name, e.g. myapp",
   "containerBuildTagsHelper": "One value per line",
+  "containerBuildName": "Image Name",
+  "containerBuildDockerfileSource": "Dockerfile Source",
+  "containerBuildSourceEdit": "Edit content",
+  "containerBuildSourcePath": "Select path",
+  "containerBuildDockerfileContent": "Dockerfile Content",
   "containerActionSave": "Save",
   "containerImage": "Image",
   "containerUpgradeForcePull": "Force Pull",
@@ -2198,6 +2317,12 @@
   "containerBuildTags": "Tags (comma separated)",
   "containerBuildArgs": "Build Args",
   "containerImageLoadPath": "Image File Path",
+  "containerImageRepo": "Repository",
+  "containerImageRepoEmpty": "No image repository configured",
+  "containerImageTagName": "Image Tag",
+  "containerImageTags": "Target Tags (comma separated)",
+  "containerPushTargetName": "Target Name",
+  "containerSaveName": "File Name",
   "containerTagLabel": "Target Image",
   "containerPushConfirm": "Push this image?",
   "containerSavePath": "Save Path",
@@ -2234,6 +2359,14 @@
         "type": "String"
       }
     }
+  },
+  "orchestrationComposePin": "Pin Compose",
+  "@orchestrationComposePin": {
+    "description": "Action that pins a compose project"
+  },
+  "orchestrationComposeUnpin": "Unpin Compose",
+  "@orchestrationComposeUnpin": {
+    "description": "Action that unpins a compose project"
   },
   "orchestrationComposeDelete": "Delete Compose",
   "orchestrationComposeDeleteConfirm": "Stop and remove all containers in {name}?",
@@ -2439,6 +2572,7 @@
   "toolboxDeviceDns": "DNS",
   "toolboxDeviceNtp": "NTP",
   "toolboxDeviceSwap": "Swap",
+  "toolboxDeviceSwapNewEntry": "New swap file",
   "toolboxDeviceTimeLabel": "Local Time",
   "toolboxDeviceSystemLabel": "System",
   "toolboxDeviceCheckDns": "Check DNS",
@@ -2449,6 +2583,7 @@
   "cronjobsSearchHint": "Search cronjobs",
   "cronjobsFilterAllGroups": "All groups",
   "cronjobsGroupFilterAction": "Filter by group",
+  "cronjobsMoveGroup": "Move to group",
   "cronjobsEmptyTitle": "No cronjobs",
   "cronjobsEmptyDescription": "Your cronjobs will appear here once created.",
   "cronjobsSpecLabel": "Spec",
@@ -2662,6 +2797,21 @@
   "backupRecordsEmptyTitle": "No backup records",
   "backupRecordsEmptyDescription": "Backup records will appear here after backups run.",
   "backupRecordsFilterAction": "Filter",
+  "backupRecordsRunAction": "Backup now",
+  "backupRecordsRunConfirmMessage": "Backup type {type} for {name}?",
+  "@backupRecordsRunConfirmMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRecordsEditDescriptionAction": "Edit note",
+  "backupRecordsEditDescriptionTitle": "Edit backup note",
+  "backupRecordsDescriptionLabel": "Note",
   "backupRecordsDeleteConfirm": "Delete backup record {name}?",
   "@backupRecordsDeleteConfirm": {
     "placeholders": {
@@ -3460,6 +3610,14 @@
   "aiAgentsSearchHint": "Search agents",
   "aiAgentsCreate": "Create Agent",
   "aiAgentsDeleteConfirm": "Are you sure you want to delete this item?",
+  "aiAgentsDeleteWithDependencies": "This agent still has {items}. Deleting removes them together. Continue?",
+  "aiAgentsMoreActions": "More actions",
+  "aiAgentsUnbindWebsite": "Unbind website",
+  "aiAgentsUnbindWebsiteConfirm": "Remove the website binding from this agent?",
+  "aiAgentSkillsTitle": "Installed skills",
+  "aiAgentSkillsEmpty": "No installed skills",
+  "aiAgentSkillsUninstall": "Uninstall skill",
+  "aiAgentSkillsUninstallConfirm": "Uninstall this skill from the agent?",
   "aiAgentsNoAgents": "No agents found",
   "aiAgentsNoSelection": "Select an agent to view details",
   "aiAgentsOverview": "Overview",
@@ -3758,6 +3916,89 @@
   "aiOllamaLoading": "Loading",
   "aiOllamaModified": "Modified",
   "aiAgentsTitle": "AI Agents",
+  "aiHermesSessionsTitle": "Chat sessions",
+  "aiHermesSessionsEmpty": "No chat sessions",
+  "aiHermesSessionsRename": "Rename session",
+  "aiHermesSessionsTitleField": "Session title",
+  "aiHermesSessionsDeleteConfirm": "Delete this chat session?",
+  "aiAgentsResetToken": "Reset token",
+  "aiAgentsResetTokenConfirmMessage": "The existing token will stop working immediately. Continue?",
+  "aiAgentsModelConfig": "Model config",
+  "aiAgentsModelConfigAccount": "Choose AI account",
+  "aiAgentsModelConfigModel": "Choose model",
+  "aiAgentsModelConfigNoAccounts": "No AI accounts available",
+  "aiAgentsModelConfigNoModels": "This account has no models",
+  "aiAccountModelsTitle": "Account models",
+  "aiAccountModelsEmpty": "No models in this account",
+  "aiAccountModelsAdd": "Add model",
+  "aiAccountModelsEdit": "Edit model",
+  "aiAccountModelsDeleteConfirm": "Remove this model from the account?",
+  "aiAccountModelFieldId": "Model ID",
+  "aiAccountModelFieldName": "Display name",
+  "aiAccountModelFieldRequired": "Required",
+  "aiAccountModelFieldContextWindow": "Context window",
+  "aiAccountModelFieldMaxTokens": "Max tokens",
+  "aiAccountModelFieldInput": "Input types (comma separated)",
+  "aiAccountModelFieldReasoning": "Reasoning",
+  "aiAgentChannelsTitle": "Agent channels",
+  "aiAgentChannelsFeishu": "Feishu",
+  "aiAgentChannelsTelegram": "Telegram",
+  "aiAgentChannelsEnabled": "Enabled",
+  "aiAgentChannelsDisabled": "Disabled",
+  "aiAgentChannelsDmPolicy": "DM policy",
+  "aiAgentChannelsBotName": "Bot name",
+  "aiAgentChannelsAppId": "App ID",
+  "aiAgentChannelsAppSecret": "App secret",
+  "aiAgentChannelsBotToken": "Bot token",
+  "aiAgentChannelsProxy": "Proxy",
+  "aiAgentChannelsDiscord": "Discord",
+  "aiAgentChannelsWecom": "WeCom",
+  "aiAgentChannelsDingTalk": "DingTalk",
+  "aiAgentChannelsQQBot": "QQ bot",
+  "aiAgentChannelsGroupPolicy": "Group policy",
+  "aiAgentChannelsAllowFrom": "Allowed DM users",
+  "aiAgentChannelsGroupAllowFrom": "Allowed group users",
+  "aiAgentChannelsClientId": "Client ID",
+  "aiAgentChannelsClientSecret": "Client secret",
+  "aiAgentChannelsBotId": "Bot ID",
+  "aiAgentChannelsSecret": "Secret",
+  "aiAgentChannelsWeixin": "WeChat",
+  "aiAgentChannelsWeixinLogin": "Scan to log in",
+  "aiAgentChannelsWeixinUnbind": "Unbind",
+  "aiAgentChannelsWeixinUnbindConfirm": "Unbind the WeChat channel from this agent?",
+  "aiAgentChannelsInstallPlugin": "Install channel plugin",
+  "aiAgentChannelsApprovePairing": "Approve pairing code",
+  "aiAgentChannelsPairingCode": "Pairing code",
+  "aiAgentChannelsAddBot": "Add bot",
+  "aiAgentChannelsEditBot": "Edit bot",
+  "aiAgentChannelsAccountId": "Account ID",
+  "aiAgentChannelsDefaultAccount": "Default account",
+  "aiAgentChannelsListHelper": "Separate entries with commas or new lines",
+  "aiAgentChannelsStreaming": "Streaming",
+  "aiAgentChannelsThreadSession": "Thread session",
+  "aiAgentChannelsReplyMode": "Reply mode",
+  "aiAgentChannelsRequireMention": "Require mention",
+  "aiAgentChannelsGroupSessionScope": "Group session scope",
+  "aiAgentChannelsSeparateSession": "Separate session by conversation",
+  "aiAgentChannelsSharedMemory": "Shared memory across conversations",
+  "aiAgentChannelsAsyncMode": "Async mode",
+  "aiAgentChannelsAckText": "Acknowledgment text",
+  "aiAgentChannelsBots": "Bots",
+  "aiAgentChannelsPolicyPairing": "Pairing",
+  "aiAgentChannelsPolicyOpen": "Open",
+  "aiAgentChannelsPolicyAllowlist": "Allowlist",
+  "aiAgentChannelsPolicyDisabled": "Disabled",
+  "aiAgentChannelsMentionTrue": "True",
+  "aiAgentChannelsMentionFalse": "False",
+  "aiAgentChannelsMentionOpen": "Inherit",
+  "aiAgentChannelsScopeGroup": "Group",
+  "aiAgentChannelsScopeGroupSender": "Group sender",
+  "aiAgentChannelsScopeGroupTopic": "Group topic",
+  "aiAgentChannelsScopeGroupTopicSender": "Group topic sender",
+  "aiAgentChannelsStreamOff": "Off",
+  "aiAgentChannelsStreamPartial": "Partial",
+  "aiAgentChannelsStreamBlock": "Block",
+  "aiAgentChannelsStreamProgress": "Progress",
   "databaseMongodbEmpty": "No databases",
   "databaseMysqlVariablesTitle": "MySQL Variables",
   "databaseMysqlVariablesEmpty": "No variables",
@@ -3777,6 +4018,34 @@
   "containerInspectWorkingDir": "Working Dir",
   "containerInspectGateway": "Gateway",
   "dockerConfigTitle": "Docker Configuration",
+  "dockerAdvancedOptions": "Advanced options",
+  "@dockerAdvancedOptions": {
+    "description": "Action that opens Docker advanced options"
+  },
+  "dockerLogMaxSize": "Log file max size",
+  "@dockerLogMaxSize": {
+    "description": "Label of Docker log max size"
+  },
+  "dockerLogMaxFile": "Log files to keep",
+  "@dockerLogMaxFile": {
+    "description": "Label of Docker log retained file count"
+  },
+  "dockerResourceLimit": "Resource limit",
+  "@dockerResourceLimit": {
+    "description": "Section title of container resource limit"
+  },
+  "dockerRepoSearch": "Search image repositories",
+  "@dockerRepoSearch": {
+    "description": "Action that searches image repositories"
+  },
+  "dockerRepoStatus": "Check repository status",
+  "@dockerRepoStatus": {
+    "description": "Action that checks an image repository status"
+  },
+  "dockerIpv6Option": "IPv6 options",
+  "@dockerIpv6Option": {
+    "description": "Action that opens Docker IPv6 options"
+  },
   "containerMaintenanceTitle": "Container Maintenance",
   "containerMaintenanceCommitTitle": "Commit Container",
   "containerMaintenanceCommitMessage": "Commit Message (optional)",
@@ -3785,6 +4054,7 @@
   "containerMaintenanceCommitted": "Committed",
   "containerMaintenanceCommitFailed": "Commit failed",
   "containerMaintenancePruneTitle": "Prune Stopped Containers",
+  "containerMaintenancePruneDesc": "Remove all stopped containers to reclaim disk space.",
   "containerMaintenancePrune": "Prune",
   "containerMaintenancePruneFailed": "Prune failed",
   "containerMaintenanceContainerId": "Container ID",
@@ -3816,6 +4086,7 @@
   "imageOpsImageNameHint": "Image name (e.g. registry/myimage:v1)",
   "toolboxSupervisorTitle": "Supervisor",
   "toolboxSupervisorStatusTitle": "Supervisor Status",
+  "toolboxSupervisorProcesses": "Processes",
   "toolboxSupervisorEmpty": "No processes",
   "toolboxSupervisorNotInit": "Not initialized",
   "monitorSettingsStatus": "Monitor Status",
@@ -3918,6 +4189,25 @@
   "databaseUserListTitle": "Database Users",
   "databaseUserChangePassword": "Change Password",
   "databaseUserDeleteConfirm": "Delete user {name}?",
+  "databaseDeleteConfirmMessage": "Delete database {name}? This action cannot be undone.",
+  "@databaseDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseDeleteDependenciesMessage": "This database has {count} dependent items: {names}. Deleting the database also removes them.",
+  "@databaseDeleteDependenciesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "databaseUserNewPasswordLabel": "New Password",
   "@databaseUserDeleteConfirm": {
     "placeholders": {
@@ -4489,12 +4779,17 @@
   "hostRedirectDeleteFailed": "Failed to delete the redirect.",
   "hostRedirectDeleted": "Redirect deleted.",
   "hostRedirectDisable": "Disable",
+  "hostRedirectDisableConfirmMessage": "Disable redirect '{0}'?",
+  "hostRedirectDisableConfirmTitle": "Disable redirect",
   "hostRedirectDomains": "Domains",
   "hostRedirectDomainsHelper": "One domain per line.",
   "hostRedirectDomainsPlaceholder": "One domain per line, e.g. old.example.com",
   "hostRedirectDomainsRequired": "At least one domain is required.",
   "hostRedirectEditTitle": "Edit Redirect",
+  "hostRedirectEnableConfirmMessage": "Enable redirect '{0}'?",
+  "hostRedirectEnableConfirmTitle": "Enable redirect",
   "hostRedirectEmpty": "No redirect rules yet.",
+  "hostRedirectFileEmpty": "The redirect source file is empty or could not be read.",
   "hostRedirectKeep": "keep path",
   "hostRedirectKeepPath": "Keep path",
   "hostRedirectKeepPathHelper": "Append the original request path to the target URL.",
@@ -5476,6 +5771,7 @@
   "dashboardDiskPartitionsTitle": "Disk partitions",
   "dashboardAwaitingNextSample": "Collecting speed samples...",
   "desktopQuickPaletteTitle": "Quick switch",
+  "desktopAlwaysOnTop": "Always on top",
   "desktopQuickPaletteHint": "Search modules or servers",
   "desktopSidebarCollapse": "Collapse sidebar",
   "desktopSidebarExpand": "Expand sidebar",
@@ -5500,6 +5796,10 @@
     }
   },
   "panelSessionSignInAction": "Sign in",
+  "panelSessionPasskeyLogin": "Sign in with passkey",
+  "@panelSessionPasskeyLogin": {
+    "description": "Button that signs in with a passkey"
+  },
   "panelSessionSignOutAction": "End session",
   "panelSessionAuthTitle": "1Panel session login",
   "panelSessionCaptchaLabel": "Verification answer",
@@ -5538,5 +5838,184 @@
   "panelSessionErrUntrustedTransport": "Untrusted HTTP or unverified TLS transport requires confirmation before signing in",
   "panelSessionErrLoginFailed": "Sign-in failed",
   "panelSessionErrMfaSessionMissing": "2FA session expired. Please sign in again.",
-  "panelSessionErrMfaVerifyFailed": "2FA verification failed"
+  "panelSessionErrMfaVerifyFailed": "2FA verification failed",
+  "settingsSearchHint": "Search settings",
+  "settingsSearchEmpty": "No matching settings",
+  "settingsThemeDisplay": "Theme & display",
+  "settingsUpdateTitle": "Software update",
+  "settingsUpdateSubtitleIdle": "Not checked yet",
+  "settingsUpdateSubtitleChecking": "Checking for updates",
+  "settingsUpdateSubtitleLatest": "Up to date",
+  "settingsUpdateSubtitleAvailable": "Version {version} available",
+  "@settingsUpdateSubtitleAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateSubtitleError": "Update check failed",
+  "settingsTextScale": "Text size",
+  "settingsTextScaleSystem": "Follow system",
+  "settingsTextScaleLarge": "Large",
+  "settingsTextScaleExtraLarge": "Extra large",
+  "settingsTextScaleDesc": "Scales on top of the system text size, capped at 2.0x",
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionDesc": "Disable transitions and decorative animations in this app",
+  "appUpdateTitle": "Software update",
+  "appUpdateCurrentVersion": "Current version",
+  "appUpdateVersionLabel": "Version",
+  "appUpdateStatusTitle": "Update status",
+  "appUpdateSettingsTitle": "Update settings",
+  "appUpdateLastChecked": "Last checked",
+  "appUpdateReady": "Downloaded; ready to install",
+  "appUpdateLatestVersion": "Latest version",
+  "appUpdateCheck": "Check for updates",
+  "appUpdateChecking": "Checking...",
+  "appUpdateUpToDate": "You are up to date",
+  "appUpdateAvailable": "Version {version} is available",
+  "@appUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownload": "Download update",
+  "appUpdateDownloading": "Downloading {percent}%",
+  "@appUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateInstall": "Install update",
+  "appUpdateOpenReleases": "Open Releases",
+  "appUpdateCancel": "Cancel download",
+  "appUpdateRetry": "Retry",
+  "appUpdateAutoCheck": "Check for updates automatically",
+  "appUpdateAutoCheckDesc": "At most once a day; checks versions only and never downloads automatically",
+  "appUpdateWifiOnly": "Download over Wi-Fi only",
+  "appUpdateWifiOnlyDesc": "Block update downloads on mobile data",
+  "appUpdateWifiRequired": "Download blocked because the network is not Wi-Fi",
+  "appUpdateNoRelease": "No release is available for this channel",
+  "appUpdateNoAsset": "No package matches this device architecture",
+  "appUpdateNoDigest": "This package has no checksum; download from Releases",
+  "appUpdateRateLimited": "GitHub rate limit reached; try again later",
+  "appUpdateNetworkError": "Update check failed; check your network",
+  "appUpdateDigestMismatch": "Package verification failed; try again",
+  "appUpdateDownloadFailed": "Update download failed",
+  "appUpdatePermissionDenied": "Install permission is missing; allow app installation in system settings",
+  "appUpdateInstallFailed": "Unable to launch the system installer",
+  "appUpdateInstallerOpened": "The system installer is open; follow the prompts to finish",
+  "appUpdateUnsupported": "Download from Releases on this platform",
+  "appUpdateNotesTitle": "Release notes",
+  "appUpdateNotesEmpty": "No release notes",
+  "appUpdateReleaseDate": "Published",
+  "appUpdateAssetSize": "Package size",
+  "appUpdateChannel": "Channel",
+  "appUpdatePlatform": "Platform",
+  "appUpdateAbi": "Architecture",
+  "appUpdateBuildNumber": "Build",
+  "appUpdateCheckFailed": "Check failed",
+  "appUpdateNotesAction": "View release notes",
+  "appUpdateCanceled": "Download canceled",
+  "aboutBuildLocalValue": "Local build (not injected)",
+  "aboutPlatformLabel": "Platform",
+  "aboutAbiLabel": "Architecture",
+  "aboutUpdateSectionTitle": "Software Update",
+  "aboutUpdateCheckAction": "Check for updates",
+  "aboutUpdateDetailsAction": "View details",
+  "aboutUpdateLatest": "You are up to date",
+  "aboutUpdateAvailable": "Version {version} available",
+  "@aboutUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutUpdateChecking": "Checking...",
+  "aboutUpdateError": "Check failed",
+  "settingsUpdateCacheTitle": "Update packages",
+  "settingsUpdateCacheDesc": "Downloaded update packages",
+  "settingsUpdateCacheClear": "Clear update packages",
+  "settingsUpdateCacheEmpty": "No update packages",
+  "settingsUpdateCacheCleared": "Update packages cleared",
+  "settingsUpdateCacheSize": "Using {size}",
+  "@settingsUpdateCacheSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppLockOn": "Enabled",
+  "settingsAppLockOff": "Disabled",
+  "settingsAppLockRelockMinutes": "Auto-lock after {minutes} min",
+  "@settingsAppLockRelockMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCurrentPanel": "Current panel settings",
+  "toolboxSystemTitle": "System cleanup",
+  "@toolboxSystemTitle": {
+    "description": "Title of the system cleanup page"
+  },
+  "toolboxSystemIntro": "Scan the host and clean selected items",
+  "@toolboxSystemIntro": {
+    "description": "Intro of the system cleanup page"
+  },
+  "toolboxSystemCleanable": "Cleanable items",
+  "@toolboxSystemCleanable": {
+    "description": "Section title for cleanable items"
+  },
+  "toolboxSystemScan": "Scan again",
+  "@toolboxSystemScan": {
+    "description": "Button that submits a system scan"
+  },
+  "toolboxSystemClean": "Clean selected",
+  "@toolboxSystemClean": {
+    "description": "Button that submits cleanup for selected items"
+  },
+  "toolboxSystemLogs": "Cleanup history",
+  "@toolboxSystemLogs": {
+    "description": "Section title for cleanup history"
+  },
+  "toolboxSystemScanSubmitted": "Scan task submitted",
+  "@toolboxSystemScanSubmitted": {
+    "description": "Toast after submitting a system scan"
+  },
+  "toolboxSystemCleanSubmitted": "Cleanup submitted",
+  "@toolboxSystemCleanSubmitted": {
+    "description": "Toast after submitting cleanup"
+  },
+  "toolboxDeviceSaveRawConfig": "Save raw config",
+  "@toolboxDeviceSaveRawConfig": {
+    "description": "Action that saves device config from raw text"
+  },
+  "toolboxFail2banSaveRawConfig": "Save raw config",
+  "@toolboxFail2banSaveRawConfig": {
+    "description": "Action that saves fail2ban config from raw text"
+  },
+  "toolboxFtpLogs": "FTP logs",
+  "@toolboxFtpLogs": {
+    "description": "Action that opens FTP log records"
+  },
+  "toolboxClamUpdateStatus": "Update status",
+  "@toolboxClamUpdateStatus": {
+    "description": "Action that updates a clam scan record status"
+  },
+  "toolboxProcessFileRead": "Read process file",
+  "@toolboxProcessFileRead": {
+    "description": "Action that reads a supervisor process file"
+  },
+  "sshLogsClean": "Clean SSH login logs",
+  "@sshLogsClean": {
+    "description": "Action that cleans SSH login logs"
+  }
 }

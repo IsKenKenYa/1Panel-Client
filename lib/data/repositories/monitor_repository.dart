@@ -44,41 +44,6 @@ class MonitorRepository {
     }
   }
 
-  /// Fetches a time series for [param]/[valueKey] over [duration].
-  Future<MonitorTimeSeries> getTimeSeries(
-    DioClient client,
-    String param,
-    String valueKey, {
-    String? io,
-    String? network,
-    Duration duration = const Duration(hours: 1),
-  }) async {
-    try {
-      final now = DateTime.now();
-      final startTime = now.subtract(duration);
-
-      final response = await monitor_api.MonitorV2Api(client).searchRaw(
-        monitor_api.MonitorSearch(
-          param: 'all',
-          io: io,
-          network: network,
-          startTime: startTime.toUtc().toIso8601String(),
-          endTime: now.toUtc().toIso8601String(),
-        ),
-      );
-
-      return parseTimeSeriesResponse(response.data, param, valueKey);
-    } catch (e, stack) {
-      appLogger.eWithPackage(
-        _monitorRepoPackage,
-        'getTimeSeries failed: param=$param valueKey=$valueKey',
-        error: e,
-        stackTrace: stack,
-      );
-      return MonitorTimeSeries.empty(param);
-    }
-  }
-
   /// Batch-fetches all monitoring data (current metrics + time series).
   Future<MonitorDataPackage> getMonitorData(
     DioClient client, {
@@ -170,6 +135,41 @@ class MonitorRepository {
       return MonitorGpuInfo.listFromGpuSearchData(payload);
     }
     throw const FormatException('Invalid GPU history response');
+  }
+
+  /// 读取 GPU 设备选项原始对象。
+  Future<Map<String, dynamic>> getGpuOptionsRaw(DioClient client) async {
+    final response =
+        await monitor_api.MonitorV2Api(client).getGpuOptionsRaw();
+    return ApiResponseParser.asMap(response, fallbackToRootMap: true);
+  }
+
+  /// 按设备与时间窗读取 GPU 采样序列原始对象。
+  Future<Map<String, dynamic>> searchGpuRaw(
+    DioClient client,
+    Map<String, dynamic> request,
+  ) async {
+    final response =
+        await monitor_api.MonitorV2Api(client).searchGpuRaw(request);
+    return ApiResponseParser.asMap(response, fallbackToRootMap: true);
+  }
+
+  /// 解析设备选项里的第一台 GPU，没有设备时返回空。
+  static ({String deviceId, String productName, bool legacy})? firstGpuDevice(
+    Map<String, dynamic> options,
+  ) {
+    final chartHide = options['chartHide'];
+    if (chartHide is! List || chartHide.isEmpty) return null;
+    final first = chartHide.first;
+    if (first is! Map) return null;
+    final deviceId = (first['deviceID'] as String? ?? '').trim();
+    final productName = (first['productName'] as String? ?? '').trim();
+    if (deviceId.isEmpty && productName.isEmpty) return null;
+    return (
+      deviceId: deviceId,
+      productName: productName,
+      legacy: first['legacy'] == true,
+    );
   }
 
   /// Fetches monitoring settings.

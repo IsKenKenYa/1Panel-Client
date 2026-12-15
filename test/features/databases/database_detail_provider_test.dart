@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/features/databases/databases_provider.dart';
-import 'package:onepanel_client/features/databases/databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 
 class _FakeDetailService extends DatabasesService {
   _FakeDetailService({
@@ -34,7 +34,10 @@ class _FakeDetailService extends DatabasesService {
   Map<String, dynamic>? lastRedisPersistencePayload;
 
   @override
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async {
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async {
     loadDetailCallCount += 1;
     return detail;
   }
@@ -95,6 +98,23 @@ class _FakeDetailService extends DatabasesService {
     lastRedisPersistencePayload = payload;
     if (throwOnRedisPersistence) {
       throw Exception('redis persistence failed');
+    }
+  }
+
+  List<String> deleteDependencies = const <String>[];
+  int deleteCallCount = 0;
+  bool throwOnDelete = false;
+
+  @override
+  Future<List<String>> checkDeleteDatabase(DatabaseListItem item) async {
+    return deleteDependencies;
+  }
+
+  @override
+  Future<void> deleteDatabase(DatabaseListItem item) async {
+    deleteCallCount += 1;
+    if (throwOnDelete) {
+      throw Exception('delete failed');
     }
   }
 }
@@ -297,5 +317,26 @@ void main() {
     expect(ok, isFalse);
     expect(service.updateRedisPersistenceCallCount, 1);
     expect(provider.error, contains('redis persistence failed'));
+  });
+
+  test('DatabaseDetailProvider checkDelete returns dependencies', () async {
+    final service = _FakeDetailService(detail: detail)
+      ..deleteDependencies = const <String>['app_users', 'app_logs'];
+    final provider = DatabaseDetailProvider(item: mysqlItem, service: service);
+
+    final dependencies = await provider.checkDelete();
+
+    expect(dependencies, <String>['app_users', 'app_logs']);
+  });
+
+  test('DatabaseDetailProvider delete returns false on failure', () async {
+    final service = _FakeDetailService(detail: detail)..throwOnDelete = true;
+    final provider = DatabaseDetailProvider(item: mysqlItem, service: service);
+
+    final deleted = await provider.delete();
+
+    expect(deleted, isFalse);
+    expect(service.deleteCallCount, 1);
+    expect(provider.error, contains('delete failed'));
   });
 }

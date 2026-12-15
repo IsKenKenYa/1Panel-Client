@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../services/logger/logger_service.dart';
 import '../config/api_constants.dart';
+import 'api_envelope.dart';
+import 'api_timeout_policy.dart';
 import 'auth_failure_diagnostics.dart';
 import 'network_exceptions.dart';
 import 'browser_connection_policy.dart';
@@ -41,9 +43,9 @@ class DioClient {
     }
     return BaseOptions(
       baseUrl: baseUrl ?? ApiConstants.defaultBaseUrl,
-      connectTimeout: const Duration(seconds: ApiConstants.connectTimeout),
-      receiveTimeout: const Duration(seconds: ApiConstants.receiveTimeout),
-      sendTimeout: const Duration(seconds: ApiConstants.sendTimeout),
+      connectTimeout: ApiTimeoutPolicy.defaultConnect,
+      receiveTimeout: ApiTimeoutPolicy.defaultReceive,
+      sendTimeout: ApiTimeoutPolicy.defaultSend,
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -111,13 +113,8 @@ class DioClient {
     }
     final path = response.requestOptions.uri.path;
     if (!path.contains('/api/')) return;
-    final contentType = response.headers.value(Headers.contentTypeHeader) ?? '';
-    final trimmed = data.trimLeft();
-    final normalized =
-        trimmed.substring(0, trimmed.length.clamp(0, 15)).toLowerCase();
-    final looksLikeHtml = normalized.startsWith('<!doctype html') ||
-        normalized.startsWith('<html');
-    if (!looksLikeHtml && !contentType.contains('text/html')) {
+    final contentType = response.headers.value(Headers.contentTypeHeader);
+    if (!ApiEnvelope.isHtmlFallback(payload: data, contentType: contentType)) {
       return;
     }
     appLogger.wWithPackage(
@@ -136,12 +133,10 @@ class DioClient {
     final statusCode = e.response?.statusCode;
     final sensitive = LoggingInterceptor.isSensitive(e.requestOptions);
     final data = e.response?.data;
-    final code = data is Map ? data['code'] : null;
-    final serverMessage = data is Map ? data['message'] : null;
+    final code = ApiEnvelope.codeOf(data);
+    final serverMessage = ApiEnvelope.messageOf(data);
     final errorMessage =
-        !sensitive && serverMessage is String && serverMessage.isNotEmpty
-            ? serverMessage
-            : e.type.name;
+        !sensitive && serverMessage != null ? serverMessage : e.type.name;
 
     // HTML 回退页 + Map 泛型请求：Dio 在 transform 阶段对 String body 做
     // Map 强转即抛 TypeError（包装为 DioException.unknown 且 response 为
@@ -170,10 +165,10 @@ class DioClient {
       );
     }
 
-    if (code is int && code != 200 && statusCode == 200) {
+    if (code != null && code != ApiEnvelope.successCode && statusCode == 200) {
       return HttpException(
-        !sensitive && serverMessage is String && serverMessage.trim().isNotEmpty
-            ? serverMessage.trim()
+        !sensitive && serverMessage != null
+            ? serverMessage
             : '面板拒绝请求 ($code)',
         requestOptions: e.requestOptions,
         statusCode: statusCode,

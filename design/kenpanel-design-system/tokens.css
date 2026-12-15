@@ -1,0 +1,168 @@
+/* KenPanel 跨平台设计系统核心令牌（单源 CSS 变量定义） */
+:root {
+  /* 通用间距阶梯（4px 基准） */
+  --kp-space-1: 4px;
+  --kp-space-2: 8px;
+  --kp-space-3: 12px;
+  --kp-space-4: 16px;
+  --kp-space-5: 20px;
+  --kp-space-6: 24px;
+  --kp-space-8: 32px;
+
+  /* 语义健康色与高对比度文字色（对齐 metric_colors.dart） */
+  --kp-success: #16A34A;
+  --kp-success-bg: rgba(22, 163, 74, 0.12);
+  --kp-success-text: #166534;
+
+  --kp-warning: #F59E0B;
+  --kp-warning-bg: rgba(245, 158, 11, 0.14);
+  --kp-warning-text: #92400E;
+
+  --kp-danger: #DC2626;
+  --kp-danger-bg: rgba(220, 38, 38, 0.12);
+  --kp-danger-text: #991B1B;
+
+  --kp-info: #0284C7;
+  --kp-info-bg: rgba(2, 132, 199, 0.12);
+  --kp-info-text: #075985;
+
+  /* 默认中性强调色（AppDesignTokens.seedColor #757575 对应高对比中性阶） */
+  --kp-accent: #3F4650;
+  --kp-accent-hover: #2E343C;
+  --kp-accent-soft: rgba(63, 70, 80, 0.10);
+  --kp-accent-container: #E4E7EC;
+  --kp-on-accent: #FFFFFF;
+  --kp-on-accent-container: #181C20;
+
+  /* 缺省表面色（由平台主题覆写） */
+  --kp-canvas: #EEF0F3;
+  --kp-surface: #FFFFFF;
+  --kp-surface-subtle: #F6F7F9;
+  --kp-surface-elevated: #FFFFFF;
+  --kp-chrome: #EEF0F3;
+  --kp-field: #E8EBEF;
+  --kp-border: #D5DAE0;
+  --kp-border-subtle: #E4E7EC;
+  --kp-text: #16181D;
+  --kp-text-secondary: #4B525D;
+  --kp-text-muted: #5F6773;
+
+  /* 缺省圆角与动效（由平台主题覆写） */
+  --kp-radius-sm: 10px;
+  --kp-radius-md: 14px;
+  --kp-radius-lg: 20px;
+  --kp-radius-xl: 28px;
+  --kp-radius-btn: 9999px;
+  --kp-radius-pill: 9999px;
+
+  --kp-motion-fast: 150ms;
+  --kp-motion-normal: 240ms;
+  --kp-easing: cubic-bezier(0.2, 0, 0, 1);
+
+  --kp-shadow-card: none;
+  --kp-shadow-float: 0 10px 28px rgba(15, 23, 42, 0.10);
+  --kp-glass-blur: 0px;
+  --kp-glass-border: var(--kp-border);
+
+  /* 字体与最小触控目标 */
+  --kp-font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --kp-font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, Consolas, monospace;
+  --kp-tap-min: 44px;
+  --kp-sidebar-w: 248px;
+  --kp-topbar-h: 56px;
+}
+
+/* ===== 动态强调色方案（严禁紫色/紫罗兰色） ===== */
+[data-accent="emerald"] {
+  --kp-accent: #0A7F3E;
+  --kp-accent-hover: #086832;
+  --kp-accent-soft: rgba(10, 127, 62, 0.11);
+  --kp-accent-container: #D3F1DF;
+  --kp-on-accent: #FFFFFF;
+  --kp-on-accent-container: #053D1D;
+}
+
+[data-accent="cobalt"] {
+  --kp-accent: #1D4ED8;
+  --kp-accent-hover: #1E40AF;
+  --kp-accent-soft: rgba(29, 78, 216, 0.11);
+  --kp-accent-container: #DBEAFE;
+  --kp-on-accent: #FFFFFF;
+  --kp-on-accent-container: #172554;
+}
+
+[data-accent="teal"] {
+  --kp-accent: #0F766E;
+  --kp-accent-hover: #115E59;
+  --kp-accent-soft: rgba(15, 118, 110, 0.11);
+  --kp-accent-container: #CCFBF1;
+  --kp-on-accent: #FFFFFF;
+  --kp-on-accent-container: #042F2E;
+}
+
+[data-accent="amber"] {
+  --kp-accent: #B45309;
+  --kp-accent-hover: #92400E;
+  --kp-accent-soft: rgba(180, 83, 9, 0.12);
+  --kp-accent-container: #FEF3C7;
+  --kp-on-accent: #FFFFFF;
+  --kp-on-accent-container: #451A03;
+}
+
+/* ===== 深色模式语义文字与强调色适配 ===== */
+[data-theme="dark"] {
+  --kp-success-bg: rgba(34, 197, 94, 0.16);
+  --kp-success-text: #86EFAC;
+
+  --kp-warning-bg: rgba(245, 158, 11, 0.18);
+  --kp-warning-text: #FCD34D;
+
+  --kp-danger-bg: rgba(239, 68, 68, 0.18);
+  --kp-danger-text: #FCA5A5;
+
+  --kp-info-bg: rgba(56, 189, 248, 0.18);
+  --kp-info-text: #7DD3FC;
+
+  --kp-accent: #D0D7E2;
+  --kp-accent-hover: #E2E8F0;
+  --kp-accent-soft: rgba(208, 215, 226, 0.14);
+  --kp-accent-container: #2D333B;
+  --kp-on-accent: #111315;
+  --kp-on-accent-container: #EDF2F7;
+}
+
+[data-theme="dark"][data-accent="emerald"] {
+  --kp-accent: #4ADE80;
+  --kp-accent-hover: #86EFAC;
+  --kp-accent-soft: rgba(74, 222, 128, 0.15);
+  --kp-accent-container: #123822;
+  --kp-on-accent: #052E16;
+  --kp-on-accent-container: #BBF7D0;
+}
+
+[data-theme="dark"][data-accent="cobalt"] {
+  --kp-accent: #60A5FA;
+  --kp-accent-hover: #93C5FD;
+  --kp-accent-soft: rgba(96, 165, 250, 0.15);
+  --kp-accent-container: #172B4D;
+  --kp-on-accent: #0B1933;
+  --kp-on-accent-container: #DBEAFE;
+}
+
+[data-theme="dark"][data-accent="teal"] {
+  --kp-accent: #2DD4BF;
+  --kp-accent-hover: #5EEAD4;
+  --kp-accent-soft: rgba(45, 212, 191, 0.15);
+  --kp-accent-container: #103835;
+  --kp-on-accent: #042F2E;
+  --kp-on-accent-container: #CCFBF1;
+}
+
+[data-theme="dark"][data-accent="amber"] {
+  --kp-accent: #FBBF24;
+  --kp-accent-hover: #FCD34D;
+  --kp-accent-soft: rgba(251, 191, 36, 0.16);
+  --kp-accent-container: #3D2808;
+  --kp-on-accent: #291802;
+  --kp-on-accent-container: #FEF3C7;
+}

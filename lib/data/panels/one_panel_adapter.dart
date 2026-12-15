@@ -80,7 +80,7 @@ class OnePanelSession implements PanelSession {
     final stopwatch = Stopwatch()..start();
     try {
       final response = await client.get<dynamic>(
-        ApiConstants.buildApiPath(ApiPaths.dashboardBaseOs),
+        ApiConstants.buildApiPath('/dashboard/base/os'),
         options: Options(extra: {RetryInterceptor.disableRetryKey: true}),
       );
 

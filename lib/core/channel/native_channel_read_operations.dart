@@ -3,18 +3,20 @@ import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
+import '../network/api_timeout_policy.dart';
+import '../network/network_exceptions.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../data/models/logs_models.dart';
 import '../../data/models/task_log_models.dart';
-import '../../features/firewall/firewall_service.dart';
-import '../../features/firewall/firewall_v2_service.dart';
-import '../../features/logs/services/logs_service.dart';
-import '../../features/openresty/services/openresty_service.dart';
-import '../../features/script_library/services/script_library_service.dart';
+import '../../data/repositories/firewall_repository.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
+import 'package:onepanel_client/core/services/logs/logs_service.dart';
+import 'package:onepanel_client/core/services/openresty/openresty_service.dart';
+import 'package:onepanel_client/core/services/script_library/script_library_service.dart';
 import '../../data/models/script_library_models.dart';
-import '../../features/settings/panel_ssl/services/panel_ssl_service.dart';
-import '../../features/ssh/services/ssh_service.dart';
-import '../../features/websites/services/website_certificate_service.dart';
+import 'package:onepanel_client/core/services/settings/panel_ssl_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
+import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import '../services/logger/logger_service.dart';
 import 'native_firewall_payloads.dart';
 
@@ -43,7 +45,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get operation logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get operation logs for native: $e');
       return [];
     }
   }
@@ -67,7 +69,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get login logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get login logs for native: $e');
       return [];
     }
   }
@@ -77,7 +79,7 @@ class NativeChannelOperationsReadHandlers {
     try {
       return await LogsService().loadSystemLogFiles();
     } catch (e) {
-      appLogger.e('Failed to get system log files for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get system log files for native: $e');
       return <String>[];
     }
   }
@@ -95,7 +97,7 @@ class NativeChannelOperationsReadHandlers {
       );
       return {'lines': response.lines, 'totalLines': response.totalLines};
     } catch (e) {
-      appLogger.e('Failed to get system log content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get system log content for native: $e');
       return {'lines': <String>[], 'totalLines': 0};
     }
   }
@@ -129,7 +131,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get task logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get task logs for native: $e');
       return [];
     }
   }
@@ -157,7 +159,7 @@ class NativeChannelOperationsReadHandlers {
         'end': response.end,
       };
     } catch (e) {
-      appLogger.e('Failed to get task log content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get task log content for native: $e');
       return {'lines': <String>[], 'taskStatus': ''};
     }
   }
@@ -173,11 +175,13 @@ class NativeChannelOperationsReadHandlers {
       final response = await client.post<Map<String, dynamic>>(
         ApiConstants.buildApiPath('/hosts/ssh/search'),
         data: const <String, dynamic>{},
-        options: Options(receiveTimeout: const Duration(minutes: 6)),
+        options: Options(
+          receiveTimeout: ApiTimeoutPolicy.nativeSystemStatusReceive,
+        ),
       );
       return ApiResponseParser.asMap(response.data);
     } catch (e) {
-      appLogger.e('Failed to get ssh info for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get ssh info for native: $e');
       return <String, dynamic>{'loadFailed': true};
     }
   }
@@ -187,7 +191,7 @@ class NativeChannelOperationsReadHandlers {
     try {
       return await SSHService().loadRawConfig();
     } catch (e) {
-      appLogger.e('Failed to get ssh config for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get ssh config for native: $e');
       return '';
     }
   }
@@ -205,10 +209,10 @@ class NativeChannelOperationsReadHandlers {
         'configContent': snapshot.configContent,
       };
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
-        appLogger.i('getOpenrestySnapshot skipped: No active server configured.');
+      if (e is NoServerConfiguredException) {
+        appLogger.iWithPackage('core.channel', 'getOpenrestySnapshot skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get openresty snapshot for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get openresty snapshot for native: $e');
       }
       return <String, dynamic>{};
     }
@@ -222,11 +226,11 @@ class NativeChannelOperationsReadHandlers {
       final info = await PanelSslService().getSslInfo();
       return {'enabled': info.isNotEmpty, ...info};
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
-        appLogger.i('getPanelSslInfo skipped: No active server configured.');
+      if (e is NoServerConfiguredException) {
+        appLogger.iWithPackage('core.channel', 'getPanelSslInfo skipped: No active server configured.');
         return <String, dynamic>{};
       }
-      appLogger.e('Failed to get panel ssl info for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get panel ssl info for native: $e');
       return null;
     }
   }
@@ -256,7 +260,7 @@ class NativeChannelOperationsReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get website certificates for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website certificates for native: $e');
       return [];
     }
   }
@@ -289,10 +293,10 @@ class NativeChannelOperationsReadHandlers {
           .toList();
       return result;
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
-        appLogger.i('getScripts skipped: No active server configured.');
+      if (e is NoServerConfiguredException) {
+        appLogger.iWithPackage('core.channel', 'getScripts skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get scripts for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get scripts for native: $e');
       }
       return [];
     }
@@ -332,23 +336,23 @@ class NativeChannelOperationsReadHandlers {
 
   /// V2 转发分区：基础信息与结构化转发规则。
   static Future<dynamic> getFirewallV2Forward(dynamic arguments) async {
-    final service = FirewallV2Service();
-    final base = await service.loadForwardBase();
-    final rules = await service.searchForwardRules(pageSize: 100);
+    final repository = FirewallRepository();
+    final base = await repository.loadForwardBase();
+    final rules = await repository.searchForwardRules(pageSize: 100);
     return firewallForwardPayload(base, rules);
   }
 
   /// V2 Docker 分区：基础信息、策略与发布端口。
   static Future<dynamic> getFirewallV2Docker(dynamic arguments) async {
-    final service = FirewallV2Service();
-    final ports = await service.loadDockerPorts();
-    final endpoints = await service.loadDockerEndpoints();
+    final repository = FirewallRepository();
+    final ports = await repository.loadDockerPorts();
+    final endpoints = await repository.loadDockerEndpoints();
     return firewallDockerPayload(ports, endpoints);
   }
 
   /// V2 设置分区：配置、端口白名单与后端分组。
   static Future<dynamic> getFirewallV2Settings(dynamic arguments) async {
-    final settings = await FirewallV2Service().loadSettings();
+    final settings = await FirewallRepository().loadSettings();
     return firewallSettingsPayload(settings);
   }
 }

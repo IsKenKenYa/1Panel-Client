@@ -4,18 +4,18 @@ import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/website_template_models.dart';
-import 'package:onepanel_client/features/firewall/firewall_v2_service.dart';
+import 'package:onepanel_client/data/repositories/firewall_repository.dart';
+import 'package:onepanel_client/data/repositories/website_repository.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_page.dart';
 import 'package:onepanel_client/features/firewall/pages/firewall_v2_section_page.dart';
 import 'package:onepanel_client/features/firewall/providers/firewall_v2_provider.dart';
 import 'package:onepanel_client/features/firewall/widgets/firewall_v2_data_view.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/features/websites/pages/website_template_form_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_template_output_create_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_template_outputs_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_templates_page.dart';
 import 'package:onepanel_client/features/websites/providers/website_template_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_template_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 void _noop() {}
@@ -32,8 +32,8 @@ class _FakeCurrentServerController extends CurrentServerController {
   bool get hasServer => true;
 }
 
-class _FakeWebsiteTemplateService extends WebsiteTemplateService {
-  _FakeWebsiteTemplateService() : super(api: null);
+class _FakeWebsiteTemplateRepository extends WebsiteRepository {
+  _FakeWebsiteTemplateRepository();
 
   @override
   Future<PageResult<WebsiteTemplateDto>> searchTemplates({
@@ -109,11 +109,9 @@ class _FakeWebsiteTemplateService extends WebsiteTemplateService {
   Future<void> deleteOutput(int id) async {}
 }
 
-class _FakeFirewallV2Service extends FirewallV2Service {
-  _FakeFirewallV2Service() : super(api: null);
-
+class _FakeFirewallRepository extends FirewallRepository {
   @override
-  Future<Map<String, dynamic>> loadSettings() async =>
+  Future<Map<String, dynamic>> loadSettings({bool forceRefresh = false}) async =>
       <String, dynamic>{'ipv6Enabled': true, 'panelPort': '26314'};
 
   @override
@@ -121,26 +119,35 @@ class _FakeFirewallV2Service extends FirewallV2Service {
     int page = 1,
     int pageSize = 20,
     String? info,
+    bool forceRefresh = false,
   }) async =>
       <String, dynamic>{'total': 2, 'items': <dynamic>[]};
 
   @override
-  Future<Map<String, dynamic>> loadForwardBase() async =>
+  Future<Map<String, dynamic>> loadForwardBase({
+    bool forceRefresh = false,
+  }) async =>
       <String, dynamic>{'isActive': true};
 
   @override
   Future<Map<String, dynamic>> searchForwardRules({
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) async =>
       <String, dynamic>{'total': 1, 'items': <dynamic>[]};
 
   @override
-  Future<Map<String, dynamic>> loadDockerPorts() async =>
+  Future<Map<String, dynamic>> loadDockerPorts({
+    bool forceRefresh = false,
+  }) async =>
       <String, dynamic>{'base': <String, dynamic>{'isActive': true}};
 
   @override
-  Future<List<dynamic>> loadDockerEndpoints() async => <dynamic>[];
+  Future<List<dynamic>> loadDockerEndpoints({
+    bool forceRefresh = false,
+  }) async =>
+      <dynamic>[];
 }
 
 Widget _wrap(Widget child) {
@@ -161,7 +168,7 @@ Widget _wrap(Widget child) {
 void main() {
   testWidgets('WebsiteTemplatesPage renders template list', (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
     await provider.loadTemplates();
 
@@ -180,7 +187,7 @@ void main() {
 
   testWidgets('WebsiteTemplateFormPage renders create fields', (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
 
     await tester.pumpWidget(
@@ -199,7 +206,7 @@ void main() {
   testWidgets('WebsiteTemplateOutputsPage renders output list',
       (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
     await provider.loadOutputs();
 
@@ -219,7 +226,7 @@ void main() {
   testWidgets('WebsiteTemplateOutputCreatePage renders generate form',
       (tester) async {
     final provider = WebsiteTemplateProvider(
-      service: _FakeWebsiteTemplateService(),
+      repository: _FakeWebsiteTemplateRepository(),
     );
 
     await tester.pumpWidget(
@@ -243,7 +250,7 @@ void main() {
   });
 
   testWidgets('FirewallV2SectionPage renders settings data', (tester) async {
-    final provider = FirewallV2Provider(service: _FakeFirewallV2Service());
+    final provider = FirewallV2Provider(repository: _FakeFirewallRepository());
     await provider.loadSettings();
 
     await tester.pumpWidget(

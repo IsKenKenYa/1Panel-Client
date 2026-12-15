@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -22,12 +26,8 @@ void main() {
   });
 
   group('1Panel设置编辑能力测试', () {
-    test('1. 测试终端设置更新接口 - /core/settings/terminal/update', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('1. 测试终端设置更新接口 - /core/settings/terminal/update',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -62,12 +62,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('2. 测试系统升级接口 - /core/settings/upgrade', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('2. 测试系统升级接口 - /core/settings/upgrade',
+        skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -95,12 +91,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('3. 测试绑定地址更新接口 - /core/settings/bind/update', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('3. 测试绑定地址更新接口 - /core/settings/bind/update',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -130,12 +122,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('5. 测试API密钥接口 - /core/settings/api/config/update', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('5. 测试API密钥接口 - /core/settings/api/config/update',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -165,12 +153,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('6. 测试快照创建接口', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('6. 测试快照创建接口', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -206,12 +189,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('7. 总结：哪些接口可用', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('7. 总结：哪些接口可用', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

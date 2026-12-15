@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import '../config/api_config.dart';
 import '../config/api_constants.dart';
+import 'api_timeout_policy.dart';
+import 'network_exceptions.dart';
 import 'onepanel_auth_headers.dart';
 
 class OnePanelWebSocketConnector {
@@ -30,9 +32,9 @@ class OnePanelWebSocketConnector {
       }
       final server = config ?? await ApiConfigManager.getCurrentConfig();
       if (_generation != generation) return null;
-      if (server == null) throw StateError('No API config available');
+      if (server == null) throw const NoServerConfiguredException();
       server.requireOnePanel();
-      const timeout = Duration(seconds: ApiConstants.connectTimeout);
+      const timeout = ApiTimeoutPolicy.defaultConnect;
       final client = HttpClient()..connectionTimeout = timeout;
       _handshake = client;
       if (server.allowInsecureTls) {

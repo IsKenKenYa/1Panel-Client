@@ -8,20 +8,30 @@ part of 'model_downloader_models.dart';
 
 FeaturedModel _$FeaturedModelFromJson(Map<String, dynamic> json) =>
     FeaturedModel(
-      key: json['key'] as String,
-      repoID: json['repoID'] as String,
-      family: json['family'] as String,
-      architecture: json['architecture'] as String,
-      backboneParams: json['backboneParams'] as String,
-      activeParams: json['activeParams'] as String,
-      engram: json['engram'] as String,
-      weightGB: (json['weightGB'] as num).toDouble(),
-      sources: (json['sources'] as List<dynamic>)
-          .map((e) => e as String)
-          .toList(),
-      sourceModelIds: Map<String, String>.from(json['sourceModelIds'] as Map),
-      description: Map<String, String>.from(json['description'] as Map),
-      sort: (json['sort'] as num).toInt(),
+      key: json['key'] as String? ?? '',
+      repoID: json['repoID'] as String? ?? '',
+      family: json['family'] as String? ?? '',
+      architecture: json['architecture'] as String? ?? '',
+      backboneParams: json['backboneParams'] as String? ?? '',
+      activeParams: json['activeParams'] as String? ?? '',
+      engram: json['engram'] as String? ?? '',
+      weightGB: (json['weightGB'] as num?)?.toDouble() ?? 0,
+      sources:
+          (json['sources'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
+      sourceModelIds:
+          (json['sourceModelIds'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, e as String),
+          ) ??
+          {},
+      description:
+          (json['description'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, e as String),
+          ) ??
+          {},
+      sort: (json['sort'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$FeaturedModelToJson(FeaturedModel instance) =>
@@ -42,13 +52,17 @@ Map<String, dynamic> _$FeaturedModelToJson(FeaturedModel instance) =>
 
 FeaturedModelPage _$FeaturedModelPageFromJson(Map<String, dynamic> json) =>
     FeaturedModelPage(
-      items: (json['items'] as List<dynamic>)
-          .map((e) => FeaturedModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      total: (json['total'] as num).toInt(),
-      families: (json['families'] as List<dynamic>)
-          .map((e) => e as String)
-          .toList(),
+      items:
+          (json['items'] as List<dynamic>?)
+              ?.map((e) => FeaturedModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      total: (json['total'] as num?)?.toInt() ?? 0,
+      families:
+          (json['families'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$FeaturedModelPageToJson(FeaturedModelPage instance) =>
@@ -76,12 +90,12 @@ Map<String, dynamic> _$FeaturedModelSearchToJson(
 };
 
 ModelItem _$ModelItemFromJson(Map<String, dynamic> json) => ModelItem(
-  repoID: json['repoID'] as String,
-  name: json['name'] as String,
-  downloads: (json['downloads'] as num).toInt(),
-  likes: (json['likes'] as num).toInt(),
-  size: (json['size'] as num).toInt(),
-  sizeFormatted: json['sizeFormatted'] as String,
+  repoID: json['repoID'] as String? ?? '',
+  name: json['name'] as String? ?? '',
+  downloads: (json['downloads'] as num?)?.toInt() ?? 0,
+  likes: (json['likes'] as num?)?.toInt() ?? 0,
+  size: (json['size'] as num?)?.toInt() ?? 0,
+  sizeFormatted: json['sizeFormatted'] as String? ?? '',
 );
 
 Map<String, dynamic> _$ModelItemToJson(ModelItem instance) => <String, dynamic>{
@@ -111,9 +125,9 @@ Map<String, dynamic> _$ModelSearchToJson(ModelSearch instance) =>
     };
 
 ModelFile _$ModelFileFromJson(Map<String, dynamic> json) => ModelFile(
-  name: json['name'] as String,
-  size: (json['size'] as num).toInt(),
-  sizeFormatted: json['sizeFormatted'] as String,
+  name: json['name'] as String? ?? '',
+  size: (json['size'] as num?)?.toInt() ?? 0,
+  sizeFormatted: json['sizeFormatted'] as String? ?? '',
 );
 
 Map<String, dynamic> _$ModelFileToJson(ModelFile instance) => <String, dynamic>{
@@ -123,16 +137,18 @@ Map<String, dynamic> _$ModelFileToJson(ModelFile instance) => <String, dynamic>{
 };
 
 ModelInfo _$ModelInfoFromJson(Map<String, dynamic> json) => ModelInfo(
-  repoID: json['repoID'] as String,
-  name: json['name'] as String,
-  downloads: (json['downloads'] as num).toInt(),
-  likes: (json['likes'] as num).toInt(),
-  size: (json['size'] as num).toInt(),
-  sizeFormatted: json['sizeFormatted'] as String,
-  modelCard: json['modelCard'] as String,
-  files: (json['files'] as List<dynamic>)
-      .map((e) => ModelFile.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  repoID: json['repoID'] as String? ?? '',
+  name: json['name'] as String? ?? '',
+  downloads: (json['downloads'] as num?)?.toInt() ?? 0,
+  likes: (json['likes'] as num?)?.toInt() ?? 0,
+  size: (json['size'] as num?)?.toInt() ?? 0,
+  sizeFormatted: json['sizeFormatted'] as String? ?? '',
+  modelCard: json['modelCard'] as String? ?? '',
+  files:
+      (json['files'] as List<dynamic>?)
+          ?.map((e) => ModelFile.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
 );
 
 Map<String, dynamic> _$ModelInfoToJson(ModelInfo instance) => <String, dynamic>{
@@ -170,15 +186,15 @@ Map<String, dynamic> _$ModelDownloadToJson(ModelDownload instance) =>
 
 LocalModelItem _$LocalModelItemFromJson(Map<String, dynamic> json) =>
     LocalModelItem(
-      name: json['name'] as String,
-      repoID: json['repoID'] as String,
-      revision: json['revision'] as String,
-      downloadType: json['downloadType'] as String,
-      source: json['source'] as String,
-      path: json['path'] as String,
-      size: (json['size'] as num).toInt(),
-      sizeFormatted: json['sizeFormatted'] as String,
-      createdAt: json['createdAt'] as String,
+      name: json['name'] as String? ?? '',
+      repoID: json['repoID'] as String? ?? '',
+      revision: json['revision'] as String? ?? '',
+      downloadType: json['downloadType'] as String? ?? '',
+      source: json['source'] as String? ?? '',
+      path: json['path'] as String? ?? '',
+      size: (json['size'] as num?)?.toInt() ?? 0,
+      sizeFormatted: json['sizeFormatted'] as String? ?? '',
+      createdAt: json['createdAt'] as String? ?? '',
     );
 
 Map<String, dynamic> _$LocalModelItemToJson(LocalModelItem instance) =>
@@ -227,24 +243,24 @@ Map<String, dynamic> _$LocalModelDeleteToJson(LocalModelDelete instance) =>
 ModelDownloadTaskItem _$ModelDownloadTaskItemFromJson(
   Map<String, dynamic> json,
 ) => ModelDownloadTaskItem(
-  id: (json['id'] as num).toInt(),
-  modelName: json['modelName'] as String,
-  repoID: json['repoID'] as String,
-  revision: json['revision'] as String,
-  downloadType: json['downloadType'] as String,
-  source: json['source'] as String,
-  status: json['status'] as String,
-  progress: (json['progress'] as num).toDouble(),
-  downloadedSize: (json['downloadedSize'] as num).toInt(),
-  totalSize: (json['totalSize'] as num).toInt(),
-  targetDir: json['targetDir'] as String,
+  id: (json['id'] as num?)?.toInt() ?? 0,
+  modelName: json['modelName'] as String? ?? '',
+  repoID: json['repoID'] as String? ?? '',
+  revision: json['revision'] as String? ?? '',
+  downloadType: json['downloadType'] as String? ?? '',
+  source: json['source'] as String? ?? '',
+  status: json['status'] as String? ?? '',
+  progress: (json['progress'] as num?)?.toDouble() ?? 0,
+  downloadedSize: (json['downloadedSize'] as num?)?.toInt() ?? 0,
+  totalSize: (json['totalSize'] as num?)?.toInt() ?? 0,
+  targetDir: json['targetDir'] as String? ?? '',
   errorMessage: json['errorMessage'] as String?,
   createdAt: json['createdAt'] as String?,
   startedAt: json['startedAt'] as String?,
   completedAt: json['completedAt'] as String?,
-  canCancel: json['canCancel'] as bool,
-  canRetry: json['canRetry'] as bool,
-  canRemoveRecord: json['canRemoveRecord'] as bool,
+  canCancel: json['canCancel'] as bool? ?? false,
+  canRetry: json['canRetry'] as bool? ?? false,
+  canRemoveRecord: json['canRemoveRecord'] as bool? ?? false,
   localModel: json['localModel'] == null
       ? null
       : LocalModelItem.fromJson(json['localModel'] as Map<String, dynamic>),

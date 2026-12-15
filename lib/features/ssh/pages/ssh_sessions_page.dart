@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/ssh_session_models.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/features/ssh/providers/ssh_sessions_provider.dart';
 import 'package:onepanel_client/features/ssh/widgets/ssh_section_nav_widget.dart';
 import 'package:onepanel_client/features/ssh/widgets/ssh_session_card_widget.dart';
@@ -45,38 +46,42 @@ class _SshSessionsPageState extends State<SshSessionsPage> {
           body: PageVisibilityListener(
             key: ValueKey(connection),
             onChanged: provider.setPageVisible,
-            child: Column(
-              children: <Widget>[
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: SshSectionNavWidget(currentRoute: '/ssh/sessions'),
-                ),
-                Expanded(
-                  child: AsyncStatePageBodyWidget(
-                    isLoading: provider.isLoading,
-                    isEmpty: provider.isEmpty,
-                    errorMessage: provider.errorMessage,
-                    onRetry: provider.load,
-                    emptyTitle: l10n.sshSessionsEmptyTitle,
-                    emptyDescription: l10n.sshSessionsEmptyDescription,
-                    child: RefreshIndicator(
-                      onRefresh: provider.refresh,
-                      child: ListView.separated(
-                        padding: AppDesignTokens.cardPadding,
-                        itemCount: provider.items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = provider.items[index];
-                          return SshSessionCardWidget(
-                            item: item,
-                            onDisconnect: () => _disconnect(item),
-                          );
-                        },
+            child: AdaptiveWidthContainer(
+              maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+              child: Column(
+                children: <Widget>[
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: SshSectionNavWidget(currentRoute: '/ssh/sessions'),
+                  ),
+                  Expanded(
+                    child: AsyncStatePageBodyWidget(
+                      isLoading: provider.isLoading,
+                      isEmpty: provider.isEmpty,
+                      errorMessage: provider.errorMessage,
+                      onRetry: provider.load,
+                      emptyTitle: l10n.sshSessionsEmptyTitle,
+                      emptyDescription: l10n.sshSessionsEmptyDescription,
+                      child: RefreshIndicator(
+                        onRefresh: provider.refresh,
+                        child: ListView.separated(
+                          padding: AppDesignTokens.scrollPagePadding(context),
+                          itemCount: provider.items.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final item = provider.items[index];
+                            return SshSessionCardWidget(
+                              item: item,
+                              onDisconnect: () => _disconnect(item),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

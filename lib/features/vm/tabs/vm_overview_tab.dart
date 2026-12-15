@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
-import 'package:onepanel_client/features/vm/vm_status.dart';
+import 'package:onepanel_client/core/services/vm/vm_status.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_orphan_dialog.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_storage_usage.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';
@@ -23,7 +23,7 @@ class VmOverviewTab extends StatelessWidget {
     if (provider.vmState.error != null && provider.vms.isEmpty) {
       return ModuleErrorStateWidget(
         message: provider.vmState.error,
-        onRetry: provider.loadVms,
+        onRetry: () => provider.loadVms(forceRefresh: true),
       );
     }
 
@@ -66,8 +66,9 @@ class VmOverviewTab extends StatelessWidget {
           action: IconButton(
             icon: const Icon(Icons.refresh_outlined),
             tooltip: l10n.commonRefresh,
-            onPressed:
-                provider.storageState.isLoading ? null : provider.loadStorages,
+            onPressed: provider.storageState.isLoading
+                ? null
+                : () => provider.loadStorages(forceRefresh: true),
           ),
           children: <Widget>[
             if (provider.storages.isEmpty)

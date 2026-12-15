@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 void main() {
   group('通用模型测试', () {
@@ -109,6 +110,16 @@ void main() {
 
         expect(result.items, isEmpty);
         expect(result.total, equals(0));
+      });
+
+      test('空分页兜底函数给出统一的默认页信息', () {
+        final result = emptyPageResult<int>();
+
+        expect(result.items, isEmpty);
+        expect(result.total, equals(0));
+        expect(result.page, equals(1));
+        expect(result.pageSize, equals(20));
+        expect(result.totalPages, equals(1));
       });
     });
 

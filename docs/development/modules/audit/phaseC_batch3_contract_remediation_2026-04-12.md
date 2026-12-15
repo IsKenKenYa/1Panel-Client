@@ -25,7 +25,7 @@ Selected high-confidence batch scope:
 ## 2) Test Case Design
 
 - Added contract red/green suite:
-  - `test/api_client/phaseC_batch3_contract_alignment_test.dart`
+  - `test/api_client/phase_c_batch3_contract_alignment_test.dart`
 - Cases: 7
   - 3 method-alignment checks
   - 4 required-body checks
@@ -33,7 +33,7 @@ Selected high-confidence batch scope:
 ## 3) Red Test Execution
 
 Command:
-- `flutter test test/api_client/phaseC_batch3_contract_alignment_test.dart`
+- `flutter test test/api_client/phase_c_batch3_contract_alignment_test.dart`
 
 Red result:
 - `0 passed, 7 failed`
@@ -61,7 +61,7 @@ Updated files:
 ## 5) Unit Test Green Verification
 
 Target suite command:
-- `flutter test test/api_client/phaseC_batch3_contract_alignment_test.dart`
+- `flutter test test/api_client/phase_c_batch3_contract_alignment_test.dart`
 
 Result:
 - `7 passed, 0 failed`

@@ -9,9 +9,9 @@ import 'package:onepanel_client/features/logs/widgets/logs_login_tab_widget.dart
 import 'package:onepanel_client/features/logs/widgets/logs_operation_tab_widget.dart';
 import 'package:onepanel_client/features/logs/widgets/logs_system_tab_widget.dart';
 import 'package:onepanel_client/features/logs/widgets/logs_task_tab_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:provider/provider.dart';
 
 class LogsCenterPage extends StatefulWidget {
@@ -73,23 +73,30 @@ class _LogsCenterPageState extends State<LogsCenterPage> {
       child: ServerAwarePageScaffold(
         title: l10n.operationsLogsTitle,
         onServerChanged: _loadAll,
-        body: Column(
-          children: <Widget>[
-            Material(
-              color: Theme.of(context).colorScheme.surface,
-              child: TabBar(
-                isScrollable: true,
-                tabs: <Tab>[
-                  Tab(text: l10n.logsCenterTabOperation),
-                  Tab(text: l10n.logsCenterTabLogin),
-                  Tab(text: l10n.logsCenterTabTask),
-                  Tab(text: l10n.logsCenterTabSystem),
-                  Tab(text: l10n.logsCenterTabWebsite),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.commonRefresh,
+            icon: const Icon(Icons.refresh_outlined),
+            onPressed: _loadAll,
+          ),
+        ],
+        bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          indicatorPadding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: 6,
+          ),
+          tabs: <Tab>[
+            Tab(text: l10n.logsCenterTabOperation),
+            Tab(text: l10n.logsCenterTabLogin),
+            Tab(text: l10n.logsCenterTabTask),
+            Tab(text: l10n.logsCenterTabSystem),
+            Tab(text: l10n.logsCenterTabWebsite),
+          ],
+        ),
+        body: TabBarView(
                 children: <Widget>[
                   Consumer<LogsProvider>(
                     builder: (context, provider, _) => LogsOperationTabWidget(
@@ -120,9 +127,6 @@ class _LogsCenterPageState extends State<LogsCenterPage> {
                   const WebsiteLogTabWidget(),
                 ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

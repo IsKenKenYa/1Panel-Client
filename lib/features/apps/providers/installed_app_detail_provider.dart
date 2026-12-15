@@ -5,8 +5,8 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/app_config_models.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/data/models/container_models.dart';
-import 'package:onepanel_client/features/apps/app_service.dart';
-import 'package:onepanel_client/features/containers/container_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
+import 'package:onepanel_client/core/services/containers/container_service.dart';
 
 class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   final AppService _appService;
@@ -54,6 +54,7 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
     await refresh();
   }
 
+  /// 重新读取详情各分区数据，绕过只读缓存。
   Future<void> refresh() async {
     if (isDisposed) return;
     
@@ -67,7 +68,10 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
 
     try {
       if (_appInfo == null && _appId != null) {
-        _appInfo = await _appService.getAppInstallInfo(_appId!);
+        _appInfo = await _appService.getAppInstallInfo(
+          _appId!,
+          forceRefresh: true,
+        );
         if (isDisposed) return;
       }
 
@@ -89,6 +93,7 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
             _appInfo!.appId!.toString(),
             version,
             type,
+            forceRefresh: true,
           );
           if (isDisposed) return;
         } catch (e) {
@@ -105,7 +110,10 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
 
       if (_appInfo!.appKey != null && _appInfo!.appKey!.isNotEmpty) {
         try {
-          _services = await _appService.getAppServices(_appInfo!.appKey!);
+          _services = await _appService.getAppServices(
+            _appInfo!.appKey!,
+            forceRefresh: true,
+          );
           if (isDisposed) return;
         } catch (e) {
           if (!isDisposed) {
@@ -122,8 +130,10 @@ class InstalledAppDetailProvider extends ChangeNotifier with SafeChangeNotifier 
 
       if (_appInfo!.id != null) {
         try {
-          _appConfig =
-              await _appService.getAppInstallParams(_appInfo!.id.toString());
+          _appConfig = await _appService.getAppInstallParams(
+            _appInfo!.id.toString(),
+            forceRefresh: true,
+          );
           if (isDisposed) return;
         } catch (e) {
           if (!isDisposed) {

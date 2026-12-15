@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/core/services/runtimes/node_runtime_service.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
 import 'package:onepanel_client/data/repositories/runtime_repository.dart';
-import 'package:onepanel_client/features/runtimes/services/node_runtime_service.dart';
 
 class _FakeRuntimeRepository extends RuntimeRepository {
   int? requestedRuntimeId;

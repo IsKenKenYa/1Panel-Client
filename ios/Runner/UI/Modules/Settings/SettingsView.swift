@@ -96,6 +96,21 @@ struct SettingsView: View {
             }
 
             Section(translations.get("settingsAbout", fallback: "About")) {
+                Button {
+                    viewModel.checkForUpdates()
+                } label: {
+                    HStack {
+                        Text(translations.get("appUpdateCheck",
+                                              fallback: "Check for updates"))
+                        Spacer()
+                        if viewModel.isCheckingUpdate {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
                 HStack {
                     Text(translations.get("appInfoVersion", fallback: "Version"))
                     Spacer()
@@ -135,6 +150,17 @@ struct SettingsView: View {
         .navigationTitle(translations.get("navSettings", fallback: "Settings"))
         .onAppear {
             applyLaunchHook()
+        }
+        .alert(
+            translations.get("appUpdateCheck", fallback: "Check for updates"),
+            isPresented: Binding(
+                get: { viewModel.updateMessage != nil },
+                set: { if !$0 { viewModel.updateMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.updateMessage ?? "")
         }
     }
 

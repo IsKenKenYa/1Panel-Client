@@ -4,9 +4,6 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'macos_appearance_context_model.dart';
 
 /// MethodChannel bridge for reading macOS native appearance/material context.
-///
-/// This wraps native calls so shell UI can adapt blur/transparency values with
-/// safe fallbacks when channel access fails.
 class MacosAppearanceChannel {
   const MacosAppearanceChannel._();
 
@@ -31,5 +28,22 @@ class MacosAppearanceChannel {
       );
       return MacosAppearanceContextModel.fallback;
     }
+  }
+
+  /// 监听原生外观与无障碍设置变化，传出最新上下文。
+  static void setAppearanceChangedHandler(
+    ValueChanged<MacosAppearanceContextModel>? handler,
+  ) {
+    if (handler == null) {
+      _channel.setMethodCallHandler(null);
+      return;
+    }
+    _channel.setMethodCallHandler((call) async {
+      if (call.method != 'appearanceChanged') return;
+      final data = call.arguments;
+      if (data is Map) {
+        handler(MacosAppearanceContextModel.fromMap(data));
+      }
+    });
   }
 }

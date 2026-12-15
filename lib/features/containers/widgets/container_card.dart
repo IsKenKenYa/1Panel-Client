@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/container_models.dart'
     hide Container;
+import 'package:onepanel_client/core/theme/metric_colors.dart';
 import 'package:onepanel_client/features/containers/container_status_labels.dart';
-import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 
 enum _ContainerContextAction {
   start,
@@ -188,6 +188,9 @@ class ContainerCard extends StatelessWidget {
     final ports = _formatPorts();
 
     return GestureDetector(
+      // 右键菜单只面向指针设备；卡片本身的点击语义由内层 InkWell 提供，
+      // 这里关掉语义，避免多出一个没有名称的可点击节点。
+      excludeFromSemantics: true,
       onSecondaryTapDown: (details) => _showContextMenu(
         context,
         details.globalPosition,
@@ -269,6 +272,7 @@ class ContainerCard extends StatelessWidget {
               // 更多菜单
               _MoreMenu(
                 l10n: l10n,
+                target: container.name,
                 onRename: onRename,
                 onUpgrade: onUpgrade,
                 onEdit: onEdit,
@@ -552,6 +556,7 @@ class _PortChip extends StatelessWidget {
 class _MoreMenu extends StatelessWidget {
   const _MoreMenu({
     required this.l10n,
+    required this.target,
     this.onRename,
     this.onUpgrade,
     this.onEdit,
@@ -561,6 +566,9 @@ class _MoreMenu extends StatelessWidget {
   });
 
   final dynamic l10n;
+
+  /// 容器名称，用于让读屏区分不同容器的操作菜单。
+  final String target;
   final VoidCallback? onRename;
   final VoidCallback? onUpgrade;
   final VoidCallback? onEdit;
@@ -571,7 +579,7 @@ class _MoreMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
-      tooltip: l10n.commonMore,
+      tooltip: l10n.commonActionsMenu(target),
       iconSize: 18,
       onSelected: (value) {
         if (value == 'rename') onRename?.call();
@@ -624,29 +632,43 @@ class _ActionButton extends StatelessWidget {
       message: label,
       child: Semantics(
         button: true,
-        label: label,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(7),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(7),
+          // 视觉尺寸保持紧凑，命中区补到 48x48 逻辑像素。
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: kMinInteractiveDimension,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: color, size: 14),
-                const SizedBox(width: 4),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.w500,
+            child: SizedBox(
+              height: kMinInteractiveDimension,
+              child: Center(
+                widthFactor: 1,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.09),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, color: color, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        label,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: color,
+                              fontWeight: FontWeight.w500,
+                            ),
                       ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
         ),

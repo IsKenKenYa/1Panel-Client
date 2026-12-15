@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -22,12 +26,7 @@ void main() {
   });
 
   group('SettingUpdate接口详细测试', () {
-    test('1. 获取所有可用设置字段', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('1. 获取所有可用设置字段', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -48,12 +47,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('2. 测试所有可能的key值', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('2. 测试所有可能的key值', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -109,12 +103,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('3. 测试不同的请求格式', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('3. 测试不同的请求格式', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -166,12 +155,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('4. 检查是否有其他更新接口', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('4. 检查是否有其他更新接口',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

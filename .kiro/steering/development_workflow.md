@@ -6,7 +6,7 @@ inclusion: auto
 
 > **强制规则以 `AGENTS.md` 为准**，其中「最高优先级执行规则」优先于本文全部内容。每次用户消息提到 AGENTS.md 时，必须重新阅读 `AGENTS.md` 全文。
 >
-> - 默认在当前分支直接修改与提交，新建分支必须得到用户明确同意；提交消息遵循 Conventional Commits 且必须包含 `scope`，按模块或类别分别提交。详见 `AGENTS.md`「分支、发布与 CI」与「提交与合并请求规范」。
+> - 默认在当前分支直接修改与提交，新建分支必须得到用户明确同意；提交消息遵循 Conventional Commits 且必须包含 `scope`，按模块或类别分别提交。提交头由 `core.hooksPath=.githooks` 的 `commit-msg` 钩子与 `dart run test/scripts/check_commit_messages.dart` 双重校验。详见 `AGENTS.md`「分支、发布与 CI」与「提交与合并请求规范」。
 > - 每次改动完成后自动执行完整测试闭环（理解需求 → 测试用例设计 → 自动化测试基线准备 → 功能开发 → 单元测试 → 集成测试 → 文档与基线回写 → 提交），迭代到门禁全部通过后按模块提交，未提交视同闭环未完成。详见 `AGENTS.md`「每次改动后的全自动测试闭环（强制）」。
 > - 开工前检索 `.agents/skills/`，与任务相关的技能必须使用，官方技能（Flutter/Dart、Android、HarmonyOS、Apple 官方集）优先；MCP server（dart 本地 + Google 文档检索，定义见 `.mcp.json`）按需接入、不强制安装，已接入时优先使用，登录见 `docs/development/developer_knowledge_mcp.md`。详见 `AGENTS.md`「技能与 MCP 工具（强制）」。
 
@@ -229,7 +229,7 @@ hflutter build hap --release
 - HarmonyOS 7 的 ArkUI 服务器、文件、容器、设置和模块入口复用 Dart 业务通道，完整功能页使用 Flutter 混合宿主；原生标题与悬浮底部导航使用 API26 沉浸光感。启动提示、引导与应用锁保持共享流程。
 - HarmonyOS 构建需要单独的 Flutter-OH SDK，当前基线 `3.44.9+ohos-1.0.0`；官方 Flutter 为 `3.44.9`。环境准备、版本线、参考文档见 `docs/development/harmonyos_build_and_sideload.md`。
 - 参与 HarmonyOS 开发必须自行安装 Flutter-OH 与 DevEco Studio 26.0.0，并配置 `DEVECO_SDK_HOME` 与 `hvigorw`、`ohpm`、`node`、`hdc` 路径；两套 SDK 不能共用同一份 `.dart_tool`。
-- Flutter 侧优先使用 `PlatformFileService`、`PlatformDiagnosticsService`、`PlatformDownloadService`、`PlatformMediaService` 等 facade，禁止在 UI/业务层直接使用 `MethodChannel`。
+- Flutter 侧优先使用 `PlatformFileService`、`PlatformDiagnosticsService`、`OhosDownloadService` 等 facade，禁止在 UI/业务层直接使用 `MethodChannel`。
 - ArkTS bridge 位于 `ohos/entry/src/main/ets/plugins/`，通道名为 `onepanel/ohos_platform`。
 - Windows 用户使用 Flutter-OH 的 `flutter.bat` 完整路径，不要求配置 `hflutter` shell 函数。
 - 排障时必须优先保留仓库 `pubspec.lock`，避免第三方包升级后触发 `TargetPlatform.ohos` 编译错误。

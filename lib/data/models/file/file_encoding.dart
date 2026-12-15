@@ -102,24 +102,57 @@ class FileConvertRequest extends Equatable {
 }
 
 class FileConvertLogRequest extends Equatable {
-  final String path;
+  final int page;
+  final int pageSize;
 
   const FileConvertLogRequest({
-    required this.path,
+    this.page = 1,
+    this.pageSize = 20,
   });
 
   factory FileConvertLogRequest.fromJson(Map<String, dynamic> json) {
     return FileConvertLogRequest(
-      path: json['path'] as String,
+      page: json['page'] as int? ?? 1,
+      pageSize: json['pageSize'] as int? ?? 20,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'path': path,
+      'page': page,
+      'pageSize': pageSize,
     };
   }
 
   @override
-  List<Object?> get props => [path];
+  List<Object?> get props => [page, pageSize];
+}
+
+class FileConvertLogEntry extends Equatable {
+  final String date;
+  final String type;
+  final String log;
+  final String status;
+  final String message;
+
+  const FileConvertLogEntry({
+    this.date = '',
+    this.type = '',
+    this.log = '',
+    this.status = '',
+    this.message = '',
+  });
+
+  factory FileConvertLogEntry.fromJson(Map<String, dynamic> json) {
+    return FileConvertLogEntry(
+      date: json['date'] as String? ?? '',
+      type: json['type'] as String? ?? '',
+      log: json['log'] as String? ?? '',
+      status: json['status'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+    );
+  }
+
+  @override
+  List<Object?> get props => [date, type, log, status, message];
 }

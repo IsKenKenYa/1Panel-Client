@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
+import 'package:onepanel_client/data/repositories/server_repository.dart';
 
 import '../config/api_config.dart';
 import '../services/app_preferences_service.dart';
 import '../services/logger/logger_service.dart';
-import '../../features/server/server_models.dart';
-import '../../features/server/server_repository.dart';
 import 'native_server_config.dart';
 
 /// 读通道连接与设置域：服务器列表、当前连接、界面渲染模式、语言与文案。
@@ -73,14 +73,15 @@ class NativeChannelCoreHandlers {
     if (locale.languageCode == 'zh') {
       arbPath = 'lib/l10n/app_zh.arb';
     }
-    appLogger.d('translations served for locale ${locale.languageCode}');
+    appLogger.dWithPackage('core.channel', 'translations served for locale ${locale.languageCode}');
     try {
       final jsonString = await rootBundle.loadString(arbPath);
-      final Map<String, dynamic> translations = jsonDecode(jsonString);
+      final Map<String, dynamic> translations =
+          jsonDecode(jsonString) as Map<String, dynamic>;
       translations.removeWhere((key, value) => key.startsWith('@'));
       return translations;
     } catch (e) {
-      appLogger.e('Failed to load translations: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to load translations: $e');
       return {};
     }
   }

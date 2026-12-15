@@ -49,23 +49,35 @@ extension _ContainersPageSections on _ContainersPageViewState {
   Widget _buildSectionContent(BuildContext context) {
     switch (_selectedSection) {
       case 'containers':
-        return Consumer<ContainersProvider>(
-          builder: (context, provider, child) {
+        return Selector<
+            ContainersProvider,
+            (List<ContainerInfo>, ContainersOverviewStats, bool, String?)>(
+          selector: (_, provider) {
             final data = provider.data;
-            if (provider.containersState.error != null &&
-                data.containers.isEmpty) {
+            final state = provider.containersState;
+            return (
+              data.containers,
+              data.containerStats,
+              state.isLoading,
+              state.error,
+            );
+          },
+          builder: (context, slice, child) {
+            final (containers, stats, isLoading, error) = slice;
+            final provider = context.read<ContainersProvider>();
+            if (error != null && containers.isEmpty) {
               return ModuleErrorStateWidget(
-                message: provider.containersState.error!,
+                message: error,
                 onRetry: provider.loadContainers,
               );
             }
-            if (provider.containersState.isLoading && data.containers.isEmpty) {
+            if (isLoading && containers.isEmpty) {
               return const ContainersLoadingView();
             }
             return ContainersTab(
-              containers: data.containers,
-              stats: data.containerStats,
-              isLoading: provider.containersState.isLoading,
+              containers: containers,
+              stats: stats,
+              isLoading: isLoading,
               showStatsHeader: false,
               onRefresh: provider.refresh,
               onStart: (name) => _handleContainerAction(

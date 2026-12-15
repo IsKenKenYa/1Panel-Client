@@ -1,15 +1,16 @@
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
+import 'package:onepanel_client/core/network/network_exceptions.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
+import 'package:onepanel_client/core/services/terminal/ws_terminal_transport.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/host_tree_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_session_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
-import 'package:onepanel_client/features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 
-import '../models/terminal_runtime_models.dart';
-import 'terminal_transport.dart';
-import 'ws_terminal_transport.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 
 class TerminalWorkbenchService {
   TerminalWorkbenchService({
@@ -80,7 +81,7 @@ class TerminalWorkbenchService {
   }) async {
     final config = await ApiConfigManager.getCurrentConfig();
     if (config == null) {
-      throw StateError('No API config available');
+      throw const NoServerConfiguredException();
     }
     return WebSocketTerminalTransport(
       config: config,

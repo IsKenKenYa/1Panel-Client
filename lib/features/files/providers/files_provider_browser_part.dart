@@ -196,10 +196,6 @@ extension FilesProviderBrowserMixin on FilesProvider {
   Future<String> getFileContent(String path) async =>
       _service.getFileContent(path);
 
-  Future<void> saveFileContent(String path, String content) async {
-    await _service.updateFileContent(path, content);
-  }
-
   Future<Map<String, String>> loadFileRemarks(List<String> paths) async {
     appLogger.dWithPackage(
         'files_provider', 'loadFileRemarks: paths=${paths.length}');
@@ -232,6 +228,13 @@ extension FilesProviderBrowserMixin on FilesProvider {
           error: e, stackTrace: stackTrace);
       rethrow;
     }
+  }
+
+  Future<List<FileConvertLogEntry>> loadConvertLogs({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    return _service.loadConvertLogs(page: page, pageSize: pageSize);
   }
 
   Future<void> convertFile(
@@ -341,6 +344,7 @@ extension FilesProviderBrowserMixin on FilesProvider {
     String name,
     String type, {
     String? secret,
+    String? taskId,
   }) async {
     appLogger.dWithPackage('files_provider',
         'compressFiles: 压缩${files.length}个文件到$dst/$name, type=$type');
@@ -351,6 +355,7 @@ extension FilesProviderBrowserMixin on FilesProvider {
         name: name,
         type: type,
         secret: secret,
+        taskId: taskId,
       );
       appLogger.iWithPackage('files_provider', 'compressFiles: 成功');
       await refresh();
@@ -361,13 +366,17 @@ extension FilesProviderBrowserMixin on FilesProvider {
     }
   }
 
+  Future<void> stopCompress(String taskId) async {
+    await _service.stopCompress(taskId);
+  }
+
   Future<void> extractFile(String path, String dst, String type,
-      {String? secret}) async {
+      {String? secret, String? taskId}) async {
     appLogger.dWithPackage(
         'files_provider', 'extractFile: 解压$path到$dst, type=$type');
     try {
       await _service.extractFile(
-          path: path, dst: dst, type: type, secret: secret);
+          path: path, dst: dst, type: type, secret: secret, taskId: taskId);
       appLogger.iWithPackage('files_provider', 'extractFile: 成功');
       await refresh();
     } catch (e, stackTrace) {
@@ -375,6 +384,10 @@ extension FilesProviderBrowserMixin on FilesProvider {
           error: e, stackTrace: stackTrace);
       rethrow;
     }
+  }
+
+  Future<void> stopDecompress(String taskId) async {
+    await _service.stopDecompress(taskId);
   }
 
   Future<FileSizeInfo> getFileSize(String path) async {

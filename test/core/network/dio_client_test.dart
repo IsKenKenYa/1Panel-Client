@@ -4,6 +4,7 @@ import 'dart:io' hide HttpException;
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_constants.dart';
+import 'package:onepanel_client/core/network/api_timeout_policy.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/core/network/network_exceptions.dart';
 
@@ -23,19 +24,19 @@ void main() {
       test('sets connect timeout', () {
         final client = DioClient();
         expect(client.dio.options.connectTimeout,
-            Duration(seconds: ApiConstants.connectTimeout));
+            ApiTimeoutPolicy.defaultConnect);
       });
 
       test('sets receive timeout', () {
         final client = DioClient();
         expect(client.dio.options.receiveTimeout,
-            Duration(seconds: ApiConstants.receiveTimeout));
+            ApiTimeoutPolicy.defaultReceive);
       });
 
       test('sets send timeout', () {
         final client = DioClient();
         expect(client.dio.options.sendTimeout,
-            Duration(seconds: ApiConstants.sendTimeout));
+            ApiTimeoutPolicy.defaultSend);
       });
 
       test('sets response type to json', () {
@@ -99,37 +100,37 @@ void main() {
     group('validateStatus', () {
       test('accepts 200', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(200), isTrue);
+        expect(client.dio.options.validateStatus(200), isTrue);
       });
 
       test('accepts 201', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(201), isTrue);
+        expect(client.dio.options.validateStatus(201), isTrue);
       });
 
       test('accepts 299', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(299), isTrue);
+        expect(client.dio.options.validateStatus(299), isTrue);
       });
 
       test('rejects 300', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(300), isFalse);
+        expect(client.dio.options.validateStatus(300), isFalse);
       });
 
       test('rejects 400', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(400), isFalse);
+        expect(client.dio.options.validateStatus(400), isFalse);
       });
 
       test('rejects 500', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(500), isFalse);
+        expect(client.dio.options.validateStatus(500), isFalse);
       });
 
       test('rejects null', () {
         final client = DioClient();
-        expect(client.dio.options.validateStatus!(null), isFalse);
+        expect(client.dio.options.validateStatus(null), isFalse);
       });
     });
 

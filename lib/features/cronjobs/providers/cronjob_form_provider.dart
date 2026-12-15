@@ -1,16 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
-import 'package:onepanel_client/core/services/file_save_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
 import 'package:onepanel_client/data/models/cronjob_record_models.dart';
 import 'package:onepanel_client/data/models/database_option_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
-import 'package:onepanel_client/features/cronjobs/models/cronjob_form_args.dart';
-import 'package:onepanel_client/features/cronjobs/models/cronjob_form_draft.dart';
-import 'package:onepanel_client/features/cronjobs/services/cronjob_form_service.dart';
+import 'package:onepanel_client/data/models/cronjob_form_args.dart';
+import 'package:onepanel_client/data/models/cronjob_form_draft.dart';
+import 'package:onepanel_client/core/services/cronjobs/cronjob_form_service.dart';
 
 class CronjobFormProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   CronjobFormProvider({
@@ -223,11 +222,6 @@ class CronjobFormProvider extends ChangeNotifier with SafeChangeNotifier, AsyncS
     notifyListeners();
   }
 
-  void updateScopes(List<String> scopes) {
-    _draft = _draft.copyWith(scopes: scopes);
-    notifyListeners();
-  }
-
   void updateBackupAccounts({
     List<int>? sourceAccountItems,
     int? downloadAccountID,
@@ -336,21 +330,6 @@ class CronjobFormProvider extends ChangeNotifier with SafeChangeNotifier, AsyncS
     } finally {
       _isDeleting = false;
       notifyListeners();
-    }
-  }
-
-  Future<FileSaveResult?> exportSelected(List<int> ids) async {
-    try {
-      return await _service.exportCronjobs(ids);
-    } catch (error, stackTrace) {
-      appLogger.eWithPackage(
-        'features.cronjobs.providers.form',
-        'export failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      setError(error);
-      return null;
     }
   }
 

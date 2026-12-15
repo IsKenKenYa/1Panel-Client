@@ -3,9 +3,9 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/file_save_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
-import 'package:onepanel_client/features/backups/models/backup_records_args.dart';
-import 'package:onepanel_client/features/backups/models/backup_record_list_item.dart';
-import 'package:onepanel_client/features/backups/services/backup_record_service.dart';
+import 'package:onepanel_client/core/services/backups/backup_record_service.dart';
+import 'package:onepanel_client/data/models/backups/backup_record_list_item.dart';
+import 'package:onepanel_client/data/models/backups/backup_records_args.dart';
 
 class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   BackupRecordsProvider({
@@ -28,15 +28,18 @@ class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   bool get isMutating => _isMutating;
   bool get hasCronjobContext => _args?.cronjobId != null;
 
-  Future<void> initialize(BackupRecordsArgs? args) async {
+  Future<void> initialize(
+    BackupRecordsArgs? args, {
+    bool forceRefresh = false,
+  }) async {
     _args = args;
     _type = args?.type ?? 'app';
     _name = args?.name ?? '';
     _detailName = args?.detailName ?? '';
-    await load();
+    await load(forceRefresh: forceRefresh);
   }
 
-  Future<void> load() async {
+  Future<void> load({bool forceRefresh = false}) async {
     setLoading();
     try {
       _items = await _service.loadRecords(
@@ -44,6 +47,7 @@ class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
         type: _type,
         name: _name,
         detailName: _detailName,
+        forceRefresh: forceRefresh,
       );
       setSuccess(isEmpty: _items.isEmpty);
     } catch (error, stackTrace) {
@@ -76,6 +80,31 @@ class BackupRecordsProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   Future<bool> delete(BackupRecordListItem item) async {
     final result = await _runMutation(() async {
       await _service.deleteRecord(item.record);
+      await load();
+      return true;
+    });
+    return result ?? false;
+  }
+
+  Future<bool> runBackup() async {
+    final result = await _runMutation(() async {
+      await _service.runBackup(
+        type: _type,
+        name: _name,
+        detailName: _detailName,
+      );
+      await load();
+      return true;
+    });
+    return result ?? false;
+  }
+
+  Future<bool> updateDescription(
+    BackupRecordListItem item,
+    String description,
+  ) async {
+    final result = await _runMutation(() async {
+      await _service.updateRecordDescription(item.record, description);
       await load();
       return true;
     });

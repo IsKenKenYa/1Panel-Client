@@ -1,7 +1,11 @@
 part of 'dashboard_provider.dart';
 
 extension DashboardProviderLoading on DashboardProvider {
-  Future<void> loadData({bool silent = false, bool liveOnly = false}) {
+  Future<void> loadData({
+    bool silent = false,
+    bool liveOnly = false,
+    bool forceBaseRefresh = false,
+  }) {
     if (isDisposed) return Future.value();
     final pending = _dashboardLoad;
     if (pending != null) {
@@ -10,7 +14,9 @@ extension DashboardProviderLoading on DashboardProvider {
     }
     _loadingLive = liveOnly && _status == DashboardStatus.loaded;
     final operation =
-        Future.microtask(() => _loadDashboard(silent)).whenComplete(() {
+        Future.microtask(
+          () => _loadDashboard(silent, forceBaseRefresh: forceBaseRefresh),
+        ).whenComplete(() {
       _dashboardLoad = null;
     });
     _dashboardLoad = operation;
@@ -23,7 +29,10 @@ extension DashboardProviderLoading on DashboardProvider {
     return operation;
   }
 
-  Future<void> _loadDashboard(bool silent) async {
+  Future<void> _loadDashboard(
+    bool silent, {
+    bool forceBaseRefresh = false,
+  }) async {
     Future<void>? processes;
     try {
       if (isDisposed) return;
@@ -34,7 +43,7 @@ extension DashboardProviderLoading on DashboardProvider {
       final liveSnapshot = _loadingLive && !_needsBase;
       final next = liveSnapshot
           ? await _service.loadLiveData(_data)
-          : await _loadBase();
+          : await _loadBase(forceRefresh: forceBaseRefresh);
       if (isDisposed) return;
       _publishSnapshot(next, preserveSpeed: !liveSnapshot);
       if (processes == null && (!_hasOpened || _visiblePages.isNotEmpty)) {
@@ -60,10 +69,10 @@ extension DashboardProviderLoading on DashboardProvider {
     }
   }
 
-  Future<DashboardData> _loadBase() {
+  Future<DashboardData> _loadBase({bool forceRefresh = false}) {
     _loadingLive = false;
     _needsBase = false;
-    return _service.loadDashboardData();
+    return _service.loadDashboardData(forceRefresh: forceRefresh);
   }
 
   void _publishSnapshot(DashboardData next, {bool preserveSpeed = false}) {

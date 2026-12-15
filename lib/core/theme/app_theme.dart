@@ -69,6 +69,19 @@ class AppTheme {
   static Color fieldSurface(ColorScheme scheme) =>
       scheme.surfaceContainerHighest;
 
+  /// 键盘焦点环宽度：对齐设计系统预览的 `:focus-visible` 2px 描边。
+  ///
+  /// 焦点环用 [BorderSide.strokeAlignOutside] 画在控件边界外侧，主色填充
+  /// 按钮的环不会与按钮底色重合，对页面底色的对比度仍由对比度探针校验。
+  static const double focusRingWidth = 2;
+
+  /// 键盘焦点环颜色：取主色；对页面与卡片底色的对比度由对比度探针按 3:1 校验。
+  static Color focusRingColor(ColorScheme scheme) => scheme.primary;
+
+  /// 焦点状态下的交互底色，供列表行、导航项等 InkWell 显示可见焦点反馈。
+  static Color focusOverlayColor(ColorScheme scheme) =>
+      scheme.primary.withValues(alpha: 0.30);
+
   static ColorScheme _resolveScheme({
     required Brightness brightness,
     ColorScheme? dynamicScheme,
@@ -109,10 +122,33 @@ class AppTheme {
     final floatColor = floatSurface(scheme);
     final fieldColor = fieldSurface(scheme);
 
+    // 键盘焦点指示：按钮与输入框在 focused 状态描 2px 主色环，
+    // 列表行、导航项等 InkWell 由 theme.focusColor 提供焦点底色。
+    final focusRing = focusRingColor(scheme);
+    final focusOverlay = focusOverlayColor(scheme);
+    final focusSide = WidgetStateProperty.resolveWith<BorderSide?>((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return null;
+      }
+      if (states.contains(WidgetState.focused)) {
+        return BorderSide(
+          color: focusRing,
+          width: focusRingWidth,
+          strokeAlign: BorderSide.strokeAlignOutside,
+        );
+      }
+      return null;
+    });
+    final focusOverlayByState =
+        WidgetStateProperty.resolveWith<Color?>((states) {
+      return states.contains(WidgetState.focused) ? focusOverlay : null;
+    });
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
+      focusColor: focusOverlay,
       visualDensity: density,
       materialTapTargetSize:
           compact ? MaterialTapTargetSize.shrinkWrap : MaterialTapTargetSize.padded,
@@ -163,6 +199,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
           borderSide: BorderSide(color: scheme.outlineVariant),
         ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
+          borderSide: BorderSide(color: focusRing, width: focusRingWidth),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
+          borderSide: BorderSide(color: scheme.error, width: focusRingWidth),
+        ),
       ),
       // M3 Expressive：按钮 full-round（pill）形状。
       filledButtonTheme: FilledButtonThemeData(
@@ -170,25 +214,32 @@ class AppTheme {
           shape: const StadiumBorder(),
           minimumSize: buttonSize,
           elevation: isDesktop ? 0 : null,
-        ),
+        ).copyWith(side: focusSide, overlayColor: focusOverlayByState),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           shape: const StadiumBorder(),
           minimumSize: buttonSize,
-        ),
+        ).copyWith(side: focusSide, overlayColor: focusOverlayByState),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           shape: const StadiumBorder(),
           minimumSize: buttonSize,
           elevation: isDesktop ? 0 : null,
-        ),
+        ).copyWith(side: focusSide, overlayColor: focusOverlayByState),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           shape: const StadiumBorder(),
           minimumSize: buttonSize,
+        ).copyWith(side: focusSide, overlayColor: focusOverlayByState),
+      ),
+      // 图标按钮同样给出焦点环，桌面顶栏与列表行操作按钮可用键盘定位。
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          side: focusSide,
+          overlayColor: focusOverlayByState,
         ),
       ),
       // M3 Expressive：弹层统一大圆角（28dp）与浮层底色。
@@ -260,22 +311,22 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
         ),
       ),
-      // TabBar：等宽胶囊指示器，选中态主色填充配 onPrimary 文案。
+      // TabBar：圆润胶囊指示器，选中态主色填充配 onPrimary 文案。
       tabBarTheme: TabBarThemeData(
         indicatorSize: TabBarIndicatorSize.tab,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 12),
         indicator: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
+          borderRadius: BorderRadius.circular(999),
           color: scheme.primary,
         ),
         indicatorAnimation: TabIndicatorAnimation.elastic,
-        dividerColor: scheme.outlineVariant.withValues(alpha: 0.5),
+        dividerColor: scheme.outlineVariant.withValues(alpha: 0.45),
         labelColor: scheme.onPrimary,
         unselectedLabelColor: scheme.onSurfaceVariant,
         labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
         unselectedLabelStyle:
             const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
-        splashBorderRadius:
-            BorderRadius.circular(AppDesignTokens.radiusSm),
+        splashBorderRadius: BorderRadius.circular(999),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: floatColor,

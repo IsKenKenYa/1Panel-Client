@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 
 class OnboardingService {
   static const String onboardingCompletedKey = 'onboarding_completed_v2';
@@ -12,27 +12,27 @@ class OnboardingService {
   ];
 
   Future<bool> shouldShowOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     return !(prefs.getBool(onboardingCompletedKey) ?? false);
   }
 
   Future<void> completeOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     await prefs.setBool(onboardingCompletedKey, true);
   }
 
   Future<bool> shouldShowCoach(String key) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     return !(prefs.getBool(key) ?? false);
   }
 
   Future<void> completeCoach(String key) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     await prefs.setBool(key, true);
   }
 
   Future<void> resetAll() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     const keys = [coachServerAddKey, coachServerCardKey, ..._legacyKeys, onboardingCompletedKey];
     try {
       for (final key in keys) {

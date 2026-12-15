@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'native_channel_read_ai.dart';
+import 'native_channel_read_app_update.dart';
 import 'native_channel_read_automation.dart';
 import 'native_channel_read_business.dart';
 import 'native_channel_read_containers.dart';
@@ -47,6 +48,9 @@ class NativeChannelReadHandlers {
 
   static Future<dynamic> getTranslations() =>
       NativeChannelCoreHandlers.getTranslations();
+
+  static Future<Map<String, Object?>> checkAppUpdate(dynamic arguments) =>
+      NativeChannelAppUpdateReadHandlers.checkAppUpdate(arguments);
 
   static Future<dynamic> getDashboard(dynamic arguments) =>
       NativeChannelDataReadHandlers.getDashboard(arguments);

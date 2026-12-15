@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
-import 'package:onepanel_client/features/settings/monitor_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/monitor_settings_page.dart';
 import 'package:onepanel_client/shared/widgets/operations/page_visibility_listener.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/monitoring_runtime_models.dart';
@@ -26,7 +26,9 @@ class _MonitoringPageState extends State<MonitoringPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final provider = context.select((MonitoringProvider p) => p);
+    // 页面自身只用 provider 的动作与生命周期，订阅整对象没有意义，
+    // 数据切片由下方的 Selector 与 _MonitoringBody 内部各自完成。
+    final provider = context.read<MonitoringProvider>();
     return ServerAwarePageScaffold(
       title: l10n.serverModuleMonitoring,
       actions: [

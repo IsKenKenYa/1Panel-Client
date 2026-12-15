@@ -216,24 +216,3 @@ class ComposeTemplate extends Equatable {
   List<Object?> get props =>
       [id, name, content, description, createTime, updateTime];
 }
-
-/// Container Compose 日志搜索请求模型
-class ContainerComposeLogSearch extends Equatable {
-  final int composeId;
-  final int lines;
-
-  const ContainerComposeLogSearch({
-    required this.composeId,
-    this.lines = 100,
-  });
-
-  Map<String, dynamic> toJson() {
-    return {
-      'composeId': composeId,
-      'lines': lines,
-    };
-  }
-
-  @override
-  List<Object?> get props => [composeId, lines];
-}

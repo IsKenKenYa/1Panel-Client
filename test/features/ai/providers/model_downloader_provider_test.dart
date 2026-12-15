@@ -3,14 +3,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/model_downloader_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
-import 'package:onepanel_client/features/ai/model_downloader_service.dart';
+import 'package:onepanel_client/data/repositories/model_downloader_repository.dart';
 import 'package:onepanel_client/features/ai/providers/model_downloader_provider.dart';
 
-class _MockModelDownloaderService extends Mock
-    implements ModelDownloaderService {}
+class _MockModelDownloaderRepository extends Mock
+    implements ModelDownloaderRepository {}
 
 void main() {
-  late _MockModelDownloaderService service;
+  late _MockModelDownloaderRepository repository;
   late ModelDownloaderProvider provider;
 
   setUpAll(() {
@@ -26,8 +26,8 @@ void main() {
   });
 
   setUp(() {
-    service = _MockModelDownloaderService();
-    provider = ModelDownloaderProvider(service: service);
+    repository = _MockModelDownloaderRepository();
+    provider = ModelDownloaderProvider(repository: repository);
   });
 
   tearDown(() {
@@ -36,7 +36,7 @@ void main() {
 
   group('ModelDownloaderProvider', () {
     test('loadFeatured stores catalog and families', () async {
-      when(() => service.searchFeatured(
+      when(() => repository.searchFeatured(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             family: any(named: 'family'),
@@ -70,7 +70,7 @@ void main() {
     });
 
     test('loadFeatured applies the family filter', () async {
-      when(() => service.searchFeatured(
+      when(() => repository.searchFeatured(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             family: any(named: 'family'),
@@ -84,7 +84,7 @@ void main() {
       await provider.loadFeatured(family: 'Qwen');
 
       expect(provider.featuredFamily, 'Qwen');
-      verify(() => service.searchFeatured(
+      verify(() => repository.searchFeatured(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             family: 'Qwen',
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('search uses Hugging Face when the source is hf', () async {
-      when(() => service.searchHuggingFace(
+      when(() => repository.searchHuggingFace(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             query: any(named: 'query'),
@@ -116,7 +116,7 @@ void main() {
 
       expect(provider.searchSource, 'hf');
       expect(provider.searchResults.length, 1);
-      verifyNever(() => service.searchModelScope(
+      verifyNever(() => repository.searchModelScope(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             query: any(named: 'query'),
@@ -125,7 +125,7 @@ void main() {
     });
 
     test('search uses ModelScope when the source is modelscope', () async {
-      when(() => service.searchModelScope(
+      when(() => repository.searchModelScope(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             query: any(named: 'query'),
@@ -138,7 +138,7 @@ void main() {
       await provider.search(source: 'modelscope');
 
       expect(provider.searchSource, 'modelscope');
-      verify(() => service.searchModelScope(
+      verify(() => repository.searchModelScope(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             query: any(named: 'query'),
@@ -147,7 +147,7 @@ void main() {
     });
 
     test('search records an error when the service throws', () async {
-      when(() => service.searchHuggingFace(
+      when(() => repository.searchHuggingFace(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             query: any(named: 'query'),
@@ -161,12 +161,12 @@ void main() {
     });
 
     test('downloadFeatured resolves the source-specific repo id', () async {
-      when(() => service.downloadHuggingFace(
+      when(() => repository.downloadHuggingFace(
             repoID: any(named: 'repoID'),
             revision: any(named: 'revision'),
             downloadType: any(named: 'downloadType'),
           )).thenAnswer((_) async {});
-      when(() => service.searchTasks(
+      when(() => repository.searchTasks(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             status: any(named: 'status'),
@@ -193,7 +193,7 @@ void main() {
 
       await provider.downloadFeatured(model);
 
-      verify(() => service.downloadHuggingFace(
+      verify(() => repository.downloadHuggingFace(
             repoID: 'Qwen/Qwen3-HF',
             revision: any(named: 'revision'),
             downloadType: any(named: 'downloadType'),
@@ -201,12 +201,12 @@ void main() {
     });
 
     test('downloadFeatured falls back to the model repo id', () async {
-      when(() => service.downloadHuggingFace(
+      when(() => repository.downloadHuggingFace(
             repoID: any(named: 'repoID'),
             revision: any(named: 'revision'),
             downloadType: any(named: 'downloadType'),
           )).thenAnswer((_) async {});
-      when(() => service.searchTasks(
+      when(() => repository.searchTasks(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             status: any(named: 'status'),
@@ -233,7 +233,7 @@ void main() {
 
       await provider.downloadFeatured(model);
 
-      verify(() => service.downloadHuggingFace(
+      verify(() => repository.downloadHuggingFace(
             repoID: 'Qwen/Qwen3',
             revision: any(named: 'revision'),
             downloadType: any(named: 'downloadType'),
@@ -241,7 +241,7 @@ void main() {
     });
 
     test('loadTasks stores items and tracks active downloads', () async {
-      when(() => service.searchTasks(
+      when(() => repository.searchTasks(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             status: any(named: 'status'),
@@ -275,7 +275,7 @@ void main() {
     });
 
     test('hasActiveTasks is false with completed tasks only', () async {
-      when(() => service.searchTasks(
+      when(() => repository.searchTasks(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             status: any(named: 'status'),
@@ -308,9 +308,9 @@ void main() {
     });
 
     test('cancelTask forwards the file flag and reloads tasks', () async {
-      when(() => service.cancelTask(any(), withFile: any(named: 'withFile')))
+      when(() => repository.cancelTask(any(), withFile: any(named: 'withFile')))
           .thenAnswer((_) async {});
-      when(() => service.searchTasks(
+      when(() => repository.searchTasks(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             status: any(named: 'status'),
@@ -322,16 +322,16 @@ void main() {
 
       await provider.cancelTask(1, withFile: true);
 
-      verify(() => service.cancelTask(1, withFile: true)).called(1);
+      verify(() => repository.cancelTask(1, withFile: true)).called(1);
     });
 
     test('deleteLocalModel forwards the file flag', () async {
-      when(() => service.deleteLocalModel(
+      when(() => repository.deleteLocalModel(
             name: any(named: 'name'),
             downloadType: any(named: 'downloadType'),
             withFile: any(named: 'withFile'),
           )).thenAnswer((_) async {});
-      when(() => service.searchLocal(
+      when(() => repository.searchLocal(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             info: any(named: 'info'),
@@ -343,7 +343,7 @@ void main() {
 
       await provider.deleteLocalModel('qwen', withFile: false);
 
-      verify(() => service.deleteLocalModel(
+      verify(() => repository.deleteLocalModel(
             name: 'qwen',
             downloadType: any(named: 'downloadType'),
             withFile: false,
@@ -351,7 +351,7 @@ void main() {
     });
 
     test('loadSettings stores the downloader configuration', () async {
-      when(() => service.getSettings()).thenAnswer(
+      when(() => repository.getSettings()).thenAnswer(
         (_) async => const ModelDownloaderSetting(
           modelDir: '/opt/models',
           hfEndpoint: 'https://hf-mirror.com',
@@ -368,7 +368,7 @@ void main() {
 
     test('loadSettings records error when the endpoint is unavailable',
         () async {
-      when(() => service.getSettings()).thenThrow(Exception('404'));
+      when(() => repository.getSettings()).thenThrow(Exception('404'));
 
       await provider.loadSettings();
 
@@ -376,8 +376,8 @@ void main() {
     });
 
     test('onServerChanged resets service and reloads sections', () async {
-      when(() => service.resetForServerChange()).thenReturn(null);
-      when(() => service.searchFeatured(
+      when(() => repository.resetForServerChange()).thenReturn(null);
+      when(() => repository.searchFeatured(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             family: any(named: 'family'),
@@ -387,7 +387,7 @@ void main() {
             total: 0,
             families: <String>[],
           ));
-      when(() => service.searchTasks(
+      when(() => repository.searchTasks(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             status: any(named: 'status'),
@@ -396,7 +396,7 @@ void main() {
             items: <ModelDownloadTaskItem>[],
             total: 0,
           ));
-      when(() => service.searchLocal(
+      when(() => repository.searchLocal(
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
             info: any(named: 'info'),
@@ -408,7 +408,7 @@ void main() {
 
       await provider.onServerChanged();
 
-      verify(() => service.resetForServerChange()).called(1);
+      verify(() => repository.resetForServerChange()).called(1);
       expect(provider.featured.items, isEmpty);
       expect(provider.tasks, isEmpty);
     });

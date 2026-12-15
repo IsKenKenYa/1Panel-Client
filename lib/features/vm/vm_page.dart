@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/tabs/vm_overview_tab.dart';
 import 'package:onepanel_client/features/vm/tabs/vm_instance_tab.dart';
@@ -62,12 +62,20 @@ class _VmPageState extends State<VmPage> with SingleTickerProviderStateMixin {
             IconButton(
               icon: const Icon(Icons.refresh_outlined),
               tooltip: l10n.commonRefresh,
-              onPressed: provider.isMutating ? null : provider.loadAll,
+              onPressed: provider.isMutating
+                  ? null
+                  : () => provider.loadAll(forceRefresh: true),
             ),
           ],
           bottom: TabBar(
             controller: _tabController,
             isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            indicatorPadding: const EdgeInsets.symmetric(
+              horizontal: 3,
+              vertical: 6,
+            ),
             tabs: <Widget>[
               Tab(text: l10n.vmTabOverview),
               Tab(text: l10n.vmTabInstances),

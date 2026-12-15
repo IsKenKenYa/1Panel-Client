@@ -1,11 +1,10 @@
 
-import '../network/api_client_manager.dart';
 import '../../data/models/backup_request_models.dart';
 import '../../data/repositories/backup_repository.dart';
 import '../../data/repositories/cronjob_repository.dart';
 import '../../data/models/cronjob_list_models.dart';
 import '../../data/models/cronjob_record_models.dart';
-import '../../features/backups/services/backup_record_service.dart';
+import '../services/backups/backup_record_service.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道自动化域：计划任务与备份记录、备份账户。
@@ -30,7 +29,7 @@ class NativeChannelAutomationReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get cronjobs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get cronjobs for native: $e');
       return [];
     }
   }
@@ -41,9 +40,7 @@ class NativeChannelAutomationReadHandlers {
     if (id == null) {
       throw ArgumentError('id is required');
     }
-    final api = await ApiClientManager.instance.getCronjobApi();
-    final response = await api.loadCronjobInfo(id);
-    final info = response.data;
+    final info = await CronjobRepository().loadCronjobInfo(id);
     if (info == null) {
       return <String, dynamic>{};
     }
@@ -135,7 +132,7 @@ class NativeChannelAutomationReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get backups for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get backups for native: $e');
       return [];
     }
   }
@@ -156,7 +153,7 @@ class NativeChannelAutomationReadHandlers {
         'total': page.total,
       };
     } catch (e) {
-      appLogger.e('Failed to get backup accounts for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get backup accounts for native: $e');
       return <String, dynamic>{'items': <dynamic>[], 'total': 0};
     }
   }
@@ -179,7 +176,7 @@ class NativeChannelAutomationReadHandlers {
         'localDir': localDir,
       };
     } catch (e) {
-      appLogger.e('Failed to get backup account options for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get backup account options for native: $e');
       return <String, dynamic>{'types': <dynamic>[]};
     }
   }

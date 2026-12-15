@@ -81,7 +81,7 @@ Future<HostInfo?> _firstHost(HostV2Api api) async {
   return items.first;
 }
 
-/// 服务器端安全策略可能对 /core/hosts/* 端点返回 "Access Temporarily
+/// 服务器端安全策略可能对 /hosts/* 端点返回 "Access Temporarily
 /// Unavailable" HTML 拦截页，此时响应体为 String，导致 DioClient 的
 /// Map 泛型 cast 失败。属于服务器状态差异，统一软跳过。
 bool _isServerBlocked(Object error) {
@@ -99,7 +99,7 @@ void main() {
   late DioClient client;
   late HostV2Api api;
   bool canRun = false;
-  // 存在性探测结果：服务器拦截 /core/hosts/* 时相关断言全部软跳过
+  // 存在性探测结果：服务器拦截 /hosts/* 时相关断言全部软跳过
   bool hostsBlocked = false;
 
   setUpAll(() async {
@@ -115,7 +115,7 @@ void main() {
       try {
         await _rawPost(
           client,
-          '/core/hosts/search',
+          '/hosts/search',
           data: const HostSearchRequest(page: 1, pageSize: 1).toJson(),
         );
       } catch (e) {
@@ -130,20 +130,20 @@ void main() {
   });
 
   group('Host API客户端测试', () {
-    test('POST /core/hosts/search 应该成功', () async {
+    test('POST /hosts/search 应该成功', () async {
       if (!canRun) return;
       if (hostsBlocked) {
         appLogger.wWithPackage('test.api_client.host',
-            'SKIP: 服务器对 /core/hosts/* 返回拦截页，软跳过');
+            'SKIP: 服务器对 /hosts/* 返回拦截页，软跳过');
         return;
       }
       const hostSearch = HostSearchRequest(page: 1, pageSize: 10);
       final request = hostSearch.toJson();
-      final raw = await _rawPost(client, '/core/hosts/search', data: request);
+      final raw = await _rawPost(client, '/hosts/search', data: request);
       _logSection(
-        '✅ Raw /core/hosts/search',
+        '✅ Raw /hosts/search',
         method: 'POST',
-        path: '/core/hosts/search',
+        path: '/hosts/search',
         request: request,
         response: raw.data,
       );
@@ -156,7 +156,7 @@ void main() {
 
       final parsed = await api.searchHostAssets(hostSearch);
       _logSection(
-        '✅ Parsed /core/hosts/search',
+        '✅ Parsed /hosts/search',
         response: {
           'total': parsed.data?.total,
           'items': parsed.data?.items.map((item) => item.toJson()).toList(),
@@ -178,23 +178,23 @@ void main() {
       }
     });
 
-    test('POST /core/hosts/search 应兼容 HostSearch parser 分支', () async {
+    test('POST /hosts/search 应兼容 HostSearch parser 分支', () async {
       if (!canRun) return;
       if (hostsBlocked) {
         appLogger.wWithPackage('test.api_client.host',
-            'SKIP: 服务器对 /core/hosts/* 返回拦截页，软跳过');
+            'SKIP: 服务器对 /hosts/* 返回拦截页，软跳过');
         return;
       }
       const request = HostSearch(page: 1, pageSize: 10);
       final raw = await _rawPost(
         client,
-        '/core/hosts/search',
+        '/hosts/search',
         data: request.toJson(),
       );
       _logSection(
-        '✅ Raw /core/hosts/search (HostSearch)',
+        '✅ Raw /hosts/search (HostSearch)',
         method: 'POST',
-        path: '/core/hosts/search',
+        path: '/hosts/search',
         request: request.toJson(),
         response: raw.data,
       );
@@ -207,7 +207,7 @@ void main() {
 
       final parsed = await api.searchHosts(request);
       _logSection(
-        '✅ Parsed /core/hosts/search (HostSearch)',
+        '✅ Parsed /hosts/search (HostSearch)',
         response: {
           'total': parsed.data?.total,
           'items': parsed.data?.items.map((item) => item.toJson()).toList(),
@@ -226,11 +226,11 @@ void main() {
       }
     });
 
-    test('POST /core/hosts/info 应该成功', () async {
+    test('POST /hosts/info 应该成功', () async {
       if (!canRun) return;
       if (hostsBlocked) {
         appLogger.wWithPackage('test.api_client.host',
-            'SKIP: 服务器对 /core/hosts/* 返回拦截页，软跳过');
+            'SKIP: 服务器对 /hosts/* 返回拦截页，软跳过');
         return;
       }
       final host = await _firstHost(api);
@@ -240,13 +240,13 @@ void main() {
       final hostId = host.id;
       final raw = await _rawPost(
         client,
-        '/core/hosts/info',
+        '/hosts/info',
         data: <String, dynamic>{'id': hostId},
       );
       _logSection(
-        '✅ Raw /core/hosts/info',
+        '✅ Raw /hosts/info',
         method: 'POST',
-        path: '/core/hosts/info',
+        path: '/hosts/info',
         request: <String, dynamic>{'id': hostId},
         response: raw.data,
       );
@@ -254,7 +254,7 @@ void main() {
       final rawItem = Map<String, dynamic>.from(raw.data!['data'] as Map);
       final parsed = await api.getHostById(hostId);
       _logSection(
-        '✅ Parsed /core/hosts/info',
+        '✅ Parsed /hosts/info',
         response: parsed.data?.toJson(),
       );
       expect(parsed.data, isNotNull);
@@ -269,22 +269,22 @@ void main() {
       expect(parsed.data!.authMode, equals(rawItem['authMode']));
     });
 
-    test('POST /core/hosts/tree 应该成功', () async {
+    test('POST /hosts/tree 应该成功', () async {
       if (!canRun) return;
       if (hostsBlocked) {
         appLogger.wWithPackage('test.api_client.host',
-            'SKIP: 服务器对 /core/hosts/* 返回拦截页，软跳过');
+            'SKIP: 服务器对 /hosts/* 返回拦截页，软跳过');
         return;
       }
       final raw = await _rawPost(
         client,
-        '/core/hosts/tree',
+        '/hosts/tree',
         data: const <String, dynamic>{'info': ''},
       );
       _logSection(
-        '✅ Raw /core/hosts/tree',
+        '✅ Raw /hosts/tree',
         method: 'POST',
-        path: '/core/hosts/tree',
+        path: '/hosts/tree',
         request: const <String, dynamic>{'info': ''},
         response: raw.data,
       );
@@ -295,7 +295,7 @@ void main() {
           .toList(growable: false);
       final parsed = await api.getHostAssetTree();
       _logSection(
-        '✅ Parsed /core/hosts/tree',
+        '✅ Parsed /hosts/tree',
         response: parsed.data
             ?.map((item) => {'id': item.id, 'label': item.label})
             .toList(),
@@ -310,23 +310,23 @@ void main() {
       }
     });
 
-    test('POST /core/hosts/tree 应兼容原始 Map tree 分支', () async {
+    test('POST /hosts/tree 应兼容原始 Map tree 分支', () async {
       if (!canRun) return;
       if (hostsBlocked) {
         appLogger.wWithPackage('test.api_client.host',
-            'SKIP: 服务器对 /core/hosts/* 返回拦截页，软跳过');
+            'SKIP: 服务器对 /hosts/* 返回拦截页，软跳过');
         return;
       }
       const request = SearchWithPage(info: '', page: 1, pageSize: 10);
       final raw = await _rawPost(
         client,
-        '/core/hosts/tree',
+        '/hosts/tree',
         data: request.toJson(),
       );
       _logSection(
-        '✅ Raw /core/hosts/tree (SearchWithPage)',
+        '✅ Raw /hosts/tree (SearchWithPage)',
         method: 'POST',
-        path: '/core/hosts/tree',
+        path: '/hosts/tree',
         request: request.toJson(),
         response: raw.data,
       );
@@ -338,7 +338,7 @@ void main() {
 
       final parsed = await api.getHostTree(request);
       _logSection(
-        '✅ Parsed /core/hosts/tree (SearchWithPage)',
+        '✅ Parsed /hosts/tree (SearchWithPage)',
         response: parsed.data,
       );
       expect(parsed.statusCode, equals(200));
@@ -351,11 +351,11 @@ void main() {
       }
     });
 
-    test('POST /core/hosts/test/byid/:id 应该成功', () async {
+    test('POST /hosts/test/byid 应该成功', () async {
       if (!canRun) return;
       if (hostsBlocked) {
         appLogger.wWithPackage('test.api_client.host',
-            'SKIP: 服务器对 /core/hosts/* 返回拦截页，软跳过');
+            'SKIP: 服务器对 /hosts/* 返回拦截页，软跳过');
         return;
       }
       final host = await _firstHost(api);
@@ -363,28 +363,33 @@ void main() {
         return;
       }
       final hostId = host.id;
-      final raw = await _rawPost(client, '/core/hosts/test/byid/$hostId');
+      final raw = await _rawPost(
+        client,
+        '/hosts/test/byid',
+        data: <String, dynamic>{'id': hostId},
+      );
       _logSection(
-        '✅ Raw /core/hosts/test/byid/:id',
+        '✅ Raw /hosts/test/byid',
         method: 'POST',
-        path: '/core/hosts/test/byid/$hostId',
+        path: '/hosts/test/byid',
+        request: <String, dynamic>{'id': hostId},
         response: raw.data,
       );
       _expectSuccessEnvelope(raw);
       final parsed = await api.testHostById(hostId);
       _logSection(
-        '✅ Parsed /core/hosts/test/byid/:id',
+        '✅ Parsed /hosts/test/byid',
         response: parsed.data,
       );
       expect(parsed.data, isA<bool>());
       expect(parsed.data, equals(raw.data!['data']));
     });
 
-    test('POST /core/hosts/test/byinfo 应该成功', () async {
+    test('POST /hosts/test/byinfo 应该成功', () async {
       if (!canRun) return;
       if (hostsBlocked) {
         appLogger.wWithPackage('test.api_client.host',
-            'SKIP: 服务器对 /core/hosts/* 返回拦截页，软跳过');
+            'SKIP: 服务器对 /hosts/* 返回拦截页，软跳过');
         return;
       }
       final firstHost = await _firstHost(api);
@@ -408,20 +413,20 @@ void main() {
       );
       final raw = await _rawPost(
         client,
-        '/core/hosts/test/byinfo',
+        '/hosts/test/byinfo',
         data: request.toJson(),
       );
       _logSection(
-        '✅ Raw /core/hosts/test/byinfo',
+        '✅ Raw /hosts/test/byinfo',
         method: 'POST',
-        path: '/core/hosts/test/byinfo',
+        path: '/hosts/test/byinfo',
         request: request.toJson(),
         response: raw.data,
       );
       _expectSuccessEnvelope(raw);
       final parsed = await api.testHostAssetByInfo(request);
       _logSection(
-        '✅ Parsed /core/hosts/test/byinfo',
+        '✅ Parsed /hosts/test/byinfo',
         response: parsed.data,
       );
       expect(parsed.data, isA<bool>());
@@ -443,7 +448,7 @@ void main() {
 
       final response = await api.updateHostGroup(id: host.id, groupId: groupId);
       _logSection(
-        '✅ Parsed /core/hosts/update/group (same-value replay)',
+        '✅ Parsed /hosts/update/group (same-value replay)',
         request: <String, dynamic>{'id': host.id, 'groupID': groupId},
         response: <String, dynamic>{
           'statusCode': response.statusCode,

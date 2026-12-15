@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
@@ -94,7 +95,7 @@ class _PermissionDialogState extends State<_PermissionDialog> {
         return;
       }
       setState(() {
-        _error = e.toString();
+        _error = ErrorMessageUtils.userFacingMessage(e);
         _isLoading = false;
       });
     }

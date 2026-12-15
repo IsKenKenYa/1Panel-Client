@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/app_models.dart';
+import '../../data/models/common_models.dart';
 import '../../core/config/api_constants.dart';
 
 import '../../data/models/app_config_models.dart';
@@ -107,8 +109,8 @@ class AppV2Api {
         ApiConstants.buildApiPath('/apps/install'),
         data: request.toJson(),
         options: Options(
-          receiveTimeout: const Duration(minutes: 5),
-          sendTimeout: const Duration(minutes: 1),
+          receiveTimeout: ApiTimeoutPolicy.asyncTaskReceive,
+          sendTimeout: ApiTimeoutPolicy.asyncTaskSend,
         ),
       );
 
@@ -245,8 +247,7 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/details/$id'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return AppItem.fromJson(data['data'] as Map<String, dynamic>);
+    return AppItem.fromJson(ApiResponseParser.asMap(response.data));
   }
 
   /// 获取应用详情（通过Key）
@@ -254,8 +255,7 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/$key'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return AppItem.fromJson(data['data'] as Map<String, dynamic>);
+    return AppItem.fromJson(ApiResponseParser.asMap(response.data));
   }
 
   /// 获取应用详情（节点专用）
@@ -264,8 +264,7 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/detail/node/$appKey/$version'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return AppDetailSimple.fromJson(data['data'] as Map<String, dynamic>);
+    return AppDetailSimple.fromJson(ApiResponseParser.asMap(response.data));
   }
 
   /// 获取应用图标。
@@ -277,7 +276,7 @@ class AppV2Api {
       ApiConstants.buildApiPath('/apps/icon/$appKey'),
       options: Options(
         responseType: ResponseType.bytes,
-        receiveTimeout: const Duration(seconds: 30),
+        receiveTimeout: ApiTimeoutPolicy.externalServiceReceive,
       ),
     );
   }
@@ -287,8 +286,7 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/checkupdate'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return _parseAppUpdateResponse(data['data']);
+    return _parseAppUpdateResponse(ApiResponseParser.unwrap(response.data));
   }
 
   /// 获取忽略更新的应用详情列表
@@ -296,14 +294,16 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/ignored/detail'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return _parseListData(data['data'], (entry) => AppInstallInfo(
-      id: (entry['ID'] ?? entry['id']) as int,
-      appId: entry['appID'] as int?,
-      appDetailId: entry['appDetailID'] as int?,
-      name: entry['name'] as String,
-      version: entry['version'] as String?,
-    ));
+    return _parseListData(
+      ApiResponseParser.unwrap(response.data),
+      (entry) => AppInstallInfo(
+        id: (entry['ID'] ?? entry['id']) as int,
+        appId: entry['appID'] as int?,
+        appDetailId: entry['appDetailID'] as int?,
+        name: entry['name'] as String,
+        version: entry['version'] as String?,
+      ),
+    );
   }
 
   /// 取消忽略应用更新
@@ -322,9 +322,9 @@ class AppV2Api {
       ApiConstants.buildApiPath('/apps/installed/check'),
       data: request.toJson(),
     );
-    final data = response.data as Map<String, dynamic>;
-    final innerData =
-        Map<String, dynamic>.from(data['data'] as Map<String, dynamic>);
+    final innerData = Map<String, dynamic>.from(
+      ApiResponseParser.asMap(response.data),
+    );
 
     // Ensure exist is boolean, default to false if null
     if (innerData['exist'] == null) {
@@ -365,8 +365,7 @@ class AppV2Api {
       ApiConstants.buildApiPath('/apps/installed/conninfo'),
       data: {'name': name, 'type': key},
     );
-    final data = response.data as Map<String, dynamic>;
-    return data['data'] as Map<String, dynamic>;
+    return ApiResponseParser.asMap(response.data);
   }
 
   /// 检查应用卸载
@@ -374,15 +373,17 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/installed/delete/check/$appInstallId'),
     );
-    final data = response.data as Map<String, dynamic>;
-    final innerData = data['data'];
+    final innerData = ApiResponseParser.unwrap(response.data);
     if (innerData == null) {
       return {};
     }
     if (innerData is List) {
       return {'items': innerData};
     }
-    return innerData as Map<String, dynamic>;
+    if (innerData is Map) {
+      return Map<String, dynamic>.from(innerData);
+    }
+    return {};
   }
 
   /// 忽略应用更新
@@ -414,8 +415,10 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/installed/list'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return _parseListData(data['data'], AppInstallInfo.fromJson);
+    return _parseListData(
+      ApiResponseParser.unwrap(response.data),
+      AppInstallInfo.fromJson,
+    );
   }
 
   /// 加载应用端口
@@ -424,8 +427,7 @@ class AppV2Api {
       ApiConstants.buildApiPath('/apps/installed/loadport'),
       data: request,
     );
-    final data = response.data as Map<String, dynamic>;
-    return data['data'] as int;
+    return (ApiResponseParser.asPrimitive<num>(response.data) ?? 0).toInt();
   }
 
   /// 应用操作（启动、停止、重启）
@@ -441,8 +443,7 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/installed/params/$appInstallId'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return AppConfig.fromJson(data['data'] as Map<String, dynamic>);
+    return AppConfig.fromJson(ApiResponseParser.asMap(response.data));
   }
 
   /// 搜索已安装应用
@@ -479,8 +480,7 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/installed/info/$appInstallId'),
     );
-    final data = response.data as Map<String, dynamic>;
-    return AppInstallInfo.fromJson(data['data'] as Map<String, dynamic>);
+    return AppInstallInfo.fromJson(ApiResponseParser.asMap(response.data));
   }
 
   /// 更新应用安装参数
@@ -515,22 +515,14 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/apps/services/$key'),
     );
-    final data = response.data as Map<String, dynamic>;
-    // 处理API返回的data字段可能是Map或List的情况
-    final dataField = data['data'];
-    if (dataField is List) {
-      return dataField
-          .map((e) => AppServiceResponse.fromJson(e as Map<String, dynamic>))
-          .toList();
-    } else if (dataField is Map<String, dynamic>) {
-      final items = dataField['items'] as List?;
-      return items
-              ?.map(
-                  (e) => AppServiceResponse.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          [];
-    }
-    return [];
+    final items = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    );
+    return items
+        .whereType<Map>()
+        .map((e) => AppServiceResponse.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   /// 获取应用商店配置
@@ -538,9 +530,9 @@ class AppV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/core/settings/apps/store/config'),
     );
-    final data = response.data as Map<String, dynamic>;
     return AppstoreConfigResponse.fromJson(
-        data['data'] as Map<String, dynamic>);
+      ApiResponseParser.asMap(response.data),
+    );
   }
 
   /// 更新应用商店配置
@@ -567,17 +559,6 @@ class AppV2Api {
     );
   }
 
-  // ==================== 渠道与配对 ====================
-
-  /// 批准通道配对请求
-  Future<Response<void>> approveChannelPairing(
-      Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/agents/channel/pairing/approve'),
-      data: request,
-    );
-  }
-
   // ==================== New app endpoints (R5 API adaptation) ====================
 
   /// Get app tags.
@@ -586,9 +567,7 @@ class AppV2Api {
       ApiConstants.buildApiPath('/apps/tags'),
     );
     return Response<List<dynamic>>(
-      data: response.data is List
-          ? List<dynamic>.from(response.data as List)
-          : const <dynamic>[],
+      data: ApiResponseParser.asList(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

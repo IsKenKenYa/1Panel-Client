@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
@@ -11,6 +12,8 @@ import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'website_dns_template_form.dart';
 
 part 'website_ssl_accounts_actions_part.dart';
+part 'website_ssl_accounts_ca_obtain_forms_part.dart';
+part 'website_ssl_accounts_dns_acme_forms_part.dart';
 
 class WebsiteSslAccountsPage extends StatelessWidget {
   const WebsiteSslAccountsPage({
@@ -159,7 +162,8 @@ class _CertificateAuthorityTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Padding(
+    return AdaptiveWidthContainer(
+      maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
       padding: AppDesignTokens.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,9 +176,13 @@ class _CertificateAuthorityTab extends StatelessWidget {
           const SizedBox(height: 12),
           Expanded(
             child: provider.certificateAuthorities.isEmpty
-                ? Center(child: Text(l10n.websitesSslAccountsEmpty))
-                : ListView.builder(
+                ? ModuleEmptyStateWidget(
+                    icon: Icons.workspace_premium_outlined,
+                    title: l10n.websitesSslAccountsEmpty,
+                  )
+                : ListView.separated(
                     itemCount: provider.certificateAuthorities.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final item = provider.certificateAuthorities[index];
                       final id = provider.resolveAccountId(item);
@@ -183,43 +191,44 @@ class _CertificateAuthorityTab extends StatelessWidget {
                         item,
                         const ['commonName', 'organization', 'country'],
                       );
-                      return Card(
-                        child: ListTile(
-                          title: Text(title),
-                          subtitle: Text(subtitle),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onObtain(item),
-                                icon: const Icon(Icons.vpn_key_outlined),
-                                tooltip: l10n.websitesSslAccountsObtainAction,
-                              ),
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onRenew(item),
-                                icon: const Icon(Icons.refresh_outlined),
-                                tooltip: l10n.websitesSslAccountsRenewAction,
-                              ),
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onDownload(item),
-                                icon: const Icon(Icons.download_outlined),
-                                tooltip: l10n.websitesSslAccountsDownloadAction,
-                              ),
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onDelete(item),
-                                icon: const Icon(Icons.delete_outline),
-                                tooltip: l10n.commonDelete,
-                              ),
-                            ],
-                          ),
+                      return AppCard(
+                        leading: const SectionEntryIconBadge(
+                        icon: Icons.workspace_premium_outlined,
+                      ),
+                      title: title,
+                      subtitle: Text(subtitle),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onObtain(item),
+                              icon: const Icon(Icons.vpn_key_outlined),
+                              tooltip: l10n.websitesSslAccountsObtainAction,
+                            ),
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onRenew(item),
+                              icon: const Icon(Icons.refresh_outlined),
+                              tooltip: l10n.websitesSslAccountsRenewAction,
+                            ),
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onDownload(item),
+                              icon: const Icon(Icons.download_outlined),
+                              tooltip: l10n.websitesSslAccountsDownloadAction,
+                            ),
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onDelete(item),
+                              icon: const Icon(Icons.delete_outline),
+                              tooltip: l10n.commonDelete,
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -247,7 +256,8 @@ class _AcmeAccountTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Padding(
+    return AdaptiveWidthContainer(
+      maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
       padding: AppDesignTokens.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -260,40 +270,47 @@ class _AcmeAccountTab extends StatelessWidget {
           const SizedBox(height: 12),
           Expanded(
             child: provider.acmeAccounts.isEmpty
-                ? Center(child: Text(l10n.websitesSslAccountsEmpty))
-                : ListView.builder(
+                ? ModuleEmptyStateWidget(
+                    icon: Icons.email_outlined,
+                    title: l10n.websitesSslAccountsEmpty,
+                  )
+                : ListView.separated(
                     itemCount: provider.acmeAccounts.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final item = provider.acmeAccounts[index];
                       final id = provider.resolveAccountId(item);
                       final email = _readString(item, const ['email']);
                       final type = _readString(item, const ['type']);
                       final useProxy = _readBool(item, const ['useProxy']);
-                      return Card(
-                        child: ListTile(
-                          title: Text(email),
-                          subtitle: Text(
-                            '$type · ${useProxy ? l10n.commonYes : l10n.commonNo}',
-                          ),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onEdit(item),
-                                icon: const Icon(Icons.edit_outlined),
-                                tooltip: l10n.commonEdit,
-                              ),
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onDelete(item),
-                                icon: const Icon(Icons.delete_outline),
-                                tooltip: l10n.commonDelete,
-                              ),
-                            ],
-                          ),
+                      return AppCard(
+                        leading: const SectionEntryIconBadge(
+                          icon: Icons.email_outlined,
+                        ),
+                        title: email,
+                        subtitle: Text(
+                          '$type · ${useProxy ? l10n.commonYes : l10n.commonNo}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Wrap(
+                          spacing: 4,
+                          children: [
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onEdit(item),
+                              icon: const Icon(Icons.edit_outlined),
+                              tooltip: l10n.commonEdit,
+                            ),
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onDelete(item),
+                              icon: const Icon(Icons.delete_outline),
+                              tooltip: l10n.commonDelete,
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -321,7 +338,8 @@ class _DnsAccountTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Padding(
+    return AdaptiveWidthContainer(
+      maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
       padding: AppDesignTokens.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -334,9 +352,13 @@ class _DnsAccountTab extends StatelessWidget {
           const SizedBox(height: 12),
           Expanded(
             child: provider.dnsAccounts.isEmpty
-                ? Center(child: Text(l10n.websitesSslAccountsEmpty))
-                : ListView.builder(
+                ? ModuleEmptyStateWidget(
+                    icon: Icons.dns_outlined,
+                    title: l10n.websitesSslAccountsEmpty,
+                  )
+                : ListView.separated(
                     itemCount: provider.dnsAccounts.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final item = provider.dnsAccounts[index];
                       final id = provider.resolveAccountId(item);
@@ -345,29 +367,34 @@ class _DnsAccountTab extends StatelessWidget {
                       final authorization = item['authorization'];
                       final authCount =
                           authorization is Map ? authorization.length : 0;
-                      return Card(
-                        child: ListTile(
-                          title: Text(name),
-                          subtitle: Text('$type · $authCount'),
-                          trailing: Wrap(
-                            spacing: 4,
-                            children: [
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onEdit(item),
-                                icon: const Icon(Icons.edit_outlined),
-                                tooltip: l10n.commonEdit,
-                              ),
-                              IconButton(
-                                onPressed: provider.isOperating || id == null
-                                    ? null
-                                    : () => onDelete(item),
-                                icon: const Icon(Icons.delete_outline),
-                                tooltip: l10n.commonDelete,
-                              ),
-                            ],
-                          ),
+                      return AppCard(
+                        leading: const SectionEntryIconBadge(
+                          icon: Icons.dns_outlined,
+                        ),
+                        title: name,
+                        subtitle: Text(
+                          '$type · $authCount',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Wrap(
+                          spacing: 4,
+                          children: [
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onEdit(item),
+                              icon: const Icon(Icons.edit_outlined),
+                              tooltip: l10n.commonEdit,
+                            ),
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => onDelete(item),
+                              icon: const Icon(Icons.delete_outline),
+                              tooltip: l10n.commonDelete,
+                            ),
+                          ],
                         ),
                       );
                     },

@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synchronized/synchronized.dart';
 
 import 'package:onepanel_client/core/security/app_lock_settings_store.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
+import 'package:onepanel_client/core/theme/app_text_scale.dart';
 import 'package:onepanel_client/core/theme/ui_render_mode.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
 
@@ -24,6 +26,11 @@ class AppPreferencesService {
   static const String _useDynamicColorKey = 'app_use_dynamic_color';
   static const String _seedColorKey = 'app_seed_color';
   static const String _uiRenderModeKey = 'app_ui_render_mode';
+  static const String _textScaleKey = 'app_text_scale';
+  static const String _reduceMotionKey = 'app_reduce_motion';
+  static const String _updateAutoCheckKey = 'app_update_auto_check';
+  static const String _updateWifiOnlyKey = 'app_update_wifi_only';
+  static const String _updateLastCheckKey = 'app_update_last_check_ms';
   static const String _useFilePickerForFileOperationsKey =
       'app_use_file_picker_for_file_operations';
   static const String _fileSaveSubDirectoryNameKey =
@@ -37,7 +44,7 @@ class AppPreferencesService {
     Future<bool> Function(SharedPreferences) persist,
   ) =>
       _writes.synchronized(() async {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = await PreferencesStore.load();
         try {
           if (!await persist(prefs)) throw StateError('无法保存设置 $key');
         } catch (_) {
@@ -63,7 +70,7 @@ class AppPreferencesService {
           ).wait);
 
   Future<ThemeMode> loadThemeMode() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final value = prefs.getString(_themeModeKey);
 
     switch (value) {
@@ -82,7 +89,7 @@ class AppPreferencesService {
       );
 
   Future<Locale?> loadLocale({bool refresh = false}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     if (refresh) await prefs.reload();
     final value = prefs.getString(_localeKey);
     if (value == null || value.isEmpty || value == 'system') {
@@ -98,7 +105,7 @@ class AppPreferencesService {
       );
 
   Future<CacheStrategy> loadCacheStrategy() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final value = prefs.getString(_cacheStrategyKey);
 
     switch (value) {
@@ -119,7 +126,7 @@ class AppPreferencesService {
       );
 
   Future<int> loadCacheMaxSizeMB() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     return prefs.getInt(_cacheMaxSizeKey) ?? 100;
   }
 
@@ -132,7 +139,7 @@ class AppPreferencesService {
   }
 
   Future<bool> loadUseDynamicColor() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     return prefs.getBool(_useDynamicColorKey) ?? true;
   }
 
@@ -142,7 +149,7 @@ class AppPreferencesService {
       );
 
   Future<Color?> loadSeedColor() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final value = prefs.getInt(_seedColorKey);
     return value != null ? Color(value) : null;
   }
@@ -153,7 +160,7 @@ class AppPreferencesService {
       );
 
   Future<UIRenderMode> loadUIRenderMode({bool refresh = false}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     if (refresh) await prefs.reload();
     final value = prefs.getString(_uiRenderModeKey);
 
@@ -175,7 +182,7 @@ class AppPreferencesService {
   }
 
   Future<bool> loadUseFilePickerForFileOperations() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     return prefs.getBool(_useFilePickerForFileOperationsKey) ?? true;
   }
 
@@ -188,7 +195,7 @@ class AppPreferencesService {
   // and means "no parent folder" — files land directly under
   // <downloads>/<category>/<file>.
   Future<String> loadFileSaveSubDirectoryName() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     return prefs.getString(_fileSaveSubDirectoryNameKey) ??
         defaultFileSaveSubDirectoryName;
   }
@@ -203,7 +210,7 @@ class AppPreferencesService {
   /// 内容损坏时返回空映射：目录记忆属于体验优化，退回根目录即可，
   /// 不应让整个文件页无法使用。
   Future<Map<String, String>> loadFileLastPaths() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await PreferencesStore.load();
     final raw = prefs.getString(_fileLastPathKey);
     if (raw == null || raw.isEmpty) return const <String, String>{};
     final Object? decoded;
@@ -222,5 +229,59 @@ class AppPreferencesService {
   Future<void> saveFileLastPaths(Map<String, String> paths) => _write(
         _fileLastPathKey,
         (prefs) => prefs.setString(_fileLastPathKey, jsonEncode(paths)),
+      );
+
+  Future<AppTextScale> loadTextScale() async {
+    final prefs = await PreferencesStore.load();
+    return AppTextScale.fromStorage(prefs.getString(_textScaleKey));
+  }
+
+  Future<void> saveTextScale(AppTextScale scale) => _write(
+        _textScaleKey,
+        (prefs) => prefs.setString(_textScaleKey, scale.storageValue),
+      );
+
+  Future<bool> loadReduceMotion() async {
+    final prefs = await PreferencesStore.load();
+    return prefs.getBool(_reduceMotionKey) ?? false;
+  }
+
+  Future<void> saveReduceMotion(bool value) => _write(
+        _reduceMotionKey,
+        (prefs) => prefs.setBool(_reduceMotionKey, value),
+      );
+
+  Future<bool> loadUpdateAutoCheck() async {
+    final prefs = await PreferencesStore.load();
+    return prefs.getBool(_updateAutoCheckKey) ?? true;
+  }
+
+  Future<void> saveUpdateAutoCheck(bool value) => _write(
+        _updateAutoCheckKey,
+        (prefs) => prefs.setBool(_updateAutoCheckKey, value),
+      );
+
+  Future<bool> loadUpdateWifiOnly() async {
+    final prefs = await PreferencesStore.load();
+    return prefs.getBool(_updateWifiOnlyKey) ?? false;
+  }
+
+  Future<void> saveUpdateWifiOnly(bool value) => _write(
+        _updateWifiOnlyKey,
+        (prefs) => prefs.setBool(_updateWifiOnlyKey, value),
+      );
+
+  Future<DateTime?> loadUpdateLastCheckAt() async {
+    final prefs = await PreferencesStore.load();
+    final value = prefs.getInt(_updateLastCheckKey);
+    if (value == null) {
+      return null;
+    }
+    return DateTime.fromMillisecondsSinceEpoch(value);
+  }
+
+  Future<void> saveUpdateLastCheckAt(DateTime value) => _write(
+        _updateLastCheckKey,
+        (prefs) => prefs.setInt(_updateLastCheckKey, value.millisecondsSinceEpoch),
       );
 }

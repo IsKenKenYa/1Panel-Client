@@ -6,6 +6,7 @@ import 'package:sse_parser/sse_parser.dart';
 
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/sse/sse_frame_decoder.dart';
 
 /// 1Panel container log SSE stream client.
@@ -51,7 +52,8 @@ class ContainerLogStreamV2Api {
           },
           options: Options(
             responseType: ResponseType.stream,
-            receiveTimeout: follow ? Duration.zero : null,
+            receiveTimeout:
+                follow ? ApiTimeoutPolicy.streamingReceive : null,
             followRedirects: false,
             receiveDataWhenStatusError: false,
             headers: <String, dynamic>{'Accept': 'text/event-stream'},
@@ -59,7 +61,7 @@ class ContainerLogStreamV2Api {
           ),
         );
         final response = await opening.timeout(
-          const Duration(seconds: ApiConstants.receiveTimeout),
+          ApiTimeoutPolicy.defaultReceive,
           onTimeout: () {
             cancelToken.cancel();
             throw TimeoutException('等待面板返回日志响应超时');

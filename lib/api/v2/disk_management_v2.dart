@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/disk_management_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel disk management API client.
 ///
@@ -16,8 +17,7 @@ class DiskManagementV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/disks'),
     );
-    final rawData = response.data?['data'] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final rawData = ApiResponseParser.asMap(response.data);
     return Response<CompleteDiskInfo>(
       data: CompleteDiskInfo.fromJson(rawData),
       statusCode: response.statusCode,
@@ -32,7 +32,7 @@ class DiskManagementV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -45,7 +45,7 @@ class DiskManagementV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -58,7 +58,7 @@ class DiskManagementV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

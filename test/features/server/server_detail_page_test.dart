@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/features/server/panels/one_panel_module_sections.dart';
+import 'package:onepanel_client/shared/panels/one_panel_module_sections.dart';
 import 'package:onepanel_client/features/server/server_detail_page.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
 import 'package:onepanel_client/features/server/widgets/server_detail_header_card.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -106,7 +106,9 @@ void main() {
           .hitTestable(),
       findsOneWidget,
     );
-    await tester.tap(find.byTooltip(l10n.commonMore).hitTestable());
+    await tester.tap(
+      find.byTooltip(l10n.commonActionsMenu(server.name)).hitTestable(),
+    );
     await tester.pumpAndSettle();
     expect(find.text(l10n.commonEdit).hitTestable(), findsOneWidget);
     expect(find.text(l10n.commonDelete).hitTestable(), findsOneWidget);

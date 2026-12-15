@@ -21,19 +21,20 @@ import 'package:onepanel_client/features/runtimes/providers/runtimes_provider.da
 import 'package:onepanel_client/features/script_library/providers/script_library_provider.dart';
 import 'package:onepanel_client/features/security/security_verification_page.dart';
 import 'package:onepanel_client/features/server/server_detail_page.dart';
-import 'package:onepanel_client/features/security/app_lock_gate.dart';
-import 'package:onepanel_client/features/settings/about_page.dart';
-import 'package:onepanel_client/features/settings/app_lock_settings_page.dart';
-import 'package:onepanel_client/features/settings/screens/theme_settings_page.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.dart';
+import 'package:onepanel_client/core/security/app_lock_gate.dart';
+import 'package:onepanel_client/features/app_update/pages/app_update_page.dart';
+import 'package:onepanel_client/features/settings/pages/about_page.dart';
+import 'package:onepanel_client/features/settings/pages/app_lock_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/theme_settings_page.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
 import 'package:onepanel_client/features/ssh/providers/ssh_settings_provider.dart';
 import 'package:onepanel_client/features/terminal/terminal_page.dart';
 import 'package:onepanel_client/features/toolbox/pages/toolbox_center_page.dart';
 import 'package:onepanel_client/features/websites/websites_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/pages/settings/cache_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/cache_settings_page.dart';
 import 'package:onepanel_client/ui/routing/ui_route_host.dart';
 import 'package:provider/provider.dart';
 
@@ -96,6 +97,7 @@ void main() {
       (AppRoutes.settingsTheme, isA<ThemeSettingsPage>()),
       (AppRoutes.settingsAppLock, isA<AppLockSettingsPage>()),
       (AppRoutes.settingsStorage, isA<CacheSettingsPage>()),
+      (AppRoutes.settingsUpdate, isA<AppUpdatePage>()),
       (AppRoutes.settingsAbout, isA<AboutPage>()),
     ]) {
       testWidgets('$route opens in settings without a server', (tester) async {

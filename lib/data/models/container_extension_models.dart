@@ -482,55 +482,6 @@ class ContainerSearch extends Equatable {
 // Container Compose Models
 // ============================================
 
-/// Container Compose Log Search Model
-class ContainerComposeLogSearch extends Equatable {
-  final int? composeId;
-  final int? lines;
-  final String? name;
-  final String? since;
-  final String? tail;
-  final bool? follow;
-  final String? container;
-
-  const ContainerComposeLogSearch({
-    this.composeId,
-    this.lines,
-    this.name,
-    this.since,
-    this.tail,
-    this.follow,
-    this.container,
-  });
-
-  factory ContainerComposeLogSearch.fromJson(Map<String, dynamic> json) {
-    return ContainerComposeLogSearch(
-      composeId: json['composeId'] as int?,
-      lines: json['lines'] as int?,
-      name: json['name'] as String?,
-      since: json['since'] as String?,
-      tail: json['tail'] as String?,
-      follow: json['follow'] as bool?,
-      container: json['container'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'composeId': composeId,
-      'lines': lines,
-      'name': name,
-      'since': since,
-      'tail': tail,
-      'follow': follow,
-      'container': container,
-    };
-  }
-
-  @override
-  List<Object?> get props =>
-      [composeId, lines, name, since, tail, follow, container];
-}
-
 /// Container Compose Config Update Model
 class ContainerComposeConfigUpdate extends Equatable {
   final String? id;

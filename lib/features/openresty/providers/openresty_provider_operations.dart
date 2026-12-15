@@ -248,31 +248,6 @@ extension OpenRestyProviderOperations on OpenRestyProvider {
     });
   }
 
-  Future<void> updateHttpsFromJson(String jsonText) async {
-    final request = _decodeJsonObject(jsonText);
-    stageHttpsUpdate(
-      httpsEnabled: request['operate'] == 'enable',
-      sslRejectHandshake: request['sslRejectHandshake'] == true,
-    );
-    await applyHttpsDraft();
-  }
-
-  Future<void> updateModulesFromJson(String jsonText) async {
-    final request = _decodeJsonObject(jsonText);
-    final module = _findModuleByName(request['name']?.toString());
-    if (module == null) {
-      throw StateError('Module not found');
-    }
-    stageModuleUpdate(
-      module: module,
-      enable: request['enable'] as bool?,
-      packages: request['packages']?.toString(),
-      params: request['params']?.toString(),
-      script: request['script']?.toString(),
-    );
-    await applyModuleDraft();
-  }
-
   Future<void> updateConfigSource(String content) async {
     stageConfigUpdate(content);
     await applyConfigDraft();

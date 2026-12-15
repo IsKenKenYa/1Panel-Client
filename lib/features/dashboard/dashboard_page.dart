@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import '../../core/i18n/l10n_x.dart';
-import '../shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/page_visibility_listener.dart';
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
@@ -21,7 +21,7 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    final provider = context.select((DashboardProvider state) => state);
+    final provider = context.read<DashboardProvider>();
     return ServerAwarePageScaffold(
       title: l10n.dashboardTitle,
       actions: [

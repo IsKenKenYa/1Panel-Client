@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/model_downloader_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
-import 'package:onepanel_client/features/ai/model_downloader_service.dart';
+import 'package:onepanel_client/data/repositories/model_downloader_repository.dart';
 import 'package:onepanel_client/features/ai/providers/model_downloader_provider.dart';
 import 'package:onepanel_client/features/ai/widgets/model_downloader_sections.dart';
 import 'package:onepanel_client/features/ai/widgets/model_downloader_settings_sheet.dart';
@@ -13,8 +13,8 @@ import 'package:onepanel_client/features/ai/widgets/model_downloader_tab_widget.
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
-class _MockModelDownloaderService extends Mock
-    implements ModelDownloaderService {}
+class _MockModelDownloaderRepository extends Mock
+    implements ModelDownloaderRepository {}
 
 Widget wrap(Widget child, {ModelDownloaderProvider? provider}) {
   final theme = AppTheme.create(
@@ -36,8 +36,8 @@ Widget wrap(Widget child, {ModelDownloaderProvider? provider}) {
 }
 
 ModelDownloaderProvider emptyProvider() {
-  final service = _MockModelDownloaderService();
-  when(() => service.searchFeatured(
+  final repository = _MockModelDownloaderRepository();
+  when(() => repository.searchFeatured(
         page: any(named: 'page'),
         pageSize: any(named: 'pageSize'),
         family: any(named: 'family'),
@@ -47,7 +47,7 @@ ModelDownloaderProvider emptyProvider() {
         total: 0,
         families: <String>[],
       ));
-  when(() => service.searchTasks(
+  when(() => repository.searchTasks(
         page: any(named: 'page'),
         pageSize: any(named: 'pageSize'),
         status: any(named: 'status'),
@@ -56,7 +56,7 @@ ModelDownloaderProvider emptyProvider() {
         items: <ModelDownloadTaskItem>[],
         total: 0,
       ));
-  when(() => service.searchLocal(
+  when(() => repository.searchLocal(
         page: any(named: 'page'),
         pageSize: any(named: 'pageSize'),
         info: any(named: 'info'),
@@ -65,10 +65,10 @@ ModelDownloaderProvider emptyProvider() {
         items: <LocalModelItem>[],
         total: 0,
       ));
-  when(() => service.getSettings()).thenAnswer(
+  when(() => repository.getSettings()).thenAnswer(
     (_) async => const ModelDownloaderSetting(modelDir: '/opt/models'),
   );
-  return ModelDownloaderProvider(service: service);
+  return ModelDownloaderProvider(repository: repository);
 }
 
 void main() {

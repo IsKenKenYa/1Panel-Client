@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -9,9 +11,9 @@ import 'package:onepanel_client/features/logs/pages/logs_center_page.dart';
 import 'package:onepanel_client/features/logs/providers/logs_provider.dart';
 import 'package:onepanel_client/features/logs/providers/system_logs_provider.dart';
 import 'package:onepanel_client/features/logs/providers/task_logs_provider.dart';
-import 'package:onepanel_client/features/logs/services/logs_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/pages/settings/api_test_page.dart';
+import 'package:onepanel_client/core/services/logs/logs_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/features/settings/pages/api_test_page.dart';
 import 'package:provider/provider.dart';
 
 import 'ui_overflow_test_utils.dart';
@@ -33,14 +35,43 @@ class _FakeCurrentServerController extends CurrentServerController {
   ApiConfig? get currentServer => _config;
 }
 
+/// 允许极小的渲染环境差异（字体抗锯齿与 SDK 版本），真实布局回归仍会超过阈值。
+class _TolerantGoldenFileComparator extends LocalFileComparator {
+  _TolerantGoldenFileComparator(super.testFile);
+
+  static const double maxDiffPercent = 0.5;
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    try {
+      return await super.compare(imageBytes, golden);
+    } on FlutterError catch (error) {
+      final match =
+          RegExp(r'Pixel test failed, ([\d.]+)%').firstMatch(error.message);
+      if (match != null && double.parse(match.group(1)!) <= maxDiffPercent) {
+        return true;
+      }
+      rethrow;
+    }
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final previousComparator = goldenFileComparator;
 
   group('Golden baseline - settings & logs', () {
     setUpAll(() {
+      goldenFileComparator = _TolerantGoldenFileComparator(
+        Uri.parse('test/widget_test/settings_logs_golden_test.dart'),
+      );
       registerFallbackValue(const OperationLogSearchRequest());
       registerFallbackValue(const LoginLogSearchRequest());
       registerFallbackValue(const TaskLogSearch());
+    });
+
+    tearDownAll(() {
+      goldenFileComparator = previousComparator;
     });
 
     for (final variant in kGoldenBaselineVariants) {

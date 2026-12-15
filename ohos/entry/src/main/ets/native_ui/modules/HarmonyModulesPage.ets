@@ -1,4 +1,6 @@
+import { common, ConfigurationConstant } from '@kit.AbilityKit';
 import { HarmonyNativeBridge, sheetMaterial } from '../HarmonyNativeBridge';
+import { DesignTokens } from '../../theme/DesignTokens';
 
 interface HarmonyModuleDestination {
   titleKey: string;
@@ -6,6 +8,7 @@ interface HarmonyModuleDestination {
   icon: Resource;
   group: string;
   pin?: string;
+  accent?: string;
 }
 
 @Component
@@ -21,34 +24,45 @@ export struct HarmonyModulesPage {
   @State private pinSheetVisible: boolean = false;
   @State private savingPins: boolean = false;
   @State private pinError: string = '';
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
 
   private readonly bridge: HarmonyNativeBridge = HarmonyNativeBridge.instance;
   private readonly destinations: HarmonyModuleDestination[] = [
-    { titleKey: 'serverModuleDashboard', route: '/dashboard', icon: $r('sys.symbol.dial'), group: 'system' },
+    { titleKey: 'serverModuleDashboard', route: '/dashboard', icon: $r('sys.symbol.dial'), group: 'system',
+      accent: DesignTokens.moduleDashboard },
     { titleKey: 'operationsHostAssetsTitle', route: '/hosts-assets', icon: $r('sys.symbol.externaldrive'), group: 'system' },
     { titleKey: 'operationsSshTitle', route: '/ssh', icon: $r('sys.symbol.lock'), group: 'system' },
     { titleKey: 'operationsProcessesTitle', route: '/processes', icon: $r('sys.symbol.list_bullet'), group: 'system' },
     { titleKey: 'operationsSystemLogViewerTitle', route: '/logs/system', icon: $r('sys.symbol.doc_text'), group: 'system' },
     { titleKey: 'hostDiagnosticsTitle', route: '/hosts/diagnostics', icon: $r('sys.symbol.gearshape'), group: 'system' },
-    { titleKey: 'serverModuleFiles', route: '/files', icon: $r('sys.symbol.folder'), group: 'system', pin: 'files' },
+    { titleKey: 'serverModuleFiles', route: '/files', icon: $r('sys.symbol.folder'), group: 'system', pin: 'files',
+      accent: DesignTokens.moduleFiles },
     { titleKey: 'serverModuleContainers', route: '/containers', icon: $r('sys.symbol.rectangle_on_rectangle'),
-      group: 'system', pin: 'containers' },
+      group: 'system', pin: 'containers', accent: DesignTokens.moduleContainers },
     { titleKey: 'serverModuleRuntime', route: '/runtimes', icon: $r('sys.symbol.puzzle'), group: 'apps' },
-    { titleKey: 'serverModuleApps', route: '/apps', icon: $r('sys.symbol.square_grid_2x2'), group: 'apps', pin: 'apps' },
+    { titleKey: 'serverModuleApps', route: '/apps', icon: $r('sys.symbol.square_grid_2x2'), group: 'apps', pin: 'apps',
+      accent: DesignTokens.moduleApps },
     { titleKey: 'serverModuleWebsites', route: '/websites', icon: $r('sys.symbol.worldclock'),
-      group: 'apps', pin: 'websites' },
-    { titleKey: 'serverModuleDatabases', route: '/databases', icon: $r('sys.symbol.externaldrive'), group: 'apps' },
-    { titleKey: 'serverModuleAi', route: '/ai', icon: $r('sys.symbol.rays'), group: 'apps', pin: 'ai' },
-    { titleKey: 'serverModuleVm', route: '/vm', icon: $r('sys.symbol.rectangle_split_3x1'), group: 'apps', pin: 'vm' },
+      group: 'apps', pin: 'websites', accent: DesignTokens.moduleWebsites },
+    { titleKey: 'serverModuleDatabases', route: '/databases', icon: $r('sys.symbol.externaldrive'), group: 'apps',
+      accent: DesignTokens.moduleDatabases },
+    { titleKey: 'serverModuleAi', route: '/ai', icon: $r('sys.symbol.rays'), group: 'apps', pin: 'ai',
+      accent: DesignTokens.moduleAi },
+    { titleKey: 'serverModuleVm', route: '/vm', icon: $r('sys.symbol.rectangle_split_3x1'), group: 'apps', pin: 'vm',
+      accent: DesignTokens.moduleVm },
     { titleKey: 'alertPageTitle', route: '/alert', icon: $r('sys.symbol.bell_fill'), group: 'system' },
-    { titleKey: 'serverModuleFirewall', route: '/firewall', icon: $r('sys.symbol.checkmark_shield'), group: 'system' },
-    { titleKey: 'serverModuleTerminal', route: '/terminal', icon: $r('sys.symbol.doc_plaintext'), group: 'system' },
-    { titleKey: 'serverModuleMonitoring', route: '/monitoring', icon: $r('sys.symbol.clock'), group: 'system' },
+    { titleKey: 'serverModuleFirewall', route: '/firewall', icon: $r('sys.symbol.checkmark_shield'), group: 'system',
+      accent: DesignTokens.moduleFirewall },
+    { titleKey: 'serverModuleTerminal', route: '/terminal', icon: $r('sys.symbol.doc_plaintext'), group: 'system',
+      accent: DesignTokens.moduleTerminal },
+    { titleKey: 'serverModuleMonitoring', route: '/monitoring', icon: $r('sys.symbol.clock'), group: 'system',
+      accent: DesignTokens.moduleMonitoring },
     { titleKey: 'serverActionSecurity', route: '/security-verification', icon: $r('sys.symbol.key_shield'),
-      group: 'system', pin: 'verification' },
+      group: 'system', pin: 'verification', accent: DesignTokens.moduleVerification },
     { titleKey: 'openrestyPageTitle', route: '/openresty', icon: $r('sys.symbol.worldclock_fill'), group: 'apps' },
     { titleKey: 'operationsCenterServerEntryTitle', route: '/operations', icon: $r('sys.symbol.slider_horizontal_2'), group: 'system' },
-    { titleKey: 'serverModuleSystemSettings', route: '/system-settings', icon: $r('sys.symbol.gearshape'), group: 'settings' },
+    { titleKey: 'serverModuleSystemSettings', route: '/system-settings', icon: $r('sys.symbol.gearshape'), group: 'settings',
+      accent: DesignTokens.moduleSettings },
   ];
 
   aboutToAppear(): void {
@@ -193,15 +207,79 @@ export struct HarmonyModulesPage {
   @Builder
   private moduleHeader(titleKey: string) {
     Text(this.text(titleKey)).fontSize(14).fontColor($r('sys.color.font_secondary'))
-      .padding({ left: 16, top: 8, bottom: 8 })
+      .padding({
+        left: DesignTokens.spacingLg,
+        top: DesignTokens.spacingSm,
+        bottom: DesignTokens.spacingSm,
+      })
+  }
+
+  private isDarkMode(): boolean {
+    if (this.themeMode === 'dark') {
+      return true;
+    }
+    if (this.themeMode === 'light') {
+      return false;
+    }
+    const context = this.getUIContext().getHostContext();
+    if (context === undefined) {
+      return false;
+    }
+    return (context as common.UIAbilityContext).config.colorMode ===
+      ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+  }
+
+  private relativeLuminance(color: string): number {
+    const hex = color.startsWith('#') ? color.substring(1) : color;
+    if (hex.length !== 6) {
+      return 0;
+    }
+    const red = parseInt(hex.substring(0, 2), 16) / 255;
+    const green = parseInt(hex.substring(2, 4), 16) / 255;
+    const blue = parseInt(hex.substring(4, 6), 16) / 255;
+    const linear = (channel: number): number =>
+      channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+    return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+  }
+
+  private mixWithWhite(color: string, amount: number): string {
+    const hex = color.startsWith('#') ? color.substring(1) : color;
+    const channel = (start: number): string => {
+      const value = parseInt(hex.substring(start, start + 2), 16);
+      const mixed = Math.round(value + (255 - value) * amount);
+      return mixed.toString(16).padStart(2, '0').toUpperCase();
+    };
+    return `#${channel(0)}${channel(2)}${channel(4)}`;
+  }
+
+  /// 深色卡片上亮度不足的模块色向白色提亮到 3:1 以上，浅色模式与已达标的深色保持令牌原值。
+  private accessibleAccent(color: string): string {
+    if (!this.isDarkMode() || this.relativeLuminance(color) >= 0.2) {
+      return color;
+    }
+    let amount = 0.1;
+    let mixed = this.mixWithWhite(color, amount);
+    while (this.relativeLuminance(mixed) < 0.2 && amount < 1) {
+      amount += 0.1;
+      mixed = this.mixWithWhite(color, amount);
+    }
+    return mixed;
+  }
+
+  private iconColor(destination: HarmonyModuleDestination): ResourceColor {
+    const accent = destination.accent;
+    if (accent === undefined) {
+      return $r('sys.color.icon_primary');
+    }
+    return this.accessibleAccent(accent);
   }
 
   @Builder
   private moduleRow(destination: HarmonyModuleDestination) {
     ListItem() {
       Button({ type: ButtonType.Normal }) {
-        Row({ space: 12 }) {
-          SymbolGlyph(destination.icon).fontSize(24).fontColor([$r('sys.color.icon_primary')])
+        Row({ space: DesignTokens.spacingMd }) {
+          SymbolGlyph(destination.icon).fontSize(24).fontColor([this.iconColor(destination)])
           Text(this.text(destination.titleKey))
             .fontSize(16)
             .fontColor($r('sys.color.font_primary'))
@@ -212,7 +290,7 @@ export struct HarmonyModulesPage {
             .fontColor([$r('sys.color.icon_tertiary')])
         }
         .width('100%')
-        .padding(16)
+        .padding(DesignTokens.spacingLg)
       }
       .width('100%')
       .constraintSize({ minHeight: 56 })

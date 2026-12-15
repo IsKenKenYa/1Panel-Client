@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/backups/models/backup_recover_args.dart';
+import 'package:onepanel_client/data/models/backups/backup_recover_args.dart';
 import 'package:onepanel_client/features/backups/providers/backup_recover_provider.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_recover_confirm_step_widget.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_recover_record_step_widget.dart';
 import 'package:onepanel_client/features/backups/widgets/backup_recover_resource_step_widget.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/i18n/backup_l10n_helper.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';

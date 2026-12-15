@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 
 import '../providers/firewall_v2_provider.dart';
 import '../widgets/firewall_v2_data_view.dart';
@@ -26,17 +26,17 @@ class _FirewallV2SectionPageState extends State<FirewallV2SectionPage> {
     });
   }
 
-  void _load() {
+  void _load({bool forceRefresh = false}) {
     final provider = context.read<FirewallV2Provider>();
     switch (widget.section) {
       case FirewallV2Section.rules:
-        provider.loadRuleInventory();
+        provider.loadRuleInventory(forceRefresh: forceRefresh);
       case FirewallV2Section.forward:
-        provider.loadForward();
+        provider.loadForward(forceRefresh: forceRefresh);
       case FirewallV2Section.docker:
-        provider.loadDocker();
+        provider.loadDocker(forceRefresh: forceRefresh);
       case FirewallV2Section.settings:
-        provider.loadSettings();
+        provider.loadSettings(forceRefresh: forceRefresh);
     }
   }
 
@@ -74,7 +74,7 @@ class _FirewallV2SectionPageState extends State<FirewallV2SectionPage> {
         IconButton(
           icon: const Icon(Icons.refresh_outlined),
           tooltip: l10n.firewallV2Refresh,
-          onPressed: _load,
+          onPressed: () => _load(forceRefresh: true),
         ),
       ],
       body: Consumer<FirewallV2Provider>(

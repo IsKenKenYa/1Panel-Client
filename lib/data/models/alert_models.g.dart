@@ -21,10 +21,12 @@ AlertInfo _$AlertInfoFromJson(Map<String, dynamic> json) => AlertInfo(
   project: json['project'] as String,
   status: json['status'] as String,
   sendCount: (json['sendCount'] as num).toInt(),
-  sendMethod: (json['sendMethod'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
-  advancedParams: json['advancedParams'] as String,
+  sendMethod:
+      (json['sendMethod'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      [],
+  advancedParams: json['advancedParams'] as String? ?? '',
   alertTriggerMode: json['alertTriggerMode'] as String?,
   createUser: json['createUser'] as String?,
   updateUser: json['updateUser'] as String?,

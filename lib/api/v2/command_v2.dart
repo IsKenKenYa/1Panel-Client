@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/command_models.dart';
+import 'api_response_parser.dart';
 
 class CommandV2Api {
   CommandV2Api(this._client);
@@ -24,7 +25,9 @@ class CommandV2Api {
       ApiConstants.buildApiPath('/core/commands/list'),
       data: <String, dynamic>{'type': type},
     );
-    final items = _parseCommandInfoList(response.data?['data']);
+    final items = _parseCommandInfoList(
+      ApiResponseParser.unwrap(response.data),
+    );
     return Response<List<CommandInfo>>(
       data: items,
       statusCode: response.statusCode,
@@ -44,7 +47,9 @@ class CommandV2Api {
       ApiConstants.buildApiPath('/core/commands/list'),
       data: payload,
     );
-    final items = _parseCommandInfoList(response.data?['data']);
+    final items = _parseCommandInfoList(
+      ApiResponseParser.unwrap(response.data),
+    );
 
     var command = const CommandInfo();
     var found = false;
@@ -94,7 +99,7 @@ class CommandV2Api {
       data: request?.toJson(),
     );
     return Response<String>(
-      data: response.data?['data'] as String? ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -119,7 +124,7 @@ class CommandV2Api {
     );
     return Response<PageResult<CommandInfo>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => CommandInfo.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -147,28 +152,8 @@ class CommandV2Api {
       data: <String, dynamic>{'type': type},
     );
     return Response<List<CommandTree>>(
-      data: _parseCommandTreeList(response.data?['data']),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  Future<Response<List<CommandTree>>> getCommandTreeByType({
-    required String type,
-  }) {
-    return getCommandTree(type: type);
-  }
-
-  /// 获取命令信息
-  Future<Response<CommandInfo>> getCommandByType({required String type}) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/commands/command'),
-      data: <String, dynamic>{'type': type},
-    );
-    return Response<CommandInfo>(
-      data: CommandInfo.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+      data: _parseCommandTreeList(
+        ApiResponseParser.unwrap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -176,6 +161,7 @@ class CommandV2Api {
     );
   }
 
+  /// 获取命令信息
   Future<Response<void>> updateCommand(CommandOperate request) {
     return _client.post<void>(
       ApiConstants.buildApiPath('/core/commands/update'),
@@ -211,70 +197,6 @@ class CommandV2Api {
     return const <CommandTree>[];
   }
 
-  Future<Response<void>> createScript(ScriptOperate request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<void>> deleteScript(OperateByIDs request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script/del'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<PageResult<ScriptOperate>>> searchScript(
-    PageRequest request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/core/script/search'),
-      data: request.toJson(),
-    );
-    return Response<PageResult<ScriptOperate>>(
-      data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
-        (dynamic item) => ScriptOperate.fromJson(item as Map<String, dynamic>),
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  Future<Response<void>> syncScript({String? taskId}) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script/sync'),
-      data: <String, dynamic>{
-        if (taskId != null && taskId.isNotEmpty) 'taskID': taskId,
-      },
-    );
-  }
-
-  Future<Response<void>> updateScript(ScriptOperate request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/core/script/update'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<List<ScriptOptions>>> getScriptOptions() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/cronjobs/script/options'),
-    );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
-    return Response<List<ScriptOptions>>(
-      data: rawItems
-          .whereType<Map<String, dynamic>>()
-          .map(ScriptOptions.fromJson)
-          .toList(growable: false),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// Upload command CSV file (POST /core/commands/upload).
   Future<Response<Map<String, dynamic>>> uploadCommands(
       FormData formData) async {
@@ -284,9 +206,7 @@ class CommandV2Api {
       options: Options(contentType: 'multipart/form-data'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 
 import '../../core/config/api_config.dart';
-import '../../features/monitoring/monitoring_service.dart';
-import '../../features/backups/services/backup_account_service.dart';
-import '../../features/settings/panel_ssl/services/panel_ssl_service.dart';
-import '../../features/settings/settings_service.dart';
+import '../services/monitoring/monitoring_service.dart';
+import '../services/backups/backup_account_service.dart';
+import 'package:onepanel_client/core/services/settings/panel_ssl_service.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
 import '../../shared/security_gateway/utils/security_gateway_utils.dart';
 
 class NativeChannelHarmonyPanel {
@@ -46,11 +46,6 @@ class NativeChannelHarmonyPanel {
         return null;
       case 'getHarmonyPanelInterfaces':
         return service.getNetworkInterfaces();
-      case 'getHarmonyPanelAppStore':
-        return service.getAppStoreConfig();
-      case 'updateHarmonyPanelAppStore':
-        await service.updateAppStoreConfig(args['storeUrl'] as String?);
-        return null;
       case 'updateHarmonyPanelProxy':
         await service.saveProxySettings(
           proxyUrl: args['proxyUrl'] as String?,

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
-import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_routed_module_host.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/shell_content_host.dart';
 

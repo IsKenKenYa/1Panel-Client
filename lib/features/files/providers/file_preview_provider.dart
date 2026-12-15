@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/app_preferences_service.dart';
 import 'package:onepanel_client/core/services/cache/file_preview_cache_manager.dart';
-import 'package:onepanel_client/features/files/services/file_preview_service.dart';
+import 'package:onepanel_client/core/services/files/file_preview_service.dart';
 import 'package:onepanel_client/core/platform/services/browser_file_operations.dart';
 
 enum PreviewFileType {

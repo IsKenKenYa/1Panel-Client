@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../core/network/api_envelope.dart';
 import '../../data/models/common_models.dart';
 
 /// Centralized parser for 1Panel API responses.
@@ -9,12 +10,7 @@ import '../../data/models/common_models.dart';
 class ApiResponseParser {
   const ApiResponseParser._();
 
-  static dynamic unwrap(dynamic payload) {
-    if (payload is Map<String, dynamic> && payload.containsKey('data')) {
-      return payload['data'];
-    }
-    return payload;
-  }
+  static dynamic unwrap(dynamic payload) => ApiEnvelope.unwrap(payload);
 
   /// Returns `data` as a map. [fallbackToRootMap] handles endpoints that
   /// return the payload directly without the `{data}` wrapper.

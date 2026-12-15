@@ -15,7 +15,11 @@ concurrency:
 jobs:
   ui-test:
     name: UI Tests
-    runs-on: ubuntu-latest
+    # Golden 基线在 macOS 渲染生成，放到 ubuntu 会因字体与光栅化差异产生像素差；
+    # 统一使用 macOS runner 保证 golden 对照与本地一致。
+    runs-on: macos-latest
+    # 全量 UI/Widget 用例在 macOS runner 上编译与执行超过 30 分钟，放宽到 60 分钟。
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,7 +29,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.x"
+          flutter-version: "3.44.9"
           channel: stable
           cache: true
 
@@ -43,9 +47,11 @@ jobs:
         run: flutter pub get
 
       - name: Run UI Tests
+        env:
+          TEST_RUNNER_UI_CONCURRENCY: "6"
         run: |
           mkdir -p test-results
-          flutter test test/ui --no-pub > test-results/ui-test-output.txt 2>&1
+          dart run test/scripts/test_runner.dart ui > test-results/ui-test-output.txt 2>&1
           TEST_EXIT_CODE=$?
           cat test-results/ui-test-output.txt
           exit $TEST_EXIT_CODE

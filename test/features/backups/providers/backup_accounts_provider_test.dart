@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_form_args.dart';
+import 'package:onepanel_client/core/services/backups/backup_account_service.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_form_args.dart';
 import 'package:onepanel_client/features/backups/providers/backup_accounts_provider.dart';
-import 'package:onepanel_client/features/backups/services/backup_account_service.dart';
 
 class _MockBackupAccountService extends Mock implements BackupAccountService {}
 
@@ -33,7 +33,9 @@ void main() {
     service = _MockBackupAccountService();
     when(() => service.searchAccounts(
         keyword: any(named: 'keyword'),
-        type: any(named: 'type'))).thenAnswer((_) async => accounts);
+        type: any(named: 'type'),
+        forceRefresh: any(named: 'forceRefresh')))
+        .thenAnswer((_) async => accounts);
     when(() => service.initializeDraft(any()))
         .thenAnswer((_) async => throw UnimplementedError());
     when(() => service.listFiles(any()))

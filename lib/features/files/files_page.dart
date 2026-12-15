@@ -3,15 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/network/request_cancel.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
+import 'package:onepanel_client/features/files/files_exceptions.dart';
 import 'package:onepanel_client/core/services/transfer/transfer_manager.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/core/utils/keyboard_utils.dart';
 import 'package:onepanel_client/core/utils/intents.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
+import 'package:onepanel_client/features/files/file_type_icon.dart';
 import 'package:onepanel_client/features/files/favorites_page.dart';
 import 'package:onepanel_client/features/files/file_editor_page.dart';
 import 'package:onepanel_client/features/files/file_preview_page.dart';
@@ -36,10 +40,10 @@ import 'package:onepanel_client/features/files/widgets/dialogs/search_dialog.dar
 import 'package:onepanel_client/features/files/widgets/dialogs/sort_options_dialog.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/upload_dialog.dart';
 import 'package:onepanel_client/features/files/widgets/dialogs/wget_dialog.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_drawer_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 
 export 'models/models.dart' show WgetDownloadState;
 

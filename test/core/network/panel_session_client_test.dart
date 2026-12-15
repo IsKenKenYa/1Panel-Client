@@ -365,6 +365,180 @@ void main() {
       expect(client.hasSessionCookie, isFalse);
     });
 
+    test('generateApiKey returns issued key and rejects empty payload',
+        () async {
+      var returnEmpty = false;
+      server.listen((request) async {
+        if (request.method == 'POST' &&
+            request.uri.path == '/api/v2/core/auth/api/generate') {
+          writeJson(request, returnEmpty ? '' : 'api-key-xyz');
+        } else {
+          request.response.statusCode = 404;
+        }
+        await request.response.close();
+      });
+
+      final client = PanelSessionClient(baseUrl: baseUri.toString());
+      addTearDown(client.close);
+
+      expect(await client.generateApiKey(), 'api-key-xyz');
+
+      returnEmpty = true;
+      await expectLater(
+        client.generateApiKey,
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            '面板未返回 API 密钥',
+          ),
+        ),
+      );
+    });
+
+    test('updateCurrentUser posts the profile map and returns parsed data',
+        () async {
+      String? capturedMethod;
+      String? capturedPath;
+      Map<String, dynamic>? capturedBody;
+      server.listen((request) async {
+        if (request.uri.path == '/api/v2/core/auth/current/update') {
+          capturedMethod = request.method;
+          capturedPath = request.uri.path;
+          capturedBody = await readJsonBody(request);
+          writeJson(request, <String, dynamic>{'name': 'admin-new'});
+        } else {
+          request.response.statusCode = 404;
+        }
+        await request.response.close();
+      });
+
+      final client = PanelSessionClient(baseUrl: baseUri.toString());
+      addTearDown(client.close);
+
+      final updated = await client.updateCurrentUser(
+        <String, dynamic>{'name': 'admin-new'},
+      );
+
+      expect(capturedMethod, 'POST');
+      expect(capturedPath, '/api/v2/core/auth/current/update');
+      expect(capturedBody, <String, dynamic>{'name': 'admin-new'});
+      expect(updated['name'], 'admin-new');
+    });
+
+    test('fetchCaptcha unwraps structured captcha payload', () async {
+      late String requestMethod;
+      late String requestPath;
+      server.listen((request) async {
+        requestMethod = request.method;
+        requestPath = request.uri.path;
+        if (requestPath == '/api/v2/core/auth/captcha') {
+          writeJson(request, <String, dynamic>{
+            'captchaId': 'captcha-1',
+            'image': 'YmFzZTY0',
+            'path': '/captcha.png',
+          });
+        } else {
+          request.response.statusCode = 404;
+        }
+        await request.response.close();
+      });
+
+      final client = PanelSessionClient(baseUrl: baseUri.toString());
+      addTearDown(client.close);
+
+      final captcha = await client.fetchCaptcha();
+
+      expect(requestMethod, 'GET');
+      expect(requestPath, '/api/v2/core/auth/captcha');
+      expect(captcha?.captchaId, 'captcha-1');
+      expect(captcha?.base64, 'YmFzZTY0');
+      expect(captcha?.imagePath, '/captcha.png');
+    });
+
+    test('logout posts to /core/auth/logout with empty payload', () async {
+      String? logoutMethod;
+      String? logoutPath;
+      String? logoutBody;
+      server.listen((request) async {
+        final path = request.uri.path;
+        if (path == '/api/v2/core/auth/setting') {
+          writeJson(
+            request,
+            <String, dynamic>{'needCaptcha': false},
+            setCookies: <String>['psession=sess-1; Path=/'],
+          );
+        } else if (path == '/api/v2/core/auth/logout') {
+          logoutMethod = request.method;
+          logoutPath = path;
+          final text = await utf8.decoder.bind(request).join();
+          logoutBody = text.isEmpty ? null : text;
+          writeJson(request, null);
+        } else {
+          request.response.statusCode = 404;
+        }
+        await request.response.close();
+      });
+
+      final client = PanelSessionClient(baseUrl: baseUri.toString());
+      addTearDown(client.close);
+
+      await client.fetchLoginMeta();
+      expect(client.hasSessionCookie, isTrue);
+
+      final revoked = await client.logout();
+
+      expect(logoutMethod, 'POST');
+      expect(logoutPath, '/api/v2/core/auth/logout');
+      expect(logoutBody, isNull);
+      expect(revoked, isTrue);
+      expect(client.hasSessionCookie, isFalse);
+    });
+
+    test('passkey login begins and finishes with session cookie', () async {
+      String? capturedSessionHeader;
+      server.listen((request) async {
+        final path = request.uri.path;
+        if (path == '/api/v2/core/auth/passkey/begin') {
+          writeJson(request, <String, dynamic>{
+            'sessionId': 'pk-login-sess',
+            'publicKey': <String, dynamic>{
+              'challenge': 'challenge-value',
+              'rpId': '127.0.0.1',
+            },
+          });
+        } else if (path == '/api/v2/core/auth/passkey/finish') {
+          capturedSessionHeader = request.headers.value('Passkey-Session');
+          writeJson(
+            request,
+            <String, dynamic>{'name': 'admin', 'role': 'ADMIN'},
+            setCookies: [
+              'psession=sess-token-xyz; Path=/; HttpOnly',
+              'pcsrftoken=csrf-token-xyz; Path=/',
+            ],
+          );
+        } else {
+          request.response.statusCode = 404;
+        }
+        await request.response.close();
+      });
+
+      final client = PanelSessionClient(baseUrl: baseUri.toString());
+      addTearDown(client.close);
+
+      final begin = await client.beginPasskeyLogin();
+      expect(begin.sessionId, 'pk-login-sess');
+      expect(begin.publicKey, isA<Map>());
+
+      final login = await client.finishPasskeyLogin(
+        sessionId: begin.sessionId!,
+        credential: <String, dynamic>{'id': 'cred-login'},
+      );
+      expect(login.authenticated, isTrue);
+      expect(capturedSessionHeader, 'pk-login-sess');
+      expect(client.hasSessionCookie, isTrue);
+    });
+
     test('parses panel language and refuses plaintext or browser-runtime login',
         () async {
       server.listen((request) async {

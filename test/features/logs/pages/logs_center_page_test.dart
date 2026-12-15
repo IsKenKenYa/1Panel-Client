@@ -9,8 +9,8 @@ import 'package:onepanel_client/features/logs/pages/logs_center_page.dart';
 import 'package:onepanel_client/features/logs/providers/logs_provider.dart';
 import 'package:onepanel_client/features/logs/providers/system_logs_provider.dart';
 import 'package:onepanel_client/features/logs/providers/task_logs_provider.dart';
-import 'package:onepanel_client/features/logs/services/logs_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/core/services/logs/logs_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 

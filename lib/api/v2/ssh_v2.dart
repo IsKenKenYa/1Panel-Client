@@ -1,11 +1,13 @@
 import 'package:dio/dio.dart';
 
 import '../../core/config/api_constants.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/ssh_cert_models.dart';
 import '../../data/models/ssh_log_models.dart';
 import '../../data/models/ssh_settings_models.dart';
+import 'api_response_parser.dart';
 
 class SshV2Api {
   SshV2Api(this._client);
@@ -16,12 +18,10 @@ class SshV2Api {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/ssh/search'),
       data: const <String, dynamic>{},
+      options: Options(receiveTimeout: ApiTimeoutPolicy.systemStatusReceive),
     );
     return Response<SshInfo>(
-      data: SshInfo.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
-      ),
+      data: SshInfo.fromJson(ApiResponseParser.asMap(response.data)),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -48,7 +48,7 @@ class SshV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data'] as String? ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -85,8 +85,7 @@ class SshV2Api {
     );
     return Response<PageResult<SshCertInfo>>(
       data: PageResult<SshCertInfo>.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => SshCertInfo.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -113,11 +112,11 @@ class SshV2Api {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/ssh/log'),
       data: request.toJson(),
+      options: Options(receiveTimeout: ApiTimeoutPolicy.logQueryReceive),
     );
     return Response<PageResult<SshLogEntry>>(
       data: PageResult<SshLogEntry>.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ??
-            const <String, dynamic>{},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => SshLogEntry.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -132,10 +131,17 @@ class SshV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data'] as String? ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 清理 SSH 登录日志
+  Future<Response<void>> cleanSshLog() async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/hosts/ssh/log/clean'),
     );
   }
 
@@ -146,20 +152,20 @@ class SshV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/settings/ssh/conn'),
     );
-    final data = response.data?['data'] as Map<String, dynamic>?;
+    final data = ApiResponseParser.asMap(response.data);
     return Response<SshLocalConnectionInfo>(
-      data: SshLocalConnectionInfo.fromJson(data ?? const <String, dynamic>{}),
+      data: SshLocalConnectionInfo.fromJson(data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
     );
   }
 
-  /// 更新 SSH 设置
-  Future<Response<void>> updateSshSettings(Map<String, dynamic> request) async {
+  /// 保存本地 SSH 连接信息
+  Future<Response<void>> saveSshConn(SSHConnectionSave request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/settings/ssh'),
-      data: request,
+      data: request.toJson(),
     );
   }
 
@@ -171,7 +177,7 @@ class SshV2Api {
       ApiConstants.buildApiPath('/settings/ssh/check/info'),
       data: request?.toJson(),
     );
-    final data = response.data?['data'] as bool?;
+    final data = ApiResponseParser.unwrap(response.data) as bool?;
     return Response<bool>(
       data: data,
       statusCode: response.statusCode,
@@ -190,19 +196,4 @@ class SshV2Api {
     );
   }
 
-  /// 获取Fail2ban SSHD运行状态
-  Future<Response<void>> getFail2banSshdStatus() async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/toolbox/fail2ban/operate/sshd'),
-      data: const <String, dynamic>{'operate': 'status'},
-    );
-  }
-
-  /// 启动/停止 Fail2ban SSHD (操作: start, stop, restart)
-  Future<Response<void>> operateFail2banSshd(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/toolbox/fail2ban/operate/sshd'),
-      data: request,
-    );
-  }
 }

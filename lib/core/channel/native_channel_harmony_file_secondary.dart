@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 
 import '../../data/models/file_models.dart';
-import '../../features/files/services/file_browser_service.dart';
-import '../../features/files/services/file_recycle_service.dart';
-import '../../features/files/services/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/files/file_browser_service.dart';
+import 'package:onepanel_client/core/services/files/file_recycle_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 import 'native_channel_write_handlers.dart';
 
 class NativeChannelHarmonyFileSecondary {

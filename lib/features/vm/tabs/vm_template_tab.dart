@@ -32,7 +32,9 @@ class VmTemplateTab extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
                 tooltip: l10n.commonRefresh,
-                onPressed: provider.isMutating ? null : provider.loadTemplates,
+                onPressed: provider.isMutating
+                    ? null
+                    : () => provider.loadTemplates(forceRefresh: true),
               ),
             ],
           ),
@@ -45,12 +47,12 @@ class VmTemplateTab extends StatelessWidget {
                 provider.templates.isEmpty &&
                 provider.templateState.error == null,
             errorMessage: provider.templateState.error,
-            onRetry: provider.loadTemplates,
+            onRetry: () => provider.loadTemplates(forceRefresh: true),
             emptyTitle: l10n.vmTemplateEmptyTitle,
             emptyDescription: l10n.vmTemplateEmptyDescription,
             emptyIcon: Icons.copy_all_outlined,
             child: RefreshIndicator(
-              onRefresh: provider.loadTemplates,
+              onRefresh: () => provider.loadTemplates(forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../config/api_config.dart';
 import '../config/api_constants.dart';
+import 'api_timeout_policy.dart';
 import 'onepanel_websocket_connector.dart';
 
 class ProcessWsClient {
@@ -60,8 +61,7 @@ class ProcessWsClient {
     socket.add(request);
     _request = request;
     final reply = _reply = Completer<void>();
-    _responseTimeout =
-        Timer(const Duration(seconds: ApiConstants.receiveTimeout), () {
+    _responseTimeout = Timer(ApiTimeoutPolicy.defaultReceive, () {
       unawaited(_connection.close());
       _finishRequest(TimeoutException('等待进程会话响应超时'));
     });

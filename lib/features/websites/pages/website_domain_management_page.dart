@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/snackbar_utils.dart';
 import '../../../data/models/website_models.dart';
-import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import '../providers/website_domain_provider.dart';
-import '../widgets/website_common_widgets.dart';
-import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 part 'website_domain_management_actions_part.dart';
+
+enum _DomainRowAction { edit, delete }
 
 class WebsiteDomainManagementPage extends StatelessWidget {
   final int websiteId;
@@ -43,25 +46,7 @@ class _WebsiteDomainBody extends StatelessWidget {
     final l10n = context.l10n;
     return Consumer<WebsiteDomainProvider>(
       builder: (context, provider, _) {
-        if (provider.isLoading && provider.domains.isEmpty) {
-          return Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            appBar: AppBar(title: Text(l10n.websitesDomainsPageTitle)),
-            body: const Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (provider.error != null && provider.domains.isEmpty) {
-          return Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            appBar: AppBar(title: Text(l10n.websitesDomainsPageTitle)),
-            body: WebsiteErrorSection(
-              message: provider.error!,
-              onRetry: provider.loadDomains,
-            ),
-          );
-        }
-
+        final hasDomains = provider.domains.isNotEmpty;
         return Scaffold(
           backgroundColor: Theme.of(context).colorScheme.surface,
           appBar: AppBar(
@@ -85,29 +70,52 @@ class _WebsiteDomainBody extends StatelessWidget {
             icon: const Icon(Icons.add_outlined),
             label: Text(l10n.commonAdd),
           ),
-          body: ListView(
-            padding: AppDesignTokens.cardPadding,
-            children: [
-              if (provider.domains.isEmpty)
-                WebsiteEmptyCard(title: l10n.websitesDomainEmpty)
-              else
-                ...provider.domains.map(
-                  (domain) => _DomainCard(
-                    domain: domain,
-                    isPrimary: primaryDomain != null && domain.domain != null
-                        ? primaryDomain!.startsWith(domain.domain!)
-                        : false,
-                    onToggleSsl: (value) =>
-                        provider.updateDomainSsl(id: domain.id!, ssl: value),
-                    onEdit: () => _showDomainDialog(
-                      context,
-                      provider,
-                      existing: domain,
+          body: PartialErrorToastListener(
+            errorMessage: hasDomains ? provider.error : null,
+            hasCachedData: hasDomains,
+            onRetry: provider.loadDomains,
+            child: AdaptiveWidthContainer(
+              maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+              child: AsyncStatePageBodyWidget(
+              isLoading: provider.isLoading && !hasDomains,
+              errorMessage: hasDomains ? null : provider.error,
+              onRetry: provider.loadDomains,
+              child: hasDomains
+                  ? ListView.separated(
+                      padding: AppDesignTokens.pagePadding +
+                          shellListBottomPadding(context),
+                      itemCount: provider.domains.length,
+                      separatorBuilder: (_, _) => const SizedBox(
+                        height: AppDesignTokens.listCardGap,
+                      ),
+                      itemBuilder: (context, index) {
+                        final domain = provider.domains[index];
+                        return _DomainCard(
+                          domain: domain,
+                          isPrimary: primaryDomain != null &&
+                                  domain.domain != null
+                              ? primaryDomain!.startsWith(domain.domain!)
+                              : false,
+                          onToggleSsl: (value) => provider.updateDomainSsl(
+                            id: domain.id!,
+                            ssl: value,
+                          ),
+                          onEdit: () => _showDomainDialog(
+                            context,
+                            provider,
+                            existing: domain,
+                          ),
+                          onDelete: () =>
+                              _confirmDelete(context, provider, domain),
+                        );
+                      },
+                    )
+                  : ModuleEmptyStateWidget(
+                      icon: Icons.language_outlined,
+                      title: l10n.websitesDomainEmpty,
                     ),
-                    onDelete: () => _confirmDelete(context, provider, domain),
-                  ),
-                ),
-            ],
+              ),
+            ),
           ),
         );
       },
@@ -133,35 +141,54 @@ class _DomainCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: ListTile(
-        title: Text(domain.domain ?? '-'),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${l10n.websitesDomainPortLabel}: ${domain.port ?? '-'}'),
-            if (isPrimary) Text(l10n.websitesDomainPrimary),
-          ],
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Switch(
-              value: domain.ssl ?? false,
-              onChanged: onToggleSsl,
-            ),
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: context.l10n.commonEdit,
-              onPressed: onEdit,
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: context.l10n.commonDelete,
-              onPressed: onDelete,
-            ),
-          ],
-        ),
+    final colorScheme = Theme.of(context).colorScheme;
+    final title = domain.domain ?? '-';
+    return AppCard(
+      leading: const SectionEntryIconBadge(
+        icon: Icons.language_outlined,
+        color: AppDesignTokens.accentTeal,
+      ),
+      title: title,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${l10n.websitesDomainPortLabel}: ${domain.port ?? '-'}'),
+          if (isPrimary) Text(l10n.websitesDomainPrimary),
+        ],
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Switch(
+            value: domain.ssl ?? false,
+            onChanged: onToggleSsl,
+          ),
+          PopupMenuButton<_DomainRowAction>(
+            tooltip: l10n.commonActionsMenu(title),
+            onSelected: (action) {
+              if (action == _DomainRowAction.edit) {
+                onEdit();
+                return;
+              }
+              onDelete();
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _DomainRowAction.edit,
+                child: Text(l10n.commonEdit),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                value: _DomainRowAction.delete,
+                child: Text(
+                  l10n.commonDelete,
+                  style: TextStyle(color: colorScheme.error),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

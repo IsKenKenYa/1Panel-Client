@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/panels/one_panel_adapter.dart';
-import 'package:onepanel_client/features/server/server_connection_service.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/core/services/server/server_connection_service.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 
 void main() {
@@ -147,7 +147,6 @@ void main() {
         'url': 'http://localhost:9999',
         'panelType': ApiConfig.onePanelType,
         'revision': '96777808-5c89-47d2-90da-f96f55a05b1f',
-        'credentialId': 'ce3f7514-5911-49bd-8744-f30ad8ec76fa',
         'tokenValidity': 0,
         'allowInsecureTls': false,
         'isDefault': true,

@@ -35,7 +35,7 @@
 | deleteAgentNative | `{id: int, forceDelete?: bool}` | deleteAgent | POST /ai/agents/delete |
 | loadOllamaModelNative | `{name: string}` | loadOllamaModel | POST /ai/ollama/model/load |
 | closeOllamaModelNative | `{name: string}` | closeOllamaModel | POST /ai/ollama/close |
-| syncOllamaModelsNative | `{}` | syncOllamaModels | POST /ai/ollama/model/sync |
+| syncOllamaModelsNative | `{}` | searchOllamaModels（刷新模型列表） | POST /ai/ollama/model/search |
 
 ## 实现约定
 

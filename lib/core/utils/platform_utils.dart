@@ -49,17 +49,6 @@ class PlatformUtils {
     return width >= mobileWidthBreakpoint && width < tabletWidthBreakpoint;
   }
 
-  /// Whether the device form factor is considered Mobile
-  static bool isMobile(BuildContext context) {
-    if (kIsWeb) {
-      return MediaQuery.sizeOf(context).width < mobileWidthBreakpoint;
-    }
-    if (isMobilePlatform) {
-      return MediaQuery.sizeOf(context).width < mobileWidthBreakpoint;
-    }
-    return MediaQuery.sizeOf(context).width < mobileWidthBreakpoint;
-  }
-
   /// Resolves the dominant input device kind for the current runtime.
   ///
   /// Rules:

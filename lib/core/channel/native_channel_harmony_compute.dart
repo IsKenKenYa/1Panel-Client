@@ -4,17 +4,16 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 
-import '../../data/models/ai/agent_models.dart';
 import '../../data/models/mcp_models.dart';
 import '../../data/models/vm/vm_models.dart';
 import '../../data/models/vm/vm_resource_models.dart';
-import '../../features/ai/ai_repository.dart';
-import '../../features/ai/agents/agents_repository.dart';
-import '../../features/ai/mcp_server_service.dart';
-import '../../features/ai/model_downloader_service.dart';
-import '../../features/alert/alert_service.dart';
-import '../../features/files/services/file_transfer_service.dart';
-import '../../features/vm/vm_service.dart';
+import '../../data/repositories/alert_repository.dart';
+import '../../data/repositories/model_downloader_repository.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
+import 'package:onepanel_client/data/repositories/agents_repository.dart';
+import 'package:onepanel_client/core/services/ai/mcp_server_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/vm/vm_service.dart';
 import '../config/api_config.dart';
 import '../platform/services/platform_file_service.dart';
 import 'native_channel_harmony_alert.dart';
@@ -153,7 +152,7 @@ class NativeChannelHarmonyCompute {
             .map((item) => item.toJson())
             .toList();
       case 'getNativeAlertChannelForm':
-        final channels = await AlertService().listConfigs();
+        final channels = await AlertRepository().listConfigs();
         final channel = channels.firstWhere((item) => item.id == fields['id']);
         return <String, dynamic>{
           ...channel.toJson(),
@@ -162,14 +161,15 @@ class NativeChannelHarmonyCompute {
       case 'getNativeAgentSettings':
         final agents = AgentsRepository();
         final id = fields['agentId'] as int;
+        final other = await agents.getOtherConfig(id);
         return {
           'security': (await agents.getSecurityConfig(id)).toJson(),
-          'other': (await agents.getOtherConfig(id)).toJson(),
+          'other': other.toJson(),
           'configFile': (await agents.getConfigFile(id)).toJson(),
-          'browser': (await (await AIRepository().getApi())
-                  .getAgentBrowserConfig(AgentBrowserConfigReq(agentId: id)))
-              .data!
-              .toJson(),
+          'browser': <String, dynamic>{
+            'agentId': id,
+            'enabled': other.browserEnabled,
+          },
         };
       case 'saveNativeAgentSecurity':
         await AgentsRepository().updateSecurityConfig(
@@ -186,8 +186,16 @@ class NativeChannelHarmonyCompute {
         );
         break;
       case 'saveNativeAgentBrowser':
-        await (await AIRepository().getApi()).updateAgentBrowserConfig(
-          AgentBrowserConfigUpdateReq.fromJson(fields),
+        final agentId = fields['agentId'] as int;
+        final agents = AgentsRepository();
+        final other = await agents.getOtherConfig(agentId);
+        final enabled =
+            fields['browserEnabled'] as bool? ?? fields['enabled'] as bool? ?? false;
+        await agents.updateOtherConfig(
+          agentId: agentId,
+          userTimezone: other.userTimezone,
+          browserEnabled: enabled,
+          npmRegistry: other.npmRegistry,
         );
         break;
       case 'saveNativeAgentConfigFile':
@@ -236,12 +244,12 @@ class NativeChannelHarmonyCompute {
         await (await AIRepository().getApi()).operateAgentPlugin(fields);
         break;
       case 'getNativeModelDownloadInfo':
-        final service = ModelDownloaderService();
+        final repository = ModelDownloaderRepository();
         final repo = fields['repoID'] as String;
         final revision = fields['revision'] as String?;
         final info = fields['source'] == 'modelScope'
-            ? await service.getModelScopeInfo(repo, revision: revision)
-            : await service.getHuggingFaceInfo(repo, revision: revision);
+            ? await repository.getModelScopeInfo(repo, revision: revision)
+            : await repository.getHuggingFaceInfo(repo, revision: revision);
         return {
           ...info.toJson(),
           'files': info.files.map((file) => file.toJson()).toList(),

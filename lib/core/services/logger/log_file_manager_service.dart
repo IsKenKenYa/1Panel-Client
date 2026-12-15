@@ -1,10 +1,12 @@
+import 'dart:async';
 import 'dart:io';
-import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../config/logger_config.dart';
 import 'log_format.dart';
 import 'log_level.dart';
+import 'web_log_buffer.dart';
+import 'web_log_store.dart';
 
 class LogFileManagerService {
   static final LogFileManagerService _instance =
@@ -12,7 +14,10 @@ class LogFileManagerService {
   factory LogFileManagerService() => _instance;
   LogFileManagerService._internal();
   Future<void> _writeQueue = Future<void>.value();
-  final _browserLines = ListQueue<String>();
+  final WebLogBuffer _browserLogs = WebLogBuffer();
+  Timer? _browserFlushTimer;
+  bool _browserLogsRestored = false;
+  static const Duration _browserFlushInterval = Duration(seconds: 2);
   static final RegExp _levelPattern =
       RegExp(r'\b(TRACE|DEBUG|INFO|WARNING|ERROR|FATAL)\b');
 
@@ -33,15 +38,45 @@ class LogFileManagerService {
   Future<void> appendLine(String line) async {
     if (!LoggerConfig.enableFileOutput) return;
     if (kIsWeb) {
-      _browserLines.addLast(line);
-      while (_browserLines.length > 2000) {
-        _browserLines.removeFirst();
-      }
+      _browserLogs.add(line);
+      _scheduleBrowserFlush();
       return;
     }
     _writeQueue = _writeQueue.then((_) => _appendLineInternal(line));
     return _writeQueue;
   }
+
+  /// 把 IndexedDB 里的历史日志读回内存缓冲。
+  ///
+  /// 浏览器刷新后内存缓冲为空，同一次会话内新写入的行要排在历史之后。
+  /// 重复调用只生效一次。
+  Future<void> restoreBrowserLogs() async {
+    if (!kIsWeb || !LoggerConfig.enableFileOutput) return;
+    if (_browserLogsRestored) return;
+    _browserLogsRestored = true;
+    final persisted = await BrowserLogStore.instance.readAll();
+    if (persisted.isEmpty) return;
+    _browserLogs.replaceAll(<String>[...persisted, ..._browserLogs.lines]);
+  }
+
+  void _scheduleBrowserFlush() {
+    if (_browserFlushTimer != null) return;
+    _browserFlushTimer = Timer(_browserFlushInterval, () {
+      _browserFlushTimer = null;
+      unawaited(
+        BrowserLogStore.instance
+            .write(_browserLogs.lines)
+            .catchError((Object error, StackTrace stackTrace) {
+          // 这里不能再次写日志，否则会递归回到本方法。
+          _browserFlushFailure = error.toString();
+        }),
+      );
+    });
+  }
+
+  /// 最近一次浏览器日志持久化失败的原因，读取日志时作为提示展示。
+  String? get browserFlushFailure => _browserFlushFailure;
+  String? _browserFlushFailure;
 
   Future<void> _appendLineInternal(String line) async {
     final file = await getCurrentLogFile();
@@ -124,11 +159,15 @@ class LogFileManagerService {
     LogFormat format = LogFormat.aiAgent,
   }) async {
     if (kIsWeb) {
-      final raw = _browserLines.join('\n');
+      await restoreBrowserLogs();
+      final raw = _browserLogs.asText();
       final filtered = minLevel == null ? raw : _filterLogsByLevel(raw, minLevel);
-      return format == LogFormat.aiAgent
+      final text = format == LogFormat.aiAgent
           ? filtered
           : reformatAiAgentToHumanReadable(filtered);
+      final failure = _browserFlushFailure;
+      if (failure == null) return text;
+      return '[WARNING] 浏览器日志持久化失败：$failure\n$text';
     }
     final files = await listLogFiles();
     final buffer = StringBuffer();
@@ -153,8 +192,10 @@ class LogFileManagerService {
   /// 不读取全部文件，避免大文件（如 43MB）卡 UI。
   Future<String> tailCurrentLog(int maxLines) async {
     if (kIsWeb) {
-      return _browserLines.skip((_browserLines.length - maxLines).clamp(0,
-          _browserLines.length)).join('\n');
+      await restoreBrowserLogs();
+      final lines = _browserLogs.lines;
+      final start = (lines.length - maxLines).clamp(0, lines.length);
+      return lines.skip(start).join('\n');
     }
     final file = await getCurrentLogFile();
     if (!await file.exists()) return '';
@@ -202,7 +243,11 @@ class LogFileManagerService {
 
   Future<void> clearLogs() async {
     if (kIsWeb) {
-      _browserLines.clear();
+      _browserLogs.clear();
+      _browserFlushTimer?.cancel();
+      _browserFlushTimer = null;
+      _browserFlushFailure = null;
+      await BrowserLogStore.instance.clear();
       return;
     }
     final files = await listLogFiles();

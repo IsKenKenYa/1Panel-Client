@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_clam_provider.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_clam_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_clam_service.dart';
 
 class _FakeToolboxClamService extends ToolboxClamService {
   int loadSnapshotCallCount = 0;

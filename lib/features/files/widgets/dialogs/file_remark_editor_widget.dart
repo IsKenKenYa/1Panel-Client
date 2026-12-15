@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/files/files_provider.dart';
 import 'package:onepanel_client/features/files/files_service.dart';
@@ -61,7 +62,7 @@ class _FileRemarkEditorWidgetState extends State<FileRemarkEditorWidget> {
       _remarkController.text =
           remarks[widget.file.path] ?? widget.file.remark ?? '';
     } catch (e) {
-      _remarkError = e.toString();
+      _remarkError = ErrorMessageUtils.userFacingMessage(e);
     } finally {
       if (mounted) {
         setState(() {
@@ -96,7 +97,7 @@ class _FileRemarkEditorWidgetState extends State<FileRemarkEditorWidget> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _remarkError = e.toString();
+        _remarkError = ErrorMessageUtils.userFacingMessage(e);
       });
       SnackBarUtils.showError(context, context.l10n.commonSaveFailed);
     } finally {

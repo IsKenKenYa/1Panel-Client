@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/settings/monitor_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/monitor_settings_page.dart';
 import 'package:onepanel_client/features/settings/widgets/system_settings_tiles.dart';
 
 void main() {

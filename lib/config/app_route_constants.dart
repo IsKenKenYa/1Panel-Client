@@ -6,6 +6,7 @@ class AppRoutes {
     settingsAppLock,
     settingsStorage,
     settingsAbout,
+    settingsUpdate,
     settingsLanguage,
     settingsFeedbackCenter,
     settingsLegalCenter,
@@ -63,6 +64,7 @@ class AppRoutes {
   static const String settingsAppLock = '/settings/app-lock';
   static const String settingsStorage = '/settings/storage';
   static const String settingsAbout = '/settings/about';
+  static const String settingsUpdate = '/settings/update';
   static const String settingsLanguage = '/settings/language';
   static const String settingsFeedbackCenter = '/settings/feedback-center';
   static const String settingsLegalCenter = '/settings/legal-center';
@@ -103,6 +105,7 @@ class AppRoutes {
   static const String toolbox = '/toolbox';
   static const String toolboxDevice = '/toolbox/device';
   static const String toolboxDisk = '/toolbox/disk';
+  static const String toolboxSystem = '/toolbox/system';
   static const String toolboxClam = '/toolbox/clam';
   static const String toolboxFail2ban = '/toolbox/fail2ban';
   static const String toolboxFtp = '/toolbox/ftp';

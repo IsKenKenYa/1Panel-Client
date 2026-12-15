@@ -1,6 +1,6 @@
-import '../../features/security/app_lock_controller.dart';
+import '../security/app_lock_controller.dart';
 import '../../features/settings/widgets/system_settings_tiles.dart';
-import '../../features/shell/models/client_module.dart';
+import '../../shared/shell/models/client_module.dart';
 import '../services/app_preferences_service.dart';
 import '../services/app_settings_controller.dart';
 import '../services/cache/app_icon_cache.dart';

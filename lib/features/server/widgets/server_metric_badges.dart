@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 
 /// 服务器列表的紧凑指标。
 class ServerMetricBadges extends StatelessWidget {

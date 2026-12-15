@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -15,20 +13,19 @@ import 'package:onepanel_client/core/storage/platform_secure_storage.dart';
 import 'package:onepanel_client/data/repositories/files_repository.dart';
 import 'package:onepanel_client/features/server/server_detail_page.dart';
 import 'package:onepanel_client/features/server/server_list_page.dart';
+import 'package:onepanel_client/data/repositories/server_repository.dart';
 import 'package:onepanel_client/features/server/server_provider.dart';
-import 'package:onepanel_client/features/server/server_repository.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_disk_provider.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_server_scope.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/pages/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/settings_page.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 String _credentialKey(ApiConfig config) {
-  final identity = jsonEncode([config.id, config.panelType, config.url, config.credentialId]);
-  return '${_storageNamespace}panel_credentials_${sha256.convert(utf8.encode(identity))}';
+  return '${_storageNamespace}panel_api_key_${config.id}';
 }
 
 late String _storageNamespace;
@@ -281,7 +278,7 @@ void main() {
     expect(second.get<int>('metric'), 42);
   });
 
-  testWidgets('同一地址编辑凭据后保存新值并清理旧条目', (_) async {
+  testWidgets('同一地址编辑凭据后覆盖同一键保存新值', (_) async {
     const repository = ServerRepository();
     final id = 'credential-rotation-${DateTime.now().microsecondsSinceEpoch}';
     ApiConfig configFor(String secret) => ApiConfig(
@@ -301,10 +298,8 @@ void main() {
     await repository.updateConfig(configFor('rotation-second'), expected: previous);
     final next = await ApiConfigManager.getConfig(id);
     final nextKey = _credentialKey(next);
-    addTearDown(() => vault.delete(key: nextKey));
-    expect(nextKey, isNot(previousKey));
-    expect(await vault.read(key: previousKey), isNull);
-    expect(await vault.read(key: nextKey), isNotNull);
+    expect(nextKey, previousKey);
+    expect(await vault.read(key: nextKey), contains('rotation-second'));
 
     expect((await ApiConfigManager.getConfig(id)).apiKey, next.apiKey);
     await repository.removeConfig(id);
@@ -365,7 +360,6 @@ void main() {
     final afterDefaultChange = await ApiConfigManager.getConfig(first.id);
     expect(afterDefaultChange.isDefault, isFalse);
     expect(afterDefaultChange.revision, isNot(savedFirst.revision));
-    expect(afterDefaultChange.credentialId, savedFirst.credentialId);
     await expectLater(
       repository.updateConfig(first, expected: savedFirst),
       throwsStateError,
@@ -484,7 +478,7 @@ void main() {
       url: 'https://localhost:8103',
       apiKey: second.apiKey,
     );
-    final retiredKey = _credentialKey(currentSecond);
+    final credentialKey = _credentialKey(currentSecond);
     final vault = await PlatformSecureStorage.create(namespace: _storageNamespace);
     await repository.updateConfig(edited, expected: currentSecond);
     await controller.refresh();
@@ -498,7 +492,7 @@ void main() {
     final savedEdit = await ApiConfigManager.getConfig(second.id);
     expect(savedEdit.url, edited.url);
     expect(savedEdit.revision, isNot(currentSecond.revision));
-    expect(await vault.read(key: retiredKey), isNull);
+    expect(await vault.read(key: credentialKey), contains(second.apiKey));
     final changedApi = await files.getApi();
     expect(changedApi, isNot(same(secondApi)));
     files.clearCache();

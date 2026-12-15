@@ -18,7 +18,6 @@ class LocalCredentialVault {
   final Future<Directory> Function() _resolveDirectory;
   final String _fileName;
   final _lock = Lock();
-  Map<String, String>? _cache;
 
   Future<File> _file() async {
     final directory = await _resolveDirectory();
@@ -32,19 +31,17 @@ class LocalCredentialVault {
 
   Future<void> write(String key, String value) async {
     await _lock.synchronized(() async {
-      final entries = Map<String, String>.of(await _entriesLocked());
+      final entries = Map<String, String>.of(await _readFile());
       entries[key] = value;
       await _persist(entries);
-      _cache = entries;
     });
   }
 
   Future<void> delete(String key) async {
     await _lock.synchronized(() async {
-      final entries = Map<String, String>.of(await _entriesLocked());
+      final entries = Map<String, String>.of(await _readFile());
       if (entries.remove(key) == null) return;
       await _persist(entries);
-      _cache = entries;
     });
   }
 
@@ -53,20 +50,16 @@ class LocalCredentialVault {
       final file = await _file();
       final type = await FileSystemEntity.type(file.path, followLinks: false);
       if (type != FileSystemEntityType.notFound) await file.delete();
-      _cache = <String, String>{};
     });
   }
 
-  Future<Map<String, String>> _entries() =>
-      _lock.synchronized(_entriesLocked);
+  Future<Map<String, String>> _entries() => _lock.synchronized(_readFile);
 
   /// 文件内容无法解析时抛出，避免把损坏文件当成空表静默覆盖。
-  Future<Map<String, String>> _entriesLocked() async {
-    final cached = _cache;
-    if (cached != null) return cached;
+  Future<Map<String, String>> _readFile() async {
     final file = await _file();
     if (!await file.exists()) {
-      return _cache = <String, String>{};
+      return <String, String>{};
     }
     final decoded = jsonDecode(await file.readAsString());
     if (decoded is! Map<String, dynamic>) {
@@ -75,7 +68,7 @@ class LocalCredentialVault {
     if (decoded.values.any((value) => value is! String)) {
       throw const FormatException('Credential file contains a non-string value');
     }
-    return _cache = Map<String, String>.from(decoded);
+    return Map<String, String>.from(decoded);
   }
 
   /// 通过同目录临时文件与改名持久保存；桌面端在写入凭据前先限定权限，失败时清理临时文件。
@@ -94,7 +87,9 @@ class LocalCredentialVault {
       if (await temp.exists()) {
         try {
           await temp.delete();
-        } catch (_) {}
+        } catch (error) {
+          appLogger.wWithPackage('core.storage', '清理临时凭据文件失败，文件可能已被删除: $error');
+        }
       }
       rethrow;
     }
@@ -108,12 +103,13 @@ class LocalCredentialVault {
     try {
       final result = await Process.run('chmod', ['600', file.path]);
       if (result.exitCode != 0) {
-        appLogger.w(
+        appLogger.wWithPackage(
+          'core.storage',
           'chmod 600 failed for credential file: ${result.stderr}',
         );
       }
     } on ProcessException catch (error) {
-      appLogger.w('chmod unavailable for credential file: $error');
+      appLogger.wWithPackage('core.storage', 'chmod unavailable for credential file: $error');
     }
   }
 }

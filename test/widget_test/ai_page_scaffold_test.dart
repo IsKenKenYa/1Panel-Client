@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/features/ai/ai_page.dart';
-import 'package:onepanel_client/features/ai/ai_provider.dart';
+import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
-import 'package:onepanel_client/features/ai/ai_repository.dart';
-import 'package:onepanel_client/features/ai/mcp_server_provider.dart';
-import 'package:onepanel_client/features/ai/mcp_server_service.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
+import 'package:onepanel_client/features/ai/providers/mcp_server_provider.dart';
+import 'package:onepanel_client/core/services/ai/mcp_server_service.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/ai_models.dart';
 import 'package:onepanel_client/data/models/mcp_models.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/l10n/generated/app_localizations.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_drawer_scope.dart';
 import 'package:provider/provider.dart';
 
 class _MockAIRepository extends Mock implements AIRepository {}

@@ -177,107 +177,6 @@ class WebsiteTraffic extends Equatable {
   List<Object?> get props => [websiteId, date, visits, bandwidth, requests];
 }
 
-/// SSL certificate info model (more detailed than SSLCertificate)
-class SSLCertificateInfo extends Equatable {
-  final int? id;
-  final List<String>? domains;
-  final String? certType;
-  final String? issuer;
-  final String? startDate;
-  final String? expireDate;
-  final int? days;
-  final String? status;
-  final String? dnsProvider;
-  final String? keyType;
-  final String? cert;
-  final String? privateKey;
-  final String? chain;
-  final bool? autoRenew;
-  final String? createTime;
-  final String? updateTime;
-
-  const SSLCertificateInfo({
-    this.id,
-    this.domains,
-    this.certType,
-    this.issuer,
-    this.startDate,
-    this.expireDate,
-    this.days,
-    this.status,
-    this.dnsProvider,
-    this.keyType,
-    this.cert,
-    this.privateKey,
-    this.chain,
-    this.autoRenew,
-    this.createTime,
-    this.updateTime,
-  });
-
-  factory SSLCertificateInfo.fromJson(Map<String, dynamic> json) {
-    return SSLCertificateInfo(
-      id: json['id'] as int?,
-      domains: (json['domains'] as List?)?.map((e) => e as String).toList(),
-      certType: json['certType'] as String?,
-      issuer: json['issuer'] as String?,
-      startDate: json['startDate'] as String?,
-      expireDate: json['expireDate'] as String?,
-      days: json['days'] as int?,
-      status: json['status'] as String?,
-      dnsProvider: json['dnsProvider'] as String?,
-      keyType: json['keyType'] as String?,
-      cert: json['cert'] as String?,
-      privateKey: json['privateKey'] as String?,
-      chain: json['chain'] as String?,
-      autoRenew: json['autoRenew'] as bool?,
-      createTime: json['createTime'] as String?,
-      updateTime: json['updateTime'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'domains': domains,
-      'certType': certType,
-      'issuer': issuer,
-      'startDate': startDate,
-      'expireDate': expireDate,
-      'days': days,
-      'status': status,
-      'dnsProvider': dnsProvider,
-      'keyType': keyType,
-      'cert': cert,
-      'privateKey': privateKey,
-      'chain': chain,
-      'autoRenew': autoRenew,
-      'createTime': createTime,
-      'updateTime': updateTime,
-    };
-  }
-
-  @override
-  List<Object?> get props => [
-        id,
-        domains,
-        certType,
-        issuer,
-        startDate,
-        expireDate,
-        days,
-        status,
-        dnsProvider,
-        keyType,
-        cert,
-        privateKey,
-        chain,
-        autoRenew,
-        createTime,
-        updateTime,
-      ];
-}
-
 /// Website authentication model
 class WebsiteAuth extends Equatable {
   final int? id;
@@ -813,4 +712,153 @@ class WebsiteResource extends Equatable {
 
   @override
   List<Object?> get props => [id, type, name];
+}
+
+/// 自定义伪静态操作。上游 `request.CustomRewriteOperate`。
+class WebsiteCustomRewrite extends Equatable {
+  final String operate;
+  final String name;
+  final String content;
+
+  const WebsiteCustomRewrite({
+    required this.operate,
+    required this.name,
+    required this.content,
+  });
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'operate': operate,
+        'name': name,
+        'content': content,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[operate, name, content];
+}
+
+/// 防跨站攻击开关。上游 `request.CrossSiteAccessOp`。
+class WebsiteCrossSiteOp extends Equatable {
+  final int websiteID;
+  final String operation;
+
+  const WebsiteCrossSiteOp({
+    required this.websiteID,
+    required this.operation,
+  });
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'websiteID': websiteID,
+        'operation': operation,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[websiteID, operation];
+}
+
+/// 执行 Composer 命令。上游 `request.ExecComposerReq`。
+class WebsiteExecuteComposer extends Equatable {
+  final int websiteID;
+  final String command;
+  final String mirror;
+  final String dir;
+  final String user;
+  final String taskID;
+  final String? extCommand;
+
+  const WebsiteExecuteComposer({
+    required this.websiteID,
+    required this.command,
+    required this.mirror,
+    required this.dir,
+    required this.user,
+    required this.taskID,
+    this.extCommand,
+  });
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'websiteID': websiteID,
+      'command': command,
+      'mirror': mirror,
+      'dir': dir,
+      'user': user,
+      'taskID': taskID,
+      if (extCommand != null && extCommand!.isNotEmpty)
+        'extCommand': extCommand,
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[
+        websiteID,
+        command,
+        mirror,
+        dir,
+        user,
+        taskID,
+        extCommand,
+      ];
+}
+
+/// 批量设置 HTTPS。上游 `request.BatchWebsiteHttps` 的常用字段。
+class WebsiteBatchHttps extends Equatable {
+  final List<int> ids;
+  final String taskID;
+  final bool enable;
+  final String type;
+  final int? websiteSSLId;
+  final String httpConfig;
+  final bool hsts;
+  final bool hstsIncludeSubDomains;
+  final String algorithm;
+  final List<String> sslProtocol;
+
+  const WebsiteBatchHttps({
+    required this.ids,
+    required this.taskID,
+    required this.enable,
+    this.type = 'existed',
+    this.websiteSSLId,
+    this.httpConfig = 'HTTPToHTTPS',
+    this.hsts = true,
+    this.hstsIncludeSubDomains = false,
+    this.algorithm = _defaultAlgorithm,
+    this.sslProtocol = const <String>['TLSv1.3', 'TLSv1.2'],
+  });
+
+  static const String _defaultAlgorithm =
+      'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:'
+      'ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:'
+      'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:'
+      'DHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:'
+      '!aNULL:!eNULL:!EXPORT:!DSS:!DES:!RC4:!3DES:!MD5:!PSK';
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'ids': ids,
+      'taskID': taskID,
+      'enable': enable,
+      'type': type,
+      if (websiteSSLId != null) 'websiteSSLId': websiteSSLId,
+      'httpConfig': httpConfig,
+      'hsts': hsts,
+      'hstsIncludeSubDomains': hstsIncludeSubDomains,
+      'algorithm': algorithm,
+      'SSLProtocol': sslProtocol,
+    };
+  }
+
+  @override
+  List<Object?> get props => <Object?>[
+        ids,
+        taskID,
+        enable,
+        type,
+        websiteSSLId,
+        httpConfig,
+        hsts,
+        hstsIncludeSubDomains,
+        algorithm,
+        sslProtocol,
+      ];
 }

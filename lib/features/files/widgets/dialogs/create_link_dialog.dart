@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/features/files/files_provider.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -117,7 +118,7 @@ class _CreateLinkDialogState extends State<CreateLinkDialog> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = ErrorMessageUtils.userFacingMessage(e);
           _isLoading = false;
         });
       }

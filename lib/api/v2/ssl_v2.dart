@@ -122,9 +122,7 @@ class SSLV2Api {
     );
     // 解业务信封 {code,message,data}：response.data 是信封本体，
     // 分页字段在 data 子对象里（与 listWebsiteSSL/getInstalledApps 同规则）。
-    final envelope = response.data as Map<String, dynamic>? ?? {};
-    final payload = envelope['data'] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final payload = ApiResponseParser.asMap(response.data);
     return Response(
       data: PageResult.fromJson(
         payload,
@@ -142,7 +140,7 @@ class SSLV2Api {
       ApiConstants.buildApiPath('/websites/ssl/list'),
       data: request.toJson(),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<WebsiteSSL>>(
       data: rawItems
           .whereType<Map<String, dynamic>>()
@@ -202,141 +200,5 @@ class SSLV2Api {
     );
   }
 
-  /// 获取SSL选项
-  ///
-  /// 获取SSL证书操作的可用选项
-  /// @return SSL选项列表
-  Future<Response<List<Map<String, dynamic>>>> getSSLOptions() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/websites/ssl/options'),
-    );
-    return Response(
-      data: (response.data as List?)
-              ?.map((item) => item as Map<String, dynamic>)
-              .toList() ??
-          [],
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 验证SSL证书配置
-  ///
-  /// 验证SSL证书配置的正确性
-  /// @param sslConfig SSL配置信息
-  /// @return 验证结果
-  Future<Response<Map<String, dynamic>>> validateSSLConfig(
-      Map<String, dynamic> sslConfig) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/websites/ssl/validate'),
-      data: sslConfig,
-    );
-    return Response(
-      data: response.data as Map<String, dynamic>,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 自动续期SSL证书
-  ///
-  /// 自动续期即将过期的SSL证书
-  /// @param ids SSL证书ID列表
-  /// @return 续期结果
-  Future<Response> autoRenewSSL(List<int> ids) async {
-    final operation = BatchDelete(ids: ids);
-    return await _client.post(
-      ApiConstants.buildApiPath('/websites/ssl/auto-renew'),
-      data: operation.toJson(),
-    );
-  }
-
-  /// 获取SSL证书申请状态
-  ///
-  /// 获取SSL证书申请的当前状态
-  /// @param id 申请ID
-  /// @return 申请状态
-  Future<Response<Map<String, dynamic>>> getSSLApplicationStatus(int id) async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/websites/ssl/application/$id/status'),
-    );
-    return Response(
-      data: response.data as Map<String, dynamic>,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  // 系统 SSL 证书管理相关方法
-  /// 下载系统证书
-  ///
-  /// 下载系统 SSL 证书文件
-  /// @return 证书下载链接
-  Future<Response<String>> downloadSystemCert() async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/core/settings/ssl/download'),
-    );
-    return Response(
-      data: response.data.toString(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取系统证书信息
-  ///
-  /// 获取系统 SSL 证书的详细信息
-  /// @return 系统证书信息
-  Future<Response<Map<String, dynamic>>> loadSystemCertInfo() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/core/settings/ssl/info'),
-    );
-    return Response(
-      data: response.data as Map<String, dynamic>,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新系统SSL证书
-  ///
-  /// 更新系统 SSL 证书
-  /// @param certData 证书数据
-  /// @return 更新结果
-  Future<Response<void>> updateSystemSSL(Map<String, dynamic> certData) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/settings/ssl/update'),
-      data: certData,
-    );
-  }
-
   // ==================== New SSL endpoints (R5 API adaptation) ====================
-
-  /// Import an SSL certificate from file upload.
-  Future<void> importSslCertificate(Map<String, dynamic> request) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/websites/ssl/import'),
-      data: request,
-    );
-  }
-
-  /// Push an SSL certificate to a specific website.
-  Future<void> pushSslCertificate(Map<String, dynamic> request) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/websites/ssl/push'),
-      data: request,
-    );
-  }
-
-  /// Reload system SSL certificate.
-  Future<void> reloadSystemSsl() async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/core/settings/ssl/reload'),
-    );
-  }
 }

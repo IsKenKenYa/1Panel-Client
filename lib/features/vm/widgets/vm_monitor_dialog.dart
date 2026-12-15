@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
-import 'package:onepanel_client/features/vm/vm_status.dart';
+import 'package:onepanel_client/core/services/vm/vm_status.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_sparkline.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
@@ -102,7 +103,7 @@ class _VmMonitorState extends State<VmMonitorView> {
       }
       _timer?.cancel();
       setState(() {
-        _error = error.toString();
+        _error = ErrorMessageUtils.userFacingMessage(error);
         _running = false;
       });
     }
@@ -284,12 +285,5 @@ class _MonitorRow extends StatelessWidget {
       return '${(bytesPerSecond / 1024).toStringAsFixed(1)} KiB/s';
     }
     return '${bytesPerSecond.toStringAsFixed(0)} B/s';
-  }
-}
-
-/// 供弹层读取实时统计的扩展：经 Provider 取数，避免弹层直连 API。
-extension VmStatsReader on BuildContext {
-  Future<VMStats> readVmStats(String name) {
-    return Provider.of<VmProvider>(this, listen: false).getStats(name);
   }
 }

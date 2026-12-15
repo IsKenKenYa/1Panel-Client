@@ -104,3 +104,31 @@ class AppSkeletonCard extends StatelessWidget {
     );
   }
 }
+
+/// 统一的列表骨架屏占位视图，用于替代全页居中转圈。
+class AppSkeletonList extends StatelessWidget {
+  const AppSkeletonList({
+    super.key,
+    this.itemCount = 4,
+    this.linesPerCard = 3,
+    this.padding,
+    this.shrinkWrap = false,
+  });
+
+  final int itemCount;
+  final int linesPerCard;
+  final EdgeInsetsGeometry? padding;
+  final bool shrinkWrap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      shrinkWrap: shrinkWrap,
+      padding: padding ?? AppDesignTokens.scrollPagePadding(context),
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: itemCount,
+      separatorBuilder: (_, _) => const SizedBox(height: AppDesignTokens.spacingMd),
+      itemBuilder: (_, _) => AppSkeletonCard(lines: linesPerCard),
+    );
+  }
+}

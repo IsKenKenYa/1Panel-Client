@@ -1,7 +1,7 @@
 part of 'php_config_provider.dart';
 
 Future<bool> phpConfigProviderSaveFpmConfig(PhpConfigProvider provider) async {
-  final runtimeId = provider._runtimeId;
+  final runtimeId = provider.runtimeId;
   if (runtimeId == null) {
     return false;
   }
@@ -33,7 +33,7 @@ Future<bool> phpConfigProviderSaveFpmConfig(PhpConfigProvider provider) async {
 Future<bool> phpConfigProviderSaveContainerConfig(
   PhpConfigProvider provider,
 ) async {
-  final runtimeId = provider._runtimeId;
+  final runtimeId = provider.runtimeId;
   if (runtimeId == null) {
     return false;
   }
@@ -82,7 +82,7 @@ Future<bool> _saveConfigFile(
   required String type,
   required String content,
 }) async {
-  final runtimeId = provider._runtimeId;
+  final runtimeId = provider.runtimeId;
   if (runtimeId == null) {
     return false;
   }

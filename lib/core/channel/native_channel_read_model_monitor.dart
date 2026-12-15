@@ -1,11 +1,11 @@
-import '../../features/ai/model_downloader_service.dart';
+import '../../data/repositories/model_downloader_repository.dart';
 import 'native_model_downloader_payloads.dart';
-import '../../features/host_assets/services/host_asset_service.dart';
+import 'package:onepanel_client/core/services/host_assets/host_asset_service.dart';
 import '../../data/models/host_asset_models.dart';
-import '../../features/monitoring/monitoring_service.dart';
+import '../services/monitoring/monitoring_service.dart';
 import 'native_monitoring_payloads.dart';
-import '../../features/runtimes/services/runtime_service.dart';
-import '../../features/toolbox/services/toolbox_disk_service.dart';
+import 'package:onepanel_client/core/services/runtimes/runtime_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_disk_service.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道运行态域：模型下载器、监控中心、运维模块入口数据。
@@ -17,7 +17,7 @@ class NativeChannelModelMonitorReadHandlers {
     final family = (arguments?['family'] as String? ?? '').trim();
     final page = int.tryParse('${arguments?['page'] ?? 1}') ?? 1;
     final pageSize = int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50;
-    final result = await ModelDownloaderService().searchFeatured(
+    final result = await ModelDownloaderRepository().searchFeatured(
       page: page,
       pageSize: pageSize,
       family: family.isEmpty ? null : family,
@@ -37,15 +37,15 @@ class NativeChannelModelMonitorReadHandlers {
     final sort = (arguments?['sort'] as String? ?? 'trending').trim();
     final page = int.tryParse('${arguments?['page'] ?? 1}') ?? 1;
     final pageSize = int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50;
-    final service = ModelDownloaderService();
+    final repository = ModelDownloaderRepository();
     final result = source == 'hf'
-        ? await service.searchHuggingFace(
+        ? await repository.searchHuggingFace(
             page: page,
             pageSize: pageSize,
             query: query.isEmpty ? null : query,
             sort: sort.isEmpty ? null : sort,
           )
-        : await service.searchModelScope(
+        : await repository.searchModelScope(
             page: page,
             pageSize: pageSize,
             query: query.isEmpty ? null : query,
@@ -61,7 +61,7 @@ class NativeChannelModelMonitorReadHandlers {
   /// 下载任务。参数：`{status?}`。
   static Future<dynamic> getModelDownloaderTasks(dynamic arguments) async {
     final status = (arguments?['status'] as String? ?? '').trim();
-    final result = await ModelDownloaderService().searchTasks(
+    final result = await ModelDownloaderRepository().searchTasks(
       page: 1,
       pageSize: 100,
       status: status.isEmpty ? null : status,
@@ -77,7 +77,7 @@ class NativeChannelModelMonitorReadHandlers {
   /// 本地模型。参数：`{info?}`。
   static Future<dynamic> getModelDownloaderLocal(dynamic arguments) async {
     final info = (arguments?['info'] as String? ?? '').trim();
-    final result = await ModelDownloaderService().searchLocal(
+    final result = await ModelDownloaderRepository().searchLocal(
       page: 1,
       pageSize: 100,
       info: info.isEmpty ? null : info,
@@ -91,7 +91,7 @@ class NativeChannelModelMonitorReadHandlers {
 
   /// 下载设置。GET /xpack/model/downloader/settings。
   static Future<dynamic> getModelDownloaderSettings(dynamic arguments) async {
-    final setting = await ModelDownloaderService().getSettings();
+    final setting = await ModelDownloaderRepository().getSettings();
     return modelDownloaderSettingsPayload(setting);
   }
 
@@ -126,12 +126,12 @@ class NativeChannelModelMonitorReadHandlers {
     try {
       networks = await service.getNetworkOptions();
     } catch (e) {
-      appLogger.w('getMonitoringOptions networks failed: $e');
+      appLogger.wWithPackage('core.channel', 'getMonitoringOptions networks failed: $e');
     }
     try {
       ios = await service.getIOOptions();
     } catch (e) {
-      appLogger.w('getMonitoringOptions io failed: $e');
+      appLogger.wWithPackage('core.channel', 'getMonitoringOptions io failed: $e');
     }
     return monitoringOptionsPayload(networks: networks, ios: ios);
   }

@@ -1,12 +1,8 @@
 import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
 import '../../api/v2/api_response_parser.dart';
-import '../../api/v2/website_v2.dart';
+import '../../data/repositories/website_config_repository.dart';
 import '../services/logger/logger_service.dart';
-
-/// B1 网站配置中心读通道使用的网站 V2 API（按需构造）。
-Future<WebsiteV2Api> _websiteApi() async =>
-    WebsiteV2Api(await ApiClientManager.instance.getCurrentClient());
 
 /// 读通道网站深度配置域：HTTPS、代理、重定向、伪静态、CORS、防盗链、
 /// BasicAuth、缓存、真实 IP、转发、负载均衡、域名与网站日志。
@@ -23,10 +19,10 @@ class NativeChannelWebsiteReadHandlers {
       }
       // 服务端返回 {enable, SSL, httpConfig, SSLProtocol, algorithm, hsts,
       // hstsIncludeSubDomains, http3}；WebsiteHttpsConfig.toJson 保留同键透传。
-      final config = await (await _websiteApi()).getWebsiteHttps(id);
+      final config = await WebsiteConfigRepository().getHttpsConfig(id);
       return config.toJson();
     } catch (e) {
-      appLogger.e('Failed to get website https config for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website https config for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -48,7 +44,7 @@ class NativeChannelWebsiteReadHandlers {
       );
       return ApiResponseParser.asList(response.data);
     } catch (e) {
-      appLogger.e('Failed to get website proxies for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website proxies for native: $e');
       return [];
     }
   }
@@ -60,10 +56,9 @@ class NativeChannelWebsiteReadHandlers {
       if (websiteID == null) {
         return [];
       }
-      return await (await _websiteApi())
-          .getWebsiteRedirectConfig({'websiteID': websiteID});
+      return await WebsiteConfigRepository().getRedirectRules(websiteID);
     } catch (e) {
-      appLogger.e('Failed to get website redirects for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website redirects for native: $e');
       return [];
     }
   }
@@ -77,10 +72,12 @@ class NativeChannelWebsiteReadHandlers {
         return <String, dynamic>{};
       }
       // 返回 {content} 原样透传。
-      return await (await _websiteApi())
-          .getWebsiteRewrite(websiteId: websiteID, name: name);
+      return await WebsiteConfigRepository().getRewrite(
+        websiteId: websiteID,
+        name: name,
+      );
     } catch (e) {
-      appLogger.e('Failed to get website rewrite for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website rewrite for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -92,9 +89,9 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return <String, dynamic>{};
       }
-      return await (await _websiteApi()).getWebsiteCorsConfig(id);
+      return await WebsiteConfigRepository().getCorsConfig(id);
     } catch (e) {
-      appLogger.e('Failed to get website cors for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website cors for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -106,10 +103,9 @@ class NativeChannelWebsiteReadHandlers {
       if (websiteID == null) {
         return <String, dynamic>{};
       }
-      return await (await _websiteApi())
-          .getWebsiteLeechConfig({'websiteID': websiteID});
+      return await WebsiteConfigRepository().getLeechConfig(websiteID);
     } catch (e) {
-      appLogger.e('Failed to get website leech for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website leech for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -122,10 +118,10 @@ class NativeChannelWebsiteReadHandlers {
         return <String, dynamic>{};
       }
       // 返回 {enable, items[]} 原样透传。
-      return await (await _websiteApi())
+      return await WebsiteConfigRepository()
           .getWebsiteAuthConfig({'websiteID': websiteID});
     } catch (e) {
-      appLogger.e('Failed to get website auths for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website auths for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -137,10 +133,10 @@ class NativeChannelWebsiteReadHandlers {
       if (websiteID == null) {
         return [];
       }
-      return await (await _websiteApi())
-          .getWebsitePathAuthConfig({'websiteID': websiteID});
+      return await WebsiteConfigRepository()
+          .getPathAuthConfig({'websiteID': websiteID});
     } catch (e) {
-      appLogger.e('Failed to get website path auths for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website path auths for native: $e');
       return [];
     }
   }
@@ -152,9 +148,9 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return <String, dynamic>{};
       }
-      return await (await _websiteApi()).getWebsiteProxyCacheConfig(id);
+      return await WebsiteConfigRepository().getProxyCacheConfig(id);
     } catch (e) {
-      appLogger.e('Failed to get website proxy cache for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website proxy cache for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -166,9 +162,9 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return <String, dynamic>{};
       }
-      return await (await _websiteApi()).getWebsiteRealIpConfig(id);
+      return await WebsiteConfigRepository().getRealIpConfig(id);
     } catch (e) {
-      appLogger.e('Failed to get website real ip for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website real ip for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -180,7 +176,7 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return <String, dynamic>{};
       }
-      final info = await (await _websiteApi()).getWebsiteDetail(id);
+      final info = await WebsiteConfigRepository().getWebsiteDetail(id);
       return <String, dynamic>{
         'streamPorts': info.streamPorts ?? '',
         'udp': info.udp ?? false,
@@ -189,7 +185,7 @@ class NativeChannelWebsiteReadHandlers {
         'servers': info.servers.map((server) => server.toJson()).toList(),
       };
     } catch (e) {
-      appLogger.e('Failed to get website stream for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website stream for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -201,7 +197,7 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return [];
       }
-      final items = await (await _websiteApi()).getWebsiteLoadBalancers(id);
+      final items = await WebsiteConfigRepository().getWebsiteLoadBalancers(id);
       return items
           .map((item) => <String, dynamic>{
                 'name': item['name']?.toString() ?? '',
@@ -211,7 +207,7 @@ class NativeChannelWebsiteReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get website load balancers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website load balancers for native: $e');
       return [];
     }
   }
@@ -223,10 +219,10 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return [];
       }
-      final domains = await (await _websiteApi()).getWebsiteDomains(id);
+      final domains = await WebsiteConfigRepository().getWebsiteDomains(id);
       return domains.map((d) => d.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get website domains for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website domains for native: $e');
       return [];
     }
   }
@@ -240,22 +236,20 @@ class NativeChannelWebsiteReadHandlers {
       if (id == null) {
         return <String, dynamic>{};
       }
-      // 服务端返回 {enable, content, end, path}（按行分页读文件），
-      // WebsiteV2Api.searchWebsiteLogs 按数组解析与真实返回不符——
-      // 按真实返回用原始 Map 解析透传，website_v2.dart 不改动。
-      final client = await ApiClientManager.instance.getCurrentClient();
-      final response = await client.post<Map<String, dynamic>>(
-        ApiConstants.buildApiPath('/websites/log/search'),
-        data: {
-          'id': id,
-          'logType': arguments?['logType'] as String? ?? 'access.log',
-          'page': int.tryParse('${arguments?['page'] ?? 1}') ?? 1,
-          'pageSize': int.tryParse('${arguments?['pageSize'] ?? 100}') ?? 100,
-        },
+      final log = await WebsiteConfigRepository().loadWebsiteLog(
+        websiteId: id,
+        logType: arguments?['logType'] as String? ?? 'access.log',
+        page: int.tryParse('${arguments?['page'] ?? 1}') ?? 1,
+        pageSize: int.tryParse('${arguments?['pageSize'] ?? 100}') ?? 100,
       );
-      return ApiResponseParser.asMap(response.data);
+      return <String, dynamic>{
+        'enable': log.enable,
+        'content': log.content,
+        'end': log.end,
+        'path': log.path,
+      };
     } catch (e) {
-      appLogger.e('Failed to get website logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get website logs for native: $e');
       return <String, dynamic>{};
     }
   }

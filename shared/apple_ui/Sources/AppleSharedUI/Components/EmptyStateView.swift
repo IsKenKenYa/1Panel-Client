@@ -28,6 +28,7 @@ public struct EmptyStateView<Actions: View>: View {
                 if let description {
                     ContentUnavailableView {
                         Label(message, systemImage: icon)
+                            .symbolRenderingMode(.hierarchical)
                     } description: {
                         Text(description)
                     } actions: {
@@ -36,6 +37,7 @@ public struct EmptyStateView<Actions: View>: View {
                 } else {
                     ContentUnavailableView {
                         Label(message, systemImage: icon)
+                            .symbolRenderingMode(.hierarchical)
                     } actions: {
                         actions
                     }
@@ -51,6 +53,7 @@ public struct EmptyStateView<Actions: View>: View {
             Image(systemName: icon)
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
+                .symbolRenderingMode(.hierarchical)
             Text(message)
                 .foregroundStyle(.secondary)
             if let description {

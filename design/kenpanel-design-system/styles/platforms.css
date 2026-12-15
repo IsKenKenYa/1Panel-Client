@@ -1,0 +1,306 @@
+/* =========================================================================
+   四大平台原生设计语言皮肤覆写
+   1. MDUI3 Expressive (Android / Linux / Web)
+   2. Apple Liquid Glass (iOS 26/27 & macOS 26)
+   3. Windows WinUI 3 Fluent 2
+   4. HarmonyOS NEXT 沉浸光感 / 光场
+   ========================================================================= */
+
+/* =========================================================================
+   1. MDUI3 Expressive — 零投影 Border-Only + Tonal 表面分层 + 胶囊交互
+   ========================================================================= */
+[data-platform="mdui3"] {
+  --kp-canvas: #EEF0F3;
+  --kp-surface: #FFFFFF;
+  --kp-surface-subtle: #F4F6F8;
+  --kp-surface-elevated: #FFFFFF;
+  --kp-chrome: #EEF0F3;
+  --kp-field: #E8EBEE;
+  --kp-border: #C4C8D0;
+  --kp-border-subtle: #DCE0E6;
+  --kp-text: #1A1C1E;
+  --kp-text-secondary: #44474E;
+  --kp-text-muted: #5C6068;
+
+  --kp-radius-sm: 10px;
+  --kp-radius-md: 14px;
+  --kp-radius-lg: 20px;
+  --kp-radius-xl: 28px;
+  --kp-radius-btn: 9999px;
+  --kp-radius-pill: 9999px;
+  --kp-shadow-card: none;
+  --kp-motion-fast: 150ms;
+  --kp-motion-normal: 240ms;
+  --kp-easing: cubic-bezier(0.2, 0, 0, 1);
+  --kp-font-sans: 'Inter', 'Noto Sans SC', 'Roboto', system-ui, sans-serif;
+  --kp-tap-min: 46px;
+}
+
+[data-platform="mdui3"][data-theme="dark"] {
+  --kp-canvas: #121417;
+  --kp-surface: #1C1F23;
+  --kp-surface-subtle: #24282E;
+  --kp-surface-elevated: #282C33;
+  --kp-chrome: #121417;
+  --kp-field: #262A30;
+  --kp-border: #44474E;
+  --kp-border-subtle: #2F333A;
+  --kp-text: #E3E6EA;
+  --kp-text-secondary: #B9BFC8;
+  --kp-text-muted: #98A0AC;
+}
+
+/* =========================================================================
+   2. Apple Liquid Glass (iOS 26/27 & macOS 26)
+      严守 Golden Rule 1 & 2:
+      - Glass 仅用于浮动控制层（Sidebar / Topbar / 悬浮底栏胶囊 / Sheet / Dialog / Toast）
+      - 所有滚动内容卡片、列表分组、输入框均为高可读 solid 实体表面
+      - 绝不嵌套玻璃，绝不使用紫色/紫罗兰渐变背景
+   ========================================================================= */
+[data-platform="apple"] {
+  --kp-canvas: #F2F4F7;
+  --kp-surface: #FFFFFF;
+  --kp-surface-subtle: #F5F7FA;
+  --kp-surface-elevated: rgba(255, 255, 255, 0.80);
+  --kp-chrome: rgba(255, 255, 255, 0.68);
+  --kp-field: rgba(118, 118, 128, 0.12);
+  --kp-border: rgba(15, 23, 42, 0.12);
+  --kp-border-subtle: rgba(15, 23, 42, 0.08);
+  --kp-text: #111318;
+  --kp-text-secondary: #484C56;
+  --kp-text-muted: #616774;
+
+  --kp-radius-sm: 10px;
+  --kp-radius-md: 16px;
+  --kp-radius-lg: 22px;
+  --kp-radius-xl: 28px;
+  --kp-radius-btn: 9999px;
+  --kp-radius-pill: 9999px;
+  --kp-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --kp-shadow-float: 0 14px 36px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --kp-glass-blur: 28px;
+  --kp-glass-border: rgba(255, 255, 255, 0.65);
+
+  --kp-motion-fast: 180ms;
+  --kp-motion-normal: 320ms;
+  --kp-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --kp-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC', system-ui, sans-serif;
+  --kp-font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+  --kp-tap-min: 44px;
+  --kp-sidebar-w: 256px;
+}
+
+[data-platform="apple"][data-theme="dark"] {
+  --kp-canvas: #0D0F12;
+  --kp-surface: #1A1D22;
+  --kp-surface-subtle: #23272E;
+  --kp-surface-elevated: rgba(30, 34, 42, 0.80);
+  --kp-chrome: rgba(24, 27, 34, 0.72);
+  --kp-field: rgba(255, 255, 255, 0.09);
+  --kp-border: rgba(255, 255, 255, 0.14);
+  --kp-border-subtle: rgba(255, 255, 255, 0.09);
+  --kp-text: #F2F4F8;
+  --kp-text-secondary: #B4BBC6;
+  --kp-text-muted: #939BA8;
+  --kp-shadow-card: none;
+  --kp-shadow-float: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --kp-glass-border: rgba(255, 255, 255, 0.16);
+}
+
+/* Apple 折射玻璃浮层：仅应用于导航壳、悬浮胶囊 TabBar、弹层与 Toast */
+[data-platform="apple"] .device-frame {
+  background: radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.07), transparent 46%),
+    radial-gradient(circle at 92% 100%, rgba(16, 185, 129, 0.06), transparent 44%),
+    var(--kp-canvas);
+}
+
+[data-platform="apple"][data-theme="dark"] .device-frame {
+  background: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09), transparent 46%),
+    radial-gradient(circle at 92% 100%, rgba(16, 185, 129, 0.07), transparent 44%),
+    var(--kp-canvas);
+}
+
+[data-platform="apple"] .app-sidebar,
+[data-platform="apple"] .app-topbar,
+[data-platform="apple"] .kp-dialog,
+[data-platform="apple"] .kp-drawer,
+[data-platform="apple"] .kp-toast {
+  backdrop-filter: blur(var(--kp-glass-blur)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--kp-glass-blur)) saturate(180%);
+}
+
+[data-platform="apple"] .app-sidebar {
+  border-right: 1px solid var(--kp-glass-border);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.35);
+}
+
+[data-platform="apple"][data-theme="dark"] .app-sidebar {
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Apple iOS 26/27 悬浮胶囊底栏（GlassTabBar.bottom） */
+[data-platform="apple"] .workbench-root[data-viewport="mobile"] .app-bottom-nav {
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  padding: 6px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--kp-glass-border);
+  background: var(--kp-chrome);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  box-shadow: var(--kp-shadow-float);
+}
+
+/* =========================================================================
+   3. Windows WinUI 3 Fluent 2
+      - Mica 主窗口底色 + Acrylic 瞬态浮层（Dialog / Drawer / Toast）
+      - 4px 控件圆角 / 8px 卡片圆角 + 3px 左侧垂直选中指示条
+   ========================================================================= */
+[data-platform="fluent"] {
+  --kp-canvas: #F3F3F3;
+  --kp-surface: #FFFFFF;
+  --kp-surface-subtle: #F9F9F9;
+  --kp-surface-elevated: rgba(252, 252, 252, 0.88);
+  --kp-chrome: #F3F3F3;
+  --kp-field: #FFFFFF;
+  --kp-border: #D6D6D6;
+  --kp-border-subtle: #E5E5E5;
+  --kp-text: #1A1A1A;
+  --kp-text-secondary: #5C5C5C;
+  --kp-text-muted: #6E6E6E;
+
+  --kp-radius-sm: 4px;
+  --kp-radius-md: 6px;
+  --kp-radius-lg: 8px;
+  --kp-radius-xl: 8px;
+  --kp-radius-btn: 4px;
+  --kp-radius-pill: 4px;
+  --kp-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --kp-shadow-float: 0 16px 32px rgba(0, 0, 0, 0.14);
+
+  --kp-motion-fast: 150ms;
+  --kp-motion-normal: 220ms;
+  --kp-easing: cubic-bezier(0, 0, 0, 1);
+  --kp-font-sans: 'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei UI', system-ui, sans-serif;
+  --kp-font-mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+  --kp-tap-min: 44px;
+  --kp-sidebar-w: 264px;
+}
+
+[data-platform="fluent"][data-theme="dark"] {
+  --kp-canvas: #202020;
+  --kp-surface: #2B2B2B;
+  --kp-surface-subtle: #323232;
+  --kp-surface-elevated: rgba(44, 44, 44, 0.90);
+  --kp-chrome: #202020;
+  --kp-field: #2D2D2D;
+  --kp-border: #484848;
+  --kp-border-subtle: #3A3A3A;
+  --kp-text: #FFFFFF;
+  --kp-text-secondary: #C5C5C5;
+  --kp-text-muted: #A6A6A6;
+  --kp-shadow-card: none;
+  --kp-shadow-float: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Fluent 选中项标志性 3px 左侧垂直强调色指示条 */
+[data-platform="fluent"] .nav-item[aria-current="page"] {
+  background: var(--kp-surface);
+  color: var(--kp-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+[data-platform="fluent"][data-theme="dark"] .nav-item[aria-current="page"] {
+  background: #2D2D2D;
+  color: #FFFFFF;
+}
+
+[data-platform="fluent"] .nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--kp-accent);
+}
+
+/* Fluent 瞬态浮层 Acrylic（仅 Dialog / Drawer / Toast） */
+[data-platform="fluent"] .kp-dialog,
+[data-platform="fluent"] .kp-drawer,
+[data-platform="fluent"] .kp-toast {
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
+}
+
+[data-platform="fluent"] .kp-input {
+  border-bottom-width: 1.5px;
+}
+
+[data-platform="fluent"] .kp-input:focus {
+  border-bottom: 2px solid var(--kp-accent);
+  box-shadow: none;
+}
+
+/* =========================================================================
+   4. HarmonyOS NEXT 沉浸光感 / 光场设计
+      - 连续曲率大圆角（20/24px）+ 实体内容卡 + 克制微光边缘高光
+   ========================================================================= */
+[data-platform="harmony"] {
+  --kp-canvas: #F1F3F5;
+  --kp-surface: #FFFFFF;
+  --kp-surface-subtle: #F7F8FA;
+  --kp-surface-elevated: rgba(255, 255, 255, 0.92);
+  --kp-chrome: rgba(241, 243, 245, 0.88);
+  --kp-field: #ECEFF2;
+  --kp-border: #D5D9DF;
+  --kp-border-subtle: #E5E8EC;
+  --kp-text: #181A1F;
+  --kp-text-secondary: #4E545F;
+  --kp-text-muted: #666D7A;
+
+  --kp-radius-sm: 10px;
+  --kp-radius-md: 16px;
+  --kp-radius-lg: 22px;
+  --kp-radius-xl: 24px;
+  --kp-radius-btn: 9999px;
+  --kp-radius-pill: 9999px;
+  --kp-shadow-card: 0 2px 10px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --kp-shadow-float: 0 12px 32px rgba(15, 23, 42, 0.10);
+
+  --kp-motion-fast: 180ms;
+  --kp-motion-normal: 280ms;
+  --kp-easing: cubic-bezier(0.25, 1, 0.5, 1);
+  --kp-font-sans: 'HarmonyOS Sans', 'HarmonyOS Sans SC', 'Noto Sans SC', system-ui, sans-serif;
+  --kp-font-mono: 'HarmonyOS Sans Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --kp-tap-min: 48px;
+  --kp-sidebar-w: 256px;
+}
+
+[data-platform="harmony"][data-theme="dark"] {
+  --kp-canvas: #0F1114;
+  --kp-surface: #1B1E23;
+  --kp-surface-subtle: #23272E;
+  --kp-surface-elevated: rgba(27, 30, 35, 0.94);
+  --kp-chrome: rgba(15, 17, 20, 0.88);
+  --kp-field: #252930;
+  --kp-border: #393E47;
+  --kp-border-subtle: #2C3038;
+  --kp-text: #EEF1F6;
+  --kp-text-secondary: #B4BCC8;
+  --kp-text-muted: #9099A8;
+  --kp-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --kp-shadow-float: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+[data-platform="harmony"] .app-topbar,
+[data-platform="harmony"] .app-bottom-nav {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+[data-platform="harmony"] .kp-card:hover {
+  border-color: var(--kp-border);
+}

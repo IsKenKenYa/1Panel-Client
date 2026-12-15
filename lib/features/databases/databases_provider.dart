@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
-import 'package:onepanel_client/features/databases/databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 
 class DatabasesState {
   const DatabasesState({
@@ -57,7 +58,7 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
   DatabasesState _state = const DatabasesState();
   DatabasesState get state => _state;
 
-  Future<void> load({String? query}) async {
+  Future<void> load({String? query, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _state = DatabasesState(
       page: _state.page,
@@ -79,13 +80,17 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
       if (scope != DatabaseScope.remote &&
           scope != DatabaseScope.redis &&
           targets.isEmpty) {
-        targets = await _service.loadDatabaseTargets(scope);
+        targets = await _service.loadDatabaseTargets(
+          scope,
+          forceRefresh: forceRefresh,
+        );
         selectedTarget = targets.isEmpty ? null : targets.first;
       }
       final page = await _service.loadPage(
         scope: scope,
         targetDatabase: selectedTarget?.lookupName,
         query: query ?? _state.query,
+        forceRefresh: forceRefresh,
       );
       if (isDisposed) return;
       _state = DatabasesState(
@@ -112,9 +117,10 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> refresh() => load(query: _state.query);
+  Future<void> refresh({bool forceRefresh = false}) =>
+      load(query: _state.query, forceRefresh: forceRefresh);
 
-  Future<void> loadTargets() async {
+  Future<void> loadTargets({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _state = DatabasesState(
       page: _state.page,
@@ -128,7 +134,10 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
 
     try {
-      final targets = await _service.loadDatabaseTargets(scope);
+      final targets = await _service.loadDatabaseTargets(
+        scope,
+        forceRefresh: forceRefresh,
+      );
       if (isDisposed) return;
       final selected = targets.isEmpty
           ? null
@@ -202,41 +211,6 @@ class DatabasesProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
     await load(query: _state.query);
   }
-
-  Future<DatabaseBaseInfo?> loadSelectedBaseInfo() async {
-    final target = _state.selectedTarget;
-    if (target == null) {
-      return null;
-    }
-    return _service.loadBaseInfo(target);
-  }
-
-  Future<bool> loadSelectedRemote() async {
-    final target = _state.selectedTarget;
-    if (target == null || target.source != 'remote') {
-      return false;
-    }
-    try {
-      await _service.loadFromRemote(target);
-      await load(query: _state.query);
-      return true;
-    } catch (e) {
-      if (!isDisposed) {
-        _state = DatabasesState(
-          page: _state.page,
-          targets: _state.targets,
-          selectedTarget: _state.selectedTarget,
-          sourceFilter: _state.sourceFilter,
-          isLoading: false,
-          isLoadingTargets: _state.isLoadingTargets,
-          error: e.toString(),
-          query: _state.query,
-        );
-        notifyListeners();
-      }
-      return false;
-    }
-  }
 }
 
 class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
@@ -248,6 +222,47 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   final DatabaseListItem item;
   final DatabasesService _service;
 
+  bool? _redisCliAvailable;
+  bool get redisCliAvailable => _redisCliAvailable ?? true;
+
+  Future<void> loadRedisCliStatus() async {
+    try {
+      _redisCliAvailable = await _service.checkRedisCliAvailable();
+      notifyListeners();
+    } catch (_) {
+      _redisCliAvailable = true;
+    }
+  }
+
+  Future<bool> installRedisCli() async {
+    try {
+      await _service.installRedisCli();
+      await loadRedisCliStatus();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<List<String>> checkDelete() async {
+    try {
+      return await _service.checkDeleteDatabase(item);
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
+  Future<bool> delete() async {
+    try {
+      await _service.deleteDatabase(item);
+      return true;
+    } catch (error) {
+      _error = ErrorMessageUtils.userFacingMessage(error);
+      notifyListeners();
+      return false;
+    }
+  }
+
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _error;
@@ -258,14 +273,26 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   String? get error => _error;
   DatabaseDetailData? get detail => _detail;
 
-  Future<void> load() async {
+  List<String> _grantedUsers = const <String>[];
+  List<String> get grantedUsers => _grantedUsers;
+
+  Future<void> load({bool forceRefresh = false}) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
     try {
-      _detail = await _service.loadDetail(item);
+      _detail = await _service.loadDetail(item, forceRefresh: forceRefresh);
+      if (item.scope == DatabaseScope.mysql) {
+        try {
+          _grantedUsers = await _service.loadGrantedUsers(item);
+        } catch (_) {
+          _grantedUsers = const <String>[];
+        }
+      } else {
+        _grantedUsers = const <String>[];
+      }
     } catch (e) {
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -331,7 +358,7 @@ class DatabaseDetailProvider extends ChangeNotifier with SafeChangeNotifier {
       await action();
       return true;
     } catch (e) {
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       return false;
     } finally {
       _isSubmitting = false;
@@ -375,7 +402,7 @@ class DatabaseFormProvider extends ChangeNotifier with SafeChangeNotifier {
       if (isDisposed) return;
     } catch (e) {
       if (isDisposed) return;
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       _errorMessages = _friendlyErrorMessages(_error!);
     } finally {
       if (!isDisposed) {
@@ -397,7 +424,7 @@ class DatabaseFormProvider extends ChangeNotifier with SafeChangeNotifier {
       return true;
     } catch (e) {
       if (isDisposed) return false;
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       _errorMessages = _friendlyErrorMessages(_error!);
       return false;
     } finally {
@@ -418,7 +445,7 @@ class DatabaseFormProvider extends ChangeNotifier with SafeChangeNotifier {
       return await _service.testRemoteConnection(input);
     } catch (e) {
       if (isDisposed) return false;
-      _error = e.toString();
+      _error = ErrorMessageUtils.userFacingMessage(e);
       _errorMessages = _friendlyErrorMessages(_error!);
       return false;
     } finally {

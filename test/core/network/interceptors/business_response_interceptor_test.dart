@@ -9,7 +9,7 @@ void main() {
     interceptor = BusinessResponseInterceptor();
   });
 
-  Response _makeResponse(dynamic data, {int statusCode = 200}) {
+  Response makeResponse(dynamic data, {int statusCode = 200}) {
     return Response(
       data: data,
       statusCode: statusCode,
@@ -20,14 +20,14 @@ void main() {
   group('BusinessResponseInterceptor', () {
     test('passes through when response data is not a map', () {
       final handler = _TestResponseInterceptorHandler();
-      interceptor.onResponse(_makeResponse('raw string'), handler);
+      interceptor.onResponse(makeResponse('raw string'), handler);
       expect(handler.nextCalled, isTrue);
       expect(handler.rejected, isFalse);
     });
 
     test('passes through when response data is a list', () {
       final handler = _TestResponseInterceptorHandler();
-      interceptor.onResponse(_makeResponse([1, 2, 3]), handler);
+      interceptor.onResponse(makeResponse([1, 2, 3]), handler);
       expect(handler.nextCalled, isTrue);
       expect(handler.rejected, isFalse);
     });
@@ -35,7 +35,7 @@ void main() {
     test('passes through when code is 200', () {
       final handler = _TestResponseInterceptorHandler();
       interceptor.onResponse(
-        _makeResponse({'code': 200, 'data': 'ok'}),
+        makeResponse({'code': 200, 'data': 'ok'}),
         handler,
       );
       expect(handler.nextCalled, isTrue);
@@ -45,7 +45,7 @@ void main() {
     test('passes through when code is null', () {
       final handler = _TestResponseInterceptorHandler();
       interceptor.onResponse(
-        _makeResponse({'data': 'no code field'}),
+        makeResponse({'data': 'no code field'}),
         handler,
       );
       expect(handler.nextCalled, isTrue);
@@ -55,7 +55,7 @@ void main() {
     test('rejects when code is not 200', () {
       final handler = _TestResponseInterceptorHandler();
       interceptor.onResponse(
-        _makeResponse({'code': 400, 'message': 'Bad request'}),
+        makeResponse({'code': 400, 'message': 'Bad request'}),
         handler,
       );
       expect(handler.rejected, isTrue);
@@ -67,7 +67,7 @@ void main() {
     test('rejects with default message when message is missing', () {
       final handler = _TestResponseInterceptorHandler();
       interceptor.onResponse(
-        _makeResponse({'code': 500}),
+        makeResponse({'code': 500}),
         handler,
       );
       expect(handler.rejected, isTrue);
@@ -77,7 +77,7 @@ void main() {
     test('rejects with error code 500', () {
       final handler = _TestResponseInterceptorHandler();
       interceptor.onResponse(
-        _makeResponse({'code': 500, 'message': 'Internal error'}),
+        makeResponse({'code': 500, 'message': 'Internal error'}),
         handler,
       );
       expect(handler.rejected, isTrue);
@@ -87,7 +87,7 @@ void main() {
     test('rejects with error code 10001 (custom business code)', () {
       final handler = _TestResponseInterceptorHandler();
       interceptor.onResponse(
-        _makeResponse({'code': 10001, 'message': 'Custom error'}),
+        makeResponse({'code': 10001, 'message': 'Custom error'}),
         handler,
       );
       expect(handler.rejected, isTrue);
@@ -96,7 +96,7 @@ void main() {
 
     test('passes through when response data is null', () {
       final handler = _TestResponseInterceptorHandler();
-      interceptor.onResponse(_makeResponse(null), handler);
+      interceptor.onResponse(makeResponse(null), handler);
       expect(handler.nextCalled, isTrue);
       expect(handler.rejected, isFalse);
     });

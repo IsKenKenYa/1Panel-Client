@@ -31,7 +31,10 @@ void main() {
 
   setUp(() {
     repository = _MockCronjobRepository();
-    when(() => repository.searchRecords(any())).thenAnswer(
+    when(() => repository.searchRecords(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).thenAnswer(
       (_) async => const PageResult<CronjobRecordInfo>(
         items: <CronjobRecordInfo>[record],
         total: 1,
@@ -60,7 +63,10 @@ void main() {
   test('cleanRecords calls repository and reloads', () async {
     await provider.load(1);
     clearInteractions(repository);
-    when(() => repository.searchRecords(any())).thenAnswer(
+    when(() => repository.searchRecords(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).thenAnswer(
       (_) async => const PageResult<CronjobRecordInfo>(
         items: <CronjobRecordInfo>[record],
         total: 1,
@@ -82,6 +88,9 @@ void main() {
         ),
       ),
     ).called(1);
-    verify(() => repository.searchRecords(any())).called(1);
+    verify(() => repository.searchRecords(
+          any(),
+          forceRefresh: any(named: 'forceRefresh'),
+        )).called(1);
   });
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 
 class DesktopTopToolArea extends StatelessWidget {
   const DesktopTopToolArea({
@@ -12,6 +12,7 @@ class DesktopTopToolArea extends StatelessWidget {
     this.onOpenSettings,
     this.onOpenQuickPalette,
     this.backgroundColor,
+    this.trailingActions = const <Widget>[],
   });
 
   final ClientModule selectedModule;
@@ -19,6 +20,7 @@ class DesktopTopToolArea extends StatelessWidget {
   final VoidCallback? onOpenSettings;
   final VoidCallback? onOpenQuickPalette;
   final Color? backgroundColor;
+  final List<Widget> trailingActions;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +73,7 @@ class DesktopTopToolArea extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
               ],
+              ...trailingActions,
               const ServerSwitcherAction(),
               const SizedBox(width: 4),
               IconButton(

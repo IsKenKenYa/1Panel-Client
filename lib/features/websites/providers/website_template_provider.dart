@@ -3,29 +3,28 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/website_template_models.dart';
-
-import '../services/website_template_service.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
+import 'package:onepanel_client/data/repositories/website_repository.dart';
 
 class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
-  WebsiteTemplateProvider({WebsiteTemplateService? service})
-      : _service = service;
+  WebsiteTemplateProvider({WebsiteRepository? repository})
+      : _repository = repository;
 
-  WebsiteTemplateService? _service;
+  WebsiteRepository? _repository;
 
   bool isLoading = false;
   bool isSaving = false;
   String? error;
   String? operationError;
 
-  PageResult<WebsiteTemplateDto> templates =
-      PageResult<WebsiteTemplateDto>(items: const [], total: 0);
+  PageResult<WebsiteTemplateDto> templates = emptyPageResult<WebsiteTemplateDto>();
   PageResult<WebsiteTemplateOutputDto> outputs =
-      PageResult<WebsiteTemplateOutputDto>(items: const [], total: 0);
+      emptyPageResult<WebsiteTemplateOutputDto>();
   WebsiteTemplateDto? editingTemplate;
   String previewHtml = '';
 
-  Future<void> _ensureService() async {
-    _service ??= WebsiteTemplateService();
+  Future<void> _ensureRepository() async {
+    _repository ??= WebsiteRepository();
   }
 
   Future<void> loadTemplates({String? name, String? type}) async {
@@ -33,8 +32,8 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      await _ensureService();
-      templates = await _service!.searchTemplates(name: name, type: type);
+      await _ensureRepository();
+      templates = await _repository!.searchTemplates(name: name, type: type);
     } catch (e) {
       error = ErrorMessageUtils.userFacingMessage(e);
     } finally {
@@ -48,8 +47,8 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      await _ensureService();
-      outputs = await _service!.searchOutputs(templateID: templateID);
+      await _ensureRepository();
+      outputs = await _repository!.searchOutputs(templateID: templateID);
     } catch (e) {
       error = ErrorMessageUtils.userFacingMessage(e);
     } finally {
@@ -59,8 +58,8 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
   }
 
   Future<WebsiteTemplateDto?> loadTemplate(int id) async {
-    await _ensureService();
-    editingTemplate = await _service!.getTemplate(id);
+    await _ensureRepository();
+    editingTemplate = await _repository!.getTemplate(id);
     notifyListeners();
     return editingTemplate;
   }
@@ -82,10 +81,10 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
     operationError = null;
     notifyListeners();
     try {
-      await _ensureService();
+      await _ensureRepository();
       final existing = editingTemplate;
       if (existing == null) {
-        await _service!.createTemplate(
+        await _repository!.createTemplate(
           WebsiteTemplateCreate(
             name: name,
             type: type,
@@ -96,7 +95,7 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
           ),
         );
       } else {
-        await _service!.updateTemplate(
+        await _repository!.updateTemplate(
           WebsiteTemplateUpdate(
             id: existing.id,
             name: name,
@@ -121,8 +120,8 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<bool> deleteTemplate(int id) async {
     try {
-      await _ensureService();
-      await _service!.deleteTemplate(id);
+      await _ensureRepository();
+      await _repository!.deleteTemplate(id);
       await loadTemplates();
       return true;
     } catch (e) {
@@ -134,8 +133,8 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<bool> deleteOutput(int id, {int? templateID}) async {
     try {
-      await _ensureService();
-      await _service!.deleteOutput(id);
+      await _ensureRepository();
+      await _repository!.deleteOutput(id);
       await loadOutputs(templateID: templateID);
       return true;
     } catch (e) {
@@ -149,8 +148,8 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
     required int templateID,
     Map<String, String>? variableValues,
   }) async {
-    await _ensureService();
-    previewHtml = await _service!.previewTemplate(
+    await _ensureRepository();
+    previewHtml = await _repository!.previewTemplate(
       WebsitePreviewReq(
         templateID: templateID,
         variableValues: variableValues,
@@ -169,8 +168,8 @@ class WebsiteTemplateProvider extends ChangeNotifier with SafeChangeNotifier {
     operationError = null;
     notifyListeners();
     try {
-      await _ensureService();
-      await _service!.createOutput(
+      await _ensureRepository();
+      await _repository!.createOutput(
         WebsiteTemplateOutputCreate(
           name: name,
           templateID: templateID,

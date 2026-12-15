@@ -249,18 +249,6 @@ class OhosPlatformChannel {
     );
   }
 
-  Future<void> pauseDownload(String taskId) async {
-    await _downloadChannel.invokeMethod<void>('pause', <String, Object?>{
-      'taskId': taskId,
-    });
-  }
-
-  Future<void> resumeDownload(String taskId) async {
-    await _downloadChannel.invokeMethod<void>('resume', <String, Object?>{
-      'taskId': taskId,
-    });
-  }
-
   Future<void> cancelDownload(String taskId) async {
     await _downloadChannel.invokeMethod<void>('cancel', <String, Object?>{
       'taskId': taskId,

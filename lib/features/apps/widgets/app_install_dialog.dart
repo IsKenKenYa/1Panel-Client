@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../../../data/models/app_models.dart';
-import '../app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 
 import '../../../core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';

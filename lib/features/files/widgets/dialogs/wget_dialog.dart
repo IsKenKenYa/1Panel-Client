@@ -133,7 +133,12 @@ class _WgetInputState extends State<_WgetInput> {
                     _nameController.text = pathSegments.last;
                     widget.onNameChanged(_nameController.text);
                   }
-                } catch (_) {}
+                } catch (error) {
+                  appLogger.dWithPackage(
+                    'wget_dialog',
+                    '从链接推断文件名失败，保留用户输入: $error',
+                  );
+                }
               }
             },
           ),

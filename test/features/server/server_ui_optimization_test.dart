@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
 import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
 import 'package:onepanel_client/features/server/widgets/server_detail_header_card.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
@@ -46,6 +46,21 @@ void main() {
       expect(find.textContaining('28.4%'), findsOneWidget);
       expect(find.textContaining('52%'), findsOneWidget);
       expect(find.textContaining('6%'), findsOneWidget);
+
+      final arcGaugePaint = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint &&
+            widget.painter.runtimeType.toString() == '_SemiArcGaugePainter',
+      );
+      expect(arcGaugePaint, findsNWidgets(2));
+      for (final element in arcGaugePaint.evaluate()) {
+        Widget? nearestAncestor;
+        element.visitAncestorElements((ancestor) {
+          nearestAncestor = ancestor.widget;
+          return false;
+        });
+        expect(nearestAncestor, isA<RepaintBoundary>());
+      }
     });
   });
 }

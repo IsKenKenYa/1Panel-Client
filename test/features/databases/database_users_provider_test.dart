@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/features/databases/providers/database_users_provider.dart';
-import 'package:onepanel_client/features/databases/services/database_user_service.dart';
+import 'package:onepanel_client/core/services/databases/database_user_service.dart';
 
 class _FakeDatabaseUserService extends DatabaseUserService {
   _FakeDatabaseUserService({

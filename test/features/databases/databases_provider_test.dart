@@ -7,8 +7,8 @@ import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/data/models/database_option_models.dart';
 import 'package:onepanel_client/features/databases/databases_page.dart';
 import 'package:onepanel_client/features/databases/databases_provider.dart';
-import 'package:onepanel_client/features/databases/databases_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 class _FakeDatabasesService extends DatabasesService {
@@ -27,6 +27,7 @@ class _FakeDatabasesService extends DatabasesService {
     String? query,
     int page = 1,
     int pageSize = 20,
+    bool forceRefresh = false,
   }) async {
     if (throwOnLoad) {
       throw Exception('boom');
@@ -41,7 +42,9 @@ class _FakeDatabasesService extends DatabasesService {
 
   @override
   Future<List<DatabaseListItem>> loadDatabaseTargets(
-      DatabaseScope scope) async {
+    DatabaseScope scope, {
+    bool forceRefresh = false,
+  }) async {
     return const <DatabaseListItem>[];
   }
 }

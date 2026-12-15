@@ -29,11 +29,19 @@ class VmIsoTab extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              const Spacer(),
+              Expanded(
+                child: ModuleSearchField(
+                  hintText: l10n.commonSearch,
+                  onSubmitted: provider.searchIsos,
+                ),
+              ),
+              const SizedBox(width: AppDesignTokens.spacingSm),
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
                 tooltip: l10n.commonRefresh,
-                onPressed: provider.isMutating ? null : provider.loadIsos,
+                onPressed: provider.isMutating
+                    ? null
+                    : () => provider.loadIsos(forceRefresh: true),
               ),
               FilledButton.tonalIcon(
                 onPressed: () => showVmIsoForm(context),
@@ -48,14 +56,14 @@ class VmIsoTab extends StatelessWidget {
             isLoading: provider.isoState.isLoading && provider.isos.isEmpty,
             isEmpty: provider.isos.isEmpty && provider.isoState.error == null,
             errorMessage: provider.isoState.error,
-            onRetry: provider.loadIsos,
+            onRetry: () => provider.loadIsos(forceRefresh: true),
             emptyTitle: l10n.vmIsoEmptyTitle,
             emptyDescription: l10n.vmIsoEmptyDescription,
             emptyIcon: Icons.album_outlined,
             emptyActionLabel: l10n.vmIsoCreateAction,
             onEmptyAction: () => showVmIsoForm(context),
             child: RefreshIndicator(
-              onRefresh: provider.loadIsos,
+              onRefresh: () => provider.loadIsos(forceRefresh: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignTokens.spacingLg,

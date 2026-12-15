@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/features/ai/agents/widgets/ai_agents_tab_widget.dart';
-import 'package:onepanel_client/features/ai/mcp_server_provider.dart';
+import 'package:onepanel_client/features/ai/providers/mcp_server_provider.dart';
 import 'package:onepanel_client/features/ai/providers/model_downloader_provider.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_domain_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_gpu_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_mcp_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_ollama_tab_widget.dart';
 import 'package:onepanel_client/features/ai/widgets/model_downloader_tab_widget.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
 
 import 'package:provider/provider.dart';
 
-import 'ai_provider.dart';
+import 'providers/ai_provider.dart';
 
 class AIPage extends StatefulWidget {
   const AIPage({super.key});
@@ -60,6 +60,11 @@ class _AIPageState extends State<AIPage> with SingleTickerProviderStateMixin {
             // 第六个「模型下载」完全不可见。
             isScrollable: true,
             tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            indicatorPadding: const EdgeInsets.symmetric(
+              horizontal: 3,
+              vertical: 6,
+            ),
             tabs: [
               Tab(text: l10n.aiTabModels),
               Tab(text: l10n.aiTabGpu),

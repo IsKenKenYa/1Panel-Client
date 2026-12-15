@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart'
     show Response, Options, ResponseType, DioException;
 import '../../core/network/dio_client.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/network_exceptions.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/setting_models.dart';
-import '../../data/models/ssh_settings_models.dart';
 import 'api_response_parser.dart';
 
 class SettingV2Api {
@@ -81,23 +81,6 @@ class SettingV2Api {
         data: request.toJson(),
       );
     }
-  }
-
-  /// 获取系统信息
-  ///
-  /// 获取系统基本信息
-  /// @return 系统信息
-  Future<Response<SystemInfo>> getSystemInfo() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/dashboard/base/os'),
-    );
-    final data = ApiResponseParser.asMapOrNull(response.data);
-    return Response(
-      data: data != null ? SystemInfo.fromJson(data) : null,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
   }
 
   /// 获取终端设置
@@ -234,35 +217,6 @@ class SettingV2Api {
     );
   }
 
-  /// 获取应用商店配置
-  ///
-  /// 获取应用商店配置信息
-  /// @return 应用商店配置
-  Future<Response<dynamic>> getAppStoreConfig() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/core/settings/apps/store/config'),
-    );
-    return Response(
-      data: _extractDataRaw(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新应用商店配置
-  ///
-  /// 更新应用商店配置
-  /// @param request 应用商店配置更新请求
-  /// @return 更新结果
-  Future<Response<void>> updateAppStoreConfig(
-      AppStoreConfigUpdate request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/core/settings/apps/store/update'),
-      data: request.toJson(),
-    );
-  }
-
   // ==================== 快照相关API ====================
 
   /// 获取基础目录设置
@@ -272,39 +226,6 @@ class SettingV2Api {
   Future<Response<dynamic>> getBaseDir() async {
     final response = await _client.get(
       ApiConstants.buildApiPath('/settings/basedir'),
-    );
-    return Response(
-      data: _extractDataRaw(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 通过key获取设置（settings路径）
-  ///
-  /// 通过key获取设置
-  /// @param key 设置key
-  /// @return 设置值
-  Future<Response<dynamic>> getSettingByKey(String key) async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/settings/get/$key'),
-    );
-    return Response(
-      data: _extractDataRaw(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 搜索设置
-  ///
-  /// 搜索系统设置
-  /// @return 设置信息
-  Future<Response<dynamic>> searchSettings() async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/settings/search'),
     );
     return Response(
       data: _extractDataRaw(response.data),
@@ -337,18 +258,6 @@ class SettingV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 保存描述
-  ///
-  /// 保存系统描述
-  /// @param request 描述保存请求
-  /// @return 保存结果
-  Future<Response<void>> saveDescription(DescriptionSave request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/settings/description/save'),
-      data: request.toJson(),
     );
   }
 
@@ -402,8 +311,13 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/core/settings/ssl/download'),
       options: DioClient.sensitiveOptions.copyWith(responseType: ResponseType.bytes),
     );
+    final raw = response.data;
     return Response(
-      data: response.data as List<int>,
+      data: raw is List<int>
+          ? raw
+          : raw is List
+              ? raw.whereType<num>().map((e) => e.toInt()).toList(growable: false)
+              : const <int>[],
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -465,44 +379,15 @@ class SettingV2Api {
   Future<Response<List<dynamic>>> getUpgradeReleases() async {
     final response = await _client.get(
       ApiConstants.buildApiPath('/core/settings/upgrade/releases'),
-      options: Options(receiveTimeout: const Duration(minutes: 2)),
+      options: Options(
+        receiveTimeout: ApiTimeoutPolicy.aggregateQueryReceive,
+      ),
     );
     return Response(
       data: ApiResponseParser.asListOrNull(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取备份账户选项
-  ///
-  /// 获取可用的备份账户列表
-  /// @return 备份账户列表
-  Future<Response<List<Map<String, dynamic>>>> getBackupAccountOptions() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/backups/options'),
-    );
-    final data = response.data as Map<String, dynamic>;
-    final items = data['data'] as List<dynamic>?;
-    return Response(
-      data: items?.cast<Map<String, dynamic>>() ?? [],
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 删除备份账户
-  ///
-  /// 删除指定的备份账户
-  /// @param request 删除请求
-  /// @return 删除结果
-  Future<Response<void>> deleteBackupAccount(
-      BackupAccountDelete request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/backups/del'),
-      data: request.toJson(),
     );
   }
 
@@ -627,71 +512,6 @@ class SettingV2Api {
     );
   }
 
-  // ==================== SSH相关API ====================
-
-  /// 保存SSH连接信息
-  ///
-  /// 保存本地SSH连接信息
-  /// @param request SSH连接请求
-  /// @return 保存结果
-  Future<Response<void>> saveSSHConnection(SSHConnectionSave request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/settings/ssh'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 检查SSH连接信息
-  ///
-  /// 检查本地SSH连接信息
-  /// @param request 检查请求
-  /// @return 检查结果
-  Future<Response<bool>> checkSSHConnection(
-      SSHConnectionCheck request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/settings/ssh/check/info'),
-      data: request.toJson(),
-    );
-    return Response<bool>(
-      data: _extractDataRaw(response.data) as bool?,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取SSH连接
-  ///
-  /// 获取本地SSH连接信息
-  /// @return SSH连接信息
-  Future<Response<SshLocalConnectionInfo>> getSSHConnection() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/settings/ssh/conn'),
-    );
-    final data = _extractDataRaw(response.data);
-    return Response<SshLocalConnectionInfo>(
-      data: SshLocalConnectionInfo.fromJson(
-        data is Map<String, dynamic> ? data : const <String, dynamic>{},
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新默认SSH连接
-  ///
-  /// 更新本地默认SSH连接
-  /// @param request 更新请求
-  /// @return 更新结果
-  Future<Response<void>> updateDefaultSSHConnection(
-      SSHDefaultUpdate request) async {
-    return await _client.post(
-      ApiConstants.buildApiPath('/settings/ssh/default'),
-      data: request.toJson(),
-    );
-  }
-
   // ==================== 认证相关API ====================
 
   /// 获取登录设置
@@ -710,35 +530,6 @@ class SettingV2Api {
     );
   }
 
-  /// 重置系统设置
-  Future<Response<void>> resetSystemSetting() async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/settings/reset'),
-    );
-  }
-
-  /// 获取监控设置
-  Future<Response<Map<String, dynamic>>> getMonitorSetting() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/hosts/monitor/setting'),
-    );
-    final data = ApiResponseParser.asMapOrNull(response.data);
-    return Response(
-      data: data,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新监控设置
-  Future<Response<void>> updateMonitorSetting(String key, String value) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/hosts/monitor/setting/update'),
-      data: {'key': key, 'value': value},
-    );
-  }
-
   // ==================== New settings endpoints (R5 API adaptation) ====================
 
   /// Search file history settings.
@@ -747,9 +538,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/settings/file-history/search'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -770,9 +559,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/settings/files/ai/search'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -793,9 +580,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/settings/terminal/ai/search'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -811,16 +596,12 @@ class SettingV2Api {
   }
 
   /// Check SSH local connection (POST /settings/ssh/check).
-  Future<Response<Map<String, dynamic>>> checkSshConnection(
-      Map<String, dynamic> request) async {
+  Future<Response<bool>> checkSshConnection() async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/settings/ssh/check'),
-      data: request,
     );
-    return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+    return Response<bool>(
+      data: _extractDataRaw(response.data) as bool?,
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -833,9 +614,7 @@ class SettingV2Api {
       ApiConstants.buildApiPath('/core/settings/search/base'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -880,15 +659,6 @@ class SettingV2Api {
 }
 
 // ==================== 请求模型 ====================
-
-class SettingUpdate {
-  final String key;
-  final String value;
-
-  const SettingUpdate({required this.key, required this.value});
-
-  Map<String, dynamic> toJson() => {'key': key, 'value': value};
-}
 
 class TerminalUpdate {
   final String? lineTheme;
@@ -991,22 +761,6 @@ class ExpiredHandle {
   const ExpiredHandle({this.method});
 
   Map<String, dynamic> toJson() => {if (method != null) 'method': method};
-}
-
-class AppStoreConfigUpdate {
-  final String? storeUrl;
-
-  const AppStoreConfigUpdate({this.storeUrl});
-
-  Map<String, dynamic> toJson() => {if (storeUrl != null) 'storeUrl': storeUrl};
-}
-
-class DescriptionSave {
-  final String description;
-
-  const DescriptionSave({required this.description});
-
-  Map<String, dynamic> toJson() => {'description': description};
 }
 
 // ==================== SSL请求模型 ====================
@@ -1150,92 +904,5 @@ class SnapshotSearch {
         'pageSize': pageSize,
         'orderBy': orderBy,
         'order': order,
-      };
-}
-
-class BackupAccountDelete {
-  final int id;
-
-  const BackupAccountDelete({required this.id});
-
-  Map<String, dynamic> toJson() => {'id': id};
-}
-
-// ==================== SSH请求模型 ====================
-
-class SSHConnectionSave {
-  final String? addr;
-  final int? port;
-  final String? user;
-  final String? authMode;
-  final String? password;
-  final String? privateKey;
-  final String? passPhrase;
-  final String? localSSHConnShow;
-
-  const SSHConnectionSave(
-      {this.addr,
-      this.port,
-      this.user,
-      this.authMode,
-      this.password,
-      this.privateKey,
-      this.passPhrase,
-      this.localSSHConnShow});
-
-  Map<String, dynamic> toJson() => {
-        if (addr != null) 'addr': addr,
-        if (port != null) 'port': port,
-        if (user != null) 'user': user,
-        if (authMode != null) 'authMode': authMode,
-        if (password != null) 'password': password,
-        if (privateKey != null) 'privateKey': privateKey,
-        if (passPhrase != null) 'passPhrase': passPhrase,
-        if (localSSHConnShow != null) 'localSSHConnShow': localSSHConnShow,
-      };
-}
-
-class SSHConnectionCheck {
-  final String? addr;
-  final int? port;
-  final String? user;
-  final String? authMode;
-  final String? password;
-  final String? privateKey;
-  final String? passPhrase;
-
-  const SSHConnectionCheck({
-    this.addr,
-    this.port,
-    this.user,
-    this.authMode,
-    this.password,
-    this.privateKey,
-    this.passPhrase,
-  });
-
-  Map<String, dynamic> toJson() => {
-        if (addr != null) 'addr': addr,
-        if (port != null) 'port': port,
-        if (user != null) 'user': user,
-        if (authMode != null) 'authMode': authMode,
-        if (password != null) 'password': password,
-        if (privateKey != null) 'privateKey': privateKey,
-        if (passPhrase != null) 'passPhrase': passPhrase,
-      };
-}
-
-class SSHDefaultUpdate {
-  final bool withReset;
-  final String defaultConn;
-
-  const SSHDefaultUpdate({
-    required this.withReset,
-    required this.defaultConn,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'withReset': withReset,
-        'defaultConn': defaultConn,
       };
 }

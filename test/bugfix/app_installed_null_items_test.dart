@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/app_models.dart';
+import 'package:onepanel_client/data/models/common_models.dart';
 
 /// 回归测试：验证 PageResult 能正确处理 items 为 null 的情况
 /// 
 /// 问题背景：
 /// - API 返回 {code: 200, data: {total: 0, items: null}} 时应用崩溃
-/// - 错误信息：type 'Null' is not a subtype of type 'List<dynamic>' in type cast
+/// - 错误信息：type 'Null' is not a subtype of type `List<dynamic>` in type cast
 /// 
 /// 修复方案：
 /// - 在 PageResult 模型中添加 @JsonKey(defaultValue: []) 和 @JsonKey(defaultValue: 0)

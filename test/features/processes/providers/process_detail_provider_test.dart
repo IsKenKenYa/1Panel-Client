@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/process_detail_models.dart';
 import 'package:onepanel_client/features/processes/providers/process_detail_provider.dart';
-import 'package:onepanel_client/features/processes/services/process_service.dart';
+import 'package:onepanel_client/core/services/processes/process_service.dart';
 
 class _MockProcessService extends Mock implements ProcessService {}
 

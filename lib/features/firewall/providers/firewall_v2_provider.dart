@@ -1,14 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
-
-import '../firewall_v2_service.dart';
+import 'package:onepanel_client/data/repositories/firewall_repository.dart';
 
 class FirewallV2Provider extends ChangeNotifier with SafeChangeNotifier {
-  FirewallV2Provider({FirewallV2Service? service})
-      : _service = service ?? FirewallV2Service();
+  FirewallV2Provider({FirewallRepository? repository})
+      : _repository = repository ?? const FirewallRepository();
 
-  final FirewallV2Service _service;
+  final FirewallRepository _repository;
 
   bool isLoading = false;
   String? error;
@@ -34,25 +33,45 @@ class FirewallV2Provider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<void> loadSettings() => _run(() async {
-        settings = await _service.loadSettings();
+  Future<void> loadSettings({bool forceRefresh = false}) => _run(() async {
+        settings = await _repository.loadSettings(forceRefresh: forceRefresh);
       });
 
-  Future<void> loadRuleInventory({String? info}) => _run(() async {
-        ruleInventory = await _service.searchRuleInventory(info: info);
+  Future<void> loadRuleInventory({
+    String? info,
+    bool forceRefresh = false,
+  }) =>
+      _run(() async {
+        ruleInventory = await _repository.searchRuleInventory(
+          info: info,
+          forceRefresh: forceRefresh,
+        );
       });
 
-  Future<void> loadRuleBackups(String subsystem) => _run(() async {
-        ruleBackups = await _service.loadRuleBackups(subsystem);
+  Future<void> loadRuleBackups(
+    String subsystem, {
+    bool forceRefresh = false,
+  }) =>
+      _run(() async {
+        ruleBackups = await _repository.loadRuleBackups(
+          subsystem,
+          forceRefresh: forceRefresh,
+        );
       });
 
-  Future<void> loadForward() => _run(() async {
-        forwardBase = await _service.loadForwardBase();
-        forwardRules = await _service.searchForwardRules();
+  Future<void> loadForward({bool forceRefresh = false}) => _run(() async {
+        forwardBase =
+            await _repository.loadForwardBase(forceRefresh: forceRefresh);
+        forwardRules = await _repository.searchForwardRules(
+          forceRefresh: forceRefresh,
+        );
       });
 
-  Future<void> loadDocker() => _run(() async {
-        dockerPorts = await _service.loadDockerPorts();
-        dockerEndpoints = await _service.loadDockerEndpoints();
+  Future<void> loadDocker({bool forceRefresh = false}) => _run(() async {
+        dockerPorts =
+            await _repository.loadDockerPorts(forceRefresh: forceRefresh);
+        dockerEndpoints = await _repository.loadDockerEndpoints(
+          forceRefresh: forceRefresh,
+        );
       });
 }

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/features/dashboard/dashboard_provider.dart';
-import 'package:onepanel_client/features/dashboard/services/dashboard_service.dart';
+import 'package:onepanel_client/core/services/dashboard/dashboard_service.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/dashboard_models.dart';
 import 'package:onepanel_client/data/models/monitor_models.dart';
@@ -17,9 +17,11 @@ class _FakeDashboardService extends DashboardService {
   List<ProcessInfo> cpuProcesses;
   List<ProcessInfo> memoryProcesses;
   bool throwOnLoad;
+  bool? lastForceRefresh;
 
   @override
-  Future<DashboardData> loadDashboardData() async {
+  Future<DashboardData> loadDashboardData({bool forceRefresh = false}) async {
+    lastForceRefresh = forceRefresh;
     if (throwOnLoad) {
       throw Exception('mock dashboard load failure');
     }
@@ -441,17 +443,17 @@ void main() {
 
   group('DashboardProvider 行为补强（阶段3）', () {
     test('refresh 复用 loadData 路径并保持 loaded 状态', () async {
-      final provider = DashboardProvider(
-        service: _FakeDashboardService(
-          dashboardData: const DashboardData(cpuPercent: 11.0),
-        ),
+      final service = _FakeDashboardService(
+        dashboardData: const DashboardData(cpuPercent: 11.0),
       );
+      final provider = DashboardProvider(service: service);
 
       await provider.refresh();
 
       expect(provider.status, DashboardStatus.loaded);
       expect(provider.data.cpuPercent, 11.0);
       expect(provider.errorMessage, isEmpty);
+      expect(service.lastForceRefresh, isTrue);
     });
 
     test('loadData 失败时进入 error 状态并记录错误信息', () async {

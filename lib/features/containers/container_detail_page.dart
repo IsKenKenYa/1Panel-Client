@@ -11,7 +11,7 @@ import 'package:onepanel_client/features/containers/container_status_labels.dart
 import 'package:onepanel_client/features/containers/providers/container_detail_provider.dart';
 import 'package:onepanel_client/features/containers/widgets/container_logs_view.dart';
 import 'package:onepanel_client/features/containers/widgets/container_stats_view.dart';
-import 'package:onepanel_client/features/terminal/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 import 'package:onepanel_client/features/terminal/terminal_page.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:provider/provider.dart';
@@ -122,6 +122,10 @@ class _ContainerDetailViewState extends State<_ContainerDetailView>
         ],
         bottom: TabBar(
           controller: _tabController,
+          indicatorPadding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: 6,
+          ),
           tabs: [
             Tab(text: l10n.containerTabInfo),
             Tab(text: l10n.containerTabLogs),

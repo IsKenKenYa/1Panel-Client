@@ -1,91 +1,74 @@
 import 'package:equatable/equatable.dart';
 
 class ImageBuild extends Equatable {
-  final String contextDir;
-  final String? dockerfile;
+  final String? taskID;
+  final String from;
+  final String name;
+  final String dockerfile;
   final List<String>? tags;
-  final String? buildArgs;
-  final bool? pull;
-  final bool? noCache;
-  final bool? rm;
-  final String? label;
+  final List<String>? args;
 
   const ImageBuild({
-    required this.contextDir,
-    this.dockerfile,
+    this.taskID,
+    required this.from,
+    required this.name,
+    required this.dockerfile,
     this.tags,
-    this.buildArgs,
-    this.pull,
-    this.noCache,
-    this.rm,
-    this.label,
+    this.args,
   });
 
   factory ImageBuild.fromJson(Map<String, dynamic> json) {
     return ImageBuild(
-      contextDir: json['contextDir'] as String,
-      dockerfile: json['dockerfile'] as String?,
+      taskID: json['taskID'] as String?,
+      from: json['from'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      dockerfile: json['dockerfile'] as String? ?? '',
       tags: (json['tags'] as List?)?.cast<String>(),
-      buildArgs: json['buildArgs'] as String?,
-      pull: json['pull'] as bool?,
-      noCache: json['noCache'] as bool?,
-      rm: json['rm'] as bool?,
-      label: json['label'] as String?,
+      args: (json['args'] as List?)?.cast<String>(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'contextDir': contextDir,
+      if (taskID != null) 'taskID': taskID,
+      'from': from,
+      'name': name,
       'dockerfile': dockerfile,
-      'tags': tags,
-      'buildArgs': buildArgs,
-      'pull': pull,
-      'noCache': noCache,
-      'rm': rm,
-      'label': label,
+      if (tags != null) 'tags': tags,
+      if (args != null) 'args': args,
     };
   }
 
   @override
-  List<Object?> get props => [
-        contextDir,
-        dockerfile,
-        tags,
-        buildArgs,
-        pull,
-        noCache,
-        rm,
-        label,
-      ];
+  List<Object?> get props => [taskID, from, name, dockerfile, tags, args];
 }
 
 /// 镜像加载模型
 class ImageLoad extends Equatable {
-  final String filePath;
-  final bool? quiet;
+  final String? taskID;
+  final List<String> paths;
 
   const ImageLoad({
-    required this.filePath,
-    this.quiet,
+    this.taskID,
+    required this.paths,
   });
 
   factory ImageLoad.fromJson(Map<String, dynamic> json) {
     return ImageLoad(
-      filePath: json['filePath'] as String,
-      quiet: json['quiet'] as bool?,
+      taskID: json['taskID'] as String?,
+      paths: (json['paths'] as List?)?.cast<String>() ?? const <String>[],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'filePath': filePath,
-      'quiet': quiet,
+      if (taskID != null) 'taskID': taskID,
+      'paths': paths,
     };
   }
 
   @override
-  List<Object?> get props => [filePath, quiet];
+  List<Object?> get props => [taskID, paths];
 }
 
 /// 镜像拉取模型
@@ -131,94 +114,102 @@ class ImagePull extends Equatable {
 
 /// 镜像推送模型
 class ImagePush extends Equatable {
-  final String image;
-  final String? tag;
-  final String? registry;
+  final String? taskID;
+  final int repoID;
+  final String tagName;
+  final String name;
 
   const ImagePush({
-    required this.image,
-    this.tag,
-    this.registry,
+    this.taskID,
+    required this.repoID,
+    required this.tagName,
+    required this.name,
   });
 
   factory ImagePush.fromJson(Map<String, dynamic> json) {
     return ImagePush(
-      image: json['image'] as String,
-      tag: json['tag'] as String?,
-      registry: json['registry'] as String?,
+      taskID: json['taskID'] as String?,
+      repoID: (json['repoID'] as num?)?.toInt() ?? 0,
+      tagName: json['tagName'] as String? ?? '',
+      name: json['name'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'image': image,
-      'tag': tag,
-      'registry': registry,
+      if (taskID != null) 'taskID': taskID,
+      'repoID': repoID,
+      'tagName': tagName,
+      'name': name,
     };
   }
 
   @override
-  List<Object?> get props => [image, tag, registry];
+  List<Object?> get props => [taskID, repoID, tagName, name];
 }
 
 /// 镜像保存模型
 class ImageSave extends Equatable {
-  final List<String> images;
-  final String filePath;
+  final String? taskID;
+  final String tagName;
+  final String path;
+  final String name;
 
   const ImageSave({
-    required this.images,
-    required this.filePath,
+    this.taskID,
+    required this.tagName,
+    required this.path,
+    required this.name,
   });
 
   factory ImageSave.fromJson(Map<String, dynamic> json) {
     return ImageSave(
-      images: (json['images'] as List?)?.cast<String>() ?? [],
-      filePath: json['filePath'] as String,
+      taskID: json['taskID'] as String?,
+      tagName: json['tagName'] as String? ?? '',
+      path: json['path'] as String? ?? '',
+      name: json['name'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'images': images,
-      'filePath': filePath,
+      if (taskID != null) 'taskID': taskID,
+      'tagName': tagName,
+      'path': path,
+      'name': name,
     };
   }
 
   @override
-  List<Object?> get props => [images, filePath];
+  List<Object?> get props => [taskID, tagName, path, name];
 }
 
 /// 镜像标记模型
 class ImageTag extends Equatable {
-  final String sourceImage;
-  final String targetImage;
-  final String? tag;
+  final String sourceID;
+  final List<String> tags;
 
   const ImageTag({
-    required this.sourceImage,
-    required this.targetImage,
-    this.tag,
+    required this.sourceID,
+    required this.tags,
   });
 
   factory ImageTag.fromJson(Map<String, dynamic> json) {
     return ImageTag(
-      sourceImage: json['sourceImage'] as String,
-      targetImage: json['targetImage'] as String,
-      tag: json['tag'] as String?,
+      sourceID: json['sourceID'] as String? ?? '',
+      tags: (json['tags'] as List?)?.cast<String>() ?? const <String>[],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'sourceImage': sourceImage,
-      'targetImage': targetImage,
-      'tag': tag,
+      'sourceID': sourceID,
+      'tags': tags,
     };
   }
 
   @override
-  List<Object?> get props => [sourceImage, targetImage, tag];
+  List<Object?> get props => [sourceID, tags];
 }
 
 /// 网络创建模型

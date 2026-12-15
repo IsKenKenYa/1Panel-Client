@@ -14,24 +14,28 @@ public extension View {
     func operationNotice(_ message: String?) -> some View {
         overlay(alignment: .bottom) {
             if let message {
-                Text(message)
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(
-                        .regularMaterial,
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    )
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
-                    // 提示通过公告朗读，隐藏自身可避免 VoiceOver 再读一次。
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-                    .id(message)
-                    .onAppear {
-                        announce(message)
-                    }
+                ChromeGlassGroup {
+                    Text(message)
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .chromeGlass(
+                            in: RoundedRectangle(
+                                cornerRadius: 16,
+                                style: .continuous
+                            )
+                        )
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+                // 提示通过公告朗读，隐藏自身可避免 VoiceOver 再读一次。
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+                .id(message)
+                .onAppear {
+                    announce(message)
+                }
             }
         }
     }

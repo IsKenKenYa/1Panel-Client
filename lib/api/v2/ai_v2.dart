@@ -3,6 +3,7 @@ import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/ai_models.dart';
 import '../../data/models/ai/agent_models.dart';
+import '../../data/models/ai/agent_hermes_session_models.dart';
 import '../../data/models/mcp_models.dart';
 import '../../data/models/common_models.dart';
 import 'api_response_parser.dart';
@@ -161,24 +162,6 @@ class AIV2Api {
     return Response(
       data: PageResult<OllamaModel>.fromJson(_unwrapDataMap(response.data),
           (json) => OllamaModel.fromJson(json as Map<String, dynamic>)),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 同步Ollama模型列表
-  ///
-  /// 同步Ollama模型列表
-  /// @return 模型列表
-  Future<Response<List<OllamaModelDropList>>> syncOllamaModels() async {
-    final response =
-        await _client.post(ApiConstants.buildApiPath('/ai/ollama/model/sync'));
-    return Response(
-      data: _unwrapDataList(response.data)
-          .whereType<Map<String, dynamic>>()
-          .map(OllamaModelDropList.fromJson)
-          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -528,15 +511,6 @@ class AIV2Api {
     );
   }
 
-  /// 审批飞书通道配对。
-  Future<Response<void>> approveAgentFeishuPairing(
-      AgentFeishuPairingApproveReq request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/agents/channel/feishu/approve'),
-      data: request.toJson(),
-    );
-  }
-
   /// 切换到内置 OpenClaw 飞书插件（异步任务）。
   Future<Response<void>> switchAgentFeishuPlugin(
       AgentFeishuSwitchReq request) async {
@@ -725,30 +699,6 @@ class AIV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取 Agent 浏览器配置。
-  Future<Response<AgentBrowserConfig>> getAgentBrowserConfig(
-      AgentBrowserConfigReq request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/ai/agents/browser/get'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: AgentBrowserConfig.fromJson(_unwrapDataMap(response.data)),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新 Agent 浏览器配置。
-  Future<Response<void>> updateAgentBrowserConfig(
-      AgentBrowserConfigUpdateReq request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/agents/browser/update'),
-      data: request.toJson(),
     );
   }
 
@@ -1013,14 +963,18 @@ class AIV2Api {
   }
 
   /// 查询 Hermes 聊天会话。
-  Future<Response<Map<String, dynamic>>> searchHermesChatSessions(
-      Map<String, dynamic> request) async {
-    final response = await _client.post(
+  Future<Response<List<AgentHermesChatSessionItem>>> searchHermesChatSessions(
+      int agentId) async {
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/hermes/chat/sessions'),
-      data: request,
+      data: <String, dynamic>{'agentId': agentId},
     );
-    return Response(
-      data: _unwrapDataMap(response.data),
+    return Response<List<AgentHermesChatSessionItem>>(
+      data: _unwrapDataList(response.data)
+          .whereType<Map>()
+          .map((item) =>
+              AgentHermesChatSessionItem.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1029,67 +983,19 @@ class AIV2Api {
 
   /// 删除 Hermes 聊天会话。
   Future<Response<void>> deleteHermesChatSessions(
-      Map<String, dynamic> request) async {
+      AgentHermesChatSessionDeleteReq request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/ai/agents/hermes/chat/sessions/delete'),
-      data: request,
+      data: request.toJson(),
     );
   }
 
   /// 重命名 Hermes 聊天会话。
   Future<Response<void>> renameHermesChatSession(
-      Map<String, dynamic> request) async {
+      AgentHermesChatSessionRenameReq request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/ai/agents/hermes/chat/sessions/rename'),
-      data: request,
-    );
-  }
-
-  /// 创建 TensorRT LLM。
-  Future<Response<void>> createTensorRtLlm(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/create'),
-      data: request,
-    );
-  }
-
-  /// 删除 TensorRT LLM。
-  Future<Response<void>> deleteTensorRtLlm(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/delete'),
-      data: request,
-    );
-  }
-
-  /// 操作 TensorRT LLM。
-  Future<Response<void>> operateTensorRtLlm(
-      Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/operate'),
-      data: request,
-    );
-  }
-
-  /// 搜索 TensorRT LLM 列表。
-  Future<Response<Map<String, dynamic>>> searchTensorRtLlm(
-      Map<String, dynamic> request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/ai/tensorrt/search'),
-      data: request,
-    );
-    return Response(
-      data: _unwrapDataMap(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新 TensorRT LLM。
-  Future<Response<void>> updateTensorRtLlm(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/tensorrt/update'),
-      data: request,
+      data: request.toJson(),
     );
   }
 
@@ -1212,64 +1118,16 @@ class AIV2Api {
     );
   }
 
-  /// Get GPU options (CPU type list for monitor chart).
-  Future<Response<List<Map<String, dynamic>>>> getGpuOptions() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/ai/gpu/options'),
-    );
-    final raw = _unwrapDataList(response.data);
-    return Response<List<Map<String, dynamic>>>(
-      data: raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 读取 GPU 设备选项原始对象。
-  ///
-  /// 上游返回 `{chartHide: [...], chartSelect: [...]}`，设备列表在
-  /// `chartHide` 内；按数组解析拿不到设备。
-  Future<Map<String, dynamic>> getGpuOptionsRaw() async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/ai/gpu/options'),
-    );
-    final payload = response.data;
-    if (payload is Map) {
-      final body = Map<String, dynamic>.from(payload);
-      final data = body['data'];
-      if (data is Map) return Map<String, dynamic>.from(data);
-      return body;
-    }
-    return const <String, dynamic>{};
-  }
-
-  /// Search GPU monitor data (chart time-series).
-  ///
-  /// 响应外层是 `{code, message, data}`，采样数与序列都在 `data` 内。
-  Future<Response<Map<String, dynamic>>> searchGpu(
-      Map<String, dynamic> request) async {
+  /// Get AI account counts (summary statistics).
+  Future<Response<Map<String, dynamic>>> getAccountCounts({
+    Map<String, dynamic> request = const <String, dynamic>{},
+  }) async {
     final response = await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/ai/gpu/search'),
+      ApiConstants.buildApiPath('/ai/accounts/counts'),
       data: request,
     );
     return Response<Map<String, dynamic>>(
       data: _unwrapDataMap(response.data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// Get AI account counts (summary statistics).
-  Future<Response<Map<String, dynamic>>> getAccountCounts() async {
-    final response = await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/ai/accounts/counts'),
-    );
-    return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1285,14 +1143,15 @@ class AIV2Api {
   }
 
   /// Get WeChat channel config.
-  Future<Response<Map<String, dynamic>>> getWeixinChannel() async {
+  Future<Response<Map<String, dynamic>>> getWeixinChannel({
+    Map<String, dynamic> request = const <String, dynamic>{},
+  }) async {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/channel/weixin/get'),
+      data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1300,16 +1159,19 @@ class AIV2Api {
   }
 
   /// Check if an agent can be safely deleted.
-  Future<Response<Map<String, dynamic>>> checkAgentDelete(
-      Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+  Future<Response<List<AgentDeleteCheckResource>>> checkAgentDelete(
+      AgentIdReq request) async {
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/delete/check'),
-      data: request,
+      data: request.toJson(),
     );
-    return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+    final data = _unwrapDataList(response.data);
+    return Response<List<AgentDeleteCheckResource>>(
+      data: data
+          .whereType<Map>()
+          .map((item) =>
+              AgentDeleteCheckResource.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1317,32 +1179,30 @@ class AIV2Api {
   }
 
   /// Unbind a website from an agent.
-  Future<void> unbindAgentWebsite(Map<String, dynamic> request) async {
+  Future<void> unbindAgentWebsite(AgentIdReq request) async {
     await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/website/unbind'),
-      data: request,
+      data: request.toJson(),
     );
   }
 
   /// Uninstall an agent skill.
-  Future<void> uninstallAgentSkill(Map<String, dynamic> request) async {
+  Future<void> uninstallAgentSkill(AgentSkillUninstallReq request) async {
     await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/agents/skills/uninstall'),
-      data: request,
+      data: request.toJson(),
     );
   }
 
   /// Get MCP server detail.
   Future<Response<Map<String, dynamic>>> getMcpServerDetail(
       Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/mcp/server/detail'),
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1352,14 +1212,12 @@ class AIV2Api {
   /// Test MCP server connection.
   Future<Response<Map<String, dynamic>>> testMcpServerConnection(
       Map<String, dynamic> request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/ai/mcp/server/connection/test'),
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: _unwrapDataMap(response.data),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

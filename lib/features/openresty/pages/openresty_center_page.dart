@@ -7,8 +7,8 @@ import 'package:onepanel_client/features/openresty/providers/openresty_provider.
 import 'package:onepanel_client/features/openresty/widgets/openresty_center_dialogs.dart';
 import 'package:onepanel_client/features/openresty/widgets/openresty_center_localizations.dart';
 import 'package:onepanel_client/features/openresty/widgets/openresty_center_section_widgets.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
 import 'package:onepanel_client/shared/widgets/section_card.dart';

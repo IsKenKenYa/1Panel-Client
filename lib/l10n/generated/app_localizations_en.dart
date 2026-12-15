@@ -39,6 +39,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonMore => 'More';
 
   @override
+  String commonActionsMenu(String target) {
+    return 'Actions for $target';
+  }
+
+  @override
   String get commonAdd => 'Add';
 
   @override
@@ -187,6 +192,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get websitesSetGroupAction => 'Set Group';
 
   @override
+  String get websitesSetHttpsAction => 'Set HTTPS';
+
+  @override
   String get websitesLifecycleCreateTitle => 'Create Website';
 
   @override
@@ -281,6 +289,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get websitesTabRewrite => 'Rewrite';
+
+  @override
+  String get websitesCustomRewriteSave => 'Save as custom rewrite';
+
+  @override
+  String get websitesCustomRewriteDelete => 'Delete custom rewrite';
+
+  @override
+  String get websitesCrossSiteProtection => 'Prevent cross-site access';
+
+  @override
+  String get websitesComposerTitle => 'Run Composer';
+
+  @override
+  String get websitesComposerCommand => 'Composer command';
+
+  @override
+  String get websitesComposerExtCommand => 'Extra parameters';
+
+  @override
+  String get websitesComposerUser => 'Run as user';
+
+  @override
+  String get websitesComposerDir => 'Working directory';
 
   @override
   String get websitesTabProxy => 'Proxy';
@@ -571,6 +603,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get websitesSslUploadTypeLocal => 'Local path';
+
+  @override
+  String get websitesSslUploadTypeFile => 'Upload files';
+
+  @override
+  String get websitesSslCertificateFileLabel => 'Choose certificate file';
+
+  @override
+  String get websitesSslPrivateKeyFileLabel => 'Choose private key file';
 
   @override
   String get websitesSslUploadTypeDeviceFiles => 'Device files';
@@ -1421,6 +1462,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get databaseOverviewTitle => 'Overview';
 
   @override
+  String get databaseGrantedUsersTitle => 'Authorized users';
+
+  @override
+  String get databaseGrantedUsersEmpty =>
+      'No user is authorized for this database';
+
+  @override
   String get databaseConfigTitle => 'Config File';
 
   @override
@@ -1476,6 +1524,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get databaseRedisConfigTitle => 'Redis Config';
+
+  @override
+  String get databaseRedisCliTitle => 'Redis CLI';
+
+  @override
+  String get databaseRedisCliInstalled => 'Redis CLI is ready';
+
+  @override
+  String get databaseRedisCliMissing => 'Redis CLI is not installed';
+
+  @override
+  String get databaseRedisCliInstall => 'Install';
 
   @override
   String get databaseRedisTimeoutLabel => 'Timeout';
@@ -1731,6 +1791,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firewallToggleStrategyAction => 'Toggle Strategy';
+
+  @override
+  String firewallRuleActionsMenu(String target) {
+    return 'Rule actions for $target';
+  }
 
   @override
   String get firewallOperationConfirmTitle => 'Confirm firewall change';
@@ -2055,7 +2120,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesCompressFailed => 'Compress failed';
 
   @override
+  String get filesCompressing =>
+      'Compressing files, you can cancel from the notice.';
+
+  @override
   String get filesExtractFailed => 'Extract failed';
+
+  @override
+  String get filesDecompressing =>
+      'Extracting files, you can cancel from the notice.';
 
   @override
   String get filesCreateFailed => 'Create failed';
@@ -2073,6 +2146,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesDownloadCancelled => 'Download cancelled';
+
+  @override
+  String get filesDownloadDirectoryUnsupported =>
+      'Folders cannot be downloaded';
 
   @override
   String get filesMoveSuccess => 'Moved';
@@ -2690,11 +2767,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutProjectSummary =>
-      'KenPanel is a third-party client for managing 1Panel servers across multiple environments.';
+      'KenPanel is a third-party cross-platform client for mainstream Linux panels such as 1Panel and DPanel, with unified multi-environment management and ongoing community panel support.';
 
   @override
   String get aboutProjectFeatureList =>
-      'Core capabilities: multi-server management, file and website operations, terminal access, and status monitoring.';
+      'Core capabilities: multi-server management, container and file operations, website management, terminal access, and status monitoring.';
 
   @override
   String get aboutFeedbackAction => 'Open GitHub Issues';
@@ -2977,12 +3054,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockRelockAfterMinutes => 'Relock after background time';
 
   @override
+  String get appLockRelockAfterMinutesDesc =>
+      'How long the app can stay in the background before asking again';
+
+  @override
+  String get appLockBehaviorSection => 'Lock behavior';
+
+  @override
   String appLockRelockAfterMinutesOption(int minutes) {
     return '$minutes min';
   }
 
   @override
   String get appLockProtectedModules => 'Protected modules';
+
+  @override
+  String get appLockProtectedModulesDesc =>
+      'Choose the modules that require another verification';
 
   @override
   String get appLockSelectAll => 'Select all';
@@ -3730,6 +3818,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelSettingsBindAddress => 'Bind Address';
 
   @override
+  String get panelSettingsAccessTitle => 'Panel Access';
+
+  @override
+  String get panelSettingsPortEditTitle => 'Change Listen Port';
+
+  @override
+  String get panelSettingsPortField => 'New port';
+
+  @override
+  String get panelSettingsPortInvalid => 'Enter a port between 1 and 65535';
+
+  @override
+  String get panelSettingsBindEditTitle => 'Change Bind Address';
+
+  @override
+  String get panelSettingsBindField => 'Bind address';
+
+  @override
+  String get panelSettingsBindHint => 'Leave empty to listen on all interfaces';
+
+  @override
+  String get fileHistorySettingsTitle => 'File Version History';
+
+  @override
+  String get fileHistorySettingsEnable => 'Keep file versions';
+
+  @override
+  String get fileHistorySettingsMaxPerPath => 'Versions per path';
+
+  @override
+  String get fileHistorySettingsDiskQuota => 'Disk quota';
+
+  @override
+  String get fileHistorySettingsMaxPerPathLabel => 'Versions per path';
+
+  @override
+  String get fileHistorySettingsDiskQuotaLabel => 'Disk quota (MB)';
+
+  @override
+  String get fileHistorySettingsInvalidNumber =>
+      'Enter a whole number in the allowed range';
+
+  @override
+  String get terminalSettingsAiTitle => 'AI Assistant';
+
+  @override
+  String get terminalSettingsAiEnable => 'Enable AI assistant';
+
+  @override
+  String get terminalSettingsAiAccount => 'AI account';
+
+  @override
+  String get terminalSettingsAiAccountField => 'AI account ID';
+
+  @override
+  String get terminalSettingsAiPrefix => 'Command prefix';
+
+  @override
+  String get terminalSettingsAiPrefixField => 'Prefix added before AI commands';
+
+  @override
+  String get terminalSettingsAiRiskCommands => 'Risk commands';
+
+  @override
+  String get terminalSettingsAiRiskCommandsField =>
+      'Commands that require confirmation';
+
+  @override
+  String get filesAiSettingsTitle => 'File AI Assistant';
+
+  @override
+  String get filesAiSettingsEnable => 'Enable AI assistant for files';
+
+  @override
+  String get filesAiSettingsAccount => 'AI account';
+
+  @override
+  String get filesAiSettingsAccountField => 'AI account ID';
+
+  @override
+  String get terminalSettingsTestSavedConnection => 'Test saved connection';
+
+  @override
+  String get terminalSettingsConnectionOk => 'Local connection works';
+
+  @override
+  String get terminalSettingsConnectionFailed => 'Local connection failed';
+
+  @override
   String get panelSettingsInterface => 'Interface Settings';
 
   @override
@@ -4146,6 +4323,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proxySettingsEnable => 'Enable Proxy';
 
   @override
+  String get proxySettingsConnectionSection => 'Proxy server';
+
+  @override
   String get proxySettingsType => 'Proxy Type';
 
   @override
@@ -4378,6 +4558,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesEncodingConvert => 'Convert Encoding';
+
+  @override
+  String get filesConvertLogs => 'Conversion records';
+
+  @override
+  String get filesConvertLogsEmpty => 'No conversion records';
 
   @override
   String get filesEncodingFrom => 'From encoding';
@@ -4717,7 +4903,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appStoreUpdate => 'Update';
 
   @override
+  String get appStoreUpdatable => 'Updates';
+
+  @override
+  String get appStoreUpdatesEmptyTitle => 'No updates available';
+
+  @override
+  String get appStoreUpdatesEmptyDesc => 'All installed apps are up to date.';
+
+  @override
+  String get appStoreAllCategories => 'All';
+
+  @override
+  String get appDetailSpecsTitle => 'Specifications';
+
+  @override
+  String get appDetailKeyLabel => 'App Key';
+
+  @override
+  String get appDetailArchLabel => 'Architectures';
+
+  @override
+  String get appDetailMemoryLabel => 'Memory Required';
+
+  @override
+  String get appDetailGpuLabel => 'GPU Support';
+
+  @override
+  String get appDetailLatestVersionLabel => 'Latest Version';
+
+  @override
+  String get appDetailWebsiteLabel => 'Website';
+
+  @override
+  String get appDetailGithubLabel => 'GitHub';
+
+  @override
+  String get appDetailSupported => 'Supported';
+
+  @override
+  String get appDetailUnsupported => 'Not Supported';
+
+  @override
   String get appStoreSearchHint => 'Search apps';
+
+  @override
+  String get appMoveToTop => 'Move to top';
 
   @override
   String get appStoreSync => 'Sync Apps';
@@ -4857,7 +5088,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appUpdate => 'Update';
 
   @override
-  String get appUpdateTitle => 'Update App';
+  String get appUpdateTitle => 'Software update';
 
   @override
   String appUpdateConfirm(String app, String version) {
@@ -5118,6 +5349,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get containerBuildTagsHelper => 'One value per line';
 
   @override
+  String get containerBuildName => 'Image Name';
+
+  @override
+  String get containerBuildDockerfileSource => 'Dockerfile Source';
+
+  @override
+  String get containerBuildSourceEdit => 'Edit content';
+
+  @override
+  String get containerBuildSourcePath => 'Select path';
+
+  @override
+  String get containerBuildDockerfileContent => 'Dockerfile Content';
+
+  @override
   String get containerActionSave => 'Save';
 
   @override
@@ -5199,6 +5445,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get containerImageLoadPath => 'Image File Path';
+
+  @override
+  String get containerImageRepo => 'Repository';
+
+  @override
+  String get containerImageRepoEmpty => 'No image repository configured';
+
+  @override
+  String get containerImageTagName => 'Image Tag';
+
+  @override
+  String get containerImageTags => 'Target Tags (comma separated)';
+
+  @override
+  String get containerPushTargetName => 'Target Name';
+
+  @override
+  String get containerSaveName => 'File Name';
 
   @override
   String get containerTagLabel => 'Target Image';
@@ -5294,6 +5558,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String orchestrationComposeCleanLogConfirm(String name) {
     return 'Clean logs for $name?';
   }
+
+  @override
+  String get orchestrationComposePin => 'Pin Compose';
+
+  @override
+  String get orchestrationComposeUnpin => 'Unpin Compose';
 
   @override
   String get orchestrationComposeDelete => 'Delete Compose';
@@ -5875,6 +6145,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolboxDeviceSwap => 'Swap';
 
   @override
+  String get toolboxDeviceSwapNewEntry => 'New swap file';
+
+  @override
   String get toolboxDeviceTimeLabel => 'Local Time';
 
   @override
@@ -5903,6 +6176,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cronjobsGroupFilterAction => 'Filter by group';
+
+  @override
+  String get cronjobsMoveGroup => 'Move to group';
 
   @override
   String get cronjobsEmptyTitle => 'No cronjobs';
@@ -6424,6 +6700,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRecordsFilterAction => 'Filter';
+
+  @override
+  String get backupRecordsRunAction => 'Backup now';
+
+  @override
+  String backupRecordsRunConfirmMessage(String type, String name) {
+    return 'Backup type $type for $name?';
+  }
+
+  @override
+  String get backupRecordsEditDescriptionAction => 'Edit note';
+
+  @override
+  String get backupRecordsEditDescriptionTitle => 'Edit backup note';
+
+  @override
+  String get backupRecordsDescriptionLabel => 'Note';
 
   @override
   String backupRecordsDeleteConfirm(String name) {
@@ -8088,6 +8381,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to delete this item?';
 
   @override
+  String aiAgentsDeleteWithDependencies(Object items) {
+    return 'This agent still has $items. Deleting removes them together. Continue?';
+  }
+
+  @override
+  String get aiAgentsMoreActions => 'More actions';
+
+  @override
+  String get aiAgentsUnbindWebsite => 'Unbind website';
+
+  @override
+  String get aiAgentsUnbindWebsiteConfirm =>
+      'Remove the website binding from this agent?';
+
+  @override
+  String get aiAgentSkillsTitle => 'Installed skills';
+
+  @override
+  String get aiAgentSkillsEmpty => 'No installed skills';
+
+  @override
+  String get aiAgentSkillsUninstall => 'Uninstall skill';
+
+  @override
+  String get aiAgentSkillsUninstallConfirm =>
+      'Uninstall this skill from the agent?';
+
+  @override
   String get aiAgentsNoAgents => 'No agents found';
 
   @override
@@ -8835,6 +9156,261 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAgentsTitle => 'AI Agents';
 
   @override
+  String get aiHermesSessionsTitle => 'Chat sessions';
+
+  @override
+  String get aiHermesSessionsEmpty => 'No chat sessions';
+
+  @override
+  String get aiHermesSessionsRename => 'Rename session';
+
+  @override
+  String get aiHermesSessionsTitleField => 'Session title';
+
+  @override
+  String get aiHermesSessionsDeleteConfirm => 'Delete this chat session?';
+
+  @override
+  String get aiAgentsResetToken => 'Reset token';
+
+  @override
+  String get aiAgentsResetTokenConfirmMessage =>
+      'The existing token will stop working immediately. Continue?';
+
+  @override
+  String get aiAgentsModelConfig => 'Model config';
+
+  @override
+  String get aiAgentsModelConfigAccount => 'Choose AI account';
+
+  @override
+  String get aiAgentsModelConfigModel => 'Choose model';
+
+  @override
+  String get aiAgentsModelConfigNoAccounts => 'No AI accounts available';
+
+  @override
+  String get aiAgentsModelConfigNoModels => 'This account has no models';
+
+  @override
+  String get aiAccountModelsTitle => 'Account models';
+
+  @override
+  String get aiAccountModelsEmpty => 'No models in this account';
+
+  @override
+  String get aiAccountModelsAdd => 'Add model';
+
+  @override
+  String get aiAccountModelsEdit => 'Edit model';
+
+  @override
+  String get aiAccountModelsDeleteConfirm =>
+      'Remove this model from the account?';
+
+  @override
+  String get aiAccountModelFieldId => 'Model ID';
+
+  @override
+  String get aiAccountModelFieldName => 'Display name';
+
+  @override
+  String get aiAccountModelFieldRequired => 'Required';
+
+  @override
+  String get aiAccountModelFieldContextWindow => 'Context window';
+
+  @override
+  String get aiAccountModelFieldMaxTokens => 'Max tokens';
+
+  @override
+  String get aiAccountModelFieldInput => 'Input types (comma separated)';
+
+  @override
+  String get aiAccountModelFieldReasoning => 'Reasoning';
+
+  @override
+  String get aiAgentChannelsTitle => 'Agent channels';
+
+  @override
+  String get aiAgentChannelsFeishu => 'Feishu';
+
+  @override
+  String get aiAgentChannelsTelegram => 'Telegram';
+
+  @override
+  String get aiAgentChannelsEnabled => 'Enabled';
+
+  @override
+  String get aiAgentChannelsDisabled => 'Disabled';
+
+  @override
+  String get aiAgentChannelsDmPolicy => 'DM policy';
+
+  @override
+  String get aiAgentChannelsBotName => 'Bot name';
+
+  @override
+  String get aiAgentChannelsAppId => 'App ID';
+
+  @override
+  String get aiAgentChannelsAppSecret => 'App secret';
+
+  @override
+  String get aiAgentChannelsBotToken => 'Bot token';
+
+  @override
+  String get aiAgentChannelsProxy => 'Proxy';
+
+  @override
+  String get aiAgentChannelsDiscord => 'Discord';
+
+  @override
+  String get aiAgentChannelsWecom => 'WeCom';
+
+  @override
+  String get aiAgentChannelsDingTalk => 'DingTalk';
+
+  @override
+  String get aiAgentChannelsQQBot => 'QQ bot';
+
+  @override
+  String get aiAgentChannelsGroupPolicy => 'Group policy';
+
+  @override
+  String get aiAgentChannelsAllowFrom => 'Allowed DM users';
+
+  @override
+  String get aiAgentChannelsGroupAllowFrom => 'Allowed group users';
+
+  @override
+  String get aiAgentChannelsClientId => 'Client ID';
+
+  @override
+  String get aiAgentChannelsClientSecret => 'Client secret';
+
+  @override
+  String get aiAgentChannelsBotId => 'Bot ID';
+
+  @override
+  String get aiAgentChannelsSecret => 'Secret';
+
+  @override
+  String get aiAgentChannelsWeixin => 'WeChat';
+
+  @override
+  String get aiAgentChannelsWeixinLogin => 'Scan to log in';
+
+  @override
+  String get aiAgentChannelsWeixinUnbind => 'Unbind';
+
+  @override
+  String get aiAgentChannelsWeixinUnbindConfirm =>
+      'Unbind the WeChat channel from this agent?';
+
+  @override
+  String get aiAgentChannelsInstallPlugin => 'Install channel plugin';
+
+  @override
+  String get aiAgentChannelsApprovePairing => 'Approve pairing code';
+
+  @override
+  String get aiAgentChannelsPairingCode => 'Pairing code';
+
+  @override
+  String get aiAgentChannelsAddBot => 'Add bot';
+
+  @override
+  String get aiAgentChannelsEditBot => 'Edit bot';
+
+  @override
+  String get aiAgentChannelsAccountId => 'Account ID';
+
+  @override
+  String get aiAgentChannelsDefaultAccount => 'Default account';
+
+  @override
+  String get aiAgentChannelsListHelper =>
+      'Separate entries with commas or new lines';
+
+  @override
+  String get aiAgentChannelsStreaming => 'Streaming';
+
+  @override
+  String get aiAgentChannelsThreadSession => 'Thread session';
+
+  @override
+  String get aiAgentChannelsReplyMode => 'Reply mode';
+
+  @override
+  String get aiAgentChannelsRequireMention => 'Require mention';
+
+  @override
+  String get aiAgentChannelsGroupSessionScope => 'Group session scope';
+
+  @override
+  String get aiAgentChannelsSeparateSession =>
+      'Separate session by conversation';
+
+  @override
+  String get aiAgentChannelsSharedMemory =>
+      'Shared memory across conversations';
+
+  @override
+  String get aiAgentChannelsAsyncMode => 'Async mode';
+
+  @override
+  String get aiAgentChannelsAckText => 'Acknowledgment text';
+
+  @override
+  String get aiAgentChannelsBots => 'Bots';
+
+  @override
+  String get aiAgentChannelsPolicyPairing => 'Pairing';
+
+  @override
+  String get aiAgentChannelsPolicyOpen => 'Open';
+
+  @override
+  String get aiAgentChannelsPolicyAllowlist => 'Allowlist';
+
+  @override
+  String get aiAgentChannelsPolicyDisabled => 'Disabled';
+
+  @override
+  String get aiAgentChannelsMentionTrue => 'True';
+
+  @override
+  String get aiAgentChannelsMentionFalse => 'False';
+
+  @override
+  String get aiAgentChannelsMentionOpen => 'Inherit';
+
+  @override
+  String get aiAgentChannelsScopeGroup => 'Group';
+
+  @override
+  String get aiAgentChannelsScopeGroupSender => 'Group sender';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopic => 'Group topic';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopicSender => 'Group topic sender';
+
+  @override
+  String get aiAgentChannelsStreamOff => 'Off';
+
+  @override
+  String get aiAgentChannelsStreamPartial => 'Partial';
+
+  @override
+  String get aiAgentChannelsStreamBlock => 'Block';
+
+  @override
+  String get aiAgentChannelsStreamProgress => 'Progress';
+
+  @override
   String get databaseMongodbEmpty => 'No databases';
 
   @override
@@ -8892,6 +9468,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dockerConfigTitle => 'Docker Configuration';
 
   @override
+  String get dockerAdvancedOptions => 'Advanced options';
+
+  @override
+  String get dockerLogMaxSize => 'Log file max size';
+
+  @override
+  String get dockerLogMaxFile => 'Log files to keep';
+
+  @override
+  String get dockerResourceLimit => 'Resource limit';
+
+  @override
+  String get dockerRepoSearch => 'Search image repositories';
+
+  @override
+  String get dockerRepoStatus => 'Check repository status';
+
+  @override
+  String get dockerIpv6Option => 'IPv6 options';
+
+  @override
   String get containerMaintenanceTitle => 'Container Maintenance';
 
   @override
@@ -8915,6 +9512,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get containerMaintenancePruneTitle => 'Prune Stopped Containers';
+
+  @override
+  String get containerMaintenancePruneDesc =>
+      'Remove all stopped containers to reclaim disk space.';
 
   @override
   String get containerMaintenancePrune => 'Prune';
@@ -8989,6 +9590,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolboxSupervisorStatusTitle => 'Supervisor Status';
+
+  @override
+  String get toolboxSupervisorProcesses => 'Processes';
 
   @override
   String get toolboxSupervisorEmpty => 'No processes';
@@ -9106,6 +9710,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String databaseUserDeleteConfirm(String name) {
     return 'Delete user $name?';
+  }
+
+  @override
+  String databaseDeleteConfirmMessage(String name) {
+    return 'Delete database $name? This action cannot be undone.';
+  }
+
+  @override
+  String databaseDeleteDependenciesMessage(int count, String names) {
+    return 'This database has $count dependent items: $names. Deleting the database also removes them.';
   }
 
   @override
@@ -10912,6 +11526,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostRedirectDisable => 'Disable';
 
   @override
+  String get hostRedirectDisableConfirmMessage => 'Disable redirect {0}?';
+
+  @override
+  String get hostRedirectDisableConfirmTitle => 'Disable redirect';
+
+  @override
   String get hostRedirectDomains => 'Domains';
 
   @override
@@ -10928,7 +11548,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostRedirectEditTitle => 'Edit Redirect';
 
   @override
+  String get hostRedirectEnableConfirmMessage => 'Enable redirect {0}?';
+
+  @override
+  String get hostRedirectEnableConfirmTitle => 'Enable redirect';
+
+  @override
   String get hostRedirectEmpty => 'No redirect rules yet.';
+
+  @override
+  String get hostRedirectFileEmpty =>
+      'The redirect source file is empty or could not be read.';
 
   @override
   String get hostRedirectKeep => 'keep path';
@@ -13508,6 +14138,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopQuickPaletteTitle => 'Quick switch';
 
   @override
+  String get desktopAlwaysOnTop => 'Always on top';
+
+  @override
   String get desktopQuickPaletteHint => 'Search modules or servers';
 
   @override
@@ -13541,6 +14174,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelSessionSignInAction => 'Sign in';
+
+  @override
+  String get panelSessionPasskeyLogin => 'Sign in with passkey';
 
   @override
   String get panelSessionSignOutAction => 'End session';
@@ -13678,4 +14314,307 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelSessionErrMfaVerifyFailed => '2FA verification failed';
+
+  @override
+  String get settingsSearchHint => 'Search settings';
+
+  @override
+  String get settingsSearchEmpty => 'No matching settings';
+
+  @override
+  String get settingsThemeDisplay => 'Theme & display';
+
+  @override
+  String get settingsUpdateTitle => 'Software update';
+
+  @override
+  String get settingsUpdateSubtitleIdle => 'Not checked yet';
+
+  @override
+  String get settingsUpdateSubtitleChecking => 'Checking for updates';
+
+  @override
+  String get settingsUpdateSubtitleLatest => 'Up to date';
+
+  @override
+  String settingsUpdateSubtitleAvailable(String version) {
+    return 'Version $version available';
+  }
+
+  @override
+  String get settingsUpdateSubtitleError => 'Update check failed';
+
+  @override
+  String get settingsTextScale => 'Text size';
+
+  @override
+  String get settingsTextScaleSystem => 'Follow system';
+
+  @override
+  String get settingsTextScaleLarge => 'Large';
+
+  @override
+  String get settingsTextScaleExtraLarge => 'Extra large';
+
+  @override
+  String get settingsTextScaleDesc =>
+      'Scales on top of the system text size, capped at 2.0x';
+
+  @override
+  String get settingsReduceMotion => 'Reduce motion';
+
+  @override
+  String get settingsReduceMotionDesc =>
+      'Disable transitions and decorative animations in this app';
+
+  @override
+  String get appUpdateCurrentVersion => 'Current version';
+
+  @override
+  String get appUpdateVersionLabel => 'Version';
+
+  @override
+  String get appUpdateStatusTitle => 'Update status';
+
+  @override
+  String get appUpdateSettingsTitle => 'Update settings';
+
+  @override
+  String get appUpdateLastChecked => 'Last checked';
+
+  @override
+  String get appUpdateReady => 'Downloaded; ready to install';
+
+  @override
+  String get appUpdateLatestVersion => 'Latest version';
+
+  @override
+  String get appUpdateCheck => 'Check for updates';
+
+  @override
+  String get appUpdateChecking => 'Checking...';
+
+  @override
+  String get appUpdateUpToDate => 'You are up to date';
+
+  @override
+  String appUpdateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get appUpdateDownload => 'Download update';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get appUpdateInstall => 'Install update';
+
+  @override
+  String get appUpdateOpenReleases => 'Open Releases';
+
+  @override
+  String get appUpdateCancel => 'Cancel download';
+
+  @override
+  String get appUpdateRetry => 'Retry';
+
+  @override
+  String get appUpdateAutoCheck => 'Check for updates automatically';
+
+  @override
+  String get appUpdateAutoCheckDesc =>
+      'At most once a day; checks versions only and never downloads automatically';
+
+  @override
+  String get appUpdateWifiOnly => 'Download over Wi-Fi only';
+
+  @override
+  String get appUpdateWifiOnlyDesc => 'Block update downloads on mobile data';
+
+  @override
+  String get appUpdateWifiRequired =>
+      'Download blocked because the network is not Wi-Fi';
+
+  @override
+  String get appUpdateNoRelease => 'No release is available for this channel';
+
+  @override
+  String get appUpdateNoAsset => 'No package matches this device architecture';
+
+  @override
+  String get appUpdateNoDigest =>
+      'This package has no checksum; download from Releases';
+
+  @override
+  String get appUpdateRateLimited =>
+      'GitHub rate limit reached; try again later';
+
+  @override
+  String get appUpdateNetworkError => 'Update check failed; check your network';
+
+  @override
+  String get appUpdateDigestMismatch =>
+      'Package verification failed; try again';
+
+  @override
+  String get appUpdateDownloadFailed => 'Update download failed';
+
+  @override
+  String get appUpdatePermissionDenied =>
+      'Install permission is missing; allow app installation in system settings';
+
+  @override
+  String get appUpdateInstallFailed => 'Unable to launch the system installer';
+
+  @override
+  String get appUpdateInstallerOpened =>
+      'The system installer is open; follow the prompts to finish';
+
+  @override
+  String get appUpdateUnsupported => 'Download from Releases on this platform';
+
+  @override
+  String get appUpdateNotesTitle => 'Release notes';
+
+  @override
+  String get appUpdateNotesEmpty => 'No release notes';
+
+  @override
+  String get appUpdateReleaseDate => 'Published';
+
+  @override
+  String get appUpdateAssetSize => 'Package size';
+
+  @override
+  String get appUpdateChannel => 'Channel';
+
+  @override
+  String get appUpdatePlatform => 'Platform';
+
+  @override
+  String get appUpdateAbi => 'Architecture';
+
+  @override
+  String get appUpdateBuildNumber => 'Build';
+
+  @override
+  String get appUpdateCheckFailed => 'Check failed';
+
+  @override
+  String get appUpdateNotesAction => 'View release notes';
+
+  @override
+  String get appUpdateCanceled => 'Download canceled';
+
+  @override
+  String get aboutBuildLocalValue => 'Local build (not injected)';
+
+  @override
+  String get aboutPlatformLabel => 'Platform';
+
+  @override
+  String get aboutAbiLabel => 'Architecture';
+
+  @override
+  String get aboutUpdateSectionTitle => 'Software Update';
+
+  @override
+  String get aboutUpdateCheckAction => 'Check for updates';
+
+  @override
+  String get aboutUpdateDetailsAction => 'View details';
+
+  @override
+  String get aboutUpdateLatest => 'You are up to date';
+
+  @override
+  String aboutUpdateAvailable(String version) {
+    return 'Version $version available';
+  }
+
+  @override
+  String get aboutUpdateChecking => 'Checking...';
+
+  @override
+  String get aboutUpdateError => 'Check failed';
+
+  @override
+  String get settingsUpdateCacheTitle => 'Update packages';
+
+  @override
+  String get settingsUpdateCacheDesc => 'Downloaded update packages';
+
+  @override
+  String get settingsUpdateCacheClear => 'Clear update packages';
+
+  @override
+  String get settingsUpdateCacheEmpty => 'No update packages';
+
+  @override
+  String get settingsUpdateCacheCleared => 'Update packages cleared';
+
+  @override
+  String settingsUpdateCacheSize(String size) {
+    return 'Using $size';
+  }
+
+  @override
+  String get settingsAppLockOn => 'Enabled';
+
+  @override
+  String get settingsAppLockOff => 'Disabled';
+
+  @override
+  String settingsAppLockRelockMinutes(int minutes) {
+    return 'Auto-lock after $minutes min';
+  }
+
+  @override
+  String get settingsCurrentPanel => 'Current panel settings';
+
+  @override
+  String get toolboxSystemTitle => 'System cleanup';
+
+  @override
+  String get toolboxSystemIntro => 'Scan the host and clean selected items';
+
+  @override
+  String get toolboxSystemCleanable => 'Cleanable items';
+
+  @override
+  String get toolboxSystemScan => 'Scan again';
+
+  @override
+  String get toolboxSystemClean => 'Clean selected';
+
+  @override
+  String get toolboxSystemLogs => 'Cleanup history';
+
+  @override
+  String get toolboxSystemScanSubmitted => 'Scan task submitted';
+
+  @override
+  String get toolboxSystemCleanSubmitted => 'Cleanup submitted';
+
+  @override
+  String get toolboxDeviceSaveRawConfig => 'Save raw config';
+
+  @override
+  String get toolboxFail2banSaveRawConfig => 'Save raw config';
+
+  @override
+  String get toolboxFtpLogs => 'FTP logs';
+
+  @override
+  String get toolboxClamUpdateStatus => 'Update status';
+
+  @override
+  String get toolboxProcessFileRead => 'Read process file';
+
+  @override
+  String get sshLogsClean => 'Clean SSH login logs';
 }

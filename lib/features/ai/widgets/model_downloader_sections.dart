@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
@@ -35,7 +36,10 @@ class ModelFeaturedSection extends StatelessWidget {
             tooltip: l10n.commonRefresh,
             onPressed: provider.featuredLoading
                 ? null
-                : () => provider.loadFeatured(family: provider.featuredFamily),
+                : () => provider.loadFeatured(
+                      family: provider.featuredFamily,
+                      forceRefresh: true,
+                    ),
           ),
         ],
       ),
@@ -86,7 +90,7 @@ class ModelFeaturedSection extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      SnackBarUtils.showError(context, error.toString());
+      SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(error));
     }
   }
 }
@@ -136,7 +140,7 @@ class _FeaturedModelRow extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      SnackBarUtils.showError(context, error.toString());
+      SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(error));
     }
   }
 }
@@ -303,7 +307,7 @@ class _MarketModelRow extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      SnackBarUtils.showError(context, error.toString());
+      SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(error));
     }
   }
 }
@@ -324,7 +328,9 @@ class ModelTasksSection extends StatelessWidget {
       action: IconButton(
         icon: const Icon(Icons.refresh_outlined),
         tooltip: l10n.commonRefresh,
-        onPressed: provider.taskLoading ? null : provider.loadTasks,
+        onPressed: provider.taskLoading
+            ? null
+            : () => provider.loadTasks(forceRefresh: true),
       ),
       children: <Widget>[
         if (tasks.isEmpty)
@@ -473,7 +479,7 @@ class _TaskRow extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      SnackBarUtils.showError(context, error.toString());
+      SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(error));
     }
   }
 
@@ -499,7 +505,7 @@ class _TaskRow extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      SnackBarUtils.showError(context, error.toString());
+      SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(error));
     }
   }
 
@@ -526,7 +532,7 @@ class _TaskRow extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      SnackBarUtils.showError(context, error.toString());
+      SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(error));
     }
   }
 
@@ -601,7 +607,9 @@ class ModelLocalSection extends StatelessWidget {
       action: IconButton(
         icon: const Icon(Icons.refresh_outlined),
         tooltip: l10n.commonRefresh,
-        onPressed: provider.localLoading ? null : provider.loadLocalModels,
+        onPressed: provider.localLoading
+            ? null
+            : () => provider.loadLocalModels(forceRefresh: true),
       ),
       children: <Widget>[
         if (models.isEmpty)
@@ -695,7 +703,7 @@ class _LocalModelRow extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      SnackBarUtils.showError(context, error.toString());
+      SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(error));
     }
   }
 }

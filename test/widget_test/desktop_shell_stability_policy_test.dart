@@ -50,22 +50,22 @@ void main() {
 
   test('desktop shell routes shell modules back into the shell host', () async {
     final shellNavigation = await File(
-      'lib/features/shell/shell_navigation.dart',
+      'lib/shared/shell/shell_navigation.dart',
     ).readAsString();
     final serverDetail = await File(
       'lib/features/server/server_detail_page.dart',
     ).readAsString();
     final serverPanels = await File(
-      'lib/features/server/panels/panel_presentation.dart',
+      'lib/shared/panels/panel_presentation.dart',
     ).readAsString();
     final onePanelModules = await File(
-      'lib/features/server/panels/one_panel_module_sections.dart',
+      'lib/shared/panels/one_panel_module_sections.dart',
     ).readAsString();
     final serverSwitcher = await File(
-      'lib/features/shell/widgets/server_switcher_action.dart',
+      'lib/shared/shell/widgets/server_switcher_action.dart',
     ).readAsString();
     final noServerSelected = await File(
-      'lib/features/shell/widgets/no_server_selected_state.dart',
+      'lib/shared/shell/widgets/no_server_selected_state.dart',
     ).readAsString();
     final operationsCenter = await File(
       'lib/features/operations_center/pages/operations_center_page.dart',
@@ -80,13 +80,13 @@ void main() {
       'lib/features/dashboard/widgets/quick_actions_card.dart',
     ).readAsString();
     final settingsPage = await File(
-      'lib/pages/settings/settings_page.dart',
+      'lib/features/settings/pages/settings_page.dart',
     ).readAsString();
     final systemSettings = await File(
-      'lib/features/settings/system_settings_page.dart',
+      'lib/features/settings/pages/system_settings_page.dart',
     ).readAsString();
     final legalCenter = await File(
-      'lib/features/settings/legal_center_page.dart',
+      'lib/features/settings/pages/legal_center_page.dart',
     ).readAsString();
     final websiteList = await File(
       'lib/features/websites/pages/website_list_page_body.dart',

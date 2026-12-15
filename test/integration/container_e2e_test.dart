@@ -155,44 +155,17 @@ Future<void> main() async {
             'onepanel-e2e-net-${TestDataGenerator.randomString(6)}';
 
         Future<void> cleanup() async {
-          // 主路径：deleteNetwork(BatchDelete)，需要从搜索结果提取数字 id。
-          var deleted = false;
+          // 端点 /containers/network/del 的请求体是 dto.BatchDelete，names 为必填。
           try {
-            final search = await containerApi.searchNetworks(
-              const SearchWithPage(page: 1, pageSize: 100, info: ''),
-            );
-            final ids = <int>[];
-            for (final item in search.data?.items ?? const <Map<String, dynamic>>[]) {
-              if (item['name']?.toString() != netName) continue;
-              final rawId = item['id'];
-              final id = rawId is int
-                  ? rawId
-                  : int.tryParse(rawId?.toString() ?? '');
-              if (id != null) ids.add(id);
-            }
-            if (ids.isNotEmpty) {
-              final response =
-                  await containerApi.deleteNetwork(BatchDelete(ids: ids));
-              deleted = response.statusCode == 200;
+            final response =
+                await containerApi.deleteNetwork(<String>[netName]);
+            if (response.statusCode != 200) {
+              // ignore: avoid_print
+              print('清理测试网络失败: $netName -> HTTP ${response.statusCode}');
             }
           } catch (e) {
             // ignore: avoid_print
-            print('deleteNetwork(BatchDelete) 清理失败: $netName -> $e');
-          }
-          // 兜底路径：真实端点 /containers/network/del 期望 {names: [...]}。
-          if (!deleted) {
-            try {
-              final response = await apiClient.authenticatedPost(
-                '/api/v2/containers/network/del',
-                data: <String, dynamic>{
-                  'names': <String>[netName]
-                },
-              );
-              deleted = response.statusCode == 200;
-            } catch (e) {
-              // ignore: avoid_print
-              print('清理测试网络失败（忽略）: $netName -> $e');
-            }
+            print('清理测试网络失败（忽略）: $netName -> $e');
           }
         }
 

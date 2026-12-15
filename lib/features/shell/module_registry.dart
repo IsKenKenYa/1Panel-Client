@@ -4,23 +4,23 @@ import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/features/ai/ai_page.dart';
-import 'package:onepanel_client/features/ai/ai_provider.dart';
+import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
-import 'package:onepanel_client/features/ai/mcp_server_provider.dart';
+import 'package:onepanel_client/features/ai/providers/mcp_server_provider.dart';
 import 'package:onepanel_client/features/ai/providers/model_downloader_provider.dart';
 import 'package:onepanel_client/features/apps/apps_page.dart';
 import 'package:onepanel_client/features/containers/containers_page.dart';
 import 'package:onepanel_client/features/files/files_page.dart';
 import 'package:onepanel_client/features/security/security_verification_page.dart';
-import 'package:onepanel_client/features/server/panels/dpanel_module_sections.dart';
+import 'package:onepanel_client/shared/panels/dpanel_module_sections.dart';
 import 'package:onepanel_client/features/server/server_list_page.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
-import 'package:onepanel_client/features/shell/widgets/no_server_selected_state.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
 import 'package:onepanel_client/features/vm/vm_page.dart';
 import 'package:onepanel_client/features/websites/websites_page.dart';
-import 'package:onepanel_client/pages/settings/settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/settings_page.dart';
 
 /// Describes how a [ClientModule] is built and opened.
 ///

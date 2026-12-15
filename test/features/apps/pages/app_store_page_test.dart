@@ -14,6 +14,7 @@ class _FakeAppStoreProvider extends AppStoreProvider {
   @override
   Future<void> loadApps({
     bool refresh = false,
+    bool forceRefresh = false,
     int pageSize = 20,
     String? name,
     String? type,

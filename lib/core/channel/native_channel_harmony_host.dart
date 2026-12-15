@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:uuid/uuid.dart';
 import 'package:xterm/xterm.dart';
 
-import '../../api/v2/host_v2.dart';
 import '../../data/models/disk_management_models.dart';
 import '../../data/models/firewall_v2_models.dart';
 import '../../data/models/host_asset_models.dart';
@@ -13,21 +13,22 @@ import '../../data/models/ssh_cert_models.dart';
 import '../../data/models/ssh_log_models.dart';
 import '../../data/models/ssh_session_models.dart';
 import '../../data/models/toolbox_models.dart';
-import '../../features/firewall/firewall_v2_service.dart';
-import '../../features/host_assets/services/host_asset_service.dart';
-import '../../features/processes/services/process_service.dart';
-import '../../features/ssh/services/ssh_service.dart';
-import '../../features/terminal/models/terminal_runtime_models.dart';
-import '../../features/terminal/services/terminal_transport.dart';
-import '../../features/terminal/services/ws_terminal_transport.dart';
-import '../../features/toolbox/services/toolbox_clam_service.dart';
-import '../../features/toolbox/services/toolbox_device_service.dart';
-import '../../features/toolbox/services/toolbox_disk_service.dart';
-import '../../features/toolbox/services/toolbox_fail2ban_service.dart';
-import '../../features/toolbox/services/toolbox_ftp_service.dart';
-import '../../features/toolbox/services/toolbox_host_tool_service.dart';
+import '../../data/repositories/firewall_repository.dart';
+import '../../data/repositories/host_asset_repository.dart';
+import 'package:onepanel_client/core/services/host_assets/host_asset_service.dart';
+import '../services/processes/process_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
+import '../../data/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
+import 'package:onepanel_client/core/services/terminal/ws_terminal_transport.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_clam_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_disk_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_fail2ban_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_ftp_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_host_tool_service.dart';
 import '../config/api_config.dart';
-import '../network/api_client_manager.dart';
+import '../network/network_exceptions.dart';
 import '../platform/services/platform_file_service.dart';
 import 'native_firewall_payloads.dart';
 
@@ -40,8 +41,8 @@ class NativeChannelHarmonyHost {
     switch (method) {
       case 'getNativeHostFirewallInventory':
         final config = await ApiConfigManager.getCurrentConfig();
-        if (config == null) throw StateError('No API config available');
-        final result = await FirewallV2Service().searchRuleInventory(
+        if (config == null) throw const NoServerConfiguredException();
+        final result = await FirewallRepository().searchRuleInventory(
           page: args['page'] as int? ?? 1,
           pageSize: args['pageSize'] as int? ?? 20,
           info: args['info'] as String?,
@@ -247,13 +248,21 @@ class NativeChannelHarmonyHost {
         final snapshot = await ToolboxDeviceService().loadSnapshot();
         return {'base': snapshot.baseInfo.toJson(), 'conf': snapshot.conf, 'users': snapshot.users, 'zones': snapshot.zoneOptions};
       case 'saveNativeDevice':
-        await ToolboxDeviceService().updateConfig(dns: args['dns'] as String, hostname: args['hostname'] as String, ntp: args['ntp'] as String, swap: args['swap'] as String);
+        await ToolboxDeviceService().saveConfig(
+          dns: '${args['dns'] ?? ''}',
+          hostname: '${args['hostname'] ?? ''}',
+          ntp: '${args['ntp'] ?? ''}',
+        );
+        final swap = '${args['swap'] ?? ''}'.trim();
+        if (swap.isNotEmpty) {
+          await _saveNativeSwap(swap);
+        }
         return true;
       case 'saveNativeDevicePassword':
         await ToolboxDeviceService().updatePassword(oldPassword: args['oldPassword'] as String, newPassword: args['newPassword'] as String);
         return true;
       case 'saveNativeDeviceSwap':
-        await ToolboxDeviceService().updateSwap(args['swap'] as String);
+        await _saveNativeSwap('${args['swap'] ?? ''}');
         return true;
       case 'verifyNativeDeviceDns':
         await ToolboxDeviceService().verifyDns(args['key'] as String, args['value'] as String);
@@ -293,7 +302,13 @@ class NativeChannelHarmonyHost {
         final snapshot = await ToolboxFail2banService().loadSnapshot();
         return {'base': snapshot.baseInfo.toJson(), 'config': snapshot.configText, 'records': snapshot.records.map((record) => record.toJson()).toList()};
       case 'saveNativeFail2ban':
-        await ToolboxFail2banService().updateConfig(Fail2banUpdate.fromJson(args));
+        await ToolboxFail2banService().saveConfig(
+          bantime: '${args['bantime'] ?? ''}',
+          findtime: '${args['findtime'] ?? ''}',
+          maxretry: '${args['maxretry'] ?? ''}',
+          port: '${args['port'] ?? ''}',
+          isEnable: args['isEnable'] == true,
+        );
         return true;
       case 'operateNativeFail2ban':
         await ToolboxFail2banService().operate(args['operation'] as String);
@@ -355,11 +370,13 @@ class NativeChannelHarmonyHost {
         await ToolboxHostToolService().clearProcessFile(name: args['name'] as String, file: args['file'] as String);
         return true;
       case 'getNativeHostDiagnostics':
-        final api = HostV2Api(await ApiClientManager.instance.getCurrentClient());
-        return {'summary': (await api.getDiagnosticsSummary()).data, 'goroutines': (await api.getDiagnosticsGoroutines()).data};
+        final repository = HostAssetRepository();
+        return {
+          'summary': await repository.getDiagnosticsSummary(),
+          'goroutines': await repository.getDiagnosticsGoroutines(),
+        };
       case 'captureNativeHostProfile':
-        await HostV2Api(await ApiClientManager.instance.getCurrentClient())
-            .createRuntimeProfile(
+        await HostAssetRepository().createRuntimeProfile(
           type: args['type'] as String,
           duration: args['duration'] as int?,
         );
@@ -434,7 +451,7 @@ class NativeChannelHarmonyHost {
 
   static Future<String> _openTerminal(Map<String, dynamic> args) async {
     final config = await ApiConfigManager.getCurrentConfig();
-    if (config == null) throw StateError('No API config available');
+    if (config == null) throw const NoServerConfiguredException();
     final hostId = args['hostId'] as int?;
     final intent = hostId == null ? const TerminalLaunchIntent.localHost() : TerminalLaunchIntent.savedHost(hostId: hostId);
     final transport = WebSocketTerminalTransport(config: config, intent: intent, columns: 80, rows: 24);
@@ -466,6 +483,33 @@ class NativeChannelHarmonyHost {
       rethrow;
     }
     return id;
+  }
+
+  /// 原生页面只传交换分区大小，这里补上路径信息。
+  ///
+  /// 已有交换分区时用第一条的路径；没有时抛错，由原生层提示用户先在面板里
+  /// 建立交换分区。`size` 为 0 表示关闭该分区。
+  static Future<void> _saveNativeSwap(String sizeText) async {
+    final size = int.tryParse(sizeText.trim());
+    if (size == null || size < 0) {
+      throw ArgumentError('交换分区大小需要是非负整数');
+    }
+    final service = ToolboxDeviceService();
+    final snapshot = await service.loadSnapshot();
+    final details = snapshot.baseInfo.swapDetails;
+    if (details.isEmpty) {
+      throw StateError('当前没有可修改的交换分区');
+    }
+    final current = details.first;
+    await service.updateSwap(
+      SwapHelper(
+        path: current.path,
+        size: size,
+        used: current.used,
+        isNew: current.isNew,
+        taskID: const Uuid().v4(),
+      ),
+    );
   }
 }
 

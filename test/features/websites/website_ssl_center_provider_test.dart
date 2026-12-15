@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/ssl_models.dart';
 import 'package:onepanel_client/features/websites/providers/website_ssl_center_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_certificate_service.dart';
+import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 
 class _FakeWebsiteSslCenterService extends WebsiteCertificateService {
   _FakeWebsiteSslCenterService({

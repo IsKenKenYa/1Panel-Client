@@ -277,9 +277,11 @@ Customize the app behavior:
 
 - **Theme**: Light, Dark, or System default
 - **Language**: English, Chinese, or System default
+- **Text size**: Follow system, Large, or Extra large
+- **Reduce motion**: Disable transitions inside the app
 - **Notifications**: Enable/disable push notifications
 - **Auto-refresh**: Dashboard refresh interval
-- **Cache**: Clear app cache
+- **Cache**: Clear app cache and downloaded update packages
 
 ### Server Settings
 
@@ -296,6 +298,18 @@ Manage your server connections:
 - **PIN Code**: App access PIN
 - **Auto-lock**: Lock app after inactivity
 - **Hide Sensitive Data**: Mask API keys and passwords
+
+---
+
+## Software Updates
+
+Check for a new version under Settings → Help & About → Software update. The app only checks versions; it never downloads or installs automatically.
+
+- Android: after you choose to update, the app downloads the package for the device ABI, verifies its SHA-256 digest, and opens the system installer. Allow installation from unknown sources the first time.
+- iOS, macOS, Windows, Linux, Web, and HarmonyOS: after checking, the app opens the Releases page for the matching download.
+- Automatic checks run at most once a day and can be disabled on the Software update page. Android also offers a Wi-Fi-only download switch.
+- Stable channels never receive pre-release builds; a pre-release channel without a matching build falls back to the latest stable release.
+- Downloaded packages can be cleared under Settings → File & Storage → Update packages.
 
 ---
 

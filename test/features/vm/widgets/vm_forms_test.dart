@@ -5,7 +5,7 @@ import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
-import 'package:onepanel_client/features/vm/vm_service.dart';
+import 'package:onepanel_client/core/services/vm/vm_service.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_instance_actions.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_instance_dialogs.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_iso_form.dart';

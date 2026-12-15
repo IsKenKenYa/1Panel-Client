@@ -18,16 +18,16 @@ void main() {
     api = OpenRestyV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successResponse(
+  Response<Map<String, dynamic>> successResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -38,7 +38,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'active': 5,
                 'accepts': 1000,
@@ -66,7 +66,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {},
             }, path: '/openresty/status'));
 
@@ -82,7 +82,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'content': 'worker_processes auto;\nevents {}',
               },
@@ -104,7 +104,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/openresty/build'),
+              requestOptions: opts('/openresty/build'),
             ));
 
         final request = OpenrestyBuildRequest(
@@ -126,7 +126,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/openresty/file'),
+              requestOptions: opts('/openresty/file'),
             ));
 
         final request = OpenrestyConfigFileUpdateRequest(
@@ -143,7 +143,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'https': true,
                 'sslRejectHandshake': false,
@@ -167,7 +167,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/openresty/https'),
+              requestOptions: opts('/openresty/https'),
             ));
 
         final request = OpenrestyDefaultHttpsUpdateRequest(
@@ -185,7 +185,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': {
                 'modules': ['http_ssl', 'http_gzip'],
                 'configureArgs': '--with-http_ssl_module',
@@ -207,7 +207,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/openresty/modules/update'),
+              requestOptions: opts('/openresty/modules/update'),
             ));
 
         final request = OpenrestyModuleUpdateRequest(
@@ -227,7 +227,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': [
                 {'name': 'worker_processes', 'params': ['auto']},
                 {'name': 'worker_connections', 'params': ['1024']},
@@ -250,7 +250,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successResponse({
+        )).thenAnswer((_) async => successResponse({
               'data': [],
             }, path: '/openresty/scope'));
 
@@ -272,7 +272,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/openresty/update'),
+              requestOptions: opts('/openresty/update'),
             ));
 
         final request = OpenrestyConfigUpdateRequest(

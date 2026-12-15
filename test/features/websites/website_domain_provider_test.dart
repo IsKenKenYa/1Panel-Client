@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/features/websites/providers/website_domain_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_domain_service.dart';
+import 'package:onepanel_client/core/services/websites/website_domain_service.dart';
 
 class _FakeWebsiteDomainService extends WebsiteDomainService {
   _FakeWebsiteDomainService({

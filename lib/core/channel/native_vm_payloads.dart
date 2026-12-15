@@ -1,6 +1,6 @@
 import '../../data/models/vm/vm_models.dart';
 import '../../data/models/vm/vm_resource_models.dart';
-import '../../features/vm/vm_status.dart';
+import 'package:onepanel_client/core/services/vm/vm_status.dart';
 
 /// 虚拟机通道返回结构。
 ///

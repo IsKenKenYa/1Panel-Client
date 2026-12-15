@@ -22,12 +22,16 @@ from datetime import datetime
 from pathlib import Path
 
 from analyze_module_api import (
+    KEYWORD_EXCLUDE_MATCHERS,
+    KEYWORD_MATCHERS,
     OPENAPI_FILE,
     collect_endpoint_signatures,
     extract_module_apis,
     get_all_supported_keywords,
     load_openapi,
 )
+# 与 Swagger 侧共用同一套路径匹配实现，避免两侧判定规则漂移。
+from analyze_module_api import _path_matches
 
 
 SCRIPT_DIR = Path(__file__).parent
@@ -61,7 +65,7 @@ CLIENT_ROUTE_PATTERNS = [
 
 MODULE_CLIENT_FILES = {
     'dashboard': ['dashboard_v2.dart'],
-    'container': ['container_v2.dart', 'container_log_stream_v2.dart'],
+    'container': ['container_v2.dart', 'container_log_stream_v2.dart', 'compose_v2.dart'],
     'website': ['website_v2.dart', 'ssl_v2.dart'],
     'openresty': ['openresty_v2.dart'],
     'domains': ['website_v2.dart'],
@@ -70,7 +74,7 @@ MODULE_CLIENT_FILES = {
     'file': ['file_v2.dart'],
     'setting': ['setting_v2.dart', 'ssl_v2.dart'],
     'monitor': ['monitor_v2.dart'],
-    'backup': ['backup_account_v2.dart', 'snapshot_v2.dart'],
+    'backup': ['backup_account_v2.dart', 'setting_v2.dart'],
     'runtime': ['runtime_v2.dart'],
     'ssh': ['ssh_v2.dart', 'setting_v2.dart', 'host_v2.dart'],
     'firewall': ['firewall_v2.dart'],
@@ -90,7 +94,7 @@ MODULE_CLIENT_FILES = {
     ],
     'command': ['command_v2.dart'],
     'process': ['process_v2.dart', 'file_v2.dart', 'host_tool_v2.dart'],
-    'auth': ['auth_v2.dart', 'website_v2.dart'],
+    'auth': ['panel_session_client.dart', 'website_v2.dart'],
     'device': ['toolbox_v2.dart'],
     'toolbox': ['toolbox_v2.dart', 'host_tool_v2.dart', 'disk_management_v2.dart'],
     'group': ['system_group_v2.dart', 'host_v2.dart', 'website_v2.dart'],
@@ -136,6 +140,10 @@ MODULE_CLIENT_PATH_FILTERS = {
     },
     'vm': {
         'include': ['/vms'],
+    },
+    # /runtimes/php/container 属于运行时模块，由 runtime_v2.dart 承接。
+    'container': {
+        'exclude': ['/runtimes'],
     },
     'alert': {
         'include': ['/alert'],
@@ -300,6 +308,29 @@ FALLBACK_PATH_PAIR_PATTERN = re.compile(
     re.DOTALL,
 )
 
+_FALLBACK_METHOD_PATTERN = re.compile(
+    r"_(get|post|put|delete|patch)WithLegacyFallback",
+    re.IGNORECASE,
+)
+
+
+def _scan_legacy_fallback_routes(content):
+    """提取主路径与旧路径，并按调用点决定 HTTP 方法。
+
+    旧实现统一记为 POST，导致 GET 类回退端点与 Swagger 签名对不上。
+    """
+    for match in FALLBACK_PATH_PAIR_PATTERN.finditer(content):
+        head = content[:match.start()]
+        method = None
+        for candidate in _FALLBACK_METHOD_PATTERN.finditer(head):
+            method = candidate.group(1).upper()
+        methods = [method] if method in METHOD_SET else []
+        for path in match.groups():
+            if not path:
+                continue
+            for method_upper in methods:
+                yield method_upper, path
+
 PATH_PARAM_BRACE_PATTERN = re.compile(r'\{[^/{}]+\}')
 PATH_PARAM_COLON_PATTERN = re.compile(r'/:([A-Za-z_][A-Za-z0-9_]*)')
 PATH_PARAM_DOLLAR_PATTERN = re.compile(r'/\$\{[^/]+\}|/\$[A-Za-z_][A-Za-z0-9_]*')
@@ -403,12 +434,21 @@ def _apply_module_path_filters(keyword, signatures):
     return filtered
 
 
+def _resolve_client_file(file_name):
+    """定位客户端文件：`lib/api/v2/` 优先，会话客户端在 `lib/core/network/`。"""
+    candidate = API_V2_DIR / file_name
+    if candidate.exists():
+        return candidate
+    lib_root = API_V2_DIR.parent.parent
+    return lib_root / 'core' / 'network' / file_name
+
+
 def _load_client_signatures(file_paths):
     signatures = set()
     missing_files = []
 
     for file_name in file_paths:
-        file_path = API_V2_DIR / file_name
+        file_path = _resolve_client_file(file_name)
         if not file_path.exists():
             missing_files.append(str(file_path))
             continue
@@ -426,19 +466,127 @@ def _load_client_signatures(file_paths):
                 if method_upper in METHOD_SET:
                     signatures.add((method_upper, _normalize_path(path)))
 
-        # _postWithLegacyFallback 模式：primaryPath（/core/...）与 legacyPath（/...）
-        # 同属真实调用路径，均计入客户端覆盖。
-        for primary, legacy in FALLBACK_PATH_PAIR_PATTERN.findall(content):
-            if primary:
-                signatures.add(('POST', _normalize_path(primary)))
-            if legacy:
-                signatures.add(('POST', _normalize_path(legacy)))
+        # 主路径与旧路径同属真实调用路径，均计入客户端覆盖。
+        for method_upper, path in _scan_legacy_fallback_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
 
         # 模板串含嵌套引号时正则无法完整提取，按括号配对补充扫描。
         for method_upper, path in _scan_template_routes(content):
             signatures.add((method_upper, _normalize_path(path)))
 
     return signatures, missing_files
+
+
+_ALL_CLIENT_SIGNATURES = None
+
+
+_EXCLUDED_PATHS = None
+
+
+def _load_excluded_paths():
+    """读取 `test/scripts/api_coverage_exclusions.txt` 中登记的排除路径。"""
+    global _EXCLUDED_PATHS
+    if _EXCLUDED_PATHS is not None:
+        return _EXCLUDED_PATHS
+
+    repo_root = SCRIPT_DIR.parent.parent.parent
+    exclusions_file = repo_root / 'test' / 'scripts' / 'api_coverage_exclusions.txt'
+    paths = set()
+    if exclusions_file.exists():
+        for raw_line in exclusions_file.read_text(encoding='utf-8').splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith('#'):
+                continue
+            path = line.split('|')[0].strip()
+            if path.startswith('/'):
+                paths.add(_normalize_path(path))
+    _EXCLUDED_PATHS = paths
+    return paths
+
+
+def _contributing_client_files():
+    """返回参与覆盖统计的客户端文件。
+
+    会话级端点（登录、通行密钥、密码重置等）在 `panel_session_client.dart`
+    里实现，与 `lib/api/v2` 同属 API 客户端层，一并参与统计。
+    """
+    files = list(sorted(API_V2_DIR.glob('*.dart')))
+    lib_root = API_V2_DIR.parent.parent
+    session_client = lib_root / 'core' / 'network' / 'panel_session_client.dart'
+    if session_client.exists():
+        files.append(session_client)
+    return files
+
+
+def _load_all_client_signatures():
+    """扫描 lib/api/v2 下全部客户端文件，返回「签名 -> 贡献文件集合」。
+
+    模块归属按路径判定，与 Swagger 侧使用同一套 KEYWORD_MATCHERS，
+    因此端点实现在哪个客户端文件里不影响归属。
+    """
+    global _ALL_CLIENT_SIGNATURES
+    if _ALL_CLIENT_SIGNATURES is not None:
+        return _ALL_CLIENT_SIGNATURES
+
+    mapping = {}
+    for file_path in _contributing_client_files():
+        content = file_path.read_text(encoding='utf-8')
+        signatures = set()
+        for pattern in CLIENT_ROUTE_PATTERNS:
+            for groups in pattern.findall(content):
+                if len(groups) == 2:
+                    method, path = groups
+                else:
+                    method, base, suffix = groups
+                    path = f'{base}{suffix}'
+                method_upper = method.upper()
+                if method_upper in METHOD_SET:
+                    signatures.add((method_upper, _normalize_path(path)))
+        for method_upper, path in _scan_legacy_fallback_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
+        for method_upper, path in _scan_template_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
+        for method_upper, path in _scan_session_client_routes(content):
+            signatures.add((method_upper, _normalize_path(path)))
+        for signature in signatures:
+            mapping.setdefault(signature, set()).add(file_path.name)
+
+    _ALL_CLIENT_SIGNATURES = mapping
+    return mapping
+
+
+_SESSION_CLIENT_ROUTE_PATTERN = re.compile(
+    r"_request(?:Map|Data|List)?\(\s*['\"](get|post|put|delete|patch)['\"]\s*,\s*"
+    r"['\"]([^'\"]+)['\"]",
+    re.IGNORECASE,
+)
+
+
+def _scan_session_client_routes(content):
+    """从 `_requestMap/_requestData('POST', '/path')` 形式提取会话级路由。"""
+    for method, path in _SESSION_CLIENT_ROUTE_PATTERN.findall(content):
+        method_upper = method.upper()
+        if method_upper in METHOD_SET and path.startswith('/'):
+            yield method_upper, path
+
+
+def _filter_client_signatures(keyword, mapping):
+    """按模块关键字与路径过滤器从全量签名中挑选该模块的客户端端点。"""
+    keyword_lower = keyword.lower()
+    matchers = KEYWORD_MATCHERS.get(keyword_lower, [f'/{keyword_lower}'])
+    exclude_matchers = KEYWORD_EXCLUDE_MATCHERS.get(keyword_lower, [])
+
+    signatures = set()
+    for method, path in mapping:
+        path_lower = path.lower()
+        if not any(_path_matches(path_lower, matcher) for matcher in matchers):
+            continue
+        if any(
+            _path_matches(path_lower, matcher) for matcher in exclude_matchers
+        ):
+            continue
+        signatures.add((method, path))
+    return _apply_module_path_filters(keyword, signatures)
 
 
 _TEMPLATE_METHOD_PATTERN = re.compile(
@@ -467,7 +615,19 @@ def _scan_template_routes(content):
 
 def _build_result(keyword, openapi_data):
     module_apis = extract_module_apis(openapi_data, keyword)
-    swagger_signatures = _normalize_signatures(collect_endpoint_signatures(module_apis))
+    swagger_signatures = _apply_module_path_filters(
+        keyword,
+        _normalize_signatures(collect_endpoint_signatures(module_apis)),
+    )
+    # 与 report_api_coverage.dart 共用同一份排除清单，
+    # 避免两个工具对同一端点给出相反结论。
+    excluded_paths = _load_excluded_paths()
+    if excluded_paths:
+        swagger_signatures = {
+            (method, path)
+            for method, path in swagger_signatures
+            if path not in excluded_paths
+        }
 
     client_files = MODULE_CLIENT_FILES.get(keyword)
     if not client_files:
@@ -486,6 +646,16 @@ def _build_result(keyword, openapi_data):
 
     client_signatures, missing_files = _load_client_signatures(client_files)
     client_signatures = _apply_module_path_filters(keyword, client_signatures)
+    all_signatures = _load_all_client_signatures()
+    attributed_signatures = _filter_client_signatures(keyword, all_signatures)
+    client_signatures |= attributed_signatures
+    contributing_files = sorted(
+        {
+            name
+            for signature in attributed_signatures
+            for name in all_signatures.get(signature, ())
+        }
+    )
     allowlist = _normalize_signatures(LEGACY_EXTRA_ALLOWLIST.get(keyword, set()))
     missing_allowlist = _normalize_signatures(
         KNOWN_MISSING_ALLOWLIST.get(keyword, set())
@@ -512,7 +682,10 @@ def _build_result(keyword, openapi_data):
         'status': status,
         'swaggerEndpointCount': len(swagger_signatures),
         'clientEndpointCount': len(client_signatures),
-        'clientFiles': [str(API_V2_DIR / name) for name in client_files],
+        'clientFiles': [
+            str(API_V2_DIR / name)
+            for name in sorted(set(client_files) | set(contributing_files))
+        ],
         'missingClientFiles': missing_files,
         'missingInClient': _to_json_rows(unexpected_missing),
         'allowedMissingInClient': _to_json_rows(

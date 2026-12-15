@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/services/app_preferences_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -118,6 +119,7 @@ class _FileExportSettingsSectionState extends State<FileExportSettingsSection> {
     final usePicker = _usePicker;
     return SectionCard(
       title: l10n.systemSettingsFileExportSection,
+      padding: EdgeInsets.zero,
       child: _loadError != null
           ? ModuleErrorStateWidget(message: _loadError, onRetry: _load)
           : usePicker == null
@@ -125,6 +127,9 @@ class _FileExportSettingsSectionState extends State<FileExportSettingsSection> {
           : Column(
               children: [
                 SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spacingLg,
+                  ),
                   secondary: const Icon(Icons.folder_open_outlined),
                   title: Text(l10n.systemSettingsFileExportUsePicker),
                   subtitle: Text(l10n.systemSettingsFileExportUsePickerDesc),
@@ -139,8 +144,20 @@ class _FileExportSettingsSectionState extends State<FileExportSettingsSection> {
                         ),
                 ),
                 if (!usePicker) ...[
-                  const Divider(height: 1),
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: AppDesignTokens.spacingLg,
+                    endIndent: AppDesignTokens.spacingLg,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .outlineVariant
+                        .withValues(alpha: 0.5),
+                  ),
                   ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spacingLg,
+                    ),
                     leading: const Icon(Icons.create_new_folder_outlined),
                     title: Text(l10n.systemSettingsFileExportSubDirTitle),
                     subtitle: Text(

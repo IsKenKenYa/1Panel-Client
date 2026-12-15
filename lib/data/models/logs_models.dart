@@ -615,27 +615,6 @@ class LogExport extends Equatable {
       ];
 }
 
-/// 日志级别枚举
-enum LogLevel {
-  debug('debug', '调试'),
-  info('info', '信息'),
-  warning('warning', '警告'),
-  error('error', '错误'),
-  fatal('fatal', '致命错误');
-
-  const LogLevel(this.value, this.displayName);
-
-  final String value;
-  final String displayName;
-
-  static LogLevel fromString(String value) {
-    return LogLevel.values.firstWhere(
-      (level) => level.value == value,
-      orElse: () => LogLevel.info,
-    );
-  }
-}
-
 /// 日志类型枚举
 enum LogType {
   system('system', '系统日志'),

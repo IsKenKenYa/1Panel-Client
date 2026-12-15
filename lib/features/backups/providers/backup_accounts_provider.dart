@@ -3,8 +3,8 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
-import 'package:onepanel_client/features/backups/models/backup_account_form_args.dart';
-import 'package:onepanel_client/features/backups/services/backup_account_service.dart';
+import 'package:onepanel_client/core/services/backups/backup_account_service.dart';
+import 'package:onepanel_client/data/models/backups/backup_account_form_args.dart';
 
 class BackupAccountsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   BackupAccountsProvider({
@@ -24,12 +24,13 @@ class BackupAccountsProvider extends ChangeNotifier with SafeChangeNotifier, Asy
   bool get isMutating => _isMutating;
   List<String> get availableTypes => _service.creatableProviderTypes();
 
-  Future<void> load() async {
+  Future<void> load({bool forceRefresh = false}) async {
     setLoading();
     try {
       _items = await _service.searchAccounts(
         keyword: _searchQuery.trim().isEmpty ? null : _searchQuery.trim(),
         type: _selectedType,
+        forceRefresh: forceRefresh,
       );
       setSuccess(isEmpty: _items.isEmpty);
     } catch (error, stackTrace) {

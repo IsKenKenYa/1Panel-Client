@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/api/v2/dashboard_v2.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late DashboardV2Api api;
   bool hasApiKey = false;
@@ -25,12 +28,7 @@ void main() {
   });
 
   group('Dashboard API真实响应测试', () {
-    test('获取操作系统信息 - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取操作系统信息 - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: getOperatingSystemInfo');
       debugPrint('========================================');
@@ -50,12 +48,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('获取仪表板基础指标 - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取仪表板基础指标 - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: getDashboardBase');
       debugPrint('========================================');
@@ -92,12 +85,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('获取当前指标 - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取当前指标 - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: getCurrentMetrics');
       debugPrint('========================================');
@@ -117,12 +105,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('获取CPU进程列表 - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取CPU进程列表 - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: getTopCPUProcesses');
       debugPrint('========================================');
@@ -142,12 +125,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('获取内存进程列表 - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取内存进程列表 - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: getTopMemoryProcesses');
       debugPrint('========================================');
@@ -167,12 +145,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('获取当前节点信息 - 打印完整响应', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('获取当前节点信息 - 打印完整响应', skip: liveSkip, () async {
       debugPrint('\n========================================');
       debugPrint('测试: getCurrentNode');
       debugPrint('========================================');

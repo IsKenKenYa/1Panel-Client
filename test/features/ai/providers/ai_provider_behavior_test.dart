@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/data/models/ai_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
-import 'package:onepanel_client/features/ai/ai_provider.dart';
-import 'package:onepanel_client/features/ai/ai_repository.dart';
+import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
 
 class MockAIRepository extends Mock implements AIRepository {}
 
@@ -56,10 +56,7 @@ void main() {
       expect(provider.isLoading, isFalse);
     });
 
-    test('syncOllamaModels refreshes drop list and search results', () async {
-      when(() => repository.syncOllamaModels()).thenAnswer(
-        (_) async => [OllamaModelDropList(label: 'llama3', value: 'llama3')],
-      );
+    test('syncOllamaModels refreshes search results', () async {
       when(
         () => repository.searchOllamaModels(
           page: 1,
@@ -74,8 +71,6 @@ void main() {
       );
 
       expect(await provider.syncOllamaModels(), isTrue);
-      expect(provider.ollamaModelDropList, hasLength(1));
-      expect(provider.ollamaModelDropList.first.value, 'llama3');
       expect(provider.ollamaModelList.first.name, 'llama3');
       verify(
         () => repository.searchOllamaModels(

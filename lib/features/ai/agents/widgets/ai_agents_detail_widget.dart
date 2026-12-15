@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'ai_agents_detail_sections_widget.dart';
 import 'ai_agents_detail_top_sections_widget.dart';
 
 import '../../../../core/utils/snackbar_utils.dart';
+
 class AIAgentsDetailWidget extends StatefulWidget {
   const AIAgentsDetailWidget({super.key});
 
@@ -44,23 +47,29 @@ class _AIAgentsDetailWidgetState extends State<AIAgentsDetailWidget> {
       builder: (context, provider, _) {
         final selected = provider.selectedAgent;
         if (selected == null || selected.id == null) {
-          return Center(child: Text(l10n.aiAgentsNoSelection));
+          return ModuleEmptyStateWidget(
+            icon: Icons.touch_app_outlined,
+            title: l10n.aiAgentsNoSelection,
+          );
         }
 
         _syncControllersIfNeeded(provider, selected.id!);
 
         final snapshot = provider.overview.snapshot;
-        return Card(
-          clipBehavior: Clip.antiAlias,
+        return SectionCard(
+          padding: EdgeInsets.zero,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(12),
+            padding: AppDesignTokens.cardPadding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(selected.name ?? '-', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
+                Text(
+                  selected.name ?? '-',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppDesignTokens.spacingXs),
                 Text('${selected.agentType ?? '-'} · ${selected.status ?? '-'}'),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppDesignTokens.spacingMd),
                 AIAgentOverviewSection(snapshot: snapshot),
                 AIAgentChannelsSection(channels: provider.channels),
                 AIAgentSkillsSection(

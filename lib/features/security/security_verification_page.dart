@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/api_config.dart';
 import '../../core/i18n/l10n_x.dart';
 import '../../core/layout/adaptive_layout.dart';
-import '../../core/network/browser_connection_policy.dart';
 import '../../core/theme/app_design_tokens.dart';
-import '../../core/utils/snackbar_utils.dart';
 import '../../shared/widgets/operations/module_error_state_widget.dart';
-import '../../shared/widgets/section_card.dart';
-import '../settings/settings_provider.dart';
-import '../shell/controllers/current_server_controller.dart';
-import '../shell/widgets/server_aware_page_scaffold.dart';
+import '../../shared/widgets/panel_account_settings_entry.dart';
+import '../settings/providers/settings_provider.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'panel_account_security_provider.dart';
 import 'widgets/panel_mfa_passkey_sections.dart';
 
@@ -100,50 +97,5 @@ class SecurityVerificationPage extends StatelessWidget {
                   ),
                 ),
     );
-  }
-}
-
-class PanelAccountSettingsEntry extends StatelessWidget {
-  const PanelAccountSettingsEntry({
-    super.key,
-    required this.serverUrl,
-    required this.securityEntrance,
-  });
-
-  final String? serverUrl;
-  final String? securityEntrance;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final url = serverUrl;
-    return SectionEntryList(
-      items: [
-        SectionEntryItem(
-          icon: Icons.manage_accounts_outlined,
-          title: l10n.settingsPanelAccountSecurity,
-          subtitle: l10n.settingsPanelAccountSecurityDescription,
-          trailing: const Icon(Icons.open_in_new_outlined),
-          onTap: url == null ? null : () => _openPanel(context, url),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _openPanel(BuildContext context, String url) async {
-    try {
-      final entrance =
-          BrowserConnectionPolicy.panelWebEntrance(url, securityEntrance);
-      if (await launchUrl(entrance, mode: LaunchMode.externalApplication)) {
-        return;
-      }
-    } on Exception {
-      // 平台无法启动浏览器时显示操作反馈。
-    } on ArgumentError {
-      // 地址验证失败时显示相同反馈。
-    }
-    if (context.mounted) {
-      SnackBarUtils.showError(context, context.l10n.aboutLinkOpenFailed);
-    }
   }
 }

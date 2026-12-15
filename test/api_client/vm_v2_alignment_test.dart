@@ -326,39 +326,6 @@ void main() {
       expect(response.data?.taskID, 'snap-task');
     });
 
-    test('aligns /vms/iso/search route and page parse', () async {
-      responseBuilder = () => <String, dynamic>{
-            'code': 200,
-            'data': <String, dynamic>{
-              'items': <Map<String, dynamic>>[
-                <String, dynamic>{
-                  'id': 7,
-                  'type': 'ubuntu',
-                  'name': 'ubuntu.iso',
-                  'path': '/opt/iso/ubuntu.iso',
-                  'isExist': true,
-                  'size': 1521483776,
-                  'status': 'ready',
-                  'error': '',
-                  'tempFileID': '',
-                  'tempFileType': '',
-                  'createdAt': '2026-04-02T14:07:38+08:00',
-                  'description': 'Ubuntu 24.04 镜像',
-                },
-              ],
-              'total': 1,
-            },
-          };
-
-      final api = VMV2Api(client);
-      final response = await api.searchVMIso(
-        const SearchWithPage(page: 1, pageSize: 20),
-      );
-
-      expect(requestPath, '/api/v2/vms/iso/search');
-      expect(response.data?.items.single.name, 'ubuntu.iso');
-    });
-
     test('aligns /vms/networks/bridges route and parse', () async {
       responseBuilder = () => <String, dynamic>{
             'code': 200,

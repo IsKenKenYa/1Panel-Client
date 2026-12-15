@@ -5,7 +5,7 @@ import 'package:onepanel_client/data/models/openresty_models.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/features/websites/providers/website_config_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 import 'package:onepanel_client/data/repositories/website_repository.dart';
 
 class _FakeWebsiteRepository extends WebsiteRepository {
@@ -18,7 +18,10 @@ class _FakeWebsiteRepository extends WebsiteRepository {
   final List<RuntimeInfo> runtimes;
 
   @override
-  Future<WebsiteInfo> getWebsiteDetail(int id) async {
+  Future<WebsiteInfo> getWebsiteDetail(
+    int id, {
+    bool forceRefresh = false,
+  }) async {
     RuntimeInfo? runtime;
     for (final item in runtimes) {
       if (item.id == currentRuntimeId) {
@@ -53,6 +56,37 @@ class _FakeWebsiteConfigService extends WebsiteConfigService {
 
   int updatePhpVersionCallCount = 0;
   int? lastRuntimeId;
+  int crossSiteCallCount = 0;
+  bool? lastCrossSiteEnabled;
+  int composerCallCount = 0;
+  String? lastComposerCommand;
+  String? lastComposerDir;
+  String? lastComposerUser;
+  String? lastComposerExt;
+
+  @override
+  Future<void> executeComposer({
+    required int websiteId,
+    required String command,
+    required String dir,
+    required String user,
+    String? extCommand,
+  }) async {
+    composerCallCount += 1;
+    lastComposerCommand = command;
+    lastComposerDir = dir;
+    lastComposerUser = user;
+    lastComposerExt = extCommand;
+  }
+
+  @override
+  Future<void> changeCrossSiteAccess({
+    required int websiteId,
+    required bool enabled,
+  }) async {
+    crossSiteCallCount += 1;
+    lastCrossSiteEnabled = enabled;
+  }
 
   @override
   Future<FileInfo> fetchNginxConfigFile(int websiteId) async {
@@ -139,5 +173,59 @@ void main() {
     expect(configService.lastRuntimeId, 12);
     expect(provider.website?.runtimeId, 12);
     expect(provider.website?.runtimeName, 'php-8.3');
+  });
+
+  test('WebsiteConfigProvider toggles cross-site protection', () async {
+    final websiteRepository = _FakeWebsiteRepository(
+      currentRuntimeId: 11,
+      runtimes: const <RuntimeInfo>[RuntimeInfo(id: 11, name: 'php-8.2')],
+    );
+    final configService = _FakeWebsiteConfigService(
+      onUpdatePhpVersion: websiteRepository.switchRuntime,
+    );
+    final provider = WebsiteConfigProvider(
+      websiteId: 1,
+      service: configService,
+      websiteRepository: websiteRepository,
+    );
+
+    final enabled = await provider.toggleCrossSite(true);
+    expect(enabled, isTrue);
+    expect(configService.crossSiteCallCount, 1);
+    expect(configService.lastCrossSiteEnabled, isTrue);
+
+    final disabled = await provider.toggleCrossSite(false);
+    expect(disabled, isTrue);
+    expect(configService.lastCrossSiteEnabled, isFalse);
+  });
+
+  test('WebsiteConfigProvider forwards composer parameters', () async {
+    final websiteRepository = _FakeWebsiteRepository(
+      currentRuntimeId: 11,
+      runtimes: const <RuntimeInfo>[RuntimeInfo(id: 11, name: 'php-8.2')],
+    );
+    final configService = _FakeWebsiteConfigService(
+      onUpdatePhpVersion: websiteRepository.switchRuntime,
+    );
+    final provider = WebsiteConfigProvider(
+      websiteId: 1,
+      service: configService,
+      websiteRepository: websiteRepository,
+    );
+
+    final ok = await provider.executeComposer(
+      command: 'install',
+      dir: '/var/www/example',
+      user: 'www-data',
+      extCommand: '--no-dev',
+    );
+
+    expect(ok, isTrue);
+    expect(configService.composerCallCount, 1);
+    expect(configService.lastComposerCommand, 'install');
+    expect(configService.lastComposerDir, '/var/www/example');
+    expect(configService.lastComposerUser, 'www-data');
+    expect(configService.lastComposerExt, '--no-dev');
+    expect(provider.isExecutingComposer, isFalse);
   });
 }

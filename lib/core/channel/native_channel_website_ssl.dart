@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import '../../data/models/paged_query.dart';
 import '../../data/models/ssl_models.dart';
+import '../../data/repositories/website_ssl_repository.dart';
 import '../../features/websites/pages/website_dns_template_form.dart';
 import '../../features/websites/providers/website_certificate_detail_provider.dart';
 import '../../features/websites/providers/website_site_ssl_provider.dart';
 import '../../features/websites/providers/website_ssl_accounts_provider.dart';
 import '../../features/websites/providers/website_ssl_center_provider.dart';
-import '../../features/websites/services/website_account_service.dart';
-import '../../features/websites/services/website_certificate_service.dart';
+import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import '../config/api_config.dart';
 import '../platform/services/platform_file_service.dart';
 
@@ -99,7 +99,9 @@ class NativeChannelWebsiteSslHandlers {
         return {'name': file.name, 'pem': utf8.decode(file.bytes!)};
       case 'getNativeWebsiteSslAccounts':
         final provider = await _accountsProvider();
-        if (args['refresh'] == true) await provider.load();
+        if (args['refresh'] == true) {
+          await provider.load(forceRefresh: true);
+        }
         return _accountsState(provider);
       case 'performNativeWebsiteSslAccountAction':
         return _accountAction(args);
@@ -369,12 +371,13 @@ class NativeChannelWebsiteSslHandlers {
         applied = await provider.renewCertificateByAuthority(args['sslId'] as int);
         break;
       case 'downloadCa':
-        final bytes = await WebsiteAccountService()
+        final bytes = await WebsiteSslRepository()
             .downloadCertificateAuthorityBytes(args['id'] as int);
         download = await _saveDownload(bytes, args['fileName'] as String);
         break;
       case 'detailCa':
-        detail = await WebsiteAccountService().getCertificateAuthority(args['id'] as int);
+        detail = await WebsiteSslRepository()
+            .getCertificateAuthority(args['id'] as int);
         break;
       default:
         throw ArgumentError.value(args['action'], 'action');

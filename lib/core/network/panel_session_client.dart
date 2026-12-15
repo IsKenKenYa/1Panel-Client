@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:onepanel_client/core/config/api_constants.dart';
+import 'package:onepanel_client/core/network/api_envelope.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/core/network/panel_http_client.dart';
 import 'package:onepanel_client/core/network/panel_password_encryptor.dart';
@@ -276,6 +277,56 @@ class PanelSessionClient {
     return _parseLoginResult(data);
   }
 
+  /// 发起通行密钥登录，返回会话编号与挑战。
+  Future<PasskeyBeginResponse> beginPasskeyLogin() async {
+    final data = await _requestMap(
+      'POST',
+      '/core/auth/passkey/begin',
+      options: DioClient.sensitiveOptions,
+    );
+    final parsed = PasskeyBeginResponse.fromJson(data);
+    if ((parsed.sessionId ?? '').isEmpty || parsed.publicKey is! Map) {
+      throw const FormatException('Invalid Passkey login challenge');
+    }
+    return parsed;
+  }
+
+  /// 完成通行密钥登录，返回登录结果。
+  Future<PanelSessionLoginResult> finishPasskeyLogin({
+    required String sessionId,
+    required Map<String, dynamic> credential,
+  }) async {
+    final data = await _requestMap(
+      'POST',
+      '/core/auth/passkey/finish',
+      data: credential,
+      options: DioClient.sensitiveOptions.copyWith(
+        headers: <String, dynamic>{'Passkey-Session': sessionId},
+      ),
+    );
+    return _parseLoginResult(data);
+  }
+
+  /// 更新 API 接口配置。
+  Future<void> updateApiConfig(Map<String, dynamic> config) async {
+    await _requestData(
+      'POST',
+      '/core/auth/api/update',
+      data: config,
+      options: DioClient.sensitiveOptions,
+    );
+  }
+
+  /// 密码到期后重置。
+  Future<void> resetExpiredPassword(Map<String, dynamic> request) async {
+    await _requestData(
+      'POST',
+      '/core/auth/expired/reset',
+      data: request,
+      options: DioClient.sensitiveOptions,
+    );
+  }
+
   Future<PanelCurrentUserInfo> getCurrentUser() async {
     final data = await _requestMap(
       'GET',
@@ -283,6 +334,31 @@ class PanelSessionClient {
       options: DioClient.sensitiveOptions,
     );
     return PanelCurrentUserInfo.fromJson(data);
+  }
+
+  /// 更新当前用户资料。
+  Future<Map<String, dynamic>> updateCurrentUser(
+    Map<String, dynamic> request,
+  ) async {
+    return _requestMap(
+      'POST',
+      '/core/auth/current/update',
+      data: request,
+      options: DioClient.sensitiveOptions,
+    );
+  }
+
+  /// 生成 API 密钥，返回面板签发的密钥字符串。
+  Future<String> generateApiKey() async {
+    final raw = await _requestData(
+      'POST',
+      '/core/auth/api/generate',
+      options: DioClient.sensitiveOptions,
+    );
+    if (raw is! String || raw.isEmpty) {
+      throw const FormatException('面板未返回 API 密钥');
+    }
+    return raw;
   }
 
   Future<PanelMfaSetupInfo> loadMfaSetup({
@@ -479,7 +555,10 @@ class PanelSessionClient {
         data: data,
         options: mergedOptions,
       );
-      return _unwrapEnvelope(response.data);
+      return _unwrapEnvelope(
+        response.data,
+        contentType: response.headers.value(Headers.contentTypeHeader),
+      );
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status != null && status >= 300 && status < 400) {
@@ -508,32 +587,24 @@ class PanelSessionClient {
     }
   }
 
-  dynamic _unwrapEnvelope(dynamic raw) {
-    if (raw is String) {
-      final lower = raw.trimLeft().toLowerCase();
-      if (lower.startsWith('<!doctype html') || lower.startsWith('<html')) {
-        throw const PanelSessionException(
-          '当前面板版本或安全入口路径不可达',
-          code: 404,
-          serverKey: 'ErrSessionHtmlFallback',
-        );
-      }
-      return raw;
-    }
-    if (raw is! Map) {
-      return raw;
-    }
-    final map = Map<String, dynamic>.from(raw);
-    final code = map['code'];
-    if (code is int && code != 200) {
-      final rawMsg = (map['message'] as String? ?? '').trim();
-      throw PanelSessionException(
-        _humanizeServerKey(rawMsg.isEmpty ? 'Error ($code)' : rawMsg),
-        code: code,
-        serverKey: rawMsg.isEmpty ? null : rawMsg,
+  dynamic _unwrapEnvelope(dynamic raw, {String? contentType}) {
+    if (ApiEnvelope.isHtmlFallback(payload: raw, contentType: contentType)) {
+      throw const PanelSessionException(
+        '当前面板版本或安全入口路径不可达',
+        code: 404,
+        serverKey: 'ErrSessionHtmlFallback',
       );
     }
-    return map.containsKey('data') ? map['data'] : map;
+    final code = ApiEnvelope.codeOf(raw);
+    if (code != null && code != ApiEnvelope.successCode) {
+      final serverKey = ApiEnvelope.messageOf(raw);
+      throw PanelSessionException(
+        _humanizeServerKey(serverKey ?? 'Error ($code)'),
+        code: code,
+        serverKey: serverKey,
+      );
+    }
+    return ApiEnvelope.unwrap(raw);
   }
 
   static String _humanizeServerKey(String raw) {

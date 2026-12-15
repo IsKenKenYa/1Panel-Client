@@ -57,7 +57,7 @@
 
 | 面板 | 适配状态 | 能力范围 |
 | --- | --- | --- |
-| 1Panel | 完整适配 | V2 API 全量覆盖：仪表板、容器、文件、网站、应用、数据库、AI、防火墙、备份、计划任务等 34 个模块 |
+| 1Panel | 完整适配 | V2 API 全量覆盖：仪表板、容器、文件、网站、应用、数据库、AI、防火墙、备份、计划任务等 58 个 V2 API 模块 |
 | DPanel | 基础适配 | 面板概览与容器工作区：容器、镜像、网络、存储卷、Compose |
 
 面板适配通过 `lib/data/panels/` 下的适配器注册接入；新增面板时实现 `PanelAdapter` 并在 `PanelRegistry` 注册即可。连接前请确认面板已开放客户端所需的接口。
@@ -68,7 +68,7 @@
 
 ### 1Panel（完整适配）
 
-1Panel 适配覆盖 **34 个模块、425+ 个端点**。
+1Panel 适配覆盖 **58 个 V2 API 模块、789 个不同 API 路径**。
 
 #### 核心管理（8 个主模块）
 - **仪表板**: 实时系统监控，包含 CPU、内存、磁盘和网络 I/O 指标
@@ -144,7 +144,8 @@ DPanel 适配覆盖面板概览与容器工作区：
 - `v*` 标签：稳定版本发布。
 - 所有标签均从 `dev-v2` 分支创建。
 - 每个标签发布 `arm64-v8a`、`armeabi-v7a`、`x86_64` 三个按 ABI 分离的 `kenpanel-*` 安装包，发布正文由 CHANGELOG 自动生成。
-- 当前渠道暂不支持应用内自动更新。
+- Android 支持应用内检查更新，按设备 ABI 下载安装包并在 SHA-256 校验后打开系统安装器；自动检查可在「软件更新」中关闭，也可开启仅 Wi-Fi 下载。
+- iOS、macOS、Windows、Linux、Web 与 HarmonyOS 检查更新后打开 Releases 页面下载。
 - 官方反馈渠道为 GitHub Issues：
   - [Issues](https://github.com/IsKenKenYa/1Panel-Client/issues)
 
@@ -190,14 +191,13 @@ DPanel 适配覆盖面板概览与容器工作区：
 
 本项目采用基于 Dio 的网络层，并通过 `PanelRegistry` 适配不同面板：1Panel 使用 HMAC-SHA256 签名的 V2 OpenAPI，DPanel 使用账号登录与会话令牌。两端共用重试、超时、拦截器与日志能力。
 
-### 🎯 **API 实现状态：生产就绪（425+ 端点）**
+### 🎯 **API 实现状态：生产就绪（789 个 API 路径）**
 
-经过对 1Panel V2 API 的全面分析和实现，本项目提供了**所有已记录 V2 端点的完整覆盖**。基于官方 V2 OpenAPI 规范（**429 个 API 端点**）和多轮验证：
+经过对 1Panel V2 API 的全面分析和实现，本项目提供了**所有已记录 V2 端点的完整覆盖**。基于官方 V2 OpenAPI 规范（**429 个 API 端点**）和多轮验证，客户端包含 844 处路径调用、789 个不同路径：
 
 #### **已实现的 API 客户端（39 个文件）**
 - ✅ **AI 管理** - `ai_v2.dart`
 - ✅ **应用管理** - `app_v2.dart`
-- ✅ **身份认证** - `auth_v2.dart`
 - ✅ **备份管理** - `backup_account_v2.dart`
 - ✅ **命令管理** - `command_v2.dart`
 - ✅ **容器管理** - `container_v2.dart`, `compose_v2.dart`, `container_log_stream_v2.dart`
@@ -251,7 +251,7 @@ DPanel 适配覆盖面板概览与容器工作区：
 - ✅ **第 2 轮**: 深度模块分析和差距识别
 - ✅ **第 3 轮**: 最终完整性验证 - 确认生产就绪状态
 - ✅ **第 4 轮**: OpenAPI V2 规范分析，100% 覆盖验证
-- ✅ **当前状态**: 所有 34 个 API 模块已实现，77 个数据模型
+- ✅ **当前状态**: 所有 58 个 API 模块已实现，139 个数据模型
 
 ### 网络功能
 
@@ -262,25 +262,25 @@ DPanel 适配覆盖面板概览与容器工作区：
 - ✅ **DPanel 会话**: 账号登录、访问令牌、安全入口 Cookie 与 TOTP 二次验证
 - ✅ **API路径管理**: 所有 1Panel 端点自动处理`/api/v2`前缀
 - ✅ **常量管理**: 统一的API配置和路径管理
-- ✅ **完整类型安全**: 所有 425+ 端点均具有强类型模型
+- ✅ **完整类型安全**: 所有 789 个不同 API 路径均具有强类型模型
 - ✅ **统一架构**: 所有 API 客户端采用一致的模式
 - ✅ **构建集成**: 模型和序列化的自动代码生成
 - ✅ **超时管理**: 所有操作的可配置超时
 - ✅ **多服务器支持**: 管理多个 1Panel 与 DPanel 实例
-- ✅ **完整V2 API覆盖**: 所有已记录的端点，涵盖 34 个 V2 API 模块
-- ✅ **强类型模型**: 77 个全面的数据模型文件，支持JSON序列化
+- ✅ **完整V2 API覆盖**: 所有已记录的端点，涵盖 58 个 V2 API 模块
+- ✅ **强类型模型**: 139 个全面的数据模型文件，支持JSON序列化
 - ✅ **隐私保护**: 日志中自动脱敏公网 IP
 
 ### API集成状态
 
 #### ✅ **完整实现概览**
-**总覆盖**: 425+ API端点，来自官方1Panel V2文档的所有功能区域
+**总覆盖**: 789 个不同 API 路径（844 处调用），来自官方1Panel V2文档的所有功能区域
 
-**API文件**: 34 个模块、39 个客户端文件，完整实现所有功能
-**数据模型**: 77 个全面模型文件，涵盖所有功能区域并支持JSON序列化
+**API文件**: 58 个 V2 API 模块、34 个客户端文件，完整实现所有功能
+**数据模型**: 139 个全面模型文件，涵盖所有功能区域并支持JSON序列化
 **代码质量**: 所有文件遵循严格的 LOC 限制（≤1500 LOC 硬上限）
 
-#### ✅ **完整API实现（所有 34 个模块）**
+#### ✅ **完整API实现（所有 58 个 V2 API 模块）**
 - **AI 管理**: 完整的 Ollama 模型集成和 GPU 监控
 - **应用管理**: 完整的应用商店集成和生命周期管理
 - **身份认证**: 登录、登出和会话管理
@@ -351,7 +351,7 @@ HarmonyOS 环境准备与 Flutter SIG 版本线见 `docs/development/harmonyos_b
 ## 📱 平台支持
 
 - ✅ **Android**: 完整支持
-- ✅ **iOS / iPadOS**: 支持（SwiftUI 原生轨道 + MDUI3）
+- ✅ **iOS / iPadOS**: 支持（iOS 16.0 及以上；SwiftUI 原生轨道 + MDUI3）
 - ✅ **HarmonyOS**: 支持（通过 Flutter-OH）
 - ✅ **Windows**: 支持（Fluent 原生轨道 + MDUI3）
 - ✅ **macOS**: 支持（SwiftUI 原生轨道 + MDUI3）
@@ -362,10 +362,9 @@ HarmonyOS 环境准备与 Flutter SIG 版本线见 `docs/development/harmonyos_b
 
 ```
 lib/
-├── api/v2/              # 类型安全 API 客户端（1Panel V2 APIs）- 34 个模块
+├── api/v2/              # 类型安全 API 客户端（1Panel V2 APIs）- 58 个 V2 API 模块
 │   ├── ai_v2.dart       # AI 管理 API ✅
 │   ├── app_v2.dart      # 应用管理 API ✅
-│   ├── auth_v2.dart     # 身份认证 API ✅
 │   ├── backup_account_v2.dart  # 备份账户 API ✅
 │   ├── command_v2.dart         # 命令管理 API ✅
 │   ├── compose_v2.dart         # Docker Compose API ✅
@@ -419,7 +418,7 @@ lib/
 │       └── app_localizations.dart   # 本地化 ✅
 ├── data/               # 数据层
 │   ├── panels/         # 面板适配器与注册表（1Panel、DPanel）
-│   └── models/         # 强类型数据模型（77 个文件）
+│   └── models/         # 强类型数据模型（139 个文件）
 │       ├── common_models.dart       # 共享模型 ✅
 │       ├── ai_models.dart           # AI 管理模型 ✅
 │       ├── app_models.dart          # 应用模型 ✅
@@ -434,7 +433,7 @@ lib/
 │       ├── logs_models.dart         # 日志系统模型 ✅
 │       ├── system_group_models.dart # 系统组模型 ✅
 │       └── ... (64 个其他模型文件) # 完整模型覆盖
-├── features/           # 34 个功能模块
+├── features/           # 32 个功能模块
 │   ├── ai/             # AI 管理（Ollama、MCP 服务器、代理）
 │   ├── apps/           # 应用商店管理
 │   ├── auth/           # 身份认证
@@ -502,7 +501,7 @@ flutter build appbundle
 
 ### 代码生成
 
-项目使用Retrofit进行类型安全的API客户端。修改API定义后，运行：
+项目使用 Dio 实现类型安全的 API 客户端。修改 JSON 模型定义后，运行：
 
 ```bash
 flutter packages pub run build_runner build
@@ -566,7 +565,7 @@ hflutter build hap --debug --no-codesign
 ### API集成
 
 1Panel 使用 V2 API，DPanel 使用其面板接口，两者通过 `PanelRegistry` 隔离：
-- **类型安全客户端** 由 Retrofit 生成
+- **类型安全客户端** 基于 Dio 实现
 - **1Panel 身份认证**:
   - 签名生成: `HMAC-SHA256(apiKey, "1panel:" + timestamp)`
   - 自动时间戳和签名头部 (`1Panel-Token`, `1Panel-Timestamp`)
@@ -609,7 +608,7 @@ hflutter build hap --debug --no-codesign
 ### 代码质量
 
 - **无 print 语句**: 使用统一日志系统
-- **类型安全**: Retrofit 生成的 API 客户端
+- **类型安全**: 基于 Dio 的 API 客户端
 - **错误处理**: 全面异常处理
 - **测试**: 使用 Mockito 测试网络操作
 - **代码组织**: 清晰架构，职责分离

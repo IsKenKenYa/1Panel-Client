@@ -19,6 +19,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 
+import 'files_exceptions.dart';
 import 'files_service.dart';
 import 'models/models.dart';
 

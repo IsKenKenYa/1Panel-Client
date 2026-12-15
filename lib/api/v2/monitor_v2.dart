@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
+import '../../data/models/monitoring_runtime_models.dart';
+import 'api_response_parser.dart';
 
 /// 监控搜索请求
 ///
@@ -154,66 +156,6 @@ class MonitorGPUData {
 }
 
 /// 监控设置
-class MonitorSetting {
-  final int? interval;
-  final int? retention;
-  final bool? enabled;
-  final String? defaultNetwork;
-  final String? defaultIO;
-
-  const MonitorSetting({
-    this.interval,
-    this.retention,
-    this.enabled,
-    this.defaultNetwork,
-    this.defaultIO,
-  });
-
-  // API returns PascalCase keys on some 1Panel versions and camelCase on others.
-  factory MonitorSetting.fromJson(Map<String, dynamic> json) {
-    final intervalRaw = json['monitorInterval'] ?? json['MonitorInterval'];
-    final retentionRaw = json['monitorStoreDays'] ?? json['MonitorStoreDays'];
-    final statusRaw = json['monitorStatus'] ?? json['MonitorStatus'];
-    final defaultNetworkRaw = json['defaultNetwork'] ?? json['DefaultNetwork'];
-    final defaultIORaw = json['defaultIO'] ?? json['DefaultIO'];
-
-    bool? enabled;
-    if (statusRaw is bool) {
-      enabled = statusRaw;
-    } else if (statusRaw != null) {
-      final normalized = statusRaw.toString().toLowerCase();
-      if (normalized == 'enable' ||
-          normalized == 'enabled' ||
-          normalized == 'true' ||
-          normalized == '1') {
-        enabled = true;
-      } else if (normalized == 'disable' ||
-          normalized == 'disabled' ||
-          normalized == 'false' ||
-          normalized == '0') {
-        enabled = false;
-      }
-    }
-
-    return MonitorSetting(
-      interval: int.tryParse(intervalRaw?.toString() ?? ''),
-      retention: int.tryParse(retentionRaw?.toString() ?? ''),
-      enabled: enabled,
-      defaultNetwork: defaultNetworkRaw?.toString(),
-      defaultIO: defaultIORaw?.toString(),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-        if (interval != null) 'monitorInterval': interval,
-        if (retention != null) 'monitorStoreDays': retention,
-        if (enabled != null)
-          'monitorStatus': (enabled == true) ? 'Enable' : 'Disable',
-        if (defaultNetwork != null) 'defaultNetwork': defaultNetwork,
-        if (defaultIO != null) 'defaultIO': defaultIO,
-      };
-}
-
 /// 监控设置更新请求
 class MonitorSettingUpdate {
   final int? interval;
@@ -313,24 +255,9 @@ class MonitorV2Api {
       data: request.toJson(),
     );
     return Response(
-      data:
-          MonitorSearchResponse.fromJson(response.data as Map<String, dynamic>),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取GPU监控数据
-  ///
-  /// POST /ai/gpu/search
-  Future<Response<MonitorGPUData>> searchGPU(MonitorGPUSearch request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/ai/gpu/search'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: MonitorGPUData.fromJson(response.data as Map<String, dynamic>),
+      data: MonitorSearchResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -354,10 +281,10 @@ class MonitorV2Api {
     final response = await _client.get(
       ApiConstants.buildApiPath('/hosts/monitor/setting'),
     );
-    final data = response.data as Map<String, dynamic>;
-    final payload = data['data'] as Map<String, dynamic>? ?? data;
     return Response(
-      data: MonitorSetting.fromJson(payload),
+      data: MonitorSetting.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -386,64 +313,6 @@ class MonitorV2Api {
     return lastResponse!;
   }
 
-  // ==================== 便捷方法 ====================
-
-  /// 获取所有监控数据
-  Future<Response<MonitorSearchResponse>> getAllMetrics({
-    String? io,
-    String? network,
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'all',
-      io: io,
-      network: network,
-      startTime: startTime,
-      endTime: endTime,
-    ));
-  }
-
-  /// 获取基础监控数据 (CPU, 内存, 负载)
-  Future<Response<MonitorSearchResponse>> getBaseMetrics({
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'all',
-      startTime: startTime,
-      endTime: endTime,
-    ));
-  }
-
-  /// 获取IO监控数据 (磁盘)
-  Future<Response<MonitorSearchResponse>> getIOMetrics({
-    String? io,
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'io',
-      io: io,
-      startTime: startTime,
-      endTime: endTime,
-    ));
-  }
-
-  /// 获取网络监控数据
-  Future<Response<MonitorSearchResponse>> getNetworkMetrics({
-    String? network,
-    String? startTime,
-    String? endTime,
-  }) async {
-    return search(MonitorSearch(
-      param: 'network',
-      network: network,
-      startTime: startTime,
-      endTime: endTime,
-    ));
-  }
-
   // ==================== New monitor endpoints (R5 API adaptation) ====================
 
   /// Get IO device options for monitor dropdown.
@@ -451,15 +320,10 @@ class MonitorV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/hosts/monitor/iooptions'),
     );
-    final raw = response.data;
-    List<String> items = [];
-    if (raw is Map && raw['data'] is List) {
-      items = (raw['data'] as List).map((e) => e.toString()).toList();
-    } else if (raw is List) {
-      items = raw.map((e) => e.toString()).toList();
-    }
     return Response<List<String>>(
-      data: items,
+      data: ApiResponseParser.asList(response.data)
+          .map((e) => e.toString())
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -471,15 +335,10 @@ class MonitorV2Api {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/hosts/monitor/netoptions'),
     );
-    final raw = response.data;
-    List<String> items = [];
-    if (raw is Map && raw['data'] is List) {
-      items = (raw['data'] as List).map((e) => e.toString()).toList();
-    } else if (raw is List) {
-      items = raw.map((e) => e.toString()).toList();
-    }
     return Response<List<String>>(
-      data: items,
+      data: ApiResponseParser.asList(response.data)
+          .map((e) => e.toString())
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

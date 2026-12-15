@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 
-import '../firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 import '../../../data/models/firewall_models.dart';
 
 class FirewallStatusProvider extends ChangeNotifier with SafeChangeNotifier {

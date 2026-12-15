@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
-import 'package:onepanel_client/features/ai/ai_provider.dart';
+import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:provider/provider.dart';
 
 class AIDomainTabActions {

@@ -4,7 +4,7 @@ import 'package:onepanel_client/data/models/file/file_info.dart';
 import 'package:onepanel_client/data/models/openresty_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/features/websites/providers/website_config_center_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 import 'package:onepanel_client/data/repositories/website_repository.dart';
 
 class _FakeWebsiteConfigService extends WebsiteConfigService {
@@ -42,7 +42,10 @@ class _FakeWebsiteConfigService extends WebsiteConfigService {
 
 class _FakeWebsiteRepository extends WebsiteRepository {
   @override
-  Future<WebsiteInfo> getWebsiteDetail(int id) async {
+  Future<WebsiteInfo> getWebsiteDetail(
+    int id, {
+    bool forceRefresh = false,
+  }) async {
     return const WebsiteInfo(
       id: 1,
       primaryDomain: 'example.com',

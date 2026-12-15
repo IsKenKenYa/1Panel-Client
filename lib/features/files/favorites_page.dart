@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
-import 'package:onepanel_client/data/models/file_models.dart';
-import 'package:onepanel_client/features/files/files_service.dart';
-import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_error_state_widget.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/file_models.dart';
+import 'package:onepanel_client/features/files/file_type_icon.dart';
+import 'package:onepanel_client/features/files/files_service.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 class FavoritesPage extends StatelessWidget {
-  const FavoritesPage({super.key});
+  const FavoritesPage({super.key, this.service});
+
+  /// 可选服务注入，用于固定数据与错误状态回归。
+  final FilesService? service;
 
   @override
   Widget build(BuildContext context) {
-    return const FavoritesView();
+    return FavoritesView(service: service);
   }
 }
 
 class FavoritesView extends StatefulWidget {
-  const FavoritesView({super.key});
+  const FavoritesView({super.key, this.service});
+
+  final FilesService? service;
 
   @override
   State<FavoritesView> createState() => _FavoritesViewState();
@@ -38,7 +45,7 @@ class _FavoritesViewState extends State<FavoritesView> {
   }
 
   Future<void> _initService() async {
-    _service = FilesService();
+    _service = widget.service ?? FilesService();
     await _service!.getCurrentServer();
     if (mounted) {
       _loadFavorites();
@@ -73,7 +80,7 @@ class _FavoritesViewState extends State<FavoritesView> {
           error: e, stackTrace: stackTrace);
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _error = ErrorMessageUtils.userFacingMessage(e);
           _isLoading = false;
         });
       }
@@ -117,40 +124,35 @@ class _FavoritesViewState extends State<FavoritesView> {
           ),
         ],
       ),
-      body: _buildBody(context, l10n, theme),
+      body: AdaptiveWidthContainer(
+        maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+        child: _buildBody(context, l10n, theme),
+      ),
     );
   }
 
   Widget _buildBody(
       BuildContext context, AppLocalizations l10n, ThemeData theme) {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (_error != null) {
-      return ModuleErrorStateWidget(
-        message: _error,
-        onRetry: _loadFavorites,
-      );
-    }
-
-    if (_favorites.isEmpty) {
-      return ModuleEmptyStateWidget(
-        icon: Icons.star_outline,
-        title: l10n.filesFavoritesEmpty,
-        description: l10n.filesFavoritesEmptyDesc,
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: _loadFavorites,
-      child: ListView.builder(
-        padding: AppDesignTokens.pagePadding,
-        itemCount: _favorites.length,
-        itemBuilder: (context, index) {
-          final file = _favorites[index];
-          return _buildFavoriteItem(context, file, theme, l10n);
-        },
+    return AsyncStatePageBodyWidget(
+      isLoading: _isLoading,
+      errorMessage: _error,
+      onRetry: _loadFavorites,
+      isEmpty: _favorites.isEmpty,
+      emptyIcon: Icons.star_outline,
+      emptyTitle: l10n.filesFavoritesEmpty,
+      emptyDescription: l10n.filesFavoritesEmptyDesc,
+      child: RefreshIndicator(
+        onRefresh: _loadFavorites,
+        child: ListView.separated(
+          padding: AppDesignTokens.pagePadding,
+          itemCount: _favorites.length,
+          separatorBuilder: (_, _) =>
+              const SizedBox(height: AppDesignTokens.listCardGap),
+          itemBuilder: (context, index) {
+            final file = _favorites[index];
+            return _buildFavoriteItem(context, file, theme, l10n);
+          },
+        ),
       ),
     );
   }
@@ -164,151 +166,66 @@ class _FavoritesViewState extends State<FavoritesView> {
     final isDir = file.isDir;
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppDesignTokens.spacingXs),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDesignTokens.radiusLg)),
-      child: ListTile(
-        leading: Icon(
-          isDir ? Icons.folder_outlined : _getFileIcon(file.name),
-          color: isDir
-              ? colorScheme.primary
-              : _getFileIconColor(file.name, colorScheme),
-          size: 32,
-        ),
-        title: Row(
-          children: [
-            Expanded(child: Text(file.name)),
-            Icon(
-              Icons.star,
-              size: 18,
-              color: colorScheme.primary,
-            ),
-          ],
-        ),
-        subtitle: Text(
-          file.path,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: PopupMenuButton<String>(
-          onSelected: (value) => _handleAction(context, file, value, l10n),
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: 'navigate',
-              child: ListTile(
-                leading: const Icon(Icons.folder_open),
-                title: Text(l10n.filesNavigateToFolder),
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-            PopupMenuItem(
-              value: 'remove',
-              child: ListTile(
-                leading: Icon(Icons.star_outline, color: colorScheme.error),
-                title: Text(
-                  l10n.filesRemoveFromFavorites,
-                  style: TextStyle(color: colorScheme.error),
-                ),
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ],
-        ),
-        onTap: () => _navigateToFolder(context, file),
+    return AppCard(
+      leading: SectionEntryIconBadge(
+        icon: isDir ? Icons.folder_outlined : fileTypeIcon(file.name),
+        color: isDir
+            ? colorScheme.primary
+            : fileTypeIconColor(file.name, colorScheme),
       ),
+      title: file.name,
+      subtitle: Text(
+        file.path,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star, size: 18, color: colorScheme.primary),
+          PopupMenuButton<String>(
+            tooltip: l10n.commonActionsMenu(file.name),
+            onSelected: (value) => _handleAction(context, file, value, l10n),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'navigate',
+                child: Row(
+                  children: [
+                    const Icon(Icons.folder_open),
+                    const SizedBox(width: AppDesignTokens.spacingSm),
+                    Flexible(
+                      child: Text(
+                        l10n.filesNavigateToFolder,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'remove',
+                child: Row(
+                  children: [
+                    Icon(Icons.star_outline, color: colorScheme.error),
+                    const SizedBox(width: AppDesignTokens.spacingSm),
+                    Flexible(
+                      child: Text(
+                        l10n.filesRemoveFromFavorites,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colorScheme.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      onTap: () => _navigateToFolder(context, file),
     );
-  }
-
-  IconData _getFileIcon(String fileName) {
-    final ext = fileName.split('.').last.toLowerCase();
-    switch (ext) {
-      case 'pdf':
-        return Icons.picture_as_pdf_outlined;
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-      case 'gif':
-      case 'webp':
-        return Icons.image_outlined;
-      case 'mp4':
-      case 'avi':
-      case 'mkv':
-      case 'mov':
-        return Icons.video_file_outlined;
-      case 'mp3':
-      case 'wav':
-      case 'flac':
-        return Icons.audio_file_outlined;
-      case 'zip':
-      case 'tar':
-      case 'gz':
-      case '7z':
-      case 'rar':
-        return Icons.folder_zip_outlined;
-      case 'dart':
-      case 'js':
-      case 'ts':
-      case 'py':
-      case 'java':
-      case 'swift':
-      case 'kt':
-        return Icons.code_outlined;
-      case 'json':
-      case 'yaml':
-      case 'yml':
-      case 'xml':
-        return Icons.data_object_outlined;
-      case 'md':
-      case 'txt':
-        return Icons.description_outlined;
-      default:
-        return Icons.insert_drive_file_outlined;
-    }
-  }
-
-  Color _getFileIconColor(String fileName, ColorScheme colorScheme) {
-    final ext = fileName.split('.').last.toLowerCase();
-    switch (ext) {
-      case 'pdf':
-        return colorScheme.error;
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-      case 'gif':
-      case 'webp':
-        return colorScheme.primary;
-      case 'mp4':
-      case 'avi':
-      case 'mkv':
-      case 'mov':
-        return colorScheme.tertiary;
-      case 'mp3':
-      case 'wav':
-      case 'flac':
-        return colorScheme.secondary;
-      case 'zip':
-      case 'tar':
-      case 'gz':
-      case '7z':
-      case 'rar':
-        return colorScheme.tertiaryContainer;
-      case 'dart':
-        return colorScheme.primary;
-      case 'js':
-      case 'ts':
-        return colorScheme.secondary;
-      case 'py':
-        return colorScheme.tertiary;
-      case 'json':
-      case 'yaml':
-      case 'yml':
-        return colorScheme.secondaryContainer;
-      default:
-        return colorScheme.onSurfaceVariant;
-    }
   }
 
   void _handleAction(

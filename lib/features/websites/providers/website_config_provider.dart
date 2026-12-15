@@ -8,7 +8,7 @@ import '../../../data/models/runtime_models.dart';
 import '../../../data/models/website_models.dart';
 import '../../../data/repositories/website_repository.dart';
 import 'website_detail_store.dart';
-import '../services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 
 class WebsiteConfigProvider extends ChangeNotifier with SafeChangeNotifier {
   final int websiteId;
@@ -115,6 +115,60 @@ class WebsiteConfigProvider extends ChangeNotifier with SafeChangeNotifier {
       return false;
     } finally {
       isUpdatingPhpVersion = false;
+      notifyListeners();
+    }
+  }
+
+  bool isUpdatingCrossSite = false;
+
+  /// 开关防跨站攻击后刷新站点详情。
+  Future<bool> toggleCrossSite(bool enabled) async {
+    isUpdatingCrossSite = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _service.changeCrossSiteAccess(
+        websiteId: websiteId,
+        enabled: enabled,
+      );
+      await loadPhpVersionContext();
+      return true;
+    } catch (e) {
+      error = ErrorMessageUtils.userFacingMessage(e);
+      notifyListeners();
+      return false;
+    } finally {
+      isUpdatingCrossSite = false;
+      notifyListeners();
+    }
+  }
+
+  bool isExecutingComposer = false;
+
+  /// 执行 Composer 命令。
+  Future<bool> executeComposer({
+    required String command,
+    required String dir,
+    required String user,
+    String? extCommand,
+  }) async {
+    isExecutingComposer = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _service.executeComposer(
+        websiteId: websiteId,
+        command: command,
+        dir: dir,
+        user: user,
+        extCommand: extCommand,
+      );
+      return true;
+    } catch (e) {
+      error = ErrorMessageUtils.userFacingMessage(e);
+      return false;
+    } finally {
+      isExecutingComposer = false;
       notifyListeners();
     }
   }

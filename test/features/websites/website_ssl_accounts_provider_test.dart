@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:onepanel_client/data/repositories/website_ssl_repository.dart';
 import 'package:onepanel_client/features/websites/providers/website_ssl_accounts_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_account_service.dart';
 
-class _FakeWebsiteAccountService extends WebsiteAccountService {
-  _FakeWebsiteAccountService()
+class _FakeWebsiteSslRepository extends WebsiteSslRepository {
+  _FakeWebsiteSslRepository()
       : _dnsAccounts = <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 1,
@@ -28,8 +28,7 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
             'commonName': 'Internal Root CA',
             'sslID': 99,
           },
-        ],
-        super(api: null);
+        ];
 
   final List<Map<String, dynamic>> _dnsAccounts;
   final List<Map<String, dynamic>> _acmeAccounts;
@@ -55,7 +54,9 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> loadDnsAccounts() async {
+  Future<List<Map<String, dynamic>>> loadDnsAccounts({
+    bool forceRefresh = false,
+  }) async {
     return List<Map<String, dynamic>>.from(_dnsAccounts);
   }
 
@@ -83,7 +84,9 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> loadAcmeAccounts() async {
+  Future<List<Map<String, dynamic>>> loadAcmeAccounts({
+    bool forceRefresh = false,
+  }) async {
     return List<Map<String, dynamic>>.from(_acmeAccounts);
   }
 
@@ -130,7 +133,9 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> loadCertificateAuthorities() async {
+  Future<List<Map<String, dynamic>>> loadCertificateAuthorities({
+    bool forceRefresh = false,
+  }) async {
     return List<Map<String, dynamic>>.from(_certificateAuthorities);
   }
 
@@ -191,8 +196,8 @@ class _FakeWebsiteAccountService extends WebsiteAccountService {
 
 void main() {
   test('WebsiteSslAccountsProvider loads all account sections', () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
 
@@ -204,8 +209,8 @@ void main() {
 
   test('WebsiteSslAccountsProvider creates dns account and refreshes list',
       () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     final ok = await provider.createDnsAccount(
@@ -215,7 +220,7 @@ void main() {
     );
 
     expect(ok, isTrue);
-    expect(service.createDnsCallCount, 1);
+    expect(repository.createDnsCallCount, 1);
     expect(
       provider.dnsAccounts.any((item) => item['name'] == 'dns-backup'),
       isTrue,
@@ -224,8 +229,8 @@ void main() {
   });
 
   test('WebsiteSslAccountsProvider updates acme proxy setting', () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     final acmeId = provider.resolveAccountId(provider.acmeAccounts.first);
@@ -235,14 +240,14 @@ void main() {
     );
 
     expect(ok, isTrue);
-    expect(service.updateAcmeCallCount, 1);
+    expect(repository.updateAcmeCallCount, 1);
     expect(provider.acmeAccounts.first['useProxy'], isTrue);
   });
 
   test('WebsiteSslAccountsProvider creates acme account and refreshes list',
       () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     final ok = await provider.createAcmeAccount(
@@ -252,7 +257,7 @@ void main() {
     );
 
     expect(ok, isTrue);
-    expect(service.createAcmeCallCount, 1);
+    expect(repository.createAcmeCallCount, 1);
     expect(
       provider.acmeAccounts.any((item) => item['email'] == 'new@example.com'),
       isTrue,
@@ -262,8 +267,8 @@ void main() {
 
   test('WebsiteSslAccountsProvider deletes acme account and refreshes list',
       () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     expect(provider.acmeAccounts, hasLength(1));
@@ -272,7 +277,7 @@ void main() {
     final ok = await provider.deleteAcmeAccount(acmeId!);
 
     expect(ok, isTrue);
-    expect(service.deleteAcmeCallCount, 1);
+    expect(repository.deleteAcmeCallCount, 1);
     expect(provider.acmeAccounts, isEmpty);
     expect(provider.operationError, isNull);
   });
@@ -280,8 +285,8 @@ void main() {
   test(
       'WebsiteSslAccountsProvider creates certificate authority and refreshes',
       () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     final ok = await provider.createCertificateAuthority(
@@ -293,7 +298,7 @@ void main() {
     );
 
     expect(ok, isTrue);
-    expect(service.createCaCallCount, 1);
+    expect(repository.createCaCallCount, 1);
     expect(
       provider.certificateAuthorities.any((item) => item['name'] == 'test-ca'),
       isTrue,
@@ -304,8 +309,8 @@ void main() {
   test(
       'WebsiteSslAccountsProvider deletes certificate authority and refreshes',
       () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     expect(provider.certificateAuthorities, hasLength(1));
@@ -315,14 +320,14 @@ void main() {
     final ok = await provider.deleteCertificateAuthority(caId!);
 
     expect(ok, isTrue);
-    expect(service.deleteCaCallCount, 1);
+    expect(repository.deleteCaCallCount, 1);
     expect(provider.certificateAuthorities, isEmpty);
     expect(provider.operationError, isNull);
   });
 
   test('WebsiteSslAccountsProvider obtains certificate via CA', () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     final caId =
@@ -336,23 +341,23 @@ void main() {
     );
 
     expect(ok, isTrue);
-    expect(service.obtainCallCount, 1);
+    expect(repository.obtainCallCount, 1);
     expect(provider.operationError, isNull);
   });
 
   test('WebsiteSslAccountsProvider renews certificate and tracks failures',
       () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     final ok = await provider.renewCertificateByAuthority(99);
 
     expect(ok, isTrue);
-    expect(service.renewCallCount, 1);
-    expect(service.lastRenewSslId, 99);
+    expect(repository.renewCallCount, 1);
+    expect(repository.lastRenewSslId, 99);
 
-    service.failNextOperation = true;
+    repository.failNextOperation = true;
     final failed = await provider.deleteDnsAccount(1);
 
     expect(failed, isFalse);
@@ -361,12 +366,12 @@ void main() {
 
   test('WebsiteSslAccountsProvider clears operationError on next successful op',
       () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
 
-    service.failNextOperation = true;
+    repository.failNextOperation = true;
     await provider.deleteDnsAccount(1);
     expect(provider.operationError, isNotNull);
 
@@ -380,8 +385,8 @@ void main() {
   });
 
   test('WebsiteSslAccountsProvider downloads CA file successfully', () async {
-    final service = _FakeWebsiteAccountService();
-    final provider = WebsiteSslAccountsProvider(service: service);
+    final repository = _FakeWebsiteSslRepository();
+    final provider = WebsiteSslAccountsProvider(repository: repository);
 
     await provider.load();
     final caId =

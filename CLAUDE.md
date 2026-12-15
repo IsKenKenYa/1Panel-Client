@@ -10,8 +10,8 @@ Flutter Web 复用 Dart 业务核心与 MDUI3，通过 Cloudflare 分发静态�
 
 ### 已完成能力
 - AI 管理模块（Ollama 模型、GPU 监控、域名绑定）
-- 1Panel API 覆盖：34 个 V2 API 模块、39 个客户端文件，425+ 端点
-- 数据模型：77 个模型文件，含 JSON 序列化
+- 1Panel API 覆盖：58 个 V2 API 模块、34 个客户端文件，789 个不同路径、844 处调用
+- 数据模型：139 个模型文件，含 JSON 序列化
 - 多服务器支持，1Panel API Key 认证与 DPanel 账号会话
 - DPanel 面板概览与容器工作区
 - 核心基础设施：日志（自动 IP 掩码）、i18n（EN/ZH）、导航、Material Design 3
@@ -19,7 +19,7 @@ Flutter Web 复用 Dart 业务核心与 MDUI3，通过 Cloudflare 分发静态�
 - Shell 架构：自适应壳 + 模块切换 + 服务器感知导航
 - HarmonyOS 平台适配（ArkUI 原生主页面、API26 沉浸光感、Flutter 混合宿主和平台桥接；复用 Dart 业务核心。官方 Flutter 3.44.9 与 Flutter-OH 3.44.9+ohos-1.0.0 双轨，环境准备见 `docs/development/harmonyos_build_and_sideload.md`）
 - 统一消息提示系统（SnackBarUtils，替换 272 处内联调用）
-- 33 个功能模块完整覆盖
+- 1Panel V2 的 58 个 API 模块完整覆盖，应用侧功能模块目录 32 个
 
 ## 开发命令
 
@@ -43,7 +43,7 @@ Flutter 版本：官方 `3.44.9`；HarmonyOS 构建使用独立的 Flutter-OH `3
 
 - 默认在当前分支直接修改与提交，新建分支必须得到用户明确同意；详见 `AGENTS.md`「分支、发布与 CI」。
 - Android tag 发布产物按 ABI 分离为 `kenpanel-*` 安装包，发布正文由 `scripts/render_release_notes.py` 生成，详见 `AGENTS.md`「分支、发布与 CI」。
-- 提交消息遵循 Conventional Commits 且必须包含 `scope`，一次任务涉及多个模块时按模块或类别分别提交。
+- 提交消息遵循 Conventional Commits 且必须包含 `scope`，一次任务涉及多个模块时按模块或类别分别提交；提交头由本地 `commit-msg` 钩子与 `test/scripts/check_commit_messages.dart` 双重校验。
 - 每次改动完成后自动执行完整测试闭环并迭代到门禁全部通过，详见 `AGENTS.md`「每次改动后的全自动测试闭环（强制）」。
 
 ## 技能与 MCP
@@ -67,7 +67,7 @@ Flutter 版本：官方 `3.44.9`；HarmonyOS 构建使用独立的 Flutter-OH `3
 │   ├── State Management   # Provider pattern with ChangeNotifier
 │   └── Use Cases         # Feature-specific business logic
 ├── Data Access Layer (Repositories/Services)
-│   ├── API Services       # lib/api/v2/ (type-safe with Retrofit)
+│   ├── API Services       # lib/api/v2/ (type-safe with Dio)
 │   └── Data Models        # lib/data/models/
 └── Infrastructure Layer
     ├── Network Client     # Dio-based HTTP client
@@ -79,12 +79,12 @@ Flutter 版本：官方 `3.44.9`；HarmonyOS 构建使用独立的 Flutter-OH `3
 
 ```
 lib/
-├── api/v2/              # Retrofit API 客户端
+├── api/v2/              # Dio API 客户端
 ├── config/              # 应用配置
 ├── core/                # 核心服务（config, i18n, network, services）
 ├── data/                # 数据层（panels, models, repositories）
-├── features/            # 33 个功能模块
-│   ├── ai/ apps/ auth/ backups/ commands/ containers/
+├── features/            # 32 个功能模块
+│   ├── ai/ apps/ backups/ commands/ containers/
 │   ├── cronjobs/ dashboard/ databases/ files/ firewall/
 │   ├── groups/ host_assets/ logs/ monitoring/ onboarding/
 │   ├── openresty/ operations/ operations_center/ orchestration/
@@ -113,7 +113,7 @@ appLogger.eWithPackage('network.api', '请求失败', error: e, stackTrace: stac
 - Profile：Info, Warning, Error, Fatal
 - Release：Warning, Error, Fatal
 
-**隐私保护**：公网 IP 自动掩码为 `***.***.***.***`，内网 IP 保留。文件输出全模式启用。
+**隐私保护**：公网 IPv4 自动掩码为 `***.***.***.***`，公网 IPv6 掩码为 `****:****:****:****:****:****:****:****`；内网、回环、链路本地与唯一本地地址保留。脱敏实现在 `lib/core/services/logger/log_sanitizer.dart`。文件输出全模式启用。
 
 ## 认证系统
 
@@ -183,16 +183,18 @@ CodeGraph 通过 MCP Server 提供代码符号索引。当 `.codegraph/` 存在�
 - Dio 拦截器查看网络日志
 - Flutter Inspector 调试 Widget
 
-### 性能考虑
+### 性能与响应准则
 - 尽可能使用 `const` 构造函数
-- `cached_network_image` 做图片缓存
 - `shimmer` 做加载态
 - 避免在 `build()` 中执行耗时操作
+- 遵循 `AGENTS.md`「反过度设计与前端极速响应原则」：主路径极简，禁止堆砌多重 fallback 链与同步预检，保证所有 UI 交互在单帧（16ms）内瞬时响应
+- 遵循 `AGENTS.md`「防御性系统与跨端通道编程准则」：禁止空 `catch` 吞掉异常，跨 `await` 更新状态前必须校验挂载与销毁状态，连接未就绪或通道不支持时明确禁用或报错，禁止静默回退假数据
 
 ## 代码审查清单
 - 分层依赖正确，UI 未直接调用 API
-- 文件满足 500/800 推荐阈值与 1500 硬上限，职责不超过 2 个功能域
-- 错误处理与日志完整，使用 `appLogger`
+- 主路径极简，无多重 fallback 链与阻塞 UI 帧的同步操作
+- 文件满足 500/800 推荐阈值与 1500 行上限，职责不超过 2 个功能域
+- 错误处理与日志完整，使用 `appLogger`，跨 `await` 状态更新已校验挂载与销毁状态
 - 测试门禁通过（unit/integration/ui）
 - 遵守 `docs/OpenSource/1Panel/**` 只读策略
 - 规范变更已同步更新 `AGENTS.md` 与 `CLAUDE.md`

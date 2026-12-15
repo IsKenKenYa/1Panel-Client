@@ -15,7 +15,7 @@ hflutter build hap --release
 等效完整路径命令：
 
 ```bash
-/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter/bin/flutter build hap --release
+<Flutter-OH>/bin/flutter build hap --release
 ```
 
 已验证 Flutter-OH：
@@ -35,8 +35,8 @@ build/ohos/hap/entry-default-signed.hap
 构建前设置 DevEco 工具链：
 
 ```bash
-export DEVECO_SDK_HOME="/Volumes/FanXiangMac/Applications/DevEco-Studio.app/Contents/sdk"
-export PATH="/Volumes/FanXiangMac/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin:/Volumes/FanXiangMac/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin:/Volumes/FanXiangMac/Applications/DevEco-Studio.app/Contents/tools/node/bin:/Volumes/FanXiangMac/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains:$PATH"
+export DEVECO_SDK_HOME="<DevEco-Studio>/Contents/sdk"
+export PATH="<DevEco-Studio>/Contents/tools/hvigor/bin:<DevEco-Studio>/Contents/tools/ohpm/bin:<DevEco-Studio>/Contents/tools/node/bin:<DevEco-Studio>/Contents/sdk/default/openharmony/toolchains:$PATH"
 ```
 
 `hvigorw` 与 `ohpm` 必须出现在 `PATH`；`DEVECO_SDK_HOME` 指向 DevEco 的 `sdk` 目录。
@@ -121,7 +121,7 @@ export PATH="<DevEco>/Contents/tools/hvigor/bin:<DevEco>/Contents/tools/ohpm/bin
 
 ```bash
 flutter --version
-/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter/bin/flutter --version
+<Flutter-OH>/bin/flutter --version
 ```
 
 日常 Android/iOS/macOS/Windows/Linux 开发继续使用官方 `flutter`。HarmonyOS 构建必须使用 Flutter-OH，避免把官方 Flutter 的 `.dart_tool`、构建缓存和 OHOS 构建混用。
@@ -211,8 +211,7 @@ Flutter 侧 facade：
 
 - `PlatformFileService`
 - `PlatformDiagnosticsService`
-- `PlatformDownloadService`
-- `PlatformMediaService`
+- `OhosDownloadService`
 - `OhosPlatformChannel`
 
 当前 `OhosPlatformPlugin` 覆盖运行信息、文件保存、路径打开等基础能力。后续文件选择、系统分享、下载任务、媒体预览、终端 I/O、生物认证真机能力继续在该 bridge 下扩展。

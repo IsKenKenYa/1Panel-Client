@@ -36,6 +36,7 @@ class CronjobsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStat
               ? const <int>[]
               : <int>[_selectedGroupId!],
         ),
+        forceRefresh: forceRefresh,
       );
       _items = result.items;
       setSuccess(isEmpty: _items.isEmpty);
@@ -64,6 +65,13 @@ class CronjobsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStat
   Future<bool> updateStatus(CronjobSummary item, String status) async {
     return _runMutation(() async {
       await _repository.updateStatus(CronjobStatusUpdate(id: item.id, status: status));
+      await load(forceRefresh: true);
+    });
+  }
+
+  Future<bool> updateGroup(CronjobSummary item, int groupId) async {
+    return _runMutation(() async {
+      await _repository.updateGroup(id: item.id, groupId: groupId);
       await load(forceRefresh: true);
     });
   }

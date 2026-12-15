@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/module_registry.dart';
 
 void main() {

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import '../../../data/models/ssl_models.dart';
-import '../services/website_certificate_service.dart';
+import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import 'package:onepanel_client/shared/security_gateway/utils/security_gateway_utils.dart';
 
 enum CertificateExpiryWindow {
@@ -139,6 +139,24 @@ class WebsiteSslCenterProvider extends ChangeNotifier with SafeChangeNotifier {
   Future<void> uploadCertificate(WebsiteSSLUpload request) async {
     await _ensureService();
     await _service!.uploadCertificate(request);
+    await load();
+  }
+
+  Future<void> uploadCertificateFiles({
+    required Uint8List certificateBytes,
+    required String certificateFileName,
+    required Uint8List privateKeyBytes,
+    required String privateKeyFileName,
+    String? description,
+  }) async {
+    await _ensureService();
+    await _service!.uploadCertificateFiles(
+      certificateBytes: certificateBytes,
+      certificateFileName: certificateFileName,
+      privateKeyBytes: privateKeyBytes,
+      privateKeyFileName: privateKeyFileName,
+      description: description,
+    );
     await load();
   }
 

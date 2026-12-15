@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
-import 'package:onepanel_client/features/databases/services/database_user_service.dart';
+import 'package:onepanel_client/core/services/databases/database_user_service.dart';
 
 class DatabaseUsersState {
   const DatabaseUsersState({

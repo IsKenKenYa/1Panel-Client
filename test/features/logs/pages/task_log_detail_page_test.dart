@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
-import 'package:onepanel_client/features/logs/models/task_log_detail_args.dart';
+import 'package:onepanel_client/shared/models/task_log_detail_args.dart';
 import 'package:onepanel_client/features/logs/pages/task_log_detail_page.dart';
 import 'package:onepanel_client/features/logs/providers/task_logs_provider.dart';
-import 'package:onepanel_client/features/logs/services/logs_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/core/services/logs/logs_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/shared/widgets/log_viewer/log_viewer.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
 
 class _MockLogsService extends Mock implements LogsService {}
@@ -91,6 +92,9 @@ void main() {
 
     expect(find.text('Sync scripts'), findsOneWidget);
     expect(find.byType(LogViewer), findsOneWidget);
+    final metadataCard = tester.widget<SectionCard>(find.byType(SectionCard));
+    expect(metadataCard.title, 'Sync scripts', reason: '任务名作为分区标题放在卡片外');
+    expect(find.byType(Card), findsOneWidget, reason: '元数据卡只有 SectionCard 一层 Card');
   });
 
   testWidgets('TaskLogDetailPage does not initialize when no server is active',

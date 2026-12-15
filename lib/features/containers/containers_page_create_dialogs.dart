@@ -10,9 +10,9 @@ import 'package:onepanel_client/features/containers/dialogs/volume_create_dialog
 import 'package:onepanel_client/features/containers/dialogs/repo_create_dialog.dart';
 import 'package:onepanel_client/features/containers/dialogs/template_create_dialog.dart';
 import 'package:onepanel_client/shared/widgets/forms/app_form_panel.dart';
-import 'package:onepanel_client/features/orchestration/providers/compose_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/network_provider.dart';
-import 'package:onepanel_client/features/orchestration/providers/volume_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/compose_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/network_provider.dart';
+import 'package:onepanel_client/features/containers/orchestration/providers/volume_provider.dart';
 
 /// 容器模块创建对话框入口（collector 模式：对话框收集输入，这里执行）。
 /// 全部写操作经 [ContainersOpsGuard] 互斥，防重复提交。

@@ -1,20 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/features/toolbox/providers/toolbox_device_issue.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_device_provider.dart';
-import 'package:onepanel_client/features/toolbox/services/toolbox_device_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 
 class _FakeToolboxDeviceService extends ToolboxDeviceService {
   int loadSnapshotCallCount = 0;
-  int updateConfigCallCount = 0;
+  int saveConfigCallCount = 0;
   int verifyDnsCallCount = 0;
   int updatePasswordCallCount = 0;
   int updateSwapCallCount = 0;
 
-  DeviceConfUpdate? lastConfigUpdate;
+  ({String hostname, String dns, String ntp})? lastSaveRequest;
   String? lastDns;
   String? lastOldPassword;
   String? lastNewPassword;
   String? lastSwap;
+  SwapHelper? lastSwapRequest;
 
   bool failNextConfig = false;
   bool failNextDns = false;
@@ -42,23 +44,18 @@ class _FakeToolboxDeviceService extends ToolboxDeviceService {
   }
 
   @override
-  Future<void> updateConfig({
-    required String dns,
+  Future<void> saveConfig({
     required String hostname,
+    required String dns,
     required String ntp,
-    required String swap,
+    DeviceBaseInfo? current,
   }) async {
     if (failNextConfig) {
       failNextConfig = false;
       throw Exception('mock device config update failure');
     }
-    updateConfigCallCount += 1;
-    lastConfigUpdate = DeviceConfUpdate(
-      dns: dns,
-      hostname: hostname,
-      ntp: ntp,
-      swap: swap,
-    );
+    saveConfigCallCount += 1;
+    lastSaveRequest = (hostname: hostname, dns: dns, ntp: ntp);
   }
 
   @override
@@ -86,13 +83,13 @@ class _FakeToolboxDeviceService extends ToolboxDeviceService {
   }
 
   @override
-  Future<void> updateSwap(String swap) async {
+  Future<void> updateSwap(SwapHelper request) async {
     if (failNextSwap) {
       failNextSwap = false;
       throw Exception('mock swap update failure');
     }
     updateSwapCallCount += 1;
-    lastSwap = swap;
+    lastSwapRequest = request;
   }
 }
 
@@ -120,11 +117,13 @@ void main() {
 
     final invalid = await provider.checkDns('   ');
     expect(invalid, isFalse);
-    expect(provider.error, 'dns-empty');
+    expect(provider.issue, ToolboxDeviceIssue.dnsEmpty);
+    expect(provider.error, isNull);
 
     final ok = await provider.checkDns('4.4.4.4');
     expect(ok, isTrue);
     expect(provider.error, isNull);
+    expect(provider.issue, isNull);
     expect(service.verifyDnsCallCount, 1);
     expect(service.lastDns, '4.4.4.4');
   });
@@ -138,7 +137,7 @@ void main() {
       confirmPassword: '123456',
     );
     expect(empty, isFalse);
-    expect(provider.error, 'password-empty');
+    expect(provider.issue, ToolboxDeviceIssue.passwordEmpty);
 
     final tooShort = await provider.changePassword(
       oldPassword: 'old-pass',
@@ -146,7 +145,7 @@ void main() {
       confirmPassword: '12345',
     );
     expect(tooShort, isFalse);
-    expect(provider.error, 'password-too-short');
+    expect(provider.issue, ToolboxDeviceIssue.passwordTooShort);
 
     final mismatch = await provider.changePassword(
       oldPassword: 'old-pass',
@@ -154,7 +153,7 @@ void main() {
       confirmPassword: '654321',
     );
     expect(mismatch, isFalse);
-    expect(provider.error, 'password-mismatch');
+    expect(provider.issue, ToolboxDeviceIssue.passwordMismatch);
   });
 
   test('ToolboxDeviceProvider changePassword calls service on success',
@@ -174,23 +173,57 @@ void main() {
     expect(service.lastNewPassword, 'new-pass-123');
   });
 
-  test('ToolboxDeviceProvider updateSwap validates empty and refreshes',
-      () async {
+  test('ToolboxDeviceProvider updateSwap 校验路径并带上任务标识', () async {
     final service = _FakeToolboxDeviceService();
     final provider = ToolboxDeviceProvider(service: service);
 
-    final invalid = await provider.updateSwap(' ');
+    final invalid = await provider.updateSwap(
+      path: ' ',
+      sizeMb: 4096,
+      used: '0',
+      isNew: false,
+    );
     expect(invalid, isFalse);
-    expect(provider.error, 'swap-empty');
+    expect(provider.issue, ToolboxDeviceIssue.swapPathEmpty);
 
     await provider.load();
     final initialLoadCount = service.loadSnapshotCallCount;
 
-    final ok = await provider.updateSwap('4096');
+    final ok = await provider.updateSwap(
+      path: '/swapfile',
+      sizeMb: 4096,
+      used: '0',
+      isNew: true,
+    );
 
     expect(ok, isTrue);
     expect(service.updateSwapCallCount, 1);
-    expect(service.lastSwap, '4096');
+    expect(service.lastSwapRequest?.path, '/swapfile');
+    expect(service.lastSwapRequest?.size, 4096);
+    expect(service.lastSwapRequest?.isNew, isTrue);
+    expect(service.lastSwapRequest?.taskID, isNotEmpty);
+    expect(service.loadSnapshotCallCount, initialLoadCount + 1);
+  });
+
+  test('ToolboxDeviceProvider saveConfig forwards values and refreshes',
+      () async {
+    final service = _FakeToolboxDeviceService();
+    final provider = ToolboxDeviceProvider(service: service);
+
+    await provider.load();
+    final initialLoadCount = service.loadSnapshotCallCount;
+
+    final ok = await provider.saveConfig(
+      hostname: ' edge-host ',
+      dns: '8.8.8.8',
+      ntp: 'ntp.aliyun.com',
+    );
+
+    expect(ok, isTrue);
+    expect(service.saveConfigCallCount, 1);
+    expect(service.lastSaveRequest?.hostname, 'edge-host');
+    expect(service.lastSaveRequest?.dns, '8.8.8.8');
+    expect(service.lastSaveRequest?.ntp, 'ntp.aliyun.com');
     expect(service.loadSnapshotCallCount, initialLoadCount + 1);
   });
 }

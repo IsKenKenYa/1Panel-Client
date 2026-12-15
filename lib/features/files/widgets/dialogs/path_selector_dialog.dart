@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
 import 'package:onepanel_client/features/files/files_provider.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
@@ -115,7 +116,7 @@ Future<String?> showPathSelectorDialog(
                           return ListTile(
                             leading: const Icon(
                               Icons.folder,
-                              color: Colors.amber,
+                              color: AppDesignTokens.warning,
                             ),
                             title: Text(folder.name),
                             minTileHeight: kMinInteractiveDimension,

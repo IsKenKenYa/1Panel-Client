@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/website_template_models.dart';
+import 'package:onepanel_client/data/repositories/website_repository.dart';
 import 'package:onepanel_client/features/websites/providers/website_template_provider.dart';
-import 'package:onepanel_client/features/websites/services/website_template_service.dart';
 
-class _FakeWebsiteTemplateService extends WebsiteTemplateService {
-  _FakeWebsiteTemplateService() : super(api: null);
+class _FakeWebsiteTemplateRepository extends WebsiteRepository {
+  _FakeWebsiteTemplateRepository();
 
   PageResult<WebsiteTemplateDto> templatePage = PageResult<WebsiteTemplateDto>(
     items: <WebsiteTemplateDto>[
@@ -131,12 +131,12 @@ class _FakeWebsiteTemplateService extends WebsiteTemplateService {
 
 void main() {
   group('WebsiteTemplateProvider', () {
-    late _FakeWebsiteTemplateService service;
+    late _FakeWebsiteTemplateRepository repository;
     late WebsiteTemplateProvider provider;
 
     setUp(() {
-      service = _FakeWebsiteTemplateService();
-      provider = WebsiteTemplateProvider(service: service);
+      repository = _FakeWebsiteTemplateRepository();
+      provider = WebsiteTemplateProvider(repository: repository);
     });
 
     test('loadTemplates_populatesListAndClearsError', () async {
@@ -148,7 +148,7 @@ void main() {
     });
 
     test('loadTemplates_onFailure_setsUserFacingError', () async {
-      service.failLoad = true;
+      repository.failLoad = true;
 
       await provider.loadTemplates();
 
@@ -164,10 +164,10 @@ void main() {
       );
 
       expect(ok, isTrue);
-      expect(service.createCount, 1);
-      expect(service.updateCount, 0);
-      expect(service.lastCreate?.name, 'new-template');
-      expect(service.lastCreate?.type, 'single');
+      expect(repository.createCount, 1);
+      expect(repository.updateCount, 0);
+      expect(repository.lastCreate?.name, 'new-template');
+      expect(repository.lastCreate?.type, 'single');
       expect(provider.isSaving, isFalse);
     });
 
@@ -180,13 +180,13 @@ void main() {
       );
 
       expect(ok, isTrue);
-      expect(service.updateCount, 1);
-      expect(service.lastUpdate?.id, 3);
-      expect(service.lastUpdate?.type, 'multi');
+      expect(repository.updateCount, 1);
+      expect(repository.lastUpdate?.id, 3);
+      expect(repository.lastUpdate?.type, 'multi');
     });
 
     test('saveTemplate_onFailure_returnsFalseAndSetsOperationError', () async {
-      service.failMutation = true;
+      repository.failMutation = true;
 
       final ok = await provider.saveTemplate(
         name: 'new-template',
@@ -202,7 +202,7 @@ void main() {
       final ok = await provider.deleteTemplate(3);
 
       expect(ok, isTrue);
-      expect(service.deleteTemplateCount, 1);
+      expect(repository.deleteTemplateCount, 1);
       expect(provider.templates.items.length, 1);
     });
 
@@ -214,11 +214,11 @@ void main() {
 
       expect(html, '<h1>preview</h1>');
       expect(provider.previewHtml, '<h1>preview</h1>');
-      expect(service.lastPreviewTemplateId, 3);
-      expect(service.lastPreviewValues, <String, String>{'port': '8080'});
+      expect(repository.lastPreviewTemplateId, 3);
+      expect(repository.lastPreviewValues, <String, String>{'port': '8080'});
     });
 
-    test('createOutput_andDeleteOutput_callsService', () async {
+    test('createOutput_andDeleteOutput_callsRepository', () async {
       final created = await provider.createOutput(
         name: 'prod-conf',
         templateID: 3,
@@ -226,12 +226,12 @@ void main() {
       );
 
       expect(created, isTrue);
-      expect(service.createOutputCount, 1);
-      expect(service.lastOutputCreate?.templateID, 3);
+      expect(repository.createOutputCount, 1);
+      expect(repository.lastOutputCreate?.templateID, 3);
 
       final deleted = await provider.deleteOutput(8);
       expect(deleted, isTrue);
-      expect(service.deleteOutputCount, 1);
+      expect(repository.deleteOutputCount, 1);
     });
   });
 }

@@ -58,7 +58,8 @@ class _LogToolbarState extends State<LogToolbar> {
             children: [
               Expanded(
                 child: SizedBox(
-                  height: 40,
+                  // 搜索框本身是触控目标，高度取无障碍下限 48 逻辑像素。
+                  height: 48,
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
@@ -69,18 +70,22 @@ class _LogToolbarState extends State<LogToolbar> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 if (widget.controller.totalMatches > 0)
-                                  SizedBox(
-                                    width: 56,
-                                    child: Text(
-                                      '${widget.controller.currentMatchCount}/${widget.controller.totalMatches}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      textAlign: TextAlign.end,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
+                                  // 匹配计数让出空间给三个 48 逻辑像素命中区的
+                                  // 图标按钮，窄屏放不下时省略显示。
+                                  Flexible(
+                                    child: SizedBox(
+                                      width: 56,
+                                      child: Text(
+                                        '${widget.controller.currentMatchCount}/${widget.controller.totalMatches}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -92,8 +97,8 @@ class _LogToolbarState extends State<LogToolbar> {
                                     minHeight: 36,
                                   ),
                                   padding: EdgeInsets.zero,
-                                  // 搜索行内嵌 36x36 定制紧凑按钮，双端固定密度。
-                                  visualDensity: VisualDensity.compact,
+                                  // 图标按钮视觉尺寸 36x36，命中区交由主题的
+                                  // MaterialTapTargetSize 规则补足。
                                   onPressed: widget.controller.previousMatch,
                                   tooltip: l10n.logPreviousMatch,
                                 ),
@@ -105,7 +110,6 @@ class _LogToolbarState extends State<LogToolbar> {
                                     minHeight: 36,
                                   ),
                                   padding: EdgeInsets.zero,
-                                  visualDensity: VisualDensity.compact,
                                   onPressed: widget.controller.nextMatch,
                                   tooltip: l10n.logNextMatch,
                                 ),
@@ -116,7 +120,6 @@ class _LogToolbarState extends State<LogToolbar> {
                                     minHeight: 36,
                                   ),
                                   padding: EdgeInsets.zero,
-                                  visualDensity: VisualDensity.compact,
                                   tooltip: context.l10n.commonClose,
                                   onPressed: () {
                                     widget.controller.search('');

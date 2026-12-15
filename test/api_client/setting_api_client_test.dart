@@ -3,10 +3,9 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/setting_v2.dart';
-import 'package:onepanel_client/api/v2/auth_v2.dart';
 import 'package:onepanel_client/core/config/api_constants.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
-import 'package:onepanel_client/core/network/network_exceptions.dart';
+import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 
@@ -44,9 +43,10 @@ Future<Response<dynamic>> _rawGet(DioClient client, String path) {
 }
 
 String _integrationSkipReason() =>
-    TestEnvironment.skipIntegration() ??
-    TestEnvironment.skipNoApiKey() ??
-    'Integration tests unavailable';
+    _optionalIntegrationSkipReason() ?? 'Integration tests unavailable';
+
+String? _optionalIntegrationSkipReason() =>
+    TestEnvironment.skipIntegration() ?? TestEnvironment.skipNoApiKey();
 
 bool _isSecureLoginHtml(dynamic payload) {
   return payload is String &&
@@ -133,56 +133,20 @@ void main() {
             401,
           )),
         );
-        await expectLater(
-          AuthV2Api(client).listPasskeysAuth(),
-          throwsA(isA<NetworkException>()),
+        final sessionClient = PanelSessionClient(
+          baseUrl: TestEnvironment.baseUrl,
         );
-      });
-
-      test('getAppStoreConfig 应匹配真实对象返回体', () async {
-        if (!canRun) {
-          appLogger.wWithPackage(_pkg, '跳过测试: ${_integrationSkipReason()}');
-          return;
-        }
-
-        final raw = await _rawGet(client, '/core/settings/apps/store/config');
-        _logSection('Raw /core/settings/apps/store/config',
-            method: 'GET',
-            path: '/core/settings/apps/store/config',
-            response: raw.data);
-
-        expect(raw.statusCode, equals(200));
-        final response = await api.getAppStoreConfig();
-        expect(response.statusCode, equals(200));
-        if (_isSecureLoginHtml(raw.data)) {
-          expect(response.data, isNull);
-        } else {
-          expect(raw.data, isA<Map<String, dynamic>>());
-          expect(raw.data, containsPair('code', 200));
-          expect(raw.data, contains('data'));
-
-          final rawConfig = Map<String, dynamic>.from(
-              (raw.data as Map<String, dynamic>)['data'] as Map);
-          expect(
-              rawConfig.keys,
-              containsAll(<String>[
-                'upgradeBackup',
-                'uninstallDeleteBackup',
-                'uninstallDeleteImage',
-              ]));
-          for (final key in <String>[
-            'upgradeBackup',
-            'uninstallDeleteBackup',
-            'uninstallDeleteImage',
-          ]) {
-            expect(rawConfig[key], isA<String>());
-            expect((rawConfig[key] as String).isNotEmpty, isTrue);
-          }
-
-          expect(response.data, isA<Map>());
-          final parsed = Map<String, dynamic>.from(response.data as Map);
-          expect(parsed, equals(rawConfig));
-        }
+        addTearDown(sessionClient.close);
+        await expectLater(
+          sessionClient.listPasskeys(),
+          throwsA(
+            isA<PanelSessionException>().having(
+              (error) => error.code,
+              '1Panel response code',
+              401,
+            ),
+          ),
+        );
       });
 
       test('getBaseDir 应匹配真实路径字符串返回体', () async {
@@ -213,50 +177,6 @@ void main() {
         }
       });
 
-      test('getMonitorSetting 应匹配真实对象返回体', () async {
-        if (!canRun) {
-          appLogger.wWithPackage(_pkg, '跳过测试: ${_integrationSkipReason()}');
-          return;
-        }
-
-        final raw = await _rawGet(client, '/hosts/monitor/setting');
-        _logSection('Raw /hosts/monitor/setting',
-            method: 'GET', path: '/hosts/monitor/setting', response: raw.data);
-
-        expect(raw.statusCode, equals(200));
-        final response = await api.getMonitorSetting();
-        expect(response.statusCode, equals(200));
-        if (_isSecureLoginHtml(raw.data)) {
-          expect(response.data, isNull);
-        } else {
-          expect(raw.data, isA<Map<String, dynamic>>());
-          expect(raw.data, containsPair('code', 200));
-          expect(raw.data, contains('data'));
-
-          final rawSetting = Map<String, dynamic>.from(
-              (raw.data as Map<String, dynamic>)['data'] as Map);
-          expect(
-              rawSetting.keys,
-              containsAll(<String>[
-                'monitorStatus',
-                'monitorStoreDays',
-                'monitorInterval',
-                'defaultNetwork',
-                'defaultIO',
-              ]));
-          expect(rawSetting['monitorStatus'], isA<String>());
-          expect((rawSetting['monitorStatus'] as String).isNotEmpty, isTrue);
-          expect(int.tryParse(rawSetting['monitorStoreDays']?.toString() ?? ''),
-              greaterThan(0));
-          expect(int.tryParse(rawSetting['monitorInterval']?.toString() ?? ''),
-              greaterThan(0));
-          expect(rawSetting['defaultNetwork'], isA<String>());
-          expect(rawSetting['defaultIO'], isA<String>());
-
-          expect(response.data, isNotNull);
-          expect(response.data, equals(rawSetting));
-        }
-      });
     });
 
     group('getSystemSettings - 获取系统设置', () {
@@ -308,7 +228,7 @@ void main() {
         // 安全红线：generateApiKey 会真实轮换面板 API Key，一旦被服务器接受，
         // .env 中的 PANEL_API_KEY 将立即失效并导致所有后续集成测试失败。
         // 因此本测试在任何模式下都只做说明性验证，绝不发送真实修改请求。
-        final skipReason = _integrationSkipReason() ??
+        final skipReason = _optionalIntegrationSkipReason() ??
             TestEnvironment.skipDestructive();
         if (skipReason != null) {
           appLogger.wWithPackage(_pkg, '跳过测试: $skipReason');
@@ -319,64 +239,6 @@ void main() {
           'generateApiKey 属于禁止修改面（面板 API Key 轮换），'
           '自动化集成测试不允许真实调用，仅保留只读验证路径',
         );
-      });
-    });
-
-    group('updateMonitorSetting - 监控设置更新', () {
-      test('同值回放幂等验证仅在 destructive 模式下执行', () async {
-        final skipReason = TestEnvironment.skipIntegration() ??
-            TestEnvironment.skipDestructive();
-        if (skipReason != null) {
-          appLogger.wWithPackage(_pkg, '跳过测试: $skipReason');
-          return;
-        }
-
-        final beforeResponse = await api.getMonitorSetting();
-        expect(beforeResponse.statusCode, equals(200));
-        expect(beforeResponse.data, isNotNull);
-
-        const candidates = <Map<String, String>>[
-          <String, String>{
-            'readKey': 'defaultNetwork',
-            'writeKey': 'DefaultNetwork',
-          },
-          <String, String>{
-            'readKey': 'defaultIO',
-            'writeKey': 'DefaultIO',
-          },
-        ];
-
-        String? readKey;
-        String? writeKey;
-        String? currentValue;
-        for (final candidate in candidates) {
-          final value = beforeResponse.data![candidate['readKey']!]?.toString();
-          if (value != null && value.isNotEmpty) {
-            readKey = candidate['readKey'];
-            writeKey = candidate['writeKey'];
-            currentValue = value;
-            break;
-          }
-        }
-
-        if (readKey == null || writeKey == null || currentValue == null) {
-          appLogger.wWithPackage(_pkg, '当前环境没有可安全回放的 monitor setting 值');
-          return;
-        }
-
-        _logSection('Replay monitor setting with same value',
-            method: 'POST',
-            path: '/hosts/monitor/setting/update',
-            request: <String, String>{'key': writeKey, 'value': currentValue});
-
-        final updateResponse =
-            await api.updateMonitorSetting(writeKey, currentValue);
-        expect(updateResponse.statusCode, anyOf(equals(200), equals(204)));
-
-        final afterResponse = await api.getMonitorSetting();
-        expect(afterResponse.statusCode, equals(200));
-        expect(afterResponse.data, isNotNull);
-        expect(afterResponse.data![readKey], equals(currentValue));
       });
     });
   });

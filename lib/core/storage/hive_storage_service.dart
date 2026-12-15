@@ -61,7 +61,7 @@ class HiveStorageService implements StorageService {
 
   @override
   T? get<T>(String key, {T? defaultValue}) {
-    return _box.get(key, defaultValue: defaultValue);
+    return _box.get(key, defaultValue: defaultValue) as T?;
   }
 
   @override

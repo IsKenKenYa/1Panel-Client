@@ -1,0 +1,104 @@
+<!-- 本文件由 tool/generate_design_tokens.dart 从 design/kenpanel-design-system/tokens.json 生成，不要手改。 -->
+<!-- 重新生成：dart run tool/generate_design_tokens.dart -->
+<!-- 一致性校验：dart run test/scripts/check_design_tokens.dart -->
+<!-- 令牌数量：颜色 49 条（强调 20 条、语义 12 条、模块徽标 17 条）、间距 6 条、字号 6 条，共 61 条。 -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- color.accent.* -->
+    <Color x:Key="AccentNeutralLight">#FF3F4650</Color>
+    <Color x:Key="AccentNeutralDark">#FFD0D7E2</Color>
+    <Color x:Key="AccentNeutralOnLight">#FFFFFFFF</Color>
+    <Color x:Key="AccentNeutralOnDark">#FF111315</Color>
+    <Color x:Key="AccentEmeraldLight">#FF0A7F3E</Color>
+    <Color x:Key="AccentEmeraldDark">#FF4ADE80</Color>
+    <Color x:Key="AccentEmeraldOnLight">#FFFFFFFF</Color>
+    <Color x:Key="AccentEmeraldOnDark">#FF052E16</Color>
+    <Color x:Key="AccentCobaltLight">#FF1D4ED8</Color>
+    <Color x:Key="AccentCobaltDark">#FF60A5FA</Color>
+    <Color x:Key="AccentCobaltOnLight">#FFFFFFFF</Color>
+    <Color x:Key="AccentCobaltOnDark">#FF0A192F</Color>
+    <Color x:Key="AccentTealLight">#FF0F766E</Color>
+    <Color x:Key="AccentTealDark">#FF2DD4BF</Color>
+    <Color x:Key="AccentTealOnLight">#FFFFFFFF</Color>
+    <Color x:Key="AccentTealOnDark">#FF042F2E</Color>
+    <Color x:Key="AccentAmberLight">#FFB45309</Color>
+    <Color x:Key="AccentAmberDark">#FFFBBF24</Color>
+    <Color x:Key="AccentAmberOnLight">#FFFFFFFF</Color>
+    <Color x:Key="AccentAmberOnDark">#FF291802</Color>
+    <!-- color.semantic.* -->
+    <Color x:Key="SemanticSuccess">#FF16A34A</Color>
+    <Color x:Key="SemanticSuccessTextLight">#FF166534</Color>
+    <Color x:Key="SemanticSuccessTextDark">#FF86EFAC</Color>
+    <Color x:Key="SemanticWarning">#FFF59E0B</Color>
+    <Color x:Key="SemanticWarningTextLight">#FF92400E</Color>
+    <Color x:Key="SemanticWarningTextDark">#FFFCD34D</Color>
+    <Color x:Key="SemanticDanger">#FFDC2626</Color>
+    <Color x:Key="SemanticDangerTextLight">#FF991B1B</Color>
+    <Color x:Key="SemanticDangerTextDark">#FFFCA5A5</Color>
+    <Color x:Key="SemanticInfo">#FF0284C7</Color>
+    <Color x:Key="SemanticInfoTextLight">#FF075985</Color>
+    <Color x:Key="SemanticInfoTextDark">#FF7DD3FC</Color>
+    <!-- color.module.* -->
+    <Color x:Key="ModuleServers">#FF2563EB</Color>
+    <Color x:Key="ModuleFiles">#FF2563EB</Color>
+    <Color x:Key="ModuleContainers">#FF0891B2</Color>
+    <Color x:Key="ModuleApps">#FF4F46E5</Color>
+    <Color x:Key="ModuleWebsites">#FF16A34A</Color>
+    <Color x:Key="ModuleAi">#FF7C3AED</Color>
+    <Color x:Key="ModuleVm">#FF0D9488</Color>
+    <Color x:Key="ModuleVerification">#FFDC2626</Color>
+    <Color x:Key="ModuleSettings">#FF475569</Color>
+    <Color x:Key="ModuleDashboard">#FF16A34A</Color>
+    <Color x:Key="ModuleDatabases">#FFEA580C</Color>
+    <Color x:Key="ModuleMonitoring">#FF0D9488</Color>
+    <Color x:Key="ModuleFirewall">#FFDC2626</Color>
+    <Color x:Key="ModuleTerminal">#FF64748B</Color>
+    <Color x:Key="ModuleOperations">#FF0EA5E9</Color>
+    <Color x:Key="ModuleAlert">#FFD97706</Color>
+    <Color x:Key="ModuleOpenresty">#FF0D9488</Color>
+    <!-- 语义与模块色的画刷映射，供代码后置取用 -->
+    <SolidColorBrush x:Key="KenPanelSemanticSuccessBrush" Color="{StaticResource SemanticSuccess}" />
+    <SolidColorBrush x:Key="KenPanelSemanticSuccessTextLightBrush" Color="{StaticResource SemanticSuccessTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticSuccessTextDarkBrush" Color="{StaticResource SemanticSuccessTextDark}" />
+    <SolidColorBrush x:Key="KenPanelSemanticWarningBrush" Color="{StaticResource SemanticWarning}" />
+    <SolidColorBrush x:Key="KenPanelSemanticWarningTextLightBrush" Color="{StaticResource SemanticWarningTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticWarningTextDarkBrush" Color="{StaticResource SemanticWarningTextDark}" />
+    <SolidColorBrush x:Key="KenPanelSemanticDangerBrush" Color="{StaticResource SemanticDanger}" />
+    <SolidColorBrush x:Key="KenPanelSemanticDangerTextLightBrush" Color="{StaticResource SemanticDangerTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticDangerTextDarkBrush" Color="{StaticResource SemanticDangerTextDark}" />
+    <SolidColorBrush x:Key="KenPanelSemanticInfoBrush" Color="{StaticResource SemanticInfo}" />
+    <SolidColorBrush x:Key="KenPanelSemanticInfoTextLightBrush" Color="{StaticResource SemanticInfoTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticInfoTextDarkBrush" Color="{StaticResource SemanticInfoTextDark}" />
+    <SolidColorBrush x:Key="KenPanelModuleServersBrush" Color="{StaticResource ModuleServers}" />
+    <SolidColorBrush x:Key="KenPanelModuleFilesBrush" Color="{StaticResource ModuleFiles}" />
+    <SolidColorBrush x:Key="KenPanelModuleContainersBrush" Color="{StaticResource ModuleContainers}" />
+    <SolidColorBrush x:Key="KenPanelModuleAppsBrush" Color="{StaticResource ModuleApps}" />
+    <SolidColorBrush x:Key="KenPanelModuleWebsitesBrush" Color="{StaticResource ModuleWebsites}" />
+    <SolidColorBrush x:Key="KenPanelModuleAiBrush" Color="{StaticResource ModuleAi}" />
+    <SolidColorBrush x:Key="KenPanelModuleVmBrush" Color="{StaticResource ModuleVm}" />
+    <SolidColorBrush x:Key="KenPanelModuleVerificationBrush" Color="{StaticResource ModuleVerification}" />
+    <SolidColorBrush x:Key="KenPanelModuleSettingsBrush" Color="{StaticResource ModuleSettings}" />
+    <SolidColorBrush x:Key="KenPanelModuleDashboardBrush" Color="{StaticResource ModuleDashboard}" />
+    <SolidColorBrush x:Key="KenPanelModuleDatabasesBrush" Color="{StaticResource ModuleDatabases}" />
+    <SolidColorBrush x:Key="KenPanelModuleMonitoringBrush" Color="{StaticResource ModuleMonitoring}" />
+    <SolidColorBrush x:Key="KenPanelModuleFirewallBrush" Color="{StaticResource ModuleFirewall}" />
+    <SolidColorBrush x:Key="KenPanelModuleTerminalBrush" Color="{StaticResource ModuleTerminal}" />
+    <SolidColorBrush x:Key="KenPanelModuleOperationsBrush" Color="{StaticResource ModuleOperations}" />
+    <SolidColorBrush x:Key="KenPanelModuleAlertBrush" Color="{StaticResource ModuleAlert}" />
+    <SolidColorBrush x:Key="KenPanelModuleOpenrestyBrush" Color="{StaticResource ModuleOpenresty}" />
+    <!-- spacing.* -->
+    <x:Double x:Key="SpacingXs">4</x:Double>
+    <x:Double x:Key="SpacingSm">8</x:Double>
+    <x:Double x:Key="SpacingMd">12</x:Double>
+    <x:Double x:Key="SpacingLg">16</x:Double>
+    <x:Double x:Key="SpacingXl">24</x:Double>
+    <x:Double x:Key="Spacing2xl">32</x:Double>
+    <!-- typography.scale.* -->
+    <x:Double x:Key="FontDisplay">28</x:Double>
+    <x:Double x:Key="FontHeadline">22</x:Double>
+    <x:Double x:Key="FontTitle">16</x:Double>
+    <x:Double x:Key="FontBody">14</x:Double>
+    <x:Double x:Key="FontCaption">12</x:Double>
+    <x:Double x:Key="FontMono">13</x:Double>
+</ResourceDictionary>

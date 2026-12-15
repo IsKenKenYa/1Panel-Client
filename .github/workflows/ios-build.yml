@@ -6,12 +6,14 @@ on:
       - dev-v2
     paths:
       - "ios/**"
+      - "test/scripts/run_ios_native_tests.sh"
       - ".github/workflows/ios-build.yml"
   pull_request:
     branches:
       - dev-v2
     paths:
       - "ios/**"
+      - "test/scripts/run_ios_native_tests.sh"
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
@@ -32,7 +34,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.x"
+          flutter-version: "3.44.9"
           channel: stable
           cache: true
 
@@ -49,16 +51,14 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
-      - name: CocoaPods Install
-        run: pod install --project-directory=ios
-
-      # 只编译不绑定具体模拟器型号：机型名称随 Xcode 版本变化，
-      # 写死会在找不到该设备时直接退出。需要跑 UI 测试时才指定设备。
+      # 走 Flutter 统一构建入口：它会按 Runner 的 IPHONEOS_DEPLOYMENT_TARGET 抬升
+      # Swift Package Manager 插件包的最低平台版本（liquid_glass_widgets 要求 iOS 15+）。
       - name: Build iOS
+        run: flutter build ios --debug --no-codesign --simulator
+
+      # 测试目标需要具体模拟器：generic 目标在 Xcode 27 上无法解析宿主模块。
+      # 脚本从 simctl 动态选第一台可用 iPhone，避免写死机型名称。
+      - name: Run iOS page inventory tests
         run: |
-          xcodebuild -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            build
+          bash test/scripts/run_ios_native_tests.sh \
+            -only-testing:RunnerTests/ModulePageInventoryTests

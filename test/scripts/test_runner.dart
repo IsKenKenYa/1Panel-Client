@@ -1,12 +1,50 @@
 import 'dart:io';
 
+import '../test_env_config.dart';
+
 class TestRunner {
+  static final Map<String, String> _dotEnv = TestEnvConfig.loadDotEnv();
   static const String reset = '\x1B[0m';
   static const String red = '\x1B[31m';
   static const String green = '\x1B[32m';
   static const String yellow = '\x1B[33m';
   static const String blue = '\x1B[34m';
   static const String cyan = '\x1B[36m';
+
+  static int _passedTests = 0;
+  static int _skippedTests = 0;
+  static int _failedSuites = 0;
+
+  static void _resetTestStats() {
+    _passedTests = 0;
+    _skippedTests = 0;
+    _failedSuites = 0;
+  }
+
+  static void _recordTestStats(int exitCode, String output) {
+    if (exitCode != 0) {
+      _failedSuites++;
+      return;
+    }
+    _addPassedAndSkipped(output);
+  }
+
+  /// 只解析一次输出末尾的 `+N ~S`，供批量执行直接记账，避免诊断重跑重复累加。
+  static void _addPassedAndSkipped(String output) {
+    final matches = RegExp(r'\+(\d+)(?: ~(\d+))?').allMatches(output);
+    if (matches.isEmpty) {
+      return;
+    }
+    final match = matches.last;
+    _passedTests += int.parse(match.group(1)!);
+    _skippedTests += int.tryParse(match.group(2) ?? '') ?? 0;
+  }
+
+  static void _printTestStats(String label) {
+    stdout.writeln(
+      '$label 统计: 通过 $_passedTests 项，跳过 $_skippedTests 项，失败套件 $_failedSuites 个。',
+    );
+  }
 
   static void printColor(String message, String color) {
     stdout.writeln('$color$message$reset');
@@ -36,10 +74,17 @@ class TestRunner {
     printColor('ℹ️  $message', cyan);
   }
 
-  static Future<int> runCommand(String command, List<String> args) async {
+  static Future<int> runCommand(
+    String command,
+    List<String> args, {
+    bool recordTestStats = false,
+  }) async {
     final result = await Process.run(command, args);
     stdout.write(result.stdout);
     stderr.write(result.stderr);
+    if (recordTestStats) {
+      _recordTestStats(result.exitCode, '${result.stdout}${result.stderr}');
+    }
     return result.exitCode;
   }
 
@@ -53,47 +98,46 @@ class TestRunner {
 
   static String _fileName(String path) => path.replaceAll('\\', '/').split('/').last;
 
-  static Future<bool> runTests(String testPath, {String? description}) async {
-    if (description != null) {
-      printHeader(description);
-    }
+  /// 目录条目没有文件名，展示时退回原始路径。
+  static String _displayPath(String path) {
+    final name = _fileName(path);
+    return name.isEmpty ? path : name;
+  }
 
-    final exitCode =
-        await runCommand(flutterCommand, ['test', testPath, '--reporter=expanded']);
-
-    if (exitCode == 0) {
-      printSuccess('测试通过');
-      return true;
-    }
-    printError('测试失败 (退出码: $exitCode)');
-    return false;
+  /// 执行一次 flutter test 并把输出原样转发到当前进程。
+  static Future<_TestRunResult> _runFlutterTests(
+    List<String> testPaths,
+    List<String> extraArgs,
+  ) async {
+    final result = await Process.run(
+      flutterCommand,
+      ['test', ...testPaths, '--reporter=expanded', ...extraArgs],
+    );
+    stdout.write(result.stdout);
+    stderr.write(result.stderr);
+    return _TestRunResult(result.exitCode, '${result.stdout}${result.stderr}');
   }
 
   static String get liveTestTimeout {
-    final raw = Platform.environment['LIVE_API_TEST_TIMEOUT'];
-    if (raw == null || raw.isEmpty) {
-      return '60s';
-    }
-    return raw;
+    return TestEnvConfig.read('LIVE_API_TEST_TIMEOUT', _dotEnv) ?? '60s';
   }
 
   static int get liveTestRetries {
-    final raw = Platform.environment['LIVE_API_TEST_RETRIES'];
-    final retries = int.tryParse(raw ?? '1') ?? 1;
+    final retries = TestEnvConfig.readInt(
+      'LIVE_API_TEST_RETRIES',
+      _dotEnv,
+      defaultValue: 1,
+    );
     return retries < 1 ? 1 : retries;
   }
 
-  static bool get liveApiEnabled {
-    final raw = Platform.environment['RUN_LIVE_API_TESTS']?.toLowerCase();
-    return raw == 'true' || raw == '1' || raw == 'yes';
-  }
+  static bool get liveApiEnabled =>
+      TestEnvConfig.liveTestsEnabled(_dotEnv);
 
   /// 面板配置写入类套件（设置、快照、SSH、终端）只在破坏性模式下运行，
   /// 避免默认真服务器门禁修改测试主机的面板配置或生成快照。
-  static bool get destructiveEnabled {
-    final raw = Platform.environment['RUN_DESTRUCTIVE_TESTS']?.toLowerCase();
-    return raw == 'true' || raw == '1' || raw == 'yes';
-  }
+  static bool get destructiveEnabled =>
+      TestEnvConfig.readBool('RUN_DESTRUCTIVE_TESTS', _dotEnv);
 
   static bool _isPanelConfigLiveSuite(String path) {
     final name = _fileName(path).toLowerCase();
@@ -121,12 +165,16 @@ class TestRunner {
         printWarning('重试 $attempt/$liveTestRetries: $testPath');
       }
 
-      final exitCode = await runCommand(flutterCommand, [
-        'test',
-        testPath,
-        '--reporter=expanded',
-        '--timeout=$liveTestTimeout',
-      ]);
+      final exitCode = await runCommand(
+        flutterCommand,
+        [
+          'test',
+          testPath,
+          '--reporter=expanded',
+          '--timeout=$liveTestTimeout',
+        ],
+        recordTestStats: true,
+      );
 
       success = exitCode == 0;
       if (!success && attempt < liveTestRetries) {
@@ -155,11 +203,17 @@ class TestRunner {
     final uiOk = await runUiTests();
     if (!uiOk) ok = false;
 
-    final integrationOk = await runIntegrationTests(moduleFilter: moduleFilter);
+    final integrationOk = await runIntegrationTests(
+      moduleFilter: moduleFilter,
+    );
     if (!integrationOk) ok = false;
 
     if (ok) {
-      printSuccess('全量测试通过');
+      if (!liveApiEnabled) {
+        printSuccess('全量测试完成: 单元与 UI 通过，集成测试已跳过 (RUN_LIVE_API_TESTS 未开启)');
+      } else {
+        printSuccess('全量测试通过');
+      }
     } else {
       printError('全量测试失败');
     }
@@ -200,39 +254,36 @@ class TestRunner {
     return tests;
   }
 
-  static Future<List<String>> _discoverFeatureUnitDirs(
+  static Future<Map<String, List<String>>> _discoverFeaturePureDartTests(
       {String? moduleFilter}) async {
     final featuresRoot = Directory('test/features');
     if (!await featuresRoot.exists()) {
-      return const <String>[];
+      return const <String, List<String>>{};
     }
 
     final normalizedFilter = moduleFilter?.toLowerCase();
-    final unitDirs = <String>[];
-    await for (final entity
-        in featuresRoot.list(recursive: true, followLinks: false)) {
-      if (entity is! Directory) {
+    final grouped = <String, List<String>>{};
+    final files = await _discoverPureDartTests('test/features');
+    for (final file in files) {
+      final normalizedPath = file.replaceAll('\\', '/');
+      final segments = normalizedPath.split('/');
+      final featureIndex = segments.indexOf('features');
+      final module =
+          featureIndex >= 0 && featureIndex + 1 < segments.length
+              ? segments[featureIndex + 1]
+              : 'root';
+      if (normalizedFilter != null &&
+          normalizedFilter.isNotEmpty &&
+          module.toLowerCase() != normalizedFilter) {
         continue;
       }
-      final path = entity.path.replaceAll('\\', '/');
-      final isUnitDir =
-          path.endsWith('/providers') || path.endsWith('/services');
-      if (!isUnitDir) {
-        continue;
-      }
-      if (!await _containsTestFiles(entity)) {
-        continue;
-      }
-      if (normalizedFilter != null && normalizedFilter.isNotEmpty) {
-        if (!path.toLowerCase().contains('/$normalizedFilter/')) {
-          continue;
-        }
-      }
-      unitDirs.add(entity.path);
+      grouped.putIfAbsent(module, () => <String>[]).add(file);
     }
 
-    unitDirs.sort();
-    return unitDirs;
+    final sortedKeys = grouped.keys.toList()..sort();
+    return <String, List<String>>{
+      for (final key in sortedKeys) key: grouped[key]!,
+    };
   }
 
   static Future<List<String>> _discoverUiTests() async {
@@ -250,6 +301,13 @@ class TestRunner {
 
       final normalizedPath = entity.path.replaceAll('\\', '/');
       if (_uiTestExcludedPrefixes.any(normalizedPath.startsWith)) {
+        continue;
+      }
+
+      // test/ui 整目录原先由 CI 直接 `flutter test test/ui` 执行，
+      // 其中包含不调用 testWidgets 的纯 Dart 用例，不能在 UI 发现逻辑里漏掉。
+      if (normalizedPath.startsWith('test/ui/')) {
+        uiTests.add(entity.path);
         continue;
       }
 
@@ -292,103 +350,143 @@ class TestRunner {
     return pure;
   }
 
-  static Future<bool> _containsTestFiles(Directory directory) async {
-    await for (final entity
-        in directory.list(recursive: true, followLinks: false)) {
-      if (entity is File && entity.path.endsWith('_test.dart')) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   static Future<bool> runUnitTests({String? moduleFilter}) async {
     printHeader('运行单元测试');
-    printHeader('HarmonyOS 设计规范检查');
-    final harmonyDesignExitCode = await runCommand(
+    _resetTestStats();
+    // 架构、文档与接口覆盖守卫由统一入口并发调度，逐项输出与判定保持不变。
+    printHeader('架构与文档守卫检查');
+    final guardsExitCode = await runCommand(
       Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_harmony_design_guards.dart'],
-    );
-    printHeader('Flutter UI 复用与分层守卫检查');
-    final flutterUiGuardExitCode = await runCommand(
-      Platform.resolvedExecutable,
-      ['run', 'test/scripts/check_flutter_ui_guards.dart'],
+      ['run', 'test/scripts/run_all_guards.dart'],
     );
     final normalizedFilter = moduleFilter?.toLowerCase();
+    // 单元测试按文件并发执行：每个测试文件在独立隔离环境运行，
+    // 静态状态不跨文件共享。并发度默认 4，机器核数不足时用
+    // TEST_RUNNER_UNIT_CONCURRENCY 下调。
+    final unitConcurrency =
+        TestEnvConfig.read('TEST_RUNNER_UNIT_CONCURRENCY', _dotEnv) ?? '4';
+    printInfo('单元测试并发度 $unitConcurrency');
     var failures = 0;
-    if (harmonyDesignExitCode != 0) failures++;
-    if (flutterUiGuardExitCode != 0) failures++;
-
-    if (normalizedFilter == null || normalizedFilter.isEmpty) {
-      final okApi = await runTests('test/api/', description: 'API单元测试');
-      final okAuth = await runTests('test/auth/', description: '认证单元测试');
-      if (!okApi) failures++;
-      if (!okAuth) failures++;
-
-      // 回归盲区收口：bugfix 回归测试、core 网络层单测、widget_test 中
-      // 纯 Dart 断言（非 testWidgets，UI 档扫不到）也纳入 unit 门禁。
-      for (final dir in const <String>['test/bugfix/', 'test/core/']) {
-        final d = Directory(dir);
-        if (!await d.exists()) continue;
-        final ok = await runTests(dir, description: '单元测试: $dir');
-        if (!ok) failures++;
-      }
-      final pureDartTests = await _discoverPureDartTests('test/widget_test');
-      for (final file in pureDartTests) {
-        final name = _fileName(file);
-        final ok = await runTests(file, description: '单元测试: $name');
-        if (!ok) failures++;
-      }
-    } else {
-      printInfo('已启用模块过滤: $normalizedFilter');
+    if (guardsExitCode != 0) {
+      failures++;
+      printError('统一守卫入口失败 (退出码: $guardsExitCode)，逐项结果见上方守卫汇总');
     }
 
-    for (final (module, dir) in const [
-      ('panels', 'test/data/panels'),
-      ('server', 'test/features/server'),
-      ('shell', 'test/features/shell'),
-    ]) {
-      if (normalizedFilter != null &&
-          normalizedFilter.isNotEmpty &&
-          normalizedFilter != module) {
-        continue;
+    final baseUnitPaths = <String>[];
+    if (normalizedFilter == null || normalizedFilter.isEmpty) {
+      for (final dir in const <String>[
+        'test/api/',
+        'test/auth/',
+        'test/bugfix/',
+        'test/core/',
+        'test/data/',
+        'packages/kenpanel_cache/test/',
+        'packages/kenpanel_design_tokens/test/',
+      ]) {
+        if (await Directory(dir).exists()) {
+          baseUnitPaths.add(dir);
+        }
       }
-      for (final file in await _discoverPureDartTests(dir, recursive: false)) {
-        final ok = await runTests(file, description: '单元测试: $file');
-        if (!ok) failures++;
+      // 回归盲区收口：widget_test 中不带 testWidgets 的纯 Dart 断言
+      // （UI 档扫不到）并入同一批次。
+      baseUnitPaths.addAll(await _discoverPureDartTests('test/widget_test'));
+    } else {
+      printInfo('已启用模块过滤: $normalizedFilter');
+      if (normalizedFilter == 'panels') {
+        baseUnitPaths.addAll(
+          await _discoverPureDartTests('test/data/panels', recursive: false),
+        );
       }
     }
 
     final alignmentTests =
         await _discoverAlignmentTests(moduleFilter: normalizedFilter);
-    if (alignmentTests.isEmpty) {
-      printInfo('未发现匹配的 API 对齐测试');
+    baseUnitPaths.addAll(alignmentTests);
+
+    if (baseUnitPaths.isEmpty) {
+      printInfo('未发现基础单元测试');
     } else {
-      for (final file in alignmentTests) {
-        final name = _fileName(file);
-        final ok = await runTests(file, description: 'API对齐测试: $name');
+      final ok = await _runBatchWithDiagnosis(
+        baseUnitPaths,
+        description: '单元测试: 基础与对齐',
+        locateLabel: '单元测试定位',
+        extraArgs: <String>['-j', unitConcurrency],
+      );
+      if (!ok) failures++;
+    }
+
+    final featureUnitTests =
+        await _discoverFeaturePureDartTests(moduleFilter: normalizedFilter);
+    final featureFiles = <String>[
+      for (final entry in featureUnitTests.entries) ...entry.value,
+    ];
+    if (featureFiles.isEmpty) {
+      printInfo('未发现匹配的 feature 纯 Dart 单元测试');
+    } else {
+      // feature 文件拆成 2 组：实测 65 个文件两组共约 53 秒，比一次调用编译
+      // 130 个文件（约 66-77 秒）更快，失败定位范围也保持在每组约 65 个文件。
+      const featureGroupCount = 2;
+      final groupSize =
+          (featureFiles.length / featureGroupCount).ceil().clamp(1, 1 << 30);
+      for (var start = 0; start < featureFiles.length; start += groupSize) {
+        final end = (start + groupSize).clamp(0, featureFiles.length);
+        final group = featureFiles.sublist(start, end);
+        final ok = await _runBatchWithDiagnosis(
+          group,
+          description: 'Feature单测: 第 ${start ~/ groupSize + 1} 组',
+          locateLabel: '单元测试定位',
+          extraArgs: <String>['-j', unitConcurrency],
+        );
         if (!ok) failures++;
       }
     }
 
-    final featureUnitDirs =
-        await _discoverFeatureUnitDirs(moduleFilter: normalizedFilter);
-    if (featureUnitDirs.isEmpty) {
-      printInfo('未发现匹配的 feature providers/services 单元测试目录');
-    } else {
-      for (final dir in featureUnitDirs) {
-        final normalizedPath = dir.replaceAll('\\', '/');
-        final name = normalizedPath
-            .split('/')
-            .skipWhile((e) => e != 'features')
-            .toList();
-        final label = name.isEmpty ? normalizedPath : name.join('/');
-        final ok = await runTests(dir, description: 'Feature单测: $label');
-        if (!ok) failures++;
+    final result = _reportFailures('单元测试', failures);
+    _printTestStats('单元测试');
+    return result;
+  }
+
+  /// 批量执行测试；失败时逐文件重跑以定位具体套件。
+  ///
+  /// 统计口径：批量输出只解析一次；逐文件重跑只用于定位，不再累加通过/跳过
+  /// 数量，失败套件按定位到的失败文件计数（定位不到任何文件时按 1 个计）。
+  static Future<bool> _runBatchWithDiagnosis(
+    List<String> testPaths, {
+    required String description,
+    List<String> extraArgs = const <String>[],
+    String locateLabel = '测试定位',
+  }) async {
+    if (testPaths.isEmpty) {
+      return true;
+    }
+    printHeader(description);
+    final batch = await _runFlutterTests(testPaths, extraArgs);
+    if (batch.exitCode == 0) {
+      _addPassedAndSkipped(batch.output);
+      printSuccess('测试通过');
+      return true;
+    }
+    printError('测试失败 (退出码: ${batch.exitCode})');
+    printError('批量执行失败，改为逐文件定位');
+    final failingFiles = <String>[];
+    for (final testPath in testPaths) {
+      printHeader('$locateLabel: ${_displayPath(testPath)}');
+      final located = await _runFlutterTests(<String>[testPath], extraArgs);
+      if (located.exitCode != 0) {
+        failingFiles.add(testPath);
       }
     }
-
-    return _reportFailures('单元测试', failures);
+    _addPassedAndSkipped(batch.output);
+    _failedSuites += failingFiles.isEmpty ? 1 : failingFiles.length;
+    if (failingFiles.isEmpty) {
+      printError('逐文件重跑未定位到失败文件，按 1 个失败套件计入统计');
+    } else {
+      printError(
+        '失败文件 (${failingFiles.length} 个): '
+        '${failingFiles.map(_displayPath).join('、')}',
+      );
+    }
+    return false;
   }
 
   static bool _reportFailures(String label, int failures) {
@@ -399,16 +497,33 @@ class TestRunner {
     return true;
   }
 
-  static Future<bool> runIntegrationTests({String? moduleFilter}) async {
+  static Future<bool> runIntegrationTests({
+    String? moduleFilter,
+    bool requireLive = false,
+  }) async {
     printHeader('运行集成测试');
+    _resetTestStats();
     if (!liveApiEnabled) {
       printWarning('未开启真实API测试环境，跳过集成测试');
       printInfo('提示: 设置 RUN_LIVE_API_TESTS=true 以运行真实API测试');
+      _printTestStats('集成测试');
+      if (requireLive) {
+        printError('集成测试命令要求 RUN_LIVE_API_TESTS=true，当前未开启');
+        return false;
+      }
       return true;
+    }
+
+    final credentialIssue = TestEnvConfig.missingLiveCredentials(_dotEnv);
+    if (credentialIssue != null) {
+      printError(credentialIssue);
+      _printTestStats('集成测试');
+      return false;
     }
 
     final normalizedFilter = moduleFilter?.toLowerCase();
     var failures = 0;
+    var discovered = 0;
 
     // test/api_client: 真实 API 契约测试（排除 *_alignment_test.dart 静态套件）。
     final apiDir = Directory('test/api_client');
@@ -424,6 +539,7 @@ class TestRunner {
           .map((f) => f.path)
           .toList();
 
+      discovered += testFiles.length;
       printInfo(
           '发现 ${testFiles.length} 个 api_client 集成测试，超时时间: $liveTestTimeout，重试次数: $liveTestRetries');
       if (!destructiveEnabled) {
@@ -450,6 +566,7 @@ class TestRunner {
           .toList()
         ..sort();
 
+      discovered += testFiles.length;
       printInfo('发现 ${testFiles.length} 个 integration 目录测试');
 
       for (final testFile in testFiles) {
@@ -460,7 +577,15 @@ class TestRunner {
       }
     }
 
-    return _reportFailures('集成测试', failures);
+    if (discovered == 0) {
+      printError('未发现匹配的集成测试，不能把空集合视为通过');
+      _printTestStats('集成测试');
+      return false;
+    }
+
+    final result = _reportFailures('集成测试', failures);
+    _printTestStats('集成测试');
+    return result;
   }
 
   static bool _matchesModuleFilter(String path, String? normalizedFilter) {
@@ -472,36 +597,38 @@ class TestRunner {
 
   static Future<bool> runUiTests() async {
     printHeader('运行UI/Widget测试');
+    _resetTestStats();
     final uiTests = await _discoverUiTests();
     if (uiTests.isEmpty) {
       printInfo('未发现 UI/Widget 测试文件');
+      _printTestStats('UI测试');
       return true;
     }
 
     printInfo('发现 ${uiTests.length} 个 UI/Widget 测试文件');
 
-    // 单进程串行跑：一次依赖解析加一次编译，比逐文件起进程快数倍。
-    // 并发会引入假失败（用例共享静态状态），因此固定 -j 1。
-    printInfo('批量执行（单进程串行）');
-    final exitCode = await runCommand(
-      flutterCommand,
-      ['test', ...uiTests, '--reporter=compact', '-j', '1'],
+    // 每个测试文件在各自隔离环境中运行，静态状态不跨文件共享。并发度默认 4，
+    // 本机实测三次均为 729 项通过、67 至 71 秒（串行执行 178 秒）。
+    // 机器核数不足时用 TEST_RUNNER_UI_CONCURRENCY 下调。
+    final concurrency =
+        TestEnvConfig.read('TEST_RUNNER_UI_CONCURRENCY', _dotEnv) ?? '4';
+    printInfo('批量执行（并发度 $concurrency）');
+    final ok = await _runBatchWithDiagnosis(
+      uiTests,
+      description: 'UI测试批量执行',
+      extraArgs: <String>['-j', concurrency],
+      locateLabel: 'UI测试',
     );
-    if (exitCode == 0) {
-      printSuccess('测试通过');
-      return true;
-    }
-
-    // 失败时逐文件重跑，定位具体套件并保留逐条结果。
-    printError('批量执行失败，改为逐文件定位');
-    var failures = 0;
-    for (final testFile in uiTests) {
-      final name = _fileName(testFile);
-      final ok = await runTests(testFile, description: 'UI测试: $name');
-      if (!ok) failures++;
-    }
-    return _reportFailures('UI测试', failures);
+    _printTestStats('UI测试');
+    return ok;
   }
+}
+
+class _TestRunResult {
+  const _TestRunResult(this.exitCode, this.output);
+
+  final int exitCode;
+  final String output;
 }
 
 void main(List<String> args) async {
@@ -546,7 +673,10 @@ ${TestRunner.cyan}环境变量:${TestRunner.reset}
       ok = await TestRunner.runUnitTests(moduleFilter: moduleFilter);
       break;
     case 'integration':
-      ok = await TestRunner.runIntegrationTests(moduleFilter: moduleFilter);
+      ok = await TestRunner.runIntegrationTests(
+        moduleFilter: moduleFilter,
+        requireLive: true,
+      );
       break;
     case 'ui':
       ok = await TestRunner.runUiTests();

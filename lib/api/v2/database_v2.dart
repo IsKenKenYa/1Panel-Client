@@ -12,18 +12,25 @@ class DatabaseV2Api {
 
   final DioClient _client;
 
-  Future<Response<void>> deleteDatabase(OperateByID request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/databases/del'),
-      data: request.toJson(),
-    );
-  }
-
-  Future<Response<void>> updateDatabase(DatabaseUpdate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/databases/update'),
-      data: request.toJson(),
-    );
+  /// 删除数据库。
+  ///
+  /// 三类数据库的请求体字段一致，端点不同：MySQL 族 `/databases/del`、
+  /// PostgreSQL 族 `/databases/pg/del`、MongoDB `/databases/mongodb/del`。
+  /// 这里按类型转到已有的分类型方法，端点字面量仍只有一份。
+  Future<Response<void>> deleteDatabase(DatabaseDeleteRequest request) {
+    final payload = request.toJson();
+    return switch (request.type) {
+      'mysql' || 'mariadb' || 'mysql-cluster' =>
+        deleteMysqlDatabase(payload),
+      'postgresql' || 'postgresql-cluster' =>
+        deletePostgresqlDatabase(payload),
+      'mongodb' => deleteMongodbDatabase(payload),
+      final other => throw ArgumentError.value(
+          other,
+          'type',
+          '找不到这个数据库类型的删除端点',
+        ),
+    };
   }
 
   /// 1Panel 2.x moved the search endpoint; try new path first, fall back to legacy.
@@ -218,7 +225,7 @@ class DatabaseV2Api {
 
   Future<Response<PageResult<Map<String, dynamic>>>> searchDatabaseBackups(
     int id,
-    RecordSearch request,
+    DatabaseRecordSearch request,
   ) async {
     final response = await _client.post<Map<String, dynamic>>(
       '${ApiConstants.buildApiPath('/databases')}/$id/backups',
@@ -746,31 +753,6 @@ class DatabaseV2Api {
     );
   }
 
-  Future<Response<bool>> checkDatabaseExists(String name, String type) async {
-    final request = DatabaseSearch(
-      name: name,
-      type: type,
-      database: '',
-      page: 1,
-      pageSize: 1,
-    );
-    final response = await searchDatabases(request);
-
-    final databases = response.data?.items ?? [];
-    final exists = databases.any((db) => db.name == name && db.type == type);
-
-    return Response(
-      data: exists,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  Future<List<DatabaseType>> getDatabaseTypes() async {
-    return DatabaseType.values;
-  }
-
   Future<Response<List<DatabaseItemOption>>> listDbItems(String type) async {
     final response = await _client.get<dynamic>(
       ApiConstants.buildApiPath('/databases/db/item/$type'),
@@ -789,10 +771,6 @@ class DatabaseV2Api {
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
     );
-  }
-
-  Future<List<DatabaseStatus>> getDatabaseStatuses() async {
-    return DatabaseStatus.values;
   }
 
   Map<String, dynamic> _unwrapData(Map<String, dynamic>? response) {

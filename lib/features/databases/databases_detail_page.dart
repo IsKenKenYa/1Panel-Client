@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/shared/widgets/app_skeleton.dart';
+import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:provider/provider.dart';
 
 import 'package:onepanel_client/data/models/database_models.dart';
 
 import 'databases_provider.dart';
-import 'databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 import 'widgets/database_detail_actions_widget.dart';
 import 'widgets/database_detail_management_widget.dart';
 import 'widgets/database_detail_sections_widget.dart';
@@ -44,29 +50,50 @@ class _DatabaseDetailPageView extends StatelessWidget {
     final detail = provider.detail;
     final item = provider.item;
 
+    final spec = AdaptiveLayoutSpec.of(context);
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(title: Text(item.name)),
+      appBar: AppBar(
+        title: Text(item.name),
+        actions: <Widget>[
+          IconButton(
+            onPressed: () => _deleteDatabase(context, provider),
+            tooltip: context.l10n.commonDelete,
+            icon: const Icon(Icons.delete_outline_rounded),
+          ),
+        ],
+      ),
       body: provider.isLoading && detail == null
-          ? const Center(child: CircularProgressIndicator())
+          ? AdaptiveWidthContainer(
+              maxWidth: spec.contentMaxWidth,
+              child: AppSkeletonList(
+                itemCount: 3,
+                linesPerCard: 3,
+                padding: spec.pagePadding,
+              ),
+            )
           : provider.error != null && detail == null
               ? ModuleErrorStateWidget(
                   message: provider.error,
-                  onRetry: provider.load,
+                  onRetry: () => provider.load(forceRefresh: true),
                 )
               : PartialErrorToastListener(
                   errorMessage: provider.error,
                   hasCachedData: detail != null,
-                  onRetry: provider.load,
+                  onRetry: () => provider.load(forceRefresh: true),
                   child: RefreshIndicator(
-                  onRefresh: provider.load,
-                  child: LayoutBuilder(
+                  onRefresh: () => provider.load(forceRefresh: true),
+                  child: AdaptiveWidthContainer(
+                    maxWidth: spec.contentMaxWidth,
+                    child: LayoutBuilder(
                     builder: (context, constraints) {
                       final isWide = constraints.maxWidth >= 1080;
                       final content = switch (item.scope) {
                         DatabaseScope.mysql => _MysqlDetailSections(
                             item: item,
                             detail: detail,
+                            grantedUsers: provider.grantedUsers,
                           ),
                         DatabaseScope.postgresql => _PostgresqlDetailSections(
                             item: item,
@@ -123,6 +150,7 @@ class _DatabaseDetailPageView extends StatelessWidget {
                   ),
                 ),
                 ),
+                ),
     );
   }
 }
@@ -131,16 +159,19 @@ class _MysqlDetailSections extends StatelessWidget {
   const _MysqlDetailSections({
     required this.item,
     required this.detail,
+    this.grantedUsers = const <String>[],
   });
 
   final DatabaseListItem item;
   final DatabaseDetailData? detail;
+  final List<String> grantedUsers;
 
   @override
   Widget build(BuildContext context) {
     final sections = DatabaseDetailSectionsWidget(
       item: item,
       detail: detail,
+      grantedUsers: grantedUsers,
     );
     return Column(
       children: [
@@ -279,4 +310,44 @@ class _HeaderBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _deleteDatabase(
+  BuildContext context,
+  DatabaseDetailProvider provider,
+) async {
+  final l10n = context.l10n;
+  final dependencies = await provider.checkDelete();
+  final message = dependencies.isEmpty
+      ? l10n.databaseDeleteConfirmMessage(provider.item.name)
+      : l10n.databaseDeleteDependenciesMessage(
+          dependencies.length,
+          dependencies.join('、'),
+        );
+  if (!context.mounted) {
+    return;
+  }
+  final confirmed = await ConfirmActionSheetWidget.show(
+    context,
+    title: l10n.commonDelete,
+    message: message,
+    confirmLabel: l10n.commonDelete,
+    confirmIcon: Icons.delete_outline_rounded,
+    isDestructive: true,
+  );
+  if (!confirmed) {
+    return;
+  }
+  final deleted = await provider.delete();
+  if (!context.mounted) {
+    return;
+  }
+  if (deleted) {
+    Navigator.of(context).pop();
+    return;
+  }
+  SnackBarUtils.showError(
+    context,
+    ErrorMessageUtils.userFacingMessage(provider.error ?? ''),
+  );
 }

@@ -20,13 +20,15 @@ class VmSparkline extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label: semanticLabel,
-      child: CustomPaint(
-        painter: _SparklinePainter(
-          samples: samples,
-          color: scheme.primary,
-          gridColor: scheme.outlineVariant,
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _SparklinePainter(
+            samples: samples,
+            color: scheme.primary,
+            gridColor: scheme.outlineVariant,
+          ),
+          child: const SizedBox.expand(),
         ),
-        child: const SizedBox.expand(),
       ),
     );
   }

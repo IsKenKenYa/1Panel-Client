@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:onepanel_client/core/services/runtimes/node_runtime_service.dart';
+import 'package:onepanel_client/data/models/runtime_manage_args.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
-import 'package:onepanel_client/features/runtimes/models/runtime_manage_args.dart';
 import 'package:onepanel_client/features/runtimes/providers/node_scripts_provider.dart';
-import 'package:onepanel_client/features/runtimes/services/node_runtime_service.dart';
 
 class _MockNodeRuntimeService extends Mock implements NodeRuntimeService {}
 

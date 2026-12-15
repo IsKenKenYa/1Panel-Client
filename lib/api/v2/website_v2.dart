@@ -390,21 +390,6 @@ class WebsiteV2Api {
     return _extractMapData(response);
   }
 
-  Future<List<Map<String, dynamic>>> listCustomRewrite() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/rewrite/custom'),
-    );
-    final list = _extractListData(response);
-    return list.whereType<Map<String, dynamic>>().toList();
-  }
-
-  Future<void> operateCustomRewrite(Map<String, dynamic> request) async {
-    await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/rewrite/custom'),
-      data: request,
-    );
-  }
-
   Future<void> updateWebsiteRewrite({
     required int websiteId,
     required String name,
@@ -417,6 +402,52 @@ class WebsiteV2Api {
         'name': name,
         'content': content,
       },
+    );
+  }
+
+  /// 读取自定义伪静态列表。
+  Future<Response<List<String>>> listCustomRewrite() async {
+    final response = await _client.get<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/websites/rewrite/custom'),
+    );
+    return ApiResponseParser.withData(
+      response,
+      ApiResponseParser.extractListDataFromMap(
+        response,
+        (json) => json['name']?.toString() ?? json.toString(),
+      ),
+    );
+  }
+
+  /// 新增或删除自定义伪静态。
+  Future<void> operateCustomRewrite(WebsiteCustomRewrite request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/rewrite/custom'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 开关防跨站攻击。
+  Future<void> changeCrossSiteAccess(WebsiteCrossSiteOp request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/crosssite'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 执行 Composer 命令。
+  Future<void> executeComposer(WebsiteExecuteComposer request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/exec/composer'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 批量设置 HTTPS。
+  Future<void> batchSetHttps(WebsiteBatchHttps request) async {
+    await _client.post<void>(
+      ApiConstants.buildApiPath('/websites/batch/ssl'),
+      data: request.toJson(),
     );
   }
 
@@ -494,13 +525,6 @@ class WebsiteV2Api {
   Future<void> updateWebsiteCorsConfig(Map<String, dynamic> request) async {
     await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/cors/update'),
-      data: request,
-    );
-  }
-
-  Future<void> operateCrossSiteAccess(Map<String, dynamic> request) async {
-    await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/crosssite'),
       data: request,
     );
   }
@@ -622,13 +646,6 @@ class WebsiteV2Api {
   Future<void> updateWebsiteStreamConfig(Map<String, dynamic> request) async {
     await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/websites/stream/update'),
-      data: request,
-    );
-  }
-
-  Future<void> execWebsiteComposer(Map<String, dynamic> request) async {
-    await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/websites/exec/composer'),
       data: request,
     );
   }
@@ -800,24 +817,6 @@ class WebsiteV2Api {
         'name': name,
         'content': content,
       },
-    );
-  }
-
-  // ==================== New website endpoints (R5 API adaptation) ====================
-
-  /// Batch set SSL for multiple websites.
-  Future<void> batchSetSsl(Map<String, dynamic> request) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/websites/batch/ssl'),
-      data: request,
-    );
-  }
-
-  /// Change website group.
-  Future<void> changeWebsiteGroup(Map<String, dynamic> request) async {
-    await _client.post<dynamic>(
-      ApiConstants.buildApiPath('/websites/group/change'),
-      data: request,
     );
   }
 

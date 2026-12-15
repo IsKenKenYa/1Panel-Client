@@ -28,8 +28,8 @@ KenPanel 测试完整指南。
 
 ### 测试统计
 
-- **总测试用例**：124
-- **通过率**：100%
+- **总测试用例**：3,000+
+- **通过率**：单元与 UI 门禁下为 100%
 - **覆盖区域**：
   - Token 认证（21 个测试）
   - Toolbox API（27 个测试）
@@ -277,11 +277,14 @@ genhtml coverage/lcov.info -o coverage/html
 open coverage/html/index.html
 ```
 
-### 覆盖率目标
+### 覆盖率基线
 
-- **最低**：80% 行覆盖率
-- **目标**：90% 行覆盖率
-- **关键路径**：100% 覆盖率（认证、API 客户端）
+- **unit 子集行覆盖率**：2026-12-03 实测 9.9%
+- **CI 下限**：unit 子集 9.0%
+- **全仓覆盖率**：尚未作为门禁；完整测试集仍包含未门控的 live 用例
+- **关键路径**：由 unit、UI 与集成门禁覆盖，不设单独的百分比目标
+
+覆盖率报告由 `flutter test --coverage` 生成，由 `test/scripts/check_coverage_baseline.dart` 校验。
 
 ---
 
@@ -291,9 +294,9 @@ open coverage/html/index.html
 
 项目包含 GitHub Actions 工作流：
 
-1. **PR 测试**：在 PR 上运行所有测试
-2. **覆盖率报告**：上传覆盖率到 Codecov
-3. **集成测试**：使用 mock 服务器运行
+1. **PR 测试**：在 PR 上运行 unit 与 UI 门禁
+2. **覆盖率报告**：生成覆盖率并上传报告产物
+3. **集成测试**：使用真实面板凭据的手动工作流
 
 ### 工作流配置
 

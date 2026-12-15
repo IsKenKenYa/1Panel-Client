@@ -4,9 +4,10 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/system_log_models.dart';
 import 'package:onepanel_client/features/logs/providers/system_log_entries_provider.dart';
 import 'package:onepanel_client/features/logs/utils/logs_l10n_helper.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
+import 'package:onepanel_client/shared/widgets/section_card.dart';
 import 'package:provider/provider.dart';
 
 /// 宿主系统日志条目查询页，对应上游 `/logs/system`。
@@ -109,6 +110,29 @@ class _StatusBar extends StatelessWidget {
     if (status == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final version = status.version;
+    final hasVersion = version != null && version.isNotEmpty;
+    final message = status.message;
+    final hasMessage = !status.canFilterByKeyword &&
+        message != null &&
+        message.isNotEmpty;
+    final header = Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            status.source.name,
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        if (hasVersion)
+          Text(
+            version,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppDesignTokens.spacingLg,
@@ -116,46 +140,26 @@ class _StatusBar extends StatelessWidget {
         AppDesignTokens.spacingLg,
         0,
       ),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: AppDesignTokens.cardPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Wrap(
-                spacing: AppDesignTokens.spacingSm,
-                runSpacing: AppDesignTokens.spacingXs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  Text(
-                    status.source.name,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  if (status.version != null && status.version!.isNotEmpty)
-                    Text(
-                      status.version!,
+      child: hasMessage
+          ? SectionCard(
+              title: status.source.name,
+              action: hasVersion
+                  ? Text(
+                      version,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
-                    ),
-                ],
-              ),
-              if (!status.canFilterByKeyword &&
-                  status.message != null &&
-                  status.message!.isNotEmpty) ...[
-                const SizedBox(height: AppDesignTokens.spacingXs),
-                Text(
-                  status.message!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                    )
+                  : null,
+              padding: AppDesignTokens.cardPadding,
+              child: Text(
+                message,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-              ],
-            ],
-          ),
-        ),
-      ),
+              ),
+            )
+          : header,
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
-import 'package:onepanel_client/features/vm/vm_status.dart';
+import 'package:onepanel_client/core/services/vm/vm_status.dart';
 
 void main() {
   VMItem make(String status, {String? graphicsType, String createTaskID = ''}) {

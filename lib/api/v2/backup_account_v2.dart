@@ -4,8 +4,8 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/backup_account_models.dart';
 import '../../data/models/backup_request_models.dart';
-import '../../data/models/common_models.dart'
-    hide CommonBackup, CommonRecover, RecordSearch;
+import '../../data/models/common_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel backup account and record management API client.
 ///
@@ -46,7 +46,7 @@ class BackupAccountV2Api {
     );
     return Response<PageResult<BackupAccountInfo>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) =>
             BackupAccountInfo.fromJson(item as Map<String, dynamic>),
       ),
@@ -60,7 +60,7 @@ class BackupAccountV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/backups/options'),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<BackupOption>>(
       data: rawItems
           .whereType<Map<String, dynamic>>()
@@ -77,7 +77,7 @@ class BackupAccountV2Api {
       ApiConstants.buildApiPath('/backups/local'),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -93,7 +93,7 @@ class BackupAccountV2Api {
     );
     return Response<BackupCheckResult>(
       data: BackupCheckResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -107,7 +107,7 @@ class BackupAccountV2Api {
       ApiConstants.buildApiPath('/backups/buckets'),
       data: request.toJson(),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<dynamic>>(
       data: rawItems.toList(growable: false),
       statusCode: response.statusCode,
@@ -165,7 +165,7 @@ class BackupAccountV2Api {
       data: request.toJson()..addAll({'operateNode': operateNode}),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -182,7 +182,7 @@ class BackupAccountV2Api {
     );
     return Response<PageResult<BackupRecord>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => BackupRecord.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -200,7 +200,7 @@ class BackupAccountV2Api {
     );
     return Response<PageResult<BackupRecord>>(
       data: PageResult.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
         (dynamic item) => BackupRecord.fromJson(item as Map<String, dynamic>),
       ),
       statusCode: response.statusCode,
@@ -218,7 +218,7 @@ class BackupAccountV2Api {
       data: request.toJson(),
       queryParameters: <String, dynamic>{'operateNode': operateNode},
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<RecordFileSize>>(
       data: rawItems
           .whereType<Map<String, dynamic>>()
@@ -235,7 +235,7 @@ class BackupAccountV2Api {
       ApiConstants.buildApiPath('/backups/search/files'),
       data: request.toJson(),
     );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
+    final rawItems = ApiResponseParser.asList(response.data);
     return Response<List<String>>(
       data: rawItems.map((dynamic item) => item.toString()).toList(
             growable: false,
@@ -315,7 +315,7 @@ class BackupAccountV2Api {
     );
     return Response<BackupClientInfo>(
       data: BackupClientInfo.fromJson(
-        response.data?['data'] as Map<String, dynamic>? ?? const {},
+        ApiResponseParser.asMap(response.data),
       ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
@@ -323,42 +323,10 @@ class BackupAccountV2Api {
     );
   }
 
-  /// 创建备份账户
-  Future<Response<void>> createBackupAccountCore(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/backups'),
-      data: request,
-    );
-  }
-
   /// 获取指定类型的客户端
   Future<Response<void>> getBackupClient(String type) async {
     return await _client.get<void>(
       ApiConstants.buildApiPath('/core/backups/client/$type'),
-    );
-  }
-
-  /// 删除备份账户
-  Future<Response<void>> deleteBackupAccountCore(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/backups/del'),
-      data: request,
-    );
-  }
-
-  /// 刷新 OneDrive Token
-  Future<Response<void>> refreshOneDriveToken(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/backups/refresh/token'),
-      data: request,
-    );
-  }
-
-  /// 更新备份账户
-  Future<Response<void>> updateBackupAccountCore(Map<String, dynamic> request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/core/backups/update'),
-      data: request,
     );
   }
 
@@ -370,9 +338,7 @@ class BackupAccountV2Api {
       ApiConstants.buildApiPath('/backups/check/$type'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

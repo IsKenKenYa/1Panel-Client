@@ -27,6 +27,7 @@
 		0FA1CBDC5DBB26BAB27A6DE8 /* MonitoringViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F32D7C8CF28CE96026BC83A /* MonitoringViewModel.swift */; };
 		111510452946E14C5FEEF321 /* BackupsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B6FDF289CEC86A11BB13AFD /* BackupsViewModel.swift */; };
 		1340692886F147A17871E1A0 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B06A7AA990C66B443341AF71 /* ThemeManager.swift */; };
+		5C2F8D3B0E4A6B7C9D1E3F04 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2F8D3B0E4A6B7C9D1E3F05 /* DesignTokens.swift */; };
 		17D0872E901FDA10BCF5F543 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3D4C71EBCEB9269A64E4CB /* SettingsViewModel.swift */; };
 		1AD149F8343E02CAA80FC3BB /* FlutterContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F8953E102D3383A40212CA /* FlutterContentView.swift */; };
 		29DBEFEDE85B9675B83BDAFB /* DatabasesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43B4CD5DDB68E15585E7031 /* DatabasesViewModel.swift */; };
@@ -196,6 +197,7 @@
 		AF3D4C71EBCEB9269A64E4CB /* SettingsViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		AFBC6A2821AFF217A3EC8D57 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		B06A7AA990C66B443341AF71 /* ThemeManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+		5C2F8D3B0E4A6B7C9D1E3F05 /* DesignTokens.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme/DesignTokens.swift; sourceTree = "<group>"; };
 		B41356E02CEE3D8C4BF62145 /* FirewallView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirewallView.swift; sourceTree = "<group>"; };
 		BC49FC168D1872E8BD3543AC /* SidebarView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		C43B4CD5DDB68E15585E7031 /* DatabasesViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DatabasesViewModel.swift; sourceTree = "<group>"; };
@@ -411,6 +413,7 @@ children = (
 				33CC11242044D66E0003C045 /* Resources */,
 				33BA886A226E78AF003329D5 /* Configs */,
 				4BC756CEBFE56D16437D56C8 /* UI */,
+				5C2F8D3B0E4A6B7C9D1E3F06 /* Theme */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -467,6 +470,14 @@ children = (
 				483611CE8D092724429C38C9 /* Modules */,
 			);
 			path = UI;
+			sourceTree = "<group>";
+		};
+		5C2F8D3B0E4A6B7C9D1E3F06 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				5C2F8D3B0E4A6B7C9D1E3F05 /* DesignTokens.swift */,
+			);
+			name = Theme;
 			sourceTree = "<group>";
 		};
 		5829D420822819963EF13FFF /* AI */ = {
@@ -937,6 +948,7 @@ children = (
 				AA11BB22CC33DD44EE55FF16 /* SecurityView.swift in Sources */,
 				AA11BB22CC33DD44EE55FF17 /* FirewallModuleView.swift in Sources */,
 				AA11BB22CC33DD44EE55FF18 /* FirewallRuleEditSheet.swift in Sources */,
+				5C2F8D3B0E4A6B7C9D1E3F04 /* DesignTokens.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

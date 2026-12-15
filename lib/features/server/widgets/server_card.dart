@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
-import 'package:onepanel_client/features/server/panels/panel_presentation.dart';
-import 'package:onepanel_client/features/server/server_models.dart';
+import 'package:onepanel_client/core/theme/metric_colors.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
+import 'package:onepanel_client/data/models/server_models.dart';
+import 'package:onepanel_client/shared/panels/panel_presentation.dart';
 import 'package:onepanel_client/features/server/widgets/panel_brand_icon.dart';
 import 'package:onepanel_client/features/server/widgets/server_actions_menu.dart';
 import 'package:onepanel_client/features/server/widgets/server_bento_metrics.dart';
@@ -108,6 +110,9 @@ class ServerCard extends StatelessWidget {
     };
 
     return GestureDetector(
+      // 右键菜单只面向指针设备；卡片本身的点击语义由内层 InkWell 提供，
+      // 这里关掉语义，避免多出一个没有名称的可点击节点。
+      excludeFromSemantics: true,
       onSecondaryTapDown: (details) =>
           _showContextMenu(context, details.globalPosition),
       child: Card(
@@ -212,6 +217,7 @@ class ServerCard extends StatelessWidget {
                     ),
                   ),
                   ServerActionsMenu(
+                    serverName: data.config.name,
                     onEdit: PanelPresentations.entries.containsKey(panelType)
                         ? onEdit
                         : null,

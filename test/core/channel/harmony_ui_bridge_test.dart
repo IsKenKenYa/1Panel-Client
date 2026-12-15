@@ -6,8 +6,8 @@ import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/channel/harmony_ui_bridge.dart';
 import 'package:onepanel_client/features/containers/containers_page.dart';
 import 'package:onepanel_client/features/files/files_page.dart';
-import 'package:onepanel_client/features/security/app_lock_gate.dart';
-import 'package:onepanel_client/features/security/app_lock_controller.dart';
+import 'package:onepanel_client/core/security/app_lock_gate.dart';
+import 'package:onepanel_client/core/security/app_lock_controller.dart';
 
 void main() {
   testWidgets('切换未受保护的原生标签持续允许显示', (tester) async {

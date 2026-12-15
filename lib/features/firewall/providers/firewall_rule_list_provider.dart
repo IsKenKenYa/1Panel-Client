@@ -6,7 +6,7 @@ import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import '../../../data/models/common_models.dart';
 import '../../../data/models/firewall_models.dart';
 import '../../../data/models/firewall_v2_models.dart';
-import '../firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 
 const _kForwardStrategyToggleError =
     'firewallForwardStrategyToggleError';

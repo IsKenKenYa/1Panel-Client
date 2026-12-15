@@ -114,6 +114,12 @@ public static partial class WindowsBridge
         return await InvokeWithRetryAsync("getSettings");
     }
 
+    /// <summary>只读检查客户端更新；下载与安装仍由各平台自行处理。</summary>
+    public static async Task<JsonElement?> CheckAppUpdateAsync()
+    {
+        return await InvokeWithRetryAsync("checkAppUpdate");
+    }
+
     /// <summary>宿主 L10n 数据源：当前 locale 整份 arb 字典（getTranslations）。</summary>
     public static async Task<JsonElement?> GetTranslationsAsync()
     {
@@ -1367,7 +1373,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>同步 Ollama 模型列表（POST /ai/ollama/model/sync）。</summary>
+    /// <summary>刷新 Ollama 模型列表（POST /ai/ollama/model/search）。</summary>
     public static async Task<bool> SyncOllamaModelsNativeAsync()
     {
         var result = await InvokeAsync("syncOllamaModelsNative", new Dictionary<string, object?>());

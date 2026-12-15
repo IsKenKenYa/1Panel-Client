@@ -49,10 +49,12 @@ class MetricCard extends StatelessWidget {
           if (values.length > 1) ...[
             SizedBox(
               height: 64,
-              child: CustomPaint(
-                painter: MetricSparklinePainter(
-                  values: values,
-                  color: Theme.of(context).colorScheme.primary,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: MetricSparklinePainter(
+                    values: values,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
               ),
             ),
@@ -314,7 +316,7 @@ class AnimatedLinearMeter extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         child: TweenAnimationBuilder<double>(
           duration: disableAnim ? Duration.zero : AppDesignTokens.motionNormal,
-          curve: Curves.easeOutCubic,
+          curve: AppDesignTokens.motionEmphasized,
           tween: Tween<double>(end: target),
           builder: (context, value, _) {
             return LinearProgressIndicator(
@@ -398,23 +400,25 @@ class SmoothAreaChart extends StatelessWidget {
       height: height,
       width: double.infinity,
       child: ClipRect(
-        child: CustomPaint(
-          painter: _SmoothAreaChartPainter(
-            series: series,
-            now: now,
-            windowSeconds: window.inMilliseconds / 1000.0,
-            upperBound: upperBound,
-            gridColor: scheme.outlineVariant.withValues(alpha: 0.35),
-            labelStyle: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 10,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ) ??
-                TextStyle(
-                  fontSize: 10,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
-                ),
-            formatTick: formatTick,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _SmoothAreaChartPainter(
+              series: series,
+              now: now,
+              windowSeconds: window.inMilliseconds / 1000.0,
+              upperBound: upperBound,
+              gridColor: scheme.outlineVariant.withValues(alpha: 0.35),
+              labelStyle: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ) ??
+                  TextStyle(
+                    fontSize: 10,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.78),
+                  ),
+              formatTick: formatTick,
+            ),
           ),
         ),
       ),

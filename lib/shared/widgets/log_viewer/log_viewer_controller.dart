@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/storage/preferences_store.dart';
 import 'log_parser.dart';
 import 'log_theme.dart';
 
@@ -122,7 +122,11 @@ class LogSettings {
       showTimestamp: json['showTimestamp'] as bool? ?? true,
       timestampFormat: timestampFormat,
       themeMode: themeMode,
-      theme: json['theme'] != null ? LogTheme.fromJson(json['theme']) : null,
+      theme: json['theme'] != null
+          ? LogTheme.fromJson(
+              (json['theme'] as Map).cast<String, dynamic>(),
+            )
+          : null,
     );
   }
 }
@@ -149,11 +153,11 @@ class LogViewerController extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> _loadSettings() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencesStore.load();
       final jsonStr = prefs.getString(_storageKey);
       if (jsonStr != null) {
         final json = jsonDecode(jsonStr);
-        _settings = LogSettings.fromJson(json);
+        _settings = LogSettings.fromJson((json as Map).cast<String, dynamic>());
         notifyListeners();
       }
     } catch (e) {
@@ -167,7 +171,7 @@ class LogViewerController extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> _saveSettings() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await PreferencesStore.load();
       final jsonStr = jsonEncode(_settings.toJson());
       await prefs.setString(_storageKey, jsonStr);
     } catch (e) {
@@ -223,14 +227,6 @@ class LogViewerController extends ChangeNotifier with SafeChangeNotifier {
     } finally {
       _parsing = null;
     }
-  }
-
-  /// 以独立行追加日志文本。
-  Future<void> appendLogs(String rawLogs) async {
-    if (rawLogs.isEmpty) return;
-    final separator =
-        _requestedText.isEmpty || _requestedText.endsWith('\n') ? '' : '\n';
-    await setLogs('$_requestedText$separator$rawLogs');
   }
 
   void search(String query) {

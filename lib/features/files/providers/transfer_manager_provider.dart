@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/platform/services/ohos_download_service.dart';
-import 'package:onepanel_client/core/platform/services/platform_download_service.dart';
+import 'package:onepanel_client/core/platform/services/platform_download_task.dart';
 import 'package:onepanel_client/core/platform/services/platform_file_service.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/network/onepanel_auth_headers.dart';

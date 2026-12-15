@@ -3,7 +3,9 @@ import '../../data/models/ai/agent_account_models.dart';
 import '../../data/models/ai/agent_core_models.dart';
 import '../../data/models/common_models.dart';
 import '../../data/models/mcp_models.dart';
-import '../../features/ai/ai_repository.dart';
+import '../../data/repositories/monitor_repository.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
+import '../network/api_client_manager.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道 AI 域：模型列表、GPU 负载与历史、智能体渠道、MCP、智能体实例与
@@ -26,7 +28,7 @@ class NativeChannelAIReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get AI models for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get AI models for native: $e');
       return [];
     }
   }
@@ -37,7 +39,7 @@ class NativeChannelAIReadHandlers {
       final gpus = await AIRepository().loadGpuInfo();
       return gpus.map((g) => g.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get gpu load for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get gpu load for native: $e');
       return [];
     }
   }
@@ -46,9 +48,10 @@ class NativeChannelAIReadHandlers {
   /// 返回 `{chartHide: [...], chartSelect: [...]}` 原始对象。
   static Future<dynamic> getGpuOptions(dynamic arguments) async {
     try {
-      return await AIRepository().getGpuOptions();
+      final client = await ApiClientManager.instance.getCurrentClient();
+      return await MonitorRepository().getGpuOptionsRaw(client);
     } catch (e) {
-      appLogger.e('Failed to get gpu options for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get gpu options for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -64,19 +67,21 @@ class NativeChannelAIReadHandlers {
       if (startTime.isEmpty || endTime.isEmpty) {
         return <String, dynamic>{};
       }
-      final repository = AIRepository();
+      final repository = MonitorRepository();
+      final client = await ApiClientManager.instance.getCurrentClient();
       var deviceId = arguments?['deviceID'] as String? ?? '';
       var productName = arguments?['productName'] as String? ?? '';
       var legacy = arguments?['legacy'] as bool? ?? false;
       if (deviceId.isEmpty && productName.isEmpty) {
-        final device =
-            AIRepository.firstGpuDevice(await repository.getGpuOptions());
+        final device = MonitorRepository.firstGpuDevice(
+          await repository.getGpuOptionsRaw(client),
+        );
         if (device == null) return <String, dynamic>{};
         deviceId = device.deviceId;
         productName = device.productName;
         legacy = device.legacy;
       }
-      return await repository.searchGpu(<String, dynamic>{
+      return await repository.searchGpuRaw(client, <String, dynamic>{
         'deviceID': deviceId,
         'productName': productName,
         'legacy': legacy,
@@ -84,7 +89,7 @@ class NativeChannelAIReadHandlers {
         'endTime': endTime,
       });
     } catch (e) {
-      appLogger.e('Failed to search gpu history for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to search gpu history for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -109,7 +114,7 @@ class NativeChannelAIReadHandlers {
         'totalPages': page.totalPages,
       };
     } catch (e) {
-      appLogger.e('Failed to get agent accounts for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent accounts for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -131,7 +136,7 @@ class NativeChannelAIReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get agent providers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent providers for native: $e');
       return [];
     }
   }
@@ -148,7 +153,7 @@ class NativeChannelAIReadHandlers {
           .data!;
       return models.map((m) => m.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get agent account models for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent account models for native: $e');
       return [];
     }
   }
@@ -169,7 +174,7 @@ class NativeChannelAIReadHandlers {
                   ?.toJson() ??
           <String, dynamic>{};
     } catch (e) {
-      appLogger.e('Failed to get mcp servers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get mcp servers for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -185,7 +190,7 @@ class NativeChannelAIReadHandlers {
           .getMcpServerDetail(<String, dynamic>{'id': id})
           .then((r) => r.data ?? <String, dynamic>{});
     } catch (e) {
-      appLogger.e('Failed to get mcp server detail for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get mcp server detail for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -208,7 +213,7 @@ class NativeChannelAIReadHandlers {
         'totalPages': page.totalPages,
       };
     } catch (e) {
-      appLogger.e('Failed to page agents for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to page agents for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -226,7 +231,7 @@ class NativeChannelAIReadHandlers {
               ?.toJson() ??
           <String, dynamic>{};
     } catch (e) {
-      appLogger.e('Failed to get agent overview for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get agent overview for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -241,7 +246,7 @@ class NativeChannelAIReadHandlers {
       return (await AIRepository().getBindDomain(appInstallID: appInstallID))
           .toJson();
     } catch (e) {
-      appLogger.e('Failed to get AI bind domain for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get AI bind domain for native: $e');
       return <String, dynamic>{};
     }
   }

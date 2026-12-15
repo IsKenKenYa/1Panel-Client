@@ -6,6 +6,7 @@ import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/alert_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 
 /// 虚拟机与告警中心的真实面板契约测试。
 ///
@@ -13,6 +14,8 @@ import '../core/test_config_manager.dart';
 /// 列表必须容忍 `limit: 1` 且不创建实例；告警端点只做读取，不创建渠道
 /// 或规则，避免在共享面板上留下测试数据。
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   late VMV2Api vmApi;
   late AlertV2Api alertApi;
@@ -35,14 +38,12 @@ void main() {
   });
 
   group('虚拟机与告警中心 live 契约', () {
-    test('GET /health/check 返回成功信封', () async {
-      if (!hasApiKey) return;
+    test('GET /health/check 返回成功信封', skip: liveSkip, () async {
       final response = await healthApi.checkHealth();
       expect(response.statusCode, 200);
     }, timeout: const Timeout(Duration(seconds: 30)));
 
-    test('POST /vms/search 返回社区版配额与列表', () async {
-      if (!hasApiKey) return;
+    test('POST /vms/search 返回社区版配额与列表', skip: liveSkip, () async {
       final response = await vmApi.searchVMs(
         const SearchWithPage(page: 1, pageSize: 10),
       );
@@ -54,8 +55,7 @@ void main() {
       expect(result.items.length, lessThanOrEqualTo(result.total));
     }, timeout: const Timeout(Duration(seconds: 30)));
 
-    test('GET /vms/environment 返回完整依赖探测结构', () async {
-      if (!hasApiKey) return;
+    test('GET /vms/environment 返回完整依赖探测结构', skip: liveSkip, () async {
       final response = await vmApi.getVMEnvironment();
       expect(response.statusCode, 200);
       final environment = response.data;
@@ -63,22 +63,19 @@ void main() {
       expect(environment!.arch, isNotEmpty);
     }, timeout: const Timeout(Duration(seconds: 150)));
 
-    test('GET /alert/disks/list 返回磁盘目标', () async {
-      if (!hasApiKey) return;
+    test('GET /alert/disks/list 返回磁盘目标', skip: liveSkip, () async {
       final response = await alertApi.listAlertDisks();
       expect(response.statusCode, 200);
       expect(response.data, isNotNull);
     }, timeout: const Timeout(Duration(seconds: 30)));
 
-    test('GET /alert/clams/list 返回杀毒扫描目标', () async {
-      if (!hasApiKey) return;
+    test('GET /alert/clams/list 返回杀毒扫描目标', skip: liveSkip, () async {
       final response = await alertApi.listAlertClams();
       expect(response.statusCode, 200);
       expect(response.data, isNotNull);
     }, timeout: const Timeout(Duration(seconds: 30)));
 
-    test('POST /alert/search 分页返回规则列表', () async {
-      if (!hasApiKey) return;
+    test('POST /alert/search 分页返回规则列表', skip: liveSkip, () async {
       final response = await alertApi.searchAlerts(
         const AlertSearch(
           page: 1,
@@ -93,8 +90,7 @@ void main() {
       expect(result!.items.length, lessThanOrEqualTo(result.total));
     }, timeout: const Timeout(Duration(seconds: 30)));
 
-    test('POST /alert/logs/search 分页返回推送日志', () async {
-      if (!hasApiKey) return;
+    test('POST /alert/logs/search 分页返回推送日志', skip: liveSkip, () async {
       final response = await alertApi.searchAlertLogs(
         const AlertLogSearch(page: 1, pageSize: 10),
       );
@@ -102,8 +98,7 @@ void main() {
       expect(response.data, isNotNull);
     }, timeout: const Timeout(Duration(seconds: 30)));
 
-    test('POST /alert/config/info 排除隐藏渠道类型', () async {
-      if (!hasApiKey) return;
+    test('POST /alert/config/info 排除隐藏渠道类型', skip: liveSkip, () async {
       final response = await alertApi.listAlertConfigs(
         const AlertConfigFilterReq(excludeTypes: <String>['sms', 'common']),
       );

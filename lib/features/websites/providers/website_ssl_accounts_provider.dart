@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
-import '../services/website_account_service.dart';
+import 'package:onepanel_client/data/repositories/website_ssl_repository.dart';
 
 class WebsiteSslAccountsProvider extends ChangeNotifier
     with SafeChangeNotifier {
-  WebsiteSslAccountsProvider({WebsiteAccountService? service})
-      : _service = service;
+  WebsiteSslAccountsProvider({WebsiteSslRepository? repository})
+      : _repository = repository;
 
-  WebsiteAccountService? _service;
+  WebsiteSslRepository? _repository;
 
   bool isLoading = false;
   bool get isOperating => _operationKeys.isNotEmpty;
@@ -23,21 +23,21 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   List<Map<String, dynamic>> certificateAuthorities =
       const <Map<String, dynamic>>[];
 
-  Future<void> _ensureService() async {
-    _service ??= WebsiteAccountService();
+  Future<void> _ensureRepository() async {
+    _repository ??= WebsiteSslRepository();
   }
 
-  Future<void> load() async {
+  Future<void> load({bool forceRefresh = false}) async {
     isLoading = true;
     error = null;
     operationError = null;
     notifyListeners();
     try {
-      await _ensureService();
+      await _ensureRepository();
       final results = await Future.wait([
-        _service!.loadDnsAccounts(),
-        _service!.loadAcmeAccounts(),
-        _service!.loadCertificateAuthorities(),
+        _repository!.loadDnsAccounts(forceRefresh: forceRefresh),
+        _repository!.loadAcmeAccounts(forceRefresh: forceRefresh),
+        _repository!.loadCertificateAuthorities(forceRefresh: forceRefresh),
       ]);
       dnsAccounts = results[0];
       acmeAccounts = results[1];
@@ -50,10 +50,6 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
     }
   }
 
-  bool isOperatingKey(String key) {
-    return _operationKeys.contains(key);
-  }
-
   Future<bool> createDnsAccount({
     required String name,
     required String type,
@@ -61,7 +57,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   }) {
     return _runMutation(
       key: 'dns:create',
-      action: () => _service!.createDnsAccount(
+      action: () => _repository!.createDnsAccount(
         name: name,
         type: type,
         authorization: authorization,
@@ -77,7 +73,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   }) {
     return _runMutation(
       key: 'dns:update:$id',
-      action: () => _service!.updateDnsAccount(
+      action: () => _repository!.updateDnsAccount(
         id: id,
         name: name,
         type: type,
@@ -89,7 +85,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   Future<bool> deleteDnsAccount(int id) {
     return _runMutation(
       key: 'dns:delete:$id',
-      action: () => _service!.deleteDnsAccount(id),
+      action: () => _repository!.deleteDnsAccount(id),
     );
   }
 
@@ -105,7 +101,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   }) {
     return _runMutation(
       key: 'acme:create',
-      action: () => _service!.createAcmeAccount(
+      action: () => _repository!.createAcmeAccount(
         email: email,
         type: type,
         keyType: keyType,
@@ -124,7 +120,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   }) {
     return _runMutation(
       key: 'acme:update:$id',
-      action: () => _service!.updateAcmeAccount(
+      action: () => _repository!.updateAcmeAccount(
         id: id,
         useProxy: useProxy,
       ),
@@ -134,7 +130,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   Future<bool> deleteAcmeAccount(int id) {
     return _runMutation(
       key: 'acme:delete:$id',
-      action: () => _service!.deleteAcmeAccount(id),
+      action: () => _repository!.deleteAcmeAccount(id),
     );
   }
 
@@ -150,7 +146,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   }) {
     return _runMutation(
       key: 'ca:create',
-      action: () => _service!.createCertificateAuthority(
+      action: () => _repository!.createCertificateAuthority(
         name: name,
         commonName: commonName,
         country: country,
@@ -166,7 +162,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   Future<bool> deleteCertificateAuthority(int id) {
     return _runMutation(
       key: 'ca:delete:$id',
-      action: () => _service!.deleteCertificateAuthority(id),
+      action: () => _repository!.deleteCertificateAuthority(id),
     );
   }
 
@@ -179,7 +175,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   }) {
     return _runMutation(
       key: 'ca:obtain:$id',
-      action: () => _service!.obtainCertificateByAuthority(
+      action: () => _repository!.obtainCertificateByAuthority(
         id: id,
         domains: domains,
         keyType: keyType,
@@ -194,7 +190,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
   Future<bool> renewCertificateByAuthority(int sslId) {
     return _runMutation(
       key: 'ca:renew:$sslId',
-      action: () => _service!.renewCertificateByAuthority(sslId),
+      action: () => _repository!.renewCertificateByAuthority(sslId),
       // Certificate renewal is async on the server; reloading now would show stale state.
       reload: false,
     );
@@ -202,12 +198,12 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
 
   Future<String?> downloadCertificateAuthorityFile(int id) async {
     final key = 'ca:download:$id';
-    await _ensureService();
+    await _ensureRepository();
     operationError = null;
     _operationKeys.add(key);
     notifyListeners();
     try {
-      return await _service!.downloadCertificateAuthorityFile(id);
+      return await _repository!.downloadCertificateAuthorityFile(id);
     } catch (e) {
       operationError = ErrorMessageUtils.userFacingMessage(e);
       return null;
@@ -266,7 +262,7 @@ class WebsiteSslAccountsProvider extends ChangeNotifier
     required Future<void> Function() action,
     bool reload = true,
   }) async {
-    await _ensureService();
+    await _ensureRepository();
     operationError = null;
     _operationKeys.add(key);
     notifyListeners();

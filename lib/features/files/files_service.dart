@@ -1,10 +1,10 @@
 import '../../data/models/file_models.dart';
 import '../../core/config/api_config.dart';
 import '../../data/repositories/files_repository.dart';
-import 'services/file_browser_service.dart';
-import 'services/file_preview_service.dart';
-import 'services/file_recycle_service.dart';
-import 'services/file_transfer_service.dart';
+import 'package:onepanel_client/core/services/files/file_browser_service.dart';
+import 'package:onepanel_client/core/services/files/file_preview_service.dart';
+import 'package:onepanel_client/core/services/files/file_recycle_service.dart';
+import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 
 class FilesService {
   FilesService({
@@ -94,8 +94,12 @@ class FilesService {
     await _browser.renameFile(oldPath, newPath);
   }
 
-  Future<void> moveFiles(List<String> paths, String targetPath) async {
-    await _browser.moveFiles(paths, targetPath);
+  Future<void> moveFiles(
+    List<String> paths,
+    String targetPath, {
+    String? type,
+  }) async {
+    await _browser.moveFiles(paths, targetPath, type: type);
   }
 
   Future<void> copyFiles(List<String> paths, String targetPath,
@@ -117,6 +121,7 @@ class FilesService {
     required String name,
     required String type,
     String? secret,
+    String? taskId,
   }) async {
     await _browser.compressFiles(
       files: files,
@@ -124,7 +129,12 @@ class FilesService {
       name: name,
       type: type,
       secret: secret,
+      taskId: taskId,
     );
+  }
+
+  Future<void> stopCompress(String taskId) {
+    return _browser.stopCompress(taskId);
   }
 
   Future<void> extractFile({
@@ -132,13 +142,19 @@ class FilesService {
     required String dst,
     required String type,
     String? secret,
+    String? taskId,
   }) async {
     await _browser.extractFile(
       path: path,
       dst: dst,
       type: type,
       secret: secret,
+      taskId: taskId,
     );
+  }
+
+  Future<void> stopDecompress(String taskId) {
+    return _browser.stopDecompress(taskId);
   }
 
   Future<void> changeFileMode(String path, int mode, {bool? sub}) async {
@@ -295,6 +311,13 @@ class FilesService {
       deleteSource: deleteSource,
       taskId: taskId,
     );
+  }
+
+  Future<List<FileConvertLogEntry>> loadConvertLogs({
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    return _browser.loadConvertLogs(page: page, pageSize: pageSize);
   }
 
   Future<Map<String, String>> getFileRemarks(List<String> paths) async {

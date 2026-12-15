@@ -516,6 +516,10 @@ class DeviceBaseInfo extends Equatable {
   final String? systemVersion;
   final String? timeZone;
   final int? swapMemoryTotal;
+  final int? swapMemoryUsed;
+  final int? swapMemoryAvailable;
+  final int? maxSwapSize;
+  final List<SwapHelper> swapDetails;
 
   const DeviceBaseInfo({
     this.dns,
@@ -528,9 +532,14 @@ class DeviceBaseInfo extends Equatable {
     this.systemVersion,
     this.timeZone,
     this.swapMemoryTotal,
+    this.swapMemoryUsed,
+    this.swapMemoryAvailable,
+    this.maxSwapSize,
+    this.swapDetails = const <SwapHelper>[],
   });
 
   factory DeviceBaseInfo.fromJson(Map<String, dynamic> json) {
+    final rawSwapDetails = json['swapDetails'];
     return DeviceBaseInfo(
       dns: _dnsToText(json['dns']),
       hostname: json['hostname'] as String?,
@@ -542,6 +551,16 @@ class DeviceBaseInfo extends Equatable {
       systemVersion: json['systemVersion'] as String?,
       timeZone: json['timeZone'] as String?,
       swapMemoryTotal: (json['swapMemoryTotal'] as num?)?.toInt(),
+      swapMemoryUsed: (json['swapMemoryUsed'] as num?)?.toInt(),
+      swapMemoryAvailable: (json['swapMemoryAvailable'] as num?)?.toInt(),
+      maxSwapSize: (json['maxSize'] as num?)?.toInt(),
+      swapDetails: rawSwapDetails is List
+          ? rawSwapDetails
+              .whereType<Map>()
+              .map((entry) =>
+                  SwapHelper.fromJson(Map<String, dynamic>.from(entry)))
+              .toList()
+          : const <SwapHelper>[],
     );
   }
 
@@ -567,6 +586,10 @@ class DeviceBaseInfo extends Equatable {
       'systemVersion': systemVersion,
       'timeZone': timeZone,
       'swapMemoryTotal': swapMemoryTotal,
+      'swapMemoryUsed': swapMemoryUsed,
+      'swapMemoryAvailable': swapMemoryAvailable,
+      'maxSize': maxSwapSize,
+      'swapDetails': swapDetails.map((entry) => entry.toJson()).toList(),
     };
   }
 
@@ -582,43 +605,81 @@ class DeviceBaseInfo extends Equatable {
         systemVersion,
         timeZone,
         swapMemoryTotal,
+        swapMemoryUsed,
+        swapMemoryAvailable,
+        maxSwapSize,
+        swapDetails,
       ];
 }
 
-/// 设备配置更新请求
-class DeviceConfUpdate extends Equatable {
-  final String? dns;
-  final String? hostname;
-  final String? ntp;
-  final String? swap;
+/// 交换分区条目。
+///
+/// 既作为 `/toolbox/device/base` 返回的 `swapDetails` 条目，也作为
+/// `/toolbox/device/update/swap` 的请求体。`size` 单位为 MB，`size` 为 0 时
+/// 表示关闭并移除该交换分区。
+class SwapHelper extends Equatable {
+  final String path;
+  final int size;
+  final String used;
+  final bool isNew;
+  final String? taskID;
 
-  const DeviceConfUpdate({
-    this.dns,
-    this.hostname,
-    this.ntp,
-    this.swap,
+  const SwapHelper({
+    required this.path,
+    this.size = 0,
+    this.used = '0',
+    this.isNew = false,
+    this.taskID,
   });
 
-  factory DeviceConfUpdate.fromJson(Map<String, dynamic> json) {
-    return DeviceConfUpdate(
-      dns: json['dns'] as String?,
-      hostname: json['hostname'] as String?,
-      ntp: json['ntp'] as String?,
-      swap: json['swap'] as String?,
+  factory SwapHelper.fromJson(Map<String, dynamic> json) {
+    return SwapHelper(
+      path: json['path'] as String? ?? '',
+      size: (json['size'] as num?)?.toInt() ?? 0,
+      used: '${json['used'] ?? '0'}',
+      isNew: json['isNew'] as bool? ?? false,
+      taskID: json['taskID'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'dns': dns,
-      'hostname': hostname,
-      'ntp': ntp,
-      'swap': swap,
+      'path': path,
+      'size': size,
+      'used': used,
+      'isNew': isNew,
+      if (taskID != null) 'taskID': taskID,
     };
   }
 
   @override
-  List<Object?> get props => [dns, hostname, ntp, swap];
+  List<Object?> get props => [path, size, used, isNew, taskID];
+}
+
+/// 设备配置单项更新请求。
+///
+/// 上游 `/toolbox/device/update/conf` 一次只接收一个键值对，`key` 允许的取值是
+/// `TimeZone`、`DNS`、`Hostname`、`Ntp`、`LocalTime`。交换分区走
+/// `/toolbox/device/update/swap`，需要路径与大小，不走这里。
+class DeviceConfUpdate extends Equatable {
+  final String key;
+  final String value;
+
+  const DeviceConfUpdate({required this.key, required this.value});
+
+  factory DeviceConfUpdate.fromJson(Map<String, dynamic> json) {
+    return DeviceConfUpdate(
+      key: json['key'] as String? ?? '',
+      value: '${json['value'] ?? ''}',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'key': key, 'value': value};
+  }
+
+  @override
+  List<Object?> get props => [key, value];
 }
 
 /// 设备密码更新请求
@@ -696,44 +757,30 @@ class Fail2banBaseInfo extends Equatable {
       [bantime, findtime, isEnable, maxretry, port, version];
 }
 
-/// Fail2ban更新请求
+/// Fail2ban 单项配置更新请求。
+///
+/// 上游 `/toolbox/fail2ban/update` 一次只接收一个键值对，`key` 允许的取值是
+/// `port`、`bantime`、`findtime`、`maxretry`、`banaction`、`logpath`。启用与停用
+/// 走 `/toolbox/fail2ban/operate`，不在这里传。
 class Fail2banUpdate extends Equatable {
-  final String? bantime;
-  final String? findtime;
-  final bool? isEnable;
-  final String? maxretry;
-  final String? port;
+  final String key;
+  final String value;
 
-  const Fail2banUpdate({
-    this.bantime,
-    this.findtime,
-    this.isEnable,
-    this.maxretry,
-    this.port,
-  });
+  const Fail2banUpdate({required this.key, required this.value});
 
   factory Fail2banUpdate.fromJson(Map<String, dynamic> json) {
     return Fail2banUpdate(
-      bantime: json['bantime'] as String?,
-      findtime: json['findtime'] as String?,
-      isEnable: json['isEnable'] as bool?,
-      maxretry: json['maxretry'] as String?,
-      port: json['port'] as String?,
+      key: json['key'] as String? ?? '',
+      value: '${json['value'] ?? ''}',
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'bantime': bantime,
-      'findtime': findtime,
-      'isEnable': isEnable,
-      'maxretry': maxretry,
-      'port': port,
-    };
+    return {'key': key, 'value': value};
   }
 
   @override
-  List<Object?> get props => [bantime, findtime, isEnable, maxretry, port];
+  List<Object?> get props => [key, value];
 }
 
 /// Fail2ban SSHD操作请求
@@ -1072,132 +1119,163 @@ class FtpLogSearch extends Equatable {
   List<Object?> get props => [ftpId, page, pageSize];
 }
 
-/// 系统清理请求
+/// 系统清理请求项：对应上游 `dto.Clean`，一次清理传入数组。
 class Clean extends Equatable {
-  final List<String>? cleanData;
+  final String? treeType;
+  final String? name;
+  final int? size;
 
   const Clean({
-    this.cleanData,
+    this.treeType,
+    this.name,
+    this.size,
   });
 
   factory Clean.fromJson(Map<String, dynamic> json) {
     return Clean(
-      cleanData: (json['cleanData'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'cleanData': cleanData,
-    };
-  }
-
-  @override
-  List<Object?> get props => [cleanData];
-}
-
-/// 系统清理数据项
-class CleanData extends Equatable {
-  final String? name;
-  final String? size;
-  final String? path;
-
-  const CleanData({
-    this.name,
-    this.size,
-    this.path,
-  });
-
-  factory CleanData.fromJson(Map<String, dynamic> json) {
-    return CleanData(
+      treeType: json['treeType'] as String?,
       name: json['name'] as String?,
-      size: json['size'] as String?,
-      path: json['path'] as String?,
+      size: (json['size'] as num?)?.toInt(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'name': name,
-      'size': size,
-      'path': path,
+      if (treeType != null) 'treeType': treeType,
+      if (name != null) 'name': name,
+      if (size != null) 'size': size,
     };
   }
 
   @override
-  List<Object?> get props => [name, size, path];
+  List<Object?> get props => [treeType, name, size];
 }
 
-/// 系统清理树形结构
+/// 系统清理树节点：对应上游 `dto.CleanTree`，`type` 即清理请求的 `treeType`。
 class CleanTree extends Equatable {
+  final String? id;
   final String? label;
-  final String? value;
-  final List<CleanTree>? children;
+  final List<CleanTree> children;
+  final String? type;
+  final String? name;
+  final int size;
+  final bool isCheck;
+  final bool isRecommend;
+  final bool canDelete;
 
   const CleanTree({
+    this.id,
     this.label,
-    this.value,
-    this.children,
+    this.children = const <CleanTree>[],
+    this.type,
+    this.name,
+    this.size = 0,
+    this.isCheck = false,
+    this.isRecommend = false,
+    this.canDelete = false,
   });
 
   factory CleanTree.fromJson(Map<String, dynamic> json) {
     return CleanTree(
+      id: json['id'] as String?,
       label: json['label'] as String?,
-      value: json['value'] as String?,
-      children: (json['children'] as List<dynamic>?)
-          ?.map((e) => CleanTree.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      children: _cleanTreeList(json['children']),
+      type: json['type'] as String?,
+      name: json['name'] as String?,
+      size: (json['size'] as num?)?.toInt() ?? 0,
+      isCheck: json['isCheck'] == true,
+      isRecommend: json['isRecommend'] == true,
+      canDelete: json['canDelete'] == true,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'label': label,
-      'value': value,
-      'children': children?.map((e) => e.toJson()).toList(),
+      if (id != null) 'id': id,
+      if (label != null) 'label': label,
+      'children': children.map((e) => e.toJson()).toList(),
+      if (type != null) 'type': type,
+      if (name != null) 'name': name,
+      'size': size,
+      'isCheck': isCheck,
+      'isRecommend': isRecommend,
+      'canDelete': canDelete,
     };
   }
 
   @override
-  List<Object?> get props => [label, value, children];
+  List<Object?> get props => [
+        id,
+        label,
+        children,
+        type,
+        name,
+        size,
+        isCheck,
+        isRecommend,
+        canDelete,
+      ];
 }
 
-/// 系统清理日志
-class CleanLog extends Equatable {
-  final String? createdAt;
-  final String? detail;
-  final int? id;
-  final String? status;
+/// 系统扫描结果：对应上游 `dto.CleanData` 的六类清理树。
+class CleanData extends Equatable {
+  final List<CleanTree> systemClean;
+  final List<CleanTree> backupClean;
+  final List<CleanTree> uploadClean;
+  final List<CleanTree> downloadClean;
+  final List<CleanTree> systemLogClean;
+  final List<CleanTree> containerClean;
 
-  const CleanLog({
-    this.createdAt,
-    this.detail,
-    this.id,
-    this.status,
+  const CleanData({
+    this.systemClean = const <CleanTree>[],
+    this.backupClean = const <CleanTree>[],
+    this.uploadClean = const <CleanTree>[],
+    this.downloadClean = const <CleanTree>[],
+    this.systemLogClean = const <CleanTree>[],
+    this.containerClean = const <CleanTree>[],
   });
 
-  factory CleanLog.fromJson(Map<String, dynamic> json) {
-    return CleanLog(
-      createdAt: json['createdAt'] as String?,
-      detail: json['detail'] as String?,
-      id: json['id'] as int?,
-      status: json['status'] as String?,
+  factory CleanData.fromJson(Map<String, dynamic> json) {
+    return CleanData(
+      systemClean: _cleanTreeList(json['systemClean']),
+      backupClean: _cleanTreeList(json['backupClean']),
+      uploadClean: _cleanTreeList(json['uploadClean']),
+      downloadClean: _cleanTreeList(json['downloadClean']),
+      systemLogClean: _cleanTreeList(json['systemLogClean']),
+      containerClean: _cleanTreeList(json['containerClean']),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'createdAt': createdAt,
-      'detail': detail,
-      'id': id,
-      'status': status,
+      'systemClean': systemClean.map((e) => e.toJson()).toList(),
+      'backupClean': backupClean.map((e) => e.toJson()).toList(),
+      'uploadClean': uploadClean.map((e) => e.toJson()).toList(),
+      'downloadClean': downloadClean.map((e) => e.toJson()).toList(),
+      'systemLogClean': systemLogClean.map((e) => e.toJson()).toList(),
+      'containerClean': containerClean.map((e) => e.toJson()).toList(),
     };
   }
 
   @override
-  List<Object?> get props => [createdAt, detail, id, status];
+  List<Object?> get props => [
+        systemClean,
+        backupClean,
+        uploadClean,
+        downloadClean,
+        systemLogClean,
+        containerClean,
+      ];
+}
+
+List<CleanTree> _cleanTreeList(dynamic value) {
+  if (value is! List) {
+    return const <CleanTree>[];
+  }
+  return value
+      .whereType<Map>()
+      .map((entry) => CleanTree.fromJson(Map<String, dynamic>.from(entry)))
+      .toList(growable: false);
 }
 
 /// 系统扫描请求

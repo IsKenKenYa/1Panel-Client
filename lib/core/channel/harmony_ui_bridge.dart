@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/app_route_constants.dart';
-import '../../features/security/app_lock_gate.dart';
-import '../../features/shell/controllers/pinned_modules_controller.dart';
-import '../../features/shell/models/client_module.dart';
+import '../security/app_lock_gate.dart';
+import '../../shared/shell/controllers/pinned_modules_controller.dart';
+import '../../shared/shell/models/client_module.dart';
 import '../../features/shell/module_registry.dart';
-import '../../features/shell/shell_navigation.dart';
+import '../../shared/shell/shell_navigation.dart';
 import '../theme/ui_render_mode.dart';
 import 'harmony_entry_presentation.dart';
 import 'native_server_config.dart';

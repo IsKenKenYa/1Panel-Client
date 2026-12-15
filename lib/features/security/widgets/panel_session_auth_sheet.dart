@@ -196,6 +196,16 @@ class _PanelSessionAuthDialogState extends State<_PanelSessionAuthDialog> {
     }
   }
 
+  Future<void> _signInWithPasskey(
+    PanelAccountSecurityProvider provider,
+  ) async {
+    final ok = await provider.signInWithPasskey();
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -338,6 +348,16 @@ class _PanelSessionAuthDialogState extends State<_PanelSessionAuthDialog> {
                     validator: (value) => (value ?? '').trim().isEmpty
                         ? l10n.serverFormRequired
                         : null,
+                  ),
+                ],
+                if (provider.passkeyLoginAvailable) ...[
+                  const SizedBox(height: AppDesignTokens.spacingMd),
+                  OutlinedButton.icon(
+                    onPressed: provider.isAuthenticating
+                        ? null
+                        : () => _signInWithPasskey(provider),
+                    icon: const Icon(Icons.fingerprint),
+                    label: Text(l10n.panelSessionPasskeyLogin),
                   ),
                 ],
               ],

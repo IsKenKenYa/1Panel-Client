@@ -1,12 +1,13 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/cache/app_icon_cache.dart';
+import '../../../core/services/logger/logger_service.dart';
+import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/models/app_models.dart';
-import '../../shell/controllers/current_server_controller.dart';
-import '../app_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 
 class AppIcon extends StatefulWidget {
   final AppItem? app;
@@ -15,6 +16,7 @@ class AppIcon extends StatefulWidget {
   final String? iconUrl;
   final String? panelScope;
   final double size;
+  final double? borderRadius;
 
   const AppIcon({
     super.key,
@@ -24,6 +26,7 @@ class AppIcon extends StatefulWidget {
     this.iconUrl,
     this.panelScope,
     this.size = 40,
+    this.borderRadius,
   });
 
   @override
@@ -32,6 +35,7 @@ class AppIcon extends StatefulWidget {
 
 class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
   static const int _maxMemoryEntries = 200;
+  static const String _logPackage = 'features.apps.app_icon';
   static final Map<String, Uint8List> _cache = {};
   Uint8List? _iconBytes;
   String? _activePanelScope;
@@ -84,17 +88,11 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
     return 'default';
   }
 
-  Uint8List? _extractValidBytes(Response<List<int>> response) {
-    final raw = response.data;
-    final contentType = response.headers.value('content-type');
-    if (!AppIconCache.isValidRasterResponse(
-      contentType: contentType,
-      bytes: raw,
-    )) {
-      return null;
-    }
-    return Uint8List.fromList(raw!);
-  }
+  double get _effectiveRadius =>
+      widget.borderRadius ??
+      (widget.size >= 64
+          ? AppDesignTokens.radiusMd
+          : AppDesignTokens.radiusSm);
 
   void _invalidateFailedEntry() {
     if (_evictionScheduled) return;
@@ -184,21 +182,37 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
 
       try {
         if (key != null) {
-          final response = await appService.getAppIcon(key);
-          bytes = _extractValidBytes(response);
-          final host = response.requestOptions.uri.authority;
-          if (host.isNotEmpty) resolvedScope = host;
+          final payload = await appService.getAppIconPayload(key);
+          if (payload != null && payload.bytes.isNotEmpty) {
+            bytes = payload.bytes;
+            resolvedScope = payload.panelScope;
+          }
         }
-      } catch (_) {}
+      } catch (error, stackTrace) {
+        appLogger.dWithPackage(
+          _logPackage,
+          '按应用键读取图标失败，回退到按应用标识读取',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
 
       try {
         if (bytes == null && id != null) {
-          final response = await appService.getAppIcon(id);
-          bytes = _extractValidBytes(response);
-          final host = response.requestOptions.uri.authority;
-          if (host.isNotEmpty) resolvedScope = host;
+          final payload = await appService.getAppIconPayload(id);
+          if (payload != null && payload.bytes.isNotEmpty) {
+            bytes = payload.bytes;
+            resolvedScope = payload.panelScope;
+          }
         }
-      } catch (_) {}
+      } catch (error, stackTrace) {
+        appLogger.dWithPackage(
+          _logPackage,
+          '按应用标识读取图标失败，使用占位图标',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
 
       if (bytes != null && bytes.isNotEmpty) {
         final effectiveScope = panelScope == 'default' && resolvedScope != null
@@ -218,7 +232,14 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
           setState(() => _iconBytes = bytes);
         }
       }
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      appLogger.dWithPackage(
+        _logPackage,
+        '加载应用图标失败，使用占位图标',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   @override
@@ -229,7 +250,7 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
       if (widget.iconUrl!.startsWith('http://') ||
           widget.iconUrl!.startsWith('https://')) {
         return ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(_effectiveRadius),
           child: Image.network(
             widget.iconUrl!,
             width: widget.size,
@@ -243,8 +264,7 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
 
     if (_iconBytes != null) {
       return ClipRRect(
-        borderRadius:
-            BorderRadius.circular(8), // Optional: rounded corners for icon
+        borderRadius: BorderRadius.circular(_effectiveRadius),
         child: Image.memory(
           _iconBytes!,
           width: widget.size,
@@ -264,21 +284,22 @@ class _AppIconState extends State<AppIcon> with AutomaticKeepAliveClientMixin {
   Widget _buildDefaultIcon() {
     final name = widget.app?.name ?? widget.appKey ?? '?';
     final letter = name.isNotEmpty ? name.substring(0, 1).toUpperCase() : '?';
+    final scheme = Theme.of(context).colorScheme;
 
     return Container(
       width: widget.size,
       height: widget.size,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        color: scheme.secondaryContainer.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(_effectiveRadius),
       ),
       alignment: Alignment.center,
       child: Text(
         letter,
         style: TextStyle(
-          fontSize: widget.size * 0.5,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.bold,
+          fontSize: widget.size * 0.45,
+          color: scheme.onSecondaryContainer,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

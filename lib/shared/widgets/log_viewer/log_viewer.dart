@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'log_viewer_controller.dart';
@@ -80,11 +81,16 @@ class _LogViewerState extends State<LogViewer> {
 
   void _scrollToBottom() {
     if (!_scrollController.hasClients) return;
-    _scrollController.animateTo(
-      _scrollController.position.maxScrollExtent,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
-    );
+    final target = _scrollController.position.maxScrollExtent;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scrollController.jumpTo(target);
+    } else {
+      _scrollController.animateTo(
+        target,
+        duration: AppDesignTokens.motionNormal,
+        curve: AppDesignTokens.motionStandard,
+      );
+    }
     if (!_isAutoScrolling) {
       setState(() => _isAutoScrolling = true);
     }
@@ -140,15 +146,14 @@ class _LogViewerState extends State<LogViewer> {
                       Expanded(
                         child: Builder(
                           builder: (context) {
+                            final l10n = AppLocalizations.of(context);
                             if (controller.filteredLogs.isEmpty) {
                               return Center(
                                 child: Text(
                                   controller.searchQuery.isEmpty
                                       ? (widget.emptyMessage ??
-                                          AppLocalizations.of(context)
-                                              .logNoLogs)
-                                      : AppLocalizations.of(context)
-                                          .logNoMatches,
+                                          l10n.logNoLogs)
+                                      : l10n.logNoMatches,
                                   style: TextStyle(
                                       color: colorScheme.onSurfaceVariant),
                                 ),
@@ -174,9 +179,10 @@ class _LogViewerState extends State<LogViewer> {
 
                             // scrollPage mode: let the parent handle horizontal
                             // scrolling so all lines scroll in sync.
+                            Widget viewport = listView;
                             if (controller.settings.viewMode ==
                                 LogViewMode.scrollPage) {
-                              return Scrollbar(
+                              viewport = Scrollbar(
                                 controller: _horizontalScrollController,
                                 thumbVisibility: true,
                                 trackVisibility: true,
@@ -192,7 +198,12 @@ class _LogViewerState extends State<LogViewer> {
                               );
                             }
 
-                            return listView;
+                            // 日志视口是滚动区域，读屏需要知道这是日志内容区。
+                            return Semantics(
+                              container: true,
+                              label: l10n.commonLogs,
+                              child: viewport,
+                            );
                           },
                         ),
                       ),

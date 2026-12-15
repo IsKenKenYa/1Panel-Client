@@ -33,16 +33,20 @@ const Set<String> _legacyRawDialogFiles = <String>{};
 
 const Set<String> _legacyRawScaffoldMessengerFiles = <String>{};
 
-const Set<String> _legacyOversizedFiles = <String>{
-  'lib/core/channel/native_channel_write_handlers.dart',
-};
+const Set<String> _legacyOversizedFiles = <String>{};
 
 const Set<String> _legacyDirectApiImportFiles = <String>{};
 
+/// 语义状态色必须走 AppDesignTokens 或 ColorScheme；仅主题种子色板与图表参考线序列保留 Material 命名色。
+const Set<String> _rawStatusColorAllowedFiles = <String>{
+  'lib/features/settings/pages/theme_settings_page.dart',
+  'lib/features/monitoring/widgets/monitor_chart.dart',
+};
+
 const Map<String, int> _rawUiBaselineCeilings = <String, int>{
-  'Card(': 147,
-  'ListTile(': 147,
-  'Scaffold(': 112,
+  'Card(': 40,
+  'ListTile(': 82,
+  'Scaffold(': 104,
 };
 
 final RegExp _rawDialogPattern = RegExp(
@@ -56,7 +60,13 @@ final RegExp _repoDirectHttpPattern = RegExp(r'\bclient\.(?:get|post|put|delete)
 final RegExp _rawCardPattern = RegExp(r'\bCard\s*\(');
 final RegExp _rawListTilePattern = RegExp(r'\bListTile\s*\(');
 final RegExp _rawScaffoldPattern = RegExp(r'\bScaffold\s*\(');
+final RegExp _rawStatusColorPattern = RegExp(
+  r'\bColors\.(?:red|green|orange|amber|redAccent|blue|indigo|teal|cyan|lightBlue|lightGreen|lime|yellow|deepOrange|pink|purple|deepPurple|brown|blueGrey|grey)\b',
+);
 final RegExp _directApiImportPattern = RegExp(r'''import\s+['"].*api/v2/''');
+final RegExp _directDioImportPattern = RegExp(
+  r'''import\s+['"]package:dio/dio\.dart['"]''',
+);
 final RegExp _allowedApiLayerFilePattern = RegExp(
   r'(_service|_repository|_provider|_datasource|_controller|_mixin|_provider_[a-z0-9_]+_part)\.dart$',
 );
@@ -127,6 +137,18 @@ void main() {
         }
       }
     }
+
+    if ((path.startsWith('lib/features/') || path.startsWith('lib/pages/')) &&
+        !_rawStatusColorAllowedFiles.contains(path)) {
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (_rawStatusColorPattern.hasMatch(lines[i])) {
+          failures.add(
+            '$path:${i + 1} 禁止直接使用 Material 状态命名色，请改用 AppDesignTokens 或 ColorScheme',
+          );
+        }
+      }
+    }
   }
 
   for (final file in _collectDartFiles(_noRawDioRoots)) {
@@ -158,6 +180,9 @@ void main() {
       if (lines[i].trimLeft().startsWith('//')) continue;
       if (_directApiImportPattern.hasMatch(lines[i])) {
         failures.add('$path:${i + 1} UI 层禁止直接导入 api/v2/，请通过 Service/Repository 访问');
+      }
+      if (_directDioImportPattern.hasMatch(lines[i])) {
+        failures.add('$path:${i + 1} UI 层禁止直接导入 package:dio/dio.dart，请通过 Service/Repository 访问');
       }
     }
   }

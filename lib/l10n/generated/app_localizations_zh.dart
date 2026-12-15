@@ -39,6 +39,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonMore => '更多';
 
   @override
+  String commonActionsMenu(String target) {
+    return '$target 的操作';
+  }
+
+  @override
   String get commonAdd => '添加';
 
   @override
@@ -186,6 +191,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get websitesSetGroupAction => '设置分组';
 
   @override
+  String get websitesSetHttpsAction => '设置 HTTPS';
+
+  @override
   String get websitesLifecycleCreateTitle => '创建网站';
 
   @override
@@ -279,6 +287,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get websitesTabRewrite => '伪静态';
+
+  @override
+  String get websitesCustomRewriteSave => '保存为自定义伪静态';
+
+  @override
+  String get websitesCustomRewriteDelete => '删除自定义伪静态';
+
+  @override
+  String get websitesCrossSiteProtection => '防跨站攻击';
+
+  @override
+  String get websitesComposerTitle => '执行 Composer';
+
+  @override
+  String get websitesComposerCommand => '执行参数';
+
+  @override
+  String get websitesComposerExtCommand => '附加参数';
+
+  @override
+  String get websitesComposerUser => '执行用户';
+
+  @override
+  String get websitesComposerDir => '执行目录';
 
   @override
   String get websitesTabProxy => '反向代理';
@@ -566,6 +598,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get websitesSslUploadTypeLocal => '本地路径';
+
+  @override
+  String get websitesSslUploadTypeFile => '上传文件';
+
+  @override
+  String get websitesSslCertificateFileLabel => '选择证书文件';
+
+  @override
+  String get websitesSslPrivateKeyFileLabel => '选择私钥文件';
 
   @override
   String get websitesSslUploadTypeDeviceFiles => '设备文件';
@@ -1387,6 +1428,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseOverviewTitle => '概览';
 
   @override
+  String get databaseGrantedUsersTitle => '授权用户';
+
+  @override
+  String get databaseGrantedUsersEmpty => '该数据库没有授权用户';
+
+  @override
   String get databaseConfigTitle => '配置文件';
 
   @override
@@ -1442,6 +1489,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get databaseRedisConfigTitle => 'Redis 配置';
+
+  @override
+  String get databaseRedisCliTitle => 'Redis 命令行';
+
+  @override
+  String get databaseRedisCliInstalled => 'Redis 命令行已就绪';
+
+  @override
+  String get databaseRedisCliMissing => 'Redis 命令行未安装';
+
+  @override
+  String get databaseRedisCliInstall => '安装';
 
   @override
   String get databaseRedisTimeoutLabel => '超时时间';
@@ -1686,6 +1745,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get firewallToggleStrategyAction => '切换策略';
+
+  @override
+  String firewallRuleActionsMenu(String target) {
+    return '规则操作：$target';
+  }
 
   @override
   String get firewallOperationConfirmTitle => '确认防火墙变更';
@@ -2002,7 +2066,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesCompressFailed => '压缩失败';
 
   @override
+  String get filesCompressing => '正在压缩文件，可在提示条中取消。';
+
+  @override
   String get filesExtractFailed => '解压失败';
+
+  @override
+  String get filesDecompressing => '正在解压文件，可在提示条中取消。';
 
   @override
   String get filesCreateFailed => '创建失败';
@@ -2020,6 +2090,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filesDownloadCancelled => '下载已取消';
+
+  @override
+  String get filesDownloadDirectoryUnsupported => '目录不支持下载';
 
   @override
   String get filesMoveSuccess => '移动成功';
@@ -2595,10 +2668,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutProjectSummary =>
-      'KenPanel 是用于管理 1Panel 服务器的第三方客户端，支持多环境统一管理。';
+      'KenPanel 是面向 1Panel、DPanel 等主流 Linux 面板的第三方跨平台客户端，支持多环境统一管理并持续扩展社区面板适配。';
 
   @override
-  String get aboutProjectFeatureList => '核心能力：多服务器管理、文件与网站操作、终端访问、运行状态监控。';
+  String get aboutProjectFeatureList => '核心能力：多服务器管理、容器与文件操作、网站管理、终端访问、运行状态监控。';
 
   @override
   String get aboutFeedbackAction => '打开 GitHub Issues';
@@ -2869,12 +2942,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appLockRelockAfterMinutes => '后台停留后重新上锁';
 
   @override
+  String get appLockRelockAfterMinutesDesc => '回到前台后再次验证身份的时间';
+
+  @override
+  String get appLockBehaviorSection => '锁定行为';
+
+  @override
   String appLockRelockAfterMinutesOption(int minutes) {
     return '$minutes 分钟';
   }
 
   @override
   String get appLockProtectedModules => '受保护模块';
+
+  @override
+  String get appLockProtectedModulesDesc => '选择需要再次验证身份的功能模块';
 
   @override
   String get appLockSelectAll => '全选';
@@ -3589,6 +3671,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String get panelSettingsBindAddress => '绑定地址';
 
   @override
+  String get panelSettingsAccessTitle => '面板访问';
+
+  @override
+  String get panelSettingsPortEditTitle => '修改监听端口';
+
+  @override
+  String get panelSettingsPortField => '新端口';
+
+  @override
+  String get panelSettingsPortInvalid => '请输入 1 到 65535 之间的端口';
+
+  @override
+  String get panelSettingsBindEditTitle => '修改绑定地址';
+
+  @override
+  String get panelSettingsBindField => '绑定地址';
+
+  @override
+  String get panelSettingsBindHint => '留空表示监听所有网卡';
+
+  @override
+  String get fileHistorySettingsTitle => '文件版本历史';
+
+  @override
+  String get fileHistorySettingsEnable => '保留文件历史版本';
+
+  @override
+  String get fileHistorySettingsMaxPerPath => '每个路径的版本数';
+
+  @override
+  String get fileHistorySettingsDiskQuota => '磁盘配额';
+
+  @override
+  String get fileHistorySettingsMaxPerPathLabel => '每个路径的版本数';
+
+  @override
+  String get fileHistorySettingsDiskQuotaLabel => '磁盘配额（MB）';
+
+  @override
+  String get fileHistorySettingsInvalidNumber => '请输入范围内的整数';
+
+  @override
+  String get terminalSettingsAiTitle => 'AI 助手';
+
+  @override
+  String get terminalSettingsAiEnable => '启用 AI 助手';
+
+  @override
+  String get terminalSettingsAiAccount => 'AI 账户';
+
+  @override
+  String get terminalSettingsAiAccountField => 'AI 账户 ID';
+
+  @override
+  String get terminalSettingsAiPrefix => '命令前缀';
+
+  @override
+  String get terminalSettingsAiPrefixField => 'AI 命令前追加的前缀';
+
+  @override
+  String get terminalSettingsAiRiskCommands => '风险命令';
+
+  @override
+  String get terminalSettingsAiRiskCommandsField => '需要确认的命令';
+
+  @override
+  String get filesAiSettingsTitle => '文件 AI 助手';
+
+  @override
+  String get filesAiSettingsEnable => '启用文件 AI 助手';
+
+  @override
+  String get filesAiSettingsAccount => 'AI 账户';
+
+  @override
+  String get filesAiSettingsAccountField => 'AI 账户 ID';
+
+  @override
+  String get terminalSettingsTestSavedConnection => '测试已保存的连接';
+
+  @override
+  String get terminalSettingsConnectionOk => '本地连接可用';
+
+  @override
+  String get terminalSettingsConnectionFailed => '本地连接失败';
+
+  @override
   String get panelSettingsInterface => '界面设置';
 
   @override
@@ -3990,6 +4159,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get proxySettingsEnable => '启用代理';
 
   @override
+  String get proxySettingsConnectionSection => '代理服务器';
+
+  @override
   String get proxySettingsType => '代理类型';
 
   @override
@@ -4219,6 +4391,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filesEncodingConvert => '转换编码';
+
+  @override
+  String get filesConvertLogs => '转换记录';
+
+  @override
+  String get filesConvertLogsEmpty => '没有转换记录';
 
   @override
   String get filesEncodingFrom => '源编码';
@@ -4550,7 +4728,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appStoreUpdate => '更新';
 
   @override
+  String get appStoreUpdatable => '可更新';
+
+  @override
+  String get appStoreUpdatesEmptyTitle => '暂无可更新应用';
+
+  @override
+  String get appStoreUpdatesEmptyDesc => '所有已安装应用均为最新版本。';
+
+  @override
+  String get appStoreAllCategories => '全部';
+
+  @override
+  String get appDetailSpecsTitle => '应用规格';
+
+  @override
+  String get appDetailKeyLabel => '应用标识';
+
+  @override
+  String get appDetailArchLabel => '支持架构';
+
+  @override
+  String get appDetailMemoryLabel => '建议内存';
+
+  @override
+  String get appDetailGpuLabel => 'GPU 支持';
+
+  @override
+  String get appDetailLatestVersionLabel => '最新版本';
+
+  @override
+  String get appDetailWebsiteLabel => '官网';
+
+  @override
+  String get appDetailGithubLabel => 'GitHub';
+
+  @override
+  String get appDetailSupported => '支持';
+
+  @override
+  String get appDetailUnsupported => '不支持';
+
+  @override
   String get appStoreSearchHint => '搜索应用';
+
+  @override
+  String get appMoveToTop => '置顶显示';
 
   @override
   String get appStoreSync => '同步应用';
@@ -4689,7 +4912,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appUpdate => '更新';
 
   @override
-  String get appUpdateTitle => '更新应用';
+  String get appUpdateTitle => '软件更新';
 
   @override
   String appUpdateConfirm(String app, String version) {
@@ -4948,6 +5171,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get containerBuildTagsHelper => '每行一个值';
 
   @override
+  String get containerBuildName => '镜像名称';
+
+  @override
+  String get containerBuildDockerfileSource => 'Dockerfile 来源';
+
+  @override
+  String get containerBuildSourceEdit => '编辑内容';
+
+  @override
+  String get containerBuildSourcePath => '选择路径';
+
+  @override
+  String get containerBuildDockerfileContent => 'Dockerfile 内容';
+
+  @override
   String get containerActionSave => '保存';
 
   @override
@@ -5029,6 +5267,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get containerImageLoadPath => '镜像文件路径';
+
+  @override
+  String get containerImageRepo => '镜像仓库';
+
+  @override
+  String get containerImageRepoEmpty => '没有可用的镜像仓库';
+
+  @override
+  String get containerImageTagName => '镜像标签';
+
+  @override
+  String get containerImageTags => '目标标签（逗号分隔）';
+
+  @override
+  String get containerPushTargetName => '目标名称';
+
+  @override
+  String get containerSaveName => '文件名';
 
   @override
   String get containerTagLabel => '目标镜像';
@@ -5121,6 +5377,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String orchestrationComposeCleanLogConfirm(String name) {
     return '确定清理 $name 的日志吗？';
   }
+
+  @override
+  String get orchestrationComposePin => '置顶编排';
+
+  @override
+  String get orchestrationComposeUnpin => '取消置顶';
 
   @override
   String get orchestrationComposeDelete => '删除编排';
@@ -5692,6 +5954,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolboxDeviceSwap => 'Swap';
 
   @override
+  String get toolboxDeviceSwapNewEntry => '新建交换分区';
+
+  @override
   String get toolboxDeviceTimeLabel => '本地时间';
 
   @override
@@ -5720,6 +5985,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cronjobsGroupFilterAction => '按分组筛选';
+
+  @override
+  String get cronjobsMoveGroup => '移入分组';
 
   @override
   String get cronjobsEmptyTitle => '暂无计划任务';
@@ -6236,6 +6504,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupRecordsFilterAction => '筛选';
+
+  @override
+  String get backupRecordsRunAction => '立即备份';
+
+  @override
+  String backupRecordsRunConfirmMessage(String type, String name) {
+    return '备份类型 $type，名称 $name？';
+  }
+
+  @override
+  String get backupRecordsEditDescriptionAction => '编辑备注';
+
+  @override
+  String get backupRecordsEditDescriptionTitle => '编辑备份备注';
+
+  @override
+  String get backupRecordsDescriptionLabel => '备注';
 
   @override
   String backupRecordsDeleteConfirm(String name) {
@@ -7864,6 +8149,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentsDeleteConfirm => '确定要删除此项吗？';
 
   @override
+  String aiAgentsDeleteWithDependencies(Object items) {
+    return '该智能体还有 $items，删除会一并移除。确认继续？';
+  }
+
+  @override
+  String get aiAgentsMoreActions => '更多操作';
+
+  @override
+  String get aiAgentsUnbindWebsite => '解绑网站';
+
+  @override
+  String get aiAgentsUnbindWebsiteConfirm => '解除这个智能体与网站的绑定？';
+
+  @override
+  String get aiAgentSkillsTitle => '已安装技能';
+
+  @override
+  String get aiAgentSkillsEmpty => '没有已安装技能';
+
+  @override
+  String get aiAgentSkillsUninstall => '卸载技能';
+
+  @override
+  String get aiAgentSkillsUninstallConfirm => '从这个智能体卸载该技能？';
+
+  @override
   String get aiAgentsNoAgents => '暂无 Agent';
 
   @override
@@ -8598,6 +8909,255 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAgentsTitle => 'AI 智能体';
 
   @override
+  String get aiHermesSessionsTitle => '聊天会话';
+
+  @override
+  String get aiHermesSessionsEmpty => '没有聊天会话';
+
+  @override
+  String get aiHermesSessionsRename => '重命名会话';
+
+  @override
+  String get aiHermesSessionsTitleField => '会话标题';
+
+  @override
+  String get aiHermesSessionsDeleteConfirm => '删除这个聊天会话？';
+
+  @override
+  String get aiAgentsResetToken => '重置令牌';
+
+  @override
+  String get aiAgentsResetTokenConfirmMessage => '现有令牌会立即失效，确认继续？';
+
+  @override
+  String get aiAgentsModelConfig => '模型配置';
+
+  @override
+  String get aiAgentsModelConfigAccount => '选择 AI 账户';
+
+  @override
+  String get aiAgentsModelConfigModel => '选择模型';
+
+  @override
+  String get aiAgentsModelConfigNoAccounts => '没有可用的 AI 账户';
+
+  @override
+  String get aiAgentsModelConfigNoModels => '该账户没有可用模型';
+
+  @override
+  String get aiAccountModelsTitle => '账户模型';
+
+  @override
+  String get aiAccountModelsEmpty => '该账户没有模型';
+
+  @override
+  String get aiAccountModelsAdd => '新增模型';
+
+  @override
+  String get aiAccountModelsEdit => '编辑模型';
+
+  @override
+  String get aiAccountModelsDeleteConfirm => '从账户中移除这个模型？';
+
+  @override
+  String get aiAccountModelFieldId => '模型 ID';
+
+  @override
+  String get aiAccountModelFieldName => '显示名称';
+
+  @override
+  String get aiAccountModelFieldRequired => '不能为空';
+
+  @override
+  String get aiAccountModelFieldContextWindow => '上下文窗口';
+
+  @override
+  String get aiAccountModelFieldMaxTokens => '最大 token';
+
+  @override
+  String get aiAccountModelFieldInput => '输入类型（逗号分隔）';
+
+  @override
+  String get aiAccountModelFieldReasoning => '推理模式';
+
+  @override
+  String get aiAgentChannelsTitle => '智能体渠道';
+
+  @override
+  String get aiAgentChannelsFeishu => '飞书';
+
+  @override
+  String get aiAgentChannelsTelegram => 'Telegram';
+
+  @override
+  String get aiAgentChannelsEnabled => '已启用';
+
+  @override
+  String get aiAgentChannelsDisabled => '未启用';
+
+  @override
+  String get aiAgentChannelsDmPolicy => '私聊策略';
+
+  @override
+  String get aiAgentChannelsBotName => '机器人名称';
+
+  @override
+  String get aiAgentChannelsAppId => '应用 ID';
+
+  @override
+  String get aiAgentChannelsAppSecret => '应用密钥';
+
+  @override
+  String get aiAgentChannelsBotToken => '机器人令牌';
+
+  @override
+  String get aiAgentChannelsProxy => '代理地址';
+
+  @override
+  String get aiAgentChannelsDiscord => 'Discord';
+
+  @override
+  String get aiAgentChannelsWecom => '企业微信';
+
+  @override
+  String get aiAgentChannelsDingTalk => '钉钉';
+
+  @override
+  String get aiAgentChannelsQQBot => 'QQ 机器人';
+
+  @override
+  String get aiAgentChannelsGroupPolicy => '群聊策略';
+
+  @override
+  String get aiAgentChannelsAllowFrom => '允许的私聊用户';
+
+  @override
+  String get aiAgentChannelsGroupAllowFrom => '允许的群聊用户';
+
+  @override
+  String get aiAgentChannelsClientId => '客户端 ID';
+
+  @override
+  String get aiAgentChannelsClientSecret => '客户端密钥';
+
+  @override
+  String get aiAgentChannelsBotId => '机器人 ID';
+
+  @override
+  String get aiAgentChannelsSecret => '密钥';
+
+  @override
+  String get aiAgentChannelsWeixin => '微信';
+
+  @override
+  String get aiAgentChannelsWeixinLogin => '扫码登录';
+
+  @override
+  String get aiAgentChannelsWeixinUnbind => '解绑';
+
+  @override
+  String get aiAgentChannelsWeixinUnbindConfirm => '把这个智能体的微信渠道解绑？';
+
+  @override
+  String get aiAgentChannelsInstallPlugin => '安装渠道插件';
+
+  @override
+  String get aiAgentChannelsApprovePairing => '批准配对码';
+
+  @override
+  String get aiAgentChannelsPairingCode => '配对码';
+
+  @override
+  String get aiAgentChannelsAddBot => '添加机器人';
+
+  @override
+  String get aiAgentChannelsEditBot => '编辑机器人';
+
+  @override
+  String get aiAgentChannelsAccountId => '账号标识';
+
+  @override
+  String get aiAgentChannelsDefaultAccount => '默认账号';
+
+  @override
+  String get aiAgentChannelsListHelper => '多项之间用逗号或换行分隔';
+
+  @override
+  String get aiAgentChannelsStreaming => '流式回复';
+
+  @override
+  String get aiAgentChannelsThreadSession => '话题会话';
+
+  @override
+  String get aiAgentChannelsReplyMode => '回复模式';
+
+  @override
+  String get aiAgentChannelsRequireMention => '需要 @ 提及';
+
+  @override
+  String get aiAgentChannelsGroupSessionScope => '群会话粒度';
+
+  @override
+  String get aiAgentChannelsSeparateSession => '按会话分开';
+
+  @override
+  String get aiAgentChannelsSharedMemory => '跨会话共享记忆';
+
+  @override
+  String get aiAgentChannelsAsyncMode => '异步模式';
+
+  @override
+  String get aiAgentChannelsAckText => '确认文案';
+
+  @override
+  String get aiAgentChannelsBots => '机器人';
+
+  @override
+  String get aiAgentChannelsPolicyPairing => '配对';
+
+  @override
+  String get aiAgentChannelsPolicyOpen => '开放';
+
+  @override
+  String get aiAgentChannelsPolicyAllowlist => '白名单';
+
+  @override
+  String get aiAgentChannelsPolicyDisabled => '禁用';
+
+  @override
+  String get aiAgentChannelsMentionTrue => '必须';
+
+  @override
+  String get aiAgentChannelsMentionFalse => '不需要';
+
+  @override
+  String get aiAgentChannelsMentionOpen => '继承';
+
+  @override
+  String get aiAgentChannelsScopeGroup => '群组';
+
+  @override
+  String get aiAgentChannelsScopeGroupSender => '群组加发送者';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopic => '群组加话题';
+
+  @override
+  String get aiAgentChannelsScopeGroupTopicSender => '群组加话题加发送者';
+
+  @override
+  String get aiAgentChannelsStreamOff => '关闭';
+
+  @override
+  String get aiAgentChannelsStreamPartial => '部分';
+
+  @override
+  String get aiAgentChannelsStreamBlock => '整段';
+
+  @override
+  String get aiAgentChannelsStreamProgress => '进度';
+
+  @override
   String get databaseMongodbEmpty => '暂无数据库';
 
   @override
@@ -8655,6 +9215,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dockerConfigTitle => 'Docker 配置';
 
   @override
+  String get dockerAdvancedOptions => '高级选项';
+
+  @override
+  String get dockerLogMaxSize => '日志文件上限';
+
+  @override
+  String get dockerLogMaxFile => '日志保留个数';
+
+  @override
+  String get dockerResourceLimit => '资源限制';
+
+  @override
+  String get dockerRepoSearch => '搜索镜像仓库';
+
+  @override
+  String get dockerRepoStatus => '检查仓库状态';
+
+  @override
+  String get dockerIpv6Option => 'IPv6 选项';
+
+  @override
   String get containerMaintenanceTitle => '容器维护';
 
   @override
@@ -8677,6 +9258,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get containerMaintenancePruneTitle => '清理已停止容器';
+
+  @override
+  String get containerMaintenancePruneDesc => '清理全部已停止的容器以释放磁盘空间。';
 
   @override
   String get containerMaintenancePrune => '清理';
@@ -8751,6 +9335,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolboxSupervisorStatusTitle => 'Supervisor 状态';
+
+  @override
+  String get toolboxSupervisorProcesses => '进程列表';
 
   @override
   String get toolboxSupervisorEmpty => '暂无进程';
@@ -8868,6 +9455,16 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String databaseUserDeleteConfirm(String name) {
     return '删除用户 $name ？';
+  }
+
+  @override
+  String databaseDeleteConfirmMessage(String name) {
+    return '确认删除数据库 $name 吗？此操作不可撤销。';
+  }
+
+  @override
+  String databaseDeleteDependenciesMessage(int count, String names) {
+    return '该数据库有 $count 个依赖对象：$names。删除数据库会一并移除这些依赖。';
   }
 
   @override
@@ -10570,6 +11167,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostRedirectDisable => '禁用';
 
   @override
+  String get hostRedirectDisableConfirmMessage => '禁用重定向 {0}？';
+
+  @override
+  String get hostRedirectDisableConfirmTitle => '禁用重定向';
+
+  @override
   String get hostRedirectDomains => '域名';
 
   @override
@@ -10585,7 +11188,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostRedirectEditTitle => '编辑重定向';
 
   @override
+  String get hostRedirectEnableConfirmMessage => '启用重定向 {0}？';
+
+  @override
+  String get hostRedirectEnableConfirmTitle => '启用重定向';
+
+  @override
   String get hostRedirectEmpty => '暂无重定向规则。';
+
+  @override
+  String get hostRedirectFileEmpty => '重定向源文件为空或无法读取。';
 
   @override
   String get hostRedirectKeep => '保留路径';
@@ -13101,6 +13713,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopQuickPaletteTitle => '快速跳转';
 
   @override
+  String get desktopAlwaysOnTop => '窗口置顶';
+
+  @override
   String get desktopQuickPaletteHint => '搜索模块或服务器';
 
   @override
@@ -13134,6 +13749,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get panelSessionSignInAction => '登录面板账号';
+
+  @override
+  String get panelSessionPasskeyLogin => '使用通行密钥登录';
 
   @override
   String get panelSessionSignOutAction => '结束会话';
@@ -13259,4 +13877,298 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get panelSessionErrMfaVerifyFailed => 'MFA 验证失败';
+
+  @override
+  String get settingsSearchHint => '搜索设置';
+
+  @override
+  String get settingsSearchEmpty => '没有匹配的设置';
+
+  @override
+  String get settingsThemeDisplay => '主题与显示';
+
+  @override
+  String get settingsUpdateTitle => '软件更新';
+
+  @override
+  String get settingsUpdateSubtitleIdle => '未检查更新';
+
+  @override
+  String get settingsUpdateSubtitleChecking => '正在检查更新';
+
+  @override
+  String get settingsUpdateSubtitleLatest => '已是最新版本';
+
+  @override
+  String settingsUpdateSubtitleAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get settingsUpdateSubtitleError => '检查更新失败';
+
+  @override
+  String get settingsTextScale => '字体大小';
+
+  @override
+  String get settingsTextScaleSystem => '跟随系统';
+
+  @override
+  String get settingsTextScaleLarge => '大';
+
+  @override
+  String get settingsTextScaleExtraLarge => '特大';
+
+  @override
+  String get settingsTextScaleDesc => '在系统文字缩放基础上再放大，总缩放上限 2.0 倍';
+
+  @override
+  String get settingsReduceMotion => '减少动画';
+
+  @override
+  String get settingsReduceMotionDesc => '关闭本应用内的过渡与装饰动画';
+
+  @override
+  String get appUpdateCurrentVersion => '当前版本';
+
+  @override
+  String get appUpdateVersionLabel => '版本号';
+
+  @override
+  String get appUpdateStatusTitle => '更新状态';
+
+  @override
+  String get appUpdateSettingsTitle => '更新设置';
+
+  @override
+  String get appUpdateLastChecked => '上次检查';
+
+  @override
+  String get appUpdateReady => '下载完成，可安装';
+
+  @override
+  String get appUpdateLatestVersion => '最新版本';
+
+  @override
+  String get appUpdateCheck => '检查更新';
+
+  @override
+  String get appUpdateChecking => '正在检查...';
+
+  @override
+  String get appUpdateUpToDate => '已是最新版本';
+
+  @override
+  String appUpdateAvailable(String version) {
+    return '发现新版本 $version';
+  }
+
+  @override
+  String get appUpdateDownload => '下载更新';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return '正在下载 $percent%';
+  }
+
+  @override
+  String get appUpdateInstall => '安装更新';
+
+  @override
+  String get appUpdateOpenReleases => '前往 Releases';
+
+  @override
+  String get appUpdateCancel => '取消下载';
+
+  @override
+  String get appUpdateRetry => '重试';
+
+  @override
+  String get appUpdateAutoCheck => '自动检查更新';
+
+  @override
+  String get appUpdateAutoCheckDesc => '每天最多检查一次，仅检查版本，不自动下载';
+
+  @override
+  String get appUpdateWifiOnly => '仅 Wi-Fi 下载';
+
+  @override
+  String get appUpdateWifiOnlyDesc => '使用移动网络时阻止下载安装包';
+
+  @override
+  String get appUpdateWifiRequired => '当前不是 Wi-Fi 网络，已阻止下载';
+
+  @override
+  String get appUpdateNoRelease => '当前渠道暂无可用版本';
+
+  @override
+  String get appUpdateNoAsset => '没有适用于本机架构的安装包';
+
+  @override
+  String get appUpdateNoDigest => '该安装包缺少校验信息，请前往 Releases 下载';
+
+  @override
+  String get appUpdateRateLimited => 'GitHub 请求受限，请稍后再试';
+
+  @override
+  String get appUpdateNetworkError => '检查更新失败，请检查网络';
+
+  @override
+  String get appUpdateDigestMismatch => '安装包校验失败，请重试';
+
+  @override
+  String get appUpdateDownloadFailed => '下载更新失败';
+
+  @override
+  String get appUpdatePermissionDenied => '未授予安装权限，请在系统设置中允许安装应用';
+
+  @override
+  String get appUpdateInstallFailed => '无法启动系统安装器';
+
+  @override
+  String get appUpdateInstallerOpened => '已打开系统安装器，请按提示完成安装';
+
+  @override
+  String get appUpdateUnsupported => '当前平台请前往 Releases 下载';
+
+  @override
+  String get appUpdateNotesTitle => '更新说明';
+
+  @override
+  String get appUpdateNotesEmpty => '暂无更新说明';
+
+  @override
+  String get appUpdateReleaseDate => '发布时间';
+
+  @override
+  String get appUpdateAssetSize => '安装包大小';
+
+  @override
+  String get appUpdateChannel => '发布渠道';
+
+  @override
+  String get appUpdatePlatform => '运行平台';
+
+  @override
+  String get appUpdateAbi => '本机架构';
+
+  @override
+  String get appUpdateBuildNumber => '构建号';
+
+  @override
+  String get appUpdateCheckFailed => '检查失败';
+
+  @override
+  String get appUpdateNotesAction => '查看更新说明';
+
+  @override
+  String get appUpdateCanceled => '已取消下载';
+
+  @override
+  String get aboutBuildLocalValue => '本地构建（未注入）';
+
+  @override
+  String get aboutPlatformLabel => '运行平台';
+
+  @override
+  String get aboutAbiLabel => '本机架构';
+
+  @override
+  String get aboutUpdateSectionTitle => '软件更新';
+
+  @override
+  String get aboutUpdateCheckAction => '检查更新';
+
+  @override
+  String get aboutUpdateDetailsAction => '查看详情';
+
+  @override
+  String get aboutUpdateLatest => '已是最新版本';
+
+  @override
+  String aboutUpdateAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get aboutUpdateChecking => '正在检查...';
+
+  @override
+  String get aboutUpdateError => '检查失败';
+
+  @override
+  String get settingsUpdateCacheTitle => '更新安装包';
+
+  @override
+  String get settingsUpdateCacheDesc => '已下载的更新安装包';
+
+  @override
+  String get settingsUpdateCacheClear => '清理更新安装包';
+
+  @override
+  String get settingsUpdateCacheEmpty => '暂无更新安装包';
+
+  @override
+  String get settingsUpdateCacheCleared => '已清理更新安装包';
+
+  @override
+  String settingsUpdateCacheSize(String size) {
+    return '占用 $size';
+  }
+
+  @override
+  String get settingsAppLockOn => '已开启';
+
+  @override
+  String get settingsAppLockOff => '未开启';
+
+  @override
+  String settingsAppLockRelockMinutes(int minutes) {
+    return '自动锁定 $minutes 分钟';
+  }
+
+  @override
+  String get settingsCurrentPanel => '当前面板设置';
+
+  @override
+  String get toolboxSystemTitle => '系统清理';
+
+  @override
+  String get toolboxSystemIntro => '扫描主机并清理选中项';
+
+  @override
+  String get toolboxSystemCleanable => '可清理项';
+
+  @override
+  String get toolboxSystemScan => '重新扫描';
+
+  @override
+  String get toolboxSystemClean => '清理选中项';
+
+  @override
+  String get toolboxSystemLogs => '清理历史';
+
+  @override
+  String get toolboxSystemScanSubmitted => '扫描任务已提交';
+
+  @override
+  String get toolboxSystemCleanSubmitted => '清理任务已提交';
+
+  @override
+  String get toolboxDeviceSaveRawConfig => '按原文保存';
+
+  @override
+  String get toolboxFail2banSaveRawConfig => '按原文保存';
+
+  @override
+  String get toolboxFtpLogs => 'FTP 日志';
+
+  @override
+  String get toolboxClamUpdateStatus => '更新状态';
+
+  @override
+  String get toolboxProcessFileRead => '读取进程文件';
+
+  @override
+  String get sshLogsClean => '清理登录日志';
 }

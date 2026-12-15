@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart';
+import 'package:onepanel_client/core/services/backups/backup_account_service.dart';
 import 'package:onepanel_client/features/backups/pages/backup_accounts_page.dart';
 import 'package:onepanel_client/features/backups/providers/backup_accounts_provider.dart';
-import 'package:onepanel_client/features/backups/services/backup_account_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -39,7 +39,9 @@ void main() {
   testWidgets('BackupAccountsPage renders account card', (tester) async {
     final service = _MockBackupAccountService();
     when(() => service.searchAccounts(
-        keyword: any(named: 'keyword'), type: any(named: 'type'))).thenAnswer(
+        keyword: any(named: 'keyword'),
+        type: any(named: 'type'),
+        forceRefresh: any(named: 'forceRefresh'))).thenAnswer(
       (_) async => const <BackupAccountInfo>[
         BackupAccountInfo(
           id: 1,
@@ -106,6 +108,8 @@ void main() {
     await tester.pumpAndSettle();
 
     verifyNever(() => service.searchAccounts(
-        keyword: any(named: 'keyword'), type: any(named: 'type')));
+        keyword: any(named: 'keyword'),
+        type: any(named: 'type'),
+        forceRefresh: any(named: 'forceRefresh')));
   });
 }

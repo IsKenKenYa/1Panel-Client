@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
 
@@ -9,16 +10,15 @@ import 'package:onepanel_client/core/utils/keyboard_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/website_group_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_list_bottom_padding.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 
 import '../providers/websites_provider.dart';
-import 'package:onepanel_client/shared/widgets/operations/partial_error_toast_listener.dart';
-import 'package:onepanel_client/shared/widgets/operations/module_empty_state_widget.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import '../../../shared/state/selection_controller.dart';
-import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
+import '../widgets/website_batch_https_form.dart';
 import '../widgets/website_list_controls_widget.dart';
 import '../widgets/website_list_helpers.dart';
 import '../widgets/website_list_item_card_widget.dart';
@@ -180,12 +180,15 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
             hasCachedData: data.websites.isNotEmpty,
             onRetry: provider.loadWebsites,
             child: RefreshIndicator(
-            onRefresh: provider.refresh,
-            child: ListView.separated(
-              padding: AppDesignTokens.cardPadding +
-                  shellListBottomPadding(context),
-              itemCount: data.websites.isEmpty ? 3 : data.websites.length + 2,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              onRefresh: provider.refresh,
+              child: AdaptiveWidthContainer(
+                maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
+                child: ListView.separated(
+                  padding: AppDesignTokens.cardPadding +
+                      shellListBottomPadding(context),
+                  itemCount:
+                      data.websites.isEmpty ? 3 : data.websites.length + 2,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return WebsitesStatsCard(stats: data.stats);
@@ -244,6 +247,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                     },
                     onBatchSetGroup: () =>
                         _selectBatchGroup(context, data.groups),
+                    onBatchSetHttps: () => _batchSetHttps(context),
                   );
                 }
                 if (data.websites.isEmpty) {
@@ -335,6 +339,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                 return content;
               },
             ),
+              ),
           ),
           );
         },
@@ -438,6 +443,29 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
     final ok = await context.read<WebsitesProvider>().batchOperate(
           ids: _selection.toList(),
           action: action,
+        );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.websitesOperateSuccess);
+      setState(() => _selection.clear());
+    } else {
+      SnackBarUtils.showError(context, context.l10n.websitesOperateFailed);
+    }
+  }
+
+  Future<void> _batchSetHttps(BuildContext context) async {
+    if (!_selection.hasSelection) return;
+    final result = await showAdaptiveFormPanel<
+        ({bool enable, int? sslId, String httpConfig})>(
+      context,
+      builder: (_) => const WebsiteBatchHttpsForm(),
+    );
+    if (result == null || !context.mounted) return;
+    final ok = await context.read<WebsitesProvider>().batchSetHttps(
+          ids: _selection.toList(),
+          sslId: result.sslId,
+          enable: result.enable,
+          httpConfig: result.httpConfig,
         );
     if (!context.mounted) return;
     if (ok) {

@@ -2,8 +2,6 @@ import 'package:dio/dio.dart';
 
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
-import '../../data/models/common_models.dart';
-import '../../data/models/container_models.dart';
 import '../../data/models/file_models.dart';
 import 'api_response_parser.dart';
 
@@ -23,7 +21,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileSearchResponse.fromJson(response.data as Map<String, dynamic>),
+      data: FileSearchResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -40,8 +40,9 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/search'),
       data: request.toJson(),
     );
-    final fileResponse =
-        FileSearchResponse.fromJson(response.data as Map<String, dynamic>);
+    final fileResponse = FileSearchResponse.fromJson(
+      ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+    );
     return Response(
       data: fileResponse.items,
       statusCode: response.statusCode,
@@ -156,15 +157,6 @@ class FileV2Api {
     );
   }
 
-  /// 下载文件 (POST 方法，兼容旧版本)
-  @Deprecated('Use downloadFile with path parameter instead')
-  Future<Response<void>> downloadFileWithRequest(FileDownload request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/files/download'),
-      data: request.toJson(),
-    );
-  }
-
   /// 获取文件内容
   ///
   /// 获取指定文件的内容
@@ -232,12 +224,6 @@ class FileV2Api {
     );
   }
 
-  /// 解压文件 (兼容旧方法名)
-  @Deprecated('Use decompressFile instead')
-  Future<Response> extractFile(FileExtract request) async {
-    return decompressFile(request);
-  }
-
   /// 更新文件权限模式
   ///
   /// 更新指定文件的权限模式
@@ -258,18 +244,6 @@ class FileV2Api {
   Future<Response<void>> updateFileOwner(FileOwnerChange request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/files/owner'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 批量删除文件
-  ///
-  /// 批量删除文件或目录
-  /// @param request 批量删除请求
-  /// @return 删除结果
-  Future<Response<void>> batchDeleteFiles(FileBatchOperate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/files/batch/del'),
       data: request.toJson(),
     );
   }
@@ -297,26 +271,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileCheckResult.fromJson(response.data as Map<String, dynamic>),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 分块下载文件
-  ///
-  /// 分块下载大文件
-  /// @param request 分块下载请求
-  /// @return 分块内容
-  Future<Response<FileChunkData>> chunkDownload(
-      FileChunkDownload request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/files/chunkdownload'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: FileChunkData.fromJson(response.data as Map<String, dynamic>),
+      data: FileCheckResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -403,10 +360,14 @@ class FileV2Api {
       data: request.toJson(),
     );
     final files = ApiResponseParser.asList(response.data, nestedItemsKey: 'items')
-        .map((item) => FileInfo.fromJson({
-              ...item as Map<String, dynamic>,
-              if (item['id'] != null) 'favoriteID': item['id'],
-            }))
+        .whereType<Map>()
+        .map((raw) {
+          final item = Map<String, dynamic>.from(raw);
+          return FileInfo.fromJson({
+            ...item,
+            if (item['id'] != null) 'favoriteID': item['id'],
+          });
+        })
         .toList();
     return Response(
       data: files,
@@ -458,10 +419,10 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/read/$type'),
       data: request.toJson(),
     );
-    final wrapper = response.data ?? const <String, dynamic>{};
-    final data = wrapper['data'] as Map<String, dynamic>? ?? wrapper;
     return Response<FileReadByLineResponse>(
-      data: FileReadByLineResponse.fromJson(data),
+      data: FileReadByLineResponse.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -475,25 +436,6 @@ class FileV2Api {
   Future<Response<void>> clearRecycleBin() async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/files/recycle/clear'),
-    );
-  }
-
-  /// 减少回收站
-  ///
-  /// 减少回收站大小（删除最旧的文件）
-  /// @param request 减少请求
-  /// @return 减少结果
-  Future<Response<FileRecycleResult>> reduceRecycleBin(
-      FileRecycleReduce request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/files/recycle/reduce'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: FileRecycleResult.fromJson(response.data as Map<String, dynamic>),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
     );
   }
 
@@ -520,31 +462,17 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/recycle/search'),
       data: request.toJson(),
     );
-    final data = response.data;
-    List<FileInfo> files = [];
-    if (data is List) {
-      files = data
-          .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } else if (data is Map<String, dynamic>) {
-      final dataWrapper = data['data'];
-      if (dataWrapper is Map<String, dynamic>) {
-        final itemsRaw = dataWrapper['items'];
-        if (itemsRaw is List) {
-          files = itemsRaw
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-      if (files.isEmpty) {
-        final itemsRaw = data['items'] ?? data['files'];
-        if (itemsRaw is List) {
-          files = itemsRaw
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-    }
+    final items = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    );
+    final resolved = items.isNotEmpty
+        ? items
+        : ApiResponseParser.asList(response.data, nestedItemsKey: 'files');
+    final files = resolved
+        .whereType<Map>()
+        .map((item) => FileInfo.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
     return Response(
       data: files,
       statusCode: response.statusCode,
@@ -596,7 +524,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileSizeInfo.fromJson(response.data as Map<String, dynamic>),
+      data: FileSizeInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -666,34 +596,13 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/upload/search'),
       data: request.toJson(),
     );
-    // 处理API返回可能是Map或List的情况
-    final data = response.data;
-    List<FileInfo> files = [];
-    if (data is List) {
-      files = data
-          .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } else if (data is Map<String, dynamic>) {
-      var itemsRaw = data['items'] ?? data['data'];
-
-      if (itemsRaw is List) {
-        files = itemsRaw
-            .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-            .toList();
-      } else if (itemsRaw is Map<String, dynamic>) {
-        // Handle case where items might be wrapped in another object or pagination
-        // Try to find a list inside
-        if (itemsRaw['items'] is List) {
-          files = (itemsRaw['items'] as List)
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        } else if (itemsRaw['data'] is List) {
-          files = (itemsRaw['data'] as List)
-              .map((item) => FileInfo.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-    }
+    final files = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    )
+        .whereType<Map>()
+        .map((item) => FileInfo.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
     return Response(
       data: files,
       statusCode: response.statusCode,
@@ -713,7 +622,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileWgetResult.fromJson(response.data as Map<String, dynamic>),
+      data: FileWgetResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -725,26 +636,6 @@ class FileV2Api {
     return _client.post<void>(
       ApiConstants.buildApiPath('/files/wget/stop'),
       data: request.toJson(),
-    );
-  }
-
-  /// 上传容器文件
-  Future<Response<void>> uploadContainerFile({
-    required String containerId,
-    required String path,
-    required MultipartFile file,
-  }) {
-    final formData = FormData.fromMap(
-      <String, dynamic>{
-        'containerID': containerId,
-        'path': path,
-        'file': file,
-      },
-    );
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/containers/files/upload'),
-      data: formData,
-      options: Options(contentType: 'multipart/form-data'),
     );
   }
 
@@ -824,13 +715,18 @@ class FileV2Api {
   /// 获取文件转换日志
   /// @param request 转换日志请求
   /// @return 转换日志
-  Future<Response<String>> convertFileLog(FileConvertLogRequest request) async {
+  Future<Response<List<FileConvertLogEntry>>> convertFileLog(
+      FileConvertLogRequest request) async {
     final response = await _client.post(
       ApiConstants.buildApiPath('/files/convert/log'),
       data: request.toJson(),
     );
     return Response(
-      data: response.data?.toString() ?? '',
+      data: ApiResponseParser.asList(response.data, nestedItemsKey: 'items')
+          .whereType<Map>()
+          .map((item) =>
+              FileConvertLogEntry.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -849,7 +745,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: FileDepthSizeInfo.fromJson(response.data as Map<String, dynamic>),
+      data: FileDepthSizeInfo.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -864,20 +762,13 @@ class FileV2Api {
     final response = await _client.post(
       ApiConstants.buildApiPath('/files/mount'),
     );
-    final data = response.data;
-    List<FileMountInfo> mounts = [];
-    if (data is List) {
-      mounts = data
-          .map((item) => FileMountInfo.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } else if (data is Map<String, dynamic>) {
-      final items = data['items'] as List? ?? data['data'] as List?;
-      mounts = items
-              ?.map((item) =>
-                  FileMountInfo.fromJson(item as Map<String, dynamic>))
-              .toList() ??
-          [];
-    }
+    final mounts = ApiResponseParser.asList(
+      response.data,
+      nestedItemsKey: 'items',
+    )
+        .whereType<Map>()
+        .map((item) => FileMountInfo.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
     return Response(
       data: mounts,
       statusCode: response.statusCode,
@@ -929,138 +820,9 @@ class FileV2Api {
       data: request.toJson(),
     );
     return Response(
-      data:
-          FileBatchCheckResult.fromJson(response.data as Map<String, dynamic>),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 搜索容器文件
-  Future<Response<List<ContainerFileInfo>>> searchContainerFiles(
-    ContainerFileRequest request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/files/search'),
-      data: request.toJson(),
-    );
-    final payload = response.data?['data'];
-    final rawItems = switch (payload) {
-      Map<String, dynamic> map => map['items'] as List<dynamic>? ?? const [],
-      List<dynamic> list => list,
-      _ => const <dynamic>[],
-    };
-    return Response<List<ContainerFileInfo>>(
-      data: rawItems
-          .whereType<Map<String, dynamic>>()
-          .map(ContainerFileInfo.fromJson)
-          .toList(growable: false),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取容器文件内容
-  Future<Response<ContainerFileContent>> getContainerFileContent(
-    ContainerFileRequest request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/files/content'),
-      data: request.toJson(),
-    );
-    final data = response.data?['data'] as Map<String, dynamic>? ?? const {};
-    return Response<ContainerFileContent>(
-      data: ContainerFileContent.fromJson(data),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取容器文件大小
-  Future<Response<int>> getContainerFileSize(ContainerFileRequest request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/files/size'),
-      data: request.toJson(),
-    );
-    final raw = response.data?['data'];
-    return Response<int>(
-      data: raw is num ? raw.toInt() : 0,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 删除容器文件
-  Future<Response<void>> deleteContainerFiles(
-    ContainerFileBatchDeleteRequest request,
-  ) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/containers/files/del'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 下载容器文件
-  Future<Response<List<int>>> downloadContainerFile(
-    ContainerFileRequest request,
-  ) async {
-    final response = await _client.post<List<int>>(
-      ApiConstants.buildApiPath('/containers/files/download'),
-      data: request.toJson(),
-      options: Options(responseType: ResponseType.bytes),
-    );
-    return Response<List<int>>(
-      data: response.data ?? const [],
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 读取 Docker daemon.json 文件
-  Future<Response<String>> getContainerDaemonJsonFile() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/daemonjson/file'),
-    );
-    return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 查询备份文件列表
-  Future<Response<List<String>>> listBackupFiles(OperateByID request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/backups/search/files'),
-      data: request.toJson(),
-    );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
-    return Response<List<String>>(
-      data: rawItems.map((dynamic item) => item.toString()).toList(
-            growable: false,
-          ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 查询系统日志文件列表
-  Future<Response<List<String>>> listSystemLogFiles() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/logs/system/files'),
-    );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
-    return Response<List<String>>(
-      data: rawItems.map((dynamic item) => item.toString()).toList(
-            growable: false,
-          ),
+      data: FileBatchCheckResult.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1112,21 +874,6 @@ class FileV2Api {
     final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/files/share/detail'),
       data: {'path': path},
-    );
-    return Response<Map<String, dynamic>>(
-      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// Check share access.
-  Future<Response<Map<String, dynamic>>> checkShare(
-      Map<String, dynamic> request) async {
-    final response = await _client.get<dynamic>(
-      ApiConstants.buildApiPath('/files/share/check'),
-      queryParameters: request,
     );
     return Response<Map<String, dynamic>>(
       data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
@@ -1257,9 +1004,7 @@ class FileV2Api {
       data: request,
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -1272,9 +1017,7 @@ class FileV2Api {
       ApiConstants.buildApiPath('/files/wget/process'),
     );
     return Response<Map<String, dynamic>>(
-      data: response.data is Map
-          ? Map<String, dynamic>.from(response.data as Map)
-          : const <String, dynamic>{},
+      data: ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

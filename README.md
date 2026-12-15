@@ -57,7 +57,7 @@
 
 | Panel | Status | Coverage |
 | --- | --- | --- |
-| 1Panel | Full | Complete V2 API coverage: dashboard, containers, files, websites, apps, databases, AI, firewall, backups, cronjobs, and 34 modules in total |
+| 1Panel | Full | Complete V2 API coverage: dashboard, containers, files, websites, apps, databases, AI, firewall, backups, cronjobs, and 58 V2 API modules in total |
 | DPanel | Basic | Panel overview and container workspace: containers, images, networks, volumes, compose |
 
 Panel adapters are registered under `lib/data/panels/`; adding a panel means implementing `PanelAdapter` and registering it in the `PanelRegistry`. Confirm that the panel exposes the endpoints required by the client before connecting.
@@ -68,7 +68,7 @@ The client adapts 1Panel and DPanel at different depths; the available capabilit
 
 ### 1Panel (Full Adaptation)
 
-1Panel coverage includes **34 modules and 425+ endpoints**.
+1Panel coverage includes **58 V2 API modules and 789 distinct API paths**.
 
 #### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
@@ -144,7 +144,8 @@ The client signs each request with `HMAC-SHA256(apiKey, "1panel:" + timestamp)` 
 - `v*` tags publish stable releases.
 - All tags are created from `dev-v2`.
 - Each tag publishes three `kenpanel-*` APKs split by ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`); the release body is generated from the changelog.
-- Automatic in-app updates are not available in these channels yet.
+- Android supports in-app update checks, downloads the package for the device ABI, verifies its SHA-256 digest, and opens the system installer. Automatic checks can be disabled under "Software update", with an optional Wi-Fi-only download switch.
+- iOS, macOS, Windows, Linux, Web, and HarmonyOS open the Releases page after checking for updates.
 - The official feedback channel is GitHub Issues:
   - [Issues](https://github.com/IsKenKenYa/1Panel-Client/issues)
 
@@ -190,14 +191,13 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 The app uses a Dio-based network layer and routes each panel through `PanelRegistry`: 1Panel uses the signed V2 OpenAPI with HMAC-SHA256, while DPanel uses account login and a session token. Both share retries, timeouts, interceptors, and logging.
 
-### 🎯 **API Implementation Status: Production Ready (425+ Endpoints)**
+### 🎯 **API Implementation Status: Production Ready (789 API Paths)**
 
-After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds:
+After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 844 call sites across 789 distinct paths:
 
 #### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
 - ✅ **App Management** - `app_v2.dart`
-- ✅ **Authentication** - `auth_v2.dart`
 - ✅ **Backup Management** - `backup_account_v2.dart`
 - ✅ **Command Management** - `command_v2.dart`
 - ✅ **Container Management** - `container_v2.dart`, `compose_v2.dart`, `container_log_stream_v2.dart`
@@ -251,7 +251,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Round 2**: Deep module analysis and gap identification
 - ✅ **Round 3**: Final integrity verification - Production ready status confirmed
 - ✅ **Round 4**: OpenAPI V2 specification analysis with 100% coverage verification
-- ✅ **Current Status**: All 34 API modules implemented with 77 data models
+- ✅ **Current Status**: All 58 API modules implemented with 139 data models
 
 ### Network Features
 
@@ -262,25 +262,25 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **DPanel Session**: Account login, access token, safety entrance cookie, and TOTP verification
 - ✅ **API Path Management**: Automatic `/api/v2` prefix handling for 1Panel endpoints
 - ✅ **Constants Management**: Unified API configuration and path management
-- ✅ **Complete Type Safety**: All 425+ endpoints with strongly-typed models
+- ✅ **Complete Type Safety**: All 789 distinct API paths with strongly-typed models
 - ✅ **Unified Architecture**: Consistent patterns across all API clients
 - ✅ **Build Integration**: Automated code generation for models and serialization
 - ✅ **Timeout Management**: Configurable timeouts for all operations
 - ✅ **Multi-server Support**: Manage multiple 1Panel and DPanel instances
-- ✅ **Complete V2 API Coverage**: All documented endpoints across 34 V2 API modules
-- ✅ **Strong-Typed Models**: 77 comprehensive data model files with JSON serialization
+- ✅ **Complete V2 API Coverage**: All documented endpoints across 58 V2 API modules
+- ✅ **Strong-Typed Models**: 139 comprehensive data model files with JSON serialization
 - ✅ **Privacy Protection**: Automatic public IP masking in logs
 
 ### API Integration Status
 
 #### ✅ **Complete Implementation Overview**
-**Total Coverage**: 425+ API endpoints across all functional areas from official 1Panel V2 documentation
+**Total Coverage**: 789 distinct API paths (844 call sites) across all functional areas from official 1Panel V2 documentation
 
-**API Files**: 34 modules with 39 client files and complete implementation
-**Data Models**: 77 comprehensive model files covering all functional areas with JSON serialization
+**API Files**: 58 V2 API modules with 34 client files and complete implementation
+**Data Models**: 139 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
-#### ✅ **Complete API Implementation (All 34 modules)**
+#### ✅ **Complete API Implementation (All 58 V2 API modules)**
 - **AI Management**: Complete Ollama model integration and GPU monitoring
 - **Application Management**: Full app store integration and lifecycle management
 - **Authentication**: Login, logout, and session management
@@ -315,7 +315,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 
 #### 🔧 **Architecture Highlights**
 
-**Complete Data Model Coverage** (77 files):
+**Complete Data Model Coverage** (139 files):
 - `common_models.dart` - Shared models (OperateByID, PageResult, etc.)
 - `ai_models.dart` - AI and Ollama management models
 - `app_models.dart`, `app_config_models.dart`, `app_store_models.dart` - Application management
@@ -396,7 +396,7 @@ HarmonyOS environment setup and the Flutter SIG version line are documented in `
 ## 📱 Platform Support
 
 - ✅ **Android**: Full support
-- ✅ **iOS / iPadOS**: Supported (SwiftUI native track + MDUI3)
+- ✅ **iOS / iPadOS**: Supported (iOS 16.0+; SwiftUI native track + MDUI3)
 - ✅ **HarmonyOS**: Supported (via Flutter-OH)
 - ✅ **Windows**: Supported (Fluent native track + MDUI3)
 - ✅ **macOS**: Supported (SwiftUI native track + MDUI3)
@@ -407,10 +407,9 @@ HarmonyOS environment setup and the Flutter SIG version line are documented in `
 
 ```
 lib/
-├── api/v2/              # Type-safe API clients (1Panel V2 APIs) - 34 modules
+├── api/v2/              # Type-safe API clients (1Panel V2 APIs) - 58 V2 API modules
 │   ├── ai_v2.dart       # AI management API ✅
 │   ├── app_v2.dart      # Application management API ✅
-│   ├── auth_v2.dart     # Authentication API ✅
 │   ├── backup_account_v2.dart  # Backup account API ✅
 │   ├── command_v2.dart         # Command management API ✅
 │   ├── compose_v2.dart         # Docker Compose API ✅
@@ -464,7 +463,7 @@ lib/
 │       └── app_localizations.dart   # Localizations ✅
 ├── data/               # Data layer
 │   ├── panels/         # Panel adapters and registry (1Panel, DPanel)
-│   └── models/         # Strong-typed data models (77 files)
+│   └── models/         # Strong-typed data models (139 files)
 │       ├── common_models.dart       # Shared models ✅
 │       ├── ai_models.dart           # AI management models ✅
 │       ├── app_models.dart          # Application models ✅
@@ -479,7 +478,7 @@ lib/
 │       ├── logs_models.dart         # Logging system models ✅
 │       ├── system_group_models.dart # System group models ✅
 │       └── ... (64 other model files) # Complete model coverage
-├── features/           # 34 feature modules
+├── features/           # 32 feature modules
 │   ├── ai/             # AI management (Ollama, MCP servers, agents)
 │   ├── apps/           # App store management
 │   ├── auth/           # Authentication
@@ -547,7 +546,7 @@ flutter build appbundle
 
 ### Code Generation
 
-The project uses Retrofit for type-safe API clients. After modifying API definitions, run:
+The project uses Dio for typed API clients. After modifying JSON model definitions, run:
 
 ```bash
 flutter packages pub run build_runner build
@@ -596,7 +595,7 @@ All network requests go through the shared Dio client:
 ### API Integration
 
 1Panel uses the V2 API and DPanel uses its panel API; `PanelRegistry` keeps the two apart:
-- **Type-safe clients** generated by Retrofit
+- **Type-safe clients** implemented with Dio
 - **1Panel authentication**:
   - Signature: `HMAC-SHA256(apiKey, "1panel:" + timestamp)`
   - Automatic timestamp and signature headers (`1Panel-Token`, `1Panel-Timestamp`)
@@ -639,7 +638,7 @@ All network requests go through the shared Dio client:
 ### Code Quality
 
 - **No print statements**: Uses the unified logging system
-- **Type safety**: Retrofit-generated API clients
+- **Type safety**: Dio-based API clients
 - **Error handling**: Comprehensive exception handling
 - **Testing**: Mockito for testing network operations
 - **Code organization**: Clean architecture with clear separation of concerns

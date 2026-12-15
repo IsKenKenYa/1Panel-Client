@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/data/models/ssl_models.dart';
-import 'package:onepanel_client/features/openresty/services/openresty_service.dart';
+import 'package:onepanel_client/core/services/openresty/openresty_service.dart';
 import 'package:onepanel_client/features/security_gateway/pages/security_gateway_center_page.dart';
 import 'package:onepanel_client/features/security_gateway/providers/security_gateway_center_provider.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';

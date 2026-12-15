@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -21,12 +25,8 @@ void main() {
   });
 
   group('对比两个设置更新接口', () {
-    test('1. 对比 /core/settings/update 和 /settings/update', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('1. 对比 /core/settings/update 和 /settings/update',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -62,12 +62,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('2. 测试 /core/settings/by 接口', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('2. 测试 /core/settings/by 接口', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -100,12 +95,7 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('3. 测试 /settings/get/{key} 接口', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('3. 测试 /settings/get/{key} 接口', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -129,12 +119,8 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('4. 测试所有专门的更新接口', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('4. 测试所有专门的更新接口',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

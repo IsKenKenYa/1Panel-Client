@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'More'**
   String get commonMore;
 
+  /// No description provided for @commonActionsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {target}'**
+  String commonActionsMenu(String target);
+
   /// No description provided for @commonAdd.
   ///
   /// In en, this message translates to:
@@ -452,6 +458,12 @@ abstract class AppLocalizations {
   /// **'Set Group'**
   String get websitesSetGroupAction;
 
+  /// Batch action that sets HTTPS for selected websites
+  ///
+  /// In en, this message translates to:
+  /// **'Set HTTPS'**
+  String get websitesSetHttpsAction;
+
   /// No description provided for @websitesLifecycleCreateTitle.
   ///
   /// In en, this message translates to:
@@ -625,6 +637,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rewrite'**
   String get websitesTabRewrite;
+
+  /// Action that saves the current rewrite content as a custom rewrite
+  ///
+  /// In en, this message translates to:
+  /// **'Save as custom rewrite'**
+  String get websitesCustomRewriteSave;
+
+  /// Action that deletes a custom rewrite
+  ///
+  /// In en, this message translates to:
+  /// **'Delete custom rewrite'**
+  String get websitesCustomRewriteDelete;
+
+  /// Toggle that enables open_basedir protection for the website
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent cross-site access'**
+  String get websitesCrossSiteProtection;
+
+  /// Action that runs a Composer command for the website
+  ///
+  /// In en, this message translates to:
+  /// **'Run Composer'**
+  String get websitesComposerTitle;
+
+  /// Label of the Composer command selector
+  ///
+  /// In en, this message translates to:
+  /// **'Composer command'**
+  String get websitesComposerCommand;
+
+  /// Label of extra Composer command parameters
+  ///
+  /// In en, this message translates to:
+  /// **'Extra parameters'**
+  String get websitesComposerExtCommand;
+
+  /// Label of the user that runs the Composer command
+  ///
+  /// In en, this message translates to:
+  /// **'Run as user'**
+  String get websitesComposerUser;
+
+  /// Label of the Composer working directory
+  ///
+  /// In en, this message translates to:
+  /// **'Working directory'**
+  String get websitesComposerDir;
 
   /// No description provided for @websitesTabProxy.
   ///
@@ -1183,6 +1243,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Local path'**
   String get websitesSslUploadTypeLocal;
+
+  /// No description provided for @websitesSslUploadTypeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files'**
+  String get websitesSslUploadTypeFile;
+
+  /// No description provided for @websitesSslCertificateFileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose certificate file'**
+  String get websitesSslCertificateFileLabel;
+
+  /// No description provided for @websitesSslPrivateKeyFileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose private key file'**
+  String get websitesSslPrivateKeyFileLabel;
 
   /// No description provided for @websitesSslUploadTypeDeviceFiles.
   ///
@@ -2738,6 +2816,18 @@ abstract class AppLocalizations {
   /// **'Overview'**
   String get databaseOverviewTitle;
 
+  /// No description provided for @databaseGrantedUsersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized users'**
+  String get databaseGrantedUsersTitle;
+
+  /// No description provided for @databaseGrantedUsersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No user is authorized for this database'**
+  String get databaseGrantedUsersEmpty;
+
   /// No description provided for @databaseConfigTitle.
   ///
   /// In en, this message translates to:
@@ -2851,6 +2941,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Redis Config'**
   String get databaseRedisConfigTitle;
+
+  /// No description provided for @databaseRedisCliTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Redis CLI'**
+  String get databaseRedisCliTitle;
+
+  /// No description provided for @databaseRedisCliInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Redis CLI is ready'**
+  String get databaseRedisCliInstalled;
+
+  /// No description provided for @databaseRedisCliMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Redis CLI is not installed'**
+  String get databaseRedisCliMissing;
+
+  /// No description provided for @databaseRedisCliInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get databaseRedisCliInstall;
 
   /// No description provided for @databaseRedisTimeoutLabel.
   ///
@@ -3331,6 +3445,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle Strategy'**
   String get firewallToggleStrategyAction;
+
+  /// No description provided for @firewallRuleActionsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule actions for {target}'**
+  String firewallRuleActionsMenu(String target);
 
   /// No description provided for @firewallOperationConfirmTitle.
   ///
@@ -3932,11 +4052,23 @@ abstract class AppLocalizations {
   /// **'Compress failed'**
   String get filesCompressFailed;
 
+  /// No description provided for @filesCompressing.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressing files, you can cancel from the notice.'**
+  String get filesCompressing;
+
   /// No description provided for @filesExtractFailed.
   ///
   /// In en, this message translates to:
   /// **'Extract failed'**
   String get filesExtractFailed;
+
+  /// No description provided for @filesDecompressing.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting files, you can cancel from the notice.'**
+  String get filesDecompressing;
 
   /// No description provided for @filesCreateFailed.
   ///
@@ -3967,6 +4099,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download cancelled'**
   String get filesDownloadCancelled;
+
+  /// No description provided for @filesDownloadDirectoryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders cannot be downloaded'**
+  String get filesDownloadDirectoryUnsupported;
 
   /// No description provided for @filesMoveSuccess.
   ///
@@ -5093,13 +5231,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutProjectSummary.
   ///
   /// In en, this message translates to:
-  /// **'KenPanel is a third-party client for managing 1Panel servers across multiple environments.'**
+  /// **'KenPanel is a third-party cross-platform client for mainstream Linux panels such as 1Panel and DPanel, with unified multi-environment management and ongoing community panel support.'**
   String get aboutProjectSummary;
 
   /// No description provided for @aboutProjectFeatureList.
   ///
   /// In en, this message translates to:
-  /// **'Core capabilities: multi-server management, file and website operations, terminal access, and status monitoring.'**
+  /// **'Core capabilities: multi-server management, container and file operations, website management, terminal access, and status monitoring.'**
   String get aboutProjectFeatureList;
 
   /// No description provided for @aboutFeedbackAction.
@@ -5600,6 +5738,18 @@ abstract class AppLocalizations {
   /// **'Relock after background time'**
   String get appLockRelockAfterMinutes;
 
+  /// No description provided for @appLockRelockAfterMinutesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How long the app can stay in the background before asking again'**
+  String get appLockRelockAfterMinutesDesc;
+
+  /// No description provided for @appLockBehaviorSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock behavior'**
+  String get appLockBehaviorSection;
+
   /// No description provided for @appLockRelockAfterMinutesOption.
   ///
   /// In en, this message translates to:
@@ -5611,6 +5761,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Protected modules'**
   String get appLockProtectedModules;
+
+  /// No description provided for @appLockProtectedModulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the modules that require another verification'**
+  String get appLockProtectedModulesDesc;
 
   /// No description provided for @appLockSelectAll.
   ///
@@ -6956,6 +7112,180 @@ abstract class AppLocalizations {
   /// **'Bind Address'**
   String get panelSettingsBindAddress;
 
+  /// No description provided for @panelSettingsAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Panel Access'**
+  String get panelSettingsAccessTitle;
+
+  /// No description provided for @panelSettingsPortEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Listen Port'**
+  String get panelSettingsPortEditTitle;
+
+  /// No description provided for @panelSettingsPortField.
+  ///
+  /// In en, this message translates to:
+  /// **'New port'**
+  String get panelSettingsPortField;
+
+  /// No description provided for @panelSettingsPortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a port between 1 and 65535'**
+  String get panelSettingsPortInvalid;
+
+  /// No description provided for @panelSettingsBindEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Bind Address'**
+  String get panelSettingsBindEditTitle;
+
+  /// No description provided for @panelSettingsBindField.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind address'**
+  String get panelSettingsBindField;
+
+  /// No description provided for @panelSettingsBindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to listen on all interfaces'**
+  String get panelSettingsBindHint;
+
+  /// No description provided for @fileHistorySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File Version History'**
+  String get fileHistorySettingsTitle;
+
+  /// No description provided for @fileHistorySettingsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep file versions'**
+  String get fileHistorySettingsEnable;
+
+  /// No description provided for @fileHistorySettingsMaxPerPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions per path'**
+  String get fileHistorySettingsMaxPerPath;
+
+  /// No description provided for @fileHistorySettingsDiskQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk quota'**
+  String get fileHistorySettingsDiskQuota;
+
+  /// No description provided for @fileHistorySettingsMaxPerPathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions per path'**
+  String get fileHistorySettingsMaxPerPathLabel;
+
+  /// No description provided for @fileHistorySettingsDiskQuotaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk quota (MB)'**
+  String get fileHistorySettingsDiskQuotaLabel;
+
+  /// No description provided for @fileHistorySettingsInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number in the allowed range'**
+  String get fileHistorySettingsInvalidNumber;
+
+  /// No description provided for @terminalSettingsAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Assistant'**
+  String get terminalSettingsAiTitle;
+
+  /// No description provided for @terminalSettingsAiEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable AI assistant'**
+  String get terminalSettingsAiEnable;
+
+  /// No description provided for @terminalSettingsAiAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account'**
+  String get terminalSettingsAiAccount;
+
+  /// No description provided for @terminalSettingsAiAccountField.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account ID'**
+  String get terminalSettingsAiAccountField;
+
+  /// No description provided for @terminalSettingsAiPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Command prefix'**
+  String get terminalSettingsAiPrefix;
+
+  /// No description provided for @terminalSettingsAiPrefixField.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix added before AI commands'**
+  String get terminalSettingsAiPrefixField;
+
+  /// No description provided for @terminalSettingsAiRiskCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk commands'**
+  String get terminalSettingsAiRiskCommands;
+
+  /// No description provided for @terminalSettingsAiRiskCommandsField.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands that require confirmation'**
+  String get terminalSettingsAiRiskCommandsField;
+
+  /// No description provided for @filesAiSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File AI Assistant'**
+  String get filesAiSettingsTitle;
+
+  /// No description provided for @filesAiSettingsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable AI assistant for files'**
+  String get filesAiSettingsEnable;
+
+  /// No description provided for @filesAiSettingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account'**
+  String get filesAiSettingsAccount;
+
+  /// No description provided for @filesAiSettingsAccountField.
+  ///
+  /// In en, this message translates to:
+  /// **'AI account ID'**
+  String get filesAiSettingsAccountField;
+
+  /// No description provided for @terminalSettingsTestSavedConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test saved connection'**
+  String get terminalSettingsTestSavedConnection;
+
+  /// No description provided for @terminalSettingsConnectionOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Local connection works'**
+  String get terminalSettingsConnectionOk;
+
+  /// No description provided for @terminalSettingsConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Local connection failed'**
+  String get terminalSettingsConnectionFailed;
+
   /// No description provided for @panelSettingsInterface.
   ///
   /// In en, this message translates to:
@@ -7742,6 +8072,12 @@ abstract class AppLocalizations {
   /// **'Enable Proxy'**
   String get proxySettingsEnable;
 
+  /// No description provided for @proxySettingsConnectionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy server'**
+  String get proxySettingsConnectionSection;
+
   /// No description provided for @proxySettingsType.
   ///
   /// In en, this message translates to:
@@ -8203,6 +8539,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Convert Encoding'**
   String get filesEncodingConvert;
+
+  /// No description provided for @filesConvertLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion records'**
+  String get filesConvertLogs;
+
+  /// No description provided for @filesConvertLogsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversion records'**
+  String get filesConvertLogsEmpty;
 
   /// No description provided for @filesEncodingFrom.
   ///
@@ -8834,11 +9182,101 @@ abstract class AppLocalizations {
   /// **'Update'**
   String get appStoreUpdate;
 
+  /// No description provided for @appStoreUpdatable.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get appStoreUpdatable;
+
+  /// No description provided for @appStoreUpdatesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No updates available'**
+  String get appStoreUpdatesEmptyTitle;
+
+  /// No description provided for @appStoreUpdatesEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'All installed apps are up to date.'**
+  String get appStoreUpdatesEmptyDesc;
+
+  /// No description provided for @appStoreAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get appStoreAllCategories;
+
+  /// No description provided for @appDetailSpecsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get appDetailSpecsTitle;
+
+  /// No description provided for @appDetailKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App Key'**
+  String get appDetailKeyLabel;
+
+  /// No description provided for @appDetailArchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Architectures'**
+  String get appDetailArchLabel;
+
+  /// No description provided for @appDetailMemoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Required'**
+  String get appDetailMemoryLabel;
+
+  /// No description provided for @appDetailGpuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GPU Support'**
+  String get appDetailGpuLabel;
+
+  /// No description provided for @appDetailLatestVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Version'**
+  String get appDetailLatestVersionLabel;
+
+  /// No description provided for @appDetailWebsiteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get appDetailWebsiteLabel;
+
+  /// No description provided for @appDetailGithubLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get appDetailGithubLabel;
+
+  /// No description provided for @appDetailSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported'**
+  String get appDetailSupported;
+
+  /// No description provided for @appDetailUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Supported'**
+  String get appDetailUnsupported;
+
   /// No description provided for @appStoreSearchHint.
   ///
   /// In en, this message translates to:
   /// **'Search apps'**
   String get appStoreSearchHint;
+
+  /// No description provided for @appMoveToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to top'**
+  String get appMoveToTop;
 
   /// No description provided for @appStoreSync.
   ///
@@ -9107,7 +9545,7 @@ abstract class AppLocalizations {
   /// No description provided for @appUpdateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Update App'**
+  /// **'Software update'**
   String get appUpdateTitle;
 
   /// No description provided for @appUpdateConfirm.
@@ -9602,6 +10040,36 @@ abstract class AppLocalizations {
   /// **'One value per line'**
   String get containerBuildTagsHelper;
 
+  /// No description provided for @containerBuildName.
+  ///
+  /// In en, this message translates to:
+  /// **'Image Name'**
+  String get containerBuildName;
+
+  /// No description provided for @containerBuildDockerfileSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Dockerfile Source'**
+  String get containerBuildDockerfileSource;
+
+  /// No description provided for @containerBuildSourceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit content'**
+  String get containerBuildSourceEdit;
+
+  /// No description provided for @containerBuildSourcePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Select path'**
+  String get containerBuildSourcePath;
+
+  /// No description provided for @containerBuildDockerfileContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Dockerfile Content'**
+  String get containerBuildDockerfileContent;
+
   /// No description provided for @containerActionSave.
   ///
   /// In en, this message translates to:
@@ -9763,6 +10231,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image File Path'**
   String get containerImageLoadPath;
+
+  /// No description provided for @containerImageRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository'**
+  String get containerImageRepo;
+
+  /// No description provided for @containerImageRepoEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No image repository configured'**
+  String get containerImageRepoEmpty;
+
+  /// No description provided for @containerImageTagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Image Tag'**
+  String get containerImageTagName;
+
+  /// No description provided for @containerImageTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Tags (comma separated)'**
+  String get containerImageTags;
+
+  /// No description provided for @containerPushTargetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Name'**
+  String get containerPushTargetName;
+
+  /// No description provided for @containerSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'File Name'**
+  String get containerSaveName;
 
   /// No description provided for @containerTagLabel.
   ///
@@ -9943,6 +10447,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clean logs for {name}?'**
   String orchestrationComposeCleanLogConfirm(String name);
+
+  /// Action that pins a compose project
+  ///
+  /// In en, this message translates to:
+  /// **'Pin Compose'**
+  String get orchestrationComposePin;
+
+  /// Action that unpins a compose project
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin Compose'**
+  String get orchestrationComposeUnpin;
 
   /// No description provided for @orchestrationComposeDelete.
   ///
@@ -11066,6 +11582,12 @@ abstract class AppLocalizations {
   /// **'Swap'**
   String get toolboxDeviceSwap;
 
+  /// No description provided for @toolboxDeviceSwapNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New swap file'**
+  String get toolboxDeviceSwapNewEntry;
+
   /// No description provided for @toolboxDeviceTimeLabel.
   ///
   /// In en, this message translates to:
@@ -11125,6 +11647,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filter by group'**
   String get cronjobsGroupFilterAction;
+
+  /// No description provided for @cronjobsMoveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to group'**
+  String get cronjobsMoveGroup;
 
   /// No description provided for @cronjobsEmptyTitle.
   ///
@@ -12133,6 +12661,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filter'**
   String get backupRecordsFilterAction;
+
+  /// No description provided for @backupRecordsRunAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup now'**
+  String get backupRecordsRunAction;
+
+  /// No description provided for @backupRecordsRunConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup type {type} for {name}?'**
+  String backupRecordsRunConfirmMessage(String type, String name);
+
+  /// No description provided for @backupRecordsEditDescriptionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get backupRecordsEditDescriptionAction;
+
+  /// No description provided for @backupRecordsEditDescriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit backup note'**
+  String get backupRecordsEditDescriptionTitle;
+
+  /// No description provided for @backupRecordsDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get backupRecordsDescriptionLabel;
 
   /// No description provided for @backupRecordsDeleteConfirm.
   ///
@@ -15223,6 +15781,54 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete this item?'**
   String get aiAgentsDeleteConfirm;
 
+  /// No description provided for @aiAgentsDeleteWithDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent still has {items}. Deleting removes them together. Continue?'**
+  String aiAgentsDeleteWithDependencies(Object items);
+
+  /// No description provided for @aiAgentsMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get aiAgentsMoreActions;
+
+  /// No description provided for @aiAgentsUnbindWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind website'**
+  String get aiAgentsUnbindWebsite;
+
+  /// No description provided for @aiAgentsUnbindWebsiteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the website binding from this agent?'**
+  String get aiAgentsUnbindWebsiteConfirm;
+
+  /// No description provided for @aiAgentSkillsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed skills'**
+  String get aiAgentSkillsTitle;
+
+  /// No description provided for @aiAgentSkillsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No installed skills'**
+  String get aiAgentSkillsEmpty;
+
+  /// No description provided for @aiAgentSkillsUninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall skill'**
+  String get aiAgentSkillsUninstall;
+
+  /// No description provided for @aiAgentSkillsUninstallConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall this skill from the agent?'**
+  String get aiAgentSkillsUninstallConfirm;
+
   /// No description provided for @aiAgentsNoAgents.
   ///
   /// In en, this message translates to:
@@ -16657,6 +17263,504 @@ abstract class AppLocalizations {
   /// **'AI Agents'**
   String get aiAgentsTitle;
 
+  /// No description provided for @aiHermesSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat sessions'**
+  String get aiHermesSessionsTitle;
+
+  /// No description provided for @aiHermesSessionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat sessions'**
+  String get aiHermesSessionsEmpty;
+
+  /// No description provided for @aiHermesSessionsRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename session'**
+  String get aiHermesSessionsRename;
+
+  /// No description provided for @aiHermesSessionsTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Session title'**
+  String get aiHermesSessionsTitleField;
+
+  /// No description provided for @aiHermesSessionsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this chat session?'**
+  String get aiHermesSessionsDeleteConfirm;
+
+  /// No description provided for @aiAgentsResetToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset token'**
+  String get aiAgentsResetToken;
+
+  /// No description provided for @aiAgentsResetTokenConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The existing token will stop working immediately. Continue?'**
+  String get aiAgentsResetTokenConfirmMessage;
+
+  /// No description provided for @aiAgentsModelConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Model config'**
+  String get aiAgentsModelConfig;
+
+  /// No description provided for @aiAgentsModelConfigAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose AI account'**
+  String get aiAgentsModelConfigAccount;
+
+  /// No description provided for @aiAgentsModelConfigModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose model'**
+  String get aiAgentsModelConfigModel;
+
+  /// No description provided for @aiAgentsModelConfigNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI accounts available'**
+  String get aiAgentsModelConfigNoAccounts;
+
+  /// No description provided for @aiAgentsModelConfigNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no models'**
+  String get aiAgentsModelConfigNoModels;
+
+  /// No description provided for @aiAccountModelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account models'**
+  String get aiAccountModelsTitle;
+
+  /// No description provided for @aiAccountModelsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No models in this account'**
+  String get aiAccountModelsEmpty;
+
+  /// No description provided for @aiAccountModelsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add model'**
+  String get aiAccountModelsAdd;
+
+  /// No description provided for @aiAccountModelsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit model'**
+  String get aiAccountModelsEdit;
+
+  /// No description provided for @aiAccountModelsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this model from the account?'**
+  String get aiAccountModelsDeleteConfirm;
+
+  /// No description provided for @aiAccountModelFieldId.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ID'**
+  String get aiAccountModelFieldId;
+
+  /// No description provided for @aiAccountModelFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get aiAccountModelFieldName;
+
+  /// No description provided for @aiAccountModelFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get aiAccountModelFieldRequired;
+
+  /// No description provided for @aiAccountModelFieldContextWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Context window'**
+  String get aiAccountModelFieldContextWindow;
+
+  /// No description provided for @aiAccountModelFieldMaxTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Max tokens'**
+  String get aiAccountModelFieldMaxTokens;
+
+  /// No description provided for @aiAccountModelFieldInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input types (comma separated)'**
+  String get aiAccountModelFieldInput;
+
+  /// No description provided for @aiAccountModelFieldReasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning'**
+  String get aiAccountModelFieldReasoning;
+
+  /// No description provided for @aiAgentChannelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent channels'**
+  String get aiAgentChannelsTitle;
+
+  /// No description provided for @aiAgentChannelsFeishu.
+  ///
+  /// In en, this message translates to:
+  /// **'Feishu'**
+  String get aiAgentChannelsFeishu;
+
+  /// No description provided for @aiAgentChannelsTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get aiAgentChannelsTelegram;
+
+  /// No description provided for @aiAgentChannelsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get aiAgentChannelsEnabled;
+
+  /// No description provided for @aiAgentChannelsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get aiAgentChannelsDisabled;
+
+  /// No description provided for @aiAgentChannelsDmPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'DM policy'**
+  String get aiAgentChannelsDmPolicy;
+
+  /// No description provided for @aiAgentChannelsBotName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot name'**
+  String get aiAgentChannelsBotName;
+
+  /// No description provided for @aiAgentChannelsAppId.
+  ///
+  /// In en, this message translates to:
+  /// **'App ID'**
+  String get aiAgentChannelsAppId;
+
+  /// No description provided for @aiAgentChannelsAppSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'App secret'**
+  String get aiAgentChannelsAppSecret;
+
+  /// No description provided for @aiAgentChannelsBotToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot token'**
+  String get aiAgentChannelsBotToken;
+
+  /// No description provided for @aiAgentChannelsProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get aiAgentChannelsProxy;
+
+  /// No description provided for @aiAgentChannelsDiscord.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord'**
+  String get aiAgentChannelsDiscord;
+
+  /// No description provided for @aiAgentChannelsWecom.
+  ///
+  /// In en, this message translates to:
+  /// **'WeCom'**
+  String get aiAgentChannelsWecom;
+
+  /// No description provided for @aiAgentChannelsDingTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'DingTalk'**
+  String get aiAgentChannelsDingTalk;
+
+  /// No description provided for @aiAgentChannelsQQBot.
+  ///
+  /// In en, this message translates to:
+  /// **'QQ bot'**
+  String get aiAgentChannelsQQBot;
+
+  /// No description provided for @aiAgentChannelsGroupPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Group policy'**
+  String get aiAgentChannelsGroupPolicy;
+
+  /// No description provided for @aiAgentChannelsAllowFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed DM users'**
+  String get aiAgentChannelsAllowFrom;
+
+  /// No description provided for @aiAgentChannelsGroupAllowFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed group users'**
+  String get aiAgentChannelsGroupAllowFrom;
+
+  /// No description provided for @aiAgentChannelsClientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Client ID'**
+  String get aiAgentChannelsClientId;
+
+  /// No description provided for @aiAgentChannelsClientSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Client secret'**
+  String get aiAgentChannelsClientSecret;
+
+  /// No description provided for @aiAgentChannelsBotId.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot ID'**
+  String get aiAgentChannelsBotId;
+
+  /// No description provided for @aiAgentChannelsSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret'**
+  String get aiAgentChannelsSecret;
+
+  /// No description provided for @aiAgentChannelsWeixin.
+  ///
+  /// In en, this message translates to:
+  /// **'WeChat'**
+  String get aiAgentChannelsWeixin;
+
+  /// No description provided for @aiAgentChannelsWeixinLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to log in'**
+  String get aiAgentChannelsWeixinLogin;
+
+  /// No description provided for @aiAgentChannelsWeixinUnbind.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind'**
+  String get aiAgentChannelsWeixinUnbind;
+
+  /// No description provided for @aiAgentChannelsWeixinUnbindConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind the WeChat channel from this agent?'**
+  String get aiAgentChannelsWeixinUnbindConfirm;
+
+  /// No description provided for @aiAgentChannelsInstallPlugin.
+  ///
+  /// In en, this message translates to:
+  /// **'Install channel plugin'**
+  String get aiAgentChannelsInstallPlugin;
+
+  /// No description provided for @aiAgentChannelsApprovePairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve pairing code'**
+  String get aiAgentChannelsApprovePairing;
+
+  /// No description provided for @aiAgentChannelsPairingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get aiAgentChannelsPairingCode;
+
+  /// No description provided for @aiAgentChannelsAddBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bot'**
+  String get aiAgentChannelsAddBot;
+
+  /// No description provided for @aiAgentChannelsEditBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bot'**
+  String get aiAgentChannelsEditBot;
+
+  /// No description provided for @aiAgentChannelsAccountId.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID'**
+  String get aiAgentChannelsAccountId;
+
+  /// No description provided for @aiAgentChannelsDefaultAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Default account'**
+  String get aiAgentChannelsDefaultAccount;
+
+  /// No description provided for @aiAgentChannelsListHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate entries with commas or new lines'**
+  String get aiAgentChannelsListHelper;
+
+  /// No description provided for @aiAgentChannelsStreaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get aiAgentChannelsStreaming;
+
+  /// No description provided for @aiAgentChannelsThreadSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread session'**
+  String get aiAgentChannelsThreadSession;
+
+  /// No description provided for @aiAgentChannelsReplyMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply mode'**
+  String get aiAgentChannelsReplyMode;
+
+  /// No description provided for @aiAgentChannelsRequireMention.
+  ///
+  /// In en, this message translates to:
+  /// **'Require mention'**
+  String get aiAgentChannelsRequireMention;
+
+  /// No description provided for @aiAgentChannelsGroupSessionScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Group session scope'**
+  String get aiAgentChannelsGroupSessionScope;
+
+  /// No description provided for @aiAgentChannelsSeparateSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate session by conversation'**
+  String get aiAgentChannelsSeparateSession;
+
+  /// No description provided for @aiAgentChannelsSharedMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared memory across conversations'**
+  String get aiAgentChannelsSharedMemory;
+
+  /// No description provided for @aiAgentChannelsAsyncMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Async mode'**
+  String get aiAgentChannelsAsyncMode;
+
+  /// No description provided for @aiAgentChannelsAckText.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledgment text'**
+  String get aiAgentChannelsAckText;
+
+  /// No description provided for @aiAgentChannelsBots.
+  ///
+  /// In en, this message translates to:
+  /// **'Bots'**
+  String get aiAgentChannelsBots;
+
+  /// No description provided for @aiAgentChannelsPolicyPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing'**
+  String get aiAgentChannelsPolicyPairing;
+
+  /// No description provided for @aiAgentChannelsPolicyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get aiAgentChannelsPolicyOpen;
+
+  /// No description provided for @aiAgentChannelsPolicyAllowlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowlist'**
+  String get aiAgentChannelsPolicyAllowlist;
+
+  /// No description provided for @aiAgentChannelsPolicyDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get aiAgentChannelsPolicyDisabled;
+
+  /// No description provided for @aiAgentChannelsMentionTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'True'**
+  String get aiAgentChannelsMentionTrue;
+
+  /// No description provided for @aiAgentChannelsMentionFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False'**
+  String get aiAgentChannelsMentionFalse;
+
+  /// No description provided for @aiAgentChannelsMentionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherit'**
+  String get aiAgentChannelsMentionOpen;
+
+  /// No description provided for @aiAgentChannelsScopeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get aiAgentChannelsScopeGroup;
+
+  /// No description provided for @aiAgentChannelsScopeGroupSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Group sender'**
+  String get aiAgentChannelsScopeGroupSender;
+
+  /// No description provided for @aiAgentChannelsScopeGroupTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Group topic'**
+  String get aiAgentChannelsScopeGroupTopic;
+
+  /// No description provided for @aiAgentChannelsScopeGroupTopicSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Group topic sender'**
+  String get aiAgentChannelsScopeGroupTopicSender;
+
+  /// No description provided for @aiAgentChannelsStreamOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get aiAgentChannelsStreamOff;
+
+  /// No description provided for @aiAgentChannelsStreamPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get aiAgentChannelsStreamPartial;
+
+  /// No description provided for @aiAgentChannelsStreamBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get aiAgentChannelsStreamBlock;
+
+  /// No description provided for @aiAgentChannelsStreamProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get aiAgentChannelsStreamProgress;
+
   /// No description provided for @databaseMongodbEmpty.
   ///
   /// In en, this message translates to:
@@ -16771,6 +17875,48 @@ abstract class AppLocalizations {
   /// **'Docker Configuration'**
   String get dockerConfigTitle;
 
+  /// Action that opens Docker advanced options
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced options'**
+  String get dockerAdvancedOptions;
+
+  /// Label of Docker log max size
+  ///
+  /// In en, this message translates to:
+  /// **'Log file max size'**
+  String get dockerLogMaxSize;
+
+  /// Label of Docker log retained file count
+  ///
+  /// In en, this message translates to:
+  /// **'Log files to keep'**
+  String get dockerLogMaxFile;
+
+  /// Section title of container resource limit
+  ///
+  /// In en, this message translates to:
+  /// **'Resource limit'**
+  String get dockerResourceLimit;
+
+  /// Action that searches image repositories
+  ///
+  /// In en, this message translates to:
+  /// **'Search image repositories'**
+  String get dockerRepoSearch;
+
+  /// Action that checks an image repository status
+  ///
+  /// In en, this message translates to:
+  /// **'Check repository status'**
+  String get dockerRepoStatus;
+
+  /// Action that opens Docker IPv6 options
+  ///
+  /// In en, this message translates to:
+  /// **'IPv6 options'**
+  String get dockerIpv6Option;
+
   /// No description provided for @containerMaintenanceTitle.
   ///
   /// In en, this message translates to:
@@ -16818,6 +17964,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prune Stopped Containers'**
   String get containerMaintenancePruneTitle;
+
+  /// No description provided for @containerMaintenancePruneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all stopped containers to reclaim disk space.'**
+  String get containerMaintenancePruneDesc;
 
   /// No description provided for @containerMaintenancePrune.
   ///
@@ -16962,6 +18114,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supervisor Status'**
   String get toolboxSupervisorStatusTitle;
+
+  /// No description provided for @toolboxSupervisorProcesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Processes'**
+  String get toolboxSupervisorProcesses;
 
   /// No description provided for @toolboxSupervisorEmpty.
   ///
@@ -17154,6 +18312,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete user {name}?'**
   String databaseUserDeleteConfirm(String name);
+
+  /// No description provided for @databaseDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete database {name}? This action cannot be undone.'**
+  String databaseDeleteConfirmMessage(String name);
+
+  /// No description provided for @databaseDeleteDependenciesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This database has {count} dependent items: {names}. Deleting the database also removes them.'**
+  String databaseDeleteDependenciesMessage(int count, String names);
 
   /// No description provided for @databaseUserNewPasswordLabel.
   ///
@@ -20503,6 +21673,18 @@ abstract class AppLocalizations {
   /// **'Disable'**
   String get hostRedirectDisable;
 
+  /// No description provided for @hostRedirectDisableConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable redirect \'{0}\'?'**
+  String get hostRedirectDisableConfirmMessage;
+
+  /// No description provided for @hostRedirectDisableConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable redirect'**
+  String get hostRedirectDisableConfirmTitle;
+
   /// No description provided for @hostRedirectDomains.
   ///
   /// In en, this message translates to:
@@ -20533,11 +21715,29 @@ abstract class AppLocalizations {
   /// **'Edit Redirect'**
   String get hostRedirectEditTitle;
 
+  /// No description provided for @hostRedirectEnableConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable redirect \'{0}\'?'**
+  String get hostRedirectEnableConfirmMessage;
+
+  /// No description provided for @hostRedirectEnableConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable redirect'**
+  String get hostRedirectEnableConfirmTitle;
+
   /// No description provided for @hostRedirectEmpty.
   ///
   /// In en, this message translates to:
   /// **'No redirect rules yet.'**
   String get hostRedirectEmpty;
+
+  /// No description provided for @hostRedirectFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The redirect source file is empty or could not be read.'**
+  String get hostRedirectFileEmpty;
 
   /// No description provided for @hostRedirectKeep.
   ///
@@ -25477,6 +26677,12 @@ abstract class AppLocalizations {
   /// **'Quick switch'**
   String get desktopQuickPaletteTitle;
 
+  /// No description provided for @desktopAlwaysOnTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on top'**
+  String get desktopAlwaysOnTop;
+
   /// No description provided for @desktopQuickPaletteHint.
   ///
   /// In en, this message translates to:
@@ -25536,6 +26742,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get panelSessionSignInAction;
+
+  /// Button that signs in with a passkey
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with passkey'**
+  String get panelSessionPasskeyLogin;
 
   /// No description provided for @panelSessionSignOutAction.
   ///
@@ -25770,6 +26982,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2FA verification failed'**
   String get panelSessionErrMfaVerifyFailed;
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching settings'**
+  String get settingsSearchEmpty;
+
+  /// No description provided for @settingsThemeDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme & display'**
+  String get settingsThemeDisplay;
+
+  /// No description provided for @settingsUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Software update'**
+  String get settingsUpdateTitle;
+
+  /// No description provided for @settingsUpdateSubtitleIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get settingsUpdateSubtitleIdle;
+
+  /// No description provided for @settingsUpdateSubtitleChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates'**
+  String get settingsUpdateSubtitleChecking;
+
+  /// No description provided for @settingsUpdateSubtitleLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get settingsUpdateSubtitleLatest;
+
+  /// No description provided for @settingsUpdateSubtitleAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} available'**
+  String settingsUpdateSubtitleAvailable(String version);
+
+  /// No description provided for @settingsUpdateSubtitleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed'**
+  String get settingsUpdateSubtitleError;
+
+  /// No description provided for @settingsTextScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingsTextScale;
+
+  /// No description provided for @settingsTextScaleSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get settingsTextScaleSystem;
+
+  /// No description provided for @settingsTextScaleLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get settingsTextScaleLarge;
+
+  /// No description provided for @settingsTextScaleExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get settingsTextScaleExtraLarge;
+
+  /// No description provided for @settingsTextScaleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales on top of the system text size, capped at 2.0x'**
+  String get settingsTextScaleDesc;
+
+  /// No description provided for @settingsReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get settingsReduceMotion;
+
+  /// No description provided for @settingsReduceMotionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable transitions and decorative animations in this app'**
+  String get settingsReduceMotionDesc;
+
+  /// No description provided for @appUpdateCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version'**
+  String get appUpdateCurrentVersion;
+
+  /// No description provided for @appUpdateVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get appUpdateVersionLabel;
+
+  /// No description provided for @appUpdateStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update status'**
+  String get appUpdateStatusTitle;
+
+  /// No description provided for @appUpdateSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update settings'**
+  String get appUpdateSettingsTitle;
+
+  /// No description provided for @appUpdateLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked'**
+  String get appUpdateLastChecked;
+
+  /// No description provided for @appUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded; ready to install'**
+  String get appUpdateReady;
+
+  /// No description provided for @appUpdateLatestVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version'**
+  String get appUpdateLatestVersion;
+
+  /// No description provided for @appUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get appUpdateCheck;
+
+  /// No description provided for @appUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get appUpdateChecking;
+
+  /// No description provided for @appUpdateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You are up to date'**
+  String get appUpdateUpToDate;
+
+  /// No description provided for @appUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String appUpdateAvailable(String version);
+
+  /// No description provided for @appUpdateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download update'**
+  String get appUpdateDownload;
+
+  /// No description provided for @appUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String appUpdateDownloading(int percent);
+
+  /// No description provided for @appUpdateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install update'**
+  String get appUpdateInstall;
+
+  /// No description provided for @appUpdateOpenReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Releases'**
+  String get appUpdateOpenReleases;
+
+  /// No description provided for @appUpdateCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get appUpdateCancel;
+
+  /// No description provided for @appUpdateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get appUpdateRetry;
+
+  /// No description provided for @appUpdateAutoCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get appUpdateAutoCheck;
+
+  /// No description provided for @appUpdateAutoCheckDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'At most once a day; checks versions only and never downloads automatically'**
+  String get appUpdateAutoCheckDesc;
+
+  /// No description provided for @appUpdateWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Download over Wi-Fi only'**
+  String get appUpdateWifiOnly;
+
+  /// No description provided for @appUpdateWifiOnlyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Block update downloads on mobile data'**
+  String get appUpdateWifiOnlyDesc;
+
+  /// No description provided for @appUpdateWifiRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Download blocked because the network is not Wi-Fi'**
+  String get appUpdateWifiRequired;
+
+  /// No description provided for @appUpdateNoRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'No release is available for this channel'**
+  String get appUpdateNoRelease;
+
+  /// No description provided for @appUpdateNoAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'No package matches this device architecture'**
+  String get appUpdateNoAsset;
+
+  /// No description provided for @appUpdateNoDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'This package has no checksum; download from Releases'**
+  String get appUpdateNoDigest;
+
+  /// No description provided for @appUpdateRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub rate limit reached; try again later'**
+  String get appUpdateRateLimited;
+
+  /// No description provided for @appUpdateNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed; check your network'**
+  String get appUpdateNetworkError;
+
+  /// No description provided for @appUpdateDigestMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Package verification failed; try again'**
+  String get appUpdateDigestMismatch;
+
+  /// No description provided for @appUpdateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update download failed'**
+  String get appUpdateDownloadFailed;
+
+  /// No description provided for @appUpdatePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Install permission is missing; allow app installation in system settings'**
+  String get appUpdatePermissionDenied;
+
+  /// No description provided for @appUpdateInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to launch the system installer'**
+  String get appUpdateInstallFailed;
+
+  /// No description provided for @appUpdateInstallerOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The system installer is open; follow the prompts to finish'**
+  String get appUpdateInstallerOpened;
+
+  /// No description provided for @appUpdateUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Download from Releases on this platform'**
+  String get appUpdateUnsupported;
+
+  /// No description provided for @appUpdateNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get appUpdateNotesTitle;
+
+  /// No description provided for @appUpdateNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No release notes'**
+  String get appUpdateNotesEmpty;
+
+  /// No description provided for @appUpdateReleaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get appUpdateReleaseDate;
+
+  /// No description provided for @appUpdateAssetSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Package size'**
+  String get appUpdateAssetSize;
+
+  /// No description provided for @appUpdateChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get appUpdateChannel;
+
+  /// No description provided for @appUpdatePlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get appUpdatePlatform;
+
+  /// No description provided for @appUpdateAbi.
+  ///
+  /// In en, this message translates to:
+  /// **'Architecture'**
+  String get appUpdateAbi;
+
+  /// No description provided for @appUpdateBuildNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get appUpdateBuildNumber;
+
+  /// No description provided for @appUpdateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get appUpdateCheckFailed;
+
+  /// No description provided for @appUpdateNotesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View release notes'**
+  String get appUpdateNotesAction;
+
+  /// No description provided for @appUpdateCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Download canceled'**
+  String get appUpdateCanceled;
+
+  /// No description provided for @aboutBuildLocalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Local build (not injected)'**
+  String get aboutBuildLocalValue;
+
+  /// No description provided for @aboutPlatformLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get aboutPlatformLabel;
+
+  /// No description provided for @aboutAbiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Architecture'**
+  String get aboutAbiLabel;
+
+  /// No description provided for @aboutUpdateSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Software Update'**
+  String get aboutUpdateSectionTitle;
+
+  /// No description provided for @aboutUpdateCheckAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get aboutUpdateCheckAction;
+
+  /// No description provided for @aboutUpdateDetailsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get aboutUpdateDetailsAction;
+
+  /// No description provided for @aboutUpdateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You are up to date'**
+  String get aboutUpdateLatest;
+
+  /// No description provided for @aboutUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} available'**
+  String aboutUpdateAvailable(String version);
+
+  /// No description provided for @aboutUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get aboutUpdateChecking;
+
+  /// No description provided for @aboutUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get aboutUpdateError;
+
+  /// No description provided for @settingsUpdateCacheTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update packages'**
+  String get settingsUpdateCacheTitle;
+
+  /// No description provided for @settingsUpdateCacheDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded update packages'**
+  String get settingsUpdateCacheDesc;
+
+  /// No description provided for @settingsUpdateCacheClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear update packages'**
+  String get settingsUpdateCacheClear;
+
+  /// No description provided for @settingsUpdateCacheEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No update packages'**
+  String get settingsUpdateCacheEmpty;
+
+  /// No description provided for @settingsUpdateCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Update packages cleared'**
+  String get settingsUpdateCacheCleared;
+
+  /// No description provided for @settingsUpdateCacheSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Using {size}'**
+  String settingsUpdateCacheSize(String size);
+
+  /// No description provided for @settingsAppLockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get settingsAppLockOn;
+
+  /// No description provided for @settingsAppLockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsAppLockOff;
+
+  /// No description provided for @settingsAppLockRelockMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock after {minutes} min'**
+  String settingsAppLockRelockMinutes(int minutes);
+
+  /// No description provided for @settingsCurrentPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current panel settings'**
+  String get settingsCurrentPanel;
+
+  /// Title of the system cleanup page
+  ///
+  /// In en, this message translates to:
+  /// **'System cleanup'**
+  String get toolboxSystemTitle;
+
+  /// Intro of the system cleanup page
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the host and clean selected items'**
+  String get toolboxSystemIntro;
+
+  /// Section title for cleanable items
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanable items'**
+  String get toolboxSystemCleanable;
+
+  /// Button that submits a system scan
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get toolboxSystemScan;
+
+  /// Button that submits cleanup for selected items
+  ///
+  /// In en, this message translates to:
+  /// **'Clean selected'**
+  String get toolboxSystemClean;
+
+  /// Section title for cleanup history
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanup history'**
+  String get toolboxSystemLogs;
+
+  /// Toast after submitting a system scan
+  ///
+  /// In en, this message translates to:
+  /// **'Scan task submitted'**
+  String get toolboxSystemScanSubmitted;
+
+  /// Toast after submitting cleanup
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanup submitted'**
+  String get toolboxSystemCleanSubmitted;
+
+  /// Action that saves device config from raw text
+  ///
+  /// In en, this message translates to:
+  /// **'Save raw config'**
+  String get toolboxDeviceSaveRawConfig;
+
+  /// Action that saves fail2ban config from raw text
+  ///
+  /// In en, this message translates to:
+  /// **'Save raw config'**
+  String get toolboxFail2banSaveRawConfig;
+
+  /// Action that opens FTP log records
+  ///
+  /// In en, this message translates to:
+  /// **'FTP logs'**
+  String get toolboxFtpLogs;
+
+  /// Action that updates a clam scan record status
+  ///
+  /// In en, this message translates to:
+  /// **'Update status'**
+  String get toolboxClamUpdateStatus;
+
+  /// Action that reads a supervisor process file
+  ///
+  /// In en, this message translates to:
+  /// **'Read process file'**
+  String get toolboxProcessFileRead;
+
+  /// Action that cleans SSH login logs
+  ///
+  /// In en, this message translates to:
+  /// **'Clean SSH login logs'**
+  String get sshLogsClean;
 }
 
 class _AppLocalizationsDelegate

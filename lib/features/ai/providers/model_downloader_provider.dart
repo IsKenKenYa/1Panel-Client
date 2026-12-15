@@ -4,17 +4,17 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../../../data/models/model_downloader_models.dart';
 import '../../../data/models/setting_models.dart';
-import '../model_downloader_service.dart';
+import '../../../data/repositories/model_downloader_repository.dart';
 
 /// 模型下载器状态。
 ///
 /// 四个分区（推荐、搜索、任务、本地）各自维护数据与加载状态；
-/// 设置读写经同一服务，供设置抽屉使用。
+/// 设置读写经同一仓库，供设置抽屉使用。
 class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
-  ModelDownloaderProvider({ModelDownloaderService? service})
-      : _service = service ?? ModelDownloaderService();
+  ModelDownloaderProvider({ModelDownloaderRepository? repository})
+      : _repository = repository ?? ModelDownloaderRepository();
 
-  final ModelDownloaderService _service;
+  final ModelDownloaderRepository _repository;
 
   // ==================== 推荐 ====================
 
@@ -91,7 +91,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
       task.status == 'waiting');
 
   Future<void> onServerChanged() async {
-    _service.resetForServerChange();
+    _repository.resetForServerChange();
     _featured = const FeaturedModelPage(
       items: <FeaturedModel>[],
       total: 0,
@@ -108,24 +108,27 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     await loadAll();
   }
 
-  Future<void> loadAll() async {
+  Future<void> loadAll({bool forceRefresh = false}) async {
     await Future.wait(<Future<void>>[
-      loadFeatured(),
-      loadTasks(),
-      loadLocalModels(),
+      loadFeatured(forceRefresh: forceRefresh),
+      loadTasks(forceRefresh: forceRefresh),
+      loadLocalModels(forceRefresh: forceRefresh),
     ]);
   }
 
   // ==================== 推荐 ====================
 
-  Future<void> loadFeatured({String? family}) async {
+  Future<void> loadFeatured({String? family, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _featuredLoading = true;
     _featuredError = null;
     _featuredFamily = family;
     notifyListeners();
     try {
-      _featured = await _service.searchFeatured(family: family);
+      _featured = await _repository.searchFeatured(
+        family: family,
+        forceRefresh: forceRefresh,
+      );
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
         'features.ai.model_downloader',
@@ -149,19 +152,18 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> syncFeatured() async {
     await _mutate(() async {
-      await _service.syncFeatured();
+      await _repository.syncFeatured();
       await loadFeatured(family: _featuredFamily);
     });
-  }
-
-  Future<void> setFeaturedSync(bool enabled) async {
-    await _mutate(() => _service.updateFeaturedSyncStatus(enabled));
   }
 
   Future<void> downloadFeatured(FeaturedModel model, {String? source}) async {
     final sourceKey = source ??
         (model.sources.isEmpty ? 'hf' : model.sources.first);
-    final repoID = model.sourceModelIds[sourceKey] ?? model.repoID;
+    final repoID = model.sourceModelIds[sourceKey] ??
+        model.sourceModelIds[
+            sourceKey.toLowerCase() == 'huggingface' ? 'hf' : sourceKey] ??
+        model.repoID;
     await _mutate(() => _download(repoID, sourceKey));
   }
 
@@ -181,11 +183,11 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
     try {
       final result = source == 'hf'
-          ? await _service.searchHuggingFace(
+          ? await _repository.searchHuggingFace(
               query: _searchQuery.isEmpty ? null : _searchQuery,
               sort: _searchSort,
             )
-          : await _service.searchModelScope(
+          : await _repository.searchModelScope(
               query: _searchQuery.isEmpty ? null : _searchQuery,
               sort: _searchSort,
             );
@@ -216,12 +218,6 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     await search(source: _searchSource, sort: sort);
   }
 
-  Future<ModelInfo> loadModelInfo(String repoID, {String source = 'hf'}) async {
-    return source == 'hf'
-        ? _service.getHuggingFaceInfo(repoID)
-        : _service.getModelScopeInfo(repoID);
-  }
-
   Future<void> downloadModel({
     required String repoID,
     required String source,
@@ -235,13 +231,14 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     String source, {
     String downloadType = 'all',
   }) async {
-    if (source == 'hf') {
-      await _service.downloadHuggingFace(
+    final normalized = source.trim().toLowerCase();
+    if (normalized == 'hf' || normalized == 'huggingface') {
+      await _repository.downloadHuggingFace(
         repoID: repoID,
         downloadType: downloadType,
       );
     } else {
-      await _service.downloadModelScope(
+      await _repository.downloadModelScope(
         repoID: repoID,
         downloadType: downloadType,
       );
@@ -251,13 +248,15 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 任务 ====================
 
-  Future<void> loadTasks() async {
+  Future<void> loadTasks({bool forceRefresh = false}) async {
     if (isDisposed) return;
     _taskLoading = true;
     _taskError = null;
     notifyListeners();
     try {
-      final result = await _service.searchTasks();
+      final result = await _repository.searchTasks(
+        forceRefresh: forceRefresh,
+      );
       _tasks = result.items;
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -278,21 +277,21 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> cancelTask(int id, {bool withFile = false}) async {
     await _mutate(() async {
-      await _service.cancelTask(id, withFile: withFile);
+      await _repository.cancelTask(id, withFile: withFile);
       await loadTasks();
     });
   }
 
   Future<void> retryTask(int id) async {
     await _mutate(() async {
-      await _service.retryTask(id);
+      await _repository.retryTask(id);
       await loadTasks();
     });
   }
 
   Future<void> removeTask(int id, {bool withFile = false}) async {
     await _mutate(() async {
-      await _service.removeTask(id, withFile: withFile);
+      await _repository.removeTask(id, withFile: withFile);
       await loadTasks();
       await loadLocalModels();
     });
@@ -300,13 +299,16 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   // ==================== 本地 ====================
 
-  Future<void> loadLocalModels({String? info}) async {
+  Future<void> loadLocalModels({String? info, bool forceRefresh = false}) async {
     if (isDisposed) return;
     _localLoading = true;
     _localError = null;
     notifyListeners();
     try {
-      final result = await _service.searchLocal(info: info);
+      final result = await _repository.searchLocal(
+        info: info,
+        forceRefresh: forceRefresh,
+      );
       _localModels = result.items;
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
@@ -331,7 +333,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     bool withFile = true,
   }) async {
     await _mutate(() async {
-      await _service.deleteLocalModel(
+      await _repository.deleteLocalModel(
         name: name,
         downloadType: downloadType,
         withFile: withFile,
@@ -348,7 +350,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
     _settingsError = null;
     notifyListeners();
     try {
-      _settings = await _service.getSettings();
+      _settings = await _repository.getSettings();
     } catch (error, stackTrace) {
       appLogger.eWithPackage(
         'features.ai.model_downloader',
@@ -367,7 +369,7 @@ class ModelDownloaderProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> updateSettings(ModelDownloaderSetting setting) async {
     await _mutate(() async {
-      await _service.updateSettings(setting);
+      await _repository.updateSettings(setting);
       _settings = setting;
     });
   }

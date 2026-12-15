@@ -90,7 +90,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
   String? get _content => _provider.content;
   bool get _isLoading => _provider.isLoading;
   String? get _error => _provider.error;
-  FileType get _fileType => _provider.fileType;
+  PreviewFileType get _fileType => _provider.fileType;
   String? get _localFilePath => _provider.localFilePath;
   CacheSource? get _cacheSource => _provider.cacheSource;
   List<String> get _pagedLines => _provider.pagedLines;
@@ -181,7 +181,11 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 const SizedBox(height: 16),
                 Text(errorMessage, textAlign: TextAlign.center),
               ],
@@ -276,7 +280,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                 tooltip: l10n.filesGoToLine,
                 onPressed: () => _showGoToLineDialog(context),
               ),
-            if (_fileType == FileType.text || _fileType == FileType.markdown)
+            if (_fileType == PreviewFileType.text ||
+                _fileType == PreviewFileType.markdown)
               IconButton(
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => _openEditor(context),
@@ -356,21 +361,21 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     }
 
     switch (_fileType) {
-      case FileType.image:
+      case PreviewFileType.image:
         return _buildImagePreview(context, theme);
-      case FileType.video:
+      case PreviewFileType.video:
         return _buildVideoPreview(context, theme);
-      case FileType.audio:
+      case PreviewFileType.audio:
         return _buildAudioPreview(context, theme, l10n);
-      case FileType.markdown:
+      case PreviewFileType.markdown:
         return _usePagedTextPreview
             ? _buildTextPreview(context, theme)
             : _buildMarkdownPreview(context, theme);
-      case FileType.pdf:
+      case PreviewFileType.pdf:
         return _buildPdfPreview(context, theme);
-      case FileType.text:
+      case PreviewFileType.text:
         return _buildTextPreview(context, theme);
-      case FileType.unknown:
+      case PreviewFileType.unknown:
         return _buildUnsupportedPreview(context, l10n, theme);
     }
   }
@@ -435,7 +440,9 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
         ),
       ),
       backgroundDecoration: BoxDecoration(
-        color: isDark ? theme.colorScheme.surface : Colors.grey[200],
+        color: isDark
+            ? theme.colorScheme.surface
+            : theme.colorScheme.surfaceContainerHigh,
       ),
       minScale: PhotoViewComputedScale.contained,
       maxScale: PhotoViewComputedScale.covered * 3,
@@ -583,8 +590,6 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final isDark = theme.brightness == Brightness.dark;
-
     return Markdown(
       data: _content!,
       selectable: true,
@@ -595,10 +600,10 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
         p: theme.textTheme.bodyMedium,
         code: theme.textTheme.bodySmall?.copyWith(
           fontFamily: 'monospace',
-          backgroundColor: isDark ? Colors.grey[800] : Colors.grey[200],
+          backgroundColor: theme.colorScheme.surfaceContainerHighest,
         ),
         codeblockDecoration: BoxDecoration(
-          color: isDark ? Colors.grey[850] : Colors.grey[100],
+          color: theme.colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(8),
         ),
         blockquote: theme.textTheme.bodyMedium?.copyWith(
@@ -847,5 +852,3 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
     );
   }
 }
-
-typedef FileType = PreviewFileType;

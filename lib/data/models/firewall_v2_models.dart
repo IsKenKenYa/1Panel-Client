@@ -304,9 +304,15 @@ class FirewallRuleInventoryResponse {
     Map<String, dynamic> item,
     String? serverId,
   ) {
-    final rule = item['rule'] as Map<String, dynamic>;
-    final observed = item['observed'] as Map<String, dynamic>?;
-    final scope = rule['scope'] as Map<String, dynamic>?;
+    final rawRule = item['rule'];
+    final rule = rawRule is Map
+        ? Map<String, dynamic>.from(rawRule)
+        : const <String, dynamic>{};
+    final rawObserved = item['observed'];
+    final observed =
+        rawObserved is Map ? Map<String, dynamic>.from(rawObserved) : null;
+    final rawScope = rule['scope'];
+    final scope = rawScope is Map ? Map<String, dynamic>.from(rawScope) : null;
     final address = rule['sourceAddress'] as String?;
     final destination = rule['destinationAddress'] as String?;
     final port = rule['destinationPort'] as String?;

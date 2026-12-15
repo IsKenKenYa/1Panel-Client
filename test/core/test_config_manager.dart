@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import '../test_env_config.dart';
 
 class TestConfigManager {
   static final TestConfigManager _instance = TestConfigManager._internal();
@@ -20,40 +21,7 @@ class TestConfigManager {
   }
 
   Future<Map<String, String>> _loadConfig() async {
-    final config = <String, String>{};
-
-    try {
-      final envFile = File('.env');
-      if (envFile.existsSync()) {
-        final content = await envFile.readAsString();
-        final lines = content.split('\n');
-
-        for (var line in lines) {
-          line = line.trim();
-          if (line.isEmpty || line.startsWith('#')) continue;
-
-          final index = line.indexOf('=');
-          if (index > 0) {
-            final key = line.substring(0, index).trim();
-            var value = line.substring(index + 1).trim();
-            if (value.startsWith('"') && value.endsWith('"')) {
-              value = value.substring(1, value.length - 1);
-            } else if (value.startsWith("'") && value.endsWith("'")) {
-              value = value.substring(1, value.length - 1);
-            } else if (value.startsWith("`") && value.endsWith("`")) {
-              value = value.substring(1, value.length - 1);
-            }
-            config[key] = value;
-          }
-        }
-      } else {
-        debugPrint('Warning: .env file not found, using default values');
-      }
-    } catch (e) {
-      debugPrint('Error loading .env file: $e');
-    }
-
-    return config;
+    return TestEnvConfig.loadDotEnv();
   }
 
   String getString(String key, {String defaultValue = ''}) {
@@ -158,10 +126,16 @@ class TestEnvironment {
       config.getString('TEST_EMAIL', defaultValue: 'test@example.com');
 
   static bool get runIntegrationTests =>
-      config.getBool('RUN_INTEGRATION_TESTS');
-  static bool get runLiveApiTests => config.getBool('RUN_LIVE_API_TESTS');
-  static bool get runDestructiveTests =>
-      config.getBool('RUN_DESTRUCTIVE_TESTS');
+      TestEnvConfig.liveTestsEnabled(
+          _config?.allConfig ?? const <String, String>{});
+  static bool get runLiveApiTests => TestEnvConfig.readBool(
+        'RUN_LIVE_API_TESTS',
+        _config?.allConfig ?? const <String, String>{},
+      );
+  static bool get runDestructiveTests => TestEnvConfig.readBool(
+        'RUN_DESTRUCTIVE_TESTS',
+        _config?.allConfig ?? const <String, String>{},
+      );
   static bool get runPerformanceTests =>
       config.getBool('RUN_PERFORMANCE_TESTS');
   static int get testTimeout =>
@@ -181,7 +155,7 @@ class TestEnvironment {
   static String? skipIntegration() {
     return runIntegrationTests
         ? null
-        : 'Integration tests disabled (set RUN_INTEGRATION_TESTS=true)';
+        : 'Live API tests disabled (set RUN_LIVE_API_TESTS=true)';
   }
 
   static String? skipLiveApi() {

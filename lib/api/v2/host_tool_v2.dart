@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/host_tool_models.dart';
+import 'api_response_parser.dart';
 
 /// 1Panel host tool management API client.
 ///
@@ -19,8 +20,7 @@ class HostToolV2Api {
       ApiConstants.buildApiPath('/hosts/tool/status'),
       data: request.toJson(),
     );
-    final rawData = response.data?['data'] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final rawData = ApiResponseParser.asMap(response.data);
     return Response<HostToolStatusResponse>(
       data: HostToolStatusResponse.fromJson(rawData),
       statusCode: response.statusCode,
@@ -36,8 +36,7 @@ class HostToolV2Api {
       ApiConstants.buildApiPath('/hosts/tool/config/get'),
       data: request.toJson(),
     );
-    final rawData = response.data?['data'] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
+    final rawData = ApiResponseParser.asMap(response.data);
     return Response<HostToolConfigResponse>(
       data: HostToolConfigResponse.fromJson(rawData),
       statusCode: response.statusCode,
@@ -66,7 +65,7 @@ class HostToolV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/tool/supervisor/process'),
     );
-    final rawData = response.data?['data'];
+    final rawData = ApiResponseParser.unwrap(response.data);
     final List<HostToolProcessConfig> items;
     if (rawData is List<dynamic>) {
       items = rawData
@@ -112,31 +111,31 @@ class HostToolV2Api {
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
     );
   }
 
-  /// Set host tool config (POST /hosts/tool/config/set).
-  Future<Response<void>> setToolConfig(HostToolConfigRequest request) async {
+  /// 保存 supervisord 配置文件
+  Future<Response<void>> setHostToolConfig(HostToolConfigUpdate request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/hosts/tool/config/set'),
       data: request.toJson(),
     );
   }
 
-  /// Get supervisor process config file content (POST /hosts/tool/supervisor/process/file/get).
+  /// 读取 supervisor 进程文件（按文件类型读取）
   Future<Response<String>> getSupervisorProcessFile(
-    HostToolProcessFileRequest request,
+    HostSupervisorProcessFileGetRequest request,
   ) async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/hosts/tool/supervisor/process/file/get'),
       data: request.toJson(),
     );
     return Response<String>(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,

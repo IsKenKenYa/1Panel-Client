@@ -1,23 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-enum FileType {
-  file('file', '文件'),
-  directory('directory', '目录'),
-  symlink('symlink', '符号链接');
-
-  const FileType(this.value, this.displayName);
-
-  final String value;
-  final String displayName;
-
-  static FileType fromString(String value) {
-    return FileType.values.firstWhere(
-      (type) => type.value == value,
-      orElse: () => FileType.file,
-    );
-  }
-}
-
 class FileCreate extends Equatable {
   final String path;
   final String? content;

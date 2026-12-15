@@ -40,6 +40,7 @@ class FakeWebsiteRepository extends WebsiteRepository {
     int? websiteGroupId,
     int page = 1,
     int pageSize = 100,
+    bool forceRefresh = false,
   }) async {
     lastSearchName = name;
     lastSearchType = type;
@@ -47,7 +48,10 @@ class FakeWebsiteRepository extends WebsiteRepository {
   }
 
   @override
-  Future<List<WebsiteGroup>> listWebsiteGroups() async => groupResult;
+  Future<List<WebsiteGroup>> listWebsiteGroups({
+    bool forceRefresh = false,
+  }) async =>
+      groupResult;
 
   @override
   Future<void> batchOperate({
@@ -67,6 +71,23 @@ class FakeWebsiteRepository extends WebsiteRepository {
     lastBatchGroupId = groupId;
   }
 
+  int? lastBatchSslId;
+  bool? lastBatchEnable;
+  String? lastBatchHttpConfig;
+
+  @override
+  Future<void> batchSetHttps({
+    required List<int> ids,
+    int? sslId,
+    bool enable = true,
+    String httpConfig = 'HTTPToHTTPS',
+  }) async {
+    lastBatchIds = ids;
+    lastBatchSslId = sslId;
+    lastBatchEnable = enable;
+    lastBatchHttpConfig = httpConfig;
+  }
+
   @override
   Future<List<RuntimeInfo>> listPhpRuntimes() async => runtimeResult;
 
@@ -74,7 +95,10 @@ class FakeWebsiteRepository extends WebsiteRepository {
   Future<List<WebsiteInfo>> listParentWebsites() async => parentResult;
 
   @override
-  Future<WebsiteInfo> getWebsiteDetail(int id) async {
+  Future<WebsiteInfo> getWebsiteDetail(
+    int id, {
+    bool forceRefresh = false,
+  }) async {
     return detailResult ??
         const WebsiteInfo(
           id: 1,
@@ -226,5 +250,24 @@ void main() {
     await provider.setDefaultServer();
 
     expect(repository.lastDefaultId, 5);
+  });
+
+  test('WebsitesProvider batchSetHttps forwards certificate and mode', () async {
+    final repository = FakeWebsiteRepository();
+    final provider = WebsitesProvider(repository: repository);
+
+    final ok = await provider.batchSetHttps(
+      ids: const <int>[1, 2],
+      sslId: 7,
+      enable: true,
+      httpConfig: 'HTTPAlso',
+    );
+
+    expect(ok, isTrue);
+    expect(repository.lastBatchIds, const <int>[1, 2]);
+    expect(repository.lastBatchSslId, 7);
+    expect(repository.lastBatchEnable, isTrue);
+    expect(repository.lastBatchHttpConfig, 'HTTPAlso');
+    provider.dispose();
   });
 }

@@ -30,6 +30,7 @@ class FileCompress extends Equatable {
   final String type;
   final String? secret;
   final bool? replace;
+  final String? taskID;
 
   const FileCompress({
     required this.files,
@@ -38,6 +39,7 @@ class FileCompress extends Equatable {
     required this.type,
     this.secret,
     this.replace,
+    this.taskID,
   });
 
   factory FileCompress.fromJson(Map<String, dynamic> json) {
@@ -48,6 +50,7 @@ class FileCompress extends Equatable {
       type: json['type'] as String? ?? 'zip',
       secret: json['secret'] as String?,
       replace: json['replace'] as bool?,
+      taskID: json['taskID'] as String?,
     );
   }
 
@@ -60,11 +63,12 @@ class FileCompress extends Equatable {
     };
     if (secret != null) json['secret'] = secret;
     if (replace != null) json['replace'] = replace;
+    if (taskID != null) json['taskID'] = taskID;
     return json;
   }
 
   @override
-  List<Object?> get props => [files, dst, name, type, secret, replace];
+  List<Object?> get props => [files, dst, name, type, secret, replace, taskID];
 }
 
 class FileExtract extends Equatable {
@@ -72,12 +76,14 @@ class FileExtract extends Equatable {
   final String dst;
   final String type;
   final String? secret;
+  final String? taskID;
 
   const FileExtract({
     required this.path,
     required this.dst,
     required this.type,
     this.secret,
+    this.taskID,
   });
 
   factory FileExtract.fromJson(Map<String, dynamic> json) {
@@ -86,6 +92,7 @@ class FileExtract extends Equatable {
       dst: json['dst'] as String? ?? '',
       type: json['type'] as String? ?? '',
       secret: json['secret'] as String?,
+      taskID: json['taskID'] as String?,
     );
   }
 
@@ -96,9 +103,10 @@ class FileExtract extends Equatable {
       'type': type,
     };
     if (secret != null) json['secret'] = secret;
+    if (taskID != null) json['taskID'] = taskID;
     return json;
   }
 
   @override
-  List<Object?> get props => [path, dst, type, secret];
+  List<Object?> get props => [path, dst, type, secret, taskID];
 }

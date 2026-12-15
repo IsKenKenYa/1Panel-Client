@@ -23,6 +23,17 @@ struct SettingsView: View {
         .sheet(isPresented: $showAbout) {
             SettingsAboutSheet(viewModel: viewModel, translations: translations)
         }
+        .alert(
+            translations.get("appUpdateCheck", fallback: "Check for updates"),
+            isPresented: Binding(
+                get: { viewModel.updateMessage != nil },
+                set: { if !$0 { viewModel.updateMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.updateMessage ?? "")
+        }
     }
 
     @ViewBuilder
@@ -224,6 +235,30 @@ struct SettingsView: View {
                     NSWorkspace.shared.open(url)
                 }
             }
+
+            Divider().padding(.leading, 44)
+
+            // 检查更新
+            Button(action: { viewModel.checkForUpdates() }) {
+                settingsRowContent(
+                    icon: "arrow.triangle.2.circlepath",
+                    iconColor: .blue,
+                    title: translations.get("appUpdateCheck",
+                                            fallback: "Check for updates"),
+                    trailingView: AnyView(
+                        Group {
+                            if viewModel.isCheckingUpdate {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Image(systemName: "arrow.up.right.square")
+                                    .foregroundColor(.secondary)
+                                    .font(.caption)
+                            }
+                        }
+                    )
+                )
+            }
+            .buttonStyle(.plain)
 
             Divider().padding(.leading, 44)
 

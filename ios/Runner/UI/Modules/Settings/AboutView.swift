@@ -48,7 +48,7 @@ struct AboutView: View {
 
             Section(translations.get("aboutProjectSectionTitle", fallback: "About")) {
                 Text(translations.get("aboutProjectSummary",
-                                      fallback: "KenPanel is a third-party client for managing 1Panel servers."))
+                                      fallback: "KenPanel is a third-party cross-platform client for mainstream Linux panels such as 1Panel and DPanel."))
                     .font(.footnote)
                     .foregroundColor(.secondary)
             }

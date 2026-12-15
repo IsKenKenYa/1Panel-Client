@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onepanel_client/features/terminal/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 
 void main() {
   group('TerminalLaunchIntent', () {

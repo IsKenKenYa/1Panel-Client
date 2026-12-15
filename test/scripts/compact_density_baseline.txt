@@ -1,0 +1,11 @@
+# VisualDensity.compact 存量基线。
+# 每行「相对 lib 的路径 次数」，只允许下调。
+# 该密度把 Material 填充命中区从 48 逻辑像素压到 40，低于无障碍触控目标下限；
+# 下列位置是历史存量，新代码不要再增加，走查时逐页清理。
+# 另见 lib/core/theme/app_theme.dart 的 compact 密度分支与
+# docs/development/entropy_governance_progress.md 的待确认事项。
+lib/core/layout/adaptive_layout.dart 1
+lib/core/theme/app_theme.dart 1
+lib/features/server/widgets/server_detail_header_card.dart 1
+lib/ui/desktop/common/widgets/desktop_sidebar.dart 1
+lib/ui/desktop/windows/app/windows_shell_content_page.dart 1

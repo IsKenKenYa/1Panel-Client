@@ -113,7 +113,7 @@ void main() {
       );
 
       expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/core/hosts/search');
+      expect(requestPath, '/api/v2/hosts/search');
       expect(response.data?.items.single.name, 'edge-01');
       expect(response.data?.total, 1);
     });

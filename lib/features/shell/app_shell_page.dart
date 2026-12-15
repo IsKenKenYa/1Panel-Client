@@ -3,19 +3,20 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
-import 'package:onepanel_client/features/security/app_lock_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/core/security/app_lock_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controller.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/features/shell/module_page_factory.dart';
 import 'package:onepanel_client/features/shell/module_registry.dart';
 import 'package:onepanel_client/features/shell/server_route_observer.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/features/shell/widgets/adaptive_shell_navigation_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/channel_watermark_badge_widget.dart';
 import 'package:onepanel_client/features/shell/widgets/mobile_more_modules_drawer.dart';
-import 'package:onepanel_client/features/shell/widgets/shell_drawer_scope.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
-import 'package:onepanel_client/widgets/navigation/app_bottom_navigation_bar.dart';
+import 'package:onepanel_client/shared/shell/widgets/shell_drawer_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/features/shell/widgets/navigation/app_bottom_navigation_bar.dart';
 import 'package:onepanel_client/ui/routing/ui_target.dart';
 import 'package:onepanel_client/ui/tablet/app/tablet_shell_page.dart';
 
@@ -165,31 +166,36 @@ class _AppShellPageState extends State<AppShellPage> {
             ),
         ];
 
-        return _wrapWithChannelWatermark(
-          Scaffold(
-            key: _mobileScaffoldKey,
-            drawerEnableOpenDragGesture: true,
-            // 玻璃底栏需要内容从栏下穿透可采样，否则玻璃后面是纯色背景，
-            // 视觉上与实色无异（液态玻璃模式的前提条件）。
-            extendBody: glass,
-            drawer: moreModules.isEmpty ? null : MobileMoreModulesDrawer(
-              modules: moreModules,
-              pinnedModules: pinnedModules.pins,
-              selectedModule: selectedModule,
-              hasServer: currentServer.hasServer,
-              onClose: () => Navigator.of(context).maybePop(),
-              onManageServers: () {
-                Navigator.of(context).maybePop();
-                _handleModuleSelection(ClientModule.servers);
-              },
-              onModuleTap: (module) {
-                Navigator.of(context).maybePop();
-                ServerSwitcherAction.openModule(
-                  context, module, _openStandaloneModule,
-                );
-              },
-            ),
-            body: Builder(
+        return Scaffold(
+          key: _mobileScaffoldKey,
+          drawerEnableOpenDragGesture: true,
+          // 玻璃底栏需要内容从栏下穿透可采样，否则玻璃后面是纯色背景，
+          // 视觉上与实色无异（液态玻璃模式的前提条件）。
+          extendBody: glass,
+          drawer: moreModules.isEmpty ? null : MobileMoreModulesDrawer(
+            modules: moreModules,
+            pinnedModules: pinnedModules.pins,
+            selectedModule: selectedModule,
+            hasServer: currentServer.hasServer,
+            currentServer: currentServer.currentServer,
+            onClose: () => Navigator.of(context).maybePop(),
+            onManageServers: () {
+              Navigator.of(context).maybePop();
+              _handleModuleSelection(ClientModule.servers);
+            },
+            onModuleTap: (module) {
+              Navigator.of(context).maybePop();
+              ServerSwitcherAction.openModule(
+                context, module, _openStandaloneModule,
+              );
+            },
+            onRouteTap: (route) {
+              Navigator.of(context).maybePop();
+              openRouteRespectingShell(context, route);
+            },
+          ),
+          body: _wrapWithChannelWatermark(
+            Builder(
               builder: (_) {
                 final chrome = AppBottomNavigationBar.glassBarExtentOf(
                   context,
@@ -225,11 +231,11 @@ class _AppShellPageState extends State<AppShellPage> {
                 );
               },
             ),
-            bottomNavigationBar: AppBottomNavigationBar(
-              currentIndex: selectedIndex,
-              onTap: (index) => _handleModuleSelection(modules[index]),
-              items: items,
-            ),
+          ),
+          bottomNavigationBar: AppBottomNavigationBar(
+            currentIndex: selectedIndex,
+            onTap: (index) => _handleModuleSelection(modules[index]),
+            items: items,
           ),
         );
       },

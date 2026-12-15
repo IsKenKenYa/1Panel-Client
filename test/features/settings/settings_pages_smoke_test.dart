@@ -4,14 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
-import 'package:onepanel_client/features/settings/language_settings_page.dart';
-import 'package:onepanel_client/features/settings/legal_center_page.dart';
-import 'package:onepanel_client/features/settings/panel_settings_page.dart';
-import 'package:onepanel_client/features/settings/proxy_settings_page.dart';
-import 'package:onepanel_client/features/settings/security_settings_page.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
-import 'package:onepanel_client/features/settings/settings_service.dart';
-import 'package:onepanel_client/features/settings/terminal_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/language_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/legal_center_page.dart';
+import 'package:onepanel_client/features/settings/pages/panel_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/proxy_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/security_settings_page.dart';
+import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
+import 'package:onepanel_client/features/settings/pages/terminal_settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 class _FakeSettingsService extends SettingsService {
@@ -38,9 +38,52 @@ class _FakeSettingsService extends SettingsService {
   }
 
   @override
-  Future<dynamic> getAppStoreConfig() async {
-    return const <String, dynamic>{'storeUrl': 'https://store.example.com'};
+  Future<Map<String, dynamic>?> getFileHistorySetting() async {
+    return const <String, dynamic>{
+      'enable': 'Enable',
+      'maxPerPath': 10,
+      'diskQuotaMB': 100,
+    };
   }
+
+  @override
+  Future<void> updateFileHistorySetting({
+    required bool enable,
+    int? maxPerPath,
+    int? diskQuotaMB,
+  }) async {}
+
+  @override
+  Future<Map<String, dynamic>?> getTerminalAiSetting() async {
+    return const <String, dynamic>{
+      'aiStatus': 'Disable',
+      'aiAccountId': '1',
+      'aiPrefix': '',
+      'aiRiskCommands': '',
+    };
+  }
+
+  @override
+  Future<void> updateTerminalAiSetting({
+    required bool enable,
+    String? accountId,
+    String? prefix,
+    String? riskCommands,
+  }) async {}
+
+  @override
+  Future<Map<String, dynamic>?> getFilesAiSetting() async {
+    return const <String, dynamic>{
+      'aiStatus': 'Disable',
+      'aiAccountId': '1',
+    };
+  }
+
+  @override
+  Future<void> updateFilesAiSetting({
+    required bool enable,
+    String? accountId,
+  }) async {}
 
   @override
   Future<dynamic> getAuthSetting() async {

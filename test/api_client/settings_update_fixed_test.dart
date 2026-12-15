@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
-Future<void> main() async {
-  // skip 参数在测试声明期同步求值，必须先初始化 TestEnvironment
-  await TestEnvironment.initialize();
+void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -25,12 +27,7 @@ Future<void> main() async {
   group('验证修复后的 /settings/update 接口', () {
     // 安全红线：panelName/developerMode/sessionTimeout/theme/language 均为面板设置修改面，
     // 所有 update 调用必须在 destructive 门控下默认跳过，默认仅允许只读 search。
-    test('1. 测试面板名称更新', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('1. 测试面板名称更新', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -80,12 +77,7 @@ Future<void> main() async {
       debugPrint('========================================\n');
     });
 
-    test('2. 测试开发者模式更新', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('2. 测试开发者模式更新', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -133,12 +125,7 @@ Future<void> main() async {
       debugPrint('========================================\n');
     });
 
-    test('3. 测试会话超时更新', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('3. 测试会话超时更新', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -186,12 +173,7 @@ Future<void> main() async {
       debugPrint('========================================\n');
     });
 
-    test('4. 测试主题和语言更新', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('4. 测试主题和语言更新', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

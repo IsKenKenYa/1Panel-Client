@@ -2,6 +2,7 @@ import 'package:onepanel_client/api/v2/runtime_v2.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
+import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 import 'package:onepanel_client/data/models/runtime_models.dart';
 
 class RuntimeRepository {
@@ -21,8 +22,7 @@ class RuntimeRepository {
   Future<PageResult<RuntimeInfo>> searchRuntimes(RuntimeSearch request) async {
     final api = await _ensureApi();
     final response = await api.getRuntimes(request);
-    return response.data ??
-        const PageResult<RuntimeInfo>(items: <RuntimeInfo>[], total: 0);
+    return response.data ?? emptyPageResult<RuntimeInfo>();
   }
 
   Future<RuntimeInfo?> getRuntime(int id) async {
@@ -89,11 +89,7 @@ class RuntimeRepository {
         all: all,
       ),
     );
-    return response.data ??
-        const PageResult<PHPExtensionRecord>(
-          items: <PHPExtensionRecord>[],
-          total: 0,
-        );
+    return response.data ?? emptyPageResult<PHPExtensionRecord>();
   }
 
   Future<void> createPhpExtensionRecord(

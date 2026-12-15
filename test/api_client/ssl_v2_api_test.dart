@@ -19,27 +19,27 @@ void main() {
     api = SSLV2Api(mockClient);
   });
 
-  RequestOptions _opts(String path) => RequestOptions(path: path);
+  RequestOptions opts(String path) => RequestOptions(path: path);
 
-  Response<Map<String, dynamic>> _successMapResponse(
+  Response<Map<String, dynamic>> successMapResponse(
     Map<String, dynamic> data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
-  Response<dynamic> _successDynamicResponse(
+  Response<dynamic> successDynamicResponse(
     dynamic data, {
     String path = '/test',
   }) {
     return Response(
       data: data,
       statusCode: 200,
-      requestOptions: _opts(path),
+      requestOptions: opts(path),
     );
   }
 
@@ -54,7 +54,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/websites/ssl'),
+              requestOptions: opts('/websites/ssl'),
             ));
 
         final request = WebsiteSSLCreate(
@@ -73,7 +73,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successMapResponse({
+        )).thenAnswer((_) async => successMapResponse({
               'code': 200,
               'data': {
                 'id': 1,
@@ -99,7 +99,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successDynamicResponse(
+        )).thenAnswer((_) async => successDynamicResponse(
               null,
               path: '/websites/ssl/del',
             ));
@@ -120,7 +120,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successDynamicResponse(
+        )).thenAnswer((_) async => successDynamicResponse(
               {'data': '/tmp/ssl-cert-1.zip'},
               path: '/websites/ssl/download',
             ));
@@ -140,7 +140,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/websites/ssl/obtain'),
+              requestOptions: opts('/websites/ssl/obtain'),
             ));
 
         final request = WebsiteSSLApply(id: 1);
@@ -157,7 +157,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/websites/ssl/obtain'),
+              requestOptions: opts('/websites/ssl/obtain'),
             ));
 
         final request = WebsiteSSLApply(
@@ -177,7 +177,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successMapResponse({
+        )).thenAnswer((_) async => successMapResponse({
               'code': 200,
               'data': [
                 {
@@ -206,7 +206,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successMapResponse({
+        )).thenAnswer((_) async => successMapResponse({
               'data': {
                 'items': [
                   {
@@ -257,7 +257,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successMapResponse({
+        )).thenAnswer((_) async => successMapResponse({
               'data': [
                 {
                   'id': 1,
@@ -280,7 +280,7 @@ void main() {
           data: anyNamed('data'),
           options: anyNamed('options'),
           queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successMapResponse({
+        )).thenAnswer((_) async => successMapResponse({
               'data': [],
             }, path: '/websites/ssl/list'));
 
@@ -300,7 +300,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/websites/ssl/update'),
+              requestOptions: opts('/websites/ssl/update'),
             ));
 
         final request = WebsiteSSLUpdate(
@@ -323,7 +323,7 @@ void main() {
         )).thenAnswer((_) async => Response(
               data: null,
               statusCode: 200,
-              requestOptions: _opts('/websites/ssl/upload'),
+              requestOptions: opts('/websites/ssl/upload'),
             ));
 
         final request = WebsiteSSLUpload(
@@ -342,7 +342,7 @@ void main() {
           any,
           queryParameters: anyNamed('queryParameters'),
           options: anyNamed('options'),
-        )).thenAnswer((_) async => _successMapResponse({
+        )).thenAnswer((_) async => successMapResponse({
               'code': 200,
               'data': {
                 'id': 5,
@@ -355,136 +355,6 @@ void main() {
         expect(response.data, isA<WebsiteSSL>());
         expect(response.data!.id, 5);
         expect(response.data!.primaryDomain, 'mysite.com');
-      });
-    });
-
-    group('getSSLOptions', () {
-      test('returns list of SSL options', () async {
-        when(mockClient.get(
-          any,
-          queryParameters: anyNamed('queryParameters'),
-          options: anyNamed('options'),
-        )).thenAnswer((_) async => Response(
-              data: [
-                {'label': 'Let\'s Encrypt', 'value': 'letsencrypt'},
-                {'label': 'Self-Signed', 'value': 'self-signed'},
-              ],
-              statusCode: 200,
-              requestOptions: _opts('/websites/ssl/options'),
-            ));
-
-        final response = await api.getSSLOptions();
-        expect(response.data, isA<List<Map<String, dynamic>>>());
-        expect(response.data!.length, 2);
-        expect(response.data!.first['label'], 'Let\'s Encrypt');
-      });
-    });
-
-    group('validateSSLConfig', () {
-      test('returns validation result', () async {
-        when(mockClient.post(
-          any,
-          data: anyNamed('data'),
-          options: anyNamed('options'),
-          queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successMapResponse({
-              'valid': true,
-              'message': 'Certificate is valid',
-            }, path: '/websites/ssl/validate'));
-
-        final response = await api.validateSSLConfig({
-          'certificate': '-----BEGIN CERTIFICATE-----',
-          'privateKey': '-----BEGIN PRIVATE KEY-----',
-        });
-        expect(response.data!['valid'], true);
-      });
-    });
-
-    group('autoRenewSSL', () {
-      test('sends auto-renew request with ids', () async {
-        when(mockClient.post(
-          any,
-          data: anyNamed('data'),
-          options: anyNamed('options'),
-          queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successDynamicResponse(
-              null,
-              path: '/websites/ssl/auto-renew',
-            ));
-
-        await api.autoRenewSSL([1, 2]);
-      });
-    });
-
-    group('getSSLApplicationStatus', () {
-      test('returns application status', () async {
-        when(mockClient.get(
-          any,
-          queryParameters: anyNamed('queryParameters'),
-          options: anyNamed('options'),
-        )).thenAnswer((_) async => _successMapResponse({
-              'status': 'pending',
-              'message': 'Waiting for DNS verification',
-            }, path: '/websites/ssl/application/1/status'));
-
-        final response = await api.getSSLApplicationStatus(1);
-        expect(response.data!['status'], 'pending');
-      });
-    });
-
-    group('downloadSystemCert', () {
-      test('returns download path string', () async {
-        when(mockClient.post(
-          any,
-          data: anyNamed('data'),
-          options: anyNamed('options'),
-          queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => _successDynamicResponse(
-              {'data': '/tmp/system-cert.zip'},
-              path: '/core/settings/ssl/download',
-            ));
-
-        final response = await api.downloadSystemCert();
-        expect(response.data, isA<String>());
-      });
-    });
-
-    group('loadSystemCertInfo', () {
-      test('returns system cert info', () async {
-        when(mockClient.get(
-          any,
-          queryParameters: anyNamed('queryParameters'),
-          options: anyNamed('options'),
-        )).thenAnswer((_) async => _successMapResponse({
-              'domain': 'panel.example.com',
-              'expireDate': '2025-12-31',
-              'type': 'self-signed',
-            }, path: '/core/settings/ssl/info'));
-
-        final response = await api.loadSystemCertInfo();
-        expect(response.data!['domain'], 'panel.example.com');
-        expect(response.data!['type'], 'self-signed');
-      });
-    });
-
-    group('updateSystemSSL', () {
-      test('sends system SSL update request', () async {
-        when(mockClient.post<void>(
-          any,
-          data: anyNamed('data'),
-          options: anyNamed('options'),
-          queryParameters: anyNamed('queryParameters'),
-        )).thenAnswer((_) async => Response(
-              data: null,
-              statusCode: 200,
-              requestOptions: _opts('/core/settings/ssl/update'),
-            ));
-
-        final response = await api.updateSystemSSL({
-          'cert': '-----BEGIN CERTIFICATE-----',
-          'key': '-----BEGIN PRIVATE KEY-----',
-        });
-        expect(response.statusCode, 200);
       });
     });
   });

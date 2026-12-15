@@ -157,9 +157,11 @@ class SearchRequest extends PageRequest {
 /// 带分页的搜索请求
 class SearchWithPage extends PageRequest {
   final String? info;
+  final bool? excludeAppStore;
 
   const SearchWithPage({
     this.info,
+    this.excludeAppStore,
     super.page,
     super.pageSize,
   });
@@ -167,6 +169,7 @@ class SearchWithPage extends PageRequest {
   factory SearchWithPage.fromJson(Map<String, dynamic> json) {
     return SearchWithPage(
       info: json['info'] as String?,
+      excludeAppStore: json['excludeAppStore'] as bool?,
       page: json['page'] as int? ?? 1,
       pageSize: json['pageSize'] as int? ?? 20,
     );
@@ -176,11 +179,12 @@ class SearchWithPage extends PageRequest {
   Map<String, dynamic> toJson() {
     final json = super.toJson();
     if (info != null) json['info'] = info;
+    if (excludeAppStore != null) json['excludeAppStore'] = excludeAppStore;
     return json;
   }
 
   @override
-  List<Object?> get props => [...super.props, info];
+  List<Object?> get props => [...super.props, info, excludeAppStore];
 }
 
 /// 通用响应模型
@@ -226,7 +230,11 @@ class BatchDelete extends Equatable {
 
   factory BatchDelete.fromJson(Map<String, dynamic> json) {
     return BatchDelete(
-      ids: (json['ids'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],
+      ids: (json['ids'] as List<dynamic>?)
+              ?.whereType<num>()
+              .map((e) => e.toInt())
+              .toList() ??
+          [],
     );
   }
 
@@ -252,7 +260,11 @@ class ForceDelete extends Equatable {
 
   factory ForceDelete.fromJson(Map<String, dynamic> json) {
     return ForceDelete(
-      ids: (json['ids'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],
+      ids: (json['ids'] as List<dynamic>?)
+              ?.whereType<num>()
+              .map((e) => e.toInt())
+              .toList() ??
+          [],
       forceDelete: json['forceDelete'] as bool? ?? false,
     );
   }
@@ -297,12 +309,13 @@ class OperationWithName extends Equatable {
 }
 
 /// 记录搜索模型
-class RecordSearch extends PageRequest {
+/// 数据库备份记录搜索模型
+class DatabaseRecordSearch extends PageRequest {
   final String? info;
   final String? startTime;
   final String? endTime;
 
-  const RecordSearch({
+  const DatabaseRecordSearch({
     this.info,
     this.startTime,
     this.endTime,
@@ -310,8 +323,8 @@ class RecordSearch extends PageRequest {
     super.pageSize,
   });
 
-  factory RecordSearch.fromJson(Map<String, dynamic> json) {
-    return RecordSearch(
+  factory DatabaseRecordSearch.fromJson(Map<String, dynamic> json) {
+    return DatabaseRecordSearch(
       info: json['info'] as String?,
       startTime: json['startTime'] as String?,
       endTime: json['endTime'] as String?,
@@ -331,170 +344,6 @@ class RecordSearch extends PageRequest {
 
   @override
   List<Object?> get props => [...super.props, info, startTime, endTime];
-}
-
-/// 分组创建模型
-class GroupCreate extends Equatable {
-  final int? id;
-  final String name;
-  final String type;
-
-  const GroupCreate({
-    this.id,
-    required this.name,
-    required this.type,
-  });
-
-  factory GroupCreate.fromJson(Map<String, dynamic> json) {
-    return GroupCreate(
-      id: json['id'] as int?,
-      name: json['name'] as String,
-      type: json['type'] as String,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      if (id != null) 'id': id,
-      'name': name,
-      'type': type,
-    };
-  }
-
-  @override
-  List<Object?> get props => [id, name, type];
-}
-
-/// 分组更新模型
-class GroupUpdate extends Equatable {
-  final int id;
-  final String name;
-  final String type;
-
-  const GroupUpdate({
-    required this.id,
-    required this.name,
-    required this.type,
-  });
-
-  factory GroupUpdate.fromJson(Map<String, dynamic> json) {
-    return GroupUpdate(
-      id: json['id'] as int,
-      name: json['name'] as String,
-      type: json['type'] as String,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'type': type,
-    };
-  }
-
-  @override
-  List<Object?> get props => [id, name, type];
-}
-
-/// 分组搜索模型
-class GroupSearch extends Equatable {
-  final String? type;
-
-  const GroupSearch({
-    this.type,
-  });
-
-  factory GroupSearch.fromJson(Map<String, dynamic> json) {
-    return GroupSearch(
-      type: json['type'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      if (type != null) 'type': type,
-    };
-  }
-
-  @override
-  List<Object?> get props => [type];
-}
-
-/// 通用备份模型
-class CommonBackup extends Equatable {
-  final String type;
-  final String name;
-  final String? detailName;
-  final String? secret;
-
-  const CommonBackup({
-    required this.type,
-    required this.name,
-    this.detailName,
-    this.secret,
-  });
-
-  factory CommonBackup.fromJson(Map<String, dynamic> json) {
-    return CommonBackup(
-      type: json['type'] as String,
-      name: json['name'] as String,
-      detailName: json['detailName'] as String?,
-      secret: json['secret'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'type': type,
-      'name': name,
-      if (detailName != null) 'detailName': detailName,
-      if (secret != null) 'secret': secret,
-    };
-  }
-
-  @override
-  List<Object?> get props => [type, name, detailName, secret];
-}
-
-/// 通用恢复模型
-class CommonRecover extends Equatable {
-  final String type;
-  final String name;
-  final String? detailName;
-  final String? secret;
-  final String? file;
-
-  const CommonRecover({
-    required this.type,
-    required this.name,
-    this.detailName,
-    this.secret,
-    this.file,
-  });
-
-  factory CommonRecover.fromJson(Map<String, dynamic> json) {
-    return CommonRecover(
-      type: json['type'] as String,
-      name: json['name'] as String,
-      detailName: json['detailName'] as String?,
-      secret: json['secret'] as String?,
-      file: json['file'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'type': type,
-      'name': name,
-      if (detailName != null) 'detailName': detailName,
-      if (secret != null) 'secret': secret,
-      if (file != null) 'file': file,
-    };
-  }
-
-  @override
-  List<Object?> get props => [type, name, detailName, secret, file];
 }
 
 /// 状态枚举
@@ -879,7 +728,11 @@ class OperateByIDs extends Equatable {
 
   factory OperateByIDs.fromJson(Map<String, dynamic> json) {
     return OperateByIDs(
-      ids: (json['ids'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],
+      ids: (json['ids'] as List<dynamic>?)
+              ?.whereType<num>()
+              .map((e) => e.toInt())
+              .toList() ??
+          [],
     );
   }
 

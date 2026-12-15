@@ -10,7 +10,7 @@ import 'package:onepanel_client/data/models/host_tree_models.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/data/models/ssh_session_models.dart';
 import 'package:onepanel_client/data/models/ssh_settings_models.dart';
-import 'package:onepanel_client/features/terminal/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 import 'package:onepanel_client/features/terminal/services/terminal_runtime_session.dart';
 import 'package:onepanel_client/features/terminal/services/terminal_workbench_service.dart';
 
@@ -226,22 +226,6 @@ class TerminalWorkbenchProvider extends ChangeNotifier
 
   Future<TerminalRuntimeSession?> openLocalSession() {
     return openSession(const TerminalLaunchIntent.localHost());
-  }
-
-  Future<TerminalRuntimeSession?> openContainerSession({
-    required String containerId,
-    required String containerName,
-    String command = '/bin/sh',
-    String user = 'root',
-  }) {
-    return openSession(
-      TerminalLaunchIntent.containerExec(
-        containerId: containerId,
-        containerName: containerName,
-        command: command,
-        user: user,
-      ),
-    );
   }
 
   void selectSession(String sessionKey) {

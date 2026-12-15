@@ -13,7 +13,6 @@ class SettingsData {
   final TerminalInfo? terminalSettings;
   final List<String>? networkInterfaces;
   final dynamic upgradeInfo;
-  final dynamic appStoreConfig;
   final dynamic authSetting;
   final SshLocalConnectionInfo? sshConnection;
   final String? dashboardMemo;
@@ -30,7 +29,6 @@ class SettingsData {
     this.terminalSettings,
     this.networkInterfaces,
     this.upgradeInfo,
-    this.appStoreConfig,
     this.authSetting,
     this.sshConnection,
     this.dashboardMemo,
@@ -48,7 +46,6 @@ class SettingsData {
     TerminalInfo? terminalSettings,
     List<String>? networkInterfaces,
     dynamic upgradeInfo,
-    dynamic appStoreConfig,
     dynamic authSetting,
     SshLocalConnectionInfo? sshConnection,
     String? dashboardMemo,
@@ -65,7 +62,6 @@ class SettingsData {
       terminalSettings: terminalSettings ?? this.terminalSettings,
       networkInterfaces: networkInterfaces ?? this.networkInterfaces,
       upgradeInfo: upgradeInfo ?? this.upgradeInfo,
-      appStoreConfig: appStoreConfig ?? this.appStoreConfig,
       authSetting: authSetting ?? this.authSetting,
       sshConnection: sshConnection ?? this.sshConnection,
       dashboardMemo: dashboardMemo ?? this.dashboardMemo,

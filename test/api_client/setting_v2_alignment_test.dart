@@ -87,7 +87,7 @@ void main() {
       final apiClient = api.SettingV2Api(client);
 
       await apiClient.updateSystemSetting(
-        const api.SettingUpdate(key: 'panelName', value: '1Panel Mobile'),
+        const SettingUpdate(key: 'panelName', value: '1Panel Mobile'),
       );
 
       expect(requestMethods, <String>['POST']);
@@ -118,7 +118,7 @@ void main() {
 
       final apiClient = api.SettingV2Api(client);
       await apiClient.updateSystemSetting(
-        const api.SettingUpdate(key: 'panelName', value: 'fallback-value'),
+        const SettingUpdate(key: 'panelName', value: 'fallback-value'),
       );
 
       expect(requestMethods, <String>['POST', 'POST']);

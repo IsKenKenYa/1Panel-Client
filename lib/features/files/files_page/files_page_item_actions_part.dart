@@ -102,7 +102,10 @@ extension _FilesViewItemOpeners on _FilesViewState {
         >(
           context,
           builder: (_) =>
-              _FileEncodingForm(initialPath: provider.data.currentPath),
+              _FileEncodingForm(
+                initialPath: provider.data.currentPath,
+                provider: provider,
+              ),
         );
     if (input == null || !context.mounted) {
       return;
@@ -132,9 +135,13 @@ extension _FilesViewItemOpeners on _FilesViewState {
 }
 
 class _FileEncodingForm extends StatefulWidget {
-  const _FileEncodingForm({required this.initialPath});
+  const _FileEncodingForm({
+    required this.initialPath,
+    required this.provider,
+  });
 
   final String initialPath;
+  final FilesProvider provider;
 
   @override
   State<_FileEncodingForm> createState() => _FileEncodingFormState();
@@ -146,6 +153,31 @@ class _FileEncodingFormState extends State<_FileEncodingForm> {
   );
   final outputFormatController = TextEditingController();
   var backupSource = true;
+  var _loadingLogs = false;
+  var _logsLoaded = false;
+  List<FileConvertLogEntry> _logs = const <FileConvertLogEntry>[];
+
+  Future<void> _loadLogs() async {
+    setState(() => _loadingLogs = true);
+    try {
+      final logs = await widget.provider.loadConvertLogs();
+      if (!mounted) return;
+      setState(() {
+        _logs = logs;
+        _logsLoaded = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _logs = const <FileConvertLogEntry>[];
+        _logsLoaded = true;
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _loadingLogs = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -180,6 +212,37 @@ class _FileEncodingFormState extends State<_FileEncodingForm> {
             title: Text(l10n.filesEncodingBackup),
             controlAffinity: ListTileControlAffinity.leading,
           ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _loadingLogs ? null : _loadLogs,
+              icon: const Icon(Icons.history_outlined),
+              label: Text(l10n.filesConvertLogs),
+            ),
+          ),
+          if (_logsLoaded && _logs.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(l10n.filesConvertLogsEmpty),
+            ),
+          if (_logs.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 160),
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: _logs.length,
+                itemBuilder: (context, index) {
+                  final entry = _logs[index];
+                  return ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(entry.type),
+                    subtitle: Text(entry.message.isEmpty ? entry.log : entry.message),
+                    trailing: Text(entry.status),
+                  );
+                },
+              ),
+            ),
         ],
       ),
       onConfirm: () async => Navigator.of(context).pop((

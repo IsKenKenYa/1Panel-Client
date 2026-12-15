@@ -4,7 +4,7 @@ import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import '../../../data/models/app_models.dart';
-import '../app_service.dart';
+import 'package:onepanel_client/core/services/apps/app_service.dart';
 
 /// 应用统计数据
 class AppStats {
@@ -34,6 +34,11 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
   String? _error;
 
   List<AppInstallInfo> get installedApps => _installedApps;
+  List<AppInstallInfo> get updatableApps => _installedApps
+      .where((app) => app.canUpdate == true)
+      .toList(growable: false);
+  int get updatableCount =>
+      _installedApps.where((app) => app.canUpdate == true).length;
   AppStats get stats => _stats;
   bool get isLoading => _isLoading;
   String? get error => _error;
@@ -56,25 +61,14 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
     super.dispose();
   }
 
-  void startPolling() {
-    if (isDisposed) return;
-    stopPolling();
-    // 立即加载一次
-    loadInstalledApps(silent: true);
-    // 每5秒轮询一次
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!isDisposed) {
-        loadInstalledApps(silent: true);
-      }
-    });
-  }
-
   void stopPolling() {
     _pollingTimer?.cancel();
     _pollingTimer = null;
   }
 
-  Future<List<AppInstallInfo>> _loadAllInstalledApps() async {
+  Future<List<AppInstallInfo>> _loadAllInstalledApps({
+    bool forceRefresh = false,
+  }) async {
     const int pageSize = PagedQuery.listPageSize;
     final List<AppInstallInfo> allItems = [];
     int page = 1;
@@ -86,6 +80,7 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
           page: page,
           pageSize: pageSize,
         ),
+        forceRefresh: forceRefresh,
       );
       allItems.addAll(result.items);
       total = result.total;
@@ -104,10 +99,13 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
       return allItems;
     }
     // Fallback for environments where search endpoint is restricted.
-    return _appService.getInstalledApps();
+    return _appService.getInstalledApps(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadInstalledApps({bool silent = false}) async {
+  Future<void> loadInstalledApps({
+    bool silent = false,
+    bool forceRefresh = false,
+  }) async {
     if (isDisposed) return;
     
     if (!silent) {
@@ -117,7 +115,8 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
     }
 
     try {
-      _installedApps = await _loadAllInstalledApps();
+      _installedApps =
+          await _loadAllInstalledApps(forceRefresh: forceRefresh);
       if (isDisposed) return;
       _calculateStats();
     } catch (e) {
@@ -164,6 +163,25 @@ class InstalledAppsProvider extends ChangeNotifier with SafeChangeNotifier {
     } catch (e) {
       rethrow;
     }
+  }
+
+  /// 把已安装应用移到列表首位并提交新的排序。
+  Future<void> moveToTop(int installId) async {
+    if (isDisposed) return;
+    final currentIds = _installedApps
+        .where((app) => app.id != null)
+        .map((app) => app.id!)
+        .toList(growable: false);
+    if (currentIds.isEmpty || currentIds.first == installId) {
+      return;
+    }
+    final reordered = <int>[
+      installId,
+      ...currentIds.where((id) => id != installId),
+    ];
+    await _appService.updateInstalledSort(reordered);
+    if (isDisposed) return;
+    await loadInstalledApps(silent: true);
   }
 
   Future<void> updateAppParams(AppInstalledParamsUpdateRequest request) async {

@@ -5,11 +5,11 @@ import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/features/databases/databases_detail_page.dart';
 import 'package:onepanel_client/features/databases/databases_form_page.dart';
 import 'package:onepanel_client/features/databases/databases_redis_page.dart';
-import 'package:onepanel_client/features/databases/databases_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
 import 'package:onepanel_client/features/databases/pages/database_backup_page.dart';
 import 'package:onepanel_client/features/databases/pages/database_users_page.dart';
-import 'package:onepanel_client/features/databases/services/database_backup_service.dart';
-import 'package:onepanel_client/features/databases/services/database_user_service.dart';
+import 'package:onepanel_client/core/services/databases/database_backup_service.dart';
+import 'package:onepanel_client/core/services/databases/database_user_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/data/models/backup_account_models.dart'
     as backup;
@@ -21,7 +21,24 @@ class _FakeDatabaseDetailService extends DatabasesService {
   final DatabaseDetailData detail;
 
   @override
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async => detail;
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async =>
+      detail;
+
+  @override
+  Future<List<String>> loadGrantedUsers(DatabaseListItem item) async {
+    return const <String>[];
+  }
+
+  @override
+  Future<List<String>> checkDeleteDatabase(DatabaseListItem item) async {
+    return const <String>['app_users'];
+  }
+
+  @override
+  Future<void> deleteDatabase(DatabaseListItem item) async {}
 }
 
 class _FakeDatabaseBackupPageService extends DatabaseBackupService {
@@ -58,7 +75,11 @@ class _FakeDatabaseRedisPageService extends DatabasesService {
   int updateRedisPersistenceCallCount = 0;
 
   @override
-  Future<DatabaseDetailData> loadDetail(DatabaseListItem item) async => detail;
+  Future<DatabaseDetailData> loadDetail(
+    DatabaseListItem item, {
+    bool forceRefresh = false,
+  }) async =>
+      detail;
 
   @override
   Future<void> updateRedisConfig({
@@ -125,6 +146,46 @@ void main() {
     expect(find.text('Bind User'), findsNothing);
   });
 
+  testWidgets('DatabaseDetailPage opens delete confirmation with dependencies',
+      (tester) async {
+    const mysqlItem = DatabaseListItem(
+      id: 7,
+      scope: DatabaseScope.mysql,
+      name: 'shop',
+      engine: 'mysql',
+      source: 'local',
+      database: 'shop',
+    );
+
+    final service = _FakeDatabaseDetailService(
+      const DatabaseDetailData(
+        item: mysqlItem,
+        baseInfo: DatabaseBaseInfo(containerName: 'mysql'),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DatabaseDetailPage(
+          item: mysqlItem,
+          service: service,
+        ),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    await tester.tap(find.byTooltip('Delete'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.textContaining('dependent'), findsOneWidget);
+  });
+
   testWidgets('DatabaseFormPage excludes redis from creatable scopes',
       (tester) async {
     await tester.pumpWidget(
@@ -168,10 +229,12 @@ void main() {
         home: DatabaseDetailPage(item: mysqlItem, service: service),
       ),
     );
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
-    expect(find.text('Backups'), findsOneWidget);
-    expect(find.text('Users'), findsOneWidget);
+    expect(find.text('Backups', skipOffstage: false), findsOneWidget);
+    expect(find.text('Users', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('DatabaseBackupPage renders empty state', (tester) async {
@@ -236,7 +299,7 @@ void main() {
 
   testWidgets('DatabaseRedisPage save actions trigger write requests',
       (tester) async {
-    tester.view.physicalSize = const Size(1200, 1400);
+    tester.view.physicalSize = const Size(2400, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -272,8 +335,7 @@ void main() {
     await tester.tap(saveButtons.first);
     await _pumpWithFrameCap(tester);
 
-    final secondSaveButton = saveButtons.last;
-    await tester.tap(secondSaveButton);
+    await tester.tap(saveButtons.last);
     await _pumpWithFrameCap(tester);
 
     expect(service.updateRedisConfigCallCount, 1);

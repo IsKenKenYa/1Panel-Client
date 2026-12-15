@@ -3,7 +3,7 @@ import 'package:onepanel_client/core/channel/native_channel_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/firewall_models.dart';
 import 'package:onepanel_client/data/models/firewall_v2_models.dart';
-import 'package:onepanel_client/features/firewall/firewall_service.dart';
+import 'package:onepanel_client/core/services/firewall/firewall_service.dart';
 
 void main() {
   test('iptables inventory requests both families and the managed chains', () {

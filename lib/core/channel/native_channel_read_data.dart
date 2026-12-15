@@ -1,14 +1,15 @@
 import '../config/api_config.dart';
 import '../config/api_constants.dart';
 import '../network/api_client_manager.dart';
+import '../network/network_exceptions.dart';
 import '../../api/v2/api_response_parser.dart';
 import '../../data/models/database_models.dart';
 import '../../data/repositories/database_repository.dart';
-import '../../features/dashboard/services/dashboard_service.dart';
-import '../../features/databases/databases_service.dart';
-import '../../features/files/services/file_browser_service.dart';
-import '../../features/monitoring/monitoring_service.dart';
-import '../../features/toolbox/services/toolbox_device_service.dart';
+import '../services/dashboard/dashboard_service.dart';
+import 'package:onepanel_client/core/services/databases/databases_service.dart';
+import 'package:onepanel_client/core/services/files/file_browser_service.dart';
+import '../services/monitoring/monitoring_service.dart';
+import 'package:onepanel_client/core/services/toolbox/toolbox_device_service.dart';
 import '../services/logger/logger_service.dart';
 
 /// 读通道数据浏览域：文件浏览与收藏、仪表盘概览、数据库、监控指标、
@@ -45,7 +46,7 @@ class NativeChannelDataReadHandlers {
       );
       return ApiResponseParser.asMap(response.data);
     } catch (e) {
-      appLogger.e('Failed to get file content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get file content for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -64,7 +65,7 @@ class NativeChannelDataReadHandlers {
       );
       return ApiResponseParser.asList(response.data, nestedItemsKey: 'items');
     } catch (e) {
-      appLogger.e('Failed to get favorites for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get favorites for native: $e');
       return [];
     }
   }
@@ -91,10 +92,10 @@ class NativeChannelDataReadHandlers {
         'panelVersion': s?.panelVersion ?? '',
       };
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
-        appLogger.i('Native dashboard polling skipped: No active server configured.');
+      if (e is NoServerConfiguredException) {
+        appLogger.iWithPackage('core.channel', 'Native dashboard polling skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get dashboard for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get dashboard for native: $e');
       }
       return <String, dynamic>{};
     }
@@ -127,10 +128,10 @@ class NativeChannelDataReadHandlers {
           });
         }
       } catch (e) {
-        if (e.toString().contains('No API config available')) {
-          appLogger.i('getDatabases scope=$scope skipped: No active server configured.');
+        if (e is NoServerConfiguredException) {
+          appLogger.iWithPackage('core.channel', 'getDatabases scope=$scope skipped: No active server configured.');
         } else {
-          appLogger.w('getDatabases scope=$scope failed: $e');
+          appLogger.wWithPackage('core.channel', 'getDatabases scope=$scope failed: $e');
         }
       }
     }
@@ -169,10 +170,10 @@ class NativeChannelDataReadHandlers {
         'users': snapshot.users,
       };
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
-        appLogger.i('getDeviceSnapshot skipped: No active server configured.');
+      if (e is NoServerConfiguredException) {
+        appLogger.iWithPackage('core.channel', 'getDeviceSnapshot skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get device snapshot for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get device snapshot for native: $e');
       }
       return <String, dynamic>{};
     }

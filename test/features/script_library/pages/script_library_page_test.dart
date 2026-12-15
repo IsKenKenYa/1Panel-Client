@@ -9,8 +9,8 @@ import 'package:onepanel_client/data/models/script_library_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart';
 import 'package:onepanel_client/features/script_library/pages/script_library_page.dart';
 import 'package:onepanel_client/features/script_library/providers/script_library_provider.dart';
-import 'package:onepanel_client/features/script_library/services/script_library_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/core/services/script_library/script_library_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -107,6 +107,9 @@ void main() {
     expect(find.text('Hello Script'), findsOneWidget);
     expect(find.text('View code'), findsOneWidget);
     expect(find.text('Run'), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
     expect(find.text('Sync'), findsAtLeastNWidgets(1));
   });
 

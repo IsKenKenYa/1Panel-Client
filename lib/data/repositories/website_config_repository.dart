@@ -111,6 +111,72 @@ class WebsiteConfigRepository {
     );
   }
 
+  /// 自定义伪静态名称列表。
+  Future<List<String>> listCustomRewriteNames() async {
+    final api = await _ensureApi();
+    return (await api.listCustomRewrite()).data ?? const <String>[];
+  }
+
+  /// 新建自定义伪静态。
+  Future<void> createCustomRewrite({
+    required String name,
+    required String content,
+  }) async {
+    final api = await _ensureApi();
+    await api.operateCustomRewrite(
+      WebsiteCustomRewrite(
+        operate: 'create',
+        name: name,
+        content: content,
+      ),
+    );
+  }
+
+  /// 删除自定义伪静态。
+  Future<void> deleteCustomRewrite(String name) async {
+    final api = await _ensureApi();
+    await api.operateCustomRewrite(
+      WebsiteCustomRewrite(operate: 'delete', name: name, content: ''),
+    );
+  }
+
+  /// 开关防跨站攻击。
+  Future<void> changeCrossSiteAccess({
+    required int websiteId,
+    required bool enabled,
+  }) async {
+    final api = await _ensureApi();
+    await api.changeCrossSiteAccess(
+      WebsiteCrossSiteOp(
+        websiteID: websiteId,
+        operation: enabled ? 'Enable' : 'Disable',
+      ),
+    );
+  }
+
+  /// 执行 Composer 命令。
+  Future<void> executeComposer({
+    required int websiteId,
+    required String command,
+    required String dir,
+    required String user,
+    String? extCommand,
+    String mirror = 'https://mirrors.aliyun.com/composer/',
+  }) async {
+    final api = await _ensureApi();
+    await api.executeComposer(
+      WebsiteExecuteComposer(
+        websiteID: websiteId,
+        command: command,
+        mirror: mirror,
+        dir: dir,
+        user: user,
+        taskID: DateTime.now().millisecondsSinceEpoch.toString(),
+        extCommand: extCommand,
+      ),
+    );
+  }
+
   Future<Map<String, dynamic>> getProxy({
     required int websiteId,
   }) async {
@@ -204,25 +270,10 @@ class WebsiteConfigRepository {
     return api.getWebsiteRedirectConfig({'websiteId': websiteId});
   }
 
-  /// Update redirect rules for a website.
-  Future<void> updateRedirectRules(
-      int websiteId, Map<String, dynamic> request) async {
+  /// 更新重定向规则。请求体自带 `websiteID`，与上游 `/websites/redirect/update` 一致。
+  Future<void> updateRedirectRules(Map<String, dynamic> request) async {
     final api = await _ensureApi();
     await api.updateWebsiteRedirectConfig(request);
-  }
-
-  /// Delete a redirect rule (via update with filtered list).
-  Future<void> deleteRedirectRule({
-    required int websiteId,
-    required int ruleId,
-  }) async {
-    final rules = await getRedirectRules(websiteId);
-    final filtered = rules.where((r) => r['id'] != ruleId).toList();
-    final api = await _ensureApi();
-    await api.updateWebsiteRedirectConfig({
-      'websiteId': websiteId,
-      'redirectRules': filtered,
-    });
   }
 
   /// Get CORS config for a website.
@@ -283,5 +334,79 @@ class WebsiteConfigRepository {
   Future<void> operateWebsiteLog(Map<String, dynamic> request) async {
     final api = await _ensureApi();
     await api.operateWebsiteLog(request);
+  }
+
+  /// 网站路径 BasicAuth 列表。
+  Future<List<Map<String, dynamic>>> getPathAuthConfig(
+    Map<String, dynamic> request,
+  ) async {
+    final api = await _ensureApi();
+    return api.getWebsitePathAuthConfig(request);
+  }
+
+  /// 网站反向代理缓存配置。
+  Future<Map<String, dynamic>> getProxyCacheConfig(int websiteId) async {
+    final api = await _ensureApi();
+    return api.getWebsiteProxyCacheConfig(websiteId);
+  }
+
+  /// 网站详情（转发配置与站点信息都从这里取）。
+  Future<WebsiteInfo> getWebsiteDetail(int websiteId) async {
+    final api = await _ensureApi();
+    return api.getWebsiteDetail(websiteId);
+  }
+
+  /// 网站域名列表。
+  Future<List<WebsiteDomain>> getWebsiteDomains(int websiteId) async {
+    final api = await _ensureApi();
+    return api.getWebsiteDomains(websiteId);
+  }
+
+  Future<void> updatePathAuthConfig(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsitePathAuthConfig(request);
+  }
+
+  Future<void> updateProxyCacheConfig(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteProxyCacheConfig(request);
+  }
+
+  Future<void> clearProxyCache(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.clearWebsiteProxyCache(request);
+  }
+
+  Future<void> updateStreamConfig(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteStreamConfig(request);
+  }
+
+  Future<void> createLoadBalancer(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.createWebsiteLoadBalancer(request);
+  }
+
+  Future<void> updateLoadBalancer(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteLoadBalancer(request);
+  }
+
+  Future<void> saveLoadBalancerFile(Map<String, dynamic> request) async {
+    final api = await _ensureApi();
+    await api.updateWebsiteLoadBalancerFile(request);
+  }
+
+  Future<void> addDomains({
+    required int websiteId,
+    required List<Map<String, dynamic>> domains,
+  }) async {
+    final api = await _ensureApi();
+    await api.addWebsiteDomains(websiteId: websiteId, domains: domains);
+  }
+
+  Future<void> deleteDomain(int id) async {
+    final api = await _ensureApi();
+    await api.deleteWebsiteDomain(id: id);
   }
 }

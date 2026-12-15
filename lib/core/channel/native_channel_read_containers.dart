@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-import '../config/api_constants.dart';
-import '../network/api_client_manager.dart';
+import '../network/network_exceptions.dart';
 import '../utils/error_message_utils.dart';
-import '../../api/v2/api_response_parser.dart';
 import '../../data/models/container_models.dart';
-import '../../data/models/process_models.dart';
-import '../../features/containers/container_service.dart';
-import '../../features/orchestration/services/orchestration_service.dart';
+import '../../data/repositories/container_repository.dart';
+import '../../data/repositories/process_repository.dart';
+import '../services/containers/container_service.dart';
 import '../services/logger/logger_service.dart';
+import '../services/orchestration/orchestration_service.dart';
 
 /// 读通道容器域：容器列表与日志流、镜像、网络、卷、仓库、模板、文件、inspect、Compose。
 class NativeChannelContainerReadHandlers {
@@ -149,13 +148,8 @@ class NativeChannelContainerReadHandlers {
 
   /// 容器镜像列表（`/containers/image/all`）。字段与上游真实返回一致。
   static Future<dynamic> getContainerImages(dynamic arguments) async {
-    final client = await ApiClientManager.instance.getCurrentClient();
-    final response = await client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/image/all'),
-    );
-    final items = ApiResponseParser.asList(response.data);
+    final items = await ContainerRepository().listContainerImages();
     return items
-        .whereType<Map>()
         .map((item) => {
               'id': item['id']?.toString() ?? '',
               'tags': (item['tags'] as List?)?.map((e) => '$e').toList() ?? const [],
@@ -169,20 +163,11 @@ class NativeChannelContainerReadHandlers {
 
   /// 容器网络列表（`/containers/network/search`）。参数：`{page?, pageSize?}`。
   static Future<dynamic> getContainerNetworks(dynamic arguments) async {
-    final client = await ApiClientManager.instance.getCurrentClient();
-    final response = await client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/network/search'),
-      data: <String, dynamic>{
-        'page': int.tryParse('${arguments?['page'] ?? 1}') ?? 1,
-        'pageSize': int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50,
-      },
+    final page = await ContainerRepository().searchContainerNetworks(
+      page: int.tryParse('${arguments?['page'] ?? 1}') ?? 1,
+      pageSize: int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50,
     );
-    final items = ApiResponseParser.asList(
-      response.data,
-      nestedItemsKey: 'items',
-    );
-    return items
-        .whereType<Map>()
+    return page.items
         .map((item) => {
               'id': item['id']?.toString() ?? '',
               'name': item['name']?.toString() ?? '',
@@ -197,20 +182,11 @@ class NativeChannelContainerReadHandlers {
 
   /// 容器存储卷列表（`/containers/volume/search`）。参数：`{page?, pageSize?}`。
   static Future<dynamic> getContainerVolumes(dynamic arguments) async {
-    final client = await ApiClientManager.instance.getCurrentClient();
-    final response = await client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/volume/search'),
-      data: <String, dynamic>{
-        'page': int.tryParse('${arguments?['page'] ?? 1}') ?? 1,
-        'pageSize': int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50,
-      },
+    final page = await ContainerRepository().searchContainerVolumes(
+      page: int.tryParse('${arguments?['page'] ?? 1}') ?? 1,
+      pageSize: int.tryParse('${arguments?['pageSize'] ?? 50}') ?? 50,
     );
-    final items = ApiResponseParser.asList(
-      response.data,
-      nestedItemsKey: 'items',
-    );
-    return items
-        .whereType<Map>()
+    return page.items
         .map((item) => {
               'name': item['name']?.toString() ?? '',
               'driver': item['driver']?.toString() ?? '',
@@ -223,10 +199,7 @@ class NativeChannelContainerReadHandlers {
   /// 监听端口进程列表。参数：无。POST /process/listening。
   static Future<dynamic> getListeningProcesses(dynamic arguments) async {
     try {
-      final processes = (await (await ApiClientManager.instance.getProcessApi())
-                  .getListeningProcesses())
-              .data ??
-          const <ListeningProcess>[];
+      final processes = await ProcessRepository().getListeningProcesses();
       return processes
           .map((process) => {
                 'pid': process.pid,
@@ -236,7 +209,7 @@ class NativeChannelContainerReadHandlers {
               })
           .toList();
     } catch (e) {
-      appLogger.e('Failed to get listening processes for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get listening processes for native: $e');
       return [];
     }
   }
@@ -244,13 +217,10 @@ class NativeChannelContainerReadHandlers {
   /// 容器镜像仓库列表。参数：无。GET /containers/repo。
   static Future<dynamic> getContainerRepos(dynamic arguments) async {
     try {
-      final response = await (await ApiClientManager.instance.getContainerApi())
-          .getRepos();
-      return (response.data ?? const <ContainerRepo>[])
-          .map((repo) => repo.toJson())
-          .toList();
+      final repos = await ContainerService().listRepos();
+      return repos.map((repo) => repo.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get container repos for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container repos for native: $e');
       return [];
     }
   }
@@ -258,13 +228,10 @@ class NativeChannelContainerReadHandlers {
   /// 容器编排模版列表。参数：无。GET /containers/template。
   static Future<dynamic> getContainerTemplates(dynamic arguments) async {
     try {
-      final response =
-          await (await ApiClientManager.instance.getContainerApi()).getTemplates();
-      return (response.data ?? const <ContainerTemplate>[])
-          .map((template) => template.toJson())
-          .toList();
+      final templates = await ContainerService().listTemplates();
+      return templates.map((template) => template.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get container templates for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container templates for native: $e');
       return [];
     }
   }
@@ -277,15 +244,13 @@ class NativeChannelContainerReadHandlers {
       if (containerId.isEmpty) {
         return [];
       }
-      final response =
-          await (await ApiClientManager.instance.getFileApi()).searchContainerFiles(
-        ContainerFileRequest(containerId: containerId, path: path),
+      final files = await ContainerService().searchContainerFiles(
+        containerId: containerId,
+        path: path,
       );
-      return (response.data ?? const <ContainerFileInfo>[])
-          .map((file) => file.toJson())
-          .toList();
+      return files.map((file) => file.toJson()).toList();
     } catch (e) {
-      appLogger.e('Failed to get container files for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container files for native: $e');
       return [];
     }
   }
@@ -298,13 +263,13 @@ class NativeChannelContainerReadHandlers {
       if (containerId.isEmpty || path.isEmpty) {
         return <String, dynamic>{};
       }
-      final response =
-          await (await ApiClientManager.instance.getFileApi()).getContainerFileContent(
-        ContainerFileRequest(containerId: containerId, path: path),
+      final content = await ContainerService().getContainerFileContent(
+        containerId: containerId,
+        path: path,
       );
-      return response.data?.toJson() ?? <String, dynamic>{};
+      return content.toJson();
     } catch (e) {
-      appLogger.e('Failed to get container file content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get container file content for native: $e');
       return <String, dynamic>{};
     }
   }
@@ -324,19 +289,11 @@ class NativeChannelContainerReadHandlers {
       if (name.isEmpty || path.isEmpty) {
         return '';
       }
-      final client = await ApiClientManager.instance.getCurrentClient();
-      final response = await client.post<Map<String, dynamic>>(
-        ApiConstants.buildApiPath('/containers/inspect'),
-        data: <String, dynamic>{
-          'id': name,
-          'type': 'compose',
-          'detail': path,
-        },
+      return await ContainerRepository().inspectContainerContent(
+        InspectReq(id: name, type: 'compose', detail: path),
       );
-      final data = response.data?['data'];
-      return data is String ? data : '';
     } catch (e) {
-      appLogger.e('Failed to get compose content for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get compose content for native: $e');
       return '';
     }
   }
@@ -366,7 +323,7 @@ class NativeChannelContainerReadHandlers {
         };
       }).toList();
     } catch (e) {
-      appLogger.e('Failed to get compose containers for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get compose containers for native: $e');
       return [];
     }
   }
@@ -401,7 +358,7 @@ class NativeChannelContainerReadHandlers {
       }
       return buffer.toString();
     } catch (e) {
-      appLogger.e('Failed to get compose logs for native: $e');
+      appLogger.eWithPackage('core.channel', 'Failed to get compose logs for native: $e');
       return '';
     }
   }
@@ -425,10 +382,10 @@ class NativeChannelContainerReadHandlers {
               })
           .toList();
     } catch (e) {
-      if (e.toString().contains('No API config available')) {
-        appLogger.i('getComposes skipped: No active server configured.');
+      if (e is NoServerConfiguredException) {
+        appLogger.iWithPackage('core.channel', 'getComposes skipped: No active server configured.');
       } else {
-        appLogger.e('Failed to get composes for native: $e');
+        appLogger.eWithPackage('core.channel', 'Failed to get composes for native: $e');
       }
       return [];
     }

@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:glass/glass.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
@@ -14,13 +13,16 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:onepanel_client/core/platform/runner_data_path.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
+import 'package:onepanel_client/core/services/app_update/app_update_controller.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/platform/services/browser_document_service.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
+import 'package:onepanel_client/core/theme/app_text_scaler.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/transfer/transfer_manager.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
+import 'package:onepanel_client/core/theme/glass_prewarm.dart';
 import 'package:onepanel_client/core/utils/intents.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
@@ -36,17 +38,39 @@ import 'package:onepanel_client/core/theme/ui_render_mode.dart';
 import 'package:onepanel_client/core/config/debug_seed_config.dart';
 
 // Feature Providers
-import 'features/security/app_lock_controller.dart';
-import 'features/security/app_lock_gate.dart';
+import 'core/security/app_lock_controller.dart';
+import 'core/security/app_lock_gate.dart';
 import 'features/security/browser_vault_gate.dart';
 import 'features/server/server_provider.dart';
-import 'features/shell/controllers/current_server_controller.dart';
+import 'shared/shell/controllers/current_server_controller.dart';
 import 'features/shell/connection_service_providers.dart';
 import 'features/shell/server_route_observer.dart';
-import 'features/shell/controllers/pinned_modules_controller.dart';
+import 'shared/shell/controllers/pinned_modules_controller.dart';
+
+/// `--dart-define=STARTUP_BENCH=true` 时在 Release 也输出一条启动汇总日志。
+const bool _startupBenchEnabled = bool.fromEnvironment('STARTUP_BENCH');
+
+void _logStartupBenchmark({
+  required int engineReadyMs,
+  required int settingsReadyMs,
+  required int firstFrameMs,
+  required int postFrameReadyMs,
+}) {
+  if (!_startupBenchEnabled) return;
+  // warning 级别在 Release 的默认过滤里仍然可见；只记录耗时，不含任何连接信息。
+  appLogger.wWithPackage(
+    'main',
+    'startupBench engineReady=${engineReadyMs}ms '
+        'settingsReady=${settingsReadyMs}ms '
+        'firstFrame=${firstFrameMs}ms '
+        'postFrameReady=${postFrameReadyMs}ms',
+  );
+}
 
 void main() async {
+  final startupWatch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  final engineReadyMs = startupWatch.elapsedMilliseconds;
   final launchPath = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
   final initialSettings = kIsWeb && AppRoutes.localSettings.contains(launchPath)
       ? launchPath
@@ -66,8 +90,7 @@ void main() async {
   if (isAndroid) {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
-  final isDesktopHost =
-      !kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux);
+  final isDesktopHost = capabilities.isDesktopHost;
 
   // Windows native mode requires a WinUI3 host process; if it's absent or the
   // bootstrap launcher explicitly requests MD3, fall back to Flutter rendering.
@@ -108,16 +131,11 @@ void main() async {
   final nativeModeFallback = UIRenderPolicy.isNativeModeFallback(uiRenderMode);
   UIRenderPolicy.setLiquidGlassEnabled(uiRenderMode);
 
-  // 预加载玻璃 shader：运行期可随时从 MDUI3 切到液态玻璃，因此不再按启动
-  // 模式条件跳过。premium 多 pass 折射仅 Apple Metal 预热；GLES 低端设备
-  // 用 never（premium 管线会阻塞主线程并丢失 GPU 上下文）。
-  await LiquidGlass.precache();
-  await LiquidGlassWidgets.initialize(
-    enablePerformanceMonitor: false,
-    warmUpMode: UIRenderPolicy.premiumGlassAllowed
-        ? GlassWarmUpMode.auto
-        : GlassWarmUpMode.never,
-  );
+  // headless 与 MDUI3 启动不预热玻璃 shader；运行期切换到液态玻璃时
+  // 由 AppSettingsController 触发按需预热。
+  if (GlassPrewarm.shouldPrewarmOnStartup(useFlutterUi: useFlutterUI)) {
+    await GlassPrewarm.ensure();
+  }
 
   // window_manager must be initialized before any window API calls;
   // only needed when Flutter renders its own UI (not in native/headless mode).
@@ -169,24 +187,30 @@ void main() async {
   await Hive.initFlutter();
 
   if (useFlutterUI) {
-    // FlutterDownloader only supports Android; iOS uses native download managers
-    if (isAndroid) {
-      await FlutterDownloader.initialize(
-        debug: true,
-        ignoreSsl: true,
-      );
-    }
-
     final settings = AppSettingsController(preferencesService: prefs)
       ..markNativeHostMissing(value: nativeHostMissing);
     final appearance = ThemeController(preferencesService: prefs);
     await Future.wait([settings.load(), appearance.load()]);
-    final appShell = AppBootstrap(child: MyApp(initialSettings: initialSettings));
+    final settingsReadyMs = startupWatch.elapsedMilliseconds;
+    appLogger.iWithPackage(
+      'main',
+      'startup engineReady=${engineReadyMs}ms '
+          'settingsReady=${settingsReadyMs}ms',
+    );
+    final appShell = AppBootstrap(
+      startupWatch: startupWatch,
+      engineReadyMs: engineReadyMs,
+      settingsReadyMs: settingsReadyMs,
+      child: MyApp(initialSettings: initialSettings),
+    );
     final app = MultiProvider(
         providers: [
           // App Settings
           ChangeNotifierProvider(create: (_) => settings),
           ChangeNotifierProvider(create: (_) => appearance),
+          ChangeNotifierProvider(
+            create: (_) => AppUpdateController()..load(),
+          ),
           ChangeNotifierProvider(
             create: (_) => AppLockController(),
           ),
@@ -225,8 +249,18 @@ void main() async {
     );
   } else {
     // Engine-only mode (Headless)
+    final headlessReadyMs = startupWatch.elapsedMilliseconds;
     appLogger.iWithPackage(
-        'main', 'Running in Headless/Engine-only mode for Native UI');
+      'main',
+      'Running in Headless/Engine-only mode for Native UI '
+          '(headlessReady=${headlessReadyMs}ms)',
+    );
+    _logStartupBenchmark(
+      engineReadyMs: engineReadyMs,
+      settingsReadyMs: headlessReadyMs,
+      firstFrameMs: headlessReadyMs,
+      postFrameReadyMs: headlessReadyMs,
+    );
 
     // Core services can be instantiated here if needed by NativeChannelManager
     // e.g. ServerProvider, AppSettingsController, etc.
@@ -237,9 +271,17 @@ class AppBootstrap extends StatefulWidget {
   const AppBootstrap({
     super.key,
     required this.child,
+    required this.startupWatch,
+    required this.engineReadyMs,
+    required this.settingsReadyMs,
   });
 
   final Widget child;
+  final Stopwatch startupWatch;
+
+  /// 首帧前已完成的启动阶段耗时；仅在 STARTUP_BENCH 汇总里使用。
+  final int engineReadyMs;
+  final int settingsReadyMs;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -267,21 +309,46 @@ class _AppBootstrapState extends State<AppBootstrap>
         }
       }
 
-      await guarded('appLock', () => context.read<AppLockController>().load());
-      if (!mounted) return;
-      await guarded(
-        'currentServer',
-        () => context.read<CurrentServerController>().ensureLoaded(),
+      final firstFrameMs = widget.startupWatch.elapsedMilliseconds;
+      appLogger.iWithPackage(
+        'main',
+        'startup firstFrame=${firstFrameMs}ms',
       );
+      final appLock = context.read<AppLockController>();
+      final currentServer = context.read<CurrentServerController>();
+      final pinnedModules = context.read<PinnedModulesController>();
+      final transferManager = context.read<TransferManager>();
+      final appUpdate = context.read<AppUpdateController>();
+
+      // 应用锁必须先完成，解锁之前不暴露面板数据；其余任务彼此独立，
+      // 按依赖并发执行：下载器初始化完成后才启动传输管理器。
+      await guarded('appLock', appLock.load);
       if (!mounted) return;
-      await guarded(
-        'pinnedModules',
-        () => context.read<PinnedModulesController>().load(),
+      final downloaderReady = guarded('downloader', () async {
+        if (PlatformCapabilities.current().supportsBackgroundDownloader) {
+          await FlutterDownloader.initialize(
+            debug: kDebugMode,
+            ignoreSsl: true,
+          );
+        }
+      });
+      await Future.wait<void>([
+        guarded('currentServer', currentServer.ensureLoaded),
+        guarded('pinnedModules', pinnedModules.load),
+        downloaderReady.then(
+          (_) => guarded('transferManager', () async => transferManager.init()),
+        ),
+        guarded('appUpdate', appUpdate.maybeAutoCheck),
+      ]);
+      _logStartupBenchmark(
+        engineReadyMs: widget.engineReadyMs,
+        settingsReadyMs: widget.settingsReadyMs,
+        firstFrameMs: firstFrameMs,
+        postFrameReadyMs: widget.startupWatch.elapsedMilliseconds,
       );
-      if (!mounted) return;
-      await guarded(
-        'transferManager',
-        () async => context.read<TransferManager>().init(),
+      appLogger.iWithPackage(
+        'main',
+        'startup postFrameReady=${widget.startupWatch.elapsedMilliseconds}ms',
       );
     });
   }
@@ -415,10 +482,21 @@ class _MyAppState extends State<MyApp> {
                     ),
                   ),
                 );
+                final media = MediaQuery.of(context);
+                final appMedia = media.copyWith(
+                  textScaler: AppTextScaler(
+                    base: media.textScaler,
+                    factor: themeController.textScale.factor,
+                  ).clamp(maxScaleFactor: 2.0),
+                  disableAnimations:
+                      media.disableAnimations || themeController.reduceMotion,
+                );
+                final mediaWrappedContent =
+                    MediaQuery(data: appMedia, child: content);
                 if (kIsWeb) {
                   BrowserDocumentService.updateLanguage(
                       Localizations.localeOf(context).toLanguageTag());
-                  return content;
+                  return mediaWrappedContent;
                 }
                 final isAndroid =
                     defaultTargetPlatform == TargetPlatform.android &&
@@ -506,9 +584,9 @@ class _MyAppState extends State<MyApp> {
                                     ? Brightness.light
                                     : Brightness.dark,
                           ),
-                          child: content,
+                          child: mediaWrappedContent,
                         )
-                      : content,
+                      : mediaWrappedContent,
                 );
               },
               theme: AppTheme.getLightTheme(

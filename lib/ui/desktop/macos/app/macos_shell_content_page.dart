@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/core/utils/intents.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
-import 'package:onepanel_client/features/shell/models/client_module.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controller.dart';
+import 'package:onepanel_client/shared/shell/models/client_module.dart';
+import 'package:onepanel_client/features/shell/platform/macos/macos_appearance_channel.dart';
+import 'package:onepanel_client/features/shell/platform/macos/macos_appearance_context_model.dart';
+import 'package:onepanel_client/ui/desktop/macos/bridge/macos_shell_channel.dart';
 import 'package:onepanel_client/features/shell/server_route_observer.dart';
-import 'package:onepanel_client/features/shell/widgets/desktop_module_navigation.dart';
-import 'package:onepanel_client/features/shell/widgets/desktop_shell_scope.dart';
-import 'package:onepanel_client/features/shell/widgets/server_switcher_action.dart';
+import 'package:onepanel_client/shared/shell/widgets/desktop_module_navigation.dart';
+import 'package:onepanel_client/shared/shell/widgets/desktop_shell_scope.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_switcher_action.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_content_host.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_quick_palette.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_sidebar.dart';
@@ -41,6 +45,7 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
   final _contentKey = GlobalKey<DesktopContentHostState>();
   late ClientModule _selectedModule;
   bool _sidebarCollapsed = false;
+  bool _forceOpaqueSidebar = false;
   late final _embeddedRoute = ShellEmbeddedRoute(
     widget.initialEmbeddedRouteName, widget.initialEmbeddedRouteArguments,
   );
@@ -50,6 +55,33 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
     super.initState();
     _selectedModule =
         initialShellModule(widget.initialIndex, widget.initialModuleId);
+    MacosAppearanceChannel.setAppearanceChangedHandler(_applyAppearanceContext);
+    MacosAppearanceChannel.getAppearanceContext().then((context) {
+      if (!mounted) {
+        return;
+      }
+      _applyAppearanceContext(context);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      MacosShellChannel().setTitle(_selectedModule.label(context.l10n));
+    });
+  }
+
+  void _applyAppearanceContext(MacosAppearanceContextModel context) {
+    if (!mounted) return;
+    final forceOpaque =
+        context.reduceTransparencyEnabled || context.windowOpaque;
+    if (forceOpaque == _forceOpaqueSidebar) return;
+    setState(() => _forceOpaqueSidebar = forceOpaque);
+  }
+
+  @override
+  void dispose() {
+    MacosAppearanceChannel.setAppearanceChangedHandler(null);
+    super.dispose();
   }
 
   void _selectModule(ClientModule module) {
@@ -57,6 +89,7 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
       _selectedModule = module;
       _embeddedRoute.clear();
     });
+    MacosShellChannel().setTitle(module.label(context.l10n));
   }
 
   void _openModuleRoot(ClientModule module) {
@@ -100,6 +133,7 @@ class _MacosShellContentPageState extends State<MacosShellContentPage> {
           selectedModule: selectedModule,
           hasServer: currentServer.hasServer,
           onSelect: openModule,
+          forceOpaque: _forceOpaqueSidebar,
         );
 
         final child = Scaffold(

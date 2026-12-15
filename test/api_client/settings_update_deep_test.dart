@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
-Future<void> main() async {
-  // skip 参数在测试声明期同步求值，必须先初始化 TestEnvironment
-  await TestEnvironment.initialize();
+void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
+  final destructiveSkip = TestEnvConfig.skipDestructiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -26,12 +28,8 @@ Future<void> main() async {
   group('深入分析 /settings/update 接口', () {
     // 安全红线：任何对面板设置的 update 调用必须在 destructive 门控下默认跳过，
     // 禁止在默认集成测试环境中修改面板配置。
-    test('1. 分析更新响应和实际效果', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('1. 分析更新响应和实际效果',
+        skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -89,12 +87,7 @@ Future<void> main() async {
       debugPrint('========================================\n');
     });
 
-    test('2. 检查 /settings/search 接口', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('2. 检查 /settings/search 接口', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -109,12 +102,8 @@ Future<void> main() async {
       debugPrint('========================================\n');
     });
 
-    test('3. 对比 /core/settings/search 和 /settings/search', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('3. 对比 /core/settings/search 和 /settings/search', skip: liveSkip,
+        () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -144,12 +133,7 @@ Future<void> main() async {
     });
 
     // 安全红线：批量修改 developerMode 等设置属于修改面，必须默认跳过。
-    test('4. 测试不同的value格式', skip: TestEnvironment.skipDestructive(), () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('4. 测试不同的value格式', skip: destructiveSkip ?? liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

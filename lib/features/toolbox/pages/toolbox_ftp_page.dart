@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
-import 'package:onepanel_client/features/shell/widgets/server_aware_page_scaffold.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_ftp_provider.dart';
 import 'package:onepanel_client/features/toolbox/widgets/toolbox_sections_widget.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -47,6 +47,15 @@ class _ToolboxFtpPageState extends State<ToolboxFtpPage>
     return ServerAwarePageScaffold(
       title: l10n.toolboxFtpTitle,
       onServerChanged: () => context.read<ToolboxFtpProvider>().load(),
+      actions: <Widget>[
+        IconButton(
+          onPressed: provider.isBusy
+              ? null
+              : () => _showLogs(context, provider),
+          icon: const Icon(Icons.receipt_long_outlined),
+          tooltip: l10n.toolboxFtpLogs,
+        ),
+      ],
       body: PartialErrorToastListener(
         errorMessage: provider.error,
         hasCachedData: provider.users.isNotEmpty || base.status != null,

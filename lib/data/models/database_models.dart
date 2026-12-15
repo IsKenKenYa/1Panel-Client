@@ -81,55 +81,6 @@ class DatabaseCreate extends Equatable {
       ];
 }
 
-/// 数据库更新模型
-class DatabaseUpdate extends DatabaseCreate {
-  final int id;
-
-  const DatabaseUpdate({
-    required this.id,
-    required super.name,
-    required super.type,
-    super.version,
-    super.port,
-    super.username,
-    super.password,
-    super.charset,
-    super.collation,
-    super.description,
-    super.format,
-    super.fromLocal,
-    super.remark,
-  });
-
-  factory DatabaseUpdate.fromJson(Map<String, dynamic> json) {
-    return DatabaseUpdate(
-      id: json['id'] as int,
-      name: json['name'] as String,
-      type: json['type'] as String,
-      version: json['version'] as String?,
-      port: json['port'] as int?,
-      username: json['username'] as String?,
-      password: json['password'] as String?,
-      charset: json['charset'] as String?,
-      collation: json['collation'] as String?,
-      description: json['description'] as String?,
-      format: json['format'] as String?,
-      fromLocal: json['fromLocal'] as bool?,
-      remark: json['remark'] as String?,
-    );
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    final json = super.toJson();
-    json['id'] = id;
-    return json;
-  }
-
-  @override
-  List<Object?> get props => [...super.props, id];
-}
-
 /// 数据库搜索模型
 class DatabaseSearch extends Equatable {
   final String? info;
@@ -814,4 +765,33 @@ class DatabaseFormInput extends Equatable {
         superUser,
         timeout,
       ];
+}
+
+/// 删除数据库的请求体。
+///
+/// 上游三类数据库的删除结构体字段完全一致（`id`、`type`、`database`、
+/// `forceDelete`、`deleteBackup`），区别只在端点：MySQL 族走 `/databases/del`，
+/// PostgreSQL 族走 `/databases/pg/del`，MongoDB 走 `/databases/mongodb/del`。
+class DatabaseDeleteRequest {
+  const DatabaseDeleteRequest({
+    required this.id,
+    required this.type,
+    required this.database,
+    this.forceDelete = false,
+    this.deleteBackup = false,
+  });
+
+  final int id;
+  final String type;
+  final String database;
+  final bool forceDelete;
+  final bool deleteBackup;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'type': type,
+        'database': database,
+        'forceDelete': forceDelete,
+        'deleteBackup': deleteBackup,
+      };
 }

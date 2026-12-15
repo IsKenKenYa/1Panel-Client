@@ -1,7 +1,7 @@
 import '../../data/models/openresty_models.dart';
 import '../../data/models/website_models.dart';
 import '../../data/repositories/website_repository.dart';
-import '../../features/websites/services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 
 class NativeChannelWebsiteConfigHandlers {
   static Future<dynamic> dispatch(String method, dynamic arguments) async {

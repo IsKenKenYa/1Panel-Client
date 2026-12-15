@@ -1,0 +1,7 @@
+# lib/core 的严格类型检查基线。
+# 从 core 层开始启用 strict-casts，存量清零后再逐步扩展到 data、shared、features。
+include: ../../analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true

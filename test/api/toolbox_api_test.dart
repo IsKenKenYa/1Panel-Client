@@ -136,19 +136,65 @@ void main() {
         expect(restored.dns, equals(model.dns));
       });
 
-      test('DeviceConfUpdate应该正确序列化和反序列化', () {
-        final model = DeviceConfUpdate(
-          dns: '8.8.4.4',
-          hostname: 'new-hostname',
-          ntp: 'ntp.new.com',
-          swap: '2G',
+      test('DeviceBaseInfo 解析交换分区明细与上限', () {
+        final info = DeviceBaseInfo.fromJson(<String, dynamic>{
+          'swapMemoryTotal': 2048,
+          'swapMemoryUsed': 512,
+          'swapMemoryAvailable': 1536,
+          'maxSize': 8192,
+          'swapDetails': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'path': '/swapfile',
+              'size': 2048,
+              'used': '512',
+              'isNew': false,
+            },
+          ],
+        });
+
+        expect(info.swapMemoryTotal, 2048);
+        expect(info.swapMemoryUsed, 512);
+        expect(info.swapMemoryAvailable, 1536);
+        expect(info.maxSwapSize, 8192);
+        expect(info.swapDetails, hasLength(1));
+        expect(info.swapDetails.single.path, '/swapfile');
+        expect(info.swapDetails.single.size, 2048);
+      });
+
+      test('SwapHelper 按上游结构体序列化', () {
+        const request = SwapHelper(
+          path: '/swapfile',
+          size: 4096,
+          used: '0',
+          isNew: true,
+          taskID: 'task-1',
         );
+
+        expect(
+          request.toJson(),
+          equals(<String, dynamic>{
+            'path': '/swapfile',
+            'size': 4096,
+            'used': '0',
+            'isNew': true,
+            'taskID': 'task-1',
+          }),
+        );
+        expect(SwapHelper.fromJson(request.toJson()).path, '/swapfile');
+      });
+
+      test('DeviceConfUpdate应该正确序列化和反序列化', () {
+        const model = DeviceConfUpdate(key: 'Hostname', value: 'new-hostname');
 
         final json = model.toJson();
         final restored = DeviceConfUpdate.fromJson(json);
 
-        expect(restored.hostname, equals(model.hostname));
-        expect(restored.swap, equals(model.swap));
+        expect(json, equals(<String, dynamic>{
+          'key': 'Hostname',
+          'value': 'new-hostname',
+        }));
+        expect(restored.key, equals(model.key));
+        expect(restored.value, equals(model.value));
       });
 
       test('DevicePasswdUpdate应该正确序列化和反序列化', () {
@@ -184,19 +230,14 @@ void main() {
       });
 
       test('Fail2banUpdate应该正确序列化和反序列化', () {
-        final model = Fail2banUpdate(
-          bantime: '7200',
-          findtime: '300',
-          isEnable: false,
-          maxretry: '3',
-          port: '2222',
-        );
+        const model = Fail2banUpdate(key: 'bantime', value: '7200');
 
         final json = model.toJson();
         final restored = Fail2banUpdate.fromJson(json);
 
-        expect(restored.bantime, equals(model.bantime));
-        expect(restored.isEnable, equals(model.isEnable));
+        expect(json, equals(<String, dynamic>{'key': 'bantime', 'value': '7200'}));
+        expect(restored.key, equals(model.key));
+        expect(restored.value, equals(model.value));
       });
 
       test('Fail2banSearch应该正确序列化和反序列化', () {
@@ -320,36 +361,67 @@ void main() {
     group('Clean模型测试', () {
       test('Clean应该正确序列化和反序列化', () {
         final model = Clean(
-          cleanData: ['/tmp', '/var/log', '/var/cache'],
+          treeType: 'system_log',
+          name: '1panel-2026.log',
+          size: 2048,
         );
 
         final json = model.toJson();
         final restored = Clean.fromJson(json);
 
-        expect(restored.cleanData, equals(model.cleanData));
+        expect(restored.treeType, equals(model.treeType));
+        expect(restored.name, equals(model.name));
+        expect(restored.size, equals(model.size));
       });
 
       test('CleanData应该正确序列化和反序列化', () {
         final model = CleanData(
-          name: '临时文件',
-          size: '1.5GB',
-          path: '/tmp',
+          systemClean: [CleanTree(label: '系统清理', type: 'system')],
+          containerClean: [
+            CleanTree(
+              id: 'image-1',
+              label: 'unused-image',
+              type: 'container_images',
+              name: 'unused-image',
+              size: 4096,
+              canDelete: true,
+            ),
+          ],
         );
 
         final json = model.toJson();
         final restored = CleanData.fromJson(json);
 
-        expect(restored.name, equals(model.name));
-        expect(restored.size, equals(model.size));
+        expect(restored.systemClean.single.label, equals('系统清理'));
+        expect(restored.containerClean.single.name, equals('unused-image'));
+        expect(restored.containerClean.single.size, equals(4096));
+        expect(restored.backupClean, isEmpty);
       });
 
       test('CleanTree应该正确序列化和反序列化', () {
         final model = CleanTree(
           label: '系统清理',
-          value: 'system',
+          type: 'system',
+          name: 'system',
+          size: 1,
+          isCheck: true,
+          isRecommend: true,
+          canDelete: false,
           children: [
-            CleanTree(label: '临时文件', value: '/tmp'),
-            CleanTree(label: '日志文件', value: '/var/log'),
+            CleanTree(
+              label: '临时文件',
+              type: 'tmp_backup',
+              name: 'tmp',
+              size: 100,
+              canDelete: true,
+            ),
+            CleanTree(
+              label: '日志文件',
+              type: 'system_log',
+              name: 'app.log',
+              size: 200,
+              canDelete: true,
+            ),
           ],
         );
 
@@ -357,22 +429,10 @@ void main() {
         final restored = CleanTree.fromJson(json);
 
         expect(restored.label, equals(model.label));
-        expect(restored.children?.length, equals(2));
-      });
-
-      test('CleanLog应该正确序列化和反序列化', () {
-        final model = CleanLog(
-          id: 1,
-          createdAt: '2024-01-01T00:00:00Z',
-          detail: '清理完成',
-          status: 'success',
-        );
-
-        final json = model.toJson();
-        final restored = CleanLog.fromJson(json);
-
-        expect(restored.id, equals(model.id));
-        expect(restored.status, equals(model.status));
+        expect(restored.children.length, equals(2));
+        expect(restored.children.first.type, equals('tmp_backup'));
+        expect(restored.isRecommend, isTrue);
+        expect(restored.canDelete, isFalse);
       });
     });
 
@@ -392,11 +452,13 @@ void main() {
 
   group('Toolbox模型边界条件测试', () {
     test('空列表应该正确处理', () {
-      final model = Clean(cleanData: []);
+      final model = CleanData();
       final json = model.toJson();
-      final restored = Clean.fromJson(json);
+      final restored = CleanData.fromJson(json);
 
-      expect(restored.cleanData, isEmpty);
+      expect(restored.systemClean, isEmpty);
+      expect(restored.containerClean, isEmpty);
+      expect(CleanData.fromJson(<String, dynamic>{}).backupClean, isEmpty);
     });
 
     test('null值应该正确处理', () {

@@ -49,7 +49,7 @@
 ## 备注
 
 - 旧文档里的 `/backup/accounts/*` 口径已经废弃，当前仓库统一以 `/backups/*` 和 `/core/backups/*` 为真值
-- legacy [backup_account_page.dart](/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/lib/features/settings/backup_account_page.dart) 不再是产品入口
+- legacy [backup_account_page.dart](../../../../lib/features/settings/backup_account_page.dart) 不再是产品入口
 
 ---
 

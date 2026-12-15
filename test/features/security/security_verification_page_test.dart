@@ -11,9 +11,9 @@ import 'package:onepanel_client/data/models/setting_models.dart';
 import 'package:onepanel_client/features/security/panel_account_security_provider.dart';
 import 'package:onepanel_client/features/security/security_verification_page.dart';
 import 'package:onepanel_client/features/security/widgets/panel_session_auth_sheet.dart';
-import 'package:onepanel_client/features/settings/settings_provider.dart';
-import 'package:onepanel_client/features/settings/settings_service.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/features/settings/providers/settings_provider.dart';
+import 'package:onepanel_client/core/services/settings/settings_service.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:pointycastle/asymmetric/api.dart' show RSAPrivateKey;
 import 'package:provider/provider.dart';
@@ -161,6 +161,27 @@ void main() {
     );
   }
 
+  /// 有界推进若干帧，直到目标文本出现。
+  ///
+  /// 登录与 MFA 请求走真实异步，期间界面上有一直在转的进度指示器。
+  /// `pumpAndSettle` 要等所有动画停下，遇到进度指示器会一直等到超时，
+  /// 机器负载高时尤其容易发生，所以等待异步结果时只推进固定帧数。
+  Future<void> pumpUntilText(
+    WidgetTester tester,
+    String text, {
+    int attempts = 150,
+  }) async {
+    for (var attempt = 0; attempt < attempts; attempt += 1) {
+      await tester.pump(const Duration(milliseconds: 30));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      if (find.text(text).evaluate().isNotEmpty) {
+        return;
+      }
+    }
+  }
+
   testWidgets('hides in-app MFA/Passkey sections on non-1Panel servers',
       (tester) async {
     final dpanelServer = ApiConfig(
@@ -303,16 +324,7 @@ void main() {
     // Unverified HTTP connection shows explicit risk confirmation before login sheet.
     expect(find.text('非受信任加密连接提示'), findsOneWidget);
     await tester.tap(find.text('确认'));
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 30));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      if (find.text('1Panel 会话验证').evaluate().isNotEmpty) {
-        break;
-      }
-    }
-    await tester.pumpAndSettle();
+    await pumpUntilText(tester, '1Panel 会话验证');
 
     expect(find.text('1Panel 会话验证'), findsOneWidget);
     final fields = find.byType(TextFormField);
@@ -322,7 +334,7 @@ void main() {
       await tester.tap(find.text('登录面板账号').last);
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
-    await tester.pumpAndSettle();
+    await pumpUntilText(tester, '当前会话账号：admin');
 
     expect(find.text('当前会话账号：admin'), findsOneWidget);
     expect(find.text('Pixel Phone'), findsOneWidget);
@@ -333,7 +345,8 @@ void main() {
       await tester.tap(find.text('加载 MFA 信息'));
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
-    await tester.pumpAndSettle();
+    await pumpUntilText(tester, 'UISECRETABCDEF12');
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.textContaining('UISECRETABCDEF12'), findsOneWidget);
 
@@ -351,7 +364,14 @@ void main() {
       );
       if (accountProvider.mfaSetup != null) break;
     }
-    await tester.pumpAndSettle();
+    await pumpUntilText(tester, 'UISECRETABCDEF12');
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 30 && accountProvider.isBusy; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
     expect(find.textContaining('UISECRETABCDEF12'), findsOneWidget);
 
     await tester.ensureVisible(find.text('绑定MFA'));
@@ -361,7 +381,14 @@ void main() {
       await tester.tap(find.text('绑定MFA'));
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
-    await tester.pumpAndSettle();
+    await pumpUntilText(tester, '解绑MFA');
+    for (var i = 0; i < 30 && accountProvider.isBusy; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('解绑MFA'), findsOneWidget);
 

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 
-import '../services/website_config_service.dart';
+import 'package:onepanel_client/core/services/websites/website_config_service.dart';
 
 class RoutingBatchResult {
   const RoutingBatchResult({
@@ -67,6 +67,57 @@ class WebsiteRoutingRulesProvider extends ChangeNotifier
     );
     rewriteContent = content;
     notifyListeners();
+  }
+
+  List<String> customRewriteNames = const <String>[];
+
+  /// 读取自定义伪静态名称。
+  Future<void> loadCustomRewrites() async {
+    try {
+      customRewriteNames = await _service.listCustomRewriteNames();
+    } catch (e) {
+      error = ErrorMessageUtils.userFacingMessage(e);
+    }
+    notifyListeners();
+  }
+
+  /// 把当前伪静态内容保存为自定义伪静态。
+  Future<bool> createCustomRewrite({
+    required String name,
+    required String content,
+  }) async {
+    isSubmitting = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _service.createCustomRewrite(name: name, content: content);
+      await loadCustomRewrites();
+      return true;
+    } catch (e) {
+      error = ErrorMessageUtils.userFacingMessage(e);
+      return false;
+    } finally {
+      isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
+  /// 删除自定义伪静态。
+  Future<bool> deleteCustomRewrite(String name) async {
+    isSubmitting = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _service.deleteCustomRewrite(name);
+      await loadCustomRewrites();
+      return true;
+    } catch (e) {
+      error = ErrorMessageUtils.userFacingMessage(e);
+      return false;
+    } finally {
+      isSubmitting = false;
+      notifyListeners();
+    }
   }
 
   Future<void> saveProxy(String content, {String? name}) async {

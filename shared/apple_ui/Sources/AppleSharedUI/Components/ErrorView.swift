@@ -21,6 +21,7 @@ public struct ErrorView: View {
             if #available(iOS 17.0, macOS 14.0, *) {
                 ContentUnavailableView {
                     Label(message, systemImage: "exclamationmark.triangle")
+                        .symbolRenderingMode(.hierarchical)
                 } actions: {
                     retryButton
                 }
@@ -36,6 +37,7 @@ public struct ErrorView: View {
             Image(systemName: "exclamationmark.triangle")
                 .font(.largeTitle)
                 .foregroundStyle(.orange)
+                .symbolRenderingMode(.hierarchical)
             Text(message)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

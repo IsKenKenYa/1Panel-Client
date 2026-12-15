@@ -24,11 +24,5 @@ class MacosShellChannel {
       );
     }
   }
-
-  void setHandler(
-    Future<dynamic> Function(MethodCall call)? handler,
-  ) {
-    _channel.setMethodCallHandler(handler);
-  }
 }
 

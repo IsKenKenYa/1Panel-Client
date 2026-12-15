@@ -844,45 +844,4 @@ class SSLCertificate extends Equatable {
       ];
 }
 
-/// SSL apply request model
-class SSLApply extends Equatable {
-  final List<String> domains;
-  final String? email;
-  final String? keyType;
-  final int? websiteId;
-  final int? autoRenew;
-
-  const SSLApply({
-    required this.domains,
-    this.email,
-    this.keyType,
-    this.websiteId,
-    this.autoRenew,
-  });
-
-  factory SSLApply.fromJson(Map<String, dynamic> json) {
-    return SSLApply(
-      domains:
-          (json['domains'] as List?)?.map((e) => e as String).toList() ?? [],
-      email: json['email'] as String?,
-      keyType: json['keyType'] as String?,
-      websiteId: json['websiteId'] as int?,
-      autoRenew: json['autoRenew'] as int?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'domains': domains,
-      'email': email,
-      'keyType': keyType,
-      'websiteId': websiteId,
-      'autoRenew': autoRenew,
-    };
-  }
-
-  @override
-  List<Object?> get props => [domains, email, keyType, websiteId, autoRenew];
-}
-
 /// Website config model

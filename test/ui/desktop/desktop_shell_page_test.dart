@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/config/app_router.dart';
-import 'package:onepanel_client/features/settings/language_settings_page.dart';
-import 'package:onepanel_client/features/shell/shell_navigation.dart';
+import 'package:onepanel_client/features/settings/pages/language_settings_page.dart';
+import 'package:onepanel_client/shared/shell/shell_navigation.dart';
 import 'package:onepanel_client/ui/desktop/macos/app/macos_shell_content_page.dart';
 import 'package:onepanel_client/ui/desktop/windows/app/windows_shell_content_page.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/platform/platform_capabilities.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/current_server_controller.dart';
-import 'package:onepanel_client/features/shell/controllers/pinned_modules_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+import 'package:onepanel_client/shared/shell/controllers/pinned_modules_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:onepanel_client/ui/desktop/common/app/desktop_shell_page.dart';
 import 'package:onepanel_client/ui/desktop/common/widgets/desktop_sidebar.dart';
@@ -141,4 +141,3 @@ void main() {
         TargetPlatform.windows,
       }));
 }
-

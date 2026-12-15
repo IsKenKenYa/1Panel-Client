@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/network/api_timeout_policy.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/toolbox_models.dart';
 import '../../data/models/common_models.dart';
@@ -141,14 +142,6 @@ class ToolboxV2Api {
     );
   }
 
-  /// 更新Clam扫描状态
-  Future<Response<void>> updateClamStatus(ClamUpdateStatus request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/toolbox/clam/status/update'),
-      data: request.toJson(),
-    );
-  }
-
   /// 更新Clam扫描任务
   Future<Response<void>> updateClam(ClamUpdate request) async {
     return await _client.post<void>(
@@ -157,60 +150,37 @@ class ToolboxV2Api {
     );
   }
 
+  /// 更新Clam扫描状态
+  ///
+  /// 上游 `/toolbox/clam/status/update` 的请求体是 `dto.ClamUpdateStatus`。
+  Future<Response<void>> updateClamStatus(ClamUpdateStatus request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/clam/status/update'),
+      data: request.toJson(),
+    );
+  }
+
   // ==================== 系统清理 ====================
 
-  /// 系统清理
-  Future<Response<void>> cleanSystem(Clean request) async {
+  /// 执行系统清理
+  ///
+  /// 上游 `/toolbox/clean` 的请求体是 `dto.Clean` 数组，一次清理多项。
+  Future<Response<void>> cleanSystem(List<Clean> items) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/clean'),
-      data: request.toJson(),
+      data: items.map((item) => item.toJson()).toList(),
     );
   }
 
-  /// 获取清理数据列表
-  Future<Response<List<CleanData>>> getCleanData() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/toolbox/clean/data'),
-    );
-    return Response(
-      data: ApiResponseParser.asList(response.data)
-          .whereType<Map<String, dynamic>>()
-          .map((e) => CleanData.fromJson(e))
-          .toList(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取清理日志
-  Future<Response<PageResult<CleanLog>>> getCleanLogs(
-      PageRequest request) async {
+  /// 执行系统扫描，返回六类清理树（上游 `/toolbox/scan` 返回 `dto.CleanData`）。
+  Future<Response<CleanData>> scanSystem() async {
     final response = await _client.post(
-      ApiConstants.buildApiPath('/toolbox/clean/log'),
-      data: request.toJson(),
+      ApiConstants.buildApiPath('/toolbox/scan'),
     );
     return Response(
-      data: PageResult.fromJson(
-        ApiResponseParser.asMap(response.data),
-        (json) => CleanLog.fromJson(json as Map<String, dynamic>),
+      data: CleanData.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
       ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取清理树形结构
-  Future<Response<List<CleanTree>>> getCleanTree() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/toolbox/clean/tree'),
-    );
-    return Response(
-      data: ApiResponseParser.asList(response.data)
-          .whereType<Map<String, dynamic>>()
-          .map((e) => CleanTree.fromJson(e))
-          .toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -264,14 +234,6 @@ class ToolboxV2Api {
     );
   }
 
-  /// 通过配置更新设备
-  Future<Response<void>> updateDeviceByConf(String conf) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/toolbox/device/update/byconf'),
-      data: {'conf': conf},
-    );
-  }
-
   /// 更新设备配置
   Future<Response<void>> updateDeviceConf(DeviceConfUpdate request) async {
     return await _client.post<void>(
@@ -280,11 +242,19 @@ class ToolboxV2Api {
     );
   }
 
+  /// 按配置文件原文更新设备配置
+  Future<Response<void>> updateDeviceByConf(String conf) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/toolbox/device/update/byconf'),
+      data: <String, dynamic>{'conf': conf},
+    );
+  }
+
   /// 更新设备主机名
   Future<Response<void>> updateDeviceHostname(String hostname) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/device/update/host'),
-      data: {'hostname': hostname},
+      data: <String, dynamic>{'hostname': hostname},
     );
   }
 
@@ -297,10 +267,10 @@ class ToolboxV2Api {
   }
 
   /// 更新交换分区
-  Future<Response<void>> updateDeviceSwap(String swap) async {
+  Future<Response<void>> updateDeviceSwap(SwapHelper request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/device/update/swap'),
-      data: {'swap': swap},
+      data: request.toJson(),
     );
   }
 
@@ -406,11 +376,11 @@ class ToolboxV2Api {
     );
   }
 
-  /// 通过配置更新Fail2ban
+  /// 按配置文件原文更新 Fail2ban
   Future<Response<void>> updateFail2banByConf(String conf) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/fail2ban/update/byconf'),
-      data: {'conf': conf},
+      data: <String, dynamic>{'conf': conf},
     );
   }
 
@@ -429,7 +399,7 @@ class ToolboxV2Api {
     final response = await _client.get(
       ApiConstants.buildApiPath('/toolbox/ftp/base'),
       // FTP 状态探测在低配或远端主机上可能超过全局 8 秒接收超时。
-      options: Options(receiveTimeout: const Duration(minutes: 2)),
+      options: Options(receiveTimeout: ApiTimeoutPolicy.aggregateQueryReceive),
     );
     return Response(
       data: FtpBaseInfo.fromJson(
@@ -446,24 +416,6 @@ class ToolboxV2Api {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/ftp/del'),
       data: request.toJson(),
-    );
-  }
-
-  /// 搜索FTP日志
-  Future<Response<PageResult<dynamic>>> searchFtpLogs(
-      FtpLogSearch request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/toolbox/ftp/log/search'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: PageResult.fromJson(
-        ApiResponseParser.asMap(response.data),
-        (json) => json as Map<String, dynamic>,
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
     );
   }
 
@@ -492,6 +444,21 @@ class ToolboxV2Api {
     );
   }
 
+  /// 搜索 FTP 日志
+  Future<Response<PageResult<Map<String, dynamic>>>> searchFtpLogs(
+      FtpLogSearch request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/toolbox/ftp/log/search'),
+      data: request.toJson(),
+    );
+    return Response(
+      data: ApiResponseParser.extractPageData(response, (json) => json),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
   /// 同步FTP配置
   Future<Response<void>> syncFtp({List<int> ids = const <int>[]}) async {
     return await _client.post<void>(
@@ -504,16 +471,6 @@ class ToolboxV2Api {
   Future<Response<void>> updateFtp(FtpUpdate request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/toolbox/ftp/update'),
-      data: request.toJson(),
-    );
-  }
-
-  // ==================== 系统扫描 ====================
-
-  /// 系统扫描
-  Future<Response<void>> scanSystem(Scan request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/toolbox/scan'),
       data: request.toJson(),
     );
   }

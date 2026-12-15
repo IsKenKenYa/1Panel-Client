@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/vm/vm_models.dart';
 import 'package:onepanel_client/data/models/vm/vm_resource_models.dart';
 import 'package:onepanel_client/features/vm/providers/vm_provider.dart';
-import 'package:onepanel_client/features/vm/vm_status.dart';
+import 'package:onepanel_client/core/services/vm/vm_status.dart';
 import 'package:onepanel_client/features/vm/widgets/vm_instance_card.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
@@ -324,7 +325,7 @@ class _VmHealthCheckPanelState extends State<_VmHealthCheckPanel> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = error.toString());
+      setState(() => _error = ErrorMessageUtils.userFacingMessage(error));
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -487,13 +488,16 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool forceRefresh = false}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final items = await widget.provider.listSnapshots(widget.vm.name);
+      final items = await widget.provider.listSnapshots(
+        widget.vm.name,
+        forceRefresh: forceRefresh,
+      );
       if (!mounted) {
         return;
       }
@@ -502,7 +506,7 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = error.toString());
+      setState(() => _error = ErrorMessageUtils.userFacingMessage(error));
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -534,7 +538,9 @@ class _VmSnapshotViewState extends State<VmSnapshotView> {
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
-                onPressed: _loading || _saving ? null : _load,
+                onPressed: _loading || _saving
+                    ? null
+                    : () => _load(forceRefresh: true),
                 icon: const Icon(Icons.refresh_outlined, size: 18),
                 label: Text(l10n.commonRefresh),
               ),

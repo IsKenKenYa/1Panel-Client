@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/theme/app_theme.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
-import 'package:onepanel_client/features/settings/screens/theme_settings_page.dart';
+import 'package:onepanel_client/features/settings/pages/theme_settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -41,10 +41,19 @@ void main() {
         );
 
     await tester.pumpWidget(page(scheme));
-    expect(find.byType(SwitchListTile), findsOneWidget);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ThemeSettingsPage)),
+    );
+    expect(
+      find.widgetWithText(SwitchListTile, l10n.themeDynamicColor),
+      findsOneWidget,
+    );
     expect(find.byTooltip('#2196F3'), findsNothing);
     await tester.pumpWidget(page(null));
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(
+      find.widgetWithText(SwitchListTile, l10n.themeDynamicColor),
+      findsNothing,
+    );
     expect(find.byTooltip('#2196F3'), findsOneWidget);
   });
 }

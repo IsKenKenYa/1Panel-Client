@@ -5,6 +5,7 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/file_models.dart';
+import 'package:onepanel_client/features/files/files_exceptions.dart';
 import 'package:onepanel_client/features/files/files_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onepanel_client/features/files/files_service.dart';
@@ -236,6 +237,27 @@ void main() {
       expect(captured[2], false);
       expect((captured[3] as String).startsWith('file-convert-'), isTrue);
       verify(mockService.getFiles(path: '/', search: null)).called(1);
+    });
+
+    test('downloadFile 拒绝目录时抛出专门异常', () async {
+      final folder = FileInfo(
+        name: 'folder1',
+        path: '/folder1',
+        isDir: true,
+        size: 0,
+        modifiedAt: DateTime(2023, 1, 1),
+        mode: '0755',
+        type: 'dir',
+        user: 'root',
+        group: 'root',
+        permission: 'rwxr-xr-x',
+      );
+
+      await expectLater(
+        provider.downloadFile(folder),
+        throwsA(isA<DirectoryDownloadNotSupportedException>()),
+      );
+      verifyNever(mockService.checkAndRequestStoragePermission());
     });
   });
 }

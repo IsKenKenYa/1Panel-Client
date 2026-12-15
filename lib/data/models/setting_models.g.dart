@@ -32,35 +32,6 @@ Map<String, dynamic> _$SystemSettingsToJson(SystemSettings instance) =>
       'minPasswordLength': instance.minPasswordLength,
     };
 
-SystemInfo _$SystemInfoFromJson(Map<String, dynamic> json) => SystemInfo(
-  version: json['version'] as String?,
-  build: json['build'] as String?,
-  arch: json['arch'] as String?,
-  os: json['os'] as String?,
-  goVersion: json['goVersion'] as String?,
-  dockerVersion: json['dockerVersion'] as String?,
-  uptime: json['uptime'] as String?,
-  totalMemory: (json['totalMemory'] as num?)?.toInt(),
-  usedMemory: (json['usedMemory'] as num?)?.toInt(),
-  totalDisk: (json['totalDisk'] as num?)?.toInt(),
-  usedDisk: (json['usedDisk'] as num?)?.toInt(),
-);
-
-Map<String, dynamic> _$SystemInfoToJson(SystemInfo instance) =>
-    <String, dynamic>{
-      'version': instance.version,
-      'build': instance.build,
-      'arch': instance.arch,
-      'os': instance.os,
-      'goVersion': instance.goVersion,
-      'dockerVersion': instance.dockerVersion,
-      'uptime': instance.uptime,
-      'totalMemory': instance.totalMemory,
-      'usedMemory': instance.usedMemory,
-      'totalDisk': instance.totalDisk,
-      'usedDisk': instance.usedDisk,
-    };
-
 SystemTime _$SystemTimeFromJson(Map<String, dynamic> json) => SystemTime(
   time: json['time'] as String?,
   timeZone: json['timeZone'] as String?,

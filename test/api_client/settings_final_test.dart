@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../core/test_config_manager.dart';
+import '../test_env_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 
 void main() {
+  final dotEnv = TestEnvConfig.loadDotEnv();
+  final liveSkip = TestEnvConfig.skipLiveTests(dotEnv);
   late DioClient client;
   bool hasApiKey = false;
 
@@ -21,12 +24,7 @@ void main() {
   });
 
   group('验证 /settings/update 能更新哪些设置', () {
-    test('1. 获取 /settings/search 返回的所有字段', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('1. 获取 /settings/search 返回的所有字段', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');
@@ -47,14 +45,10 @@ void main() {
       debugPrint('========================================\n');
     });
 
-    test('2. monitorInterval 只读校验（禁止写探测：面板基础配置禁止修改）', () async {
+    test('2. monitorInterval 只读校验（禁止写探测：面板基础配置禁止修改）', skip: liveSkip,
+        () async {
       // 边界约束：该套件曾用 /settings/update 真实改写 monitorInterval 再恢复。
       // 面板/服务器基础配置在测试环境属禁改项，此处只验证字段可读且格式合法。
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
       final dio = client.dio;
       final searchResponse = await dio.post('/api/v2/settings/search');
       final searchData = searchResponse.data as Map<String, dynamic>;
@@ -67,12 +61,7 @@ void main() {
           reason: 'monitorInterval 应为整数秒');
     });
 
-    test('3. 对比两个接口的字段', () async {
-      if (!hasApiKey) {
-        debugPrint('⚠️  跳过测试: API密钥未配置');
-        return;
-      }
-
+    test('3. 对比两个接口的字段', skip: liveSkip, () async {
       final dio = client.dio;
 
       debugPrint('\n========================================');

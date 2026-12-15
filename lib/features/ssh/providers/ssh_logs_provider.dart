@@ -4,7 +4,7 @@ import 'package:onepanel_client/core/presentation/async_state_notifier.dart';
 import 'package:onepanel_client/core/services/file_save_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/ssh_log_models.dart';
-import 'package:onepanel_client/features/ssh/services/ssh_service.dart';
+import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 
 class SshLogsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncStateNotifier {
   SshLogsProvider({
@@ -43,6 +43,23 @@ class SshLogsProvider extends ChangeNotifier with SafeChangeNotifier, AsyncState
       );
       _items = const <SshLogEntry>[];
       setError(error);
+    }
+  }
+
+  Future<bool> cleanLogs() async {
+    try {
+      await _service.cleanLogs();
+      await load();
+      return true;
+    } catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'features.ssh.providers.ssh_logs',
+        'clean logs failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      setError(error);
+      return false;
     }
   }
 

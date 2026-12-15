@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/data/models/setting_models.dart';
-import 'package:onepanel_client/features/terminal/models/terminal_runtime_models.dart';
+import 'package:onepanel_client/data/models/terminal_runtime_models.dart';
 import 'package:xterm/xterm.dart';
 
-import 'terminal_appearance.dart';
-import 'terminal_transport.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_appearance.dart';
+import 'package:onepanel_client/core/services/terminal/terminal_transport.dart';
 
 class TerminalRuntimeSession {
   TerminalRuntimeSession({
@@ -70,10 +70,6 @@ class TerminalRuntimeSession {
       errorMessage = error.toString();
       _onChanged();
     }
-  }
-
-  void writeBanner(String message) {
-    terminal.write('$message\r\n');
   }
 
   Future<void> sendCommand(String command) async {

@@ -38,9 +38,10 @@ class DashboardV2Api {
     String? ioOption,
     String? netOption,
   }) async {
+    final io = Uri.encodeComponent(ioOption ?? 'default');
+    final net = Uri.encodeComponent(netOption ?? 'default');
     final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath(
-          '/dashboard/base/${ioOption ?? 'default'}/${netOption ?? 'default'}'),
+      ApiConstants.buildApiPath('/dashboard/base/$io/$net'),
     );
     return Response(
       data: ApiResponseParser.extractMapData(response),
@@ -78,9 +79,10 @@ class DashboardV2Api {
     String? ioOption,
     String? netOption,
   }) async {
+    final io = Uri.encodeComponent(ioOption ?? 'default');
+    final net = Uri.encodeComponent(netOption ?? 'default');
     final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath(
-          '/dashboard/current/${ioOption ?? 'default'}/${netOption ?? 'default'}'),
+      ApiConstants.buildApiPath('/dashboard/current/$io/$net'),
     );
     return Response(
       data: ApiResponseParser.extractData(response, SystemMetrics.fromJson),
@@ -103,19 +105,13 @@ class DashboardV2Api {
             '/dashboard/current/${Uri.encodeComponent(ioOption)}/${Uri.encodeComponent(netOption)}',
           ))
           .then((response) => MonitorMetricsSnapshot.fromDashboard(
-                ApiResponseParser.unwrap(response.data) as Map<String, dynamic>,
+                ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
               ))
           .whenComplete(() { requests.remove(key); }),
     );
   }
 
   /// 获取仪表盘基础信息 (带详细)
-  Future<Response<void>> getDashboardBaseDetailed(String ioOption, String netOption) async {
-    return await _client.get<void>(
-      ApiConstants.buildApiPath('/dashboard/base/$ioOption/$netOption'),
-    );
-  }
-
   /// 获取当前节点信息
   ///
   /// GET /dashboard/current/node
@@ -140,8 +136,10 @@ class DashboardV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/dashboard/current/top/cpu'),
     );
-    final rawData = ApiResponseParser.extractDynamicData(response);
-    final list = (rawData as List?)?.map((e) => ProcessInfo.fromJson(e as Map<String, dynamic>)).toList() ?? [];
+    final list = ApiResponseParser.asList(response.data)
+        .whereType<Map>()
+        .map((e) => ProcessInfo.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
     return Response(
       data: list,
       statusCode: response.statusCode,
@@ -158,10 +156,11 @@ class DashboardV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/dashboard/current/top/mem'),
     );
-    final rawData = ApiResponseParser.extractDynamicData(response);
-    final list = (rawData as List?)
-        ?.map((item) => ProcessInfo.fromJson(item as Map<String, dynamic>, byMemory: true))
-        .toList(growable: false) ?? const <ProcessInfo>[];
+    final list = ApiResponseParser.asList(response.data)
+        .whereType<Map>()
+        .map((item) =>
+            ProcessInfo.fromJson(Map<String, dynamic>.from(item), byMemory: true))
+        .toList(growable: false);
     return Response(
       data: list,
       statusCode: response.statusCode,

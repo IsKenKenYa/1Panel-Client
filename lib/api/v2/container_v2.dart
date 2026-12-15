@@ -3,8 +3,6 @@ import '../../core/network/dio_client.dart';
 import '../../core/config/api_constants.dart';
 import '../../data/models/container_models.dart';
 import '../../data/models/common_models.dart';
-import '../../data/models/runtime_models.dart';
-import '../../data/models/setting_models.dart';
 import 'api_response_parser.dart';
 
 class ContainerV2Api {
@@ -16,15 +14,6 @@ class ContainerV2Api {
   Future<Response<void>> createContainer(ContainerOperate request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 通过命令创建容器
-  Future<Response<void>> createContainerByCommand(
-      ContainerCreateByCommand request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/command'),
       data: request.toJson(),
     );
   }
@@ -185,7 +174,7 @@ class ContainerV2Api {
       ApiConstants.buildApiPath('/containers/users'),
       data: request.toJson(),
     );
-    final data = response.data?['data'];
+    final data = ApiResponseParser.unwrap(response.data);
     final users = <String>[];
     if (data is List) {
       users.addAll(data.map((item) => item.toString()));
@@ -232,22 +221,6 @@ class ContainerV2Api {
     );
   }
 
-  /// 更新Docker日志配置
-  Future<Response<void>> updateDockerLogOption(LogOption request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/logoption/update'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 更新Docker IPv6配置
-  Future<Response<void>> updateDockerIpv6Option(LogOption request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/ipv6option/update'),
-      data: request.toJson(),
-    );
-  }
-
   /// 升级容器
   Future<Response<void>> upgradeContainer(ContainerUpgrade request) async {
     return await _client.post<void>(
@@ -290,26 +263,28 @@ class ContainerV2Api {
     );
   }
 
+  /// 读取容器表单（上游 `/containers/info`）。
+  ///
+  /// 原生容器的创建与编辑表单按字段名原样读取与提交，因此这里保留上游字段，
+  /// 未单独建模的字段经 `ContainerOperate.extra` 透传。
+  Future<Response<ContainerOperate>> getContainerForm(String name) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/info'),
+      data: <String, dynamic>{'name': name},
+    );
+    return Response<ContainerOperate>(
+      data: ApiResponseParser.extractData(response, ContainerOperate.fromJson),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
   /// 清理容器日志
   Future<Response<void>> cleanContainerLog(OperationWithName request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/clean/log'),
       data: request.toJson(),
-    );
-  }
-
-  /// 获取容器信息
-  Future<Response<ContainerOperate>> getContainerInfo(
-      OperationWithName request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/info'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: ApiResponseParser.extractData(response, ContainerOperate.fromJson),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
     );
   }
 
@@ -320,7 +295,7 @@ class ContainerV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -395,7 +370,7 @@ class ContainerV2Api {
       ApiConstants.buildApiPath('/containers/files/size'),
       data: request.toJson(),
     );
-    final data = response.data?['data'];
+    final data = ApiResponseParser.unwrap(response.data);
     final size = (data is num) ? data.toInt() : 0;
     return Response(
       data: size,
@@ -456,19 +431,6 @@ class ContainerV2Api {
     );
   }
 
-  /// 获取容器资源限制
-  Future<Response<Map<String, dynamic>>> getContainerLimits() async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/limit'),
-    );
-    return Response(
-      data: ApiResponseParser.extractMapData(response),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   // 镜像管理相关方法
   /// 获取镜像选项
   Future<Response<List<Map<String, dynamic>>>> getImageOptions() async {
@@ -488,10 +450,9 @@ class ContainerV2Api {
     final response = await _client.get<Map<String, dynamic>>(
       ApiConstants.buildApiPath('/containers/image/all'),
     );
-    final data = response.data!;
-    final list = data['data'] as List?;
+    final list = ApiResponseParser.asList(response.data);
     return Response(
-      data: list?.map((item) => item as Map<String, dynamic>).toList() ?? [],
+      data: list.map((item) => item as Map<String, dynamic>).toList(),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -505,7 +466,7 @@ class ContainerV2Api {
       data: request.toJson(),
     );
     return Response(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
@@ -537,17 +498,17 @@ class ContainerV2Api {
   }
 
   /// 删除镜像
-  Future<Response<ContainerPruneReport>> removeImage(
-      BatchDelete request) async {
-    final response = await _client.post<Map<String, dynamic>>(
+  /// 删除镜像
+  ///
+  /// 上游 `/containers/image/remove` 的请求体是 `dto.BatchDelete`，`names` 为必填，
+  /// 用镜像名称标识要删除的对象。
+  Future<Response<void>> removeImage(
+    List<String> names, {
+    bool force = false,
+  }) async {
+    return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/image/remove'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: ApiResponseParser.extractData(response, ContainerPruneReport.fromJson),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
+      data: <String, dynamic>{'names': names, 'force': force},
     );
   }
 
@@ -605,10 +566,16 @@ class ContainerV2Api {
   }
 
   /// 删除网络
-  Future<Response<void>> deleteNetwork(BatchDelete request) async {
+  ///
+  /// 上游 `/containers/network/del` 的请求体是 `dto.BatchDelete`，`names` 为必填，
+  /// 用网络名称标识要删除的对象。
+  Future<Response<void>> deleteNetwork(
+    List<String> names, {
+    bool force = false,
+  }) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/network/del'),
-      data: request.toJson(),
+      data: <String, dynamic>{'names': names, 'force': force},
     );
   }
 
@@ -649,14 +616,6 @@ class ContainerV2Api {
     );
   }
 
-  /// 删除卷
-  Future<Response<void>> deleteVolume(BatchDelete request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/volume/del'),
-      data: request.toJson(),
-    );
-  }
-
   /// 搜索卷
   Future<Response<PageResult<Map<String, dynamic>>>> searchVolumes(
       SearchWithPage request) async {
@@ -669,6 +628,19 @@ class ContainerV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 删除卷
+  ///
+  /// 上游 `/containers/volume/del` 的请求体是 `dto.BatchDelete`，`names` 为必填。
+  Future<Response<void>> deleteVolume(
+    List<String> names, {
+    bool force = false,
+  }) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/volume/del'),
+      data: <String, dynamic>{'names': names, 'force': force},
     );
   }
 
@@ -702,40 +674,11 @@ class ContainerV2Api {
     );
   }
 
-  /// 获取仓库状态
-  Future<Response<dynamic>> getRepoStatus(OperateByID request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/repo/status'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: response.data?['data'],
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// 删除仓库
   Future<Response<void>> deleteRepo(BatchDelete request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/repo/del'),
       data: request.toJson(),
-    );
-  }
-
-  /// 搜索仓库
-  Future<Response<PageResult<ContainerRepo>>> searchRepos(
-      SearchWithPage request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/repo/search'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: ApiResponseParser.extractPageData(response, ContainerRepo.fromJson),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
     );
   }
 
@@ -758,14 +701,6 @@ class ContainerV2Api {
   Future<Response<void>> createTemplate(ContainerTemplateOperate request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/containers/template'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 批量创建模版
-  Future<Response<void>> createTemplateBatch(ContainerTemplateBatch request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/template/batch'),
       data: request.toJson(),
     );
   }
@@ -801,118 +736,6 @@ class ContainerV2Api {
     );
   }
 
-  // Compose 管理
-  /// 创建 Compose 项目
-  Future<Response<void>> createCompose(ContainerComposeCreate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/compose'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 搜索 Compose 项目
-  Future<Response<PageResult<ContainerCompose>>> searchComposeProjects(
-    ContainerComposeSearch request,
-  ) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/compose/search'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: ApiResponseParser.extractPageData(response, ContainerCompose.fromJson),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 操作 Compose 项目
-  Future<Response<void>> operateComposeProject(ContainerComposeOperate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/compose/operate'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 读取 Compose 环境变量
-  Future<Response<List<String>>> loadComposeEnv(FilePath request) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/containers/compose/env'),
-      data: request.toJson(),
-    );
-    final rawItems = response.data?['data'] as List<dynamic>? ?? const [];
-    return Response<List<String>>(
-      data: rawItems.map((dynamic item) => item.toString()).toList(
-            growable: false,
-          ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新 Compose 配置
-  Future<Response<void>> updateComposeProject(
-    ContainerComposeUpdateRequest request,
-  ) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/compose/update'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 测试 Compose 配置
-  Future<Response<void>> testComposeProject(ContainerComposeCreate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/compose/test'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 清理 Compose 日志
-  Future<Response<void>> cleanComposeProjectLog(
-    ContainerComposeLogCleanRequest request,
-  ) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/compose/clean/log'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 设置 Compose 项目置顶状态
-  Future<Response<void>> pinComposeProject(ComposePin request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/compose/pin'),
-      data: request.toJson(),
-    );
-  }
-
-  /// 读取 PHP 运行时容器配置
-  Future<Response<PHPContainerConfig>> loadPhpContainerConfig(int id) async {
-    final response = await _client.get<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/runtimes/php/container/$id'),
-    );
-    final rawData = response.data?['data'];
-    final config = switch (rawData) {
-      Map<String, dynamic> map => PHPContainerConfig.fromJson(map),
-      _ => PHPContainerConfig(id: id),
-    };
-    return Response<PHPContainerConfig>(
-      data: config.id == 0 ? config.copyWith(id: id) : config,
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新 PHP 运行时容器配置
-  Future<Response<void>> updatePhpContainerConfig(PHPContainerConfig request) {
-    return _client.post<void>(
-      ApiConstants.buildApiPath('/runtimes/php/container/update'),
-      data: request.toJson(),
-    );
-  }
-
   // 配置
   /// 获取Daemon配置
   Future<Response<Map<String, dynamic>>> getDaemonJson() async {
@@ -933,18 +756,10 @@ class ContainerV2Api {
       ApiConstants.buildApiPath('/containers/daemonjson/file'),
     );
     return Response(
-      data: response.data?['data']?.toString() ?? '',
+      data: ApiResponseParser.unwrap(response.data)?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新Daemon配置（按键值）
-  Future<Response<void>> updateDaemonJsonSetting(SettingUpdate request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/containers/daemonjson/update'),
-      data: request.toJson(),
     );
   }
 
@@ -957,20 +772,84 @@ class ContainerV2Api {
     );
   }
 
-  // ==================== New container endpoints (R5 API adaptation) ====================
-
-  /// Download container log file (POST /containers/download/log).
-  Future<Response<List<int>>> downloadContainerLog(String containerId) async {
-    final response = await _client.post<List<int>>(
-      ApiConstants.buildApiPath('/containers/download/log'),
-      data: {'container': containerId},
-      options: Options(responseType: ResponseType.bytes),
+  /// 更新 Daemon 配置（键值对形态）。
+  Future<Response<void>> updateDaemonJson(Map<String, dynamic> request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/daemonjson/update'),
+      data: request,
     );
-    return Response<List<int>>(
-      data: response.data ?? const <int>[],
+  }
+
+  /// 更新 IPv6 选项。
+  Future<Response<void>> updateIpv6Option(Ipv6Option request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/ipv6option/update'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 更新容器日志选项。
+  Future<Response<void>> updateLogOption(LogOption request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/logoption/update'),
+      data: request.toJson(),
+    );
+  }
+
+  /// 读取容器资源限制。
+  Future<Response<ContainerResourceLimit>> getResourceLimit() async {
+    final response = await _client.get<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/limit'),
+    );
+    return Response<ContainerResourceLimit>(
+      data: ContainerResourceLimit.fromJson(
+        ApiResponseParser.asMap(response.data),
+      ),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 搜索镜像仓库。
+  Future<Response<PageResult<ContainerRepo>>> searchContainerRepos(
+      SearchWithPage request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/repo/search'),
+      data: request.toJson(),
+    );
+    return Response<PageResult<ContainerRepo>>(
+      data: ApiResponseParser.extractPageData(
+        response,
+        (json) => ContainerRepo.fromJson(json),
+      ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 查询镜像仓库状态。
+  Future<Response<Map<String, dynamic>>> getRepoStatus(
+      OperateByID request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/containers/repo/status'),
+      data: request.toJson(),
+    );
+    return Response<Map<String, dynamic>>(
+      data: ApiResponseParser.asMap(response.data),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  /// 批量创建编排模版。
+  Future<Response<void>> batchCreateTemplates(
+      ComposeTemplateBatch request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/containers/template/batch'),
+      data: request.toJson(),
     );
   }
 }

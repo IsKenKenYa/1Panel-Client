@@ -90,7 +90,7 @@ class _LogThemeEditorState extends State<LogThemeEditor> {
       onSubmit: (value) async {
         try {
           final json = jsonDecode(value);
-          final theme = LogTheme.fromJson(json);
+          final theme = LogTheme.fromJson((json as Map).cast<String, dynamic>());
           _updateTheme(theme);
           SnackBarUtils.showSuccess(context, l10n.logImportSuccess);
           return true;
