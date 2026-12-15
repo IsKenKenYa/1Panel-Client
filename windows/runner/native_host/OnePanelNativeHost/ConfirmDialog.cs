@@ -75,9 +75,10 @@ public sealed class ConfirmDialog : ContentDialog
     {
         if (IsDestructive)
         {
+            var dangerBrush = (Microsoft.UI.Xaml.Media.Brush)
+                Application.Current.Resources["KenPanelSemanticDangerBrush"];
             var style = new Style(typeof(Button));
-            style.Setters.Add(new Setter(Button.BackgroundProperty,
-                new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Red)));
+            style.Setters.Add(new Setter(Button.BackgroundProperty, dangerBrush));
             style.Setters.Add(new Setter(Button.ForegroundProperty,
                 new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.White)));
             PrimaryButtonStyle = style;
