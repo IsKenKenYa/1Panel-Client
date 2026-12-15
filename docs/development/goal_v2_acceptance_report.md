@@ -157,11 +157,11 @@ E-119 本地复跑：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 �
 
 Linux 桌面构建已由 GitHub Actions 验证，首次运行（`eeadeb50`）与缓存修复后（`c3512e35`）均通过。
 
-`ad8937de` 运行结果：Doc Sync Check、Linux Build、Windows Native Build、macOS Build、iOS Build 与 Flutter CI 均通过（Flutter CI 的 Analyze 与 Unit Tests 两个 job 通过）；Flutter UI Tests 在 macOS runner 上 1063 项通过、1 个失败套件：4 个 golden 在 CI 环境有 0.02% 至 0.03%（66 至 97 像素）差异。`settings_logs_golden_test.dart` 新增 0.5% 容差的 golden 比较器（超出阈值仍失败），本机 1068 项 UI 用例通过（93.8 秒）。`3bc18f90` 上 Flutter CI、Linux、Windows、macOS、iOS 与 Doc Sync 通过；Flutter UI Tests 运行，E-121 推送后重新触发。
+`ad8937de` 运行结果：Doc Sync Check、Linux Build、Windows Native Build、macOS Build、iOS Build 与 Flutter CI 均通过（Flutter CI 的 Analyze 与 Unit Tests 两个 job 通过）；Flutter UI Tests 在 macOS runner 上 1063 项通过、1 个失败套件：4 个 golden 在 CI 环境有 0.02% 至 0.03%（66 至 97 像素）差异。`settings_logs_golden_test.dart` 新增 0.5% 容差的 golden 比较器（超出阈值仍失败），本机 1068 项 UI 用例通过（93.8 秒）。`3bc18f90` 上 Flutter CI、Linux、Windows、macOS、iOS 与 Doc Sync 通过；`14636089` 上同样全部通过，Flutter UI Tests 1067 项通过、1 个失败套件（`security_verification_page_test.dart` 在慢速 macOS CI 上 `pumpAndSettle` 等待进度指示器超时），已改为 `pumpUntilText` 等待 MFA 结果文本，本机 7 项通过，待重跑确认。
 
 ### iOS 最低系统版本统一为 16.0（E-121，2026-12-15）
 
-用户确认跟随 `liquid_glass_widgets` 要求，最低支持 iOS 15 及以上，旧设备用户可自行编译修改。`ios/Podfile` 与 Runner 目标原本已是 16.0；本轮把 Pods 的 post_install 下限从 15.0 抬到 16.0，`AppFrameworkInfo.plist` 增加 `MinimumOSVersion = 16.0`，README 与 README.zh 标注 iOS 16.0 及以上，`pod install` 同步 `Podfile.lock`。验证：`flutter build ios --debug --no-codesign --simulator` 通过（Xcode 构建 22.8 秒，`Runner.app`），生成的 `FlutterGeneratedPluginSwiftPackage` 平台为 `.iOS("16.0")`，`ios/Pods/Pods.xcodeproj` 的部署目标全部为 16.0。
+用户确认跟随 `liquid_glass_widgets` 要求，最低支持 iOS 15 及以上，旧设备用户可自行编译修改。`ios/Podfile` 与 Runner 目标原本已是 16.0；本轮把 Pods 的 post_install 下限从 15.0 抬到 16.0，`AppFrameworkInfo.plist` 增加 `MinimumOSVersion = 16.0`，README 与 README.zh 标注 iOS 16.0 及以上，`pod install` 同步 `Podfile.lock`。验证：`flutter build ios --debug --no-codesign --simulator` 通过（Xcode 构建 22.8 秒，`Runner.app`），生成的 `FlutterGeneratedPluginSwiftPackage` 平台为 `.iOS("16.0")`，`ios/Pods/Pods.xcodeproj` 的部署目标全部为 16.0。GitHub Actions `14636089`：`Linux Build`、`Windows Native Build`、`macOS Build`、`iOS Build`、`Flutter CI`、`Doc Sync Check` 通过，`iOS Build` 在最低 16.0 配置下通过 `ModulePageInventoryTests`；`Flutter UI Tests` 1067 通过、1 个失败套件（安全验证页测试等待进度指示器超时），修复后重跑。
 
 ## 三、指标前后对比总表
 

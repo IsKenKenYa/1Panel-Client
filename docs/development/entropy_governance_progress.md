@@ -3667,7 +3667,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 - 修复后运行（`c3512e35`）：Doc Sync Check 通过；Windows、macOS、iOS 通过；Linux Build 通过（`flutter build linux --release`，bundle 48M，可执行文件 51K）；Flutter UI Tests 在 macOS runner 上运行 30 分钟被取消（命中 30 分钟超时）。
 - Flutter CI 剩余失败：Analyze 的提交消息守卫在浅克隆下仍把 PR 合并提交 `Merge c3512e35... into 723c64f...` 判为不合规；脚本已按 `Merge <sha> into <sha>` 格式跳过，待重跑确认。
 - 再运行（`ad8937de`）：Doc Sync Check 通过；Linux Build 通过；Windows Native Build 通过；macOS Build 通过；iOS Build 通过；Flutter CI 通过（Analyze 与 Unit Tests 均通过）；Flutter UI Tests 完成 36 分 37 秒，1063 项通过、1 个失败套件（4 个 golden 在 macOS CI 上有 0.02% 至 0.03% 像素差）。
-- golden 比较器加入 0.5% 容差后，本机 golden 用例 4 项通过、`flutter analyze --no-pub` 0 issue；`3bc18f90` 上 Flutter CI、Linux、Windows、macOS、iOS 与 Doc Sync 通过，Flutter UI Tests 在 macOS runner 上运行（E-121 推送后重新触发）。
+- golden 比较器加入 0.5% 容差后，本机 golden 用例 4 项通过、`flutter analyze --no-pub` 0 issue；`3bc18f90` 上 Flutter CI、Linux、Windows、macOS、iOS 与 Doc Sync 通过。
+- `14636089` 运行：Linux、Windows、macOS、iOS、Flutter CI、Doc Sync 通过；Flutter UI Tests 1067 项通过、1 个失败套件（`security_verification_page_test.dart` 在慢速 macOS CI 上 `pumpAndSettle` 等到进度指示器超时，日志位于 `.scratch/ui-artifact3`）。测试改为复用 `pumpUntilText` 等待 MFA 结果文本，本机 7 项通过，待重跑 UI 门禁。
 
 **Linux 构建结果**：首次 PR 运行（`eeadeb50`）与修复缓存后的 `c3512e35` 均构建 `build/linux/x64/release/bundle/onepanel_client` 成功；首次实测 bundle 48M、可执行文件 51K。Linux 桌面构建边界已由 GitHub Actions 验证。
 
@@ -3678,7 +3679,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `flutter analyze --no-pub` | `No issues found!` |
 | `run_all_guards` | 30 项通过、0 失败 |
 | `test_runner unit` | 1988 通过、4 跳过、0 失败，112.6 秒 |
-| `test_runner ui` | 1068 通过、0 跳过、0 失败，93.8 秒（本机，含 golden 容差比较器）；macOS CI 上 1063 通过、1 个 golden 套件因 0.02% 至 0.03% 像素差失败，加 0.5% 容差后随 E-121 重跑 |
+| `test_runner ui` | 1068 通过、0 跳过、0 失败，93.8 秒（本机，含 golden 容差比较器）；macOS CI 上 1067 通过、1 个失败套件（安全验证页测试 `pumpAndSettle` 等待进度指示器超时），改为 `pumpUntilText` 后待重跑 |
 
 ### E-121 iOS 最低系统版本统一为 16.0（2026-12-15）
 
@@ -3694,6 +3695,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | `ios/Podfile.lock` | `pod install` 后同步 Podfile 校验和 |
 
 **验证**：`pod install --project-directory=ios` 成功（23 个 Pod）；`flutter build ios --debug --no-codesign --simulator` 成功（Xcode 构建 22.8 秒，`✓ Built build/ios/iphonesimulator/Runner.app`）；生成的 `FlutterGeneratedPluginSwiftPackage` 平台为 `.iOS("16.0")`；`ios/Pods/Pods.xcodeproj` 的 `IPHONEOS_DEPLOYMENT_TARGET` 全部为 16.0。CI 侧 `ios-build.yml` 使用 `flutter build ios` 入口，生成的插件包平台随项目部署目标抬升，此前的 iOS 13.0 平台限制不再出现。
+
+**GitHub Actions 验证（`14636089`）**：`Linux Build`、`Windows Native Build`、`macOS Build`、`iOS Build`、`Flutter CI`、`Doc Sync Check` 通过；`iOS Build` 在最低 16.0 配置下产出 `Runner.app` 并通过 `ModulePageInventoryTests`；`Flutter UI Tests` 1067 通过、1 个失败（安全验证页测试在慢速 macOS CI 上等待进度指示器超时），修复后随下一次推送重跑。
 
 ## 目标达成度总览（2026-12-15 复核）
 
