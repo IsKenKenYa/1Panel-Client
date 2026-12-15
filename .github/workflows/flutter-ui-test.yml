@@ -15,7 +15,9 @@ concurrency:
 jobs:
   ui-test:
     name: UI Tests
-    runs-on: ubuntu-latest
+    # Golden 基线在 macOS 渲染生成，放到 ubuntu 会因字体与光栅化差异产生像素差；
+    # 统一使用 macOS runner 保证 golden 对照与本地一致。
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
