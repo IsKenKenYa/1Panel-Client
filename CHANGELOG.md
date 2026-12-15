@@ -5,7 +5,15 @@ All notable changes to this project will be documented in this file. (本项目�
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-16
+
+### Overview
+
+#### KenPanel 0.7.0
+- Major architecture, design-system and platform release: lower cross-module coupling with workspace packages, unified four-end design tokens and redesigned core pages, improved accessibility and performance, aligned 1Panel endpoints, complete CI coverage across macOS, Windows, iOS, Linux and Web, and simplified credential storage with stable keys.
+
+#### KenPanel 0.7.0（中文）
+- 架构、设计系统与多端体验的重要版本：降低模块耦合并引入两个工作区包，统一四端设计令牌并重做核心页面，补充无障碍与性能优化，收敛 1Panel 接口，补齐 macOS、Windows、iOS、Linux 与 Web 的 CI 验证，并把凭据存储简化为稳定键。
 
 ### Added
 
@@ -19,6 +27,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 新增「软件更新」页面，包含手动/自动检查、仅 Wi-Fi 下载、下载进度与更新说明。
 - 设置页新增搜索与当前值副标题；主题页新增字体大小与减少动画；存储页支持清理更新安装包；关于页改为多面板文案并展示更新状态、运行平台与本机架构。
 
+#### Design System, Multi-Panel and Native Tracks
+- Introduced `kenpanel_design_tokens` and a four-end token generator producing five artifacts for Flutter, SwiftUI (iOS/macOS), WinUI 3 and ArkUI ETS, covering 61 tokens with guard checks for every generated file.
+- Rebuilt the MDUI3 visual layer around page canvas, content cards, floating chrome, list card families, section cards and unified form dialogs across the 12 core operations pages.
+- Extended DPanel support with panel overview and container workspace integration while keeping 1Panel V2 as the primary adapter.
+- Upgraded native tracks: Apple Liquid Glass overlays and SF Symbols hierarchy, Windows WinUI 3 design tokens and Fluent surfaces, HarmonyOS immersive light-glass materials, dark-mode icon contrast and 4/8/12-column grid support.
+- Added accessibility probes for 15 modules, three-breakpoint overflow coverage, visible keyboard focus rings and desktop keyboard traversal tests.
+- Added read-query caching across 14 repositories, field-level selectors for high-frequency pages and RepaintBoundary isolation for monitoring curves.
+
+#### 设计系统、多面板与原生轨道（中文）
+- 新增 `kenpanel_design_tokens` 与四端令牌生成器，为 Flutter、SwiftUI（iOS/macOS）、WinUI 3 与 ArkUI ETS 生成 5 个产物，覆盖 61 条令牌并由守卫逐字节检查。
+- 围绕页面底色、内容卡、高位浮层容器、列表卡族、分区卡与统一表单弹窗重做 MDUI3 视觉层，覆盖 12 个核心运维页面。
+- 扩展 DPanel 适配，提供面板概览与容器工作区；1Panel V2 继续作为主要适配目标。
+- 原生轨道升级：Apple Liquid Glass 浮层与 SF Symbols 层级、Windows WinUI 3 设计令牌与 Fluent 表面、HarmonyOS 沉浸光感材质、深色图标对比度与 4/8/12 栏栅格。
+- 为 15 个模块补充无障碍检查、三断点溢出用例、可见键盘焦点环与桌面键盘遍历测试。
+- 14 个只读仓库接入查询缓存，高频页面改用字段级监听，监控曲线补充 RepaintBoundary 隔离。
+
 ### Changed
 
 #### Release Packaging and Notes
@@ -30,6 +54,78 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Android tag 发布的安装包改为 `kenpanel-<kind>-<version>-<abi>.apk` 命名，分别对应 `arm64-v8a`、`armeabi-v7a` 与 `x86_64`，发布正文由 `scripts/render_release_notes.py` 自动生成。
 - 发布正文说明 KenPanel 是面向主流面板的多面板客户端（当前适配 1Panel、DPanel，并持续扩展社区适配），包含支持面板、下载指引、签名信息，以及中文条目可见、英文条目折叠的更新日志。
 - 发布工作流在构建前校验 CHANGELOG 的版本条目，版本条目缺失、重复或分类下没有条目时直接失败。
+
+#### Architecture, Performance and API Alignment
+- Reduced `core_to_features` coupling from 146 to 18, cross-feature dependencies from 41 to 10 edges, and kept files over 1500 lines at zero; introduced the `kenpanel_cache` and `kenpanel_design_tokens` workspace packages.
+- Cut cold-start time to a 41ms headless median and 430ms end-to-end median, added read-query caching and field-level selectors, and kept unit/UI gates in the 100-second range on normal load.
+- Aligned AI and toolbox screens with current 1Panel endpoints: agent browser settings use `/ai/agents/other/*`, Ollama refresh uses `/ai/ollama/model/search`, and system cleanup uses `/toolbox/scan` with `/toolbox/clean`.
+- Added an allowlist and strict coverage check for client-only API paths; 13 remaining paths are registered with current or legacy evidence and 6 outdated paths were migrated.
+- Raised the iOS minimum deployment target to 16.0 and updated Simulator/CocoaPods/SPM configuration accordingly.
+- Added Linux desktop CI and complete the PR matrix across Flutter, UI, macOS, Windows, iOS, Linux and doc-sync checks.
+
+#### 架构、性能与接口收敛（中文）
+- `core_to_features` 由 146 降至 18，功能模块横向依赖由 41 条边降至 10 条边，超过 1500 行的文件保持 0 个；新增 `kenpanel_cache` 与 `kenpanel_design_tokens` 两个工作区包。
+- 冷启动 headless 中位 41ms、端到端中位 430ms；14 个只读仓库接入查询缓存，高频页面改用字段级监听；正常情况下 unit 与 UI 门禁保持在 100 秒级。
+- AI 与工具箱界面改走当前 1Panel 接口：智能体浏览器配置改为 `/ai/agents/other/*`，Ollama 刷新改为 `/ai/ollama/model/search`，系统清理改为 `/toolbox/scan` 与 `/toolbox/clean`。
+- 新增客户端多余路径登记表与严格覆盖检查：剩余 13 条路径登记当前或旧版证据，6 条过期路径完成迁移。
+- iOS 最低系统版本提升到 16.0，并同步 Simulator、CocoaPods 与 Swift Package Manager 配置。
+- 新增 Linux 桌面构建工作流，补齐 Flutter、UI、macOS、Windows、iOS、Linux 与文档同步的 PR 检查矩阵。
+
+### Fixed
+
+#### Stability and Platform Fixes
+- Fixed Windows native host compilation and token consumption by merging `DesignTokens.xaml` into the app resources and using semantic danger colors for destructive confirmations.
+- Fixed iOS simulator page inventory builds by routing builds through the Flutter entry so Swift Package Manager plugin platforms follow the Runner deployment target.
+- Fixed flaky UI checks in slow CI by waiting on MFA result text instead of bounded progress animations, and by allowing a 0.5% rendering tolerance only in golden comparisons.
+- Fixed the commit-message guard for shallow PR merge commits, Linux build cache handling, and Linux desktop build dependencies.
+- Fixed platform layout and interaction defects found during the E-80 to E-123 audit, including CREDENTIALS migration gaps, dialog focus rings, form validation, empty states and long-text overflow.
+
+#### 稳定性与平台修复（中文）
+- 修复 Windows 原生宿主编译与令牌消费：将 `DesignTokens.xaml` 合并进应用资源，破坏性确认按钮改用语义危险色。
+- 修复 iOS 模拟器页面清单构建：统一走 Flutter 构建入口，让 Swift Package Manager 插件平台跟随 Runner 部署目标。
+- 修复慢速 CI 下的界面用例波动：等待 MFA 结果文本，只在 golden 对照中允许 0.5% 渲染差异，并妥善处理浅克隆合并提交的提交消息检查。
+- 修复 Linux 构建缓存、Linux 桌面构建依赖与提交消息守卫在 PR 场景下的问题。
+- 修复 E-80 至 E-123 审查中发现的界面与交互缺陷，包括凭据迁移缺口、弹窗焦点环、表单校验、空状态与长文本溢出。
+
+### Removed
+
+#### Legacy Credential Compatibility and Outdated Endpoints
+- Removed per-save `credentialId` rotation, SHA256-derived credential keys and the custom Keychain service name; credentials now use stable `panel_api_key_<serverId>` entries and default platform secure-storage options.
+- Removed legacy server directory fallbacks (`kenpanel_servers`, `api_configs`, `current_api_config_id`); only `panel_server_directory` is read. Existing installations must add servers again after upgrading.
+- Removed fake or retired endpoints: browser-specific agent config, `/ai/ollama/model/sync`, and `/toolbox/clean/data|tree|log`; removed unused models and tests.
+- Removed the in-memory cache from the local credential file vault while keeping atomic writes, file permissions and corrupt-file protection.
+
+#### 移除旧凭据兼容与下线端点（中文）
+- 移除每次保存轮换 `credentialId`、SHA256 派生凭据键与自定义 Keychain 服务名；凭据改用稳定的 `panel_api_key_<serverId>` 条目与平台默认安全存储配置。
+- 移除旧服务器目录回退键 `kenpanel_servers`、`api_configs`、`current_api_config_id`，仅读取 `panel_server_directory`；旧安装升级后需要重新添加服务器。
+- 移除假端点与已下线端点：浏览器专用智能体配置、`/ai/ollama/model/sync` 与 `/toolbox/clean/data|tree|log`，并清理对应模型与测试。
+- 删除本地凭据文件 vault 的内存缓存，保留临时文件改名、`0600` 权限与损坏文件拒写。
+
+### Security
+
+#### Credential Storage and Web Vault
+- API keys remain in system secure storage on Android, iOS, Windows and Linux, in private `0600` files on macOS and HarmonyOS, and in the encrypted Web vault; Android auto-backup remains disabled.
+- The Web vault keeps PBKDF2-HMAC-SHA256 (600,000 iterations), AES-GCM with authenticated data and non-exportable IndexedDB keys for local-password and browser-key modes.
+- Added a signed-build verification path for iOS Keychain writes and reads; unsigned `--no-codesign` simulator builds now surface the missing-entitlement error instead of masking it as a missing credential.
+
+#### 凭据存储与 Web 存储（中文）
+- Android、iOS、Windows 与 Linux 的 API Key 继续保存在系统安全存储，macOS 与鸿蒙保存在私有 `0600` 文件，Web 保存在加密保险库；Android 自动备份保持关闭。
+- Web 保险库保留 PBKDF2-HMAC-SHA256（600000 次）、带认证数据的 AES-GCM 与 IndexedDB 不可导出密钥，支持本地密码与浏览器密钥两种模式。
+- 增加正常签名构建的 iOS Keychain 写入与读取验证；未签名的 `--no-codesign` 模拟器构建会直接报告缺少 entitlement 的异常，不再把它伪装成凭据缺失。
+
+### 升级提示
+
+#### 0.7.0 升级须知（中文）
+- 本版本不再读取旧服务器目录键与旧 Keychain 凭据条目。升级后如未显示服务器，请在「服务器管理」中重新添加服务器并输入 API Key。
+- iOS / iPadOS 最低系统版本为 16.0；旧版本需升级系统后再安装。
+- Web 端浏览器保存的凭据如提示解锁失败，请重新解锁或重新添加服务器。
+- Android 安装包按 ABI 分为 `arm64-v8a`、`armeabi-v7a` 与 `x86_64`，请按设备架构选择。
+
+#### 0.7.0 Upgrade Notes (English)
+- This release no longer reads legacy server directory keys or legacy Keychain credential entries. If no server is shown after upgrading, add it again in Server Management and enter the API key.
+- iOS and iPadOS require version 16.0 or later.
+- If the Web vault cannot unlock browser-saved credentials, unlock it again or add the server again.
+- Android builds are split by ABI into `arm64-v8a`, `armeabi-v7a` and `x86_64`; choose the package for your device architecture.
 
 ## [0.6.2] - 2026-11-27
 
