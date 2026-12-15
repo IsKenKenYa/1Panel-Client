@@ -23,10 +23,10 @@
 | `duplicate_endpoint_inventory.md` | 81 | 重复端点清单 |
 | `duplicate_function_inventory.md` | 54 | 重复函数清单 |
 | `duplicate_type_inventory.md` | 86 | 同名类型清单 |
-| `entropy_governance_progress.md` | 3827 | 架构降熵进度与任务池 |
+| `entropy_governance_progress.md` | 3845 | 架构降熵进度与任务池 |
 | `envelope_unwrapping_inventory.md` | 72 | 信封解包清单 |
 | `error_presentation_inventory.md` | 58 | 错误文案呈现清单 |
-| `goal_v2_acceptance_report.md` | 372 | Goal v2 验收报告（2026-12-15） |
+| `goal_v2_acceptance_report.md` | 388 | Goal v2 验收报告（2026-12-15） |
 | `governance_backlog.md` | 925 | 治理任务池 |
 | `guard_reference.md` | 95 | 门禁脚本参考 |
 | `harmonyos_build_and_sideload.md` | 256 | HarmonyOS 构建与侧载指南 |

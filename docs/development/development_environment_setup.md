@@ -304,8 +304,8 @@ flutter pub upgrade
 HarmonyOS 使用 Flutter-OH，不与官方 Flutter 共用 SDK。参与 HarmonyOS 开发需要单独安装 Flutter-OH 与 DevEco Studio 26.0.0，并配置 `DEVECO_SDK_HOME` 与 `hvigorw`、`ohpm`、`node`、`hdc` 路径。macOS 可直接使用完整路径：
 
 ```bash
-/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter/bin/flutter --version
-/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter/bin/flutter build hap --release
+<Flutter-OH>/bin/flutter --version
+<Flutter-OH>/bin/flutter build hap --release
 ```
 
 Windows 使用 `flutter.bat` 完整路径，不依赖 `hflutter` shell 函数：

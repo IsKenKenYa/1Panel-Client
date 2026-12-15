@@ -1,7 +1,7 @@
 # KenPanel 项目全景与架构体检报告
 
 > 记录日期：2026-12-03
-> 审查对象：`/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp`，分支 `dev-v2`，HEAD `f926b2ee`
+> 审查对象：项目根目录，分支 `dev-v2`，HEAD `f926b2ee`
 > 审查方式：只读静态审查。未修改业务代码，未运行构建、测试与代码生成。
 > 配套文档：[架构地图与数据流](architecture_map.md)、[治理任务池](governance_backlog.md)、[文档体系现状](documentation_map.md)
 

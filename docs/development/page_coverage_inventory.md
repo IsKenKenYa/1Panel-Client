@@ -41,7 +41,7 @@ Dart 页面从 73 个缺口逐步补到 0；iOS、macOS、Windows 与鸿蒙的�
 | iOS | `ios/RunnerTests`（XCTest） | `bash test/scripts/run_ios_native_tests.sh -only-testing:RunnerTests/ModulePageInventoryTests`（脚本从 simctl 动态选可用 iPhone；generic 目标无法编译测试目标） |
 | macOS | `macos/RunnerTests`（XCTest） | `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'platform=macOS' build-for-testing` |
 | Windows | `windows/runner/native_host/OnePanelNativeHost.Tests`（dotnet test） | `gh workflow run windows-native-build.yml --ref <branch>`；工作流先 `flutter build windows --debug` 再构建原生宿主并运行页面清单用例 |
-| HarmonyOS | `ohos/entry/src/ohosTest`（ArkTS 测试） | `hvigorw test` 或 DevEco 的 Test 运行；本机 Flutter-OH 位于 `/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter` |
+| HarmonyOS | `ohos/entry/src/ohosTest`（ArkTS 测试） | `hvigorw test` 或 DevEco 的 Test 运行；本机 Flutter-OH 位于 `<Flutter-OH>/bin/flutter` |
 
 ## 4. 与 100% 目标的差距
 

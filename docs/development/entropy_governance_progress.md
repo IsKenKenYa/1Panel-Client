@@ -33,6 +33,7 @@
 | 单元门禁 | 1986 通过、4 跳过、0 失败 | `test_runner.dart unit` |
 | UI 门禁 | 1068 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 | 凭据存储 | 服务器目录单键 `panel_server_directory`；凭据稳定键 `panel_api_key_<serverId>`；原生 Keychain/Keystore 使用默认配置；macOS/鸿蒙文件 vault；Web `BrowserVault` | `api_config.dart`、`platform_secure_storage.dart`；E-123 |
+| 版本与发布 | `0.7.0+1`；PR #13 合并至 `dev-v2` 并发布 tag `v0.7.0`；Android 三 ABI 安装包与发布说明由 `Android Tag Release` 生成 | `pubspec.yaml`、`CHANGELOG.md`、`Releases v0.7.0`；E-124 |
 | Web 专项门禁 | Chrome 测试 10 通过、3 跳过；`build/web` 57M；部署 dry-run 读取 305 个文件 | `flutter test --platform chrome test/web/`、`pnpm build:web`、`pnpm check:web` |
 
 ## 任务池与 ROI
@@ -3042,7 +3043,7 @@ Goal 2.3 的 HarmonyOS 轨道。审计现状后确认材质、符号与实体卡
 | `test_runner unit` | 1975 通过、4 跳过、0 失败，124.3 秒 |
 | `test_runner ui` | 1019 通过、0 跳过、0 失败，91.2 秒 |
 
-HAP 产物：`/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/build/ohos/hap/entry-default-signed.hap`（`ls -lh` 显示 45M，构建输出 47.5MB）。构建使用本机 Flutter-OH 与 DevEco SDK 26.0.0，构建完成后已用官方 Flutter 重新 `pub get` 恢复工作区。
+HAP 产物：`build/ohos/hap/entry-default-signed.hap`（`ls -lh` 显示 45M，构建输出 47.5MB）。构建使用本机 Flutter-OH 与 DevEco SDK 26.0.0，构建完成后已用官方 Flutter 重新 `pub get` 恢复工作区。
 
 **范围外**：Windows 原生轨道本轮未启动，本机没有 `dotnet`，XAML 与 C# 改动无法编译核查，生成物 `Theme/DesignTokens.xaml` 仍未挂入 `App.xaml`，留待具备 Windows 构建环境的批次；HarmonyOS 4/8/12 栅格要求的 `GridRow`/`GridCol` 暂未引入，现有页面以 16vp 外边距与 8/12 间距的列表和分栏布局为主；未做真机视觉走查。
 
@@ -3705,8 +3706,8 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 **触发来源**：用户要求查看 `hflutter`，启动本地已有的鸿蒙模拟器与 iOS 模拟器（不新建实例），按 `deveco-native-flow`、`deveco-studio-emulator`、`ios-simulator-browser` 技能进行运行时走查。
 
 **工具与环境核对**：
-- `hflutter` 未在 PATH 中；等效完整路径 `/Volumes/FanXiangMac/DevTools/Flutter_HMOS/flutter_flutter/bin/flutter` 可用，版本 `Flutter 3.44.9+ohos-1.0.0`、Dart 3.12.2；现有 HAP 为 `build/ohos/hap/entry-default-signed.hap`（45M）。
-- DevEco Studio 位于 `/Volumes/FanXiangMac/Applications/DevEco-Studio.app/Contents`；`emulator -list -details` 列出三个已有实例：`MateBook Pro`（2in1）、`Pura 90 Pro Max`（phone，HarmonyOS 7.0.0(26.0.0)）、`WideFold26`（widefold），均未运行且均未新建。
+- `hflutter` 未在 PATH 中；等效完整路径 `<Flutter-OH>/bin/flutter` 可用，版本 `Flutter 3.44.9+ohos-1.0.0`、Dart 3.12.2；现有 HAP 为 `build/ohos/hap/entry-default-signed.hap`（45M）。
+- DevEco Studio 位于 `<DevEco-Studio>/Contents`；`emulator -list -details` 列出三个已有实例：`MateBook Pro`（2in1）、`Pura 90 Pro Max`（phone，HarmonyOS 7.0.0(26.0.0)）、`WideFold26`（widefold），均未运行且均未新建。
 - `deveco-studio-emulator` 的 `scripts/setup.js` 在仓库 `package.json` 的 `"type": "module"` 下按 ESM 解析失败，`start-emulator.js` 只处理 Windows 的 `Emulator.exe`；macOS 按该技能 `macos-background-startup.md` 的官方命令直接启动模拟器，并用 `hdc` 与 `uitest` 操作。
 - iOS 侧 Xcode 27.2 不包含独立 `Simulator.app`，设备界面为 `DeviceHub.app`；`serve-sim` 镜像运行在 `http://localhost:3200`。`cua` 在本机读取原生窗口时超时，运行时观察改用 `serve-sim` 的 `ax` 与 `screenshot` 命令、`xcrun simctl` 与 `hdc` 截图；这些工具均为本地只读观察与设备输入。
 
@@ -3716,7 +3717,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 - 未发现崩溃、溢出遮挡或假数据；页面布局与 4/8/12 栏栅格在手机形态下为单列卡片。
 
 **iOS 模拟器**：
-- 启动已有 `iPhone 18 Pro`（UDID `7A489002-C6E1-4EC5-8E2E-A1010F78F6F0`，未新建实例）；安装 `build/ios/iphonesimulator/Runner.app`（版本 0.6.2）并启动。因 `serve-sim` 报告 Device Hub 旧输入通道断开，执行 `serve-sim repair-input` 后重启 `serve-sim` 并重新启动应用；`serve-sim tap` 点击坐标完成操作，未重新创建模拟器。
+- 启动已有 `iPhone 18 Pro`（UDID `<SIMULATOR_UDID>`，未新建实例）；安装 `build/ios/iphonesimulator/Runner.app`（版本 0.6.2）并启动。因 `serve-sim` 报告 Device Hub 旧输入通道断开，执行 `serve-sim repair-input` 后重启 `serve-sim` 并重新启动应用；`serve-sim tap` 点击坐标完成操作，未重新创建模拟器。
 - Beta 风险提示勾选并同意后进入应用。截图走查（`.scratch/e122-ios-*.png`）：服务器页展示「美国」「US-Test」两张卡片与离线状态（模拟器未保存 API Key，连接失败属预期）；设置页展示主题与显示、界面风格、语言、应用锁、文件与存储、服务器管理、当前面板设置；文件页与容器页展示标准「加载失败」状态与重试按钮，提示凭据缺失（`Saved credential for this connection is missing...`，当前为英文文案）；「更多」抽屉展示当前服务器、底部标签、功能模块（应用管理、网站管理、AI、虚拟机、安全）与系统控制。
 - 未发现崩溃或布局溢出；iOS 日志仅有 UIKit `UIFocus` 提示，无 error/fault 级别业务错误。数据页完整走查需要在模拟器内配置服务器与 API Key。
 
@@ -3740,10 +3741,27 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 **iOS Keychain 验证**：
 - `flutter build ios --debug --no-codesign --simulator` 的产物没有 entitlement，Keychain 写入返回 `PlatformException(... Code: -34018, A required entitlement is not present)`；`seedDebugConfig` 失败日志会原样显示该异常，不再被折叠成缺失凭据。
-- 改用正常签名的模拟器构建 `flutter build ios --debug --simulator`（`DEVELOPMENT_TEAM = MH5TSXPRNK`）后，种子配置写入 `flutter.panel_server_directory`（单服务器、无 `credentialId`），并在 Keychain `MH5TSXPRNK.com.iskenkenya.onepanel` 组新增 1 条记录（2026-12-15 19:24:51）；重启应用不带种子配置，未出现凭据缺失或读取错误，确认稳定键读写成功。
+- 改用正常签名的模拟器构建 `flutter build ios --debug --simulator`（`DEVELOPMENT_TEAM = <TEAM_ID>`）后，种子配置写入 `flutter.panel_server_directory`（单服务器、无 `credentialId`），并在 Keychain `<TEAM_ID>.com.iskenkenya.onepanel` 组新增 1 条记录（2026-12-15 19:24:51）；重启应用不带种子配置，未出现凭据缺失或读取错误，确认稳定键读写成功。
 - 旧的 11 月 17 日与 22 日 Keychain 条目不再读取；旧 `kenpanel_servers` 目录不再读取，旧安装升级后重新添加服务器即可。测试用种子服务器数据已从模拟器设置中清除，模拟器随后关闭。
 
 **门禁**：`flutter analyze --no-pub` 0 issue；定向存储/配置/服务器测试 91 项通过；`test_runner unit` 1986 通过、4 跳过、0 失败；`test_runner ui` 1068 通过、0 跳过、0 失败；代码净减少约 136 行（206 删除、70 新增）。
+
+### E-124 合并前收口与 v0.7.0 发布（2026-12-16）
+
+**触发来源**：第三方审查给出 5 项发现并建议合并前收口；用户授权合并 PR #13、打 tag 并发布最新 release，Windows 相关后续由用户安排。
+
+**合并前收口**：
+- UI 守卫基线按实际水位收紧：`check_flutter_ui_guards.dart` 的 `Card(` 104 → 40、`ListTile(` 114 → 82、`Scaffold(` 112 → 104；当前实际计数为 39、81、103，守卫通过。
+- `packages/kenpanel_cache` 测试依赖从 `flutter_test` 改为纯 Dart `test: ^1.28.0`，用例改用 `package:test/test.dart`；包目录 `dart test` 11 项通过，该包可脱离 Flutter SDK 独立测试；`pubspec.lock` 同步。
+- 公开文档脱敏：验收报告、进度台账、阶段总计划、架构审计、架构地图、页面覆盖清单、开发环境、鸿蒙构建与备份账户文档中的本机绝对路径、Apple 团队 ID、模拟器 UDID 与参考工程路径替换为 `<Flutter-OH>`、`<DevEco-Studio>`、`<TEAM_ID>`、`<SIMULATOR_UDID>`、`<ReferencesOpenProject>` 等占位符；报告分支状态更新为合并与发布记录；报告 E-122 中 iOS 旧数据说明更新为凭据键名不匹配与 `--no-codesign` entitlement 限制。
+- 版本准备：`pubspec.yaml` 由 `0.6.2+1` 升至 `0.7.0+1`；`CHANGELOG.md` 写入 `[0.7.0] - 2026-12-16`，包含概览、新增、变更、修复、移除、安全与升级提示 7 个分类；`python3 scripts/render_release_notes.py validate --version 0.7.0` 通过。升级提示写明旧服务器目录与旧 Keychain 凭据不再读取、需重新添加服务器，以及 iOS 最低版本 16.0。
+- 审查其余项：`DesignTokens.swift`、WinUI XAML 与 ArkUI ETS 的原生业务页面消费仍待推进，Windows 运行时走查由用户后续安排在 Windows 处理；缓存包测试依赖已在本轮完成。
+
+**合并与发布**：
+- PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 由 Draft 转为 Ready 并合并至 `dev-v2`；tag `v0.7.0` 指向 `dev-v2` 合并提交；`Android Tag Release` 工作流校验 tag 指向 `dev-v2` HEAD、校验 CHANGELOG 0.7.0 条目，构建 `kenpanel-release-0.7.0-arm64-v8a.apk`、`kenpanel-release-0.7.0-armeabi-v7a.apk`、`kenpanel-release-0.7.0-x86_64.apk` 并发布 GitHub Release。
+- 发布说明由 `scripts/render_release_notes.py` 生成，包含 ABI 指引、签名证书信息与 0.7.0 中英文更新日志。
+
+**验证**：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 项通过；`python3 scripts/render_release_notes.py validate --version 0.7.0` 通过；缓存包 `dart test` 11 通过；PR #13 合并前八项检查通过；tag 触发的 `Android Tag Release` 结果与产物见 GitHub Actions 与 Releases `v0.7.0`。
 
 ## 目标达成度总览（2026-12-15 复核）
 
@@ -3816,7 +3834,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 ## 参考工程（只读分析）
 
-`/Volumes/FanXiangMac/MyOpenSource/ReferencesOpenProject` 下已有可对照的开源工程，只读引用，不复制代码：
+`<ReferencesOpenProject>` 下已有可对照的开源工程，只读引用，不复制代码：
 
 | 路径 | 可借鉴的方向 |
 | --- | --- |

@@ -371,7 +371,7 @@ flowchart LR
 | HarmonyOS | Flutter-OH + DevEco | HAP |
 | Web | Flutter Web + Cloudflare Workers | 静态站点 |
 
-本机环境中的 Flutter 位于 `/Volumes/FXS100Pro/DevTools/Flutter/flutter`。本次只读审查没有执行构建与测试，原因与替代证据见主报告。
+本机环境中的 Flutter 位于 `<Flutter SDK>`。本次只读审查没有执行构建与测试，原因与替代证据见主报告。
 
 ## 9. 阅读这套代码的顺序
 
