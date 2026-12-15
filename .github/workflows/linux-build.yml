@@ -45,18 +45,18 @@ jobs:
       - name: Cache Pub
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.pub-cache
-            .dart_tool
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          path: ~/.pub-cache
+          key: pub-linux-${{ hashFiles('pubspec.lock') }}
           restore-keys: |
-            pub-${{ runner.os }}-
+            pub-linux-
 
       - name: Flutter Pub Get
         run: flutter pub get
 
       - name: Build Linux
-        run: flutter build linux --release
+        run: |
+          rm -rf build .dart_tool/flutter_build
+          flutter build linux --release
 
       - name: Report artifact
         run: |
