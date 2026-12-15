@@ -304,24 +304,8 @@ class ToolboxRepository {
     await api.cleanSystem(items);
   }
 
-  Future<void> scanSystem() async {
+  Future<CleanData> scanSystem() async {
     final api = await _ensureApi();
-    await api.scanSystem();
-  }
-
-  Future<List<CleanData>> getCleanData() async {
-    final api = await _ensureApi();
-    return (await api.getCleanData()).data ?? const <CleanData>[];
-  }
-
-  Future<List<CleanTree>> getCleanTree() async {
-    final api = await _ensureApi();
-    return (await api.getCleanTree()).data ?? const <CleanTree>[];
-  }
-
-  Future<PageResult<CleanLog>> getCleanLogs(PageRequest request) async {
-    final api = await _ensureApi();
-    return (await api.getCleanLogs(request)).data ??
-        emptyPageResult<CleanLog>();
+    return (await api.scanSystem()).data ?? const CleanData();
   }
 }

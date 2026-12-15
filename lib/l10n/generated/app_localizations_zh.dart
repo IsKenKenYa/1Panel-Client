@@ -14134,7 +14134,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolboxSystemTitle => '系统清理';
 
   @override
-  String get toolboxSystemIntro => '扫描主机、清理选中项并查看历史记录';
+  String get toolboxSystemIntro => '扫描主机并清理选中项';
 
   @override
   String get toolboxSystemCleanable => '可清理项';

@@ -5966,7 +5966,7 @@
   "@toolboxSystemTitle": {
     "description": "Title of the system cleanup page"
   },
-  "toolboxSystemIntro": "Scan the host, clean selected items and review the history",
+  "toolboxSystemIntro": "Scan the host and clean selected items",
   "@toolboxSystemIntro": {
     "description": "Intro of the system cleanup page"
   },

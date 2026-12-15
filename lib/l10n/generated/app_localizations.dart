@@ -27472,7 +27472,7 @@ abstract class AppLocalizations {
   /// Intro of the system cleanup page
   ///
   /// In en, this message translates to:
-  /// **'Scan the host, clean selected items and review the history'**
+  /// **'Scan the host and clean selected items'**
   String get toolboxSystemIntro;
 
   /// Section title for cleanable items

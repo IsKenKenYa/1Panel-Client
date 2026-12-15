@@ -90,38 +90,12 @@ Future<void> main() async {
       expect(response.data, isNotNull);
     });
 
-    test('应该能够获取清理数据列表', skip: SkipConditions.skipIntegration(), () async {
-      try {
-        final response = await toolboxApi.getCleanData();
+    test('应该能够扫描系统清理数据', skip: SkipConditions.skipIntegration(), () async {
+      final response = await toolboxApi.scanSystem();
 
-        expect(response.statusCode, equals(200));
-        expect(response.data, isA<List>());
-      } on Exception catch (e) {
-        if (e.toString().contains('404')) {
-          // 服务器版本未提供 /toolbox/clean/data 端点（Swagger 中不存在），软跳过
-          // ignore: avoid_print
-          print('SKIP: /toolbox/clean/data 在当前服务器版本不存在（404）');
-          return;
-        }
-        rethrow;
-      }
-    });
-
-    test('应该能够获取清理树形结构', skip: SkipConditions.skipIntegration(), () async {
-      try {
-        final response = await toolboxApi.getCleanTree();
-
-        expect(response.statusCode, equals(200));
-        expect(response.data, isA<List>());
-      } on Exception catch (e) {
-        if (e.toString().contains('404')) {
-          // 服务器版本未提供对应清理树端点（Swagger 中不存在），软跳过
-          // ignore: avoid_print
-          print('SKIP: 清理树形结构端点在当前服务器版本不存在（404）');
-          return;
-        }
-        rethrow;
-      }
+      expect(response.statusCode, equals(200));
+      expect(response.data, isNotNull);
+      expect(response.data!.systemClean, isA<List<CleanTree>>());
     });
 
     test('应该能够获取设备用户列表', skip: SkipConditions.skipIntegration(), () async {

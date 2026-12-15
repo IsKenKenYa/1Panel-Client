@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/config/app_router.dart';
-import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/toolbox_models.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/widgets/no_server_selected_state.dart';
@@ -12,46 +11,27 @@ import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 class _FakeSystemService implements ToolboxSystemService {
-  _FakeSystemService({this.cleanData = const <CleanData>[]});
+  _FakeSystemService({this.cleanData = const CleanData()});
 
-  final List<CleanData> cleanData;
-  final List<List<String>> cleanedBatches = <List<String>>[];
+  CleanData cleanData;
+  final List<List<Clean>> cleanedBatches = <List<Clean>>[];
   int scanCount = 0;
 
   @override
   Future<ToolboxSystemSnapshot> loadSnapshot() async {
-    return ToolboxSystemSnapshot(
-      cleanData: cleanData,
-      cleanTree: const <CleanTree>[],
-      cleanLogs: const PageResult<CleanLog>(
-        items: <CleanLog>[],
-        total: 0,
-        page: 1,
-        pageSize: 20,
-        totalPages: 0,
-      ),
-    );
+    return ToolboxSystemSnapshot(cleanData: cleanData);
   }
 
   @override
-  Future<PageResult<CleanLog>> loadLogs(PageRequest request) async {
-    return const PageResult<CleanLog>(
-      items: <CleanLog>[],
-      total: 0,
-      page: 1,
-      pageSize: 20,
-      totalPages: 0,
-    );
+  Future<void> clean(List<Clean> items) async {
+    cleanedBatches.add(items);
+    cleanData = const CleanData();
   }
 
   @override
-  Future<void> clean(List<String> paths) async {
-    cleanedBatches.add(paths);
-  }
-
-  @override
-  Future<void> scan() async {
+  Future<CleanData> scan() async {
     scanCount++;
+    return cleanData;
   }
 }
 
@@ -87,22 +67,68 @@ void main() {
     expect(find.byType(ToolboxSystemPage), findsNothing);
   });
 
-  test('清理只提交选中项，扫描单独计数', () async {
-    final service = _FakeSystemService(
-      cleanData: const <CleanData>[
-        CleanData(name: 'cache', path: '/tmp/cache'),
-        CleanData(name: 'logs', path: '/var/log/app'),
+  test('扫描结果按可清理节点勾选，清理提交 treeType、name 与 size', () async {
+    final cleanData = CleanData(
+      systemClean: <CleanTree>[
+        const CleanTree(
+          id: 'cache',
+          label: 'System cache',
+          type: 'cache',
+          name: 'system_cache',
+          size: 1024,
+          isCheck: true,
+          canDelete: true,
+        ),
+        const CleanTree(
+          id: 'logs',
+          label: 'System logs',
+          type: 'logs',
+          name: 'system_logs',
+          size: 2048,
+          canDelete: true,
+        ),
+        const CleanTree(
+          id: 'root',
+          label: 'Root entry',
+          type: 'root',
+          name: 'root',
+          size: 4096,
+          canDelete: false,
+        ),
       ],
     );
+    final service = _FakeSystemService(cleanData: cleanData);
     final provider = ToolboxSystemProvider(service: service);
-    await provider.load();
-    expect(provider.cleanData.length, 2);
 
-    provider.toggle('/tmp/cache');
-    expect(provider.hasSelection, isTrue);
+    await provider.load();
+    expect(provider.cleanableItems, hasLength(2));
+    expect(provider.hasSelection, isTrue, reason: 'isCheck 节点默认勾选');
+    expect(
+      provider.selected,
+      <String>{'cache|system_cache'},
+    );
+    expect(provider.cleanableItems.first.label, 'System cache');
+
+    provider.toggle(provider.cleanableItems[1]);
+    expect(
+      provider.selected,
+      <String>{'cache|system_cache', 'logs|system_logs'},
+    );
     final cleaned = await provider.cleanSelected();
     expect(cleaned, isTrue);
-    expect(service.cleanedBatches.single, <String>['/tmp/cache']);
+    expect(service.cleanedBatches.single.map((item) => item.toJson()).toList(),
+        <Map<String, dynamic>>[
+      <String, dynamic>{
+        'treeType': 'cache',
+        'name': 'system_cache',
+        'size': 1024,
+      },
+      <String, dynamic>{
+        'treeType': 'logs',
+        'name': 'system_logs',
+        'size': 2048,
+      },
+    ]);
     expect(provider.hasSelection, isFalse);
 
     final scanned = await provider.scan();

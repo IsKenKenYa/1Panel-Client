@@ -91,14 +91,24 @@ void main() {
             'total': 1,
           },
         }));
-      } else if (path == '/api/v2/toolbox/clean/data') {
+      } else if (path == '/api/v2/toolbox/scan') {
         response.headers.contentType = ContentType.json;
         response.write(jsonEncode(<String, dynamic>{
           'code': 200,
           'message': 'ok',
-          'data': <Map<String, dynamic>>[
-            <String, dynamic>{'name': 'systemTemp', 'size': '10MB', 'path': '/tmp'},
-          ],
+          'data': <String, dynamic>{
+            'systemClean': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'id': 'system',
+                'label': 'system',
+                'type': 'system',
+                'name': 'system',
+                'size': 10,
+                'canDelete': true,
+                'children': <dynamic>[],
+              },
+            ],
+          },
         }));
       } else {
         response.statusCode = 404;
@@ -183,13 +193,14 @@ void main() {
       expect(response.data!.items.first.user, 'ftp-user');
     });
 
-    test('getCleanData 解包信封后按列表解析', () async {
+    test('scanSystem 解包信封后按 CleanData 解析', () async {
       final api = ToolboxV2Api(client);
-      final response = await api.getCleanData();
+      final response = await api.scanSystem();
 
-      expect(response.data, hasLength(1));
-      expect(response.data!.first.name, 'systemTemp');
-      expect(response.data!.first.size, '10MB');
+      expect(response.data, isNotNull);
+      expect(response.data!.systemClean, hasLength(1));
+      expect(response.data!.systemClean.single.label, 'system');
+      expect(response.data!.systemClean.single.size, 10);
     });
   });
 }

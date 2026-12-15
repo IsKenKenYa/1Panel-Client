@@ -162,58 +162,6 @@ class ToolboxV2Api {
 
   // ==================== 系统清理 ====================
 
-  /// 获取清理数据列表
-  Future<Response<List<CleanData>>> getCleanData() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/toolbox/clean/data'),
-    );
-    return Response(
-      data: ApiResponseParser.asList(response.data)
-          .whereType<Map<String, dynamic>>()
-          .map((e) => CleanData.fromJson(e))
-          .toList(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取清理日志
-  Future<Response<PageResult<CleanLog>>> getCleanLogs(
-      PageRequest request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/toolbox/clean/log'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: PageResult.fromJson(
-        ApiResponseParser.asMap(response.data),
-        (json) => CleanLog.fromJson(json as Map<String, dynamic>),
-      ),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取清理树形结构
-  Future<Response<List<CleanTree>>> getCleanTree() async {
-    final response = await _client.get(
-      ApiConstants.buildApiPath('/toolbox/clean/tree'),
-    );
-    return Response(
-      data: ApiResponseParser.asList(response.data)
-          .whereType<Map<String, dynamic>>()
-          .map((e) => CleanTree.fromJson(e))
-          .toList(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  // ==================== 系统清理 ====================
-
   /// 执行系统清理
   ///
   /// 上游 `/toolbox/clean` 的请求体是 `dto.Clean` 数组，一次清理多项。
@@ -224,10 +172,18 @@ class ToolboxV2Api {
     );
   }
 
-  /// 执行系统扫描
-  Future<Response<void>> scanSystem() async {
-    return await _client.post<void>(
+  /// 执行系统扫描，返回六类清理树（上游 `/toolbox/scan` 返回 `dto.CleanData`）。
+  Future<Response<CleanData>> scanSystem() async {
+    final response = await _client.post(
       ApiConstants.buildApiPath('/toolbox/scan'),
+    );
+    return Response(
+      data: CleanData.fromJson(
+        ApiResponseParser.asMap(response.data, fallbackToRootMap: true),
+      ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
     );
   }
 

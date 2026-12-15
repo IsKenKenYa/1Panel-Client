@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/format_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/features/toolbox/providers/toolbox_system_provider.dart';
@@ -8,7 +9,7 @@ import 'package:onepanel_client/features/toolbox/widgets/toolbox_snapshot_list.d
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
-/// 系统清理页：列出可清理项、提交清理与扫描、展示历史记录。
+/// 系统清理页：扫描主机、选择可清理项并提交清理。
 class ToolboxSystemPage extends StatefulWidget {
   const ToolboxSystemPage({super.key});
 
@@ -33,7 +34,10 @@ class _ToolboxSystemPageState extends State<ToolboxSystemPage> {
     if (ok) {
       SnackBarUtils.showSuccess(context, l10n.toolboxSystemScanSubmitted);
     } else {
-      SnackBarUtils.showError(context, provider.error ?? l10n.commonOperationFailed);
+      SnackBarUtils.showError(
+        context,
+        provider.error ?? l10n.commonOperationFailed,
+      );
     }
   }
 
@@ -48,7 +52,10 @@ class _ToolboxSystemPageState extends State<ToolboxSystemPage> {
     if (ok) {
       SnackBarUtils.showSuccess(context, l10n.toolboxSystemCleanSubmitted);
     } else {
-      SnackBarUtils.showError(context, provider.error ?? l10n.commonOperationFailed);
+      SnackBarUtils.showError(
+        context,
+        provider.error ?? l10n.commonOperationFailed,
+      );
     }
   }
 
@@ -56,7 +63,9 @@ class _ToolboxSystemPageState extends State<ToolboxSystemPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final provider = context.watch<ToolboxSystemProvider>();
-    final logs = provider.logs?.items ?? const [];
+    final items = provider.cleanableItems;
+    final allSelected =
+        items.isNotEmpty && provider.selected.length == items.length;
 
     return ServerAwarePageScaffold(
       title: l10n.toolboxSystemTitle,
@@ -93,55 +102,32 @@ class _ToolboxSystemPageState extends State<ToolboxSystemPage> {
               children: <Widget>[
                 Text(l10n.toolboxSystemIntro),
                 const SizedBox(height: AppDesignTokens.spacingSm),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: provider.cleanData.isNotEmpty &&
-                      provider.selected.length == provider.cleanData.length,
-                  onChanged: (_) => provider.toggleAll(),
-                  title: Text(l10n.toolboxSystemClean),
-                ),
-                for (final item in provider.cleanData)
+                if (items.isEmpty)
+                  Text(l10n.commonEmpty)
+                else ...<Widget>[
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    value: provider.selected.contains(item.path),
-                    onChanged: (_) => provider.toggle(item.path ?? ''),
-                    title: Text(item.name ?? item.path ?? ''),
-                    subtitle: Text(
-                      '${item.path ?? ''}  ${item.size ?? ''}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    value: allSelected,
+                    onChanged: (_) => provider.toggleAll(),
+                    title: Text(l10n.toolboxSystemClean),
                   ),
-              ],
-            ),
-          ),
-          SectionCard(
-            title: l10n.toolboxSystemLogs,
-            padding: AppDesignTokens.cardPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                if (logs.isEmpty)
-                  Text(l10n.toolboxSystemLogs)
-                else
-                  for (final log in logs)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDesignTokens.spacingSm,
+                  for (final item in items)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: provider.isSelected(item),
+                      onChanged: (_) => provider.toggle(item),
+                      title: Text(
+                        item.label?.isNotEmpty == true
+                            ? item.label!
+                            : (item.name ?? item.id ?? ''),
                       ),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              log.createdAt ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Text(log.status ?? ''),
-                        ],
+                      subtitle: Text(
+                        formatBytes(item.size),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                ],
               ],
             ),
           ),

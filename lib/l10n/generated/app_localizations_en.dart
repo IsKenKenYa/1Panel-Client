@@ -14580,8 +14580,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolboxSystemTitle => 'System cleanup';
 
   @override
-  String get toolboxSystemIntro =>
-      'Scan the host, clean selected items and review the history';
+  String get toolboxSystemIntro => 'Scan the host and clean selected items';
 
   @override
   String get toolboxSystemCleanable => 'Cleanable items';
