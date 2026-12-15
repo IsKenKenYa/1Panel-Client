@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:kenpanel_cache/read_query_cache.dart';
 
 /// 包内独立用例：只依赖 `ReadQueryCache` 本身，不引入主工程的仓库与网络层。

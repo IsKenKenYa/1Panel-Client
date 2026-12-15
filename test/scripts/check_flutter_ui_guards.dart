@@ -44,9 +44,9 @@ const Set<String> _rawStatusColorAllowedFiles = <String>{
 };
 
 const Map<String, int> _rawUiBaselineCeilings = <String, int>{
-  'Card(': 104,
-  'ListTile(': 114,
-  'Scaffold(': 112,
+  'Card(': 40,
+  'ListTile(': 82,
+  'Scaffold(': 104,
 };
 
 final RegExp _rawDialogPattern = RegExp(
