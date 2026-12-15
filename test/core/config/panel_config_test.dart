@@ -8,7 +8,6 @@ void main() {
     'url': 'https://localhost',
     'panelType': 'community',
     'revision': '66847b32-03f4-4ac1-91ec-d6db1aea6fcd',
-    'credentialId': 'eabe2a4f-362f-4466-bb45-7dc3091d02dd',
     'tokenValidity': 0,
     'allowInsecureTls': false,
     'isDefault': false,
@@ -19,7 +18,6 @@ void main() {
     final config = ApiConfig.fromJson(metadata);
     expect(config.toJson()['panelType'], 'community');
     expect(config.toJson()['revision'], metadata['revision']);
-    expect(config.toJson()['credentialId'], metadata['credentialId']);
     expect(config.requireOnePanel, throwsUnsupportedError);
   });
 

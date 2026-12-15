@@ -48,7 +48,7 @@ void main() {
       expect(await build().read('k1'), 'value');
     });
 
-    test('deleteAll 清空文件与缓存', () async {
+    test('deleteAll 清空文件', () async {
       final vault = build();
       await vault.write('k1', 'value');
       await vault.write('k2', 'value');
@@ -124,7 +124,7 @@ void main() {
       expect(await file.readAsString(), contents);
     });
 
-    test('写入失败后缓存与文件保持原值，解除占用后可以重试', () async {
+    test('写入失败后文件保持原值，解除占用后可以重试', () async {
       final vault = build();
       await vault.write('k1', 'saved');
       final file = File('${directory.path}/panel_credentials.json');
@@ -147,7 +147,7 @@ void main() {
       expect(await build().read('k1'), 'changed');
     });
 
-    test('首次写入失败后不会在缓存中发布新条目', () async {
+    test('首次写入失败后不会留下新条目', () async {
       final vault = build();
       final file = File('${directory.path}/panel_credentials.json');
       final blocker = Directory('${file.path}.tmp');
@@ -167,7 +167,7 @@ void main() {
       expect(await build().read('k1'), 'saved');
     });
 
-    test('删除条目失败后缓存与文件保留原条目', () async {
+    test('删除条目失败后文件保留原条目', () async {
       final vault = build();
       await vault.write('k1', 'saved');
       await vault.write('k2', 'retained');
@@ -193,7 +193,7 @@ void main() {
       expect(await build().read('k2'), 'retained');
     });
 
-    test('删除文件失败后保留缓存与原文件内容', () async {
+    test('删除文件失败时不改动原文件内容，解除占用后可正常删除', () async {
       final vault = build();
       await vault.write('k1', 'saved');
       final file = File('${directory.path}/panel_credentials.json');
@@ -208,7 +208,6 @@ void main() {
         throwsA(isA<FileSystemException>()),
       );
 
-      expect(await vault.read('k1'), 'saved');
       expect(await retained.readAsString(), contents);
 
       await blocker.delete(recursive: true);

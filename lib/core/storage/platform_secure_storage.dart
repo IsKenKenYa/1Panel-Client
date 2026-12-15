@@ -18,13 +18,7 @@ class PlatformSecureStorage {
   final _Backend _backend;
   final LocalCredentialVault? _vault;
 
-  static const _native = FlutterSecureStorage(
-    iOptions: IOSOptions(
-      accessibility: KeychainAccessibility.first_unlock,
-      accountName: 'kenpanel',
-    ),
-    lOptions: LinuxOptions(),
-  );
+  static const _native = FlutterSecureStorage();
   static final _vaults = <String, LocalCredentialVault>{};
 
   static String credentialFileName(String namespace) => namespace.isEmpty

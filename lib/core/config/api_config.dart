@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/storage/platform_secure_storage.dart';
 import 'package:onepanel_client/core/storage/preferences_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:uuid/uuid.dart';
+
+import '../services/logger/logger_service.dart';
 
 class ApiConfig {
   static const onePanelType = '1panel';
@@ -18,7 +18,6 @@ class ApiConfig {
     required this.url,
     required this.apiKey,
     this.revision = '',
-    this.credentialId = '',
     this.panelType = onePanelType,
     Map<String, String> additionalCredentials = const {},
     this.tokenValidity = 0,
@@ -34,7 +33,6 @@ class ApiConfig {
   final String panelType;
   final String apiKey;
   final String revision;
-  final String credentialId;
   final Map<String, String> additionalCredentials;
   final int tokenValidity;
   final bool allowInsecureTls;
@@ -61,7 +59,6 @@ class ApiConfig {
         'url': url,
         'panelType': panelType,
         'revision': revision,
-        'credentialId': credentialId,
         'tokenValidity': tokenValidity,
         'allowInsecureTls': allowInsecureTls,
         'isDefault': isDefault,
@@ -79,7 +76,6 @@ class ApiConfig {
         url: json['url'] as String,
         panelType: json['panelType'] as String? ?? onePanelType,
         revision: json['revision'] as String? ?? '',
-        credentialId: json['credentialId'] as String? ?? '',
         apiKey: apiKey,
         additionalCredentials: additionalCredentials,
         tokenValidity: json['tokenValidity'] as int? ?? 0,
@@ -108,10 +104,7 @@ abstract final class ApiConfigManager {
   /// 测试可通过 [useStorageNamespace] 把目录键与凭据文件切到独立命名空间，
   /// 让测试配置与用户真实配置互不可见。
   static const _serversKey = 'panel_server_directory';
-  static const _credentialKeyPrefix = 'panel_credentials_';
-  static const _legacyBrandServersKey = 'kenpanel_servers';
-  static const _legacyConfigsKey = 'api_configs';
-  static const _legacySelectedIdKey = 'current_api_config_id';
+  static const _credentialKeyPrefix = 'panel_api_key_';
   static final _lock = Lock();
   static PlatformSecureStorage? _storage;
   /// 当前存储命名空间前缀；为空表示用户真实存储。
@@ -133,67 +126,21 @@ abstract final class ApiConfigManager {
 
   static Future<SharedPreferences> _preferences() => PreferencesStore.load();
 
-  // 每次保存使用独立的凭据条目，且绑定服务器、面板类型与面板地址。
+  /// 凭据按服务器 id 保存到稳定条目，编辑时覆盖原条目。
   static String _secretKey(ApiConfig config) =>
-      _ns('$_credentialKeyPrefix${_secretHash(config)}');
+      _ns('$_credentialKeyPrefix${config.id}');
 
-  static String _secretHash(ApiConfig config) {
-    final identity = jsonEncode(
-      [config.id, config.panelType, config.url, config.credentialId],
-    );
-    return sha256.convert(utf8.encode(identity)).toString();
-  }
-
-  /// 读取服务器目录；当前键缺失时兼容读取历史版本保存的目录键。
+  /// 读取服务器目录。
   static ServerDirectory _read(SharedPreferences prefs) {
     final raw = prefs.getString(_ns(_serversKey));
-    if (raw != null) {
-      final data = jsonDecode(raw) as Map<String, dynamic>;
-      return (
-        servers: (data['servers'] as List)
-            .map((item) => ApiConfig.fromJson(item as Map<String, dynamic>))
-            .toList(),
-        selectedId: data['selectedId'] as String?,
-      );
-    }
-    if (_namespace.isNotEmpty) {
-      return (servers: <ApiConfig>[], selectedId: null);
-    }
-    return _readLegacyDirectory(prefs);
-  }
-
-  static ServerDirectory _readLegacyDirectory(SharedPreferences prefs) {
-    final brandRaw = prefs.getString(_legacyBrandServersKey);
-    if (brandRaw != null) {
-      final decoded = jsonDecode(brandRaw);
-      if (decoded is Map<String, dynamic> && decoded['servers'] is List) {
-        return (
-          servers: (decoded['servers'] as List)
-              .whereType<Map>()
-              .map((item) => ApiConfig.fromJson(Map<String, dynamic>.from(item)))
-              .toList(),
-          selectedId: decoded['selectedId'] as String?,
-        );
-      }
-    }
-    final legacyRaw = prefs.getString(_legacyConfigsKey);
-    if (legacyRaw != null) {
-      final decoded = jsonDecode(legacyRaw);
-      if (decoded is List) {
-        final servers = decoded
-            .whereType<Map>()
-            .map((item) => ApiConfig.fromJson(Map<String, dynamic>.from(item)))
-            .toList();
-        final selected = prefs.getString(_legacySelectedIdKey);
-        return (
-          servers: servers,
-          selectedId: servers.any((s) => s.id == selected)
-              ? selected
-              : servers.firstOrNull?.id,
-        );
-      }
-    }
-    return (servers: <ApiConfig>[], selectedId: null);
+    if (raw == null) return (servers: <ApiConfig>[], selectedId: null);
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    return (
+      servers: (data['servers'] as List)
+          .map((item) => ApiConfig.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      selectedId: data['selectedId'] as String?,
+    );
   }
 
   static Future<ServerDirectory> getServerDirectory() =>
@@ -209,24 +156,38 @@ abstract final class ApiConfigManager {
     final String? raw;
     try {
       raw = await vault.read(key: _secretKey(config));
-    } on PlatformException {
-      throw const MissingCredentialException();
+    } on Exception catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'core.config',
+        '读取已保存的凭据失败',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
     }
     if (raw == null) throw const MissingCredentialException();
     final Object? decoded;
     try {
       decoded = jsonDecode(raw);
-    } on FormatException {
-      throw const MissingCredentialException();
+    } on FormatException catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'core.config',
+        '已保存的凭据不是有效 JSON',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
     }
-    if (decoded is! Map) throw const MissingCredentialException();
+    if (decoded is! Map || decoded['apiKey'] is! String) {
+      const error = FormatException('Saved panel credential is not readable');
+      appLogger.eWithPackage('core.config', '已保存的凭据字段无效', error: error);
+      throw error;
+    }
     final secrets = Map<String, dynamic>.from(decoded);
-    final apiKey = secrets['apiKey'];
-    if (apiKey is! String) throw const MissingCredentialException();
     final fieldsRaw = secrets['fields'];
     return ApiConfig.fromJson(
       config.toJson(),
-      apiKey: apiKey,
+      apiKey: secrets['apiKey'] as String,
       additionalCredentials: fieldsRaw is Map
           ? Map<String, String>.from(fieldsRaw)
           : const <String, String>{},
@@ -248,29 +209,6 @@ abstract final class ApiConfigManager {
     });
     if (!await prefs.setString(_ns(_serversKey), value)) {
       throw StateError('Unable to save the server directory');
-    }
-  }
-
-  static Future<void> _replaceConfig({
-    required SharedPreferences prefs,
-    required ServerDirectory after,
-    required ApiConfig? previous,
-    required ApiConfig? next,
-  }) async {
-    final vault = await _vault();
-    if (next != null) {
-      await vault.write(
-        key: _secretKey(next),
-        value: jsonEncode({
-          'apiKey': next.apiKey,
-          'fields': next.additionalCredentials,
-        }),
-      );
-    }
-    await _writeDirectory(prefs, after);
-    if (previous != null &&
-        (next == null || _secretKey(previous) != _secretKey(next))) {
-      await vault.delete(key: _secretKey(previous));
     }
   }
 
@@ -307,16 +245,22 @@ abstract final class ApiConfigManager {
         }
         final revision = const Uuid().v4();
         final next = ApiConfig.fromJson(
-          {...config.toJson(), 'revision': revision, 'credentialId': revision},
+          {...config.toJson(), 'revision': revision},
           apiKey: config.apiKey,
           additionalCredentials: config.additionalCredentials,
         );
         entries[config.id] = next;
-        await _replaceConfig(
-          prefs: prefs,
-          after: (servers: entries.values.toList(), selectedId: state.selectedId ?? config.id),
-          previous: previous,
-          next: next,
+        final vault = await _vault();
+        await vault.write(
+          key: _secretKey(next),
+          value: jsonEncode({
+            'apiKey': next.apiKey,
+            'fields': next.additionalCredentials,
+          }),
+        );
+        await _writeDirectory(
+          prefs,
+          (servers: entries.values.toList(), selectedId: state.selectedId ?? config.id),
         );
       });
 
@@ -330,12 +274,9 @@ abstract final class ApiConfigManager {
         final next = state.selectedId == id
             ? (remaining.where((c) => c.isDefault).firstOrNull ?? remaining.firstOrNull)?.id
             : state.selectedId;
-        await _replaceConfig(
-          prefs: prefs,
-          after: (servers: remaining, selectedId: next),
-          previous: target,
-          next: null,
-        );
+        await _writeDirectory(prefs, (servers: remaining, selectedId: next));
+        final vault = await _vault();
+        await vault.delete(key: _secretKey(target));
       });
 
   static Future<ApiConfig?> getCurrentServerMetadata() async {

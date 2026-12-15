@@ -9,14 +9,12 @@ void main() {
       url: 'https://panel.example.com',
       apiKey: 'test-key',
       revision: 'revision-a',
-      credentialId: 'credential-a',
     );
     final json = config.toJson();
     final restored = ApiConfig.fromJson(json, apiKey: config.apiKey);
 
     expect(restored.sameConnectionAs(config), isTrue);
     expect(restored.revision, 'revision-a');
-    expect(restored.credentialId, 'credential-a');
     expect(json.containsKey('apiKey'), isFalse);
     expect(json.containsKey('additionalCredentials'), isFalse);
   });

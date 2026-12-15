@@ -21,7 +21,7 @@ class FilePreviewService {
         (throw const NetworkConnectionException('未配置服务器连接'));
     if (_previewApi != null) return;
     _previewApi = _repository.getApiForConfig(server);
-    cacheConnectionId = server.credentialId;
+    cacheConnectionId = server.revision.isEmpty ? server.id : server.revision;
   }
 
   Future<String> getFileContent(String path) async {
