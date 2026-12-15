@@ -27,6 +27,11 @@ void main(List<String> args) {
       .where((line) => line.isNotEmpty)
       .toList();
   for (final line in lines) {
+    // 浅克隆的 PR 合并提交在本地没有父提交记录，--no-merges 无法识别，
+    // 按 GitHub 生成的「Merge <sha> into <sha>」格式跳过。
+    if (RegExp(r'^Merge [0-9a-f]{7,40} into [0-9a-f]{7,40}$').hasMatch(line)) {
+      continue;
+    }
     if (!headerPattern.hasMatch(line)) {
       failures.add(line);
     }

@@ -27,7 +27,7 @@ dart run test/scripts/test_runner.dart unit
 | `check_empty_catches.dart` | 新增 `catch (...) {}` 空捕获 | `empty_catch_baseline.txt` | 补日志并写明容忍原因；基线只允许下调 |
 | `check_log_packages.dart` | 新增不带包名的 `appLogger.d/i/w/e/t/f` 调用 | `log_package_baseline.txt` | 改用 `xWithPackage`；基线只允许下调 |
 | `check_directory_layout.dart` | `lib/` 顶层目录必须在 8 个允许目录内；`lib/pages`、`lib/ui/mobile` 不得重建 | 脚本内清单 | 新能力放进已有目录；确有新目录需求先改脚本与架构地图 |
-| `check_commit_messages.dart` | 最近 10 条非合并提交的头部符合 Conventional Commits 且带 `scope` | 无 | 本地钩子会先拦住；CI 只做复查；PR 平台合并提交不参与校验 |
+| `check_commit_messages.dart` | 最近 10 条非合并提交的头部符合 Conventional Commits 且带 `scope` | 无 | 本地钩子会先拦住；CI 只做复查；PR 平台合并提交（含浅克隆下的 `Merge <sha> into <sha>`）不参与校验 |
 | `check_envelope_unwrapping.dart` | 新增 `response.data?['data']` 或 `response.data as Map/List` 这类手工解信封写法 | `envelope_unwrapping_baseline.txt` | 改用 `ApiResponseParser`；清单见 `envelope_unwrapping_inventory.md` |
 | `check_workflow_triggers.dart` | 每个带 `paths` 过滤的工作流都把自身文件写进 `paths`；每个工作流都有 `name` 与 `on` | 无 | 按报错补上缺失项 |
 | `check_unreferenced_files.dart` | `lib/` 下没有任何其他文件引用的 Dart 文件必须登记在允许清单里 | `unreferenced_file_allowlist.txt` | 删除该文件，或在清单里写「文件\|原因」 |
