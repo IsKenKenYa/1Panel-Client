@@ -30,8 +30,9 @@
 | 按字段切片监听 | 51 处（`Selector` + `context.select`） | 全仓计数 |
 | 接口定义未收录路径 | 13 条（2 条当前 1Panel Go 路由、11 条旧版回退；全部登记归类，待核对 0 条） | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
-| 单元门禁 | 1988 通过、4 跳过、0 失败 | `test_runner.dart unit` |
+| 单元门禁 | 1986 通过、4 跳过、0 失败 | `test_runner.dart unit` |
 | UI 门禁 | 1068 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| 凭据存储 | 服务器目录单键 `panel_server_directory`；凭据稳定键 `panel_api_key_<serverId>`；原生 Keychain/Keystore 使用默认配置；macOS/鸿蒙文件 vault；Web `BrowserVault` | `api_config.dart`、`platform_secure_storage.dart`；E-123 |
 | Web 专项门禁 | Chrome 测试 10 通过、3 跳过；`build/web` 57M；部署 dry-run 读取 305 个文件 | `flutter test --platform chrome test/web/`、`pnpm build:web`、`pnpm check:web` |
 
 ## 任务池与 ROI
@@ -3721,6 +3722,29 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 
 **结论**：两个平台均已在本地已有模拟器中启动并完成首批核心页面运行时走查；Apple 与 HarmonyOS 运行时视觉走查从「未做」转为「首批页面完成」，12 页面像素级对照与 Windows 桌面运行走查仍需后续人工或环境确认。本轮无源码改动。
 
+### E-123 凭据存储深度简化（2026-12-15）
+
+**触发来源**：用户确认旧数据兼容可以删除，要求清理凭据逻辑中的过度设计与过度防御，保留业内普遍的安全性与用户体验。
+
+**改动**：
+
+| 位置 | 内容 |
+| --- | --- |
+| `lib/core/config/api_config.dart` | 删除 `credentialId`、`_secretHash`、`sha256` 身份哈希与每次保存轮换键；凭据键固定为 `panel_api_key_<serverId>`，编辑时覆盖同一 Keychain 条目；删除 `_replaceConfig` 过渡封装，保存直接写凭据与目录，删除先写目录再删凭据；删除 `kenpanel_servers`、`api_configs`、`current_api_config_id` 三套旧目录回退，只保留 `panel_server_directory`；`_withCredentials` 只在 `raw == null` 时抛 `MissingCredentialException`，`PlatformException` 与格式错误保留原异常并写日志 |
+| `lib/core/storage/platform_secure_storage.dart` | 移除 `IOSOptions(accountName: 'kenpanel')`，原生后端改用 `FlutterSecureStorage()` 默认配置；macOS/鸿蒙文件与 Web 后端不变 |
+| `lib/core/storage/local_credential_vault.dart` | 删除内存 `_cache`，每次从文件读取；保留互斥锁、临时文件改名、`0600` 权限与损坏文件拒写 |
+| `lib/core/services/files/file_preview_service.dart` | 预览缓存连接标识由 `credentialId` 改为 `revision`（为空时用服务器 id） |
+| `test/core/config/api_config_legacy_migration_test.dart` 等 | 删除旧目录兼容用例 2 例；更新 `api_config_test`、`panel_config_test`、`server_test`、`local_credential_vault_test` 与 `integration_test/server_connection_storage_test.dart` 的稳定键与覆盖写预期 |
+
+**保留的安全基线**：Android `allowBackup="false"`；API Key 只存系统安全存储或应用私有 `0600` 文件，不进入 `SharedPreferences`；元数据与凭据分离；`revision` 继续阻止双端编辑覆盖；Web `BrowserVault` 保留 PBKDF2 600000 次、AES-GCM 与 IndexedDB 不可导出密钥；调试命名空间与 `seedDebugConfig` 仅调试构建可用。
+
+**iOS Keychain 验证**：
+- `flutter build ios --debug --no-codesign --simulator` 的产物没有 entitlement，Keychain 写入返回 `PlatformException(... Code: -34018, A required entitlement is not present)`；`seedDebugConfig` 失败日志会原样显示该异常，不再被折叠成缺失凭据。
+- 改用正常签名的模拟器构建 `flutter build ios --debug --simulator`（`DEVELOPMENT_TEAM = MH5TSXPRNK`）后，种子配置写入 `flutter.panel_server_directory`（单服务器、无 `credentialId`），并在 Keychain `MH5TSXPRNK.com.iskenkenya.onepanel` 组新增 1 条记录（2026-12-15 19:24:51）；重启应用不带种子配置，未出现凭据缺失或读取错误，确认稳定键读写成功。
+- 旧的 11 月 17 日与 22 日 Keychain 条目不再读取；旧 `kenpanel_servers` 目录不再读取，旧安装升级后重新添加服务器即可。测试用种子服务器数据已从模拟器设置中清除，模拟器随后关闭。
+
+**门禁**：`flutter analyze --no-pub` 0 issue；定向存储/配置/服务器测试 91 项通过；`test_runner unit` 1986 通过、4 跳过、0 失败；`test_runner ui` 1068 通过、0 跳过、0 失败；代码净减少约 136 行（206 删除、70 新增）。
+
 ## 目标达成度总览（2026-12-15 复核）
 
 每条数字都来自当轮实际命令输出，括号内为记录该证据的小节编号。
@@ -3737,7 +3761,7 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 | 按字段切片监听 | 达成 | 切片监听 51 处（`Selector` 17 处 + `context.select` 34 处），整对象监听 170 处（`Consumer` 84、`Consumer2/3` 5、`context.watch` 70、`Provider.of` 11）；容器模块 10 个页签与编排页已切片，仪表盘与监控页已切片（E-89） |
 | 重建计数回归用例 | 达成 | 三份零侵入用例：容器、仪表盘、监控，用 `debugOnRebuildDirtyWidget` 统计目标元素重建，生产代码无计数器；把 `repos_tab` 改回 `Consumer` 后用例失败（`Expected: <0> Actual: <79>`）（E-89） |
 | `itemExtent` / `prototypeItem` | 不做 | 文字缩放会裁行（E-56） |
-| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十八次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / 105.4 / 108.3 / 107.9 / 107.8 / **112.6** 秒，用例 1988 通过（E-110 起含工作区包内 15 例；E-119 移除 2 个旧端点用例），在 120 秒线上下波动 |
+| unit 门禁 ≤ 120 秒 | 波动 | 并发 4 后中位 102.7 秒（E-63）；最近二十八次 133.4 / 136.9 / 169.4 / 151.1 / 106.7 / 104.5 / 103.5 / 105.6 / 114.4 / 124.3 / 115.3 / 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / 105.4 / 108.3 / 107.9 / 107.8 / **112.6** 秒，用例 1986 通过（E-110 起含工作区包内 15 例；E-119 与 E-123 共移除 4 个旧端点与兼容用例）；E-123 两次运行 267.6 / 196.1 秒，期间模拟器、Time Machine 备份与 Edge 同时高负载，记录供参考，仍在 120 秒线上下波动 |
 | UI 门禁 ≤ 120 秒 | 达成 | 并发 4，84 至 116 秒，用例 1068 通过（E-30、E-63、E-89、E-91、E-94、E-95、E-96、E-97、E-98、E-99、E-100、E-101、E-102、E-103、E-104、E-105、E-106、E-107、E-108、E-113、E-115、E-116） |
 | 冷启动 ≤ 0.6 秒 | 达成 | headless 就绪中位 41ms，端到端中位 430ms（E-43） |
 | 单架构快编选项 | 已实测，不需要 | Debug 默认即单架构，两次构建差 6 秒属噪声（E-64） |
