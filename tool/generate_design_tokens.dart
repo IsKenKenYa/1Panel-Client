@@ -278,6 +278,14 @@ String renderXamlDesignTokens(Map<String, dynamic> tokens) {
       '    <Color x:Key="${_pascalCase(color.name)}">#FF${color.hex}</Color>',
     );
   }
+  buffer.writeln('    <!-- 语义与模块色的画刷映射，供代码后置取用 -->');
+  for (final color in <_ColorToken>[...colors.semantic, ...colors.module]) {
+    final name = _pascalCase(color.name);
+    buffer.writeln(
+      '    <SolidColorBrush x:Key="KenPanel${name}Brush"'
+      ' Color="{StaticResource $name}" />',
+    );
+  }
   buffer.writeln('    <!-- spacing.* -->');
   for (final token in spacing) {
     buffer.writeln(

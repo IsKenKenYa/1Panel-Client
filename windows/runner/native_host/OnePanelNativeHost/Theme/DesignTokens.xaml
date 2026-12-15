@@ -57,6 +57,36 @@
     <Color x:Key="ModuleOperations">#FF0EA5E9</Color>
     <Color x:Key="ModuleAlert">#FFD97706</Color>
     <Color x:Key="ModuleOpenresty">#FF0D9488</Color>
+    <!-- 语义与模块色的画刷映射，供代码后置取用 -->
+    <SolidColorBrush x:Key="KenPanelSemanticSuccessBrush" Color="{StaticResource SemanticSuccess}" />
+    <SolidColorBrush x:Key="KenPanelSemanticSuccessTextLightBrush" Color="{StaticResource SemanticSuccessTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticSuccessTextDarkBrush" Color="{StaticResource SemanticSuccessTextDark}" />
+    <SolidColorBrush x:Key="KenPanelSemanticWarningBrush" Color="{StaticResource SemanticWarning}" />
+    <SolidColorBrush x:Key="KenPanelSemanticWarningTextLightBrush" Color="{StaticResource SemanticWarningTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticWarningTextDarkBrush" Color="{StaticResource SemanticWarningTextDark}" />
+    <SolidColorBrush x:Key="KenPanelSemanticDangerBrush" Color="{StaticResource SemanticDanger}" />
+    <SolidColorBrush x:Key="KenPanelSemanticDangerTextLightBrush" Color="{StaticResource SemanticDangerTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticDangerTextDarkBrush" Color="{StaticResource SemanticDangerTextDark}" />
+    <SolidColorBrush x:Key="KenPanelSemanticInfoBrush" Color="{StaticResource SemanticInfo}" />
+    <SolidColorBrush x:Key="KenPanelSemanticInfoTextLightBrush" Color="{StaticResource SemanticInfoTextLight}" />
+    <SolidColorBrush x:Key="KenPanelSemanticInfoTextDarkBrush" Color="{StaticResource SemanticInfoTextDark}" />
+    <SolidColorBrush x:Key="KenPanelModuleServersBrush" Color="{StaticResource ModuleServers}" />
+    <SolidColorBrush x:Key="KenPanelModuleFilesBrush" Color="{StaticResource ModuleFiles}" />
+    <SolidColorBrush x:Key="KenPanelModuleContainersBrush" Color="{StaticResource ModuleContainers}" />
+    <SolidColorBrush x:Key="KenPanelModuleAppsBrush" Color="{StaticResource ModuleApps}" />
+    <SolidColorBrush x:Key="KenPanelModuleWebsitesBrush" Color="{StaticResource ModuleWebsites}" />
+    <SolidColorBrush x:Key="KenPanelModuleAiBrush" Color="{StaticResource ModuleAi}" />
+    <SolidColorBrush x:Key="KenPanelModuleVmBrush" Color="{StaticResource ModuleVm}" />
+    <SolidColorBrush x:Key="KenPanelModuleVerificationBrush" Color="{StaticResource ModuleVerification}" />
+    <SolidColorBrush x:Key="KenPanelModuleSettingsBrush" Color="{StaticResource ModuleSettings}" />
+    <SolidColorBrush x:Key="KenPanelModuleDashboardBrush" Color="{StaticResource ModuleDashboard}" />
+    <SolidColorBrush x:Key="KenPanelModuleDatabasesBrush" Color="{StaticResource ModuleDatabases}" />
+    <SolidColorBrush x:Key="KenPanelModuleMonitoringBrush" Color="{StaticResource ModuleMonitoring}" />
+    <SolidColorBrush x:Key="KenPanelModuleFirewallBrush" Color="{StaticResource ModuleFirewall}" />
+    <SolidColorBrush x:Key="KenPanelModuleTerminalBrush" Color="{StaticResource ModuleTerminal}" />
+    <SolidColorBrush x:Key="KenPanelModuleOperationsBrush" Color="{StaticResource ModuleOperations}" />
+    <SolidColorBrush x:Key="KenPanelModuleAlertBrush" Color="{StaticResource ModuleAlert}" />
+    <SolidColorBrush x:Key="KenPanelModuleOpenrestyBrush" Color="{StaticResource ModuleOpenresty}" />
     <!-- spacing.* -->
     <x:Double x:Key="SpacingXs">4</x:Double>
     <x:Double x:Key="SpacingSm">8</x:Double>
