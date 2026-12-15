@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/api/v2/backup_account_v2.dart';
 import 'package:onepanel_client/api/v2/command_v2.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
+import 'package:onepanel_client/api/v2/file_v2.dart';
+import 'package:onepanel_client/api/v2/firewall_v2.dart';
 import 'package:onepanel_client/api/v2/host_v2.dart';
 import 'package:onepanel_client/api/v2/script_library_v2.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
@@ -12,6 +14,7 @@ import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/script_library_models.dart';
+import 'package:onepanel_client/data/models/toolbox_models.dart';
 
 void main() {
   group('Whitelist endpoint alignment', () {
@@ -19,7 +22,7 @@ void main() {
     late DioClient client;
     late String requestMethod;
     late String requestPath;
-    late Map<String, dynamic>? requestBody;
+    late dynamic requestBody;
     late dynamic Function() responseBuilder;
 
     setUp(() async {
@@ -35,7 +38,7 @@ void main() {
 
         final raw = await utf8.decoder.bind(request).join();
         if (raw.isNotEmpty) {
-          requestBody = jsonDecode(raw) as Map<String, dynamic>;
+          requestBody = jsonDecode(raw);
         } else {
           requestBody = null;
         }
@@ -121,58 +124,92 @@ void main() {
       });
     });
 
-    group('Toolbox - clean endpoints', () {
-      test('getCleanData aligns GET /toolbox/clean/data', () async {
-        responseBuilder = () => <dynamic>[
-              <String, dynamic>{
-                'name': 'cache',
-                'size': '100MB',
-                'type': 'system',
-              },
-            ];
-
-        final api = ToolboxV2Api(client);
-        final response = await api.getCleanData();
-
-        expect(requestMethod, 'GET');
-        expect(requestPath, '/api/v2/toolbox/clean/data');
-        expect(response.data, isNotNull);
-        expect(response.data, isNotEmpty);
-      });
-
-      test('getCleanTree aligns GET /toolbox/clean/tree', () async {
-        responseBuilder = () => <dynamic>[
-              <String, dynamic>{
-                'name': 'root',
-                'children': <dynamic>[],
-              },
-            ];
-
-        final api = ToolboxV2Api(client);
-        final response = await api.getCleanTree();
-
-        expect(requestMethod, 'GET');
-        expect(requestPath, '/api/v2/toolbox/clean/tree');
-        expect(response.data, isNotNull);
-      });
-
-      test('getCleanLogs aligns POST /toolbox/clean/log', () async {
+    group('Toolbox - scan/clean endpoints', () {
+      test('scanSystem aligns POST /toolbox/scan and parses CleanData',
+          () async {
         responseBuilder = () => <String, dynamic>{
               'code': 200,
               'data': <String, dynamic>{
-                'total': 0,
-                'items': <dynamic>[],
+                'systemClean': <dynamic>[
+                  <String, dynamic>{
+                    'id': 'cache',
+                    'label': 'System cache',
+                    'type': 'cache',
+                    'name': 'system_cache',
+                    'size': 1024,
+                    'isCheck': true,
+                    'isRecommend': true,
+                    'canDelete': true,
+                    'children': <dynamic>[],
+                  },
+                ],
               },
             };
 
         final api = ToolboxV2Api(client);
-        await api.getCleanLogs(const PageRequest(page: 1, pageSize: 10));
+        final response = await api.scanSystem();
 
         expect(requestMethod, 'POST');
-        expect(requestPath, '/api/v2/toolbox/clean/log');
-        expect(requestBody, isNotNull);
-        expect(requestBody!['page'], 1);
-        expect(requestBody!['pageSize'], 10);
+        expect(requestPath, '/api/v2/toolbox/scan');
+        expect(response.data, isNotNull);
+        expect(response.data!.systemClean, hasLength(1));
+        expect(response.data!.systemClean.single.label, 'System cache');
+        expect(response.data!.systemClean.single.canDelete, isTrue);
+      });
+
+      test('cleanSystem aligns POST /toolbox/clean and sends array', () async {
+        responseBuilder = () => <String, dynamic>{'code': 200, 'data': null};
+
+        final api = ToolboxV2Api(client);
+        await api.cleanSystem(<Clean>[
+          const Clean(treeType: 'cache', name: 'system_cache', size: 1024),
+          const Clean(treeType: 'logs', name: 'system_logs', size: 2048),
+        ]);
+
+        expect(requestMethod, 'POST');
+        expect(requestPath, '/api/v2/toolbox/clean');
+        expect(requestBody, <Map<String, dynamic>>[
+          <String, dynamic>{
+            'treeType': 'cache',
+            'name': 'system_cache',
+            'size': 1024,
+          },
+          <String, dynamic>{
+            'treeType': 'logs',
+            'name': 'system_logs',
+            'size': 2048,
+          },
+        ]);
+      });
+    });
+
+    group('1Panel 当前 Go 路由证实但接口定义缺注解的路径', () {
+      test('stopChunkUpload aligns POST /files/chunkupload/stop', () async {
+        responseBuilder = () => <String, dynamic>{'code': 200, 'data': null};
+
+        final api = FileV2Api(client);
+        await api.stopChunkUpload('upload-1');
+
+        expect(requestMethod, 'POST');
+        expect(requestPath, '/api/v2/files/chunkupload/stop');
+        expect(requestBody, <String, dynamic>{'key': 'upload-1'});
+      });
+
+      test('operatePort aligns POST /hosts/firewall/port', () async {
+        responseBuilder = () => <String, dynamic>{'code': 200, 'data': null};
+
+        final api = FirewallV2Api(client);
+        await api.operatePort(<String, dynamic>{
+          'oldPort': 80,
+          'newPort': 8080,
+        });
+
+        expect(requestMethod, 'POST');
+        expect(requestPath, '/api/v2/hosts/firewall/port');
+        expect(requestBody, <String, dynamic>{
+          'oldPort': 80,
+          'newPort': 8080,
+        });
       });
     });
 
