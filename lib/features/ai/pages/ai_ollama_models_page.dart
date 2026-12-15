@@ -78,15 +78,12 @@ class _AiOllamaModelsPageState extends State<AiOllamaModelsPage> {
   }
 
   Future<void> _syncModels() async {
-    try {
-      await _repo.syncOllamaModels();
-      if (!mounted) return;
+    await _load();
+    if (!mounted) return;
+    if (_error == null) {
       SnackBarUtils.showSuccess(context, context.l10n.aiOllamaSynced);
-      _load();
-    } catch (e) {
-      if (mounted) {
-        SnackBarUtils.showError(context, context.l10n.aiOllamaSyncFailed);
-      }
+    } else {
+      SnackBarUtils.showError(context, context.l10n.aiOllamaSyncFailed);
     }
   }
 

@@ -1373,7 +1373,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>同步 Ollama 模型列表（POST /ai/ollama/model/sync）。</summary>
+    /// <summary>刷新 Ollama 模型列表（POST /ai/ollama/model/search）。</summary>
     public static async Task<bool> SyncOllamaModelsNativeAsync()
     {
         var result = await InvokeAsync("syncOllamaModelsNative", new Dictionary<string, object?>());

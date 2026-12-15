@@ -205,26 +205,6 @@ void main() {
       });
     });
 
-    group('OllamaModelDropList模型测试', () {
-      test('应该正确创建实例', () {
-        final model = OllamaModelDropList(
-          label: 'Llama 2',
-          value: 'llama2',
-        );
-
-        expect(model.label, equals('Llama 2'));
-        expect(model.value, equals('llama2'));
-      });
-
-      test('应该正确序列化和反序列化', () {
-        final model = OllamaModelDropList(label: 'Mistral', value: 'mistral');
-        final json = model.toJson();
-        final restored = OllamaModelDropList.fromJson(json);
-
-        expect(restored.label, equals('Mistral'));
-        expect(restored.value, equals('mistral'));
-      });
-    });
   });
 
   group('MCP数据模型测试', () {

@@ -52,6 +52,4 @@ class AIService {
         () async => (await _api.searchOllamaModels(request)).data!,
       );
 
-  Future<List<OllamaModelDropList>> syncOllamaModels() =>
-      _run('同步Ollama模型', () async => (await _api.syncOllamaModels()).data!);
 }

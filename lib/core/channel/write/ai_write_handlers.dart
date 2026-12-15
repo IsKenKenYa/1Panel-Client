@@ -510,11 +510,11 @@ class NativeChannelAIWriteHandlers {
     }
   }
 
-  /// 同步 Ollama 模型列表。参数：`{}`。POST /ai/ollama/model/sync。
+  /// 刷新 Ollama 模型列表。参数：`{}`。POST /ai/ollama/model/search。
   static Future<Map<String, dynamic>> syncOllamaModelsNative(
       dynamic arguments) async {
     try {
-      await AIRepository().syncOllamaModels();
+      await AIRepository().searchOllamaModels(page: 1, pageSize: 20);
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'syncOllamaModelsNative failed: $e');

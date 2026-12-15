@@ -47,51 +47,48 @@ void main() {
       await server.close(force: true);
     });
 
-    test('aligns /ai/agents/browser/get route and parses payload', () async {
+    test('aligns /ai/agents/other/get route and parses browserEnabled',
+        () async {
       responseBuilder = () => <String, dynamic>{
             'code': 200,
             'data': <String, dynamic>{
-              'enabled': true,
-              'executablePath': '/usr/bin/chromium-browser',
-              'defaultProfile': 'default',
-              'headless': true,
-              'noSandbox': false,
+              'userTimezone': 'Asia/Shanghai',
+              'browserEnabled': true,
+              'npmRegistry': 'https://registry.npmjs.org/',
             },
           };
 
       final api = AIV2Api(client);
-      final response = await api.getAgentBrowserConfig(
-        const AgentBrowserConfigReq(agentId: 11),
+      final response = await api.getAgentOtherConfig(
+        const AgentOtherConfigReq(agentId: 11),
       );
 
       expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/ai/agents/browser/get');
+      expect(requestPath, '/api/v2/ai/agents/other/get');
       expect(requestBody, <String, dynamic>{'agentId': 11});
-      expect(response.data?.enabled, isTrue);
-      expect(response.data?.defaultProfile, 'default');
-      expect(response.data?.executablePath, '/usr/bin/chromium-browser');
+      expect(response.data?.userTimezone, 'Asia/Shanghai');
+      expect(response.data?.browserEnabled, isTrue);
+      expect(response.data?.npmRegistry, 'https://registry.npmjs.org/');
     });
 
-    test('aligns /ai/agents/browser/update route and payload', () async {
+    test('aligns /ai/agents/other/update route and payload', () async {
       final api = AIV2Api(client);
-      await api.updateAgentBrowserConfig(
-        const AgentBrowserConfigUpdateReq(
+      await api.updateAgentOtherConfig(
+        const AgentOtherConfigUpdateReq(
           agentId: 11,
-          defaultProfile: 'work',
-          enabled: true,
-          headless: false,
-          noSandbox: true,
+          userTimezone: 'Asia/Shanghai',
+          browserEnabled: true,
+          npmRegistry: 'https://registry.npmjs.org/',
         ),
       );
 
       expect(requestMethod, 'POST');
-      expect(requestPath, '/api/v2/ai/agents/browser/update');
+      expect(requestPath, '/api/v2/ai/agents/other/update');
       expect(requestBody, <String, dynamic>{
         'agentId': 11,
-        'defaultProfile': 'work',
-        'enabled': true,
-        'headless': false,
-        'noSandbox': true,
+        'userTimezone': 'Asia/Shanghai',
+        'browserEnabled': true,
+        'npmRegistry': 'https://registry.npmjs.org/',
       });
     });
 

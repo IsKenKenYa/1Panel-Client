@@ -168,24 +168,6 @@ class AIV2Api {
     );
   }
 
-  /// 同步Ollama模型列表
-  ///
-  /// 同步Ollama模型列表
-  /// @return 模型列表
-  Future<Response<List<OllamaModelDropList>>> syncOllamaModels() async {
-    final response =
-        await _client.post(ApiConstants.buildApiPath('/ai/ollama/model/sync'));
-    return Response(
-      data: _unwrapDataList(response.data)
-          .whereType<Map<String, dynamic>>()
-          .map(OllamaModelDropList.fromJson)
-          .toList(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   // ==================== Agents 管理 ====================
 
   /// 创建 Agent
@@ -717,30 +699,6 @@ class AIV2Api {
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 获取 Agent 浏览器配置。
-  Future<Response<AgentBrowserConfig>> getAgentBrowserConfig(
-      AgentBrowserConfigReq request) async {
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/ai/agents/browser/get'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: AgentBrowserConfig.fromJson(_unwrapDataMap(response.data)),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
-  /// 更新 Agent 浏览器配置。
-  Future<Response<void>> updateAgentBrowserConfig(
-      AgentBrowserConfigUpdateReq request) async {
-    return await _client.post<void>(
-      ApiConstants.buildApiPath('/ai/agents/browser/update'),
-      data: request.toJson(),
     );
   }
 

@@ -214,27 +214,3 @@ class OllamaModel {
     };
   }
 }
-
-class OllamaModelDropList {
-  final String? label;
-  final String? value;
-
-  OllamaModelDropList({
-    this.label,
-    this.value,
-  });
-
-  factory OllamaModelDropList.fromJson(Map<String, dynamic> json) {
-    return OllamaModelDropList(
-      label: json['label'],
-      value: json['value'],
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      if (label != null) 'label': label,
-      if (value != null) 'value': value,
-    };
-  }
-}

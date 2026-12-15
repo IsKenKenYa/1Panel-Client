@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 
-import '../../data/models/ai/agent_models.dart';
 import '../../data/models/mcp_models.dart';
 import '../../data/models/vm/vm_models.dart';
 import '../../data/models/vm/vm_resource_models.dart';
@@ -162,14 +161,15 @@ class NativeChannelHarmonyCompute {
       case 'getNativeAgentSettings':
         final agents = AgentsRepository();
         final id = fields['agentId'] as int;
+        final other = await agents.getOtherConfig(id);
         return {
           'security': (await agents.getSecurityConfig(id)).toJson(),
-          'other': (await agents.getOtherConfig(id)).toJson(),
+          'other': other.toJson(),
           'configFile': (await agents.getConfigFile(id)).toJson(),
-          'browser': (await (await AIRepository().getApi())
-                  .getAgentBrowserConfig(AgentBrowserConfigReq(agentId: id)))
-              .data!
-              .toJson(),
+          'browser': <String, dynamic>{
+            'agentId': id,
+            'enabled': other.browserEnabled,
+          },
         };
       case 'saveNativeAgentSecurity':
         await AgentsRepository().updateSecurityConfig(
@@ -186,8 +186,16 @@ class NativeChannelHarmonyCompute {
         );
         break;
       case 'saveNativeAgentBrowser':
-        await (await AIRepository().getApi()).updateAgentBrowserConfig(
-          AgentBrowserConfigUpdateReq.fromJson(fields),
+        final agentId = fields['agentId'] as int;
+        final agents = AgentsRepository();
+        final other = await agents.getOtherConfig(agentId);
+        final enabled =
+            fields['browserEnabled'] as bool? ?? fields['enabled'] as bool? ?? false;
+        await agents.updateOtherConfig(
+          agentId: agentId,
+          userTimezone: other.userTimezone,
+          browserEnabled: enabled,
+          npmRegistry: other.npmRegistry,
         );
         break;
       case 'saveNativeAgentConfigFile':

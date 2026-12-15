@@ -46,25 +46,6 @@ Future<void> main() async {
       expect(response.data!.items, isA<List>());
     });
 
-    test('应该能够同步Ollama模型列表', skip: TestEnvironment.skipIntegration(), () async {
-      try {
-        final response = await api.syncOllamaModels();
-
-        expect(response.statusCode, equals(200));
-        expect(response.data, isA<List>());
-      } on Exception catch (e) {
-        if (e.toString().contains('ollama service is not found') ||
-            e.toString().contains('record not found') ||
-            e.toString().contains('404')) {
-          // 服务器未安装 Ollama 或 v2.5.1 已移除该端点，属于服务器状态差异，软跳过
-          // ignore: avoid_print
-          print('SKIP: 服务器未安装 Ollama 或端点已移除，软跳过同步模型列表测试');
-          return;
-        }
-        rethrow;
-      }
-    });
-
     test('应该能够加载Ollama模型', skip: TestEnvironment.skipIntegration(), () async {
       final request = OllamaModelName(name: 'llama2');
 

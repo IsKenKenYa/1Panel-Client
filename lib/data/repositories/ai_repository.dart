@@ -207,14 +207,4 @@ class AIRepository {
     return response.data!;
   }
 
-  /// 同步Ollama模型列表
-  ///
-  /// 同步Ollama模型列表
-  /// @return 模型列表
-  Future<List<OllamaModelDropList>> syncOllamaModels() async {
-    final api = await _getApi();
-    final response = await api.syncOllamaModels();
-    return response.data!;
-  }
-
 }

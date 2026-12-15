@@ -13,9 +13,6 @@ class AIProvider with ChangeNotifier, SafeChangeNotifier {
   /// Ollama模型列表
   List<OllamaModel> _ollamaModelList = [];
 
-  /// Ollama模型下拉列表
-  List<OllamaModelDropList> _ollamaModelDropList = [];
-
   /// 绑定域名信息
   OllamaBindDomainRes? _bindDomainInfo;
 
@@ -36,9 +33,6 @@ class AIProvider with ChangeNotifier, SafeChangeNotifier {
 
   /// 获取Ollama模型列表
   List<OllamaModel> get ollamaModelList => _ollamaModelList;
-
-  /// 获取Ollama模型下拉列表
-  List<OllamaModelDropList> get ollamaModelDropList => _ollamaModelDropList;
 
   /// 获取绑定域名信息
   OllamaBindDomainRes? get bindDomainInfo => _bindDomainInfo;
@@ -142,27 +136,8 @@ class AIProvider with ChangeNotifier, SafeChangeNotifier {
     }
   }
 
-  /// 同步Ollama模型列表
-  ///
-  /// 同步Ollama模型列表
-  Future<bool> syncOllamaModels() async {
-    _setLoading(true);
-    _setError(null);
-
-    try {
-      // Sync first fetches the server-side model list (drop list for dropdowns),
-      // then refreshes the paginated search results so the UI shows the latest state.
-      _ollamaModelDropList = await _repository.syncOllamaModels();
-      await searchOllamaModels();
-      notifyListeners();
-      return true;
-    } catch (e) {
-      _setError('同步Ollama模型失败: $e');
-      return false;
-    } finally {
-      _setLoading(false);
-    }
-  }
+  /// 同步Ollama模型列表：按当前分页重新拉取模型搜索结果。
+  Future<bool> syncOllamaModels() => searchOllamaModels();
 
   /// 获取绑定域名
   ///
