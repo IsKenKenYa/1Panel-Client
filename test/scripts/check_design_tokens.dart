@@ -64,14 +64,51 @@ void main() {
     return;
   }
 
+  final windowsIssues = _checkWindowsTokenConsumption(root);
+  if (windowsIssues.isNotEmpty) {
+    for (final issue in windowsIssues) {
+      stderr.writeln(issue);
+    }
+    exitCode = 1;
+    return;
+  }
+
   final summary = generator.summarizeDesignTokens(tokens);
   stdout.writeln(
     '设计令牌一致（${expectedOutputs.length} 个生成物，'
-    '模块徽标色与预览、设计总纲一致）：'
+    '模块徽标色与预览、设计总纲一致，Windows 宿主已挂载并消费）：'
     '${generator.tokenSummaryLine(summary)}；'
     '平台覆写 ${summary.platformKeys.length} 组'
     '（${summary.platformKeys.join('、')}）由原生轨道各自消费。',
   );
+}
+
+/// 核对 Windows 原生轨道实际消费生成的令牌：`App.xaml` 合并 `DesignTokens.xaml`，
+/// 破坏性确认对话框使用语义危险色画刷。
+List<String> _checkWindowsTokenConsumption(String root) {
+  final issues = <String>[];
+  final hostRoot = p.join(
+    root,
+    'windows',
+    'runner',
+    'native_host',
+    'OnePanelNativeHost',
+  );
+  final appXaml = File(p.join(hostRoot, 'App.xaml'));
+  if (!appXaml.existsSync()) {
+    issues.add('缺少 Windows 原生宿主 App.xaml: ${appXaml.path}');
+  } else if (!appXaml.readAsStringSync().contains('Theme/DesignTokens.xaml')) {
+    issues.add('App.xaml 未合并 Theme/DesignTokens.xaml');
+  }
+  final confirmDialog = File(p.join(hostRoot, 'ConfirmDialog.cs'));
+  if (!confirmDialog.existsSync()) {
+    issues.add('缺少 Windows 原生宿主 ConfirmDialog.cs: ${confirmDialog.path}');
+  } else if (!confirmDialog
+      .readAsStringSync()
+      .contains('KenPanelSemanticDangerBrush')) {
+    issues.add('ConfirmDialog.cs 的破坏性按钮未使用 KenPanelSemanticDangerBrush');
+  }
+  return issues;
 }
 
 /// 核对 `tokens.json` 的 `color.module` 与设计系统里的两处镜像：
