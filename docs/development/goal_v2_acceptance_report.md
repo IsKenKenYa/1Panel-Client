@@ -1,7 +1,7 @@
 # Goal v2 验收报告（2026-12-15）
 
 - 分支：`architecture-entropy-20261214`（未合入 `dev-v2`，未推送）
-- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时代码 HEAD `05c866a6`，验收文档提交后 HEAD `c9ac1798`；验收后追加 E-100 至 E-114 共 67 个提交（`c9ac1798..f13618c0`），E-115 最终门禁复跑时代码 HEAD `f13618c0`
+- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时代码 HEAD `05c866a6`，验收文档提交后 HEAD `c9ac1798`；验收后追加 E-100 至 E-117 共 71 个提交（`c9ac1798..004892a1`）；E-115 最终门禁复跑时代码 HEAD `f13618c0`，E-116、E-117 追加测试与 Web 门禁记录
 - 交付物：设计令牌四端生成物（5 个）、两个工作区包、结构依赖读数、12 页面列表卡与分区卡统一、键盘焦点环、Apple 与 HarmonyOS 原生轨道改造、30 项守卫与双门禁
 - 所有命令在本机 macOS 27.3、Flutter 3.44.9、Xcode 27.2（SDK 27.2）、Flutter-OH 3.44.9+ohos-1.0.0、DevEco SDK 26.0.0 下执行；E-100 原始日志保存在 `.scratch/e100/`，E-111 与 E-115 复测日志保存在 `.scratch/e111/`、`.scratch/e115/`（均已进 `.gitignore`）
 
@@ -215,8 +215,8 @@ Web 轨道三条专项门禁全部通过；`pnpm check:web` 的 dry-run 无需�
 2. **MDUI3 12 页面逐页像素级视觉对照未完成**：E-113 已完成 12 页面代码级逐页核对（卡片组件、标准状态、语义色、焦点与动效）；页面级排版、留白与字体的像素级对照尚未做，AGENTS 禁止以视觉猜测替代检查，需人机协作或截图对照环境。
 3. **HarmonyOS 4/8/12 栅格已引入（E-112）**：服务器列表使用 `GridRow`/`GridCol`，按 4/8/12 栏映射手机 1 列、平板 2 列、桌面 3 列；守卫要求至少一个页面使用 4/8/12 三档；未做真机或模拟器视觉走查仍列在运行时走查项。
 4. **Flutter 轨道网站配置表单入口已补齐**：负载均衡（创建、编辑、源文件编辑）、重定向（创建、编辑、启停、源文件编辑）、基础认证（全局开关、用户创建编辑删除、路径规则创建编辑删除）均已接入；此前记录的缺口清零。
-5. **19 条接口未收录路径**：含 11 条防火墙早期 V2 回退与 2 条 Go 路由证实路径，保留待产品确认支持范围。
-6. **桌面紧凑密度 44 命中区**：桌面紧凑密度下按钮命中区低于 48，属产品决策，仍列待确认。
+5. **19 条接口未收录路径**：含 11 条防火墙早期 V2 回退与 2 条 Go 路由证实路径；按决策第 4 条保留，不阻塞合入，如需补录或移除由产品另行决定。
+6. **桌面紧凑密度 44dp 已按决策确认**：按决策第 6 条，Windows 桌面指针场景允许 ≥36px、触控模式允许 ≥44px，移动与触控保持 ≥48dp；紧凑密度只经 `AdaptiveLayoutSpec` 在桌面启用，移动端保持 `VisualDensity.standard`；无需继续待确认。
 7. **unit 门禁时间波动**：最近二十七次 97.6 至 169.4 秒，验收次 115.3 秒；E-101 至 E-116 各次 114.9 / 112.0 / 124.3 / 105.3 / 100.0 / 97.6 / 102.0 / 100.3 / 99.0 / 121.5 / 103.7 / 103.8 / 105.4 / 108.3 / 107.9 / 107.8 秒（E-103 同轮另三次 112.9 / 135.3 / 142.9 秒），UI 门禁用例 1027 至 1068 后的门禁时间 83.7 至 107.9 秒，均在 120 秒线附近，未做进一步提速。
 8. **冷启动口径**：headless 就绪不含渲染；首次启动 E-100 为 2868 ms、E-111 为 1387 ms、E-115 为 1611 ms，均含构建后 LaunchServices 注册开销；后续两次 E-100 为 499 / 450 ms、E-111 为 404 / 390 ms、E-115 为 484 / 402 ms；未做 `sudo purge`，系统文件缓存为热。
 9. **Apple 与 HarmonyOS 运行时走查未做**：Apple 只完成 Swift 包构建与 Xcode 编译，未在模拟器或真机核对玻璃渲染与层级符号观感；HarmonyOS 只完成 HAP 构建与静态守卫，未在真机或模拟器核对 4/8/12 栏栅格与深色图标观感。
@@ -235,6 +235,9 @@ time env RUN_LIVE_API_TESTS=false RUN_INTEGRATION_TESTS=false dart run test/scri
 time env RUN_LIVE_API_TESTS=false RUN_INTEGRATION_TESTS=false dart run test/scripts/test_runner.dart ui
 flutter build macos --release --dart-define=STARTUP_BENCH=true
 flutter build ios --debug --no-codesign --simulator
+flutter test --platform chrome test/web/
+pnpm build:web
+pnpm check:web
 # 以下两条在 Flutter-OH 与 DevEco 环境执行，完成后用官方 Flutter 重新 pub get
 hflutter pub get
 hflutter build hap --release
@@ -244,4 +247,41 @@ git status --short
 
 ## 八、结论
 
-Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码改造，其中 iOS、macOS、HarmonyOS 构建通过，Windows 完成令牌接线与静态核查。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁，Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` dry-run 读取 305 个文件；当前门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1990 通过（107.8 秒）、ui 1068 通过（88.6 秒）、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。剩余边界集中在环境与产品决策：Windows `dotnet build` 与运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、19 条接口路径与桌面紧凑密度、Linux 桌面构建。本分支可提交第三方审查；合入 `dev-v2` 前需在 Windows 环境登记构建结果，并由产品确认 19 条未收录路径、桌面紧凑密度与 12 页面像素级视觉验收方式。
+Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码改造，其中 iOS、macOS、HarmonyOS 构建通过，Windows 完成令牌接线与静态核查。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁，Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` dry-run 读取 305 个文件；当前门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1990 通过（107.8 秒）、ui 1068 通过（88.6 秒）、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。剩余边界集中在环境与产品决策：Windows `dotnet build` 与运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、19 条接口路径与 Linux 桌面构建；桌面紧凑密度按决策第 6 条视为已确认，37 个 500 行以上逻辑文件按决策第 1 条保持现状。本分支可提交第三方审查（交接清单见第九节）；合入 `dev-v2` 前需在 Windows 环境登记构建结果，并由产品确认 19 条未收录路径与 12 页面像素级视觉验收方式。
+
+## 九、第三方审查交接清单
+
+### 审查基线
+
+| 项 | 值 |
+| --- | --- |
+| 分支 | `architecture-entropy-20261214`（未合入 `dev-v2`，未推送） |
+| 起点 | `d8306b4b` |
+| E-100 验收 | 代码 `05c866a6`，文档 `c9ac1798` |
+| 追加提交 | E-100 至 E-117 共 71 个（`c9ac1798..004892a1`） |
+| 最终门禁复跑 | 代码 `f13618c0`（E-115）；E-116、E-117 追加测试与 Web 门禁记录 |
+| 复现命令 | 见第七节 |
+
+### 高风险区域与审查建议
+
+| 区域 | 文件 | 风险点与建议核查内容 |
+| --- | --- | --- |
+| Windows 原生轨道（未编译） | `App.xaml`、`ConfirmDialog.cs`、`tool/generate_design_tokens.dart`、`Theme/DesignTokens.xaml` | 本机无 `dotnet`，`dotnet build` 与运行走查未执行。建议在 Windows 环境编译并打开破坏性确认对话框，核对 `KenPanelSemanticDangerBrush` 经合并字典可解析（`AccentButtonStyle` 已有同类查找先例）；核对 29 个 `KenPanel*Brush` 的 `{StaticResource}` 引用同字典颜色 |
+| 令牌生成器与守卫 | `tool/generate_design_tokens.dart`、`test/scripts/check_design_tokens.dart`、5 个生成物 | 新增画刷输出后其余四端生成物字节不变；守卫逐字节比对并核对 `App.xaml` 合并与 `ConfirmDialog.cs` 消费。修改生成器后需运行 `dart run tool/generate_design_tokens.dart` 与 `dart run test/scripts/check_design_tokens.dart` |
+| HarmonyOS 原生轨道 | `HarmonyModulesPage.ets`、`HarmonyServersPage.ets`、`check_harmony_design_guards.dart` | 深色模块图标经 `accessibleAccent` 亮度校正，4/8/12 栏栅格经 `GridRow`/`GridCol` 映射 1/2/3 列；HAP 构建 47.6MB 通过。建议真机或模拟器核对深色图标对比度、栅格列数与窄屏表现；真机视觉走查未执行 |
+| 网站配置表单 | `website_redirect_page.dart`、`website_load_balancer_page.dart`、`website_auth_basic_page.dart`、`website_auth_path_form_dialog.dart` | 重定向启停、源文件编辑、负载均衡创建编辑、基础认证全局与路径规则；请求体按上游 DTO 组装，有 widget 回归覆盖。建议对照上游表单核对字段与确认文案 |
+| 状态色与辅助页收口 | `upgrade_page.dart`、`php_supervisor_page.dart`、`terminal_page_session_part.dart`、`wget_manager_page.dart`、`file_preview_page.dart`、`path_selector_dialog.dart` | `check_flutter_ui_guards` 新增 Material 状态命名色规则，白名单仅主题种子色板与图表参考线；wget 页改为标准状态组件与可注入服务。建议核对深色主题下 Chip 与错误态观感 |
+| 键盘遍历测试 | `test/ui/desktop/core_pages_keyboard_focus_test.dart` | 3 例基于 `sendKeyEvent` 与焦点节点祖先匹配；页面结构调整后需同步更新焦点路径 |
+| Web 轨道 | `test/web/`、`scripts/web/build.mjs` | 三条专项门禁通过，日志在 `.scratch/e117-*`；未执行实际部署与 Cloudflare 线上验证 |
+
+### 已按决策关闭项
+
+- 文件规模：1,500 行上限内保持内聚，37 个 500 行以上逻辑文件按决策第 1 条保持现状（最大 1061 行）。
+- 19 条未收录路径：按决策第 4 条保留，不消耗本轮精力，不阻塞合入。
+- 桌面紧凑密度：按决策第 6 条确认（桌面指针 ≥36px、触控 ≥44px，移动与触控 ≥48dp）。
+- Windows 轨道：按决策第 7 条完成源码与静态核查，构建与运行待 Windows 环境登记。
+- Apple、HarmonyOS 轨道：源码与构建完成，运行时视觉走查待人工或截图对照环境。
+
+### 合入建议
+
+本分支已完成 Goal 1、Goal 2.1、Goal 3 与 Goal 2.2 的代码级收口，两个工作区包与 Web、Apple、HarmonyOS 构建通过；建议第三方审查按上表高风险区域核对 diff 与门禁日志，并在 Windows 环境补 `dotnet build` 与运行走查后合入 `dev-v2`。12 页面像素级视觉对照、Apple 与 HarmonyOS 运行时视觉走查、Linux 桌面构建与 19 条路径的产品决定可与合入并行处理。
