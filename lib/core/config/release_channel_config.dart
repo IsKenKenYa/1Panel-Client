@@ -16,7 +16,14 @@ class AppReleaseChannelConfig {
   static const String _branchFromEnv =
       String.fromEnvironment('APP_GIT_BRANCH', defaultValue: '');
 
-  static final AppReleaseChannel current = _resolveChannel();
+  static final AppReleaseChannel _resolvedChannel = _resolveChannel();
+
+  /// 测试可临时指定渠道，用于覆盖只在正式渠道出现的行为。
+  @visibleForTesting
+  static AppReleaseChannel? debugCurrentOverride;
+
+  static AppReleaseChannel get current =>
+      debugCurrentOverride ?? _resolvedChannel;
 
   static bool get isPreviewFamily => current != AppReleaseChannel.release;
 

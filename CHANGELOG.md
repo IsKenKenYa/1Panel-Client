@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file. (本项目�
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-16
+
+### Fixed
+
+#### Release Channel Shell Layout
+- Fixed the Android stable release blank-screen issue where only the bottom navigation bar was visible after onboarding. The channel watermark wrapper no longer builds a loose `Stack` when the release channel has no watermark, and uses `StackFit.expand` when a watermark is shown.
+- Added an `AppShellPage` body layout regression test for the release channel.
+
+#### 正式渠道壳层布局修复（中文）
+- 修复 0.7.0 Android 正式版在引导后首页正文空白、仅底部导航栏可见的问题：正式渠道无水印时不再套用 `Stack`，有水印时使用 `StackFit.expand`；新增 `AppShellPage` 正式渠道正文尺寸回归用例。
+
+### 升级提示
+
+#### 0.7.1 升级须知（中文）
+- 0.7.0 正式版的该问题只影响渠道壳层布局；从 0.7.0 升级到 0.7.1 即可解决，已保存的服务器与 API Key 不受影响。
+- 从 0.6.x 或更早版本升级到 0.7.1 时，0.7.0 的升级须知仍然适用：旧服务器目录与旧 Keychain 凭据不再读取，请重新添加服务器并输入 API Key。
+
+#### 0.7.1 Upgrade Notes (English)
+- The 0.7.0 issue only affects the channel shell layout; upgrading from 0.7.0 to 0.7.1 resolves it without changing saved servers or API keys.
+- Upgrading from 0.6.x or earlier to 0.7.1 still follows the 0.7.0 upgrade notes: legacy server directory keys and Keychain credential entries are no longer read; add servers and enter API keys again.
+
 ## [0.7.0] - 2026-12-16
 
 ### Overview

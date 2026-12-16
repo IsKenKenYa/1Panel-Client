@@ -1,11 +1,11 @@
 # Goal v2 验收报告（2026-12-15）
 
-- 分支：`architecture-entropy-20261214`（已推送 origin、合并至 `dev-v2` 并发布 `v0.7.0`；记录见 PR #13 与 Releases）
-- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时代码 HEAD `05c866a6`，验收文档提交后 HEAD `c9ac1798`；验收后追加 E-100 至 E-124 共 99 个提交（`c9ac1798..f6606255`），另有合并前脱敏与发布记录提交；E-115 最终门禁复跑时代码 HEAD `f13618c0`，E-116、E-117 追加测试与 Web 门禁记录，E-118 第三方审查交接清单，E-119 通过 GitHub Actions 验证 Windows 与 iOS 构建并更新 19 条未收录路径，E-120 完成 PR 全矩阵与 CI 修复，E-121 把 iOS 最低系统版本统一为 16.0，E-122 完成模拟器首批页面走查，E-123 深度简化凭据存储并在正常签名模拟器构建验证 Keychain 读写，E-124 完成合并前收口、合并 PR #13 至 `dev-v2` 并发布 `v0.7.0`（代码 HEAD `f6606255`，合并提交与 tag 见 PR #13 与 Releases）
+- 分支：`architecture-entropy-20261214`（已推送 origin、合并至 `dev-v2` 并发布 `v0.7.0` 与 `v0.7.1`；记录见 PR #13 与 Releases）
+- 验收区间：E-80 至 E-99，共 82 个提交；起点 `d8306b4b`，验收时代码 HEAD `05c866a6`，验收文档提交后 HEAD `c9ac1798`；验收后追加 E-100 至 E-125 共 103 个提交（`c9ac1798..0bed54cc`，本地分支，不含合并提交）；E-115 最终门禁复跑时代码 HEAD `f13618c0`，E-116、E-117 追加测试与 Web 门禁记录，E-118 第三方审查交接清单，E-119 通过 GitHub Actions 验证 Windows 与 iOS 构建并更新 19 条未收录路径，E-120 完成 PR 全矩阵与 CI 修复，E-121 把 iOS 最低系统版本统一为 16.0，E-122 完成模拟器首批页面走查，E-123 深度简化凭据存储并在正常签名模拟器构建验证 Keychain 读写，E-124 完成合并前收口、合并 PR #13 至 `dev-v2` 并发布 `v0.7.0`，E-125 定位并修复 `v0.7.0` 正式渠道首屏白屏后发布 `v0.7.1`（修复提交 `fd12b841`、版本提交 `0bed54cc`；`v0.7.0` 合并提交 `2888d4e4`、`v0.7.1` 合并提交与 tag 见 Releases）
 - 交付物：设计令牌四端生成物（5 个）、两个工作区包、结构依赖读数、12 页面列表卡与分区卡统一、键盘焦点环、Apple 与 HarmonyOS 原生轨道改造、30 项守卫与双门禁
 - 所有命令在本机 macOS 27.3、Flutter 3.44.9、Xcode 27.2（SDK 27.2）、Flutter-OH 3.44.9+ohos-1.0.0、DevEco SDK 26.0.0 下执行；E-100 原始日志保存在 `.scratch/e100/`，E-111 与 E-115 复测日志保存在 `.scratch/e111/`、`.scratch/e115/`（均已进 `.gitignore`）
 
-> 追加记录（2026-12-15，E-101 至 E-124）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，裸 `Curves.` 引用由 2 处降到 0；把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard`，手写 `Card(` 由 50 降到 40；两名只读红队分别审查 E-80 至 E-90 与 E-91 至 E-102，返修横向依赖守卫（补相对路径、删除未使用引用、迁出公共账号入口，最终 10 条边 10 处 import）、模块徽标色单一来源（模块令牌 14 → 17、MASTER 双向核对、系统控制入口与抽屉改用生成令牌、令牌总数 61）、焦点环外描、基础认证删除二次确认、域名页缓存错误 Toast、系统日志空卡片、三处 `await` 后 `mounted` 校验、HarmonyOS 颜色守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色，并修正引用旧路径的文档；收口剩余展示 Minor（负载均衡窄屏摘要与未知算法、SSL CA 操作区单行、回收站状态去重）并修复零时长 `AnimatedSize` 在减弱动态折叠时的布局期异常；网站重定向与基础认证两页按上游结构还原列表映射与删除请求体，补齐新增、编辑、校验与全局启用开关；负载均衡页补齐创建、编辑、服务器条目校验与源文件原文编辑；重定向页补启用停用开关与源文件原文编辑；基础认证页增加路径规则页签、创建、编辑、删除与校验；HarmonyOS 模块入口图标在深色模式下按亮度向白色提亮到 3:1 以上并加入守卫规则；两个工作区包各补包内独立测试（缓存 11 例、令牌 4 例）并纳入单元门禁；E-111 复测 macOS Release、iOS 模拟器 Debug 与 Web Release 构建，并重测 macOS 冷启动；E-112 服务器列表改用 `GridRow`/`GridCol` 接入 4/8/12 栏响应式栅格并加入守卫规则；E-113 完成 12 页面代码级逐页核对，收口升级页、终端连接状态色、wget 辅助页与路径选择图标，新增 Material 状态命名色守卫；E-114 在 Windows 宿主挂载 `DesignTokens.xaml`、生成 29 个语义与模块色画刷，破坏性确认按钮改用语义危险色并加入令牌消费守卫，`dotnet build` 受本机环境限制未执行；E-115 在 `f13618c0` 复跑全部门禁与构建并补全 E-100 至 E-114 提交清单；E-116 补充桌面核心页面键盘 Tab 遍历回归（重定向页、基础认证页、服务器表单）；E-117 执行 Web 三条专项门禁（Chrome 测试、`build:web`、`check:web`），三项通过；E-118 补第三方审查交接清单并核对未决项；E-119 通过 GitHub Actions 验证 Windows 构建与 137 项原生测试（0 错误）、修复 iOS 构建入口并验证 `ModulePageInventoryTests` 通过，同时按 1Panel 源码与历史把 19 条未收录路径处理为 13 条已登记归类路径，浏览器配置、Ollama 刷新与工具箱清理改走当前 1Panel 接口；E-120 创建 Draft PR #13、补齐 PR 全矩阵并修复 CI（Linux 构建、子模块检出、提交消息守卫、golden 容差与测试等待）；E-121 把 iOS 最低系统版本统一为 16.0；E-122 在已有 HarmonyOS 与 iOS 模拟器完成首批核心页面运行时走查；E-123 按用户意见深度简化凭据存储：删除每次保存轮换 credentialId 与 SHA256 键、旧服务器目录三套回退、自定义 Keychain 服务名，改为稳定键 `panel_api_key_<serverId>`、默认 Keychain 配置与真实错误透传，并在正常签名的 iOS 模拟器构建上验证 Keychain 读写；E-124 按第三方审查收紧 UI 守卫上限、让缓存包脱离 Flutter 测试依赖、脱敏公开文档、准备 0.7.0 版本与升级须知，合并 PR #13 至 `dev-v2` 并发布 `v0.7.0`（Android 三 ABI 包）。UI 门禁用例 1019 → 1068，unit 1975 → 1986，其余验收数据与遗留边界按 E-120 至 E-124 记录更新。详见进度文档 E-101 至 E-124。
+> 追加记录（2026-12-15，E-101 至 E-125）：验收之后补充 `reduceMotion` 终态直达与动效令牌收口，裸 `Curves.` 引用由 2 处降到 0；把容器、运行时与设置的 10 处配置表单分区卡改为 `SectionCard`，手写 `Card(` 由 50 降到 40；两名只读红队分别审查 E-80 至 E-90 与 E-91 至 E-102，返修横向依赖守卫（补相对路径、删除未使用引用、迁出公共账号入口，最终 10 条边 10 处 import）、模块徽标色单一来源（模块令牌 14 → 17、MASTER 双向核对、系统控制入口与抽屉改用生成令牌、令牌总数 61）、焦点环外描、基础认证删除二次确认、域名页缓存错误 Toast、系统日志空卡片、三处 `await` 后 `mounted` 校验、HarmonyOS 颜色守卫覆盖 3/4/6/8 位十六进制与 `0x` 数值颜色，并修正引用旧路径的文档；收口剩余展示 Minor（负载均衡窄屏摘要与未知算法、SSL CA 操作区单行、回收站状态去重）并修复零时长 `AnimatedSize` 在减弱动态折叠时的布局期异常；网站重定向与基础认证两页按上游结构还原列表映射与删除请求体，补齐新增、编辑、校验与全局启用开关；负载均衡页补齐创建、编辑、服务器条目校验与源文件原文编辑；重定向页补启用停用开关与源文件原文编辑；基础认证页增加路径规则页签、创建、编辑、删除与校验；HarmonyOS 模块入口图标在深色模式下按亮度向白色提亮到 3:1 以上并加入守卫规则；两个工作区包各补包内独立测试（缓存 11 例、令牌 4 例）并纳入单元门禁；E-111 复测 macOS Release、iOS 模拟器 Debug 与 Web Release 构建，并重测 macOS 冷启动；E-112 服务器列表改用 `GridRow`/`GridCol` 接入 4/8/12 栏响应式栅格并加入守卫规则；E-113 完成 12 页面代码级逐页核对，收口升级页、终端连接状态色、wget 辅助页与路径选择图标，新增 Material 状态命名色守卫；E-114 在 Windows 宿主挂载 `DesignTokens.xaml`、生成 29 个语义与模块色画刷，破坏性确认按钮改用语义危险色并加入令牌消费守卫，`dotnet build` 受本机环境限制未执行；E-115 在 `f13618c0` 复跑全部门禁与构建并补全 E-100 至 E-114 提交清单；E-116 补充桌面核心页面键盘 Tab 遍历回归（重定向页、基础认证页、服务器表单）；E-117 执行 Web 三条专项门禁（Chrome 测试、`build:web`、`check:web`），三项通过；E-118 补第三方审查交接清单并核对未决项；E-119 通过 GitHub Actions 验证 Windows 构建与 137 项原生测试（0 错误）、修复 iOS 构建入口并验证 `ModulePageInventoryTests` 通过，同时按 1Panel 源码与历史把 19 条未收录路径处理为 13 条已登记归类路径，浏览器配置、Ollama 刷新与工具箱清理改走当前 1Panel 接口；E-120 创建 Draft PR #13、补齐 PR 全矩阵并修复 CI（Linux 构建、子模块检出、提交消息守卫、golden 容差与测试等待）；E-121 把 iOS 最低系统版本统一为 16.0；E-122 在已有 HarmonyOS 与 iOS 模拟器完成首批核心页面运行时走查；E-123 按用户意见深度简化凭据存储：删除每次保存轮换 credentialId 与 SHA256 键、旧服务器目录三套回退、自定义 Keychain 服务名，改为稳定键 `panel_api_key_<serverId>`、默认 Keychain 配置与真实错误透传，并在正常签名的 iOS 模拟器构建上验证 Keychain 读写；E-124 按第三方审查收紧 UI 守卫上限、让缓存包脱离 Flutter 测试依赖、脱敏公开文档、准备 0.7.0 版本与升级须知，合并 PR #13 至 `dev-v2` 并发布 `v0.7.0`（Android 三 ABI 包）；E-125 定位并修复 `v0.7.0` 正式渠道首屏白屏（水印 Stack 在无水印时收缩为 0×0），新增正式渠道回归用例并发布 `v0.7.1`。UI 门禁用例 1019 → 1069，unit 1975 → 1986，其余验收数据与遗留边界按 E-120 至 E-125 记录更新。详见进度文档 E-101 至 E-125。
 
 ## 一、提交清单
 
@@ -211,6 +211,19 @@ iOS Keychain 实测：
 
 合并与发布：PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 由 Draft 转为 Ready 后合并至 `dev-v2`；tag `v0.7.0` 指向 `dev-v2` 合并提交；`Android Tag Release` 工作流校验 tag 来源与 CHANGELOG，构建 `kenpanel-release-0.7.0-arm64-v8a.apk`、`kenpanel-release-0.7.0-armeabi-v7a.apk`、`kenpanel-release-0.7.0-x86_64.apk` 并发布 GitHub Release（发布说明由 `scripts/render_release_notes.py` 生成）。
 
+### 正式版 v0.7.0 首屏白屏定位与 v0.7.1 修复（E-125，2026-12-16）
+
+用户反馈 `v0.7.0` Android 正式版安装后正文空白、仅底部导航栏可见。在 `Pixel_10_Pro`（Android 17 API 37，arm64-v8a）全新安装 SHA-256 与 Release 资产一致的 `kenpanel-release-0.7.0-arm64-v8a.apk` 复现：引导页正常，Skip 进入 `/home` 后正文空白、底部导航栏可见；本地 `flutter build apk --release` 同样复现；`--profile` 构建与 `--release --dart-define=APP_CHANNEL=beta` 构建正常。插桩日志确认 `AppShellPage` 已构建 `ServerListView` 且无 FlutterError，排除构建异常与 R8 因素。
+
+根因在 [app_shell_page.dart](/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/lib/features/shell/app_shell_page.dart) 的 `_wrapWithChannelWatermark`：默认 `StackFit.loose` 的 `Stack` 中，正文用 `Positioned.fill`，唯一非定位子节点是 `ChannelWatermarkBadgeWidget`；正式渠道 `shouldShowWatermark=false` 时该组件返回 `SizedBox.shrink()`，`Stack` 以 0×0 完成布局，正文被限制为 0 尺寸；底部导航栏位于 Stack 外所以仍显示。Beta / Preview 渠道水印由 `Align` 填满约束，debug、profile 与既有 widget 测试都未覆盖正式渠道分支。
+
+修复与验证：
+
+- `_wrapWithChannelWatermark` 在正式渠道无水印时直接返回正文，有水印时使用 `Stack(fit: StackFit.expand)`；`AppReleaseChannelConfig.current` 增加 `@visibleForTesting` 的 `debugCurrentOverride`，供正式渠道回归用例使用。
+- 新增 [app_shell_page_test.dart](/Volumes/FanXiangMac/MyOpenSource/Open1PanelApp/test/features/shell/widgets/app_shell_page_test.dart) 的 release channel 正文尺寸用例：修复前正文宽度 `0.0`，修复后 `390` 且高度大于 0；该文件 8 项通过。
+- 修复后本地 release APK 在 `Pixel_10_Pro` 全新安装并 Skip 引导，正文显示 Add your first server、No servers yet、Add 与底部导航；版本升至 `0.7.1+1`，`CHANGELOG.md` 新增 `[0.7.1] - 2026-12-16` 并通过 `render_release_notes.py validate --version 0.7.1`。
+- PR 合并前检查与 `v0.7.1` 的 `Android Tag Release` 结果见 GitHub；`v0.7.0` Release 说明顶部已加升级提醒，指向 `v0.7.1`。
+
 ## 三、指标前后对比总表
 
 | 指标 | Goal 起点（E-80 改动前实测） | E-99 结束 | 证据 |
@@ -228,7 +241,8 @@ iOS Keychain 实测：
 | 按字段切片监听 | 42 处 | **51 处** | E-89 |
 | 整对象监听 | 180 处（Consumer 94、Consumer2/3 5、watch 70、of 11） | **170 处**（Consumer 84、Consumer2/3 5、watch 70、of 11） | E-89；E-103 将 `Consumer2/3` 计入 |
 | 单元门禁用例 | 1964 通过、4 跳过 | **1975 通过、4 跳过、0 失败**；E-110 起为 1990；E-119 移除旧端点用例后为 **1988 通过、4 跳过、0 失败**（含缓存包 11 例与令牌包 4 例） | E-90 新增 3 例、E-91 新增 8 例；E-92 至 E-99 的用例增量进入 UI 门禁；E-110 纳入工作区包内测试；E-119 删除 Ollama 下拉与旧清理历史用例 |
-| UI 门禁用例 | 901 通过 | **1019 通过、0 跳过、0 失败**；E-101 至 E-116 后为 **1068** | 本轮新增 118 例；E-101 新增 3 例、E-102 新增 5 例、E-103 新增 7 例、E-104 新增 6 例、E-105 新增 8 例、E-106 新增 5 例、E-107 新增 3 例、E-108 新增 4 例、E-113 新增 5 例、E-116 新增 3 例 |
+| UI 门禁用例 | 901 通过 | **1019 通过、0 跳过、0 失败**；E-101 至 E-125 后为 **1069** | 本轮新增 118 例；E-101 新增 3 例、E-102 新增 5 例、E-103 新增 7 例、E-104 新增 6 例、E-105 新增 8 例、E-106 新增 5 例、E-107 新增 3 例、E-108 新增 4 例、E-113 新增 5 例、E-116 新增 3 例、E-125 新增 1 例 |
+| 正式渠道首页壳层 | v0.7.0 正文空白、仅底部导航栏可见 | **v0.7.1 正文正常**；`AppShellPage` 正式渠道正文布局回归 1 例（修复前 0.0，修复后 390） | E-125；`Pixel_10_Pro` 全新安装 release APK 复测 |
 | 守卫项 | 30 项 | **30 项**（E-99 为已有项新增规则，未增加项数） | `run_all_guards` |
 | 模块无障碍用例 | 15 个模块各 1 份 | **15 个模块各 1 份，全部通过** | 三断点与语义探针包含在 UI 门禁内 |
 | 焦点指示器 | 无 `focusColor` 与按钮焦点环 | 2px 外描主色焦点环、焦点底色、12 例回归；E-103 改为 `strokeAlignOutside`，主色填充按钮上环不与填充色重合；E-116 补重定向页、基础认证页与服务器表单的键盘 Tab 遍历与 Enter 激活回归 | E-91、E-103、E-116 |
@@ -307,6 +321,7 @@ iOS Keychain 实测：
 | E-122 | 用户要求查看 `hflutter` 并启动本地已有鸿蒙与 iOS 模拟器；`hflutter` 不在 PATH、`deveco-studio-emulator` 的配置脚本在 ESM 下失败且启动脚本仅支持 Windows、Xcode 27 无独立 `Simulator.app` | 使用完整路径 Flutter-OH 3.44.9+ohos-1.0.0；直接启动已有 `Pura 90 Pro Max` 与 `iPhone 18 Pro`，未新建实例；通过 `hdc`/`uitest` 与 `serve-sim`（`ax`/`tap`/`screenshot`）完成前 9 个核心页面走查；记录模拟器凭据旧数据与 `--no-codesign` 构建限制，E-123 进一步定位为旧键名/服务名不匹配与缺少 entitlement 并完成简化 |
 | E-123 | 用户确认旧兼容可以删除并指出凭据逻辑过度设计、过度防御；每次保存轮换 `credentialId` 与哈希键、三套旧目录回退、自定义 Keychain 服务名、错误折叠隐藏根因、文件 vault 内存缓存 | 凭据键改为稳定 `panel_api_key_<serverId>`，删除 `credentialId`、哈希与轮换；只读 `panel_server_directory`；原生 Keychain 使用默认配置；`_withCredentials` 只对缺失值抛异常，其他异常保留并记录日志；删除 `LocalCredentialVault` 内存缓存；正常签名模拟器构建写入/读取 Keychain 成功，`--no-codesign` 构建的 -34018 异常原样暴露；净减少约 136 行，unit 1988 → 1986、UI 1068 不变 |
 | E-124 | 第三方审查发现 UI 守卫上限未随清理下调、缓存包测试绑定 Flutter SDK、公开文档含本机路径/团队 ID/UDID、E-123 移旧兼容需发布说明；用户授权合并并发布最新 release | 守卫上限收紧至 40/82/104；缓存包改用纯 `test` 依赖并通过 `dart test`；公开文档脱敏；版本升至 0.7.0+1 并写入 7 分类 CHANGELOG（含升级提示）；PR #13 合并至 `dev-v2`，tag `v0.7.0` 触发的 Android Tag Release 生成三 ABI 安装包并发布 Release；Windows 与原生令牌业务页消费留待后续 |
+| E-125 | 用户反馈 `v0.7.0` Android 正式版正文空白、仅底部导航栏可见；新增 `.scratch/e126` 模拟器复现与日志，排查正式渠道水印 Stack 布局 | 在 `Pixel_10_Pro` 全新安装 `kenpanel-release-0.7.0-arm64-v8a.apk` 复现；本地 release 复现，profile 与 beta 渠道正常；确认 `_wrapWithChannelWatermark` 的 loose Stack 在水印返回 `SizedBox.shrink()` 时收缩为 0×0；正式渠道直接返回正文，有水印时 `StackFit.expand`；新增正式渠道回归用例（修复前 0.0、修复后 390）；版本升至 0.7.1+1，发布 `v0.7.1` 并给 `v0.7.0` Release 加提醒 |
 
 ## 六、遗留边界与未执行项
 
@@ -346,7 +361,7 @@ git status --short
 
 ## 八、结论
 
-Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码与构建验证：iOS、macOS、HarmonyOS 本机构建通过，Windows 与 iOS 由 GitHub Actions 验证（Windows `dotnet build` 0 错误、`dotnet test` 137 通过；iOS `ModulePageInventoryTests` 通过）。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁（Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` 退出 0）；E-119 按 1Panel 当前源码、上游 `dev-v2` 与历史提交核对 19 条未收录路径：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口，13 条全部登记在 `not_in_swagger_paths.txt`（待核对 0），客户端路径 820 → 814；当前本地门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1986 通过、ui 1068 通过、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。E-120 创建 Draft PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 并补齐 PR 全矩阵：新增 Linux Build 工作流，修复 Flutter CI 子模块检出、提交消息守卫、Linux 构建缓存、UI golden 运行环境与安全验证页测试等待方式；`d75436aa` 上七个工作流全部通过，Linux 发布构建产出 48M bundle。E-121 按用户决定把 iOS 最低系统版本统一为 16.0（跟随 `liquid_glass_widgets` 要求并保留应用使用的 iOS 16 API）。E-122 在本地已有 HarmonyOS（Pura 90 Pro Max）与 iOS（iPhone 18 Pro）模拟器完成首批核心页面运行时走查，确认服务器、文件、容器、设置与更多抽屉等页面可正常渲染。E-123 按用户意见深度简化凭据存储：稳定键 `panel_api_key_<serverId>`、单目录键 `panel_server_directory`、默认 Keychain 配置与真实异常透传；正常签名 iOS 模拟器构建验证 Keychain 读写成功，`--no-codesign` 构建的 -34018 异常原样暴露；旧数据兼容已删除，旧安装重新添加服务器即可。E-124 按第三方审查收紧 UI 守卫上限、让缓存包脱离 Flutter 测试依赖、脱敏公开文档、准备 0.7.0 版本与升级须知，合并 PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 至 `dev-v2` 并发布 tag `v0.7.0`（Android 三 ABI 安装包与发布说明）。剩余边界集中在人工确认：Windows 桌面运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 完整数据页与全量页面视觉走查；Apple、Windows 与 HarmonyOS 的原生令牌业务页面消费待后续批次推进；桌面紧凑密度按决策第 6 条视为已确认，37 个 500 行以上逻辑文件按决策第 1 条保持现状。第三方审查交接清单见第九节；Windows 相关运行走查与原生页面推进由用户在 Windows 侧及后续批次安排。
+Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、Goal 2.1 的四端令牌生成（5 个生成物、61 条令牌、Windows 29 个画刷）、Goal 2.2 的 12 页面代码级核对、列表卡族、配置表单分区卡、网站配置全部表单、动效、焦点环与语义色、Goal 3 的切片监听、重建回归、键盘焦点与无障碍均已完成并有实测证据；Apple、HarmonyOS 与 Windows 三套原生轨道均完成源码与构建验证：iOS、macOS、HarmonyOS 本机构建通过，Windows 与 iOS 由 GitHub Actions 验证（Windows `dotnet build` 0 错误、`dotnet test` 137 通过；iOS `ModulePageInventoryTests` 通过）。E-115 在 `f13618c0` 复跑构建与验收门禁；E-116 新增桌面核心页面键盘遍历测试（ui 1068）；E-117 执行 Web 三条专项门禁（Chrome 测试 10 通过、3 跳过，`pnpm build:web` 57M，`pnpm check:web` 退出 0）；E-119 按 1Panel 当前源码、上游 `dev-v2` 与历史提交核对 19 条未收录路径：2 条当前 Go 路由补校验用例、11 条旧版防火墙回退登记历史证据、6 条假端点改走当前接口，13 条全部登记在 `not_in_swagger_paths.txt`（待核对 0），客户端路径 820 → 814；当前本地门禁读数：analyze 0、30 项守卫、ratchet 通过、超过 1500 行文件 0 个、unit 1986 通过、ui 1069 通过、macOS / iOS 模拟器 / Web 构建与 HAP 构建通过、冷启动复测 1611 / 484 / 402 ms。E-120 创建 Draft PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 并补齐 PR 全矩阵：新增 Linux Build 工作流，修复 Flutter CI 子模块检出、提交消息守卫、Linux 构建缓存、UI golden 运行环境与安全验证页测试等待方式；`d75436aa` 上七个工作流全部通过，Linux 发布构建产出 48M bundle。E-121 按用户决定把 iOS 最低系统版本统一为 16.0（跟随 `liquid_glass_widgets` 要求并保留应用使用的 iOS 16 API）。E-122 在本地已有 HarmonyOS（Pura 90 Pro Max）与 iOS（iPhone 18 Pro）模拟器完成首批核心页面运行时走查，确认服务器、文件、容器、设置与更多抽屉等页面可正常渲染。E-123 按用户意见深度简化凭据存储：稳定键 `panel_api_key_<serverId>`、单目录键 `panel_server_directory`、默认 Keychain 配置与真实异常透传；正常签名 iOS 模拟器构建验证 Keychain 读写成功，`--no-codesign` 构建的 -34018 异常原样暴露；旧数据兼容已删除，旧安装重新添加服务器即可。E-124 按第三方审查收紧 UI 守卫上限、让缓存包脱离 Flutter 测试依赖、脱敏公开文档、准备 0.7.0 版本与升级须知，合并 PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 至 `dev-v2` 并发布 tag `v0.7.0`（Android 三 ABI 安装包与发布说明）。E-125 根据用户反馈在 `Pixel_10_Pro` 复现 0.7.0 正式渠道首屏正文空白，确认水印 Stack 在无水印时收缩为 0×0，修复后在正式渠道直接返回正文并使用 `StackFit.expand`，新增回归用例，版本升至 0.7.1+1 并发布 tag `v0.7.1`。剩余边界集中在人工确认：Windows 桌面运行走查、12 页面像素级视觉对照、Apple 与 HarmonyOS 完整数据页与全量页面视觉走查；Apple、Windows 与 HarmonyOS 的原生令牌业务页面消费待后续批次推进；桌面紧凑密度按决策第 6 条视为已确认，37 个 500 行以上逻辑文件按决策第 1 条保持现状。第三方审查交接清单见第九节；Windows 相关运行走查与原生页面推进由用户在 Windows 侧及后续批次安排。
 
 ## 九、第三方审查交接清单
 
@@ -354,7 +369,7 @@ Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、G
 
 | 项 | 值 |
 | --- | --- |
-| 分支 | `architecture-entropy-20261214`（已推送 origin、合并至 `dev-v2` 并发布 `v0.7.0`；记录见 PR #13 与 Releases） |
+| 分支 | `architecture-entropy-20261214`（已推送 origin、合并至 `dev-v2` 并发布 `v0.7.0` 与 `v0.7.1`；记录见 PR #13 与 Releases） |
 | 起点 | `d8306b4b` |
 | E-100 验收 | 代码 `05c866a6`，文档 `c9ac1798` |
 | 追加提交 | E-100 至 E-119 共 78 个（`c9ac1798..5973c58e`） |
@@ -381,8 +396,8 @@ Goal 1 的四项结构指标与两个工作区包（含包内独立测试）、G
 - 桌面紧凑密度：按决策第 6 条确认（桌面指针 ≥36px、触控 ≥44px，移动与触控 ≥48dp）。
 - Windows 轨道：按决策第 7 条完成源码与静态核查；E-119 已由 GitHub Actions 完成构建与 137 项原生测试，桌面运行走查待人工。
 - Apple、HarmonyOS 轨道：源码与构建完成，运行时视觉走查待人工或截图对照环境。
-- 合入与发布：E-124 将 PR #13 合并至 `dev-v2` 并发布 `v0.7.0`；Windows 运行走查、原生令牌业务页消费与全量视觉走查在后续批次安排。
+- 合入与发布：E-124 将 PR #13 合并至 `dev-v2` 并发布 `v0.7.0`；E-125 修复正式渠道首屏白屏并发布 `v0.7.1`；Windows 运行走查、原生令牌业务页消费与全量视觉走查在后续批次安排。
 
 ### 合入建议
 
-PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 已合并至 `dev-v2` 并发布 `v0.7.0`；Windows 构建与 137 项原生测试、iOS 构建与页面清单测试、macOS、Linux、Web 与 HarmonyOS 构建均已通过；19 条未收录路径已按 1Panel 源码与历史核对并登记归类。后续在 Windows 侧完成运行走查，并推进 Apple、Windows 与 HarmonyOS 原生令牌的业务页面消费、12 页面像素级视觉对照与全量运行时视觉走查。
+PR [#13](https://github.com/IsKenKenYa/1Panel-Client/pull/13) 已合并至 `dev-v2` 并发布 `v0.7.0`；E-125 修复正式渠道首屏白屏并发布 `v0.7.1`；Windows 构建与 137 项原生测试、iOS 构建与页面清单测试、macOS、Linux、Web 与 HarmonyOS 构建均已通过；19 条未收录路径已按 1Panel 源码与历史核对并登记归类。后续在 Windows 侧完成运行走查，并推进 Apple、Windows 与 HarmonyOS 原生令牌的业务页面消费、12 页面像素级视觉对照与全量运行时视觉走查。

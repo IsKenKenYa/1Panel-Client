@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/core/security/app_lock_controller.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
@@ -243,7 +244,9 @@ class _AppShellPageState extends State<AppShellPage> {
   }
 
   Widget _wrapWithChannelWatermark(Widget child) {
+    if (!AppReleaseChannelConfig.shouldShowWatermark) return child;
     return Stack(
+      fit: StackFit.expand,
       children: [
         Positioned.fill(child: child),
         const ChannelWatermarkBadgeWidget(),

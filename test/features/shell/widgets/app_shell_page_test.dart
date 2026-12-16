@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/core/theme/theme_controller.dart';
 import 'package:onepanel_client/core/theme/ui_render_policy.dart';
@@ -127,6 +128,26 @@ void main() {
     // viewPadding 与 padding 同为栏高：FAB 的 safeMargin 用
     // minViewPadding.bottom - contentBottom + 16，两者一致才得 16dp 间距。
     expect(contentMetrics.viewPadding.bottom, bottomBar.height);
+  });
+
+  testWidgets('release channel lays out shell body at full content size',
+      (tester) async {
+    final previousOverride = AppReleaseChannelConfig.debugCurrentOverride;
+    AppReleaseChannelConfig.debugCurrentOverride = AppReleaseChannel.release;
+    addTearDown(
+      () => AppReleaseChannelConfig.debugCurrentOverride = previousOverride,
+    );
+
+    const contentKey = ValueKey('release-shell-content');
+    await pumpShell(
+      tester,
+      size: const Size(390, 844),
+      home: const AppShellPage(body: SizedBox.expand(key: contentKey)),
+    );
+
+    final contentRect = tester.getRect(find.byKey(contentKey));
+    expect(contentRect.width, 390);
+    expect(contentRect.height, greaterThan(0));
   });
 
   testWidgets('renders navigation rail on medium width', (tester) async {
