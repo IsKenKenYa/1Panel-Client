@@ -28,8 +28,10 @@ void main(List<String> args) {
       .toList();
   for (final line in lines) {
     // 浅克隆的 PR 合并提交在本地没有父提交记录，--no-merges 无法识别，
-    // 按 GitHub 生成的「Merge <sha> into <sha>」格式跳过。
-    if (RegExp(r'^Merge [0-9a-f]{7,40} into [0-9a-f]{7,40}$').hasMatch(line)) {
+    // 按 GitHub 生成的合并提交标题格式跳过。
+    if (RegExp(
+      r'^(?:Merge [0-9a-f]{7,40} into [0-9a-f]{7,40}|Merge pull request #\d+ from \S+)$',
+    ).hasMatch(line)) {
       continue;
     }
     if (!headerPattern.hasMatch(line)) {
