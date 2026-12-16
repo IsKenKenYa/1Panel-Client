@@ -31,9 +31,9 @@
 | 接口定义未收录路径 | 13 条（2 条当前 1Panel Go 路由、11 条旧版回退；全部登记归类，待核对 0 条） | `report_api_coverage.dart --not-in-swagger` |
 | 设计令牌 | 49 条颜色（强调 20、语义 12、模块 17）、间距 6、字号 6，共 61 条；5 个生成物一致 | `check_design_tokens.dart` |
 | 单元门禁 | 1986 通过、4 跳过、0 失败 | `test_runner.dart unit` |
-| UI 门禁 | 1068 通过、0 跳过、0 失败 | `test_runner.dart ui` |
+| UI 门禁 | 1069 通过、0 跳过、0 失败 | `test_runner.dart ui` |
 | 凭据存储 | 服务器目录单键 `panel_server_directory`；凭据稳定键 `panel_api_key_<serverId>`；原生 Keychain/Keystore 使用默认配置；macOS/鸿蒙文件 vault；Web `BrowserVault` | `api_config.dart`、`platform_secure_storage.dart`；E-123 |
-| 版本与发布 | `0.7.0+1`；PR #13 合并至 `dev-v2` 并发布 tag `v0.7.0`；Android 三 ABI 安装包与发布说明由 `Android Tag Release` 生成 | `pubspec.yaml`、`CHANGELOG.md`、`Releases v0.7.0`；E-124 |
+| 版本与发布 | `0.7.1+1`；PR #13 合并至 `dev-v2` 并发布 `v0.7.0` 与修复版 `v0.7.1`；Android 三 ABI 安装包与发布说明由 `Android Tag Release` 生成 | `pubspec.yaml`、`CHANGELOG.md`、`Releases v0.7.1`；E-124、E-125 |
 | Web 专项门禁 | Chrome 测试 10 通过、3 跳过；`build/web` 57M；部署 dry-run 读取 305 个文件 | `flutter test --platform chrome test/web/`、`pnpm build:web`、`pnpm check:web` |
 
 ## 任务池与 ROI
@@ -3762,6 +3762,16 @@ Goal 2.2 的收尾项。设计总纲要求「统一弹簧动效曲线、`reduceM
 - 发布说明由 `scripts/render_release_notes.py` 生成，包含 ABI 指引、签名证书信息与 0.7.0 中英文更新日志。
 
 **验证**：`flutter analyze --no-pub` 0 issue；`run_all_guards` 30 项通过；`python3 scripts/render_release_notes.py validate --version 0.7.0` 通过；缓存包 `dart test` 11 通过；PR #13 合并前八项检查通过；tag 触发的 `Android Tag Release` 结果与产物见 GitHub Actions 与 Releases `v0.7.0`。
+
+### E-125 正式版 v0.7.0 首屏白屏定位与 v0.7.1 修复（2026-12-16）
+
+**现象与复现**：用户反馈 v0.7.0 Android 正式版打开后正文空白、仅底部导航栏可见。在 `Pixel_10_Pro`（Android 17 API 37，arm64-v8a）全新安装 SHA-256 一致的 `kenpanel-release-0.7.0-arm64-v8a.apk`：首次引导页正常，点击 Skip 进入 `/home` 后正文空白，底部 Servers / Files / Containers / Settings 导航栏可见；本地 `flutter build apk --release`（正式渠道）同样复现。`--profile` 构建与 `--release --dart-define=APP_CHANNEL=beta` 构建正常；调试期通过 `appLogger.wWithPackage('e126', ...)` 确认 `AppShellPage` 已构建 `KeyedSubtree` 与 `ServerListView`，无 FlutterError。
+
+**根因**：`lib/features/shell/app_shell_page.dart` 的 `_wrapWithChannelWatermark` 使用默认 `StackFit.loose` 的 `Stack`，其中正文是 `Positioned.fill`，水印是唯一非定位子节点。正式渠道 `AppReleaseChannelConfig.shouldShowWatermark == false` 时 `ChannelWatermarkBadgeWidget` 返回 `SizedBox.shrink()`，Stack 以 0×0 尺寸完成布局，正文被限制为 0 尺寸；`bottomNavigationBar` 位于 Stack 外所以仍然显示。Beta / Preview 渠道水印的 `Align` 填满约束，Stack 尺寸正常，因此 debug、profile、widget 测试均未覆盖该分支。
+
+**修复**：正式渠道无水印时 `_wrapWithChannelWatermark` 直接返回正文，有水印时使用 `Stack(fit: StackFit.expand)`；`AppReleaseChannelConfig.current` 增加 `@visibleForTesting` 的 `debugCurrentOverride`，让回归用例可覆盖正式渠道分支。`test/features/shell/widgets/app_shell_page_test.dart` 新增「release channel lays out shell body at full content size」用例：修复前正文宽度为 `0.0`，修复后为 `390` 且高度大于 0。
+
+**验证**：修复后本地 release APK 在 `Pixel_10_Pro` 全新安装并 Skip 引导，正文显示 Add your first server、No servers yet 与 Add；定向用例 8 项通过；`flutter analyze --no-pub` 0 issue；版本升至 `0.7.1+1`，`CHANGELOG.md` 新增 `[0.7.1] - 2026-12-16` 并通过 `render_release_notes.py validate --version 0.7.1`；PR 与 `Android Tag Release` 结果见 GitHub。
 
 ## 目标达成度总览（2026-12-15 复核）
 
