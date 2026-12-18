@@ -43,7 +43,9 @@ abstract class LocalAuthGateway {
   Future<List<BiometricType>> getAvailableBiometrics();
   Future<bool> authenticate({
     required String localizedReason,
-    required AuthenticationOptions options,
+    bool biometricOnly = false,
+    bool persistAcrossBackgrounding = false,
+    bool sensitiveTransaction = true,
   });
 }
 
@@ -71,11 +73,15 @@ class FlutterLocalAuthGateway implements LocalAuthGateway {
   @override
   Future<bool> authenticate({
     required String localizedReason,
-    required AuthenticationOptions options,
+    bool biometricOnly = false,
+    bool persistAcrossBackgrounding = false,
+    bool sensitiveTransaction = true,
   }) {
     return _localAuth.authenticate(
       localizedReason: localizedReason,
-      options: options,
+      biometricOnly: biometricOnly,
+      persistAcrossBackgrounding: persistAcrossBackgrounding,
+      sensitiveTransaction: sensitiveTransaction,
     );
   }
 }
@@ -116,6 +122,20 @@ class AppLocalAuthService {
         availableBiometrics: const <BiometricType>[],
         reason: toUserMessage(e),
       );
+    } on LocalAuthException catch (e, stackTrace) {
+      appLogger.wWithPackage(
+        _appLocalAuthPackage,
+        'checkAvailability failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return LocalAuthAvailability(
+        isSupported: false,
+        canCheckBiometrics: false,
+        isDeviceSupported: false,
+        availableBiometrics: const <BiometricType>[],
+        reason: toUserMessage(e),
+      );
     } catch (e, stackTrace) {
       appLogger.wWithPackage(
         _appLocalAuthPackage,
@@ -140,12 +160,9 @@ class AppLocalAuthService {
     try {
       final success = await _gateway.authenticate(
         localizedReason: localizedReason,
-        options: AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: biometricOnly,
-          useErrorDialogs: true,
-          sensitiveTransaction: true,
-        ),
+        biometricOnly: biometricOnly,
+        persistAcrossBackgrounding: true,
+        sensitiveTransaction: true,
       );
       if (success) {
         return const LocalAuthResult(success: true);
@@ -155,6 +172,17 @@ class AppLocalAuthService {
         message: '已取消本地认证',
       );
     } on PlatformException catch (e, stackTrace) {
+      appLogger.wWithPackage(
+        _appLocalAuthPackage,
+        'authenticate failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return LocalAuthResult(
+        success: false,
+        message: toUserMessage(e),
+      );
+    } on LocalAuthException catch (e, stackTrace) {
       appLogger.wWithPackage(
         _appLocalAuthPackage,
         'authenticate failed',
@@ -180,6 +208,9 @@ class AppLocalAuthService {
   }
 
   String toUserMessage(Object error) {
+    if (error is LocalAuthException) {
+      return _localAuthExceptionMessage(error);
+    }
     if (error is! PlatformException) {
       return error.toString();
     }
@@ -209,5 +240,31 @@ class AppLocalAuthService {
       return message;
     }
     return '本地认证失败';
+  }
+
+  String _localAuthExceptionMessage(LocalAuthException error) {
+    final description = error.description?.trim();
+    final fallback =
+        description != null && description.isNotEmpty ? description : '本地认证失败';
+    return switch (error.code) {
+      LocalAuthExceptionCode.userCanceled ||
+      LocalAuthExceptionCode.systemCanceled ||
+      LocalAuthExceptionCode.timeout =>
+        '已取消本地认证',
+      LocalAuthExceptionCode.noCredentialsSet => '设备未设置系统密码或PIN',
+      LocalAuthExceptionCode.noBiometricsEnrolled => '设备未录入生物信息',
+      LocalAuthExceptionCode.noBiometricHardware => '当前设备不支持本地认证',
+      LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable =>
+        '设备当前不可用本地认证',
+      LocalAuthExceptionCode.temporaryLockout => '认证尝试次数过多，请稍后再试',
+      LocalAuthExceptionCode.biometricLockout =>
+        '本地认证已被系统锁定，请使用系统解锁后重试',
+      LocalAuthExceptionCode.authInProgress => '本地认证正在进行中，请稍后再试',
+      LocalAuthExceptionCode.uiUnavailable => '当前无法显示本地认证界面，请稍后再试',
+      LocalAuthExceptionCode.userRequestedFallback => '用户选择了其他认证方式',
+      LocalAuthExceptionCode.deviceError ||
+      LocalAuthExceptionCode.unknownError =>
+        fallback,
+    };
   }
 }

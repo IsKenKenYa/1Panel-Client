@@ -185,6 +185,7 @@ class ErrorMessageUtils {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
         return 'Connection timed out';
       case DioExceptionType.connectionError:
         return 'Network connection failed';

@@ -50,7 +50,7 @@ class PlatformFileService {
     List<String>? allowedExtensions,
   }) async {
     if (!_capabilities.supportsNativeFilePicker) {
-      return FilePicker.platform.pickFiles(
+      return FilePicker.pickFiles(
         allowMultiple: allowMultiple,
         withData: withData,
         withReadStream: withReadStream,
@@ -124,7 +124,7 @@ class PlatformFileService {
     // Non-OHOS platforms use file_picker.
     if (usePicker) {
       try {
-        final result = await FilePicker.platform.saveFile(
+        final result = await FilePicker.saveFile(
           dialogTitle: '保存文件',
           fileName: safeFileName,
           bytes: bytes,

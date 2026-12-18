@@ -67,6 +67,22 @@ void _logStartupBenchmark({
   );
 }
 
+/// 将 dynamic_color 返回的 material_ui ColorScheme 转为应用主题使用的
+/// Flutter ColorScheme：取动态主色与亮度，再按既有逻辑生成完整颜色角色。
+ColorScheme? _dynamicColorSchemeFromSystem(
+  Color? seedColor,
+  Brightness? brightness,
+) {
+  if (seedColor == null || brightness == null) {
+    return null;
+  }
+  return ColorScheme.fromSeed(
+    seedColor: seedColor,
+    brightness: brightness,
+    dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
+  );
+}
+
 void main() async {
   final startupWatch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
@@ -442,11 +458,19 @@ class _MyAppState extends State<MyApp> {
         final density = AdaptiveLayoutSpec.of(context).adaptiveDensity;
         return DynamicColorBuilder(
           builder: (lightDynamic, darkDynamic) {
+            final systemLightScheme = _dynamicColorSchemeFromSystem(
+              lightDynamic?.primary,
+              lightDynamic?.brightness,
+            );
+            final systemDarkScheme = _dynamicColorSchemeFromSystem(
+              darkDynamic?.primary,
+              darkDynamic?.brightness,
+            );
             final lightScheme = themeController.useDynamicColor
-                ? lightDynamic?.harmonized()
+                ? systemLightScheme
                 : null;
             final darkScheme = themeController.useDynamicColor
-                ? darkDynamic?.harmonized()
+                ? systemDarkScheme
                 : null;
 
             return MaterialApp(
@@ -465,7 +489,7 @@ class _MyAppState extends State<MyApp> {
                 final content = Provider<HarmonyEntryPresentation?>.value(
                   value: _harmonyUI?.entry,
                   child: Provider<ColorScheme?>.value(
-                    value: lightDynamic,
+                    value: systemLightScheme,
                     child: AnimatedBuilder(
                       animation: Listenable.merge([
                         _lockTarget,

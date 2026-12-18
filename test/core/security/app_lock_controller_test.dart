@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:onepanel_client/core/security/app_local_auth_service.dart';
@@ -25,7 +24,7 @@ class _FakeLocalAuthGateway implements LocalAuthGateway {
   bool deviceSupported = true;
   List<BiometricType> biometrics = <BiometricType>[BiometricType.fingerprint];
   bool authResult = true;
-  String? platformErrorCode;
+  LocalAuthExceptionCode? errorCode;
 
   @override
   Future<bool> canCheckBiometrics() async => canCheck;
@@ -39,10 +38,12 @@ class _FakeLocalAuthGateway implements LocalAuthGateway {
   @override
   Future<bool> authenticate({
     required String localizedReason,
-    required AuthenticationOptions options,
+    bool biometricOnly = false,
+    bool persistAcrossBackgrounding = false,
+    bool sensitiveTransaction = true,
   }) async {
-    if (platformErrorCode != null) {
-      throw PlatformException(code: platformErrorCode!);
+    if (errorCode != null) {
+      throw LocalAuthException(code: errorCode!);
     }
     return authResult;
   }
@@ -123,7 +124,8 @@ void main() {
     });
 
     test('reports auth failure message when platform throws', () async {
-      final gateway = _FakeLocalAuthGateway()..platformErrorCode = 'LockedOut';
+      final gateway = _FakeLocalAuthGateway()
+        ..errorCode = LocalAuthExceptionCode.temporaryLockout;
       final controller = AppLockController(
         settingsStore: _InMemorySettingsStore(
           AppLockSettings.defaults.copyWith(enabled: true),
@@ -135,7 +137,7 @@ void main() {
       final ok = await controller.authenticateForUnlock(reason: 'unlock');
 
       expect(ok, isFalse);
-      expect(controller.lastError, isNotNull);
+      expect(controller.lastError, contains('认证尝试次数过多'));
     });
   });
 }
