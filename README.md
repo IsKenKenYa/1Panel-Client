@@ -57,7 +57,7 @@
 
 | Panel | Status | Coverage |
 | --- | --- | --- |
-| 1Panel | Full | Complete V2 API coverage: dashboard, containers, files, websites, apps, databases, AI, firewall, backups, cronjobs, and 58 V2 API modules in total |
+| 1Panel | Full | Complete V2 API coverage: dashboard, containers, files, websites, apps, databases, AI, firewall, backups, cronjobs, and 59 V2 API modules in total |
 | DPanel | Basic | Panel overview and container workspace: containers, images, networks, volumes, compose |
 
 Panel adapters are registered under `lib/data/panels/`; adding a panel means implementing `PanelAdapter` and registering it in the `PanelRegistry`. Confirm that the panel exposes the endpoints required by the client before connecting.
@@ -75,7 +75,7 @@ The client adapts 1Panel and DPanel at different depths; the available capabilit
 
 ### 1Panel (Full Adaptation)
 
-1Panel coverage includes **58 V2 API modules and 789 distinct API paths**.
+1Panel coverage includes **59 V2 API modules and 820 distinct API paths**.
 
 #### Core Management (8 Main Modules)
 - **Dashboard**: Real-time system monitoring with CPU, memory, disk, and network I/O metrics
@@ -198,9 +198,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 The app uses a Dio-based network layer and routes each panel through `PanelRegistry`: 1Panel uses the signed V2 OpenAPI with HMAC-SHA256, while DPanel uses account login and a session token. Both share retries, timeouts, interceptors, and logging.
 
-### 🎯 **API Implementation Status: Production Ready (789 API Paths)**
+### 🎯 **API Implementation Status: Production Ready (820 API Paths)**
 
-After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 844 call sites across 789 distinct paths:
+After comprehensive analysis and implementation of the 1Panel V2 API, this project provides **complete coverage of all documented V2 endpoints**. Based on the official V2 OpenAPI specification with **429 API endpoints** and multiple verification rounds, the client contains 875 call sites across 820 distinct paths:
 
 #### **Implemented API Clients (39 files)**
 - ✅ **AI Management** - `ai_v2.dart`
@@ -258,7 +258,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **Round 2**: Deep module analysis and gap identification
 - ✅ **Round 3**: Final integrity verification - Production ready status confirmed
 - ✅ **Round 4**: OpenAPI V2 specification analysis with 100% coverage verification
-- ✅ **Current Status**: All 58 API modules implemented with 139 data models
+- ✅ **Current Status**: All 59 API modules implemented with 141 data models
 
 ### Network Features
 
@@ -269,25 +269,25 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 - ✅ **DPanel Session**: Account login, access token, safety entrance cookie, and TOTP verification
 - ✅ **API Path Management**: Automatic `/api/v2` prefix handling for 1Panel endpoints
 - ✅ **Constants Management**: Unified API configuration and path management
-- ✅ **Complete Type Safety**: All 789 distinct API paths with strongly-typed models
+- ✅ **Complete Type Safety**: All 820 distinct API paths with strongly-typed models
 - ✅ **Unified Architecture**: Consistent patterns across all API clients
 - ✅ **Build Integration**: Automated code generation for models and serialization
 - ✅ **Timeout Management**: Configurable timeouts for all operations
 - ✅ **Multi-server Support**: Manage multiple 1Panel and DPanel instances
-- ✅ **Complete V2 API Coverage**: All documented endpoints across 58 V2 API modules
-- ✅ **Strong-Typed Models**: 139 comprehensive data model files with JSON serialization
+- ✅ **Complete V2 API Coverage**: All documented endpoints across 59 V2 API modules
+- ✅ **Strong-Typed Models**: 141 comprehensive data model files with JSON serialization
 - ✅ **Privacy Protection**: Automatic public IP masking in logs
 
 ### API Integration Status
 
 #### ✅ **Complete Implementation Overview**
-**Total Coverage**: 789 distinct API paths (844 call sites) across all functional areas from official 1Panel V2 documentation
+**Total Coverage**: 820 distinct API paths (875 call sites) across all functional areas from official 1Panel V2 documentation
 
-**API Files**: 58 V2 API modules with 34 client files and complete implementation
-**Data Models**: 139 comprehensive model files covering all functional areas with JSON serialization
+**API Files**: 59 V2 API modules with 35 client files and complete implementation
+**Data Models**: 141 comprehensive model files covering all functional areas with JSON serialization
 **Code Quality**: All files follow strict LOC limits (≤1500 LOC hard cap)
 
-#### ✅ **Complete API Implementation (All 58 V2 API modules)**
+#### ✅ **Complete API Implementation (All 59 V2 API modules)**
 - **AI Management**: Complete Ollama model integration and GPU monitoring
 - **Application Management**: Full app store integration and lifecycle management
 - **Authentication**: Login, logout, and session management
@@ -322,7 +322,7 @@ After comprehensive analysis and implementation of the 1Panel V2 API, this proje
 
 #### 🔧 **Architecture Highlights**
 
-**Complete Data Model Coverage** (139 files):
+**Complete Data Model Coverage** (141 files):
 - `common_models.dart` - Shared models (OperateByID, PageResult, etc.)
 - `ai_models.dart` - AI and Ollama management models
 - `app_models.dart`, `app_config_models.dart`, `app_store_models.dart` - Application management
@@ -414,7 +414,7 @@ HarmonyOS environment setup and the Flutter SIG version line are documented in `
 
 ```
 lib/
-├── api/v2/              # Type-safe API clients (1Panel V2 APIs) - 58 V2 API modules
+├── api/v2/              # Type-safe API clients (1Panel V2 APIs) - 59 V2 API modules
 │   ├── ai_v2.dart       # AI management API ✅
 │   ├── app_v2.dart      # Application management API ✅
 │   ├── backup_account_v2.dart  # Backup account API ✅
@@ -470,7 +470,7 @@ lib/
 │       └── app_localizations.dart   # Localizations ✅
 ├── data/               # Data layer
 │   ├── panels/         # Panel adapters and registry (1Panel, DPanel)
-│   └── models/         # Strong-typed data models (139 files)
+│   └── models/         # Strong-typed data models (141 files)
 │       ├── common_models.dart       # Shared models ✅
 │       ├── ai_models.dart           # AI management models ✅
 │       ├── app_models.dart          # Application models ✅
