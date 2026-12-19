@@ -55,7 +55,8 @@ dependencies:
   crypto: ^3.0.7  # Cryptographic functions for HMAC-SHA256 request signing (Updated from 3.0.3)
   
   # State Management
-  provider: ^6.1.1  # State management (Latest stable)
+  # 固定 6.1.5+1：6.1.6 引入 material_ui，在 Flutter-OH 中缺少 TargetPlatform.ohos 分支。
+  provider: 6.1.5+1  # State management
   
   # Security & Storage
   flutter_secure_storage: ^10.0.0  # Secure storage for sensitive data (Updated from 9.0.0)
@@ -67,7 +68,8 @@ dependencies:
   
   # UI & UX
   flutter_cache_manager: ^3.4.1  # File caching manager
-  shimmer: ^4.0.0  # Skeleton loaders (Latest)
+  # 固定 3.0.0：4.x 引入 material_ui，在 Flutter-OH 中缺少 TargetPlatform.ohos 分支导致 HAP 编译失败。
+  shimmer: 3.0.0  # Skeleton loaders
   
   # Utilities
   intl: ^0.20.2  # Internationalization (Latest)
@@ -94,7 +96,7 @@ dependencies:
   # File preview
   video_player: ^2.9.3  # Video playback
   chewie: ^1.8.5  # Video player UI
-  flutter_markdown: ^0.7.4+3  # Markdown rendering
+  flutter_markdown_plus: ^1.1.0  # Markdown rendering (replaces discontinued flutter_markdown)
   # PDF 查看，使用 Flutter-OH 适配分支，同时兼容官方 Flutter 与 Flutter-OH。
   syncfusion_flutter_pdfviewer:
     git:
@@ -109,18 +111,20 @@ dependencies:
   package_info_plus: ^9.0.0
   
   # Download Manager
-  flutter_downloader: ^1.11.4  # Professional download manager with background support
+  flutter_downloader: ^1.12.1  # Professional download manager with background support
   android_intent_plus: ^6.1.0
   open_filex: ^5.0.0
   url_launcher: ^6.3.2
   app_links: ^7.2.2
   flutter_colorpicker: ^1.1.0
-  dynamic_color: ^2.1.0
+  # 固定 1.8.1：2.x 引入 material_ui，在 Flutter-OH 中缺少 TargetPlatform.ohos 分支导致 HAP 编译失败。
+  dynamic_color: 1.8.1
   passkeys: ^2.18.0
   local_auth: ^3.0.4
   xterm: ^4.0.0
   glass: ^3.0.1
-  liquid_glass_widgets: ^1.17.4
+  # 固定 1.17.4：1.31.0 新增 glass_text_magnifier.dart 缺少 TargetPlatform.ohos 分支导致 HAP 编译失败。
+  liquid_glass_widgets: 1.17.4
   encrypt: ^5.0.3
   pointycastle: ^3.9.1
   device_info_plus: ^12.3.0

@@ -3,7 +3,7 @@
     "bundleName": "com.iskenkenya.onepanel",
     "vendor": "IsKenKenYa",
     "versionCode": 1000001,
-    "versionName": "0.6.0",
+    "versionName": "0.7.1",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

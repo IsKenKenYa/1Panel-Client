@@ -67,22 +67,6 @@ void _logStartupBenchmark({
   );
 }
 
-/// 将 dynamic_color 返回的 material_ui ColorScheme 转为应用主题使用的
-/// Flutter ColorScheme：取动态主色与亮度，再按既有逻辑生成完整颜色角色。
-ColorScheme? _dynamicColorSchemeFromSystem(
-  Color? seedColor,
-  Brightness? brightness,
-) {
-  if (seedColor == null || brightness == null) {
-    return null;
-  }
-  return ColorScheme.fromSeed(
-    seedColor: seedColor,
-    brightness: brightness,
-    dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
-  );
-}
-
 void main() async {
   final startupWatch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
@@ -243,7 +227,7 @@ void main() async {
             create: (_) => PinnedModulesController(),
           ),
           ProxyProvider<CurrentServerController, (String?, String?)>(
-            update: (_, controller, __) =>
+            update: (_, controller, _) =>
                 (controller.currentServerId, controller.currentServer?.revision),
           ),
           ...connectionServiceProviders(),
@@ -458,24 +442,16 @@ class _MyAppState extends State<MyApp> {
         final density = AdaptiveLayoutSpec.of(context).adaptiveDensity;
         return DynamicColorBuilder(
           builder: (lightDynamic, darkDynamic) {
-            final systemLightScheme = _dynamicColorSchemeFromSystem(
-              lightDynamic?.primary,
-              lightDynamic?.brightness,
-            );
-            final systemDarkScheme = _dynamicColorSchemeFromSystem(
-              darkDynamic?.primary,
-              darkDynamic?.brightness,
-            );
             final lightScheme = themeController.useDynamicColor
-                ? systemLightScheme
+                ? lightDynamic?.harmonized()
                 : null;
             final darkScheme = themeController.useDynamicColor
-                ? systemDarkScheme
+                ? darkDynamic?.harmonized()
                 : null;
 
             return MaterialApp(
               navigatorKey: _navigator,
-              navigatorObservers: [_routes, if (_harmonyUI != null) _harmonyUI!],
+              navigatorObservers: [_routes, ?_harmonyUI],
               title: 'KenPanel',
               debugShowCheckedModeBanner: false,
               builder: (context, child) {
@@ -489,11 +465,11 @@ class _MyAppState extends State<MyApp> {
                 final content = Provider<HarmonyEntryPresentation?>.value(
                   value: _harmonyUI?.entry,
                   child: Provider<ColorScheme?>.value(
-                    value: systemLightScheme,
+                    value: lightDynamic,
                     child: AnimatedBuilder(
                       animation: Listenable.merge([
                         _lockTarget,
-                        if (_harmonyUI != null) _harmonyUI!,
+                        ?_harmonyUI,
                       ]),
                       child: child ?? const SizedBox(),
                       builder: (_, navigator) => AppLockGate(

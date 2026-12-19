@@ -22,7 +22,16 @@ window.onepanelLoadPdf = () => {
   pdfRenderer ??= import("./vendor/pdfjs/legacy/build/pdf.min.mjs").then((library) => {
     library.GlobalWorkerOptions.workerSrc =
       new URL("./vendor/pdfjs/legacy/build/pdf.worker.min.mjs", document.baseURI).href;
-    window.pdfjsLib = library;
+    // 默认禁用 PDF 内嵌脚本执行（CVE-2026-16633 纵深防御）。
+    window.pdfjsLib = {
+      ...library,
+      getDocument(source) {
+        if (source && typeof source === "object" && !(source instanceof Uint8Array) && !(source instanceof ArrayBuffer) && !(source instanceof URL)) {
+          return library.getDocument({ ...source, enableScripting: false });
+        }
+        return library.getDocument({ url: source, enableScripting: false });
+      },
+    };
   });
   return pdfRenderer;
 };

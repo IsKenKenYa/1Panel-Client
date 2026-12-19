@@ -1,7 +1,7 @@
 {
   "modelVersion": "5.0.0",
   "name": "onepanel_client",
-  "version": "0.6.0",
+  "version": "0.7.1",
   "description": "KenPanel - Server Management App",
   "main": "",
   "author": "IsKenKenYa",

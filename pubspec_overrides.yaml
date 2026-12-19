@@ -1,7 +1,9 @@
 dependency_overrides:
-  flutter_lints: 5.0.0
-  path: 1.9.0
   wakelock_plus: 1.4.0
+  # 35.2.x 引入 material_ui，在 Flutter-OH 中缺少 TargetPlatform.ohos 分支，固定至 35.1.43。
+  syncfusion_flutter_core: 35.1.43
+  syncfusion_flutter_pdf: 35.1.43
+  syncfusion_flutter_signaturepad: 35.1.43
   # Flutter-OH 适配的 device_info_plus 12.3.0，满足 passkeys 与 win32 5 约束。
   device_info_plus:
     path: third_party/patched_packages/device_info_plus
