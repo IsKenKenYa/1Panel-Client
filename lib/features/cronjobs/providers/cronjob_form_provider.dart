@@ -233,6 +233,12 @@ class CronjobFormProvider extends ChangeNotifier with SafeChangeNotifier, AsyncS
     notifyListeners();
   }
 
+  void updateCompressType(String compressType) {
+    if (_draft.compressType == compressType) return;
+    _draft = _draft.copyWith(compressType: compressType, secret: '');
+    notifyListeners();
+  }
+
   void updatePolicy({
     int? retainCopies,
     int? retryTimes,

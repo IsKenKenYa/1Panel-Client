@@ -49,6 +49,10 @@ class _ToolboxDiskPageState extends State<ToolboxDiskPage> {
         loadError: provider.loadError,
         onRetry: provider.load,
         children: <Widget>[
+          if (provider.dependencies != null) ...<Widget>[
+            _buildDependenciesBanner(context, provider.dependencies!),
+            const SizedBox(height: 12),
+          ],
           SectionCard(
             title: l10n.toolboxDiskOverviewTitle,
             padding: AppDesignTokens.cardPadding,
@@ -115,6 +119,38 @@ class _ToolboxDiskPageState extends State<ToolboxDiskPage> {
               onPartition: _showPartitionDialog,
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDependenciesBanner(
+    BuildContext context,
+    PartitionDependencies dependencies,
+  ) {
+    final l10n = context.l10n;
+    final color = dependencies.installed
+        ? AppDesignTokens.success
+        : AppDesignTokens.warning;
+    return SectionCard(
+      padding: AppDesignTokens.cardPadding,
+      child: Row(
+        children: <Widget>[
+          Icon(
+            dependencies.installed
+                ? Icons.check_circle_outline
+                : Icons.warning_amber_rounded,
+            color: color,
+          ),
+          const SizedBox(width: AppDesignTokens.spacingSm),
+          Expanded(
+            child: Text(
+              dependencies.installed
+                  ? l10n.toolboxDiskDepsReadyTitle
+                  : l10n.toolboxDiskDepsMissingTitle,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
         ],
       ),
     );

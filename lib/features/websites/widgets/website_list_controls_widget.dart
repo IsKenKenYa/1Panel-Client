@@ -26,6 +26,8 @@ class WebsitesListControls extends StatelessWidget {
     this.orderBy = 'createdAt',
     this.onOrderByChanged,
     this.onBatchChangePhp,
+    this.favoritesOnly = false,
+    this.onFavoritesOnlyChanged,
   });
 
   final TextEditingController searchController;
@@ -47,6 +49,8 @@ class WebsitesListControls extends StatelessWidget {
   final String orderBy;
   final ValueChanged<String>? onOrderByChanged;
   final Future<void> Function()? onBatchChangePhp;
+  final bool favoritesOnly;
+  final ValueChanged<bool>? onFavoritesOnlyChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +203,19 @@ class WebsitesListControls extends StatelessWidget {
                 )
               else
                 const SizedBox.shrink(),
+              if (onFavoritesOnlyChanged != null)
+                FilterChip(
+                  selected: favoritesOnly,
+                  avatar: Icon(
+                    favoritesOnly
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    size: 18,
+                    color: favoritesOnly ? AppDesignTokens.warning : null,
+                  ),
+                  label: Text(l10n.websitesFavoritesOnly),
+                  onSelected: onFavoritesOnlyChanged,
+                ),
               OutlinedButton.icon(
                 onPressed: onToggleSelectionMode,
                 icon: Icon(selectionMode ? Icons.close : Icons.checklist),

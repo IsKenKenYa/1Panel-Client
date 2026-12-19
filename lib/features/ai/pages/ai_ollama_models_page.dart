@@ -77,6 +77,42 @@ class _AiOllamaModelsPageState extends State<AiOllamaModelsPage> {
     }
   }
 
+  Future<void> _editDescription(OllamaModel model) async {
+    final l10n = context.l10n;
+    final modelId = model.id ?? 0;
+    if (modelId <= 0) return;
+    final nextDesc = await showAppTextInputDialog(
+      context,
+      title: l10n.aiOllamaDescriptionEdit,
+      labelText: l10n.aiOllamaDescriptionLabel,
+      initialValue: model.description ?? '',
+      maxLines: 3,
+      allowEmpty: true,
+    );
+    if (nextDesc == null || !mounted) return;
+    final trimmed = nextDesc.trim();
+    if (trimmed.length > 256) {
+      SnackBarUtils.showError(context, l10n.aiOllamaDescriptionTooLong);
+      return;
+    }
+    try {
+      final api = await _repo.getApi();
+      await api.updateOllamaModelDescription(
+        OllamaModelDescriptionUpdateReq(
+          id: modelId,
+          description: trimmed,
+        ),
+      );
+      if (!mounted) return;
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(e));
+      }
+    }
+  }
+
   Future<void> _syncModels() async {
     await _load();
     if (!mounted) return;
@@ -134,13 +170,38 @@ class _AiOllamaModelsPageState extends State<AiOllamaModelsPage> {
                     color: AppDesignTokens.accentIndigo,
                   ),
                   title: m.name ?? 'Unknown',
-                  subtitle: Text(
-                    '${l10n.aiOllamaSizeWith(m.size ?? 'N/A')} · '
-                    '${l10n.aiOllamaModified}: ${m.modified ?? 'N/A'}',
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${l10n.aiOllamaSizeWith(m.size ?? 'N/A')} · '
+                        '${l10n.aiOllamaModified}: ${m.modified ?? 'N/A'}',
+                      ),
+                      if ((m.description ?? '').trim().isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            m.description!.trim(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                    ],
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_note_outlined),
+                        tooltip: l10n.aiOllamaDescriptionEdit,
+                        onPressed: () => _editDescription(m),
+                      ),
                       IconButton(
                         icon: const Icon(Icons.download_for_offline_outlined),
                         tooltip: l10n.commonLoad,

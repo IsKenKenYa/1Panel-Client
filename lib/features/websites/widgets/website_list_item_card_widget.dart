@@ -75,24 +75,23 @@ class WebsiteListItemCard extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: (selectionMode && !isDesktop) || isDesktop
-          ? StatusLabelWidget(
-              label: statusText,
-              color: statusColor,
-              backgroundColor: statusColor.withValues(alpha: 0.12),
-              radius: 999,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            )
+          ? _buildStatusPills(context, statusText, statusColor)
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                StatusLabelWidget(
-                  label: statusText,
-                  color: statusColor,
-                  backgroundColor: statusColor.withValues(alpha: 0.12),
-                  radius: 999,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                IconButton(
+                  tooltip: isFavorite
+                      ? l10n.websitesActionUnpin
+                      : l10n.websitesActionPin,
+                  onPressed: () => onAction(WebsiteListAction.favorite),
+                  icon: Icon(
+                    isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: isFavorite
+                        ? AppDesignTokens.warning
+                        : colorScheme.onSurfaceVariant,
+                  ),
                 ),
+                _buildStatusPills(context, statusText, statusColor),
                 PopupMenuButton<WebsiteListAction>(
                   tooltip: l10n.commonActionsMenu(
                     website.displayDomain ?? l10n.websitesUnknownDomain,
@@ -144,6 +143,67 @@ class WebsiteListItemCard extends StatelessWidget {
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildStatusPills(
+    BuildContext context,
+    String statusText,
+    Color statusColor,
+  ) {
+    final sslBadge = _resolveSslBadge(context);
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ?sslBadge,
+        StatusLabelWidget(
+          label: statusText,
+          color: statusColor,
+          backgroundColor: statusColor.withValues(alpha: 0.12),
+          radius: 999,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        ),
+      ],
+    );
+  }
+
+  Widget? _resolveSslBadge(BuildContext context) {
+    final isHttps = website.protocol?.toUpperCase() == 'HTTPS';
+    final rawDate = website.sslExpireDate?.trim() ?? '';
+    if (!isHttps && rawDate.isEmpty) return null;
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final parsed = rawDate.isNotEmpty ? DateTime.tryParse(rawDate) : null;
+    final now = DateTime.now();
+    final Color color;
+    final String label;
+    if (parsed != null) {
+      final daysLeft = parsed.difference(now).inDays;
+      final shortDate =
+          '${parsed.year}-${parsed.month.toString().padLeft(2, '0')}-${parsed.day.toString().padLeft(2, '0')}';
+      if (daysLeft < 0) {
+        color = scheme.error;
+        label = l10n.websitesSslExpiredBadge;
+      } else if (daysLeft <= 15) {
+        color = AppDesignTokens.warning;
+        label = l10n.websitesSslExpireBadge(shortDate);
+      } else {
+        color = AppDesignTokens.success;
+        label = l10n.websitesSslExpireBadge(shortDate);
+      }
+    } else {
+      color = AppDesignTokens.success;
+      label = rawDate.isNotEmpty ? l10n.websitesSslExpireBadge(rawDate) : 'HTTPS';
+    }
+    return StatusLabelWidget(
+      label: label,
+      color: color,
+      backgroundColor: color.withValues(alpha: 0.12),
+      radius: 999,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     );
   }
 }

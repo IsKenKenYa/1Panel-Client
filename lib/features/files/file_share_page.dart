@@ -97,6 +97,168 @@ class _FileSharePageState extends State<FileSharePage> {
     );
   }
 
+  Future<void> _showCreateShareDialog() async {
+    final l10n = context.l10n;
+    final pathController = TextEditingController();
+    final passwordController = TextEditingController();
+    final expireController = TextEditingController(text: '60');
+    String? resolvedTarget;
+    String? resolveError;
+    var resolving = false;
+    try {
+      final result = await showAdaptiveFormPanel<
+          ({
+            String path,
+            int expireMinutes,
+            String password,
+            String? confirmedTargetPath,
+          })>(
+        context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setModalState) => AppFormPanel(
+            title: l10n.fileShareCreateAction,
+            confirmLabel: l10n.commonConfirm,
+            onConfirm: () async {
+              final path = pathController.text.trim();
+              if (path.isEmpty) return;
+              final minutes = int.tryParse(expireController.text.trim()) ?? 60;
+              Navigator.of(dialogContext).pop((
+                path: path,
+                expireMinutes: minutes > 0 ? minutes : 60,
+                password: passwordController.text,
+                confirmedTargetPath: resolvedTarget,
+              ));
+            },
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: pathController,
+                  onChanged: (_) => setModalState(() {
+                    resolvedTarget = null;
+                    resolveError = null;
+                  }),
+                  decoration: InputDecoration(
+                    labelText: l10n.fileSharePathLabel,
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spacingXs),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: resolving
+                        ? null
+                        : () async {
+                            final path = pathController.text.trim();
+                            if (path.isEmpty) return;
+                            setModalState(() {
+                              resolving = true;
+                              resolveError = null;
+                            });
+                            try {
+                              final target =
+                                  await _service.resolveShareTarget(path);
+                              if (!dialogContext.mounted) return;
+                              setModalState(() {
+                                resolvedTarget = target;
+                                resolving = false;
+                              });
+                            } catch (e) {
+                              if (!dialogContext.mounted) return;
+                              setModalState(() {
+                                resolveError =
+                                    ErrorMessageUtils.userFacingMessage(e);
+                                resolving = false;
+                              });
+                            }
+                          },
+                    icon: resolving
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.link_outlined, size: 18),
+                    label: Text(l10n.fileShareResolveAction),
+                  ),
+                ),
+                if (resolvedTarget != null && resolvedTarget!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: AppDesignTokens.spacingXs,
+                    ),
+                    child: Text(
+                      l10n.fileShareResolvedTarget(resolvedTarget!),
+                      style: Theme.of(dialogContext)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: AppDesignTokens.success),
+                    ),
+                  ),
+                if (resolveError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: AppDesignTokens.spacingXs,
+                    ),
+                    child: Text(
+                      '${l10n.fileShareResolveFailed}: $resolveError',
+                      style: Theme.of(dialogContext)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(
+                            color: Theme.of(dialogContext).colorScheme.error,
+                          ),
+                    ),
+                  ),
+                const SizedBox(height: AppDesignTokens.spacingSm),
+                TextField(
+                  controller: expireController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Expire (minutes)',
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spacingSm),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.databasePasswordLabel,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      if (result == null || !mounted) return;
+      await _service.createShare(
+        path: result.path,
+        expireMinutes: result.expireMinutes,
+        password: result.password,
+        confirmedTargetPath: result.confirmedTargetPath,
+      );
+      if (!mounted) return;
+      SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+      await _loadShares();
+    } catch (e, stackTrace) {
+      appLogger.eWithPackage(
+        'features.files.file_share',
+        'create share failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(e));
+      }
+    } finally {
+      pathController.dispose();
+      passwordController.dispose();
+      expireController.dispose();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -106,6 +268,12 @@ class _FileSharePageState extends State<FileSharePage> {
         actions: [
           IconButton(tooltip: context.l10n.commonRefresh, icon: const Icon(Icons.refresh_outlined), onPressed: _loadShares),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'file_share_create_fab',
+        onPressed: _showCreateShareDialog,
+        icon: const Icon(Icons.add_outlined),
+        label: Text(context.l10n.fileShareCreateAction),
       ),
       body: AdaptiveWidthContainer(
         maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,

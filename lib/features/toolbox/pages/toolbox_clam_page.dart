@@ -154,14 +154,43 @@ class _ToolboxClamPageState extends State<ToolboxClamPage>
                   Text(l10n.commonEmpty)
                 else
                   ...provider.tasks.map(
-                    (task) => ListTile(
+                    (task) {
+                      final scanDisabled = task.canScan == false;
+                      final reason = task.isExist == false
+                          ? l10n.toolboxClamScanUnavailable
+                          : (task.isActive == false
+                              ? l10n.commonStop
+                              : l10n.toolboxClamScanUnavailable);
+                      return ListTile(
                       dense: true,
                       selected: provider.selectedTaskId == task.id,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(task.name ?? '-'),
+                      title: Row(
+                        children: [
+                          Expanded(child: Text(task.name ?? '-')),
+                          if (scanDisabled)
+                            Tooltip(
+                              message: reason.isNotEmpty
+                                  ? reason
+                                  : l10n.toolboxClamScanUnavailable,
+                              child: StatusLabelWidget(
+                                label: l10n.toolboxClamScanUnavailable,
+                                color: AppDesignTokens.warning,
+                                backgroundColor: AppDesignTokens.warning
+                                    .withValues(alpha: 0.12),
+                                radius: 999,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                       subtitle: Text(
                         '${l10n.commonPath}: ${task.path ?? '-'}\n'
-                        '${l10n.commonDescription}: ${task.description ?? '-'}',
+                        '${l10n.commonDescription}: ${task.description ?? '-'}'
+                        '${scanDisabled && reason.isNotEmpty ? '\n$reason' : ''}',
                       ),
                       isThreeLine: true,
                       trailing: PopupMenuButton<String>(
@@ -170,7 +199,12 @@ class _ToolboxClamPageState extends State<ToolboxClamPage>
                         itemBuilder: (context) => [
                           PopupMenuItem(
                             value: 'handle',
-                            child: Text(l10n.cronjobsHandleOnceAction),
+                            enabled: !scanDisabled,
+                            child: Text(
+                              scanDisabled
+                                  ? l10n.toolboxClamScanUnavailable
+                                  : l10n.cronjobsHandleOnceAction,
+                            ),
                           ),
                           PopupMenuItem(
                             value: 'edit',
@@ -189,7 +223,8 @@ class _ToolboxClamPageState extends State<ToolboxClamPage>
                       onTap: task.id == null
                           ? null
                           : () => provider.selectTask(task.id),
-                    ),
+                      );
+                    },
                   ),
                 const SizedBox(height: 8),
                 Row(

@@ -15,6 +15,7 @@ class WebsiteWorkbenchCard extends StatelessWidget {
     required this.onOpenSsl,
     required this.onOpenRouting,
     required this.onOpenOpenResty,
+    this.onOpenDnsRecords,
   });
 
   final int websiteId;
@@ -24,6 +25,7 @@ class WebsiteWorkbenchCard extends StatelessWidget {
   final VoidCallback onOpenSsl;
   final VoidCallback onOpenRouting;
   final VoidCallback onOpenOpenResty;
+  final VoidCallback? onOpenDnsRecords;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +67,15 @@ class WebsiteWorkbenchCard extends StatelessWidget {
             icon: Icons.settings_suggest_outlined,
             onTap: onOpenOpenResty,
           ),
+          if (onOpenDnsRecords != null) ...[
+            const Divider(height: 1),
+            WebsiteWorkbenchEntryTile(
+              title: l10n.websitesDnsRecordsAction,
+              subtitle: l10n.websiteDnsRecordsTitle,
+              icon: Icons.dns_outlined,
+              onTap: onOpenDnsRecords!,
+            ),
+          ],
         ],
       ),
     );

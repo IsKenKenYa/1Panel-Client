@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/repositories/app_repository.dart';
 import 'package:onepanel_client/features/apps/providers/app_store_provider.dart';
 import 'package:onepanel_client/features/apps/widgets/app_ignored_updates_sheet.dart';
 import 'package:onepanel_client/features/apps/widgets/app_store_view.dart';
@@ -24,6 +25,11 @@ class AppStorePage extends StatelessWidget {
             appBar: AppBar(
               title: Text(l10n.appStoreTitle),
               actions: [
+                IconButton(
+                  tooltip: l10n.appStoreSyncStore,
+                  onPressed: () => _syncStore(innerContext),
+                  icon: const Icon(Icons.sync_outlined),
+                ),
                 PopupMenuButton<String>(
                   tooltip: l10n.commonMore,
                   onSelected: (value) {
@@ -54,6 +60,24 @@ class AppStorePage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _syncStore(BuildContext context) async {
+    final l10n = context.l10n;
+    final storeProvider = context.read<AppStoreProvider>();
+    try {
+      await AppRepository().syncAppStore();
+      if (!context.mounted) return;
+      SnackBarUtils.showSuccess(context, l10n.appStoreSyncStoreSuccess);
+      await storeProvider.loadApps(refresh: true, forceRefresh: true);
+    } catch (e) {
+      if (context.mounted) {
+        SnackBarUtils.showError(
+          context,
+          '${l10n.appStoreSyncStoreFailed}: ${ErrorMessageUtils.userFacingMessage(e)}',
+        );
+      }
+    }
   }
 
   Future<void> _syncLocalApps(BuildContext context) async {

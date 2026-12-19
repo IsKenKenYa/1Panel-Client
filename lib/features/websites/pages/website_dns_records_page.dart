@@ -438,13 +438,25 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
         if (value.isEmpty) return;
         final ttlText = _ttlController.text.trim();
         final ttl = ttlText.isEmpty ? null : int.tryParse(ttlText);
-        if (ttlText.isNotEmpty && ttl == null) return;
+        if (ttlText.isNotEmpty && (ttl == null || ttl < 0)) {
+          SnackBarUtils.showInfo(
+            context,
+            'TTL must be a non-negative integer',
+          );
+          return;
+        }
         final priorityText = _priorityController.text.trim();
         final priority =
             _type == 'MX' && priorityText.isNotEmpty
                 ? int.tryParse(priorityText)
                 : null;
-        if (_type == 'MX' && priorityText.isNotEmpty && priority == null) {
+        if (_type == 'MX' &&
+            priorityText.isNotEmpty &&
+            (priority == null || priority < 0)) {
+          SnackBarUtils.showInfo(
+            context,
+            'MX priority must be a non-negative integer',
+          );
           return;
         }
         Navigator.of(context).pop(

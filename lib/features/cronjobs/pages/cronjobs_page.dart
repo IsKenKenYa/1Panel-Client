@@ -1,11 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
+import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
-import 'package:onepanel_client/shared/widgets/module_search_field.dart';
+import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/cronjob_form_response_models.dart';
 import 'package:onepanel_client/data/models/cronjob_list_models.dart';
 import 'package:onepanel_client/data/models/cronjob_form_args.dart';
 import 'package:onepanel_client/features/cronjobs/models/cronjob_records_args.dart';
@@ -14,8 +19,6 @@ import 'package:onepanel_client/features/cronjobs/widgets/cronjob_card_widget.da
 import 'package:onepanel_client/shared/group/widgets/group_selector_sheet_widget.dart';
 import 'package:onepanel_client/shared/mixins/server_aware_page_mixin.dart';
 import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
-import 'package:onepanel_client/shared/widgets/operations/async_state_page_body_widget.dart';
-import 'package:onepanel_client/shared/widgets/operations/confirm_action_sheet_widget.dart';
 import 'package:provider/provider.dart';
 
 class CronjobsPage extends StatefulWidget {
@@ -28,6 +31,7 @@ class CronjobsPage extends StatefulWidget {
 class _CronjobsPageState extends State<CronjobsPage>
     with ServerAwarePageMixin {
   late final TextEditingController _searchController;
+  List<String> _importWarnings = const <String>[];
 
   @override
   void initState() {
@@ -59,6 +63,11 @@ class _CronjobsPageState extends State<CronjobsPage>
           onServerChanged: () =>
               context.read<CronjobsProvider>().load(forceRefresh: true),
           actions: <Widget>[
+            IconButton(
+              onPressed: () => _openImportDialog(provider),
+              icon: const Icon(Icons.upload_file_outlined),
+              tooltip: l10n.cronjobsImportAction,
+            ),
             IconButton(
               onPressed: () => _pickGroupFilter(provider),
               icon: const Icon(Icons.folder_outlined),
@@ -105,6 +114,10 @@ class _CronjobsPageState extends State<CronjobsPage>
                           onSelected: (_) => _pickGroupFilter(provider),
                         ),
                       ),
+                      if (_importWarnings.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 12),
+                        _buildImportWarningsBanner(context),
+                      ],
                     ],
                   ),
                 ),
@@ -354,5 +367,133 @@ class _CronjobsPageState extends State<CronjobsPage>
     );
     if (!mounted) return;
     await context.read<CronjobsProvider>().load(forceRefresh: true);
+  }
+
+  Widget _buildImportWarningsBanner(BuildContext context) {
+    final l10n = context.l10n;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppDesignTokens.warning.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
+        border: Border.all(
+          color: AppDesignTokens.warning.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppDesignTokens.spacingSm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: AppDesignTokens.warning,
+              size: 20,
+            ),
+            const SizedBox(width: AppDesignTokens.spacingSm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.cronjobImportWarningsTitle,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
+                  for (final warning in _importWarnings)
+                    Text(
+                      '• $warning',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.commonClose,
+              onPressed: () =>
+                  setState(() => _importWarnings = const <String>[]),
+              icon: const Icon(Icons.close_rounded, size: 18),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openImportDialog(CronjobsProvider provider) async {
+    final l10n = context.l10n;
+    final jsonController = TextEditingController();
+    try {
+      final rawJson = await showAdaptiveFormPanel<String>(
+        context,
+        builder: (dialogContext) => AppFormPanel(
+          title: l10n.cronjobsImportAction,
+          confirmLabel: l10n.commonConfirm,
+          onConfirm: () async {
+            final text = jsonController.text.trim();
+            if (text.isEmpty) {
+              SnackBarUtils.showInfo(
+                dialogContext,
+                l10n.cronjobsImportInvalidJson,
+              );
+              return;
+            }
+            Navigator.of(dialogContext).pop(text);
+          },
+          content: TextField(
+            controller: jsonController,
+            minLines: 4,
+            maxLines: 8,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l10n.cronjobsImportJsonLabel,
+            ),
+          ),
+        ),
+      );
+      if (rawJson == null || !mounted) return;
+      final dynamic decoded = jsonDecode(rawJson);
+      final List<dynamic> list = decoded is List
+          ? decoded
+          : (decoded is Map && decoded['cronjobs'] is List
+              ? decoded['cronjobs'] as List<dynamic>
+              : throw const FormatException('invalid cronjobs json'));
+      final items = list
+          .whereType<Map>()
+          .map(
+            (entry) => CronjobTransItem.fromJson(
+              Map<String, dynamic>.from(entry),
+            ),
+          )
+          .toList(growable: false);
+      if (items.isEmpty) {
+        if (!mounted) return;
+        SnackBarUtils.showError(context, l10n.cronjobsImportInvalidJson);
+        return;
+      }
+      final api = await ApiClientManager.instance.getCronjobApi();
+      final response = await api.importCronjobs(
+        CronjobImportRequest(cronjobs: items),
+      );
+      if (!mounted) return;
+      final warnings = response.data?.warnings ?? const <String>[];
+      setState(() => _importWarnings = warnings);
+      if (warnings.isEmpty) {
+        SnackBarUtils.showSuccess(context, l10n.cronjobsImportSuccess);
+      } else {
+        SnackBarUtils.showInfo(context, l10n.cronjobImportWarningsTitle);
+      }
+      await provider.load(forceRefresh: true);
+    } on FormatException {
+      if (mounted) {
+        SnackBarUtils.showError(context, l10n.cronjobsImportInvalidJson);
+      }
+    } catch (e) {
+      if (mounted) {
+        SnackBarUtils.showError(context, ErrorMessageUtils.userFacingMessage(e));
+      }
+    } finally {
+      jsonController.dispose();
+    }
   }
 }

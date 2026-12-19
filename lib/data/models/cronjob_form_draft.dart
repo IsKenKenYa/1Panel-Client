@@ -80,6 +80,7 @@ class CronjobFormDraft extends Equatable {
     this.timeoutValue = 3600,
     this.timeoutUnit = 's',
     this.ignoreErr = false,
+    this.compressType = 'tar.gz',
     this.secret = '',
     this.argItems = const <String>[],
     this.alertEnabled = false,
@@ -119,6 +120,7 @@ class CronjobFormDraft extends Equatable {
   final int timeoutValue;
   final String timeoutUnit;
   final bool ignoreErr;
+  final String compressType;
   final String secret;
   final List<String> argItems;
   final bool alertEnabled;
@@ -162,6 +164,7 @@ class CronjobFormDraft extends Equatable {
     int? timeoutValue,
     String? timeoutUnit,
     bool? ignoreErr,
+    String? compressType,
     String? secret,
     List<String>? argItems,
     bool? alertEnabled,
@@ -203,6 +206,7 @@ class CronjobFormDraft extends Equatable {
       timeoutValue: timeoutValue ?? this.timeoutValue,
       timeoutUnit: timeoutUnit ?? this.timeoutUnit,
       ignoreErr: ignoreErr ?? this.ignoreErr,
+      compressType: compressType ?? this.compressType,
       secret: secret ?? this.secret,
       argItems: argItems ?? this.argItems,
       alertEnabled: alertEnabled ?? this.alertEnabled,
@@ -245,6 +249,7 @@ class CronjobFormDraft extends Equatable {
         timeoutValue,
         timeoutUnit,
         ignoreErr,
+        compressType,
         secret,
         argItems,
         alertEnabled,

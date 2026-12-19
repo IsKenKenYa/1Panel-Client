@@ -14855,4 +14855,175 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get websitesBatchPhpNoRuntimes => 'No PHP runtimes available';
+
+  @override
+  String get hostNetworkTopologyView => 'Topology';
+
+  @override
+  String get hostNetworkListView => 'List';
+
+  @override
+  String get hostNetworkTopologySearchHint =>
+      'Search interfaces, IPs, CIDRs or gateways';
+
+  @override
+  String get hostNetworkTopologyEmpty => 'No matching network nodes';
+
+  @override
+  String get hostNetworkStatusManagedApplied => 'Managed · Applied';
+
+  @override
+  String get hostNetworkStatusManagedPending => 'Managed · Pending';
+
+  @override
+  String get hostNetworkStatusEditable => 'Editable';
+
+  @override
+  String get hostNetworkStatusReadOnly => 'Read-only';
+
+  @override
+  String get hostNetworkAutoFill => 'Auto-fill';
+
+  @override
+  String get hostNetworkRiskWarning =>
+      'Changing network addresses or routes may interrupt the active connection. Verify the interface name and OS persistence status.';
+
+  @override
+  String hostNetworkBatchCheckSummary(
+    int reachable,
+    int unreachable,
+    int skipped,
+    int failed,
+  ) {
+    return 'Done: $reachable reachable, $unreachable unreachable, $skipped skipped, $failed failed';
+  }
+
+  @override
+  String get databaseMysqlCheckPassword => 'Check affected apps';
+
+  @override
+  String get databaseMysqlNoAffectedApps =>
+      'No apps are affected by changing this password';
+
+  @override
+  String get databaseMysqlHostLabel => 'Host';
+
+  @override
+  String get websitesFavoritesOnly => 'Favorites only';
+
+  @override
+  String websitesSslExpireBadge(String date) {
+    return 'HTTPS $date';
+  }
+
+  @override
+  String get websitesSslExpiredBadge => 'SSL expired';
+
+  @override
+  String get websitesDnsRecordsAction => 'DNS Records';
+
+  @override
+  String get aiAccountsFilterAllTypes => 'All types';
+
+  @override
+  String get aiAccountsFilterAllAuth => 'All auth';
+
+  @override
+  String get aiAccountsTypeLabel => 'Account type';
+
+  @override
+  String get aiAccountsAuthModeLabel => 'Auth mode';
+
+  @override
+  String get aiAccountsModelsLabel => 'Models (one per line)';
+
+  @override
+  String get aiAccountsVerifyModelLabel => 'Verify model';
+
+  @override
+  String get aiAccountsModelPoolAction => 'Manage models';
+
+  @override
+  String get aiOllamaDescriptionLabel => 'Description (max 256 chars)';
+
+  @override
+  String get aiOllamaDescriptionEdit => 'Edit description';
+
+  @override
+  String get aiOllamaDescriptionTooLong =>
+      'Description cannot exceed 256 characters';
+
+  @override
+  String get aiGpuSharedMemory => 'Shared memory';
+
+  @override
+  String get aiGpuRoceAddresses => 'RoCE addresses';
+
+  @override
+  String get aiGpuVendorWarnings => 'Vendor warnings';
+
+  @override
+  String get cronjobFormCompressTypeLabel => 'Compression';
+
+  @override
+  String get cronjobImportWarningsTitle => 'Import completed with warnings';
+
+  @override
+  String get cronjobsImportAction => 'Import cronjobs';
+
+  @override
+  String get cronjobsImportJsonLabel => 'JSON cronjob array';
+
+  @override
+  String get cronjobsImportInvalidJson => 'Enter a valid cronjob JSON array';
+
+  @override
+  String get cronjobsImportSuccess => 'Cronjobs imported successfully';
+
+  @override
+  String get fileShareCreateAction => 'Create share';
+
+  @override
+  String get fileSharePathLabel => 'File or directory path';
+
+  @override
+  String get fileShareResolveAction => 'Resolve symlink target';
+
+  @override
+  String fileShareResolvedTarget(String target) {
+    return 'Resolved target: $target';
+  }
+
+  @override
+  String get fileShareResolveFailed => 'Failed to resolve target path';
+
+  @override
+  String get appStoreSyncStore => 'Sync store';
+
+  @override
+  String get appStoreSyncStoreSuccess => 'App store sync submitted';
+
+  @override
+  String get appStoreSyncStoreFailed => 'App store sync failed';
+
+  @override
+  String get containerSortByLabel => 'Sort by';
+
+  @override
+  String get containerSortCreatedAt => 'Created';
+
+  @override
+  String get containerSortName => 'Name';
+
+  @override
+  String get containerSortState => 'State';
+
+  @override
+  String get toolboxDiskDepsMissingTitle => 'Missing partition dependencies';
+
+  @override
+  String get toolboxDiskDepsReadyTitle => 'Partition dependencies ready';
+
+  @override
+  String get toolboxClamScanUnavailable => 'Scan unavailable';
 }

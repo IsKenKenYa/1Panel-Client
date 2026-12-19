@@ -39,6 +39,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
   bool _selectionMode = false;
   String? _typeFilter;
   int? _groupFilterId;
+  bool _favoritesOnly = false;
   int? _lastSelectedIndex;
 
   @override
@@ -82,6 +83,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
     _lastSelectedIndex = null;
     _typeFilter = null;
     _groupFilterId = null;
+    _favoritesOnly = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<WebsitesProvider>().onServerChanged();
@@ -174,6 +176,12 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
             );
           }
 
+          final visibleWebsites = _favoritesOnly
+              ? data.websites
+                  .where((item) => item.favorite == true)
+                  .toList(growable: false)
+              : data.websites;
+
           return PartialErrorToastListener(
             errorMessage: data.error != null
                 ? l10n.websitesLoadFailedMessage(data.error!)
@@ -187,8 +195,9 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                 child: ListView.separated(
                   padding: AppDesignTokens.cardPadding +
                       shellListBottomPadding(context),
-                  itemCount:
-                      data.websites.isEmpty ? 3 : data.websites.length + 2,
+                  itemCount: visibleWebsites.isEmpty
+                      ? 3
+                      : visibleWebsites.length + 2,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
@@ -260,9 +269,13 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                           );
                     },
                     onBatchChangePhp: () => _batchChangePhp(context),
+                    favoritesOnly: _favoritesOnly,
+                    onFavoritesOnlyChanged: (value) {
+                      setState(() => _favoritesOnly = value);
+                    },
                   );
                 }
-                if (data.websites.isEmpty) {
+                if (visibleWebsites.isEmpty) {
                   return ModuleEmptyStateWidget(
                     icon: Icons.language_outlined,
                     title: l10n.websitesEmptyTitle,
@@ -270,13 +283,14 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                   );
                 }
                 final websiteIndex = index - 2;
-                final website = data.websites[websiteIndex];
+                final website = visibleWebsites[websiteIndex];
                 final id = website.id;
                 final selected = id != null && _selection.isSelected(id);
                 final isCustomSort = data.orderBy == 'sort_order' &&
                     data.query.isEmpty &&
                     data.typeFilter == null &&
-                    data.groupFilterId == null;
+                    data.groupFilterId == null &&
+                    !_favoritesOnly;
                 
                 final isDesktop = PlatformUtils.isDesktop(context);
 
@@ -285,8 +299,8 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                   selectionMode: _selectionMode,
                   selected: selected,
                   canMoveUp: isCustomSort && websiteIndex > 0,
-                  canMoveDown:
-                      isCustomSort && websiteIndex < data.websites.length - 1,
+                  canMoveDown: isCustomSort &&
+                      websiteIndex < visibleWebsites.length - 1,
                   onTap: () {
                     if (isDesktop) {
                       // Desktop: Ctrl+click toggles individual items, Shift+click selects ranges.
@@ -303,7 +317,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                           }
                           _lastSelectedIndex = index - 2;
                         } else if (isShiftPressed) {
-                          _handleSelectRange(index - 2, data.websites);
+                          _handleSelectRange(index - 2, visibleWebsites);
                         } else {
                           _selection.clear();
                           _selection.select(id);

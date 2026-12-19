@@ -98,7 +98,10 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
                         const SizedBox(height: AppDesignTokens.spacingMd),
                         if (widget.item.scope == DatabaseScope.mysql) ...[
                           DatabaseUserListCardWidget(
+                            item: widget.item,
                             users: state.users,
+                            onCheckPassword: (user) =>
+                                _checkMysqlPassword(context, provider, user),
                             onChangePassword: (user) =>
                                 _changePassword(context, provider, user),
                             onDelete: (user) =>
@@ -174,6 +177,35 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
         setState(() => _privilegeSuperUser = _bindSuperUser);
       }
     }
+  }
+
+  Future<void> _checkMysqlPassword(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+    Map<String, dynamic> user,
+  ) async {
+    final l10n = context.l10n;
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final host = user['host']?.toString() ?? '%';
+    final affected = await provider.checkMysqlUserPassword(
+      user: user,
+      newHost: host,
+    );
+    if (!context.mounted) return;
+    if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+      return;
+    }
+    if (affected.isEmpty) {
+      SnackBarUtils.showSuccess(context, l10n.databaseMysqlNoAffectedApps);
+      return;
+    }
+    SnackBarUtils.showInfo(
+      context,
+      isZh
+          ? '受影响应用：${affected.join(', ')}'
+          : 'Affected apps: ${affected.join(', ')}',
+    );
   }
 
   Future<void> _changePassword(

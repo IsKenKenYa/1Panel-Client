@@ -6353,5 +6353,75 @@
   "websitesBatchPhpNoRuntimes": "No PHP runtimes available",
   "@websitesBatchPhpNoRuntimes": {
     "description": "Shown when no PHP runtimes are available for batch switch"
-  }
+  },
+  "hostNetworkTopologyView": "Topology",
+  "hostNetworkListView": "List",
+  "hostNetworkTopologySearchHint": "Search interfaces, IPs, CIDRs or gateways",
+  "hostNetworkTopologyEmpty": "No matching network nodes",
+  "hostNetworkStatusManagedApplied": "Managed · Applied",
+  "hostNetworkStatusManagedPending": "Managed · Pending",
+  "hostNetworkStatusEditable": "Editable",
+  "hostNetworkStatusReadOnly": "Read-only",
+  "hostNetworkAutoFill": "Auto-fill",
+  "hostNetworkRiskWarning": "Changing network addresses or routes may interrupt the active connection. Verify the interface name and OS persistence status.",
+  "hostNetworkBatchCheckSummary": "Done: {reachable} reachable, {unreachable} unreachable, {skipped} skipped, {failed} failed",
+  "@hostNetworkBatchCheckSummary": {
+    "placeholders": {
+      "reachable": { "type": "int" },
+      "unreachable": { "type": "int" },
+      "skipped": { "type": "int" },
+      "failed": { "type": "int" }
+    }
+  },
+  "databaseMysqlCheckPassword": "Check affected apps",
+  "databaseMysqlNoAffectedApps": "No apps are affected by changing this password",
+  "databaseMysqlHostLabel": "Host",
+  "websitesFavoritesOnly": "Favorites only",
+  "websitesSslExpireBadge": "HTTPS {date}",
+  "@websitesSslExpireBadge": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "websitesSslExpiredBadge": "SSL expired",
+  "websitesDnsRecordsAction": "DNS Records",
+  "aiAccountsFilterAllTypes": "All types",
+  "aiAccountsFilterAllAuth": "All auth",
+  "aiAccountsTypeLabel": "Account type",
+  "aiAccountsAuthModeLabel": "Auth mode",
+  "aiAccountsModelsLabel": "Models (one per line)",
+  "aiAccountsVerifyModelLabel": "Verify model",
+  "aiAccountsModelPoolAction": "Manage models",
+  "aiOllamaDescriptionLabel": "Description (max 256 chars)",
+  "aiOllamaDescriptionEdit": "Edit description",
+  "aiOllamaDescriptionTooLong": "Description cannot exceed 256 characters",
+  "aiGpuSharedMemory": "Shared memory",
+  "aiGpuRoceAddresses": "RoCE addresses",
+  "aiGpuVendorWarnings": "Vendor warnings",
+  "cronjobFormCompressTypeLabel": "Compression",
+  "cronjobImportWarningsTitle": "Import completed with warnings",
+  "cronjobsImportAction": "Import cronjobs",
+  "cronjobsImportJsonLabel": "JSON cronjob array",
+  "cronjobsImportInvalidJson": "Enter a valid cronjob JSON array",
+  "cronjobsImportSuccess": "Cronjobs imported successfully",
+  "fileShareCreateAction": "Create share",
+  "fileSharePathLabel": "File or directory path",
+  "fileShareResolveAction": "Resolve symlink target",
+  "fileShareResolvedTarget": "Resolved target: {target}",
+  "@fileShareResolvedTarget": {
+    "placeholders": {
+      "target": { "type": "String" }
+    }
+  },
+  "fileShareResolveFailed": "Failed to resolve target path",
+  "appStoreSyncStore": "Sync store",
+  "appStoreSyncStoreSuccess": "App store sync submitted",
+  "appStoreSyncStoreFailed": "App store sync failed",
+  "containerSortByLabel": "Sort by",
+  "containerSortCreatedAt": "Created",
+  "containerSortName": "Name",
+  "containerSortState": "State",
+  "toolboxDiskDepsMissingTitle": "Missing partition dependencies",
+  "toolboxDiskDepsReadyTitle": "Partition dependencies ready",
+  "toolboxClamScanUnavailable": "Scan unavailable"
 }

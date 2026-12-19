@@ -4,6 +4,7 @@ import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/data/models/ai/agent_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
+import 'package:onepanel_client/features/ai/pages/ai_account_models_page.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -18,6 +19,8 @@ class AIAgentAccountsWidget extends StatefulWidget {
 
 class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
   final TextEditingController _searchController = TextEditingController();
+  String _accountTypeFilter = '';
+  String _authModeFilter = '';
 
   @override
   void dispose() {
@@ -33,6 +36,29 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
 
     return Consumer<AgentsProvider>(
       builder: (context, provider, _) {
+        final accountTypes = provider.accounts
+            .map((e) => e.accountType)
+            .where((s) => s.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+        final authModes = provider.accounts
+            .map((e) => e.authMode)
+            .where((s) => s.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+        final visibleAccounts = provider.accounts.where((item) {
+          if (_accountTypeFilter.isNotEmpty &&
+              item.accountType != _accountTypeFilter) {
+            return false;
+          }
+          if (_authModeFilter.isNotEmpty && item.authMode != _authModeFilter) {
+            return false;
+          }
+          return true;
+        }).toList(growable: false);
+
         return AdaptiveWidthContainer(
           maxWidth: spec.contentMaxWidth,
           padding: EdgeInsets.fromLTRB(
@@ -100,6 +126,48 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                             ),
                     ),
                   ),
+                  if (accountTypes.isNotEmpty)
+                    SizedBox(
+                      width: 180,
+                      child: DropdownButtonFormField<String>(
+                        key: ValueKey<String>('type-$_accountTypeFilter'),
+                        initialValue: _accountTypeFilter,
+                        decoration: InputDecoration(
+                          labelText: l10n.aiAccountsTypeLabel,
+                        ),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem(
+                            value: '',
+                            child: Text(l10n.aiAccountsFilterAllTypes),
+                          ),
+                          for (final t in accountTypes)
+                            DropdownMenuItem(value: t, child: Text(t)),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _accountTypeFilter = value ?? ''),
+                      ),
+                    ),
+                  if (authModes.isNotEmpty)
+                    SizedBox(
+                      width: 180,
+                      child: DropdownButtonFormField<String>(
+                        key: ValueKey<String>('auth-$_authModeFilter'),
+                        initialValue: _authModeFilter,
+                        decoration: InputDecoration(
+                          labelText: l10n.aiAccountsAuthModeLabel,
+                        ),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem(
+                            value: '',
+                            child: Text(l10n.aiAccountsFilterAllAuth),
+                          ),
+                          for (final m in authModes)
+                            DropdownMenuItem(value: m, child: Text(m)),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _authModeFilter = value ?? ''),
+                      ),
+                    ),
                   FilledButton.icon(
                     onPressed: () => _showAccountDialog(context),
                     icon: const Icon(Icons.add_outlined, size: 18),
@@ -124,7 +192,7 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                         linesPerCard: 2,
                         padding: EdgeInsets.zero,
                       )
-                    : provider.accounts.isEmpty
+                    : visibleAccounts.isEmpty
                         ? ModuleEmptyStateWidget(
                             icon: Icons.key_outlined,
                             title: l10n.commonEmpty,
@@ -139,14 +207,14 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                         : SectionCard(
                             padding: EdgeInsets.zero,
                             child: ListView.separated(
-                              itemCount: provider.accounts.length,
+                              itemCount: visibleAccounts.length,
                               separatorBuilder: (_, _) => Divider(
                                 height: 1,
                                 color: scheme.outlineVariant
                                     .withValues(alpha: 0.45),
                               ),
                               itemBuilder: (context, index) {
-                                final item = provider.accounts[index];
+                                final item = visibleAccounts[index];
                                 final statusLower = item.status.toLowerCase();
                                 final isVerified = item.isVerified;
                                 final verifiedColor = isVerified
@@ -165,8 +233,15 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                                 return ExpressiveRow(
                                   leadingIcon: Icons.vpn_key_outlined,
                                   title: item.name,
-                                  subtitle:
-                                      '${item.providerName} · ${item.apiType}',
+                                  subtitle: <String>[
+                                    item.providerName,
+                                    item.apiType,
+                                    if (item.accountType.isNotEmpty)
+                                      item.accountType,
+                                    if (item.authMode.isNotEmpty) item.authMode,
+                                    if (item.models.isNotEmpty)
+                                      '${item.models.length} models',
+                                  ].join(' · '),
                                   trailing: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -198,6 +273,12 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                                         ),
                                         itemBuilder: (_) =>
                                             <PopupMenuEntry<String>>[
+                                          PopupMenuItem<String>(
+                                            value: 'models',
+                                            child: Text(
+                                              l10n.aiAccountsModelPoolAction,
+                                            ),
+                                          ),
                                           PopupMenuItem<String>(
                                             value: 'verify',
                                             child: Text(l10n.aiAgentsVerify),
@@ -255,6 +336,21 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
     String action,
   ) async {
     final l10n = context.l10n;
+
+    if (action == 'models') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChangeNotifierProvider<AgentsProvider>.value(
+            value: provider,
+            child: AiAccountModelsPage(
+              accountId: item.id,
+              accountName: item.name,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
 
     if (action == 'edit') {
       await _showAccountDialog(context, account: item);

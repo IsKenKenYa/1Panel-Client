@@ -27966,6 +27966,323 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No PHP runtimes available'**
   String get websitesBatchPhpNoRuntimes;
+
+  /// No description provided for @hostNetworkTopologyView.
+  ///
+  /// In en, this message translates to:
+  /// **'Topology'**
+  String get hostNetworkTopologyView;
+
+  /// No description provided for @hostNetworkListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get hostNetworkListView;
+
+  /// No description provided for @hostNetworkTopologySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search interfaces, IPs, CIDRs or gateways'**
+  String get hostNetworkTopologySearchHint;
+
+  /// No description provided for @hostNetworkTopologyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching network nodes'**
+  String get hostNetworkTopologyEmpty;
+
+  /// No description provided for @hostNetworkStatusManagedApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed · Applied'**
+  String get hostNetworkStatusManagedApplied;
+
+  /// No description provided for @hostNetworkStatusManagedPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed · Pending'**
+  String get hostNetworkStatusManagedPending;
+
+  /// No description provided for @hostNetworkStatusEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'Editable'**
+  String get hostNetworkStatusEditable;
+
+  /// No description provided for @hostNetworkStatusReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get hostNetworkStatusReadOnly;
+
+  /// No description provided for @hostNetworkAutoFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-fill'**
+  String get hostNetworkAutoFill;
+
+  /// No description provided for @hostNetworkRiskWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing network addresses or routes may interrupt the active connection. Verify the interface name and OS persistence status.'**
+  String get hostNetworkRiskWarning;
+
+  /// No description provided for @hostNetworkBatchCheckSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {reachable} reachable, {unreachable} unreachable, {skipped} skipped, {failed} failed'**
+  String hostNetworkBatchCheckSummary(
+    int reachable,
+    int unreachable,
+    int skipped,
+    int failed,
+  );
+
+  /// No description provided for @databaseMysqlCheckPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Check affected apps'**
+  String get databaseMysqlCheckPassword;
+
+  /// No description provided for @databaseMysqlNoAffectedApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps are affected by changing this password'**
+  String get databaseMysqlNoAffectedApps;
+
+  /// No description provided for @databaseMysqlHostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get databaseMysqlHostLabel;
+
+  /// No description provided for @websitesFavoritesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites only'**
+  String get websitesFavoritesOnly;
+
+  /// No description provided for @websitesSslExpireBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS {date}'**
+  String websitesSslExpireBadge(String date);
+
+  /// No description provided for @websitesSslExpiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SSL expired'**
+  String get websitesSslExpiredBadge;
+
+  /// No description provided for @websitesDnsRecordsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS Records'**
+  String get websitesDnsRecordsAction;
+
+  /// No description provided for @aiAccountsFilterAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get aiAccountsFilterAllTypes;
+
+  /// No description provided for @aiAccountsFilterAllAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'All auth'**
+  String get aiAccountsFilterAllAuth;
+
+  /// No description provided for @aiAccountsTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get aiAccountsTypeLabel;
+
+  /// No description provided for @aiAccountsAuthModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth mode'**
+  String get aiAccountsAuthModeLabel;
+
+  /// No description provided for @aiAccountsModelsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Models (one per line)'**
+  String get aiAccountsModelsLabel;
+
+  /// No description provided for @aiAccountsVerifyModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify model'**
+  String get aiAccountsVerifyModelLabel;
+
+  /// No description provided for @aiAccountsModelPoolAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage models'**
+  String get aiAccountsModelPoolAction;
+
+  /// No description provided for @aiOllamaDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (max 256 chars)'**
+  String get aiOllamaDescriptionLabel;
+
+  /// No description provided for @aiOllamaDescriptionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit description'**
+  String get aiOllamaDescriptionEdit;
+
+  /// No description provided for @aiOllamaDescriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Description cannot exceed 256 characters'**
+  String get aiOllamaDescriptionTooLong;
+
+  /// No description provided for @aiGpuSharedMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared memory'**
+  String get aiGpuSharedMemory;
+
+  /// No description provided for @aiGpuRoceAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'RoCE addresses'**
+  String get aiGpuRoceAddresses;
+
+  /// No description provided for @aiGpuVendorWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor warnings'**
+  String get aiGpuVendorWarnings;
+
+  /// No description provided for @cronjobFormCompressTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Compression'**
+  String get cronjobFormCompressTypeLabel;
+
+  /// No description provided for @cronjobImportWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import completed with warnings'**
+  String get cronjobImportWarningsTitle;
+
+  /// No description provided for @cronjobsImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cronjobs'**
+  String get cronjobsImportAction;
+
+  /// No description provided for @cronjobsImportJsonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON cronjob array'**
+  String get cronjobsImportJsonLabel;
+
+  /// No description provided for @cronjobsImportInvalidJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid cronjob JSON array'**
+  String get cronjobsImportInvalidJson;
+
+  /// No description provided for @cronjobsImportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cronjobs imported successfully'**
+  String get cronjobsImportSuccess;
+
+  /// No description provided for @fileShareCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create share'**
+  String get fileShareCreateAction;
+
+  /// No description provided for @fileSharePathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'File or directory path'**
+  String get fileSharePathLabel;
+
+  /// No description provided for @fileShareResolveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve symlink target'**
+  String get fileShareResolveAction;
+
+  /// No description provided for @fileShareResolvedTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved target: {target}'**
+  String fileShareResolvedTarget(String target);
+
+  /// No description provided for @fileShareResolveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to resolve target path'**
+  String get fileShareResolveFailed;
+
+  /// No description provided for @appStoreSyncStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync store'**
+  String get appStoreSyncStore;
+
+  /// No description provided for @appStoreSyncStoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'App store sync submitted'**
+  String get appStoreSyncStoreSuccess;
+
+  /// No description provided for @appStoreSyncStoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'App store sync failed'**
+  String get appStoreSyncStoreFailed;
+
+  /// No description provided for @containerSortByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get containerSortByLabel;
+
+  /// No description provided for @containerSortCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get containerSortCreatedAt;
+
+  /// No description provided for @containerSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get containerSortName;
+
+  /// No description provided for @containerSortState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get containerSortState;
+
+  /// No description provided for @toolboxDiskDepsMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing partition dependencies'**
+  String get toolboxDiskDepsMissingTitle;
+
+  /// No description provided for @toolboxDiskDepsReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partition dependencies ready'**
+  String get toolboxDiskDepsReadyTitle;
+
+  /// No description provided for @toolboxClamScanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan unavailable'**
+  String get toolboxClamScanUnavailable;
 }
 
 class _AppLocalizationsDelegate

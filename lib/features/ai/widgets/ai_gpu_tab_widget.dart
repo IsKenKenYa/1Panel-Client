@@ -170,8 +170,58 @@ class _AIGpuTabWidgetState extends State<AIGpuTabWidget> {
           _MetricLine(
             label: l10n.aiPerformanceState,
             value: gpu.performanceState ?? '-',
-            isLast: true,
+            isLast: gpu.sharedMemory != true &&
+                gpu.roceAddresses.isEmpty &&
+                gpu.vendorWarnings.isEmpty,
           ),
+          if (gpu.sharedMemory == true)
+            _MetricLine(
+              label: l10n.aiGpuSharedMemory,
+              value: l10n.commonYes,
+              isLast:
+                  gpu.roceAddresses.isEmpty && gpu.vendorWarnings.isEmpty,
+            ),
+          if (gpu.roceAddresses.isNotEmpty)
+            _MetricLine(
+              label: l10n.aiGpuRoceAddresses,
+              value: gpu.roceAddresses
+                  .map(
+                    (addr) => addr.interfaceName.isNotEmpty
+                        ? '${addr.interfaceName}: ${addr.ip}'
+                        : addr.ip,
+                  )
+                  .join(', '),
+              isLast: gpu.vendorWarnings.isEmpty,
+            ),
+          if (gpu.vendorWarnings.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppDesignTokens.spacingSm),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppDesignTokens.warning.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppDesignTokens.radiusSm),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppDesignTokens.spacingXs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.aiGpuVendorWarnings,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: AppDesignTokens.warning,
+                            ),
+                      ),
+                      for (final entry in gpu.vendorWarnings.entries)
+                        Text(
+                          '${entry.key}: ${entry.value.join('; ')}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -163,6 +163,8 @@ class _CronjobFormPageState extends State<CronjobFormPage> {
                     ignoreAppIDs: provider.draft.ignoreAppIDs,
                     sourceAccountItems: provider.draft.sourceAccountItems,
                     downloadAccountID: provider.draft.downloadAccountID,
+                    compressType: provider.draft.compressType,
+                    onCompressTypeChanged: provider.updateCompressType,
                     secret: provider.draft.secret,
                     argItems: provider.draft.argItems,
                     onBackupTypeChanged: provider.updateBackupType,

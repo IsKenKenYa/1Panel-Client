@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/ai_models.dart';
+import 'package:onepanel_client/data/repositories/ai_repository.dart';
 import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_ollama_tab_actions.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
@@ -286,32 +288,84 @@ class _AIOllamaTabWidgetState extends State<AIOllamaTabWidget> {
         color: AppDesignTokens.accentIndigo,
       ),
       title: modelName,
-      subtitle: Wrap(
-        spacing: 6,
-        runSpacing: 6,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if ((model.size ?? '').trim().isNotEmpty)
-            StatusLabelWidget(
-              label: model.size!,
-              color: scheme.onSecondaryContainer,
-              backgroundColor: scheme.secondaryContainer,
-              radius: AppDesignTokens.radiusSm,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            ),
-          if ((model.modified ?? '').trim().isNotEmpty)
-            Text(
-              model.modified!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              if ((model.size ?? '').trim().isNotEmpty)
+                StatusLabelWidget(
+                  label: model.size!,
+                  color: scheme.onSecondaryContainer,
+                  backgroundColor: scheme.secondaryContainer,
+                  radius: AppDesignTokens.radiusSm,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                ),
+              if ((model.modified ?? '').trim().isNotEmpty)
+                Text(
+                  model.modified!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+            ],
+          ),
+          if ((model.description ?? '').trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                model.description!.trim(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+              ),
             ),
         ],
       ),
       trailing: PopupMenuButton<String>(
         tooltip: l10n.commonActionsMenu(modelName),
-        onSelected: (value) {
-          if (value == 'load') {
+        onSelected: (value) async {
+          if (value == 'editDesc' && modelId > 0) {
+            final next = await showAppTextInputDialog(
+              context,
+              title: l10n.aiOllamaDescriptionEdit,
+              labelText: l10n.aiOllamaDescriptionLabel,
+              initialValue: model.description ?? '',
+              maxLines: 3,
+              allowEmpty: true,
+            );
+            if (next == null || !context.mounted) return;
+            final trimmed = next.trim();
+            if (trimmed.length > 256) {
+              SnackBarUtils.showError(
+                context,
+                l10n.aiOllamaDescriptionTooLong,
+              );
+              return;
+            }
+            try {
+              final api = await AIRepository().getApi();
+              await api.updateOllamaModelDescription(
+                OllamaModelDescriptionUpdateReq(
+                  id: modelId,
+                  description: trimmed,
+                ),
+              );
+              if (!context.mounted) return;
+              SnackBarUtils.showSuccess(context, l10n.commonSaveSuccess);
+              await provider.syncOllamaModels();
+            } catch (e) {
+              if (context.mounted) {
+                SnackBarUtils.showError(context, '$e');
+              }
+            }
+          } else if (value == 'load') {
             AIOllamaTabActions.runAction(
               context,
               provider,
@@ -334,6 +388,11 @@ class _AIOllamaTabWidgetState extends State<AIOllamaTabWidget> {
           }
         },
         itemBuilder: (_) => [
+          if (modelId > 0)
+            PopupMenuItem(
+              value: 'editDesc',
+              child: Text(l10n.aiOllamaDescriptionEdit),
+            ),
           PopupMenuItem(value: 'load', child: Text(l10n.commonLoad)),
           PopupMenuItem(value: 'close', child: Text(l10n.commonClose)),
           PopupMenuItem(value: 'recreate', child: Text(l10n.aiModelRecreate)),

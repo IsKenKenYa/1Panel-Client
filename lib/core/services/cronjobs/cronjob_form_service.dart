@@ -186,6 +186,8 @@ class CronjobFormService {
       timeoutValue: _timeoutValue(response.timeout),
       timeoutUnit: _timeoutUnit(response.timeout),
       ignoreErr: response.ignoreErr,
+      compressType:
+          response.compressType.isEmpty ? 'tar.gz' : response.compressType,
       secret: response.secret,
       argItems: _splitCsv(response.args),
       alertEnabled: response.alertCount > 0,
@@ -236,6 +238,8 @@ class CronjobFormService {
       retryTimes: draft.retryTimes,
       timeout: _timeoutToSeconds(draft.timeoutValue, draft.timeoutUnit),
       ignoreErr: draft.ignoreErr,
+      compressType:
+          _requiresBackupAccounts(draft.resolvedType) ? draft.compressType : '',
       secret: draft.secret.trim(),
       args: draft.argItems.join(','),
       alertCount: draft.alertEnabled ? draft.alertCount : 0,

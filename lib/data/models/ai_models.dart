@@ -361,6 +361,9 @@ class GpuInfo {
   final String? powerUsage;
   final String? productName;
   final String? temperature;
+  final bool? sharedMemory;
+  final List<RoCEAddress> roceAddresses;
+  final Map<String, List<String>> vendorWarnings;
 
   GpuInfo({
     this.fanSpeed,
@@ -375,9 +378,22 @@ class GpuInfo {
     this.powerUsage,
     this.productName,
     this.temperature,
+    this.sharedMemory,
+    this.roceAddresses = const <RoCEAddress>[],
+    this.vendorWarnings = const <String, List<String>>{},
   });
 
   factory GpuInfo.fromJson(Map<String, dynamic> json) {
+    final rawVendorWarnings = json['vendorWarnings'];
+    final parsedVendorWarnings = <String, List<String>>{};
+    if (rawVendorWarnings is Map) {
+      rawVendorWarnings.forEach((key, value) {
+        if (value is List) {
+          parsedVendorWarnings[key.toString()] =
+              value.map((dynamic item) => item.toString()).toList();
+        }
+      });
+    }
     return GpuInfo(
       fanSpeed: json['fanSpeed'],
       gpuUtil: json['gpuUtil'],
@@ -391,6 +407,15 @@ class GpuInfo {
       powerUsage: json['powerUsage'],
       productName: json['productName'],
       temperature: json['temperature'],
+      sharedMemory: json['sharedMemory'] as bool?,
+      roceAddresses: (json['roceAddresses'] as List<dynamic>?)
+              ?.whereType<Map>()
+              .map(
+                (item) => RoCEAddress.fromJson(Map<String, dynamic>.from(item)),
+              )
+              .toList() ??
+          const <RoCEAddress>[],
+      vendorWarnings: parsedVendorWarnings,
     );
   }
 
@@ -408,6 +433,11 @@ class GpuInfo {
       if (powerUsage != null) 'powerUsage': powerUsage,
       if (productName != null) 'productName': productName,
       if (temperature != null) 'temperature': temperature,
+      if (sharedMemory != null) 'sharedMemory': sharedMemory,
+      if (roceAddresses.isNotEmpty)
+        'roceAddresses':
+            roceAddresses.map((RoCEAddress item) => item.toJson()).toList(),
+      if (vendorWarnings.isNotEmpty) 'vendorWarnings': vendorWarnings,
     };
   }
 }

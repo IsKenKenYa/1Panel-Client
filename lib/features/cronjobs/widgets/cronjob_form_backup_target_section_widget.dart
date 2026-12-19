@@ -26,6 +26,8 @@ class CronjobFormBackupTargetSectionWidget extends StatelessWidget {
     required this.ignoreAppIDs,
     required this.sourceAccountItems,
     required this.downloadAccountID,
+    this.compressType = 'tar.gz',
+    this.onCompressTypeChanged,
     required this.secret,
     required this.argItems,
     required this.onBackupTypeChanged,
@@ -56,6 +58,8 @@ class CronjobFormBackupTargetSectionWidget extends StatelessWidget {
   final List<int> ignoreAppIDs;
   final List<int> sourceAccountItems;
   final int? downloadAccountID;
+  final String compressType;
+  final ValueChanged<String>? onCompressTypeChanged;
   final String secret;
   final List<String> argItems;
   final ValueChanged<String> onBackupTypeChanged;
@@ -82,9 +86,31 @@ class CronjobFormBackupTargetSectionWidget extends StatelessWidget {
     List<String>? argItems,
   }) onPolicyChanged;
 
+  static const List<String> compressTypes = <String>[
+    'tar.gz',
+    'zip',
+    'gz',
+    'bz2',
+    'tar.bz2',
+    'tar',
+    'tgz',
+    'xz',
+    'tar.xz',
+    'rar',
+    '7z',
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final supportsCompression =
+        backupType == 'app' ||
+        backupType == 'website' ||
+        backupType == 'directory' ||
+        backupType == 'snapshot' ||
+        backupType == 'log';
+    final effectiveCompressType =
+        compressTypes.contains(compressType) ? compressType : 'tar.gz';
     return Column(
       children: <Widget>[
         DropdownButtonFormField<String>(
@@ -293,13 +319,37 @@ class CronjobFormBackupTargetSectionWidget extends StatelessWidget {
               .toList(growable: false),
           onChanged: (value) => onAccountsChanged(downloadAccountID: value),
         ),
-        const SizedBox(height: 12),
-        TextFormField(
-          key: ValueKey<String>('backup-secret-$secret'),
-          initialValue: secret,
-          onChanged: (value) => onPolicyChanged(secret: value),
-          decoration: InputDecoration(labelText: l10n.cronjobFormSecretLabel),
-        ),
+        if (supportsCompression && onCompressTypeChanged != null) ...<Widget>[
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            key: ValueKey<String>('backup-compress-type-$effectiveCompressType'),
+            initialValue: effectiveCompressType,
+            decoration: InputDecoration(
+              labelText: l10n.cronjobFormCompressTypeLabel,
+            ),
+            items: <DropdownMenuItem<String>>[
+              for (final format in compressTypes)
+                DropdownMenuItem<String>(
+                  value: format,
+                  child: Text(format),
+                ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                onCompressTypeChanged!(value);
+              }
+            },
+          ),
+        ],
+        if (!supportsCompression || effectiveCompressType == 'tar.gz') ...<Widget>[
+          const SizedBox(height: 12),
+          TextFormField(
+            key: ValueKey<String>('backup-secret-$secret'),
+            initialValue: secret,
+            onChanged: (value) => onPolicyChanged(secret: value),
+            decoration: InputDecoration(labelText: l10n.cronjobFormSecretLabel),
+          ),
+        ],
       ],
     );
   }

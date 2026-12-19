@@ -1,3 +1,5 @@
+import 'package:onepanel_client/core/network/api_client_manager.dart';
+import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/data/models/disk_management_models.dart';
 import 'package:onepanel_client/core/services/toolbox/toolbox_disk_service.dart';
 
@@ -10,19 +12,36 @@ class ToolboxDiskProvider extends ToolboxSnapshotProvider {
   final ToolboxDiskService _service;
 
   CompleteDiskInfo _diskInfo = const CompleteDiskInfo();
+  PartitionDependencies? _dependencies;
 
   CompleteDiskInfo get diskInfo => _diskInfo;
+  PartitionDependencies? get dependencies => _dependencies;
   List<DiskInfo> get dataDisks => _diskInfo.disks
       .where((DiskInfo item) => !item.isSystem)
       .toList(growable: false);
 
-  Future<void> load() {
+  Future<void> load() async {
     clearFailure();
-    return loadSnapshot(
+    await loadSnapshot(
       fetch: _service.loadSnapshot,
       apply: (snapshot) => _diskInfo = snapshot,
       logPackage: 'features.toolbox.providers.toolbox_disk',
     );
+    try {
+      final hostApi = await ApiClientManager.instance.getHostApi();
+      final response = await hostApi.getPartitionDependencies();
+      if (!isDisposed) {
+        _dependencies = response.data;
+        notifyListeners();
+      }
+    } catch (error, stackTrace) {
+      appLogger.eWithPackage(
+        'features.toolbox.providers.toolbox_disk',
+        'load partition dependencies failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   Future<bool> mountDisk(DiskMountRequest request) {

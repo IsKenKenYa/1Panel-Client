@@ -14,6 +14,7 @@ import '../providers/website_detail_provider.dart';
 import '../widgets/website_common_widgets.dart';
 import '../widgets/website_overview_card_widget.dart';
 import '../widgets/website_workbench_card_widget.dart';
+import 'website_ssl_accounts_page.dart';
 
 class WebsiteDetailPage extends StatelessWidget {
   const WebsiteDetailPage({
@@ -146,6 +147,11 @@ class _WebsiteDetailBody extends StatelessWidget {
                     'websiteId': provider.websiteId,
                     'displayName': website?.displayDomain,
                   },
+                ),
+                onOpenDnsRecords: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const WebsiteSslAccountsPage(),
+                  ),
                 ),
               ),
             ],

@@ -139,58 +139,123 @@ class DatabasePrivilegeCardWidget extends StatelessWidget {
   }
 }
 
-/// V2 新体系：MySQL 用户列表卡（/databases/users/search）。
+/// V2 新体系：MySQL 用户列表卡（/databases/users/search）与改密影响检测入口。
 class DatabaseUserListCardWidget extends StatelessWidget {
   const DatabaseUserListCardWidget({
     super.key,
     required this.users,
     required this.onChangePassword,
     required this.onDelete,
+    this.onCheckPassword,
+    this.item,
   });
 
   final List<Map<String, dynamic>> users;
   final void Function(Map<String, dynamic> user) onChangePassword;
   final void Function(Map<String, dynamic> user) onDelete;
+  final void Function(Map<String, dynamic> user)? onCheckPassword;
+  final DatabaseListItem? item;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final currentItem = item;
     return SectionCard(
       title: l10n.databaseUserListTitle,
       padding: AppDesignTokens.cardPadding,
-      child: users.isEmpty
-          ? Text(l10n.commonEmpty)
-          : Column(
-              children: [
-                for (final user in users)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.person_outline),
-                    title: Text(user['username']?.toString() ?? '-'),
-                    subtitle: Text(
-                      '${user['host'] ?? '-'}'
-                      '${(user['description']?.toString() ?? '').isNotEmpty ? ' · ${user['description']}' : ''}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (currentItem != null) ...[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(AppDesignTokens.radiusMd),
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppDesignTokens.spacingSm),
+                child: Wrap(
+                  spacing: AppDesignTokens.spacingMd,
+                  runSpacing: AppDesignTokens.spacingXs,
+                  children: [
+                    Text(
+                      '${l10n.databaseNameLabel}: ${currentItem.name}',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (value) {
-                        if (value == 'password') onChangePassword(user);
-                        if (value == 'delete') onDelete(user);
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'password',
-                          child: Text(l10n.databaseUserChangePassword),
-                        ),
-                        PopupMenuItem(
-                          value: 'delete',
-                          child: Text(l10n.commonDelete),
-                        ),
-                      ],
+                    Text(
+                      '${l10n.databaseMysqlHostLabel}: ${(currentItem.address ?? '').isNotEmpty ? currentItem.address! : currentItem.source}',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  ),
-              ],
+                    if ((currentItem.username ?? '').isNotEmpty)
+                      Text(
+                        '${l10n.databaseUsernameLabel}: ${currentItem.username!}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
             ),
+            const SizedBox(height: AppDesignTokens.spacingSm),
+          ],
+          if (users.isEmpty)
+            Text(l10n.commonEmpty)
+          else
+            for (final user in users)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.person_outline),
+                title: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        user['username']?.toString() ?? '-',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if ((user['host']?.toString() ?? '').isNotEmpty)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(user['host']!.toString()),
+                      ),
+                  ],
+                ),
+                subtitle: (user['description']?.toString() ?? '').isNotEmpty
+                    ? Text(user['description']!.toString())
+                    : null,
+                trailing: PopupMenuButton<String>(
+                  tooltip: l10n.commonActionsMenu(
+                    user['username']?.toString() ?? '-',
+                  ),
+                  onSelected: (value) {
+                    if (value == 'check') onCheckPassword?.call(user);
+                    if (value == 'password') onChangePassword(user);
+                    if (value == 'delete') onDelete(user);
+                  },
+                  itemBuilder: (context) => [
+                    if (onCheckPassword != null)
+                      PopupMenuItem(
+                        value: 'check',
+                        child: Text(l10n.databaseMysqlCheckPassword),
+                      ),
+                    PopupMenuItem(
+                      value: 'password',
+                      child: Text(l10n.databaseUserChangePassword),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(
+                        l10n.commonDelete,
+                        style: TextStyle(color: scheme.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
     );
   }
 }

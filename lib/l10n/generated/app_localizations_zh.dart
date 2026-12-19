@@ -14401,4 +14401,171 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get websitesBatchPhpNoRuntimes => '暂无可用 PHP 运行环境';
+
+  @override
+  String get hostNetworkTopologyView => '拓扑视图';
+
+  @override
+  String get hostNetworkListView => '清单视图';
+
+  @override
+  String get hostNetworkTopologySearchHint => '搜索网卡、IP、网段或网关';
+
+  @override
+  String get hostNetworkTopologyEmpty => '未找到匹配的网络节点';
+
+  @override
+  String get hostNetworkStatusManagedApplied => '已托管·已应用';
+
+  @override
+  String get hostNetworkStatusManagedPending => '已托管·待应用';
+
+  @override
+  String get hostNetworkStatusEditable => '可编辑';
+
+  @override
+  String get hostNetworkStatusReadOnly => '只读';
+
+  @override
+  String get hostNetworkAutoFill => '自动填入';
+
+  @override
+  String get hostNetworkRiskWarning => '修改网络地址或路由可能中断当前连接，请核对网卡名称并确认持久化配置状态。';
+
+  @override
+  String hostNetworkBatchCheckSummary(
+    int reachable,
+    int unreachable,
+    int skipped,
+    int failed,
+  ) {
+    return '检测完成：可达 $reachable，不可达 $unreachable，已跳过 $skipped，失败 $failed';
+  }
+
+  @override
+  String get databaseMysqlCheckPassword => '检测影响应用';
+
+  @override
+  String get databaseMysqlNoAffectedApps => '当前没有关联应用受改密影响';
+
+  @override
+  String get databaseMysqlHostLabel => '访问主机';
+
+  @override
+  String get websitesFavoritesOnly => '仅看收藏';
+
+  @override
+  String websitesSslExpireBadge(String date) {
+    return 'HTTPS $date';
+  }
+
+  @override
+  String get websitesSslExpiredBadge => '证书已过期';
+
+  @override
+  String get websitesDnsRecordsAction => 'DNS 解析记录';
+
+  @override
+  String get aiAccountsFilterAllTypes => '全部类型';
+
+  @override
+  String get aiAccountsFilterAllAuth => '全部认证';
+
+  @override
+  String get aiAccountsTypeLabel => '账户类型';
+
+  @override
+  String get aiAccountsAuthModeLabel => '认证方式';
+
+  @override
+  String get aiAccountsModelsLabel => '模型列表（每行一个）';
+
+  @override
+  String get aiAccountsVerifyModelLabel => '校验模型';
+
+  @override
+  String get aiAccountsModelPoolAction => '管理模型池';
+
+  @override
+  String get aiOllamaDescriptionLabel => '备注（最多 256 字）';
+
+  @override
+  String get aiOllamaDescriptionEdit => '编辑备注';
+
+  @override
+  String get aiOllamaDescriptionTooLong => '备注不能超过 256 个字符';
+
+  @override
+  String get aiGpuSharedMemory => '共享显存';
+
+  @override
+  String get aiGpuRoceAddresses => 'RoCE 地址';
+
+  @override
+  String get aiGpuVendorWarnings => '厂商告警';
+
+  @override
+  String get cronjobFormCompressTypeLabel => '压缩格式';
+
+  @override
+  String get cronjobImportWarningsTitle => '导入完成，存在提示信息';
+
+  @override
+  String get cronjobsImportAction => '导入任务';
+
+  @override
+  String get cronjobsImportJsonLabel => 'JSON 任务配置数组';
+
+  @override
+  String get cronjobsImportInvalidJson => '请输入有效的计划任务 JSON 内容';
+
+  @override
+  String get cronjobsImportSuccess => '计划任务导入成功';
+
+  @override
+  String get fileShareCreateAction => '创建分享';
+
+  @override
+  String get fileSharePathLabel => '文件或目录路径';
+
+  @override
+  String get fileShareResolveAction => '解析符号链接目标';
+
+  @override
+  String fileShareResolvedTarget(String target) {
+    return '真实目标：$target';
+  }
+
+  @override
+  String get fileShareResolveFailed => '路径解析失败';
+
+  @override
+  String get appStoreSyncStore => '同步商店';
+
+  @override
+  String get appStoreSyncStoreSuccess => '应用商店同步任务已提交';
+
+  @override
+  String get appStoreSyncStoreFailed => '应用商店同步失败';
+
+  @override
+  String get containerSortByLabel => '排序字段';
+
+  @override
+  String get containerSortCreatedAt => '创建时间';
+
+  @override
+  String get containerSortName => '名称';
+
+  @override
+  String get containerSortState => '运行状态';
+
+  @override
+  String get toolboxDiskDepsMissingTitle => '缺少分区依赖工具';
+
+  @override
+  String get toolboxDiskDepsReadyTitle => '分区依赖工具已就绪';
+
+  @override
+  String get toolboxClamScanUnavailable => '当前不可扫描';
 }

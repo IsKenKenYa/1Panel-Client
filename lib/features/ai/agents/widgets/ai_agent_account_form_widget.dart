@@ -18,6 +18,10 @@ class AIAgentAccountFormWidget extends StatelessWidget {
     required this.baseUrlController,
     required this.apiTypeController,
     required this.remarkController,
+    this.accountTypeController,
+    this.authModeController,
+    this.modelsController,
+    this.verifyModelController,
     required this.rememberApiKey,
     required this.syncAgents,
     required this.onProviderChanged,
@@ -39,6 +43,10 @@ class AIAgentAccountFormWidget extends StatelessWidget {
   final TextEditingController baseUrlController;
   final TextEditingController apiTypeController;
   final TextEditingController remarkController;
+  final TextEditingController? accountTypeController;
+  final TextEditingController? authModeController;
+  final TextEditingController? modelsController;
+  final TextEditingController? verifyModelController;
   final bool rememberApiKey;
   final bool syncAgents;
   final ValueChanged<String?> onProviderChanged;
@@ -109,6 +117,48 @@ class AIAgentAccountFormWidget extends StatelessWidget {
           ),
           validator: apiTypeValidator,
         ),
+        if (accountTypeController != null) ...<Widget>[
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: accountTypeController,
+            decoration: InputDecoration(
+              labelText: l10n.aiAccountsTypeLabel,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+        if (authModeController != null) ...<Widget>[
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: authModeController,
+            decoration: InputDecoration(
+              labelText: l10n.aiAccountsAuthModeLabel,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+        if (modelsController != null) ...<Widget>[
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: modelsController,
+            minLines: 2,
+            maxLines: 5,
+            decoration: InputDecoration(
+              labelText: l10n.aiAccountsModelsLabel,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+        if (verifyModelController != null) ...<Widget>[
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: verifyModelController,
+            decoration: InputDecoration(
+              labelText: l10n.aiAccountsVerifyModelLabel,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
         const SizedBox(height: 8),
         TextFormField(
           controller: remarkController,
