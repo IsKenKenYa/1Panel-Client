@@ -53,6 +53,13 @@ class FilesRepository {
     );
   }
 
+  /// 解析文件分享真实目标路径（POST /files/share/resolve）。
+  Future<String> resolveShareTarget(String path) async {
+    final api = await getApi();
+    final response = await api.resolveShareTarget(path);
+    return response.data ?? '';
+  }
+
   void clearCache() {
     _api = null;
     _client = null;

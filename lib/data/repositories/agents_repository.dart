@@ -133,6 +133,14 @@ class AgentsRepository {
     );
   }
 
+  /// 批量更新 Agent 账户模型列表并支持指定 verifyModel（1Panel v2.6.1）。
+  Future<void> updateAgentAccountModels(
+    AgentAccountModelUpdateReq request,
+  ) async {
+    final api = await _getApi();
+    await api.updateAgentAccountModel(request);
+  }
+
   Future<void> deleteAgentAccountModel(int accountId, int recordId) async {
     final api = await _getApi();
     await api.deleteAgentAccountModel(

@@ -216,9 +216,20 @@ class DatabaseUserListCardWidget extends StatelessWidget {
                       ),
                     ),
                     if ((user['host']?.toString() ?? '').isNotEmpty)
-                      Chip(
-                        visualDensity: VisualDensity.compact,
-                        label: Text(user['host']!.toString()),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignTokens.spacingSm,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHighest,
+                          borderRadius:
+                              BorderRadius.circular(AppDesignTokens.radiusSm),
+                        ),
+                        child: Text(
+                          user['host']!.toString(),
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
                       ),
                   ],
                 ),

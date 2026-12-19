@@ -207,4 +207,12 @@ class AIRepository {
     return response.data!;
   }
 
+  /// 更新 Ollama 模型描述（1Panel v2.6.1）。
+  Future<void> updateOllamaModelDescription(
+    OllamaModelDescriptionUpdateReq request,
+  ) async {
+    final api = await _getApi();
+    await api.updateOllamaModelDescription(request);
+  }
+
 }

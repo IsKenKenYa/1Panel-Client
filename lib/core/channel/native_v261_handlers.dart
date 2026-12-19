@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/services.dart';
 
 import '../../data/models/ai/agent_account_model_pool_models.dart';
@@ -7,16 +5,23 @@ import '../../data/models/ai_models.dart';
 import '../../data/models/database_models.dart';
 import '../../data/models/host_network_models.dart';
 import '../../data/models/website_models.dart';
-import '../network/api_client_manager.dart';
+import '../../data/repositories/agents_repository.dart';
+import '../../data/repositories/ai_repository.dart';
+import '../../data/repositories/app_repository.dart';
+import '../../data/repositories/cronjob_repository.dart';
+import '../../data/repositories/database_user_repository.dart';
+import '../../data/repositories/files_repository.dart';
+import '../../data/repositories/host_asset_repository.dart';
+import '../../data/repositories/host_network_repository.dart';
+import '../../data/repositories/website_repository.dart';
 import '../network/network_exceptions.dart';
 import '../services/logger/logger_service.dart';
 import 'write/write_channel_support.dart';
 
 /// 1Panel v2.6.1 统一原生通道分发器（32 个方法）。
 ///
-/// 覆盖主机网络、PostgreSQL 用户与授权、MySQL 密码检测、网站 DNS 记录、
-/// 网站收藏/排序/批量切 PHP、AI 模型列表与描述、主机用户与分区依赖、
-/// 计划任务能力版本、统一应用商店同步及文件分享真实路径解析。
+/// 全部通过 `lib/data/repositories/` 仓库层调用真实 V2 API，零直接取用
+/// `ApiClientManager`，零 `lib/features/` 依赖。
 class NativeV261Handlers {
   NativeV261Handlers._();
 
@@ -67,44 +72,34 @@ class NativeV261Handlers {
       // 主机网络（7）
       case 'getHostNetworkOverview':
         return _runRead(method, () async {
-          final api = await ApiClientManager.instance.getHostNetworkApi();
-          final response = await api.getOverview();
-          return (response.data ?? const HostNetworkOverview()).toJson();
+          final overview = await HostNetworkRepository().getOverview();
+          return overview.toJson();
         });
       case 'addHostNetworkAddress':
         return _runWrite(method, () async {
-          final request = _parseAddressChange(args);
-          final api = await ApiClientManager.instance.getHostNetworkApi();
-          await api.addAddress(request);
+          await HostNetworkRepository().addAddress(_parseAddressChange(args));
           return writeOk();
         });
       case 'deleteHostNetworkAddress':
         return _runWrite(method, () async {
-          final request = _parseAddressChange(args);
-          final api = await ApiClientManager.instance.getHostNetworkApi();
-          await api.deleteAddress(request);
+          await HostNetworkRepository().deleteAddress(_parseAddressChange(args));
           return writeOk();
         });
       case 'addHostNetworkRoute':
         return _runWrite(method, () async {
-          final request = _parseRouteChange(args);
-          final api = await ApiClientManager.instance.getHostNetworkApi();
-          await api.addRoute(request);
+          await HostNetworkRepository().addRoute(_parseRouteChange(args));
           return writeOk();
         });
       case 'deleteHostNetworkRoute':
         return _runWrite(method, () async {
-          final request = _parseRouteChange(args);
-          final api = await ApiClientManager.instance.getHostNetworkApi();
-          await api.deleteRoute(request);
+          await HostNetworkRepository().deleteRoute(_parseRouteChange(args));
           return writeOk();
         });
       case 'checkHostNetworkRoute':
         return _runWrite(method, () async {
-          final route = _parseRoute(args);
-          final api = await ApiClientManager.instance.getHostNetworkApi();
-          final response = await api.checkRoute(route);
-          final check = response.data ?? const HostNetworkRouteCheck();
+          final check = await HostNetworkRepository().checkRoute(
+            _parseRoute(args),
+          );
           return <String, dynamic>{'success': true, ...check.toJson()};
         });
       case 'batchCheckHostNetworkRoutes':
@@ -116,90 +111,84 @@ class NativeV261Handlers {
           final routes = rawRoutes
               .map((dynamic item) => _parseRoute(_requireMap(item, 'route')))
               .toList(growable: false);
-          final request = HostNetworkRouteBatchCheck(routes: routes);
-          request.validate();
-          final api = await ApiClientManager.instance.getHostNetworkApi();
-          final response = await api.checkRoutesBatch(request);
-          final items = (response.data ?? const <HostNetworkRouteCheck>[])
-              .map((HostNetworkRouteCheck item) => item.toJson())
-              .toList(growable: false);
-          return <String, dynamic>{'success': true, 'items': items};
+          HostNetworkRouteBatchCheck(routes: routes).validate();
+          final checks = await HostNetworkRepository().checkRoutesBatch(routes);
+          return <String, dynamic>{
+            'success': true,
+            'items': checks
+                .map((HostNetworkRouteCheck item) => item.toJson())
+                .toList(growable: false),
+          };
         });
 
       // PostgreSQL 用户与授权 + MySQL 密码检测（10）
       case 'getPostgresqlUsers':
         return _runRead(method, () async {
           final database = _requireString(args, 'database');
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          final response = await api.searchPostgresqlUsers(database);
-          return response.data ?? const <Map<String, dynamic>>[];
+          final users = await DatabaseUserRepository().searchPostgresqlUsers(
+            _databaseItem(database, DatabaseScope.postgresql),
+          );
+          return users
+              .map((PostgresqlUser user) => user.toJson())
+              .toList(growable: false);
         });
       case 'createPostgresqlUser':
         return _runWrite(method, () async {
           final database = _requireString(args, 'database');
           final username = _requireString(args, 'username');
           final password = _requireRawString(args, 'password');
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          await api.createPostgresqlUser(<String, dynamic>{
-            'database': database,
-            'username': username,
-            'password': _encodeBase64(password),
-            'description': _optionalString(args, 'description'),
-            'superUser': args['superUser'] as bool? ?? false,
-          });
+          await DatabaseUserRepository().createPostgresqlUser(
+            _databaseItem(database, DatabaseScope.postgresql),
+            username: username,
+            password: password,
+            description: _optionalString(args, 'description'),
+            superUser: args['superUser'] as bool? ?? false,
+          );
           return writeOk();
         });
       case 'updatePostgresqlUser':
         return _runWrite(method, () async {
           final database = _requireString(args, 'database');
           final username = _requireString(args, 'username');
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          await api.updatePostgresqlUser(<String, dynamic>{
-            'database': database,
-            'username': username,
-            'description': _optionalString(args, 'description'),
-            'superUser': args['superUser'] as bool? ?? false,
-          });
+          await DatabaseUserRepository().updatePostgresqlUser(
+            _databaseItem(database, DatabaseScope.postgresql),
+            username: username,
+            description: _optionalString(args, 'description'),
+            superUser: args['superUser'] as bool? ?? false,
+          );
           return writeOk();
         });
       case 'deletePostgresqlUser':
         return _runWrite(method, () async {
           final database = _requireString(args, 'database');
           final username = _requireString(args, 'username');
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          await api.deletePostgresqlUser(<String, dynamic>{
-            'database': database,
-            'username': username,
-          });
+          await DatabaseUserRepository().deletePostgresqlUser(
+            _databaseItem(database, DatabaseScope.postgresql),
+            username: username,
+          );
           return writeOk();
         });
       case 'checkPostgresqlUserPassword':
         return _runWrite(method, () async {
           final database = _requireString(args, 'database');
           final username = _requireString(args, 'username');
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          final response = await api.checkPostgresqlUserPassword(
-            <String, dynamic>{
-              'database': database,
-              'username': username,
-            },
+          final users =
+              await DatabaseUserRepository().checkPostgresqlUserPassword(
+            _databaseItem(database, DatabaseScope.postgresql),
+            username: username,
           );
-          return <String, dynamic>{
-            'success': true,
-            'users': response.data ?? const <String>[],
-          };
+          return <String, dynamic>{'success': true, 'users': users};
         });
       case 'updatePostgresqlUserPassword':
         return _runWrite(method, () async {
           final database = _requireString(args, 'database');
           final username = _requireString(args, 'username');
           final password = _requireRawString(args, 'password');
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          await api.changePostgresqlUserPassword(<String, dynamic>{
-            'database': database,
-            'username': username,
-            'password': _encodeBase64(password),
-          });
+          await DatabaseUserRepository().changePostgresqlUserPassword(
+            _databaseItem(database, DatabaseScope.postgresql),
+            username: username,
+            password: password,
+          );
           return writeOk();
         });
       case 'savePostgresqlUserPassword':
@@ -207,82 +196,80 @@ class NativeV261Handlers {
           final database = _requireString(args, 'database');
           final username = _requireString(args, 'username');
           final password = _requireRawString(args, 'password');
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          await api.savePostgresqlUserPassword(<String, dynamic>{
-            'database': database,
-            'username': username,
-            'password': _encodeBase64(password),
-          });
+          await DatabaseUserRepository().savePostgresqlUserPassword(
+            _databaseItem(database, DatabaseScope.postgresql),
+            username: username,
+            password: password,
+          );
           return writeOk();
         });
       case 'grantPostgresqlUser':
         return _runWrite(method, () async {
           final request = _parsePostgresqlGrant(args);
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          await api.grantPostgresqlUser(request.toJson());
+          await DatabaseUserRepository().grantPostgresqlUser(
+            _databaseItem(request.database, DatabaseScope.postgresql),
+            name: request.name,
+            username: request.username,
+          );
           return writeOk();
         });
       case 'revokePostgresqlUser':
         return _runWrite(method, () async {
           final request = _parsePostgresqlGrant(args);
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          await api.revokePostgresqlUser(request.toJson());
+          await DatabaseUserRepository().revokePostgresqlUser(
+            _databaseItem(request.database, DatabaseScope.postgresql),
+            name: request.name,
+            username: request.username,
+          );
           return writeOk();
         });
       case 'checkMysqlUserPassword':
         return _runWrite(method, () async {
-          final request = MysqlUserPasswordCheck(
-            database: _requireString(args, 'database'),
-            username: _requireString(args, 'username'),
-            host: _requireString(args, 'host'),
-            newHost: _requireString(args, 'newHost'),
+          final database = _requireString(args, 'database');
+          final username = _requireString(args, 'username');
+          final host = _requireString(args, 'host');
+          final newHost = _requireString(args, 'newHost');
+          final users = await DatabaseUserRepository().checkMysqlUserPassword(
+            _databaseItem(database, DatabaseScope.mysql),
+            username: username,
+            host: host,
+            newHost: newHost,
           );
-          final api = await ApiClientManager.instance.getDatabaseApi();
-          final response =
-              await api.checkDatabaseUserPassword(request.toJson());
-          return <String, dynamic>{
-            'success': true,
-            'users': response.data ?? const <String>[],
-          };
+          return <String, dynamic>{'success': true, 'users': users};
         });
 
       // 网站 DNS 记录 + 收藏/排序/批量切 PHP（8）
       case 'getWebsiteDnsZones':
         return _runRead(method, () async {
           final accountId = _requirePositiveInt(args, 'accountId');
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          final zones = await api.listWebsiteDnsZones(
-            DnsZoneSearch(accountId: accountId),
-          );
+          final zones = await WebsiteRepository().listDnsZones(accountId);
           return zones
               .map((DnsZone zone) => zone.toJson())
               .toList(growable: false);
         });
       case 'getWebsiteDnsRecords':
         return _runRead(method, () async {
-          final request = DnsRecordSearch(
+          final records = await WebsiteRepository().listDnsRecords(
             accountId: _requirePositiveInt(args, 'accountId'),
             zoneId: _requireString(args, 'zoneId'),
             zoneName: _requireString(args, 'zoneName'),
           );
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          final records = await api.listWebsiteDnsRecords(request);
           return records
               .map((DnsRecord record) => record.toJson())
               .toList(growable: false);
         });
       case 'createWebsiteDnsRecord':
         return _runWrite(method, () async {
-          final request = _parseDnsRecordOperate(args, requireId: false);
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          await api.createWebsiteDnsRecord(request);
+          await WebsiteRepository().createDnsRecord(
+            _parseDnsRecordOperate(args, requireId: false),
+          );
           return writeOk();
         });
       case 'updateWebsiteDnsRecord':
         return _runWrite(method, () async {
-          final request = _parseDnsRecordOperate(args, requireId: true);
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          await api.updateWebsiteDnsRecord(request);
+          await WebsiteRepository().updateDnsRecord(
+            _parseDnsRecordOperate(args, requireId: true),
+          );
           return writeOk();
         });
       case 'deleteWebsiteDnsRecord':
@@ -295,8 +282,7 @@ class NativeV261Handlers {
             name: _nullableString(args, 'name'),
             type: _nullableString(args, 'type'),
           );
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          await api.deleteWebsiteDnsRecord(request);
+          await WebsiteRepository().deleteDnsRecord(request);
           return writeOk();
         });
       case 'toggleWebsiteFavorite':
@@ -306,29 +292,25 @@ class NativeV261Handlers {
           if (rawFavorite is! bool) {
             throw ArgumentError('favorite must be a boolean');
           }
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          await api.updateWebsiteFavorite(id: id, favorite: rawFavorite);
+          await WebsiteRepository().updateWebsiteFavorite(
+            id: id,
+            favorite: rawFavorite,
+          );
           return writeOk();
         });
       case 'updateWebsiteSort':
         return _runWrite(method, () async {
-          final ids = _requireIntList(args, 'ids');
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          await api.updateWebsiteSort(ids);
+          await WebsiteRepository().updateWebsiteSort(
+            _requireIntList(args, 'ids'),
+          );
           return writeOk();
         });
       case 'batchUpdateWebsitePhpVersion':
         return _runWrite(method, () async {
-          final ids = _requireIntList(args, 'ids');
-          final runtimeId = _requireNonNegativeInt(args, 'runtimeID');
-          final createIndexFile = args['createIndexFile'] as bool? ?? false;
-          final api = await ApiClientManager.instance.getWebsiteApi();
-          final results = await api.batchChangeWebsitePhpVersion(
-            WebsiteBatchPhpVersionRequest(
-              ids: ids,
-              runtimeID: runtimeId,
-              createIndexFile: createIndexFile,
-            ),
+          final results = await WebsiteRepository().batchChangePhpVersion(
+            ids: _requireIntList(args, 'ids'),
+            runtimeId: _requireNonNegativeInt(args, 'runtimeID'),
+            createIndexFile: args['createIndexFile'] as bool? ?? false,
           );
           return <String, dynamic>{
             'success': true,
@@ -359,13 +341,13 @@ class NativeV261Handlers {
                     AgentAccountModel.fromJson(_requireMap(item, 'model')),
               )
               .toList(growable: false);
-          final request = AgentAccountModelUpdateReq(
-            accountId: accountId,
-            models: models,
-            verifyModel: _optionalString(args, 'verifyModel'),
+          await AgentsRepository().updateAgentAccountModels(
+            AgentAccountModelUpdateReq(
+              accountId: accountId,
+              models: models,
+              verifyModel: _optionalString(args, 'verifyModel'),
+            ),
           );
-          final api = await ApiClientManager.instance.getAiApi();
-          await api.updateAgentAccountModel(request);
           return writeOk();
         });
       case 'updateOllamaModelDescription':
@@ -378,48 +360,43 @@ class NativeV261Handlers {
           if (rawDescription.length > 256) {
             throw ArgumentError('description must be at most 256 characters');
           }
-          final request = OllamaModelDescriptionUpdateReq(
-            id: id,
-            description: rawDescription,
+          await AIRepository().updateOllamaModelDescription(
+            OllamaModelDescriptionUpdateReq(
+              id: id,
+              description: rawDescription,
+            ),
           );
-          final api = await ApiClientManager.instance.getAiApi();
-          await api.updateOllamaModelDescription(request);
           return writeOk();
         });
       case 'getHostUsers':
         return _runRead(method, () async {
-          final api = await ApiClientManager.instance.getHostApi();
-          final response = await api.listHostUsers();
-          return response.data ?? const <String>[];
+          return await HostAssetRepository().listHostUsers();
         });
       case 'getDiskPartitionDependencies':
         return _runRead(method, () async {
-          final api = await ApiClientManager.instance.getHostApi();
-          final response = await api.getPartitionDependencies();
-          return (response.data?.toJson() ?? <String, dynamic>{'installed': false});
+          final installed =
+              await HostAssetRepository().hasPartitionDependencies();
+          return <String, dynamic>{'installed': installed};
         });
       case 'getCronjobCapabilities':
         return _runRead(method, () async {
-          final api = await ApiClientManager.instance.getCronjobApi();
-          final response = await api.getCapabilities();
-          return (response.data?.toJson() ??
-              <String, dynamic>{'websiteSelectionVersion': 1});
+          final capabilities = await CronjobRepository().getCapabilities();
+          return capabilities.toJson();
         });
       case 'syncAppStore':
         return _runWrite(method, () async {
-          final taskId = _nullableString(args, 'taskID');
-          final api = await ApiClientManager.instance.getAppApi();
-          await api.syncAppStore(taskID: taskId);
+          await AppRepository().syncAppStore(
+            taskID: _nullableString(args, 'taskID'),
+          );
           return writeOk();
         });
       case 'resolveFileShareTarget':
         return _runWrite(method, () async {
           final path = _requireString(args, 'path');
-          final api = await ApiClientManager.instance.getFileApi();
-          final response = await api.resolveShareTarget(path);
+          final targetPath = await FilesRepository().resolveShareTarget(path);
           return <String, dynamic>{
             'success': true,
-            'targetPath': response.data ?? '',
+            'targetPath': targetPath,
           };
         });
 
@@ -463,6 +440,17 @@ class NativeV261Handlers {
       return status == null ? 'NETWORK_ERROR' : 'HTTP_$status';
     }
     return 'CHANNEL_ERROR';
+  }
+
+  static DatabaseListItem _databaseItem(String database, DatabaseScope scope) {
+    return DatabaseListItem(
+      scope: scope,
+      name: database,
+      database: database,
+      targetDatabase: database,
+      engine: scope == DatabaseScope.postgresql ? 'postgresql' : 'mysql',
+      source: 'local',
+    );
   }
 
   static Map<String, dynamic> _asMap(dynamic arguments) {
@@ -551,8 +539,6 @@ class NativeV261Handlers {
     }
     return result;
   }
-
-  static String _encodeBase64(String value) => base64Encode(utf8.encode(value));
 
   static HostNetworkAddressChange _parseAddressChange(
     Map<String, dynamic> args,
