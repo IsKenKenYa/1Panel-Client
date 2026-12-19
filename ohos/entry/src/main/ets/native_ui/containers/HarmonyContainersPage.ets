@@ -1,8 +1,11 @@
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
 import { KeyCode } from '@kit.InputKit';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
 import { moduleTitleOptions, MODULE_SPLIT_MIN_CONTENT_WIDTH, MODULE_SPLIT_NAV_BAR_RANGE, MODULE_SPLIT_NAV_BAR_WIDTH } from '../HarmonyModuleTitle';
 import { HarmonySplitPlaceholderContent } from '../HarmonySplitPlaceholder';
+import { handleActivationKey } from '../HarmonyInteractionUtils';
+import { HARMONY_RADIUS_MD, HarmonyStatusBadge, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 import { HarmonyContainerFormPage } from './HarmonyContainerFormPage';
 import { HarmonyContainerFilesPage } from './HarmonyContainerFilesPage';
 import { HarmonyContainerAssetsPage } from './HarmonyContainerAssetsPage';
@@ -28,6 +31,7 @@ export class HarmonyContainerItem {
 export struct HarmonyContainersPage {
   @Prop initialRoute: string = '/containers';
   @Prop routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   @State private containers: HarmonyContainerItem[] = [];
   /** 窗口宽度达到 600vp 时按官方分栏规范让列表与详情同屏显示。 */
   @State private splitLayout: boolean = false;
@@ -192,10 +196,13 @@ export struct HarmonyContainersPage {
   }
 
   private confirm(entry: HarmonyContainerItem, method: string, key: string): void {
+    const dark = resolveHarmonyDarkMode(this.themeMode, this.getUIContext());
+    const destructive = method === 'deleteContainer' || method === 'killContainer';
     this.getUIContext().showAlertDialog({
       title: this.label(key), message: entry.name,
       primaryButton: { value: this.label('commonCancel'), action: (): void => {} },
       secondaryButton: { value: this.label('commonConfirm'),
+        fontColor: destructive ? destructiveActionColor(dark) : $r('sys.color.font_primary'),
         action: (): void => { this.write(method, this.argumentsFor(entry)); } },
     });
   }
@@ -379,7 +386,46 @@ export struct HarmonyContainersPage {
           ListItem() { Text(this.label('containerEmptyTitle')).padding(16) }
         }
         ForEach(this.visibleContainers(), (entry: HarmonyContainerItem): void => {
-          ListItem() { this.row(entry.name, `${entry.image}\n${entry.status}`, (): void => { this.select(entry); }) }
+          ListItem() {
+            Row({ space: DesignTokens.spacingMd }) {
+              Column({ space: DesignTokens.spacingXs }) {
+                Text(entry.name)
+                  .fontSize(DesignTokens.fontTitle)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('sys.color.font_primary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                Text(entry.image)
+                  .fontSize(DesignTokens.fontCaption)
+                  .fontColor($r('sys.color.font_secondary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              HarmonyStatusBadge({
+                label: entry.status.length > 0 ? entry.status : entry.state,
+                tone: entry.state === 'running' ? 'positive' : entry.state === 'paused' ? 'warning' : 'neutral',
+              })
+            }
+            .width('100%')
+            .constraintSize({ minHeight: 68 })
+            .padding({
+              left: DesignTokens.spacingLg,
+              right: DesignTokens.spacingLg,
+              top: DesignTokens.spacingSm,
+              bottom: DesignTokens.spacingSm,
+            })
+            .backgroundColor($r('sys.color.ohos_id_color_list_card_bg'))
+            .borderRadius(HARMONY_RADIUS_MD)
+            .focusable(true)
+            .focusBox({ margin: LengthMetrics.vp(2) })
+            .onClick((): void => { this.select(entry); })
+            .onKeyEvent((event?: KeyEvent): boolean => handleActivationKey(
+              event,
+              (): void => { this.select(entry); },
+            ))
+          }
         }, (entry: HarmonyContainerItem): string => entry.id)
       }
       .width('100%').height('100%')

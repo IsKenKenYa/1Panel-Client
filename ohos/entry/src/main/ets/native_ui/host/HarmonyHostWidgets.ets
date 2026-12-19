@@ -1,4 +1,6 @@
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
+import { HARMONY_RADIUS_MD } from '../HarmonyThemeHelpers';
 
 export function hostText(key: string): string {
   return HarmonyNativeBridge.instance.text(key);
@@ -18,13 +20,13 @@ export struct HarmonyHostValueRow {
   @Prop content: string = '';
 
   build() {
-    Row({ space: 12 }) {
+    Row({ space: DesignTokens.spacingMd }) {
       Text(this.label)
-        .fontSize(14)
+        .fontSize(DesignTokens.fontBody)
         .fontColor($r('sys.color.font_secondary'))
         .layoutWeight(1)
       Text(this.content)
-        .fontSize(16)
+        .fontSize(DesignTokens.fontTitle)
         .fontColor($r('sys.color.font_primary'))
         .textAlign(TextAlign.End)
         .layoutWeight(1)
@@ -32,7 +34,12 @@ export struct HarmonyHostValueRow {
     }
     .width('100%')
     .constraintSize({ minHeight: 48 })
-    .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+    .padding({
+      left: DesignTokens.spacingLg,
+      right: DesignTokens.spacingLg,
+      top: DesignTokens.spacingSm,
+      bottom: DesignTokens.spacingSm,
+    })
   }
 }
 
@@ -45,18 +52,18 @@ export struct HarmonyHostLinkRow {
 
   build() {
     Button({ type: ButtonType.Normal }) {
-      Row({ space: 12 }) {
+      Row({ space: DesignTokens.spacingMd }) {
         SymbolGlyph(this.symbol)
           .fontSize(24)
           .fontColor([$r('sys.color.icon_primary')])
-        Column({ space: 2 }) {
+        Column({ space: DesignTokens.spacingXs }) {
           Text(this.label)
-            .fontSize(16)
+            .fontSize(DesignTokens.fontTitle)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('sys.color.font_primary'))
           if (this.detail.length > 0) {
             Text(this.detail)
-              .fontSize(14)
+              .fontSize(DesignTokens.fontBody)
               .fontColor($r('sys.color.font_secondary'))
               .maxLines(2)
           }
@@ -69,10 +76,10 @@ export struct HarmonyHostLinkRow {
       }
       .width('100%')
       .constraintSize({ minHeight: 64 })
-      .padding(16)
+      .padding(DesignTokens.spacingLg)
     }
     .width('100%')
-    .borderRadius(16)
+    .borderRadius(HARMONY_RADIUS_MD)
     .backgroundColor($r('sys.color.comp_background_primary'))
     .buttonStyle(ButtonStyleMode.TEXTUAL)
     .accessibilityText(this.label)
@@ -86,12 +93,12 @@ export struct HarmonyHostFailure {
   onRetry: () => void = (): void => {};
 
   build() {
-    Column({ space: 16 }) {
+    Column({ space: DesignTokens.spacingLg }) {
       SymbolGlyph($r('sys.symbol.exclamationmark_circle'))
         .fontSize(40)
-        .fontColor([$r('sys.color.icon_secondary')])
+        .fontColor([DesignTokens.semanticDanger])
       Text(this.message)
-        .fontSize(16)
+        .fontSize(DesignTokens.fontTitle)
         .fontColor($r('sys.color.font_primary'))
         .copyOption(CopyOptions.InApp)
       Button(hostText('commonRetry'))
@@ -99,6 +106,6 @@ export struct HarmonyHostFailure {
         .onClick(this.onRetry)
     }
     .width('100%')
-    .padding(24)
+    .padding(DesignTokens.spacingXl)
   }
 }

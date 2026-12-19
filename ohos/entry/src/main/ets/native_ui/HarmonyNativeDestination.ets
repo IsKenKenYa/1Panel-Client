@@ -8,6 +8,10 @@ import { HarmonyGroupsPage } from './automation/HarmonyGroupsPage';
 import { HarmonyScriptsPage } from './automation/HarmonyScriptsPage';
 import { HarmonyContainersPage } from './containers/HarmonyContainersPage';
 import { HarmonyComputePage } from './compute/HarmonyComputePage';
+import { HarmonyModelDownloaderPage } from './compute/HarmonyModelDownloaderPage';
+import { HarmonyAgentExtensionsPage } from './compute/HarmonyAgentExtensionsPage';
+import { HarmonyAgentChannelsPage } from './compute/HarmonyAgentChannelsPage';
+import { HarmonyHermesSessionsPage } from './compute/HarmonyHermesSessionsPage';
 import { HarmonyDatabasesPage } from './databases/HarmonyDatabasesPage';
 import { HarmonyFilesPage } from './files/HarmonyFilesPage';
 import { HarmonyFileTransfersPage } from './files/HarmonyFileTransfersPage';
@@ -22,6 +26,7 @@ import { HarmonyPanelPage } from './panel/HarmonyPanelPage';
 import { HarmonyServersPage } from './servers/HarmonyServersPage';
 import { HarmonyAboutPage } from './settings/HarmonyAboutPage';
 import { HarmonyAppLockPage } from './settings/HarmonyAppLockPage';
+import { HarmonyAppUpdatePage } from './settings/HarmonyAppUpdatePage';
 import { HarmonyFeedbackPage } from './settings/HarmonyFeedbackPage';
 import { HarmonyLanguagePage } from './settings/HarmonyLanguagePage';
 import { HarmonyLegalPage } from './settings/HarmonyLegalPage';
@@ -70,6 +75,24 @@ export struct HarmonyNativeDestination {
       HarmonyWebsitesPage({ initialRoute: this.route, routeArguments: this.routeArguments })
     } else if (this.route.startsWith('/runtimes')) {
       HarmonyRuntimesPage({ initialRoute: this.route, routeArguments: this.routeArguments })
+    } else if (this.route === '/ai/model-downloader') {
+      HarmonyModelDownloaderPage()
+    } else if (this.route === '/ai/agents/plugins' || this.route === '/ai/agents/skills') {
+      HarmonyAgentExtensionsPage({
+        pluginsMode: this.route === '/ai/agents/plugins',
+        agentId: Number(this.routeArguments.get('agentId') ?? 0),
+        agentType: (this.routeArguments.get('agentType') as string | null) ?? 'openclaw',
+      })
+    } else if (this.route === '/ai/agents/channels') {
+      HarmonyAgentChannelsPage({
+        agentId: Number(this.routeArguments.get('agentId') ?? 0),
+        agentName: (this.routeArguments.get('agentName') as string | null) ?? '',
+      })
+    } else if (this.route === '/ai/agents/hermes-sessions') {
+      HarmonyHermesSessionsPage({
+        agentId: Number(this.routeArguments.get('agentId') ?? 0),
+        agentName: (this.routeArguments.get('agentName') as string | null) ?? '',
+      })
     } else if (this.route.startsWith('/ai') || this.route === '/vm' || this.route === '/alert') {
       HarmonyComputePage({
         initialRoute: this.route, routeArguments: this.routeArguments,
@@ -125,6 +148,8 @@ export struct HarmonyNativeDestination {
       HarmonyStoragePage()
     } else if (this.route === '/settings/about') {
       HarmonyAboutPage()
+    } else if (this.route === '/settings/update') {
+      HarmonyAppUpdatePage()
     } else if (this.route === '/settings/feedback-center') {
       HarmonyFeedbackPage()
     } else if (this.route === '/settings/feedback-center/logs') {

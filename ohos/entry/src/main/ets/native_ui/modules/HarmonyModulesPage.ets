@@ -48,6 +48,8 @@ export struct HarmonyModulesPage {
       accent: DesignTokens.moduleDatabases },
     { titleKey: 'serverModuleAi', route: '/ai', icon: $r('sys.symbol.rays'), group: 'apps', pin: 'ai',
       accent: DesignTokens.moduleAi },
+    { titleKey: 'aiTabModelDownloader', route: '/ai/model-downloader', icon: $r('sys.symbol.arrow_down_circle'),
+      group: 'apps', accent: DesignTokens.moduleAi },
     { titleKey: 'serverModuleVm', route: '/vm', icon: $r('sys.symbol.rectangle_split_3x1'), group: 'apps', pin: 'vm',
       accent: DesignTokens.moduleVm },
     { titleKey: 'alertPageTitle', route: '/alert', icon: $r('sys.symbol.bell_fill'), group: 'system' },

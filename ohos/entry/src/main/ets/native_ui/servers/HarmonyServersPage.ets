@@ -1,7 +1,9 @@
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge, menuMaterial } from '../HarmonyNativeBridge';
 import { moduleTitleOptions, MODULE_SPLIT_MIN_CONTENT_WIDTH, MODULE_SPLIT_NAV_BAR_RANGE, MODULE_SPLIT_NAV_BAR_WIDTH } from '../HarmonyModuleTitle';
 import { HarmonySplitPlaceholderContent } from '../HarmonySplitPlaceholder';
+import { HARMONY_RADIUS_MD, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 import { HarmonyModulesPage } from '../modules/HarmonyModulesPage';
 
 class HarmonyServerRecord {
@@ -338,6 +340,12 @@ export struct HarmonyServersPage {
     this.paths.pushPath(path);
   }
 
+  private listErrorColor(): string {
+    return destructiveActionColor(
+      resolveHarmonyDarkMode(AppStorage.get<string>('harmonyThemeMode') ?? 'system', this.getUIContext()),
+    );
+  }
+
   private confirmDelete(server: HarmonyServerRecord): void {
     this.getUIContext().showAlertDialog({
       title: this.bridge.text('serverDeleteConfirmTitle'),
@@ -345,7 +353,7 @@ export struct HarmonyServersPage {
       primaryButton: { value: this.bridge.text('commonCancel'), action: (): void => {} },
       secondaryButton: {
         value: this.bridge.text('commonDelete'),
-        fontColor: $r('sys.color.ohos_id_color_alert'),
+        fontColor: this.listErrorColor(),
         action: (): void => { this.deleteServer(server); },
       },
     });
@@ -536,17 +544,18 @@ export struct HarmonyServersPage {
     .id(`harmony-server-row-${server.serverId}`)
     .width('100%')
     .backgroundColor($r('sys.color.ohos_id_color_list_card_bg'))
-    .borderRadius(16)
+    .borderRadius(HARMONY_RADIUS_MD)
     .hoverEffect(HoverEffect.Highlight)
   }
 
   @Builder
   private listBody() {
-    Column({ space: 12 }) {
+    Column({ space: DesignTokens.spacingMd }) {
       if (this.listError.length > 0) {
         Text(this.listError)
-          .fontColor($r('sys.color.ohos_id_color_alert'))
-          .padding(16)
+          .fontSize(DesignTokens.fontBody)
+          .fontColor(this.listErrorColor())
+          .padding(DesignTokens.spacingLg)
       }
       if (this.listLoading && this.servers.length === 0) {
         LoadingProgress().width(48).height(48)
@@ -689,8 +698,8 @@ export struct HarmonyServersPage {
         if (this.formError.length > 0) {
           Text(this.formError)
             .width('100%')
-            .fontSize(14)
-            .fontColor($r('sys.color.ohos_id_color_alert'))
+            .fontSize(DesignTokens.fontBody)
+            .fontColor(this.listErrorColor())
         }
         Button(this.bridge.text(this.testing ? 'serverTestTesting' : 'serverFormTest'))
           .id('harmony-server-test-connection')
@@ -757,8 +766,9 @@ export struct HarmonyServersPage {
       if (this.detailError.length > 0) {
         ListItem() {
           Text(this.detailError)
-            .fontColor($r('sys.color.ohos_id_color_alert'))
-            .padding(16)
+            .fontSize(DesignTokens.fontBody)
+            .fontColor(this.listErrorColor())
+            .padding(DesignTokens.spacingLg)
         }
       }
       if (this.dashboard.size > 0) {

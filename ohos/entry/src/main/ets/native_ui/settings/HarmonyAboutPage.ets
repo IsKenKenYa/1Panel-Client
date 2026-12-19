@@ -1,6 +1,8 @@
 import { LengthMetrics } from '@kit.ArkUI';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
 import { handleActivationKey } from '../HarmonyInteractionUtils';
+import { HARMONY_RADIUS_MD } from '../HarmonyThemeHelpers';
 
 interface HarmonyAboutField {
   labelKey: string;
@@ -45,6 +47,14 @@ export struct HarmonyAboutPage {
       this.loadError = (error as Error).message;
     } finally {
       this.isLoading = false;
+    }
+  }
+
+  private async openUpdatePage(): Promise<void> {
+    try {
+      await this.bridge.openNativePage('/settings/update');
+    } catch (error) {
+      this.getUIContext().getPromptAction().showToast({ message: (error as Error).message.slice(0, 120) });
     }
   }
 
@@ -172,8 +182,32 @@ export struct HarmonyAboutPage {
             this.linkRow('aboutFeedbackAction', 'issues', this.text('aboutFeedbackHint'))
           }.borderRadius(16).clip(true)
           ListItemGroup({ header: this.releaseHeader }) {
+            ListItem() {
+              Row({ space: DesignTokens.spacingMd }) {
+                Column({ space: DesignTokens.spacingXs }) {
+                  Text(this.text('aboutUpdateCheckAction'))
+                    .fontSize(DesignTokens.fontTitle)
+                    .fontColor($r('sys.color.font_primary'))
+                  Text(this.text('aboutUpdateDetailsAction'))
+                    .fontSize(DesignTokens.fontBody)
+                    .fontColor($r('sys.color.font_secondary'))
+                }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+                SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([$r('sys.color.icon_tertiary')])
+              }.width('100%').constraintSize({ minHeight: 56 }).padding(DesignTokens.spacingLg)
+            }.backgroundColor($r('sys.color.comp_background_primary'))
+              .id('harmony.about.checkUpdate')
+              .accessibilityText(this.text('aboutUpdateCheckAction'))
+              .onClick((): void => { this.openUpdatePage(); })
+              .onKeyEvent((event?: KeyEvent): boolean => handleActivationKey(
+                event,
+                (): void => { this.openUpdatePage(); },
+              ))
+              .focusable(true)
+              .focusOnTouch(true)
+              .focusBox({ margin: LengthMetrics.vp(2) })
+              .hoverEffect(HoverEffect.Highlight)
             this.linkRow('aboutReleaseAction', 'releases', this.text('aboutReleaseNotesBody'))
-          }.borderRadius(16).clip(true)
+          }.borderRadius(HARMONY_RADIUS_MD).clip(true)
           ListItemGroup({ header: this.repositoryHeader }) {
             this.linkRow('aboutRepositoryHttpsLabel', 'repository', this.info('repoHttps'))
             ListItem() {

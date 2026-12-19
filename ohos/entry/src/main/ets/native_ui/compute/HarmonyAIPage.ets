@@ -1,15 +1,18 @@
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
 import { util } from '@kit.ArkTS';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge, menuMaterial } from '../HarmonyNativeBridge';
 import { moduleTitleOptions, MODULE_SPLIT_MIN_CONTENT_WIDTH, MODULE_SPLIT_NAV_BAR_RANGE, MODULE_SPLIT_NAV_BAR_WIDTH } from '../HarmonyModuleTitle';
 import { HarmonySplitPlaceholderContent } from '../HarmonySplitPlaceholder';
 import { handleActivationKey } from '../HarmonyInteractionUtils';
+import { HARMONY_RADIUS_MD, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 import { HarmonyComputeField, HarmonyComputeInfo, HarmonyComputeToggle, computeArguments, computeWrite } from './HarmonyComputeControls';
 
 @Component
 export struct HarmonyAIPage {
   @Prop initialRoute: string = '/ai';
   @Prop routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   @State private selectedTab: number = 0;
   /** 窗口宽度达到 600vp 时列表与详情同屏显示。 */
   @State private splitLayout: boolean = false;
@@ -259,9 +262,15 @@ export struct HarmonyAIPage {
   }
 
   private confirm(action: string, label: string): void {
+    const dark = resolveHarmonyDarkMode(this.themeMode, this.getUIContext());
+    const destructive = action === 'commonDelete' || action === 'modelDownloaderTaskCancelAction';
     this.getUIContext().showAlertDialog({ title: this.text(action), message: label,
       primaryButton: { value: this.text('commonCancel'), action: (): void => {} },
-      secondaryButton: { value: this.text('commonConfirm'), action: (): void => { this.applyAction(action); } },
+      secondaryButton: {
+        value: this.text('commonConfirm'),
+        fontColor: destructive ? destructiveActionColor(dark) : $r('sys.color.font_primary'),
+        action: (): void => { this.applyAction(action); },
+      },
     });
   }
 
@@ -433,6 +442,7 @@ export struct HarmonyAIPage {
       actions.push({ value: this.text('aiModelCreate'), symbolIcon: new SymbolGlyphModifier($r('sys.symbol.plus')), action: (): void => { this.formKind = 'ollama'; this.nameText = ''; this.push('ai-form'); } });
     } else if (this.selectedTab === 2) {
       actions.push({ value: this.text('modelDownloaderSettingsAction'), symbolIcon: new SymbolGlyphModifier($r('sys.symbol.gearshape')), action: (): void => { this.openModelSettings(); } });
+      actions.push({ value: this.text('aboutUpdateDetailsAction'), symbolIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_up_right_square')), action: (): void => { this.bridge.openNativePage('/ai/model-downloader'); } });
     }
     return actions;
   }
@@ -470,8 +480,9 @@ export struct HarmonyAIPage {
       if (actions.length > 0) Button() { SymbolGlyph($r('sys.symbol.more')).fontSize(22) }
         .height(48).width(48).buttonStyle(ButtonStyleMode.TEXTUAL).accessibilityText(this.text('commonMore'))
         .bindMenu(this.actionMenu(record, actions), { systemMaterial: menuMaterial })
-    }.padding({ left: 16, right: 8, top: 8, bottom: 8 }).constraintSize({ minHeight: 68 }).width('100%')
-      .backgroundColor($r('sys.color.ohos_id_color_list_card_bg')).borderRadius(16)
+    }.padding({ left: DesignTokens.spacingLg, right: DesignTokens.spacingSm, top: DesignTokens.spacingSm, bottom: DesignTokens.spacingSm })
+      .constraintSize({ minHeight: 68 }).width('100%')
+      .backgroundColor($r('sys.color.ohos_id_color_list_card_bg')).borderRadius(HARMONY_RADIUS_MD)
       .onClick((): void => { this.activateRow(record); })
       .onKeyEvent((event?: KeyEvent): boolean => handleActivationKey(
         event,
@@ -533,7 +544,11 @@ export struct HarmonyAIPage {
         }
       }
       if (this.loading) LoadingProgress().width(40).height(40)
-      if (this.errorMessage.length > 0) Text(this.errorMessage).fontSize(14).fontColor($r('sys.color.font_primary'))
+      if (this.errorMessage.length > 0) {
+        Text(this.errorMessage)
+          .fontSize(DesignTokens.fontBody)
+          .fontColor(destructiveActionColor(resolveHarmonyDarkMode(this.themeMode, this.getUIContext())))
+      }
       if (this.selectedTab === 3) {
         Column({ space: 8 }) {
           Text(this.text('aiMcpBindingTitle')).fontSize(18).fontWeight(FontWeight.Medium)
@@ -981,14 +996,38 @@ export struct HarmonyAIPage {
           HarmonyComputeInfo({ labelKey: 'commonStatus', content: this.str(this.selectedAgent, 'status') })
           HarmonyComputeInfo({ labelKey: 'aiAgentsModel', content: this.str(this.selectedAgent, 'model') })
           Button(this.text('aiAgentsSettings')).width('100%').height(48).onClick((): void => { this.openAgentSettings(); })
+          Button(this.text('aiAgentChannelsTitle')).width('100%').height(48).onClick((): void => {
+            this.bridge.openNativePage('/ai/agents/channels', new Map<string, Object | null>([
+              ['agentId', this.selectedAgent.get('id') as number],
+              ['agentName', this.str(this.selectedAgent, 'name')],
+            ]));
+          })
           if (this.selectedAgent.get('agentType') === 'openclaw' || this.selectedAgent.get('agentType') === 'hermes-agent') {
-            Button(this.text('aiAgentsSkills')).width('100%').height(48).onClick((): void => { this.openExtensions(false); })
+            Button(this.text('aiAgentsSkills')).width('100%').height(48).onClick((): void => {
+              this.bridge.openNativePage('/ai/agents/skills', new Map<string, Object | null>([
+                ['agentId', this.selectedAgent.get('id') as number],
+                ['agentType', this.str(this.selectedAgent, 'agentType')],
+              ]));
+            })
           }
           if (this.selectedAgent.get('agentType') === 'openclaw') {
-            Button(this.text('aiAgentPluginsTitle')).width('100%').height(48).onClick((): void => { this.openExtensions(true); })
+            Button(this.text('aiAgentPluginsTitle')).width('100%').height(48).onClick((): void => {
+              this.bridge.openNativePage('/ai/agents/plugins', new Map<string, Object | null>([
+                ['agentId', this.selectedAgent.get('id') as number],
+                ['agentType', this.str(this.selectedAgent, 'agentType')],
+              ]));
+            })
+          }
+          if (this.selectedAgent.get('agentType') === 'hermes-agent') {
+            Button(this.text('aiHermesSessionsTitle')).width('100%').height(48).onClick((): void => {
+              this.bridge.openNativePage('/ai/agents/hermes-sessions', new Map<string, Object | null>([
+                ['agentId', this.selectedAgent.get('id') as number],
+                ['agentName', this.str(this.selectedAgent, 'name')],
+              ]));
+            })
           }
           Button(this.text('commonRefresh')).width('100%').height(48).onClick((): void => { this.loadAgentOverview(); })
-        }.padding(16).width('100%').alignItems(HorizontalAlign.Start)
+        }.padding(DesignTokens.spacingLg).width('100%').alignItems(HorizontalAlign.Start)
       }.title(this.str(this.selectedAgent, 'name'))
     } else if (name === 'agent-settings') {
       NavDestination() {

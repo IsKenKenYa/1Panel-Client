@@ -1,3 +1,4 @@
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
 
 export function computeText(key: string): string {
@@ -26,14 +27,14 @@ export struct HarmonyComputeField {
   disabled: boolean = false;
 
   build() {
-    Column({ space: 8 }) {
+    Column({ space: DesignTokens.spacingSm }) {
       Text(computeText(this.labelKey))
-        .fontSize(14)
+        .fontSize(DesignTokens.fontBody)
         .fontColor($r('sys.color.font_secondary'))
         .width('100%')
       TextInput({ text: this.fieldText })
         .height(48)
-        .fontSize(16)
+        .fontSize(DesignTokens.fontTitle)
         .type(this.inputType)
         .enabled(!this.disabled)
         .accessibilityText(computeText(this.labelKey))
@@ -50,8 +51,8 @@ export struct HarmonyComputeToggle {
   @Link selected: boolean;
 
   build() {
-    Row({ space: 12 }) {
-      Text(computeText(this.labelKey)).fontSize(16).layoutWeight(1)
+    Row({ space: DesignTokens.spacingMd }) {
+      Text(computeText(this.labelKey)).fontSize(DesignTokens.fontTitle).layoutWeight(1)
       Toggle({ type: ToggleType.Switch, isOn: this.selected })
         .accessibilityText(computeText(this.labelKey))
         .onChange((enabled: boolean): void => { this.selected = enabled; })
@@ -67,10 +68,10 @@ export struct HarmonyComputeInfo {
   content: string = '';
 
   build() {
-    Row({ space: 12 }) {
-      Text(computeText(this.labelKey)).fontSize(14)
+    Row({ space: DesignTokens.spacingMd }) {
+      Text(computeText(this.labelKey)).fontSize(DesignTokens.fontBody)
         .fontColor($r('sys.color.font_secondary'))
-      Text(this.content).fontSize(16).layoutWeight(1)
+      Text(this.content).fontSize(DesignTokens.fontTitle).layoutWeight(1)
         .textAlign(TextAlign.End).copyOption(CopyOptions.InApp)
     }
     .width('100%')

@@ -1,7 +1,9 @@
 import { LengthMetrics } from '@kit.ArkUI';
 import { KeyCode } from '@kit.InputKit';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
 import { moduleTitleOptions } from '../HarmonyModuleTitle';
+import { HARMONY_RADIUS_MD } from '../HarmonyThemeHelpers';
 
 interface HarmonySettingsEntry {
   titleKey: string;
@@ -111,8 +113,12 @@ export struct HarmonySettingsPage {
 
   @Builder
   private sectionHeader(titleKey: string) {
-    Text(this.text(titleKey)).fontSize(14).fontColor($r('sys.color.font_secondary'))
-      .width('100%').padding({ left: 16, top: 8, bottom: 8 })
+    Text(this.text(titleKey)).fontSize(DesignTokens.fontBody).fontColor($r('sys.color.font_secondary'))
+      .width('100%').padding({
+        left: DesignTokens.spacingLg,
+        top: DesignTokens.spacingSm,
+        bottom: DesignTokens.spacingSm,
+      })
   }
 
   @Builder
@@ -141,7 +147,12 @@ export struct HarmonySettingsPage {
         SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14)
           .fontColor([$r('sys.color.icon_tertiary')])
       }.constraintSize({ minHeight: 56 }).width('100%')
-        .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+        .padding({
+          left: DesignTokens.spacingLg,
+          right: DesignTokens.spacingLg,
+          top: DesignTokens.spacingSm,
+          bottom: DesignTokens.spacingSm,
+        })
     }
     .id(`harmony.settings.${titleKey}`)
     .backgroundColor($r('sys.color.comp_background_primary'))
@@ -193,19 +204,19 @@ export struct HarmonySettingsPage {
                   .padding({ left: 16, right: 12, top: 4, bottom: 4 })
               }.backgroundColor($r('sys.color.comp_background_primary'))
               this.destinationRow('settingsLanguage', '/settings/language', $r('sys.symbol.translate'), this.languageLabel())
-            }.borderRadius(16).clip(true)
+            }.borderRadius(HARMONY_RADIUS_MD).clip(true)
             ListItemGroup({ header: this.securityHeader }) {
               ForEach(this.securityEntries, (entry: HarmonySettingsEntry): void => {
                 this.destinationRow(entry.titleKey, entry.route, entry.icon)
               }, (entry: HarmonySettingsEntry): string => entry.route)
-            }.borderRadius(16).clip(true)
+            }.borderRadius(HARMONY_RADIUS_MD).clip(true)
             ListItemGroup({ header: this.connectionsHeader }) {
               this.destinationRow('settingsServerManagement', '/server', $r('sys.symbol.externaldrive'))
               if (this.hasPanelSettings) {
                 this.destinationRow('systemSettingsPanelSection', '/system-settings',
                   $r('sys.symbol.gearshape'), this.currentServerName)
               }
-            }.borderRadius(16).clip(true)
+            }.borderRadius(HARMONY_RADIUS_MD).clip(true)
             ListItemGroup({ header: this.helpHeader }) {
               ForEach(this.helpEntries, (entry: HarmonySettingsEntry): void => {
                 this.destinationRow(entry.titleKey, entry.route, entry.icon)
@@ -231,10 +242,15 @@ export struct HarmonySettingsPage {
                 .focusOnTouch(true)
                 .focusBox({ margin: LengthMetrics.vp(2) })
                 .hoverEffect(HoverEffect.Highlight)
-            }.borderRadius(16).clip(true)
+            }.borderRadius(HARMONY_RADIUS_MD).clip(true)
           }.width('100%').height('100%')
             .constraintSize({ maxWidth: 840 })
-            .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+            .padding({
+              left: DesignTokens.spacingLg,
+              right: DesignTokens.spacingLg,
+              top: DesignTokens.spacingMd,
+              bottom: DesignTokens.spacingXl,
+            })
             .scrollBar(BarState.Auto)
         }.width('100%').height('100%').justifyContent(FlexAlign.Center)
       }

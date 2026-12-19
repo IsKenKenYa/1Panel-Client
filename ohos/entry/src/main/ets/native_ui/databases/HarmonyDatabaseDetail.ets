@@ -1,9 +1,12 @@
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
+import { HARMONY_RADIUS_MD, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 import { HarmonyDatabaseItem, HarmonyDatabaseMetric, HarmonyDatabaseMetricRows, harmonyDatabaseMetrics, harmonyDatabaseText } from './HarmonyDatabaseModels';
 
 @Component
 export struct HarmonyDatabaseDetail {
   @Prop itemData: Map<string, Object | null> = new Map<string, Object | null>();
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   onNavigate: (route: string) => void = (route: string): void => {};
   onDeleted: () => void = (): void => {};
   @State private isLoading: boolean = true;
@@ -70,6 +73,7 @@ export struct HarmonyDatabaseDetail {
       primaryButton: { value: harmonyDatabaseText('commonCancel'), action: (): void => {} },
       secondaryButton: {
         value: harmonyDatabaseText('commonConfirm'),
+        fontColor: destructiveActionColor(resolveHarmonyDarkMode(this.themeMode, this.getUIContext())),
         action: (): void => { this.deleteItem(); },
       },
     });
@@ -97,8 +101,8 @@ export struct HarmonyDatabaseDetail {
         SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(16)
           .fontColor([$r('sys.color.ohos_id_color_text_secondary')])
       }
-      .width('100%').constraintSize({ minHeight: 56 }).padding({ left: 16, right: 16 })
-      .backgroundColor($r('sys.color.ohos_id_color_list_card_bg')).borderRadius(16)
+      .width('100%').constraintSize({ minHeight: 56 }).padding({ left: DesignTokens.spacingLg, right: DesignTokens.spacingLg })
+      .backgroundColor($r('sys.color.ohos_id_color_list_card_bg')).borderRadius(HARMONY_RADIUS_MD)
       .onClick((): void => { this.onNavigate(route); })
       .accessibilityText(harmonyDatabaseText(titleKey))
     }
@@ -177,7 +181,7 @@ export struct HarmonyDatabaseDetail {
         ListItem() {
           Button(harmonyDatabaseText(this.scope() === 'remote' ? 'databaseRemoteUnbindAction' : 'commonDelete'))
             .height(48).width('100%').buttonStyle(ButtonStyleMode.TEXTUAL)
-            .fontColor($r('sys.color.ohos_id_color_alert'))
+            .fontColor(destructiveActionColor(resolveHarmonyDarkMode(this.themeMode, this.getUIContext())))
             .onClick((): void => { this.confirmDelete(); })
         }
       }

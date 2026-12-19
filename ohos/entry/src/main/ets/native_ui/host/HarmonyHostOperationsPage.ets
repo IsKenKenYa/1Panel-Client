@@ -1,7 +1,9 @@
 import { SymbolGlyphModifier } from '@kit.ArkUI';
 import { Available } from '@kit.BasicServicesKit';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
 import { moduleTitleOptions } from '../HarmonyModuleTitle';
+import { HARMONY_RADIUS_MD, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 import { HarmonyHostMonitoringHistory } from './HarmonyHostMonitoringHistory';
 import { HarmonyHostTerminalPage } from './HarmonyHostTerminalPage';
 import { HarmonyHostFailure, HarmonyHostLinkRow, HarmonyHostValueRow, hostString } from './HarmonyHostWidgets';
@@ -11,6 +13,7 @@ import { HarmonyHostFailure, HarmonyHostLinkRow, HarmonyHostValueRow, hostString
 export struct HarmonyHostOperationsPage {
   @Prop initialRoute: string = '/dashboard';
   @Prop routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   onBack: () => void = (): void => {};
   @State private loading: boolean = true;
   @State private errorMessage: string = '';
@@ -329,12 +332,13 @@ export struct HarmonyHostOperationsPage {
   }
 
   private async confirmAction(title: string, message: string): Promise<boolean> {
+    const dark = resolveHarmonyDarkMode(this.themeMode, this.getUIContext());
     const result = await this.getUIContext().getPromptAction().showDialog({
       title: title,
       message: message,
       buttons: [
         { text: this.text('commonCancel'), color: $r('sys.color.font_secondary') },
-        { text: this.text('commonConfirm'), color: $r('sys.color.font_primary') },
+        { text: this.text('commonConfirm'), color: destructiveActionColor(dark) },
       ],
     });
     return result.index === 1;
@@ -490,15 +494,15 @@ export struct HarmonyHostOperationsPage {
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardHostNameLabel'), content: hostString(this.dashboard, 'hostname') }) }
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardOsLabel'), content: hostString(this.dashboard, 'os') }) }
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardUptimeLabel'), content: hostString(this.dashboard, 'uptime') }) }
-      }.backgroundColor($r('sys.color.comp_background_primary')).borderRadius(16)
-      ListItemGroup({ header: (): void => { Text(this.text('dashboardResourceTitle')).fontSize(16).padding(8); } }) {
+      }.backgroundColor($r('sys.color.comp_background_primary')).borderRadius(HARMONY_RADIUS_MD)
+      ListItemGroup({ header: (): void => { Text(this.text('dashboardResourceTitle')).fontSize(DesignTokens.fontTitle).padding(DesignTokens.spacingSm); } }) {
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardCpuUsage'), content: hostString(this.dashboard, 'cpu') + '%' }) }
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardMemoryUsage'), content: hostString(this.dashboard, 'memory') + '%' }) }
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardDiskUsage'), content: hostString(this.dashboard, 'disk') + '%' }) }
-      }.backgroundColor($r('sys.color.comp_background_primary')).borderRadius(16)
+      }.backgroundColor($r('sys.color.comp_background_primary')).borderRadius(HARMONY_RADIUS_MD)
       ListItem() { this.linkRows() }
     }
-    .width('100%').padding(16)
+    .width('100%').padding(DesignTokens.spacingLg)
   }
 
   @Builder

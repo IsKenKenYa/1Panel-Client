@@ -1,9 +1,12 @@
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge, menuMaterial } from '../HarmonyNativeBridge';
+import { destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 import { HarmonyDatabaseItem, harmonyDatabaseText } from './HarmonyDatabaseModels';
 
 @Component
 export struct HarmonyDatabaseUsers {
   @Prop itemData: Map<string, Object | null> = new Map<string, Object | null>();
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   @State private users: Map<string, Object | null>[] = [];
   @State private grants: Map<string, Object | null>[] = [];
   @State private isLoading: boolean = true;
@@ -128,7 +131,7 @@ export struct HarmonyDatabaseUsers {
       primaryButton: { value: harmonyDatabaseText('commonCancel'), action: (): void => {} },
       secondaryButton: {
         value: harmonyDatabaseText('commonDelete'),
-        fontColor: $r('sys.color.ohos_id_color_alert'),
+        fontColor: destructiveActionColor(resolveHarmonyDarkMode(this.themeMode, this.getUIContext())),
         action: (): void => { this.write(grant ? 'revokeDatabaseGrant' : 'deleteDatabaseUser', args, true); },
       },
     });
@@ -150,8 +153,8 @@ export struct HarmonyDatabaseUsers {
 
   @Builder
   private userForm() {
-    Column({ space: 12 }) {
-      Text(harmonyDatabaseText('databaseUsernameLabel')).width('100%').fontSize(14)
+    Column({ space: DesignTokens.spacingMd }) {
+      Text(harmonyDatabaseText('databaseUsernameLabel')).width('100%').fontSize(DesignTokens.fontBody)
       TextInput({ text: this.username }).height(48)
         .enabled(this.formMode === 'bind' || this.formMode === 'privilege')
         .onChange((content: string): void => { this.username = content; })

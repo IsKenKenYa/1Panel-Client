@@ -21,8 +21,12 @@ export default function pageInventoryTest() {
         'HarmonyGroupsPage',
         'HarmonyScriptsPage',
         'HarmonyAIPage',
+        'HarmonyAgentChannelsPage',
+        'HarmonyAgentExtensionsPage',
         'HarmonyAlertPage',
         'HarmonyComputePage',
+        'HarmonyHermesSessionsPage',
+        'HarmonyModelDownloaderPage',
         'HarmonyVMFormPage',
         'HarmonyVMPage',
         'HarmonyContainerAssetsPage',
@@ -53,6 +57,7 @@ export default function pageInventoryTest() {
         'HarmonyServersPage',
         'HarmonyAboutPage',
         'HarmonyAppLockPage',
+        'HarmonyAppUpdatePage',
         'HarmonyFeedbackPage',
         'HarmonyLanguagePage',
         'HarmonyLegalPage',
@@ -73,8 +78,8 @@ export default function pageInventoryTest() {
         'HarmonyWebsiteSslCenterPage',
         'HarmonyWebsiteTemplatesPage',
       ];
-      expect(pages.length).assertEqual(63);
-      expect(new Set(pages).size).assertEqual(63);
+      expect(pages.length).assertEqual(68);
+      expect(new Set(pages).size).assertEqual(68);
     });
   });
 }

@@ -1,9 +1,12 @@
 import { LengthMetrics } from '@kit.ArkUI';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge, sheetMaterial } from '../HarmonyNativeBridge';
 import { handleActivationKey } from '../HarmonyInteractionUtils';
+import { HARMONY_RADIUS_MD, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 
 @Component
 export struct HarmonyStoragePage {
+  @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   @State private isLoading: boolean = true;
   @State private isSaving: boolean = false;
   @State private loadError: string = '';
@@ -76,6 +79,7 @@ export struct HarmonyStoragePage {
       primaryButton: { value: this.text('commonCancel'), action: (): void => {} },
       secondaryButton: {
         value: this.text('settingsCacheClear'),
+        fontColor: destructiveActionColor(resolveHarmonyDarkMode(this.themeMode, this.getUIContext())),
         action: (): void => { this.save('clear', true); },
       },
     });
@@ -153,7 +157,7 @@ export struct HarmonyStoragePage {
               Button(this.text('settingsCacheClear')).height(56).width('100%').buttonStyle(ButtonStyleMode.TEXTUAL)
                 .enabled(!this.isSaving).onClick((): void => { this.clearCache(); })
             }.backgroundColor($r('sys.color.comp_background_primary'))
-          }.borderRadius(16).clip(true)
+          }.borderRadius(HARMONY_RADIUS_MD).clip(true)
           ListItemGroup({ header: this.sectionHeading('systemSettingsFileExportSection') }) {
             ListItem() {
               Row({ space: 16 }) {
