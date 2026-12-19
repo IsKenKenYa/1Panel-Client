@@ -1,5 +1,5 @@
 import { common, ConfigurationConstant } from '@kit.AbilityKit';
-import { HarmonyNativeBridge, sheetMaterial } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError, sheetMaterial } from '../HarmonyNativeBridge';
 import { DesignTokens } from '../../theme/DesignTokens';
 
 interface HarmonyModuleDestination {
@@ -91,7 +91,7 @@ export struct HarmonyModulesPage {
       }
       this.pins = await this.bridge.getPinnedModules();
     } catch (error) {
-      this.loadError = `${error}`;
+      this.loadError = formatHarmonyError(error);
     } finally {
       this.isLoading = false;
     }
@@ -202,7 +202,7 @@ export struct HarmonyModulesPage {
       }
       await this.bridge.openNativePage(route, args);
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 

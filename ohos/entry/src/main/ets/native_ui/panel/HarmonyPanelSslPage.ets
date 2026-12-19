@@ -154,6 +154,18 @@ export struct HarmonyPanelSslPage {
     }.width('100%').padding(24)
   }
 
+  @Builder
+  private certificateHeader() {
+    Text(this.text('panelTlsCertificateTitle')).fontSize(14)
+      .fontColor($r('sys.color.font_secondary')).padding({ left: 16, top: 8, bottom: 8 })
+  }
+
+  @Builder
+  private historyHeader() {
+    Text(this.text('panelTlsHistoryTitle')).fontSize(14)
+      .fontColor($r('sys.color.font_secondary')).padding({ left: 16, top: 8, bottom: 8 })
+  }
+
   build() {
     NavDestination() {
       if (this.loading) {
@@ -166,10 +178,7 @@ export struct HarmonyPanelSslPage {
         }.padding(24).width('100%').height('100%').justifyContent(FlexAlign.Center)
       } else {
         List({ space: 12 }) {
-          ListItemGroup({ header: (): void => {
-            Text(this.text('panelTlsCertificateTitle')).fontSize(14)
-              .fontColor($r('sys.color.font_secondary')).padding({ left: 16, top: 8, bottom: 8 });
-          } }) {
+          ListItemGroup({ header: this.certificateHeader }) {
             ListItem() {
               Column({ space: 8 }) {
                 if (this.info.get('present') === true) {
@@ -189,10 +198,7 @@ export struct HarmonyPanelSslPage {
             }.backgroundColor($r('sys.color.comp_background_primary'))
           }.borderRadius(16).clip(true)
           if (this.history.length > 0) {
-            ListItemGroup({ header: (): void => {
-              Text(this.text('panelTlsHistoryTitle')).fontSize(14)
-                .fontColor($r('sys.color.font_secondary')).padding({ left: 16, top: 8, bottom: 8 });
-            } }) {
+            ListItemGroup({ header: this.historyHeader }) {
               ForEach(this.history, (entry: string, index: number): void => {
                 ListItem() {
                   Text(entry).fontSize(14).fontColor($r('sys.color.font_secondary')).width('100%').padding(16)

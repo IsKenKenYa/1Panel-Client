@@ -1,5 +1,5 @@
 import { SymbolGlyphModifier } from '@kit.ArkUI';
-import { HarmonyNativeBridge, menuMaterial, sheetMaterial } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError, menuMaterial, sheetMaterial } from '../HarmonyNativeBridge';
 import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyStatusBadge, HARMONY_RADIUS_MD } from '../HarmonyThemeHelpers';
 import { moduleTitleOptions, MODULE_SPLIT_MIN_CONTENT_WIDTH, MODULE_SPLIT_NAV_BAR_RANGE, MODULE_SPLIT_NAV_BAR_WIDTH } from '../HarmonyModuleTitle';
@@ -84,7 +84,7 @@ export struct HarmonyWebsitesPage {
       const result = await this.bridge.invoke<Array<Map<string, Object | null>>>('getNativeWebsiteGroups', args);
       this.groups = result.map((item: Map<string, Object | null>): HarmonyWebsiteOption => new HarmonyWebsiteOption(item));
     } catch (error) {
-      this.pageError = `${error}`;
+      this.pageError = formatHarmonyError(error);
     }
   }
 
@@ -106,7 +106,7 @@ export struct HarmonyWebsitesPage {
       this.total = result.get('total') as number;
       this.selectedIds = [];
     } catch (error) {
-      this.pageError = `${error}`;
+      this.pageError = formatHarmonyError(error);
     } finally {
       this.loading = false;
     }
@@ -157,7 +157,7 @@ export struct HarmonyWebsitesPage {
         dnsArgs.set('domain', domain);
       }
       this.bridge.openNativePage('/website-dns-records', dnsArgs).catch((error: Error): void => {
-        this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+        this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
       });
       return;
     }
@@ -179,7 +179,7 @@ export struct HarmonyWebsitesPage {
       args.set('id', websiteId);
       this.detail = await this.bridge.invoke<Map<string, Object | null>>('getNativeWebsiteDetail', args);
     } catch (error) {
-      this.detailError = `${error}`;
+      this.detailError = formatHarmonyError(error);
     } finally {
       this.detailLoading = false;
     }
@@ -204,7 +204,7 @@ export struct HarmonyWebsitesPage {
       await this.bridge.invoke<Object | null>('operateNativeWebsites', args);
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 
@@ -224,7 +224,7 @@ export struct HarmonyWebsitesPage {
       await this.bridge.invoke<Object | null>('setNativeDefaultWebsite', args);
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 
@@ -243,7 +243,7 @@ export struct HarmonyWebsitesPage {
       await this.bridge.invoke<Object | null>('setNativeWebsiteGroup', args);
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 
@@ -251,7 +251,7 @@ export struct HarmonyWebsitesPage {
     const args = new Map<string, Object | null>();
     if (websiteId !== null) args.set('websiteId', websiteId);
     this.bridge.openNativePage(route, args).catch((error: Error): void => {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     });
   }
 
@@ -274,7 +274,7 @@ export struct HarmonyWebsitesPage {
       }
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 
@@ -305,7 +305,7 @@ export struct HarmonyWebsitesPage {
       this.getUIContext().getPromptAction().showToast({ message: '站点排序已保存' });
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 
@@ -320,7 +320,7 @@ export struct HarmonyWebsitesPage {
         new HarmonyWebsiteOption(item));
       this.phpSheetOpen = true;
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 
@@ -354,7 +354,7 @@ export struct HarmonyWebsitesPage {
       this.getUIContext().getPromptAction().showToast({ message: '批量切换完成' });
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     } finally {
       this.phpUpdating = false;
     }
@@ -383,7 +383,7 @@ export struct HarmonyWebsitesPage {
         const dnsArgs = new Map<string, Object | null>();
         dnsArgs.set('domain', website.domain);
         this.bridge.openNativePage('/website-dns-records', dnsArgs).catch((error: Error): void => {
-          this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+          this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
         });
       } },
       { value: this.text('commonEdit'), action: (): void => { this.push('edit', website.websiteId); } },

@@ -1,5 +1,5 @@
 import { SymbolGlyphModifier } from '@kit.ArkUI';
-import { HarmonyNativeBridge } from '../../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError } from '../../HarmonyNativeBridge';
 import { HarmonyWebsiteOption } from '../HarmonyWebsiteModels';
 import { HarmonyWebsiteRulesPage } from './HarmonyWebsiteRulesPage';
 import { HarmonyWebsiteHttpsPage } from '../ssl/HarmonyWebsiteHttpsPage';
@@ -150,7 +150,7 @@ export struct HarmonyWebsiteConfigPage {
         }
       }
     } catch (error) {
-      this.pageError = `${error}`;
+      this.pageError = formatHarmonyError(error);
     } finally {
       this.loading = false;
     }
@@ -210,7 +210,7 @@ export struct HarmonyWebsiteConfigPage {
       this.getUIContext().getPromptAction().showToast({ message: this.text('commonSaveSuccess') });
       await this.load();
     } catch (error) {
-      this.pageError = `${error}`;
+      this.pageError = formatHarmonyError(error);
     } finally {
       this.saving = false;
     }

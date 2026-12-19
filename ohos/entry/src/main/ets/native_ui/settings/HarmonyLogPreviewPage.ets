@@ -146,7 +146,7 @@ export struct HarmonyLogPreviewPage {
                 .fontSize(18)
                 .fontColor([DesignTokens.semanticSuccess])
                 .accessibilityLevel('no')
-              Text(this.privacyNotice.length > 0 ? this.privacyNotice : this.text('diagnosticBundlePrivacyBadge'))
+              Text(this.text('diagnosticBundlePrivacyBadge'))
                 .fontSize(DesignTokens.fontCaption)
                 .fontColor($r('sys.color.font_primary'))
                 .layoutWeight(1)
@@ -167,7 +167,7 @@ export struct HarmonyLogPreviewPage {
               .width('100%')
             }
             if (this.generatedAt.length > 0) {
-              Text(`生成时间：${this.generatedAt}`)
+              Text(`${this.bridge.isEnglishLocale() ? 'Generated at: ' : '生成时间：'}${this.generatedAt}`)
                 .fontSize(DesignTokens.fontCaption)
                 .fontColor($r('sys.color.font_secondary'))
             }

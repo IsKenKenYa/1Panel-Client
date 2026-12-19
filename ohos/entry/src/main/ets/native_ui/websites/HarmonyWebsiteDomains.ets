@@ -1,4 +1,4 @@
-import { HarmonyNativeBridge, menuMaterial, sheetMaterial } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError, menuMaterial, sheetMaterial } from '../HarmonyNativeBridge';
 
 class HarmonyWebsiteDomainRecord {
   readonly domainId: number;
@@ -48,7 +48,7 @@ export struct HarmonyWebsiteDomains {
       this.domains = result.map((data: Map<string, Object | null>): HarmonyWebsiteDomainRecord =>
         new HarmonyWebsiteDomainRecord(data));
     } catch (error) {
-      this.pageError = `${error}`;
+      this.pageError = formatHarmonyError(error);
     } finally {
       this.loading = false;
     }
@@ -113,7 +113,7 @@ export struct HarmonyWebsiteDomains {
       this.showForm = false;
       await this.load();
     } catch (error) {
-      this.formError = `${error}`;
+      this.formError = formatHarmonyError(error);
     } finally {
       this.saving = false;
     }
@@ -139,7 +139,7 @@ export struct HarmonyWebsiteDomains {
       if (result.get('success') !== true) throw new Error(result.get('error') as string);
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 

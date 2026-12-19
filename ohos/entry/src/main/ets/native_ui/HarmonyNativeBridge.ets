@@ -31,6 +31,24 @@ export const titleBarMaterial: uiMaterial.Material = new uiMaterial.ImmersiveMat
   lightEffect: {},
 });
 
+/**
+ * 剥离通道错误码与重复的 Error/Exception 前缀，避免界面出现 `Error: error:` 或裸 `CHANNEL_ERROR:`。
+ */
+export function formatHarmonyError(error: Object | null | undefined): string {
+  if (error === null || error === undefined) {
+    return '';
+  }
+  const raw = error instanceof Error ? error.message : `${error}`;
+  let text = raw.trim();
+  const prefixPattern = /^(?:Error|Exception|CHANNEL_ERROR|NETWORK_ERROR|INVALID_ARGUMENT|NO_SERVER|HTTP_\d+)\s*:\s*/i;
+  let next = text.replace(prefixPattern, '').trim();
+  while (next !== text) {
+    text = next;
+    next = text.replace(prefixPattern, '').trim();
+  }
+  return text.length > 0 ? text : raw.trim();
+}
+
 export class HarmonyNativeBridge implements FlutterPlugin, MethodCallHandler {
   static readonly instance: HarmonyNativeBridge = new HarmonyNativeBridge();
 
@@ -220,6 +238,22 @@ export class HarmonyNativeBridge implements FlutterPlugin, MethodCallHandler {
     return this.translations.get(key) ?? key;
   }
 
+  isEnglishLocale(): boolean {
+    if (this.language.length > 0) {
+      return this.language.toLowerCase().startsWith('en');
+    }
+    const context = this.applicationContext;
+    if (context === null) {
+      return false;
+    }
+    try {
+      return context.resourceManager.getConfigurationSync().locale.toLowerCase().startsWith('en');
+    } catch (error) {
+      Log.w(TAG, `Failed to read locale configuration: ${error}`);
+      return false;
+    }
+  }
+
   private invokeChannel<T>(
     channel: MethodChannel | null,
     method: string,
@@ -237,7 +271,8 @@ export class HarmonyNativeBridge implements FlutterPlugin, MethodCallHandler {
           resolve(reply as T);
         },
         error: (code: string, message: string, details: Object | null): void => {
-          reject(new Error(`${code}: ${message}`));
+          const cleaned = formatHarmonyError(message);
+          reject(new Error(cleaned.length > 0 ? cleaned : code));
         },
         notImplemented: (): void => {
           reject(new Error(`Native method is not implemented: ${method}`));

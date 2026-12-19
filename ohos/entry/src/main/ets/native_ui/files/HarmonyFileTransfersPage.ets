@@ -300,7 +300,7 @@ export struct HarmonyFileTransfersPage {
 
   @Builder
   private taskSection($$: HarmonyTransferSection) {
-    ListItemGroup({ header: (): void => { this.sectionTitle($$.title); } }) {
+    ListItemGroup({ header: this.sectionTitle($$.title) }) {
       ForEach($$.tasks, (task: HarmonyFileTransfer): void => {
         ListItem() {
           HarmonyFileTransferRow({

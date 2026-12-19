@@ -491,6 +491,14 @@ export struct HarmonyHostOperationsPage {
   }
 
   @Builder
+  private resourceHeader() {
+    Text(this.text('dashboardResourceTitle'))
+      .fontSize(DesignTokens.fontTitle)
+      .fontColor($r('sys.color.font_secondary'))
+      .padding(DesignTokens.spacingSm)
+  }
+
+  @Builder
   private dashboardContent() {
     List({ space: 12 }) {
       ListItemGroup() {
@@ -498,7 +506,7 @@ export struct HarmonyHostOperationsPage {
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardOsLabel'), content: hostString(this.dashboard, 'os') }) }
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardUptimeLabel'), content: hostString(this.dashboard, 'uptime') }) }
       }.backgroundColor($r('sys.color.comp_background_primary')).borderRadius(HARMONY_RADIUS_MD)
-      ListItemGroup({ header: (): void => { Text(this.text('dashboardResourceTitle')).fontSize(DesignTokens.fontTitle).padding(DesignTokens.spacingSm); } }) {
+      ListItemGroup({ header: this.resourceHeader }) {
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardCpuUsage'), content: hostString(this.dashboard, 'cpu') + '%' }) }
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardMemoryUsage'), content: hostString(this.dashboard, 'memory') + '%' }) }
         ListItem() { HarmonyHostValueRow({ label: this.text('dashboardDiskUsage'), content: hostString(this.dashboard, 'disk') + '%' }) }

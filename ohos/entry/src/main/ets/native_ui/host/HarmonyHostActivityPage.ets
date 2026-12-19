@@ -115,10 +115,13 @@ export struct HarmonyHostActivityPage {
   }
 
   @Builder
+  private groupHeader(title: string) {
+    Text(hostText(title)).fontSize(14).fontColor($r('sys.color.font_secondary')).padding(12)
+  }
+
+  @Builder
   private group(entries: OperationLink[], title: string) {
-    ListItemGroup({ header: (): void => {
-      Text(hostText(title)).fontSize(14).fontColor($r('sys.color.font_secondary')).padding(12);
-    } }) {
+    ListItemGroup({ header: this.groupHeader(title) }) {
       ForEach(entries, (entry: OperationLink): void => {
         ListItem() {
           HarmonyHostLinkRow({

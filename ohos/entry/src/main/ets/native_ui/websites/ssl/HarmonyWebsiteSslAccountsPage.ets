@@ -1,4 +1,4 @@
-import { HarmonyNativeBridge, menuMaterial, sheetMaterial } from '../../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError, menuMaterial, sheetMaterial } from '../../HarmonyNativeBridge';
 import { HarmonySslSelectField, HarmonySslTextField, HarmonySslToggleField } from './HarmonyWebsiteSslFields';
 
 @Component
@@ -222,7 +222,7 @@ export struct HarmonyWebsiteSslAccountsPage {
     args.set('accountId', item.get('id') as number);
     args.set('accountName', this.accountName(item));
     this.bridge.openNativePage('/website-dns-records', args).catch((error: Error): void => {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     });
   }
 

@@ -337,14 +337,17 @@ export struct HarmonyFeedbackPage {
               .width('100%')
 
               if (this.latestErrorId.length > 0) {
-                Row({ space: DesignTokens.spacingSm }) {
+                Column({ space: DesignTokens.spacingSm }) {
                   Text(this.latestErrorId)
                     .fontSize(DesignTokens.fontTitle)
+                    .minFontSize(12)
+                    .maxFontSize(DesignTokens.fontTitle)
+                    .maxLines(1)
                     .fontFamily('monospace')
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('sys.color.font_primary'))
                     .copyOption(CopyOptions.LocalDevice)
-                    .layoutWeight(1)
+                    .width('100%')
                   Button(this.text('diagnosticCopyErrorId'))
                     .height(48)
                     .buttonStyle(ButtonStyleMode.NORMAL)
@@ -353,6 +356,7 @@ export struct HarmonyFeedbackPage {
                     .onClick((): void => { this.copyPlainText(this.latestErrorId, 'commonCopied'); })
                 }
                 .width('100%')
+                .alignItems(HorizontalAlign.Start)
               } else {
                 Text(this.text('diagnosticNoRecentError'))
                   .fontSize(DesignTokens.fontBody)
@@ -388,13 +392,16 @@ export struct HarmonyFeedbackPage {
                   Column({ space: DesignTokens.spacingXs }) {
                     Row({ space: DesignTokens.spacingSm }) {
                       Text(record.id)
-                        .fontSize(DesignTokens.fontBody)
+                        .fontSize(DesignTokens.fontCaption)
                         .fontFamily('monospace')
                         .fontWeight(FontWeight.Medium)
                         .fontColor($r('sys.color.font_primary'))
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
                         .layoutWeight(1)
                       Button(this.text('commonCopy'), { buttonStyle: ButtonStyleMode.TEXTUAL })
                         .height(48)
+                        .flexShrink(0)
                         .accessibilityText(`${this.text('diagnosticCopyErrorId')} ${record.id}`)
                         .onClick((): void => { this.copyPlainText(record.id, 'commonCopied'); })
                     }

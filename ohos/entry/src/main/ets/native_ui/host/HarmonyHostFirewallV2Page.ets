@@ -82,11 +82,14 @@ export struct HarmonyHostFirewallV2Page {
   }
 
   @Builder
+  private sectionHeader(title: string) {
+    Text(hostText(title)).fontSize(14).fontColor($r('sys.color.font_secondary')).padding(12)
+  }
+
+  @Builder
   private itemsSection(key: string, title: string, field: string, secondary: string) {
     if (this.items(key).length > 0) {
-      ListItemGroup({ header: (): void => {
-        Text(hostText(title)).fontSize(14).fontColor($r('sys.color.font_secondary')).padding(12);
-      } }) {
+      ListItemGroup({ header: this.sectionHeader(title) }) {
         ForEach(this.items(key), (item: Map<string, Object | null>): void => {
           ListItem() {
             HarmonyHostValueRow({ label: hostString(item, field), content: hostString(item, secondary) })

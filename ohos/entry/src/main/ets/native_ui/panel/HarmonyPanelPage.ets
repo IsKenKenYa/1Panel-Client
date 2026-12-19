@@ -107,7 +107,7 @@ export struct HarmonyPanelPage {
 
   @Builder
   private entriesGroup(entries: HarmonyPanelDestination[], label: string) {
-    ListItemGroup({ header: (): void => { this.sectionHeader(label); } }) {
+    ListItemGroup({ header: this.sectionHeader(label) }) {
       ForEach(entries, (entry: HarmonyPanelDestination): void => {
         ListItem() {
           HarmonyPanelEntry({

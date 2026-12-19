@@ -1,5 +1,5 @@
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
-import { HarmonyNativeBridge, menuMaterial } from '../../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError, menuMaterial } from '../../HarmonyNativeBridge';
 import { handleActivationKey } from '../../HarmonyInteractionUtils';
 
 interface HarmonyWebsiteTemplateVariable {
@@ -69,7 +69,7 @@ export struct HarmonyWebsiteTemplatesPage {
       this.templates = result.get('items') as Array<Map<string, Object | null>>;
       this.templateTotal = result.get('total') as number;
     } catch (error) {
-      this.loadError = `${error}`;
+      this.loadError = formatHarmonyError(error);
     } finally {
       this.loading = false;
     }
@@ -87,7 +87,7 @@ export struct HarmonyWebsiteTemplatesPage {
       this.outputs = result.get('items') as Array<Map<string, Object | null>>;
       this.outputTotal = result.get('total') as number;
     } catch (error) {
-      this.loadError = `${error}`;
+      this.loadError = formatHarmonyError(error);
     } finally {
       this.loading = false;
     }
@@ -117,7 +117,7 @@ export struct HarmonyWebsiteTemplatesPage {
       const location: NavPathInfo = { name: 'template-form' };
       this.paths.pushPath(location);
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 
@@ -141,7 +141,7 @@ export struct HarmonyWebsiteTemplatesPage {
       this.paths.pop();
       await this.loadTemplates();
     } catch (error) {
-      this.formError = `${error}`;
+      this.formError = formatHarmonyError(error);
     } finally {
       this.saving = false;
     }
@@ -185,7 +185,7 @@ export struct HarmonyWebsiteTemplatesPage {
         this.openOutputs(this.generatingId);
       }
     } catch (error) {
-      this.formError = `${error}`;
+      this.formError = formatHarmonyError(error);
     } finally {
       this.saving = false;
     }
@@ -215,7 +215,7 @@ export struct HarmonyWebsiteTemplatesPage {
       if (output) await this.loadOutputs();
       else await this.loadTemplates();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 

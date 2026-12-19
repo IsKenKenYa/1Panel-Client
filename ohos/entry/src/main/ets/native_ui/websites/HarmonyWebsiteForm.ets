@@ -1,4 +1,4 @@
-import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError } from '../HarmonyNativeBridge';
 import { HarmonyWebsiteOption } from './HarmonyWebsiteModels';
 
 @Component
@@ -65,7 +65,7 @@ export struct HarmonyWebsiteForm {
       }
       this.ready = true;
     } catch (error) {
-      this.formError = `${error}`;
+      this.formError = formatHarmonyError(error);
     } finally {
       this.loading = false;
     }
@@ -130,7 +130,7 @@ export struct HarmonyWebsiteForm {
       }
       this.onSaved();
     } catch (error) {
-      this.formError = `${error}`;
+      this.formError = formatHarmonyError(error);
     } finally {
       this.saving = false;
     }

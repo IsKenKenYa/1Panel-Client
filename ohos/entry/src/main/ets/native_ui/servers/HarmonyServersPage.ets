@@ -1,6 +1,6 @@
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
 import { DesignTokens } from '../../theme/DesignTokens';
-import { HarmonyNativeBridge, menuMaterial } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError, menuMaterial } from '../HarmonyNativeBridge';
 import { moduleTitleOptions, MODULE_SPLIT_MIN_CONTENT_WIDTH, MODULE_SPLIT_NAV_BAR_RANGE, MODULE_SPLIT_NAV_BAR_WIDTH } from '../HarmonyModuleTitle';
 import { HarmonySplitPlaceholderContent } from '../HarmonySplitPlaceholder';
 import { HARMONY_RADIUS_MD, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
@@ -203,8 +203,8 @@ export struct HarmonyServersPage {
       const result = await this.bridge.invoke<Map<string, Object | null>>('testHarmonyServerConnection', args);
       if (!this.activeForm()) return;
       if (result.get('success') !== true) {
-        const error = result.get('error') as string | null;
-        this.formError = error ? `${this.bridge.text('serverTestFailed')}: ${error}` : this.bridge.text('serverTestFailed');
+        const error = formatHarmonyError(result.get('error') as string | null);
+        this.formError = error.length > 0 ? `${this.bridge.text('serverTestFailed')}: ${error}` : this.bridge.text('serverTestFailed');
         return;
       }
       const parts = [this.bridge.text('serverTestSuccess')];
@@ -525,7 +525,7 @@ export struct HarmonyServersPage {
           this.openDetails(server);
         }
       })
-      .bindContextMenu((): void => { this.serverActions(server); }, ResponseType.LongPress,
+      .bindContextMenu(this.serverActions(server), ResponseType.LongPress,
         { systemMaterial: menuMaterial })
       Button({ type: ButtonType.Circle }) {
         SymbolGlyph($r('sys.symbol.more'))
@@ -537,9 +537,10 @@ export struct HarmonyServersPage {
       .height(48)
       .margin({ right: 8 })
       .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .accessibilityRole(AccessibilityRoleType.BUTTON)
       .accessibilityText(this.bridge.text('commonMore'))
       .enabled(!this.processing)
-      .bindMenu((): void => { this.serverActions(server); }, { systemMaterial: menuMaterial })
+      .bindMenu(this.serverActions(server), { systemMaterial: menuMaterial })
     }
     .id(`harmony-server-row-${server.serverId}`)
     .width('100%')

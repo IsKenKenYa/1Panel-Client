@@ -160,12 +160,21 @@ export struct HarmonyPanelTerminalPage {
   }
 
   @Builder
+  private previewHeader() {
+    Text(this.text('terminalSettingsPreview')).fontSize(14)
+      .fontColor($r('sys.color.font_secondary')).padding({ left: 16, top: 8, bottom: 8 })
+  }
+
+  @Builder
+  private displayHeader() {
+    Text(this.text('terminalSettingsDisplay')).fontSize(14)
+      .fontColor($r('sys.color.font_secondary')).padding({ left: 16, top: 8, bottom: 8 })
+  }
+
+  @Builder
   private terminalSettings() {
     List({ space: 12 }) {
-      ListItemGroup({ header: (): void => {
-        Text(this.text('terminalSettingsPreview')).fontSize(14)
-          .fontColor($r('sys.color.font_secondary')).padding({ left: 16, top: 8, bottom: 8 });
-      } }) {
+      ListItemGroup({ header: this.previewHeader }) {
         ListItem() {
           Text('root@server:~# ls -la\ndrwxr-xr-x  2 root root 4096 .')
             .fontColor(this.previewColor('foregroundColor', $r('sys.color.font_primary')))
@@ -174,7 +183,7 @@ export struct HarmonyPanelTerminalPage {
             .backgroundColor(this.previewColor('backgroundColor', $r('sys.color.comp_background_primary')))
         }
       }.borderRadius(16).clip(true)
-      ListItemGroup({ header: (): void => { Text(this.text('terminalSettingsDisplay')).fontSize(14).padding(16); } }) {
+      ListItemGroup({ header: this.displayHeader }) {
         ListItem() {
           Column({ space: 12 }) {
             HarmonyPanelField({ titleKey: 'terminalSettingsFontSize',

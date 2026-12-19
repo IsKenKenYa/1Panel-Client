@@ -1,4 +1,4 @@
-import { HarmonyNativeBridge, menuMaterial, sheetMaterial } from '../../HarmonyNativeBridge';
+import { HarmonyNativeBridge, formatHarmonyError, menuMaterial, sheetMaterial } from '../../HarmonyNativeBridge';
 
 @Component
 export struct HarmonyWebsiteRulesPage {
@@ -51,7 +51,7 @@ export struct HarmonyWebsiteRulesPage {
         this.items = await this.bridge.invoke<Array<Map<string, Object | null>>>(method, args);
       }
     } catch (error) {
-      this.loadError = `${error}`;
+      this.loadError = formatHarmonyError(error);
     } finally {
       this.loading = false;
     }
@@ -172,7 +172,7 @@ export struct HarmonyWebsiteRulesPage {
       this.showForm = false;
       await this.load();
     } catch (error) {
-      this.formError = `${error}`;
+      this.formError = formatHarmonyError(error);
     } finally {
       this.saving = false;
     }
@@ -203,7 +203,7 @@ export struct HarmonyWebsiteRulesPage {
       if (result.get('success') !== true) throw new Error(result.get('error') as string);
       await this.load();
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      this.getUIContext().getPromptAction().showToast({ message: formatHarmonyError(error).slice(0, 120) });
     }
   }
 

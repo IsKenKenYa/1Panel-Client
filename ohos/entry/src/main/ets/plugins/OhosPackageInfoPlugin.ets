@@ -7,6 +7,7 @@ import {
   MethodChannel,
   MethodResult,
 } from '@ohos/flutter_ohos';
+import common from '@ohos.app.ability.common';
 import bundleManager from '@ohos.bundle.bundleManager';
 
 const TAG = 'OhosPackageInfoPlugin';
@@ -16,12 +17,14 @@ export default class OhosPackageInfoPlugin
   implements FlutterPlugin, MethodCallHandler
 {
   private channel: MethodChannel | null = null;
+  private applicationContext: common.Context | null = null;
 
   getUniqueClassName(): string {
     return 'OhosPackageInfoPlugin';
   }
 
   onAttachedToEngine(binding: FlutterPluginBinding): void {
+    this.applicationContext = binding.getApplicationContext() as common.Context;
     this.channel = new MethodChannel(binding.getBinaryMessenger(), CHANNEL);
     this.channel.setMethodCallHandler(this);
   }
@@ -31,6 +34,26 @@ export default class OhosPackageInfoPlugin
       this.channel.setMethodCallHandler(null);
       this.channel = null;
     }
+    this.applicationContext = null;
+  }
+
+  private resolveAppName(bundleInfo: bundleManager.BundleInfo): string {
+    const appInfo = bundleInfo.appInfo;
+    if (this.applicationContext != null && appInfo != null && appInfo.labelId > 0) {
+      try {
+        const resolved = this.applicationContext.resourceManager.getStringSync(appInfo.labelId);
+        if (resolved.length > 0 && !resolved.startsWith('$string:')) {
+          return resolved;
+        }
+      } catch (error) {
+        Log.w(TAG, `Failed to resolve app label resource: ${error}`);
+      }
+    }
+    const rawLabel = appInfo?.label ?? '';
+    if (rawLabel.length > 0 && !rawLabel.startsWith('$string:')) {
+      return rawLabel;
+    }
+    return 'KenPanel';
   }
 
   onMethodCall(call: MethodCall, result: MethodResult): void {
@@ -43,9 +66,8 @@ export default class OhosPackageInfoPlugin
       const bundleInfo = bundleManager.getBundleInfoForSelfSync(
         bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_APPLICATION,
       );
-      const appInfo = bundleInfo.appInfo;
       result.success({
-        appName: appInfo?.label ?? bundleInfo.name,
+        appName: this.resolveAppName(bundleInfo),
         packageName: bundleInfo.name ?? '',
         version: bundleInfo.versionName ?? '',
         buildNumber: `${bundleInfo.versionCode ?? ''}`,
