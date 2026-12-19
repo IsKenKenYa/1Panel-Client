@@ -304,6 +304,7 @@ public sealed class AIPage : ModulePageBase
                     Name = TryGetString(item, "name") ?? L10n.T("hostAiModelUnknownName", "Unknown"),
                     Size = TryGetString(item, "size") ?? "",
                     Modified = TryGetString(item, "modified") ?? "",
+                    Description = TryGetString(item, "description") ?? "",
                 });
             }
         }
@@ -686,20 +687,37 @@ public sealed class AIPage : ModulePageBase
         Grid.SetColumn(icon, 0);
         grid.Children.Add(icon);
 
-        // Model name (primary text, elides instead of forcing wide windows).
+        // Model name (primary text, elides instead of forcing wide windows) + optional description.
+        var namePanel = new StackPanel
+        {
+            Orientation = Orientation.Vertical,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(12, 0, 0, 0),
+        };
         var nameBlock = new TextBlock
         {
             Text = model.Name,
             FontSize = 14,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(12, 0, 0, 0),
             TextTrimming = TextTrimming.CharacterEllipsis,
             TextWrapping = TextWrapping.NoWrap,
         };
         ToolTipService.SetToolTip(nameBlock, model.Name);
-        Grid.SetColumn(nameBlock, 1);
-        grid.Children.Add(nameBlock);
+        namePanel.Children.Add(nameBlock);
+        if (!string.IsNullOrWhiteSpace(model.Description))
+        {
+            namePanel.Children.Add(new TextBlock
+            {
+                Text = model.Description,
+                FontSize = 12,
+                Foreground = DesignTokensHelper.SecondaryTextBrush,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                TextWrapping = TextWrapping.NoWrap,
+            });
+        }
+        Grid.SetColumn(namePanel, 1);
+        grid.Children.Add(namePanel);
 
         // Model size, "-" when unknown (upstream shows row.size || '-').
         var sizeBlock = new TextBlock
@@ -756,6 +774,14 @@ public sealed class AIPage : ModulePageBase
     private MenuFlyout BuildRowFlyout(AIModelEntry model)
     {
         var flyout = new MenuFlyout();
+
+        var editDescItem = new MenuFlyoutItem
+        {
+            Text = L10n.T("hostAiModelEditDescription", "Edit description"),
+            Icon = new FontIcon { Glyph = "\uE70F" },
+        };
+        editDescItem.Click += (s, e) => _ = EditModelDescriptionAsync(model);
+        flyout.Items.Add(editDescItem);
 
         var recreateItem = new MenuFlyoutItem
         {
@@ -1063,11 +1089,71 @@ public sealed class AIPage : ModulePageBase
         public List<long> Candidates { get; set; } = new();
     }
 
+    private async System.Threading.Tasks.Task EditModelDescriptionAsync(AIModelEntry model)
+    {
+        if (XamlRoot == null || model.Id <= 0) return;
+        var descBox = new TextBox
+        {
+            Header = L10n.T("commonDescription", "Description (max 256 chars)"),
+            Text = model.Description,
+            MaxLength = 256,
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            MinHeight = 72,
+        };
+        var errText = DesignTokensHelper.CreateInlineErrorText();
+        var panel = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+        panel.Children.Add(new TextBlock
+        {
+            Text = model.Name,
+            FontFamily = DesignTokensHelper.MonospaceFontFamily,
+            FontSize = DesignTokensHelper.FontCaption,
+            Foreground = DesignTokensHelper.SecondaryTextBrush,
+        });
+        panel.Children.Add(descBox);
+        panel.Children.Add(errText);
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L10n.T("hostAiModelEditDescription", "Edit Model Description"),
+            Content = panel,
+            PrimaryButtonText = L10n.T("commonSave", "Save"),
+            CloseButtonText = L10n.T("commonCancel", "Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        dialog.PrimaryButtonClick += async (_, args) =>
+        {
+            var deferral = args.GetDeferral();
+            try
+            {
+                var res = await WindowsBridge.UpdateOllamaModelDescriptionAsync((int)model.Id, descBox.Text);
+                var err = WindowsBridge.ErrorTextOf(res);
+                if (err != null)
+                {
+                    errText.Text = err;
+                    errText.Visibility = Visibility.Visible;
+                    args.Cancel = true;
+                }
+            }
+            finally
+            {
+                deferral.Complete();
+            }
+        };
+
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        {
+            await RefreshAsync();
+        }
+    }
+
     private sealed class AIModelEntry
     {
         public long Id { get; set; }
         public string Name { get; set; } = "";
         public string Size { get; set; } = "";
         public string Modified { get; set; } = "";
+        public string Description { get; set; } = "";
     }
 }

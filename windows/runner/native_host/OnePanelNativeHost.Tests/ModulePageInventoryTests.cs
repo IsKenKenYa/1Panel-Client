@@ -31,6 +31,7 @@ public class ModulePageInventoryTests
             typeof(FilesPage),
             typeof(GroupsPage),
             typeof(HostAssetsPage),
+            typeof(HostNetworkPage),
             typeof(HostPage),
             typeof(LogsPage),
             typeof(ModelDownloaderPage),
@@ -52,10 +53,11 @@ public class ModulePageInventoryTests
             typeof(ToolboxPage),
             typeof(VirtualMachinesPage),
             typeof(WebsiteConfigPage),
+            typeof(WebsiteDnsRecordsPage),
             typeof(WebsitesPage),
         };
 
-        Assert.Equal(37, pageTypes.Length);
+        Assert.Equal(39, pageTypes.Length);
         foreach (var pageType in pageTypes)
         {
             Assert.False(string.IsNullOrEmpty(pageType.FullName), "页面类型名字为空");

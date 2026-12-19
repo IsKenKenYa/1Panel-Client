@@ -129,7 +129,7 @@ public class AIConfigBridgeContractTests
 
         var dict = Assert.IsType<Dictionary<string, object?>>(result);
         Assert.NotSame(args, dict);
-        Assert.Equal(1, dict.Count);
+        Assert.Single(dict);
         Assert.Same(ids, dict["ids"]);
         var list = Assert.IsType<List<object>>(dict["ids"]);
         Assert.Equal(3, list.Count);

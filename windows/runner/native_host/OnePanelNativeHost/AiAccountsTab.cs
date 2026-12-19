@@ -225,6 +225,7 @@ public static class AiAccountsTab
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -263,10 +264,16 @@ public static class AiAccountsTab
             Grid.SetColumn(editButton, 3);
             row.Children.Add(editButton);
 
+            var modelsButton = AiAccountsTabSmallButton(L10n.T("hostAiAccountModels", "Models"), "\uE99A");
+            modelsButton.Click += (s, e) => _ = ShowModelsDialogAsync(entry, root.XamlRoot);
+            Grid.SetRow(modelsButton, 0);
+            Grid.SetColumn(modelsButton, 4);
+            row.Children.Add(modelsButton);
+
             var deleteButton = AiAccountsTabSmallButton(L10n.T("commonDelete", "Delete"), "\uE74D");
             deleteButton.Click += (s, e) => _ = DeleteAsync(entry);
             Grid.SetRow(deleteButton, 0);
-            Grid.SetColumn(deleteButton, 4);
+            Grid.SetColumn(deleteButton, 5);
             row.Children.Add(deleteButton);
 
             var baseBlock = new TextBlock
@@ -278,7 +285,7 @@ public static class AiAccountsTab
             };
             Grid.SetRow(baseBlock, 1);
             Grid.SetColumn(baseBlock, 0);
-            Grid.SetColumnSpan(baseBlock, 5);
+            Grid.SetColumnSpan(baseBlock, 6);
             row.Children.Add(baseBlock);
 
             var keyPart = $"{L10n.T("hostAiAccountApiKeyLabel", "API Key")}: {AiAccountsTabMaskKey(entry.ApiKey)}";
@@ -294,7 +301,7 @@ public static class AiAccountsTab
             };
             Grid.SetRow(detailBlock, 2);
             Grid.SetColumn(detailBlock, 0);
-            Grid.SetColumnSpan(detailBlock, 5);
+            Grid.SetColumnSpan(detailBlock, 6);
             row.Children.Add(detailBlock);
 
             return new Border
@@ -306,6 +313,139 @@ public static class AiAccountsTab
                 Background = AiAccountsTabSubtleFill(),
                 Child = row,
             };
+        }
+
+        async Task ShowModelsDialogAsync(AiAccountsTabEntry entry, XamlRoot? xamlRoot)
+        {
+            if (xamlRoot == null || entry.Id <= 0) return;
+            var modelListPanel = new StackPanel { Spacing = DesignTokensHelper.SpacingXs };
+            var rows = new List<(TextBox IdBox, TextBox NameBox, TextBox ContextBox, TextBox MaxTokensBox, CheckBox ReasoningBox, CheckBox VerifyBox, Border Host)>();
+
+            void AddModelRow(string id, string name, int contextWindow, int maxTokens, bool reasoning, bool isVerify)
+            {
+                var idBox = new TextBox { Header = "Model ID", Text = id, MinWidth = 140 };
+                var nameBox = new TextBox { Header = "Display Name", Text = name, MinWidth = 140 };
+                var ctxBox = new TextBox { Header = "Context", Text = contextWindow.ToString(), Width = 84 };
+                var maxBox = new TextBox { Header = "Max Tokens", Text = maxTokens.ToString(), Width = 84 };
+                var reasoningBox = new CheckBox { Content = "Reasoning", IsChecked = reasoning, VerticalAlignment = VerticalAlignment.Bottom };
+                var verifyBox = new CheckBox { Content = "Verify", IsChecked = isVerify, VerticalAlignment = VerticalAlignment.Bottom };
+                var removeBtn = DesignTokensHelper.CreateDestructiveButton(L10n.T("commonRemove", "Remove"));
+                removeBtn.VerticalAlignment = VerticalAlignment.Bottom;
+
+                var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = DesignTokensHelper.SpacingXs };
+                line.Children.Add(idBox);
+                line.Children.Add(nameBox);
+                line.Children.Add(ctxBox);
+                line.Children.Add(maxBox);
+                line.Children.Add(reasoningBox);
+                line.Children.Add(verifyBox);
+                line.Children.Add(removeBtn);
+
+                var host = new Border
+                {
+                    BorderBrush = DesignTokensHelper.CardStrokeBrush,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(DesignTokensHelper.InputCornerRadius),
+                    Padding = new Thickness(DesignTokensHelper.SpacingSm),
+                    Child = line,
+                };
+                var item = (idBox, nameBox, ctxBox, maxBox, reasoningBox, verifyBox, host);
+                rows.Add(item);
+                modelListPanel.Children.Add(host);
+                removeBtn.Click += (_, _) =>
+                {
+                    rows.Remove(item);
+                    modelListPanel.Children.Remove(host);
+                };
+            }
+
+            var existing = await WindowsBridge.GetAgentAccountModelsAsync(entry.Id);
+            if (existing?.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var el in existing.Value.EnumerateArray())
+                {
+                    var mid = el.TryGetProperty("id", out var p1) && p1.ValueKind == JsonValueKind.String ? p1.GetString() ?? "" : "";
+                    var mname = el.TryGetProperty("name", out var p2) && p2.ValueKind == JsonValueKind.String ? p2.GetString() ?? mid : mid;
+                    var ctx = el.TryGetProperty("contextWindow", out var p3) && p3.ValueKind == JsonValueKind.Number && p3.TryGetInt32(out var c) ? c : 0;
+                    var max = el.TryGetProperty("maxTokens", out var p4) && p4.ValueKind == JsonValueKind.Number && p4.TryGetInt32(out var m) ? m : 0;
+                    var rsn = el.TryGetProperty("reasoning", out var p5) && p5.ValueKind == JsonValueKind.True;
+                    var vrf = el.TryGetProperty("isVerifyModel", out var p6) && p6.ValueKind == JsonValueKind.True;
+                    if (!string.IsNullOrEmpty(mid)) AddModelRow(mid, mname, ctx, max, rsn, vrf);
+                }
+            }
+            if (rows.Count == 0) AddModelRow("", "", 0, 0, false, false);
+
+            var addRowBtn = new Button { Content = L10n.T("hostAiAccountAddModel", "Add model") };
+            addRowBtn.Click += (_, _) => AddModelRow("", "", 0, 0, false, false);
+            var errText = DesignTokensHelper.CreateInlineErrorText();
+            var content = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+            content.Children.Add(addRowBtn);
+            content.Children.Add(new ScrollViewer { Content = modelListPanel, MaxHeight = 360, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto });
+            content.Children.Add(errText);
+
+            var dialog = new ContentDialog
+            {
+                XamlRoot = xamlRoot,
+                Title = $"{L10n.T("hostAiAccountModelsTitle", "Account Models")} · {entry.Name}",
+                Content = content,
+                PrimaryButtonText = L10n.T("commonSave", "Save"),
+                CloseButtonText = L10n.T("commonCancel", "Cancel"),
+                DefaultButton = ContentDialogButton.Close,
+            };
+
+            dialog.PrimaryButtonClick += async (_, args) =>
+            {
+                var deferral = args.GetDeferral();
+                try
+                {
+                    var modelsPayload = new List<Dictionary<string, object?>>();
+                    string? verifyModel = null;
+                    foreach (var r in rows)
+                    {
+                        var mid = r.IdBox.Text.Trim();
+                        if (string.IsNullOrEmpty(mid)) continue;
+                        int.TryParse(r.ContextBox.Text.Trim(), out var ctx);
+                        int.TryParse(r.MaxTokensBox.Text.Trim(), out var max);
+                        var isVerify = r.VerifyBox.IsChecked == true;
+                        if (isVerify) verifyModel = mid;
+                        modelsPayload.Add(new Dictionary<string, object?>
+                        {
+                            ["id"] = mid,
+                            ["name"] = string.IsNullOrWhiteSpace(r.NameBox.Text) ? mid : r.NameBox.Text.Trim(),
+                            ["contextWindow"] = ctx,
+                            ["maxTokens"] = max,
+                            ["reasoning"] = r.ReasoningBox.IsChecked == true,
+                            ["isVerifyModel"] = isVerify,
+                            ["input"] = new List<string> { "text" },
+                        });
+                    }
+                    if (modelsPayload.Count == 0)
+                    {
+                        errText.Text = L10n.T("hostAiAccountModelsRequired", "Add at least one model ID.");
+                        errText.Visibility = Visibility.Visible;
+                        args.Cancel = true;
+                        return;
+                    }
+                    var res = await WindowsBridge.UpdateAiAccountModelsAsync((int)entry.Id, modelsPayload, verifyModel);
+                    var err = WindowsBridge.ErrorTextOf(res);
+                    if (err != null)
+                    {
+                        errText.Text = err;
+                        errText.Visibility = Visibility.Visible;
+                        args.Cancel = true;
+                    }
+                }
+                finally
+                {
+                    deferral.Complete();
+                }
+            };
+
+            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+            {
+                noticeBar.Message = L10n.T("hostAiAccountModelsUpdated", "Account models updated.");
+                noticeBar.IsOpen = true;
+            }
         }
 
         // ── 表单流 ───────────────────────────────────────────────────

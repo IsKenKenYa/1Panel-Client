@@ -530,6 +530,14 @@ public sealed class FilesPage : ModulePageBase
         favoriteItem.Click += (s, e) => _ = AddFavoriteAsync(file);
         flyout.Items.Add(favoriteItem);
 
+        var sharePreviewItem = new MenuFlyoutItem
+        {
+            Text = L10n.T("filesSharePreview", "Preview share target"),
+            Icon = new FontIcon { Glyph = "\uE72D" },
+        };
+        sharePreviewItem.Click += (_, _) => _ = ShowShareTargetPreviewDialogAsync(file);
+        flyout.Items.Add(sharePreviewItem);
+
         flyout.Items.Add(new MenuFlyoutSeparator());
 
         var deleteItem = new MenuFlyoutItem
@@ -548,6 +556,47 @@ public sealed class FilesPage : ModulePageBase
     /// From the CommandBar the target is the current directory (refresh in place);
     /// from a folder row the target is that folder (navigate into it afterwards).
     /// </summary>
+    private async Task ShowShareTargetPreviewDialogAsync(FileEntry file)
+    {
+        if (XamlRoot == null) return;
+        var path = ResolvePath(file);
+        var res = await WindowsBridge.ResolveFileShareTargetAsync(path);
+        var err = WindowsBridge.ErrorTextOf(res);
+        if (err != null)
+        {
+            _errorToast.Show(err);
+            return;
+        }
+        var targetPath = res != null ? WindowsBridge.ParseResolvedFileShareTarget(res.Value) : "";
+        var isSymlink = !string.IsNullOrEmpty(targetPath) && !string.Equals(targetPath, path, StringComparison.Ordinal);
+
+        var panel = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+        panel.Children.Add(new TextBlock { Text = $"Source: {path}", FontFamily = DesignTokensHelper.MonospaceFontFamily, TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock
+        {
+            Text = $"Resolved target: {(string.IsNullOrEmpty(targetPath) ? path : targetPath)}",
+            FontFamily = DesignTokensHelper.MonospaceFontFamily,
+            TextWrapping = TextWrapping.Wrap,
+        });
+        panel.Children.Add(DesignTokensHelper.CreateStatusBadge(
+            isSymlink ? "Symlink resolved to real target" : "Direct path (no symlink redirect)",
+            isSymlink ? "warning" : "success"));
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L10n.T("filesSharePreviewTitle", "Share Target Preview"),
+            Content = panel,
+            PrimaryButtonText = L10n.T("filesOpenShares", "Open Shares"),
+            CloseButtonText = L10n.T("commonClose", "Close"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        {
+            (App.MainWindow as MainWindow)?.OpenFileSecondary("shares");
+        }
+    }
+
     private async Task ShowCreateFolderDialogAsync(string targetDir)
     {
         var nameBox = new TextBox

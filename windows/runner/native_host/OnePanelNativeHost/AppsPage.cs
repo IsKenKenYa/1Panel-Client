@@ -176,6 +176,20 @@ public sealed class AppsPage : ModulePageBase
             Background = null, // Stay transparent on the LayerFill card surface.
         };
 
+        var syncButton = new AppBarButton
+        {
+            Label = L10n.T("hostAppsSyncStore", "Sync store"),
+            Icon = new FontIcon { Glyph = "\uE895" },
+        };
+        syncButton.Click += async (_, _) =>
+        {
+            var res = await WindowsBridge.SyncAppStoreAsync();
+            var err = WindowsBridge.ErrorTextOf(res);
+            if (err != null) _errorToast.Show(err);
+            else await LoadAppsAsync(showLoadingState: false);
+        };
+        bar.PrimaryCommands.Add(syncButton);
+
         var refreshButton = new AppBarButton
         {
             Label = L10n.T("commonRefresh", "Refresh"),

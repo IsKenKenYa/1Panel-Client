@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -17,6 +18,9 @@ namespace OnePanelNativeHost;
 public sealed class WebsitesPage : ModulePageBase
 {
     private readonly List<WebsiteEntry> _websites = new();
+    private readonly HashSet<int> _selectedIds = new();
+    private bool _favoritesOnly;
+    private bool _sortDirty;
     private readonly ErrorToast _errorToast = new();
     private bool _isBusy;
 
@@ -84,7 +88,9 @@ public sealed class WebsitesPage : ModulePageBase
 
             _websites.Clear();
             _websites.AddRange(websites);
-            BuildContent(websites);
+            _sortDirty = false;
+            _selectedIds.RemoveWhere(id => !_websites.Any(w => (int)w.Id == id));
+            BuildContent(_websites);
             SetState(PageState.Content);
         }
         finally
@@ -108,6 +114,8 @@ public sealed class WebsitesPage : ModulePageBase
                     Status = TryGetString(item, "status") ?? "",
                     Remark = TryGetString(item, "remark") ?? "",
                     CreatedAt = TryGetString(item, "createdAt") ?? "",
+                    Favorite = item.TryGetProperty("favorite", out var fav) && fav.ValueKind == JsonValueKind.True,
+                    Type = TryGetString(item, "type") ?? "",
                 });
             }
         }
@@ -136,12 +144,53 @@ public sealed class WebsitesPage : ModulePageBase
         };
         refreshButton.Click += async (s, e) => await LoadWebsitesAsync(showLoadingState: true);
 
+        var favFilterButton = new AppBarToggleButton
+        {
+            Icon = new FontIcon { Glyph = _favoritesOnly ? "\uE735" : "\uE734" },
+            Label = L10n.T("websitesFavoritesOnly", "Favorites"),
+            IsChecked = _favoritesOnly,
+        };
+        favFilterButton.Click += (_, _) =>
+        {
+            _favoritesOnly = favFilterButton.IsChecked == true;
+            BuildContent(_websites);
+        };
+
+        var saveSortButton = new AppBarButton
+        {
+            Icon = new FontIcon { Glyph = "\uE74E" },
+            Label = L10n.T("websitesSaveSort", "Save order"),
+            IsEnabled = _sortDirty && _websites.Count > 1,
+        };
+        saveSortButton.Click += async (_, _) => await SaveWebsiteSortAsync();
+
+        var batchPhpButton = new AppBarButton
+        {
+            Icon = new FontIcon { Glyph = "\uE943" },
+            Label = _selectedIds.Count > 0
+                ? $"{L10n.T("websitesBatchPhp", "Batch PHP")} ({_selectedIds.Count})"
+                : L10n.T("websitesBatchPhp", "Batch PHP"),
+            IsEnabled = _selectedIds.Count > 0,
+        };
+        batchPhpButton.Click += async (_, _) => await ShowBatchPhpDialogAsync();
+
+        var dnsButton = new AppBarButton
+        {
+            Icon = new FontIcon { Glyph = "\uE968" },
+            Label = L10n.T("websiteDnsRecordsTitle", "DNS Records"),
+        };
+        dnsButton.Click += (_, _) => (App.MainWindow as MainWindow)?.OpenWebsiteDnsRecords();
+
         var commandBar = new CommandBar
         {
             DefaultLabelPosition = CommandBarDefaultLabelPosition.Right,
             Margin = new Thickness(4, 0, 4, 0),
         };
         commandBar.PrimaryCommands.Add(addButton);
+        commandBar.PrimaryCommands.Add(favFilterButton);
+        commandBar.PrimaryCommands.Add(saveSortButton);
+        commandBar.PrimaryCommands.Add(batchPhpButton);
+        commandBar.PrimaryCommands.Add(dnsButton);
         commandBar.PrimaryCommands.Add(refreshButton);
         Grid.SetRow(commandBar, 0);
         root.Children.Add(commandBar);
@@ -161,7 +210,8 @@ public sealed class WebsitesPage : ModulePageBase
             IsItemClickEnabled = false,
         };
 
-        foreach (var website in websites)
+        var visible = _favoritesOnly ? websites.Where(w => w.Favorite).ToList() : websites;
+        foreach (var website in visible)
         {
             list.Items.Add(CreateWebsiteItem(website));
         }
@@ -187,13 +237,56 @@ public sealed class WebsitesPage : ModulePageBase
         };
 
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+        var selectBox = new CheckBox
+        {
+            MinWidth = 28,
+            IsChecked = _selectedIds.Contains((int)website.Id),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 4, 0),
+        };
+        selectBox.Checked += (_, _) =>
+        {
+            _selectedIds.Add((int)website.Id);
+            BuildContent(_websites);
+        };
+        selectBox.Unchecked += (_, _) =>
+        {
+            _selectedIds.Remove((int)website.Id);
+            BuildContent(_websites);
+        };
+        Grid.SetColumn(selectBox, 0);
+        grid.Children.Add(selectBox);
+
+        var favButton = new Button
+        {
+            Content = new FontIcon
+            {
+                Glyph = website.Favorite ? "\uE735" : "\uE734",
+                FontSize = 14,
+                Foreground = website.Favorite
+                    ? DesignTokensHelper.WarningBrush
+                    : DesignTokensHelper.SecondaryTextBrush,
+            },
+            Padding = new Thickness(6, 4, 6, 4),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 6, 0),
+        };
+        ToolTipService.SetToolTip(favButton, website.Favorite
+            ? L10n.T("websitesUnfavorite", "Remove favorite")
+            : L10n.T("websitesFavorite", "Add to favorites"));
+        favButton.Click += async (_, _) => await ToggleFavoriteAsync(website);
+        Grid.SetColumn(favButton, 1);
+        grid.Children.Add(favButton);
+
         // Status badge: Running = success green, Stopped = neutral, others = caution.
         var badge = CreateStatusBadge(website.Status);
-        Grid.SetColumn(badge, 0);
+        Grid.SetColumn(badge, 2);
         grid.Children.Add(badge);
 
         // Domain (primary) + optional remark (secondary, omitted when empty).
@@ -223,7 +316,7 @@ public sealed class WebsitesPage : ModulePageBase
                 TextWrapping = TextWrapping.NoWrap,
             });
         }
-        Grid.SetColumn(infoPanel, 1);
+        Grid.SetColumn(infoPanel, 3);
         grid.Children.Add(infoPanel);
 
         // Creation date-time (right aligned, secondary color).
@@ -240,18 +333,39 @@ public sealed class WebsitesPage : ModulePageBase
                 Margin = new Thickness(16, 0, 0, 0),
                 MinWidth = 120,
             };
-            Grid.SetColumn(createdBlock, 2);
+            Grid.SetColumn(createdBlock, 4);
             grid.Children.Add(createdBlock);
         }
 
-        // Row actions: config entry + start/stop toggle (label follows status) + delete.
+        // Row actions: sort up/down + config entry + start/stop toggle + delete.
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 8,
+            Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(16, 0, 0, 0),
         };
+
+        var idx = _websites.IndexOf(website);
+        var upButton = new Button
+        {
+            Content = new FontIcon { Glyph = "\uE70E", FontSize = 12 },
+            Padding = new Thickness(6, 4, 6, 4),
+            IsEnabled = !_favoritesOnly && idx > 0,
+        };
+        ToolTipService.SetToolTip(upButton, L10n.T("commonMoveUp", "Move up"));
+        upButton.Click += (_, _) => MoveWebsite(website, -1);
+        actions.Children.Add(upButton);
+
+        var downButton = new Button
+        {
+            Content = new FontIcon { Glyph = "\uE70D", FontSize = 12 },
+            Padding = new Thickness(6, 4, 6, 4),
+            IsEnabled = !_favoritesOnly && idx >= 0 && idx < _websites.Count - 1,
+        };
+        ToolTipService.SetToolTip(downButton, L10n.T("commonMoveDown", "Move down"));
+        downButton.Click += (_, _) => MoveWebsite(website, 1);
+        actions.Children.Add(downButton);
 
         // B1 网站配置中心入口：打开该网站的配置子页面（HTTPS/域名等 Tab）。
         var configContent = new StackPanel
@@ -298,7 +412,7 @@ public sealed class WebsitesPage : ModulePageBase
         deleteButton.Click += async (s, e) => await DeleteWebsiteAsync(website);
         actions.Children.Add(deleteButton);
 
-        Grid.SetColumn(actions, 3);
+        Grid.SetColumn(actions, 5);
         grid.Children.Add(actions);
 
         return grid;
@@ -660,6 +774,143 @@ public sealed class WebsitesPage : ModulePageBase
         return 0;
     }
 
+    private async System.Threading.Tasks.Task ToggleFavoriteAsync(WebsiteEntry website)
+    {
+        var next = !website.Favorite;
+        var result = await WindowsBridge.ToggleWebsiteFavoriteAsync((int)website.Id, next);
+        var err = WindowsBridge.ErrorTextOf(result);
+        if (err != null)
+        {
+            _errorToast.Show(err);
+            return;
+        }
+        website.Favorite = next;
+        BuildContent(_websites);
+    }
+
+    private void MoveWebsite(WebsiteEntry website, int delta)
+    {
+        var index = _websites.IndexOf(website);
+        var target = index + delta;
+        if (index < 0 || target < 0 || target >= _websites.Count) return;
+        _websites.RemoveAt(index);
+        _websites.Insert(target, website);
+        _sortDirty = true;
+        BuildContent(_websites);
+    }
+
+    private async System.Threading.Tasks.Task SaveWebsiteSortAsync()
+    {
+        var ids = _websites.Select(w => (int)w.Id).Where(id => id > 0).ToArray();
+        if (ids.Length == 0) return;
+        var result = await WindowsBridge.UpdateWebsiteSortAsync(ids);
+        var err = WindowsBridge.ErrorTextOf(result);
+        if (err != null)
+        {
+            _errorToast.Show(err);
+            return;
+        }
+        _sortDirty = false;
+        BuildContent(_websites);
+    }
+
+    private async System.Threading.Tasks.Task ShowBatchPhpDialogAsync()
+    {
+        if (XamlRoot == null || _selectedIds.Count == 0) return;
+        var runtimeOptions = new List<(int Id, string Label)> { (0, "Static / No PHP (runtimeID 0)") };
+        var runtimesJson = await WindowsBridge.GetRuntimesAsync();
+        if (runtimesJson?.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in runtimesJson.Value.EnumerateArray())
+            {
+                var type = TryGetString(item, "type") ?? "";
+                if (!string.IsNullOrEmpty(type) && !type.Equals("php", StringComparison.OrdinalIgnoreCase)) continue;
+                var id = (int)TryGetInt64(item, "id");
+                var name = TryGetString(item, "name") ?? $"PHP #{id}";
+                var ver = TryGetString(item, "version") ?? "";
+                if (id > 0) runtimeOptions.Add((id, string.IsNullOrEmpty(ver) ? name : $"{name} ({ver})"));
+            }
+        }
+
+        var runtimeCombo = new ComboBox
+        {
+            Header = L10n.T("websitesSelectPhpRuntime", "Target PHP runtime"),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        foreach (var opt in runtimeOptions) runtimeCombo.Items.Add(opt.Label);
+        runtimeCombo.SelectedIndex = 0;
+
+        var createIndexCheck = new CheckBox
+        {
+            Content = L10n.T("websitesCreateIndexFile", "Create default index file if missing"),
+            IsChecked = false,
+        };
+        var errText = DesignTokensHelper.CreateInlineErrorText();
+        var panel = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+        panel.Children.Add(new TextBlock
+        {
+            Text = $"Selected websites: {_selectedIds.Count}",
+            FontSize = DesignTokensHelper.FontCaption,
+            Foreground = DesignTokensHelper.SecondaryTextBrush,
+        });
+        panel.Children.Add(runtimeCombo);
+        panel.Children.Add(createIndexCheck);
+        panel.Children.Add(errText);
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L10n.T("websitesBatchPhpTitle", "Batch Switch PHP Version"),
+            Content = panel,
+            PrimaryButtonText = L10n.T("commonApply", "Apply"),
+            CloseButtonText = L10n.T("commonCancel", "Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+
+        List<WebsiteBatchPhpResultDto>? batchResults = null;
+        dialog.PrimaryButtonClick += async (_, args) =>
+        {
+            var deferral = args.GetDeferral();
+            try
+            {
+                var idx = runtimeCombo.SelectedIndex;
+                var runtimeId = idx >= 0 && idx < runtimeOptions.Count ? runtimeOptions[idx].Id : 0;
+                var ids = _selectedIds.ToArray();
+                var res = await WindowsBridge.BatchUpdateWebsitePhpVersionAsync(
+                    ids, runtimeId, createIndexCheck.IsChecked == true);
+                var err = WindowsBridge.ErrorTextOf(res);
+                if (err != null)
+                {
+                    errText.Text = err;
+                    errText.Visibility = Visibility.Visible;
+                    args.Cancel = true;
+                    return;
+                }
+                if (res != null)
+                {
+                    batchResults = WindowsBridge.ParseWebsiteBatchPhpResults(res.Value);
+                }
+            }
+            finally
+            {
+                deferral.Complete();
+            }
+        };
+
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        {
+            if (batchResults != null && batchResults.Any(r => !r.Status.Equals("success", StringComparison.OrdinalIgnoreCase)))
+            {
+                var failedSummary = string.Join("\n", batchResults
+                    .Where(r => !r.Status.Equals("success", StringComparison.OrdinalIgnoreCase))
+                    .Select(r => $"{r.Domain}: {r.Message}"));
+                _errorToast.Show(failedSummary);
+            }
+            _selectedIds.Clear();
+            await LoadWebsitesAsync(showLoadingState: false);
+        }
+    }
+
     private sealed class WebsiteEntry
     {
         public long Id { get; set; }
@@ -667,5 +918,7 @@ public sealed class WebsitesPage : ModulePageBase
         public string Status { get; set; } = "";
         public string Remark { get; set; } = "";
         public string CreatedAt { get; set; } = "";
+        public bool Favorite { get; set; }
+        public string Type { get; set; } = "";
     }
 }

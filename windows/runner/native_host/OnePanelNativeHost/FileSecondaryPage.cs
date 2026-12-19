@@ -148,6 +148,43 @@ public sealed class FileSecondaryPage : ModulePageBase
     private FrameworkElement BuildShares(JsonElement? data)
     {
         var panel = new StackPanel { Spacing = DesignTokensHelper.SpacingSm, Margin = new Thickness(0, DesignTokensHelper.SpacingSm, 0, 0) };
+        var createRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = DesignTokensHelper.SpacingXs };
+        var pathBox = new TextBox { PlaceholderText = "/path/to/file-or-symlink", MinWidth = 280 };
+        var previewText = new TextBlock
+        {
+            FontSize = DesignTokensHelper.FontCaption,
+            Foreground = DesignTokensHelper.SecondaryTextBrush,
+            FontFamily = DesignTokensHelper.MonospaceFontFamily,
+            TextWrapping = TextWrapping.Wrap,
+            Visibility = Visibility.Collapsed,
+        };
+        var previewBtn = new Button { Content = L10n.T("filesShareResolvePreview", "Resolve target") };
+        previewBtn.Click += async (_, _) =>
+        {
+            var raw = pathBox.Text.Trim();
+            if (string.IsNullOrEmpty(raw))
+            {
+                _errorToast.Show(L10n.T("filesPathRequired", "Please enter a file path."));
+                return;
+            }
+            var res = await WindowsBridge.ResolveFileShareTargetAsync(raw);
+            var err = WindowsBridge.ErrorTextOf(res);
+            if (err != null)
+            {
+                _errorToast.Show(err);
+                return;
+            }
+            var target = res != null ? WindowsBridge.ParseResolvedFileShareTarget(res.Value) : "";
+            previewText.Text = string.Equals(target, raw, StringComparison.Ordinal) || string.IsNullOrEmpty(target)
+                ? $"Direct target: {raw}"
+                : $"Symlink target: {raw} -> {target}";
+            previewText.Visibility = Visibility.Visible;
+        };
+        createRow.Children.Add(pathBox);
+        createRow.Children.Add(previewBtn);
+        panel.Children.Add(createRow);
+        panel.Children.Add(previewText);
+
         if (!data.HasValue || data.Value.ValueKind != JsonValueKind.Array || data.Value.GetArrayLength() == 0)
         {
             panel.Children.Add(EmptyHint(L10n.T("filesSharesEmpty", "No shared links.")));

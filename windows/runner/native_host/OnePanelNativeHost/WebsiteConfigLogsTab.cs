@@ -96,11 +96,11 @@ public static class WebsiteConfigLogsTab
         pivot.SelectionChanged += (s, e) =>
         {
             if (!initialPaneLoaded) return;
-            if (pivot.SelectedItem == accessPane.Item)
+            if (ReferenceEquals(pivot.SelectedItem, accessPane.Item))
             {
                 _ = accessPane.EnsureLoaded();
             }
-            else if (pivot.SelectedItem == errorPane.Item)
+            else if (ReferenceEquals(pivot.SelectedItem, errorPane.Item))
             {
                 _ = errorPane.EnsureLoaded();
             }

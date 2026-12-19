@@ -316,6 +316,28 @@ public sealed class DatabasePage : ModulePageBase
         passwordItem.Click += (s, e) => _ = ChangePasswordAsync(database);
         flyout.Items.Add(passwordItem);
 
+        var dbType = database.Type.ToLowerInvariant();
+        if (dbType.Contains("postgres"))
+        {
+            var pgUsersItem = new MenuFlyoutItem
+            {
+                Text = L10n.T("databasePgUsersAction", "Users & Grants"),
+                Icon = new FontIcon { Glyph = "\uE716" },
+            };
+            pgUsersItem.Click += (_, _) => _ = ShowPostgresqlUsersDialogAsync(database);
+            flyout.Items.Add(pgUsersItem);
+        }
+        else if (dbType.Contains("mysql") || dbType.Contains("maria"))
+        {
+            var checkPwdItem = new MenuFlyoutItem
+            {
+                Text = L10n.T("databaseCheckMysqlPassword", "Check password"),
+                Icon = new FontIcon { Glyph = "\uE8D7" },
+            };
+            checkPwdItem.Click += (_, _) => _ = ShowMysqlPasswordCheckDialogAsync(database);
+            flyout.Items.Add(checkPwdItem);
+        }
+
         var deleteItem = new MenuFlyoutItem
         {
             Text = L10n.T("commonDelete", "Delete"),
@@ -844,6 +866,318 @@ public sealed class DatabasePage : ModulePageBase
 
     /// <summary>Row model straight from the bridge payload; update/delete
     /// calls re-send these original dictionary fields.</summary>
+    private async Task ShowPostgresqlUsersDialogAsync(DatabaseEntry database)
+    {
+        if (XamlRoot == null) return;
+        var listPanel = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+        var formPanel = new StackPanel { Spacing = DesignTokensHelper.SpacingSm, Visibility = Visibility.Collapsed };
+        var statusText = new TextBlock
+        {
+            FontSize = DesignTokensHelper.FontCaption,
+            Foreground = DesignTokensHelper.SecondaryTextBrush,
+            TextWrapping = TextWrapping.Wrap,
+        };
+        var createBtn = new Button { Content = L10n.T("databasePgCreateUser", "Create user") };
+        var refreshBtn = new Button { Content = L10n.T("commonRefresh", "Refresh") };
+        var headerBar = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = DesignTokensHelper.SpacingSm,
+        };
+        headerBar.Children.Add(createBtn);
+        headerBar.Children.Add(refreshBtn);
+
+        var listScroll = new ScrollViewer { Content = listPanel, MaxHeight = 380 };
+        var container = new StackPanel { Spacing = DesignTokensHelper.SpacingSm, MinWidth = 540 };
+        container.Children.Add(headerBar);
+        container.Children.Add(statusText);
+        container.Children.Add(listScroll);
+        container.Children.Add(formPanel);
+
+        void ShowListMode()
+        {
+            formPanel.Children.Clear();
+            formPanel.Visibility = Visibility.Collapsed;
+            listScroll.Visibility = Visibility.Visible;
+            headerBar.Visibility = Visibility.Visible;
+        }
+
+        void BeginInlineForm(string title, UIElement body, Func<Task<string?>> onSubmit, Func<Task> onSuccess)
+        {
+            formPanel.Children.Clear();
+            var errText = DesignTokensHelper.CreateInlineErrorText();
+            var saveBtn = new Button { Content = L10n.T("commonSave", "Save") };
+            var cancelBtn = new Button { Content = L10n.T("commonCancel", "Cancel") };
+            var btnRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = DesignTokensHelper.SpacingSm };
+            btnRow.Children.Add(saveBtn);
+            btnRow.Children.Add(cancelBtn);
+
+            cancelBtn.Click += (_, _) => ShowListMode();
+            saveBtn.Click += async (_, _) =>
+            {
+                saveBtn.IsEnabled = false;
+                try
+                {
+                    var err = await onSubmit();
+                    if (err != null)
+                    {
+                        errText.Text = err;
+                        errText.Visibility = Visibility.Visible;
+                        return;
+                    }
+                    ShowListMode();
+                    await onSuccess();
+                }
+                finally
+                {
+                    saveBtn.IsEnabled = true;
+                }
+            };
+
+            formPanel.Children.Add(new TextBlock
+            {
+                Text = title,
+                FontSize = DesignTokensHelper.FontTitle,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            });
+            formPanel.Children.Add(body);
+            formPanel.Children.Add(errText);
+            formPanel.Children.Add(btnRow);
+
+            headerBar.Visibility = Visibility.Collapsed;
+            listScroll.Visibility = Visibility.Collapsed;
+            formPanel.Visibility = Visibility.Visible;
+        }
+
+        async Task ReloadUsersAsync()
+        {
+            statusText.Text = L10n.T("commonLoading", "Loading...");
+            listPanel.Children.Clear();
+            var res = await WindowsBridge.GetPostgresqlUsersAsync(database.Name);
+            if (res == null)
+            {
+                statusText.Text = L10n.T("databasePgUsersLoadFailed", "Failed to load PostgreSQL users.");
+                return;
+            }
+            var users = WindowsBridge.ParsePostgresqlUsers(res.Value);
+            statusText.Text = $"{users.Count} users";
+            foreach (var user in users)
+            {
+                var row = new Grid { ColumnSpacing = DesignTokensHelper.SpacingSm };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var info = new StackPanel { Spacing = 4 };
+                var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+                titleRow.Children.Add(new TextBlock
+                {
+                    Text = user.Username,
+                    FontFamily = DesignTokensHelper.MonospaceFontFamily,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                });
+                if (user.SuperUser)
+                    titleRow.Children.Add(DesignTokensHelper.CreateStatusBadge("superUser", "warning", showDot: false));
+                if (user.Protected)
+                    titleRow.Children.Add(DesignTokensHelper.CreateStatusBadge("protected", "danger", showDot: false));
+                info.Children.Add(titleRow);
+                if (!string.IsNullOrWhiteSpace(user.Description))
+                    info.Children.Add(CreateSecondaryText(user.Description));
+                info.Children.Add(CreateSecondaryText(
+                    user.Databases.Count > 0
+                        ? $"Databases: {string.Join(", ", user.Databases)}"
+                        : "Databases: (none)"));
+                Grid.SetColumn(info, 0);
+                row.Children.Add(info);
+
+                var captured = user;
+                var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+                var editBtn = new Button { Content = L10n.T("commonEdit", "Edit") };
+                editBtn.Click += (_, _) =>
+                {
+                    var descBox = new TextBox { Header = L10n.T("commonDescription", "Description"), Text = captured.Description };
+                    var superToggle = new ToggleSwitch { Header = "SuperUser", IsOn = captured.SuperUser };
+                    var body = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+                    body.Children.Add(descBox);
+                    body.Children.Add(superToggle);
+                    BeginInlineForm($"Edit User · {captured.Username}", body, async () =>
+                    {
+                        var r = await WindowsBridge.UpdatePostgresqlUserAsync(
+                            database.Name, captured.Username, descBox.Text.Trim(), superToggle.IsOn);
+                        return WindowsBridge.ErrorTextOf(r);
+                    }, ReloadUsersAsync);
+                };
+                var pwdBtn = new Button { Content = L10n.T("databasePgPassword", "Password") };
+                pwdBtn.Click += (_, _) =>
+                {
+                    var modeBox = new ComboBox { Header = "Action", HorizontalAlignment = HorizontalAlignment.Stretch };
+                    modeBox.Items.Add("Update password (change in DB + panel)");
+                    modeBox.Items.Add("Save password (sync panel record only)");
+                    modeBox.SelectedIndex = 0;
+                    var pwdBox = new PasswordBox { Header = L10n.T("databaseNewPassword", "New password") };
+                    var checkResultText = CreateSecondaryText("");
+                    var checkBtn = new Button { Content = L10n.T("databasePgCheckPassword", "Check password references") };
+                    checkBtn.Click += async (_, _) =>
+                    {
+                        var chk = await WindowsBridge.CheckPostgresqlUserPasswordAsync(database.Name, captured.Username);
+                        var err = WindowsBridge.ErrorTextOf(chk);
+                        if (err != null) { checkResultText.Text = err; return; }
+                        var refs = chk != null ? WindowsBridge.ParseCheckPasswordUsers(chk.Value) : new List<string>();
+                        checkResultText.Text = refs.Count == 0
+                            ? "No conflicting users detected."
+                            : $"Referenced users: {string.Join(", ", refs)}";
+                    };
+                    var body = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+                    body.Children.Add(modeBox);
+                    body.Children.Add(pwdBox);
+                    body.Children.Add(checkBtn);
+                    body.Children.Add(checkResultText);
+                    BeginInlineForm($"Password · {captured.Username}", body, async () =>
+                    {
+                        var r = modeBox.SelectedIndex == 1
+                            ? await WindowsBridge.SavePostgresqlUserPasswordAsync(database.Name, captured.Username, pwdBox.Password)
+                            : await WindowsBridge.UpdatePostgresqlUserPasswordAsync(database.Name, captured.Username, pwdBox.Password);
+                        return WindowsBridge.ErrorTextOf(r);
+                    }, ReloadUsersAsync);
+                };
+                var grantBtn = new Button { Content = L10n.T("databasePgGrant", "Grant") };
+                grantBtn.Click += (_, _) =>
+                {
+                    var actionBox = new ComboBox { Header = "Operation", HorizontalAlignment = HorizontalAlignment.Stretch };
+                    actionBox.Items.Add("Grant access");
+                    actionBox.Items.Add("Revoke access");
+                    actionBox.SelectedIndex = 0;
+                    var dbNameBox = new TextBox { Header = L10n.T("databasePgGrantDbName", "Database name"), PlaceholderText = "mydb" };
+                    var body = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+                    body.Children.Add(CreateSecondaryText(
+                        $"Current databases: {(captured.Databases.Count > 0 ? string.Join(", ", captured.Databases) : "(none)")}"));
+                    body.Children.Add(actionBox);
+                    body.Children.Add(dbNameBox);
+                    BeginInlineForm($"Grant / Revoke · {captured.Username}", body, async () =>
+                    {
+                        var targetDb = dbNameBox.Text.Trim();
+                        if (string.IsNullOrEmpty(targetDb)) return "Database name is required.";
+                        var r = actionBox.SelectedIndex == 1
+                            ? await WindowsBridge.RevokePostgresqlUserAsync(database.Name, targetDb, captured.Username)
+                            : await WindowsBridge.GrantPostgresqlUserAsync(database.Name, targetDb, captured.Username);
+                        return WindowsBridge.ErrorTextOf(r);
+                    }, ReloadUsersAsync);
+                };
+                var delBtn = DesignTokensHelper.CreateDestructiveButton(L10n.T("commonDelete", "Delete"));
+                delBtn.IsEnabled = !user.Protected;
+                delBtn.Click += async (_, _) =>
+                {
+                    var delRes = await WindowsBridge.DeletePostgresqlUserAsync(database.Name, captured.Username);
+                    var err = WindowsBridge.ErrorTextOf(delRes);
+                    if (err != null) statusText.Text = err;
+                    else await ReloadUsersAsync();
+                };
+                actions.Children.Add(editBtn);
+                actions.Children.Add(pwdBtn);
+                actions.Children.Add(grantBtn);
+                actions.Children.Add(delBtn);
+                Grid.SetColumn(actions, 1);
+                row.Children.Add(actions);
+
+                listPanel.Children.Add(new Border
+                {
+                    Background = DesignTokensHelper.CardBackgroundBrush,
+                    BorderBrush = DesignTokensHelper.CardStrokeBrush,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(DesignTokensHelper.InputCornerRadius),
+                    Padding = new Thickness(DesignTokensHelper.SpacingSm),
+                    Child = row,
+                });
+            }
+        }
+
+        createBtn.Click += (_, _) =>
+        {
+            var usernameBox = new TextBox { Header = L10n.T("commonUsername", "Username") };
+            var passwordBox = new PasswordBox { Header = L10n.T("commonPassword", "Password") };
+            var descBox = new TextBox { Header = L10n.T("commonDescription", "Description") };
+            var superToggle = new ToggleSwitch { Header = "SuperUser" };
+            var body = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+            body.Children.Add(usernameBox);
+            body.Children.Add(passwordBox);
+            body.Children.Add(descBox);
+            body.Children.Add(superToggle);
+            BeginInlineForm(L10n.T("databasePgCreateUser", "Create PostgreSQL User"), body, async () =>
+            {
+                var r = await WindowsBridge.CreatePostgresqlUserAsync(
+                    database.Name, usernameBox.Text.Trim(), passwordBox.Password, descBox.Text.Trim(), superToggle.IsOn);
+                return WindowsBridge.ErrorTextOf(r);
+            }, ReloadUsersAsync);
+        };
+        refreshBtn.Click += async (_, _) => await ReloadUsersAsync();
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = $"PostgreSQL Users & Grants · {database.Name}",
+            Content = container,
+            CloseButtonText = L10n.T("commonClose", "Close"),
+        };
+        _ = ReloadUsersAsync();
+        await dialog.ShowAsync();
+    }
+
+    private async Task ShowMysqlPasswordCheckDialogAsync(DatabaseEntry database)
+    {
+        if (XamlRoot == null) return;
+        var userBox = new TextBox { Header = L10n.T("commonUsername", "Username"), Text = database.Username };
+        var hostBox = new TextBox { Header = "Current host", Text = "%" };
+        var newHostBox = new TextBox { Header = "Target host", Text = "%" };
+        var resultText = new TextBlock
+        {
+            FontSize = DesignTokensHelper.FontCaption,
+            Foreground = DesignTokensHelper.SecondaryTextBrush,
+            TextWrapping = TextWrapping.Wrap,
+        };
+
+        var panel = new StackPanel { Spacing = DesignTokensHelper.SpacingSm };
+        panel.Children.Add(userBox);
+        panel.Children.Add(hostBox);
+        panel.Children.Add(newHostBox);
+        panel.Children.Add(resultText);
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = $"Check MySQL Password · {database.Name}",
+            Content = panel,
+            PrimaryButtonText = L10n.T("commonCheck", "Check"),
+            CloseButtonText = L10n.T("commonClose", "Close"),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        dialog.PrimaryButtonClick += async (_, args) =>
+        {
+            var deferral = args.GetDeferral();
+            try
+            {
+                var res = await WindowsBridge.CheckMysqlUserPasswordAsync(
+                    database.Name, userBox.Text.Trim(), hostBox.Text.Trim(), newHostBox.Text.Trim());
+                var err = WindowsBridge.ErrorTextOf(res);
+                if (err != null)
+                {
+                    resultText.Text = err;
+                }
+                else
+                {
+                    var users = res != null ? WindowsBridge.ParseCheckPasswordUsers(res.Value) : new List<string>();
+                    resultText.Text = users.Count == 0
+                        ? "No conflicting MySQL accounts found."
+                        : $"Matching accounts: {string.Join(", ", users)}";
+                }
+                args.Cancel = true;
+            }
+            finally
+            {
+                deferral.Complete();
+            }
+        };
+        await dialog.ShowAsync();
+    }
+
     private sealed class DatabaseEntry
     {
         /// <summary>Known database type scopes, in upstream tab order.</summary>

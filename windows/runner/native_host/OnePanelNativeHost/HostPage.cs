@@ -37,6 +37,8 @@ public sealed class HostPage : ModulePageBase
 
     /// <summary>Server-side sshd_config snapshot; null when the load failed.</summary>
     private string? _configText;
+    private DiskPartitionDependenciesDto? _diskDeps;
+    private List<string> _hostUsers = new();
 
     // Config editor controls, recreated together with the page content.
     private TextBox? _configBox;
@@ -116,6 +118,16 @@ public sealed class HostPage : ModulePageBase
         var config = await WindowsBridge.GetSshConfigAsync();
         _configText = config?.ValueKind == JsonValueKind.String ? config.Value.GetString() : null;
 
+        var depsTask = WindowsBridge.GetDiskPartitionDependenciesAsync();
+        var usersTask = WindowsBridge.GetHostUsersAsync();
+        await Task.WhenAll(depsTask, usersTask);
+        _diskDeps = depsTask.Result != null
+            ? WindowsBridge.ParseDiskPartitionDependencies(depsTask.Result.Value)
+            : null;
+        _hostUsers = usersTask.Result != null
+            ? WindowsBridge.ParseHostUsers(usersTask.Result.Value)
+            : new List<string>();
+
         BuildContent(entry);
         SetState(PageState.Content);
     }
@@ -165,6 +177,36 @@ public sealed class HostPage : ModulePageBase
             Margin = new Thickness(8, 0, 8, 0),
         };
         content.Children.Add(BuildStatusCard(entry));
+        if (_diskDeps != null)
+        {
+            content.Children.Add(new InfoBar
+            {
+                IsOpen = true,
+                IsClosable = false,
+                Severity = _diskDeps.Installed ? InfoBarSeverity.Success : InfoBarSeverity.Warning,
+                Title = L10n.T("hostDiskPartitionDepsTitle", "Disk Partition Dependencies"),
+                Message = _diskDeps.Installed
+                    ? L10n.T("hostDiskPartitionDepsInstalled", "Required disk partitioning tools are installed.")
+                    : L10n.T("hostDiskPartitionDepsMissing", "Disk partitioning tools are not installed on this host."),
+                Margin = new Thickness(0, DesignTokensHelper.SpacingSm, 0, 0),
+            });
+        }
+        if (_hostUsers.Count > 0)
+        {
+            content.Children.Add(new Expander
+            {
+                Header = $"{L10n.T("hostUsersTitle", "Host Users")} ({_hostUsers.Count})",
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Margin = new Thickness(0, DesignTokensHelper.SpacingSm, 0, 0),
+                Content = new TextBlock
+                {
+                    Text = string.Join(", ", _hostUsers),
+                    FontFamily = DesignTokensHelper.MonospaceFontFamily,
+                    FontSize = DesignTokensHelper.FontCaption,
+                    TextWrapping = TextWrapping.Wrap,
+                },
+            });
+        }
         content.Children.Add(BuildConfigExpander());
         scrollViewer.Content = content;
         root.Children.Add(scrollViewer);

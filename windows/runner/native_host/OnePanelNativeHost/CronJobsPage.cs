@@ -29,6 +29,7 @@ namespace OnePanelNativeHost;
 public sealed class CronJobsPage : ModulePageBase
 {
     private readonly List<CronJobEntry> _cronJobs = new();
+    private CronjobCapabilitiesDto _capabilities = new();
     private readonly ErrorToast _errorToast = new();
 
     /// <summary>Re-entrancy guard shared by loads, the create/edit dialog and row operations.</summary>
@@ -81,6 +82,11 @@ public sealed class CronJobsPage : ModulePageBase
         if (showLoadingState) SetState(PageState.Loading);
 
         var result = await WindowsBridge.GetCronJobsAsync();
+        var capResult = await WindowsBridge.GetCronjobCapabilitiesAsync();
+        if (capResult != null)
+        {
+            _capabilities = WindowsBridge.ParseCronjobCapabilities(capResult.Value);
+        }
 
         if (result == null)
         {
@@ -193,6 +199,18 @@ public sealed class CronJobsPage : ModulePageBase
         };
         createButton.Click += (s, e) => _ = ShowTaskDialogAsync(existing: null);
         bar.PrimaryCommands.Add(createButton);
+
+        var capBadge = DesignTokensHelper.CreateStatusBadge(
+            $"Website selection v{_capabilities.WebsiteSelectionVersion}",
+            "info",
+            showDot: false);
+        var capItem = new AppBarElementContainer
+        {
+            Content = capBadge,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(DesignTokensHelper.SpacingSm, 0, 0, 0),
+        };
+        bar.PrimaryCommands.Add(capItem);
 
         var refreshButton = new AppBarButton
         {

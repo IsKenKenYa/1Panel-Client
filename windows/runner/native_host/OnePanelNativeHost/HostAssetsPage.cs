@@ -61,9 +61,15 @@ public sealed class HostAssetsPage : ModulePageBase
         };
         var addBtn = new AppBarButton { Label = L10n.T("commonAdd", "Add host"), Icon = new FontIcon { Glyph = "\uE710" } };
         addBtn.Click += async (_, _) => await ShowHostFormDialogAsync();
+        var networkBtn = new AppBarButton { Label = L10n.T("hostNetworkTitle", "Host Network"), Icon = new FontIcon { Glyph = "\uE839" } };
+        networkBtn.Click += (_, _) => (App.MainWindow as MainWindow)?.OpenHostNetwork();
+        var usersBtn = new AppBarButton { Label = L10n.T("hostUsersTitle", "Host Users"), Icon = new FontIcon { Glyph = "\uE716" } };
+        usersBtn.Click += async (_, _) => await ShowHostUsersDialogAsync();
         var refreshBtn = new AppBarButton { Label = L10n.T("commonRefresh", "Refresh"), Icon = new FontIcon { Glyph = "\uE72C" } };
         refreshBtn.Click += async (_, _) => await LoadAsync(showLoading: true);
         bar.PrimaryCommands.Add(addBtn);
+        bar.PrimaryCommands.Add(networkBtn);
+        bar.PrimaryCommands.Add(usersBtn);
         bar.PrimaryCommands.Add(refreshBtn);
         Grid.SetRow(bar, 0);
         root.Children.Add(bar);
@@ -161,6 +167,47 @@ public sealed class HostAssetsPage : ModulePageBase
         Grid.SetRow(_errorToast, 1);
         AttachToast(root, _errorToast);
         ModuleContentPresenter.Content = root;
+    }
+
+    private async Task ShowHostUsersDialogAsync()
+    {
+        if (XamlRoot == null) return;
+        var res = await WindowsBridge.GetHostUsersAsync();
+        if (res == null)
+        {
+            _errorToast.Show(L10n.T("hostUsersLoadFailed", "Failed to load host users."));
+            return;
+        }
+        var users = WindowsBridge.ParseHostUsers(res.Value);
+        var list = new StackPanel { Spacing = DesignTokensHelper.SpacingXs };
+        if (users.Count == 0)
+        {
+            list.Children.Add(new TextBlock
+            {
+                Text = L10n.T("hostUsersEmpty", "No host users returned."),
+                Foreground = DesignTokensHelper.SecondaryTextBrush,
+            });
+        }
+        else
+        {
+            foreach (var u in users)
+            {
+                list.Children.Add(new TextBlock
+                {
+                    Text = u,
+                    FontFamily = DesignTokensHelper.MonospaceFontFamily,
+                    FontSize = DesignTokensHelper.FontBody,
+                });
+            }
+        }
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = $"{L10n.T("hostUsersTitle", "Host Users")} ({users.Count})",
+            Content = new ScrollViewer { Content = list, MaxHeight = 360 },
+            CloseButtonText = L10n.T("commonClose", "Close"),
+        };
+        await dialog.ShowAsync();
     }
 
     private async Task ShowHostFormDialogAsync()

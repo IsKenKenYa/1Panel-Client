@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
         { "CronJobs", () => new CronJobsPage() },
         { "Backups", () => new BackupsPage() },
         { "Host", () => new HostPage() },
+        { "HostNetwork", () => new HostNetworkPage() },
         { "Toolbox", () => new ToolboxPage() },
         { "Monitoring", () => new MonitoringPage() },
         { "AI", () => new AIPage() },
@@ -59,6 +60,7 @@ public sealed partial class MainWindow : Window
         { "CronJobs", ("hostNavCronJobs", "CronJobs") },
         { "Backups", ("hostNavBackups", "Backups") },
         { "Host", ("hostNavHost", "Host") },
+        { "HostNetwork", ("hostNetworkTitle", "Host Network") },
         { "Toolbox", ("toolboxCenterTitle", "Toolbox") },
         { "Monitoring", ("serverModuleMonitoring", "Monitoring") },
         { "AI", ("serverModuleAi", "AI") },
@@ -89,6 +91,9 @@ public sealed partial class MainWindow : Window
 
     // 文件二级视图子页面（收藏/分享/历史/回收站/挂载/传输）。
     private FileSecondaryPage? _fileSecondaryPage;
+
+    // v2.6.1 网站 DNS 记录子页面。
+    private WebsiteDnsRecordsPage? _websiteDnsRecordsPage;
 
     public MainWindow()
     {
@@ -290,6 +295,18 @@ public sealed partial class MainWindow : Window
         _fileSecondaryPage.ActivatePage();
     }
 
+    /// <summary>打开网站 DNS 记录管理子页面。</summary>
+    public void OpenWebsiteDnsRecords(int accountId = 0)
+    {
+        _websiteDnsRecordsPage ??= new WebsiteDnsRecordsPage();
+        _websiteDnsRecordsPage.Initialize(accountId);
+        ContentFrame.Content = _websiteDnsRecordsPage;
+        _websiteDnsRecordsPage.ActivatePage();
+    }
+
+    /// <summary>打开主机网络拓扑管理页面。</summary>
+    public void OpenHostNetwork() => ShowPage("HostNetwork");
+
     /// <summary>打开指定主机资产的终端会话。</summary>
     public void OpenTerminal(long? hostId, string label)
     {
@@ -327,7 +344,7 @@ public sealed partial class MainWindow : Window
 
     private void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
     {
-        if (ContentFrame.Content is WebsiteConfigPage) NavigateBackToWebsites();
+        if (ContentFrame.Content is WebsiteConfigPage or WebsiteDnsRecordsPage) NavigateBackToWebsites();
         else if (ContentFrame.Content is FileEditorPage or FileSecondaryPage) NavigateBackToFiles();
         else if (ContentFrame.Content is SettingsAboutPage or SettingsLegalPage or SettingsStoragePage or SettingsFeedbackPage)
             NavigateBackToSettings();
