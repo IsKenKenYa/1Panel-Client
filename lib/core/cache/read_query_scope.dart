@@ -11,6 +11,13 @@ Future<String> readQueryServerKey({ApiConfig? server}) async {
   return '${config.id}:${config.revision}';
 }
 
+/// 按服务器 ID 解析缓存键，未传入 ID 时回退当前连接。
+Future<String> readQueryServerKeyById(String? serverId) async {
+  if (serverId == null) return readQueryServerKey();
+  final config = await ApiConfigManager.getConfig(serverId);
+  return readQueryServerKey(server: config);
+}
+
 /// 只读查询缓存键：服务器标识 + 模块域 + 资源。
 String readQueryKey(String serverKey, String domain, String resource) =>
     '$serverKey|$domain|$resource';

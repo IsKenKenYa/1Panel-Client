@@ -1,7 +1,6 @@
 import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/api/v2/toolbox_v2.dart';
 import 'package:onepanel_client/core/cache/read_query_scope.dart';
-import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/data/models/paged_query.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
@@ -23,18 +22,11 @@ class ToolboxRepository {
   final ToolboxV2Api? _api;
   final ReadQueryCache _cache;
 
-  Future<String> _serverKey() async {
-    final targetId = serverId;
-    if (targetId == null) return readQueryServerKey();
-    final config = await ApiConfigManager.getConfig(targetId);
-    return readQueryServerKey(server: config);
-  }
-
   String _key(String serverKey, String resource) =>
       readQueryKey(serverKey, 'toolbox', resource);
 
   Future<void> _invalidate() async {
-    _cache.invalidatePrefix(_key(await _serverKey(), ''));
+    _cache.invalidatePrefix(_key(await readQueryServerKeyById(serverId), ''));
   }
 
   Future<ToolboxV2Api> _ensureApi() async {
@@ -42,7 +34,7 @@ class ToolboxRepository {
   }
 
   Future<DeviceBaseInfo> getDeviceBaseInfo() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<DeviceBaseInfo>(
       key: _key(serverKey, 'deviceBase'),
       ttl: ReadQueryTtl.list,
@@ -58,7 +50,7 @@ class ToolboxRepository {
   /// DNS/Hosts，传 'all' 会报 not support such name），逐项请求并对单项
   /// 失败容错（失败项不进入结果，不阻塞其它项），按服务端 name 拼装返回。
   Future<Map<String, dynamic>> getDeviceConf() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<Map<String, dynamic>>(
       key: _key(serverKey, 'deviceConf'),
       ttl: ReadQueryTtl.metadata,
@@ -109,7 +101,7 @@ class ToolboxRepository {
   }
 
   Future<List<String>> getDeviceUsers() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<List<String>>(
       key: _key(serverKey, 'deviceUsers'),
       ttl: ReadQueryTtl.metadata,
@@ -120,7 +112,7 @@ class ToolboxRepository {
   }
 
   Future<List<String>> getDeviceZoneOptions() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<List<String>>(
       key: _key(serverKey, 'deviceZones'),
       ttl: ReadQueryTtl.metadata,
@@ -131,7 +123,7 @@ class ToolboxRepository {
   }
 
   Future<ClamBaseInfo> getClamBaseInfo() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<ClamBaseInfo>(
       key: _key(serverKey, 'clamBase'),
       ttl: ReadQueryTtl.list,
@@ -209,7 +201,7 @@ class ToolboxRepository {
     int page = 1,
     int pageSize = PagedQuery.searchPageSize,
   }) async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<List<ClamBaseInfo>>(
       key: _key(serverKey, 'clamTasks|$page|$pageSize'),
       ttl: ReadQueryTtl.list,
@@ -240,7 +232,7 @@ class ToolboxRepository {
   }
 
   Future<Fail2banBaseInfo> getFail2banBaseInfo() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<Fail2banBaseInfo>(
       key: _key(serverKey, 'fail2banBase'),
       ttl: ReadQueryTtl.list,
@@ -251,7 +243,7 @@ class ToolboxRepository {
   }
 
   Future<String> loadFail2banConf() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<String>(
       key: _key(serverKey, 'fail2banConf'),
       ttl: ReadQueryTtl.metadata,
@@ -270,7 +262,7 @@ class ToolboxRepository {
     String? status,
   }) async {
     final resolvedStatus = status ?? 'banned';
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<List<Fail2banRecord>>(
       key: _key(serverKey, 'fail2ban|$resolvedStatus|$page|$pageSize'),
       ttl: ReadQueryTtl.list,
@@ -315,7 +307,7 @@ class ToolboxRepository {
   }
 
   Future<FtpBaseInfo> getFtpBaseInfo() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<FtpBaseInfo>(
       key: _key(serverKey, 'ftpBase'),
       ttl: ReadQueryTtl.list,
@@ -330,7 +322,7 @@ class ToolboxRepository {
     int pageSize = PagedQuery.searchPageSize,
     String? keyword,
   }) async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<List<FtpInfo>>(
       key: _key(serverKey, 'ftpUsers|$page|$pageSize|${keyword ?? ''}'),
       ttl: ReadQueryTtl.list,

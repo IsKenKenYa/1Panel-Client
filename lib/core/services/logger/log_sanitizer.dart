@@ -406,13 +406,13 @@ abstract final class LogSanitizer {
     if (apiIndex > 0) {
       return '/$_entrancePlaceholder${urlPath.substring(apiIndex)}';
     }
-    if (urlPath.startsWith('/api/') ||
-        urlPath == '/api' ||
-        urlPath.startsWith('/core/') ||
-        urlPath.startsWith('/files/')) {
+    final segments = urlPath.split('/').where((s) => s.isNotEmpty).toList();
+    if (segments.isEmpty ||
+        segments.first == 'api' ||
+        segments.first == 'core' ||
+        segments.first == 'files') {
       return urlPath;
     }
-    final segments = urlPath.split('/').where((s) => s.isNotEmpty).toList();
     if (segments.length == 1 && segments.first != _entrancePlaceholder) {
       return '/$_entrancePlaceholder';
     }

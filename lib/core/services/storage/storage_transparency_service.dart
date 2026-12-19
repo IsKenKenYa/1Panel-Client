@@ -10,6 +10,19 @@ import '../logger/log_file_manager_service.dart';
 import 'storage_transparency_stub.dart'
     if (dart.library.io) 'storage_transparency_io.dart' as platform_storage;
 
+/// 单个目录扫描统计。
+class StorageDirectoryStats {
+  const StorageDirectoryStats({
+    required this.path,
+    required this.fileCount,
+    required this.totalBytes,
+  });
+
+  final String path;
+  final int fileCount;
+  final int totalBytes;
+}
+
 /// 单个本地数据分区的透明化快照。
 class StoragePartitionSnapshot {
   const StoragePartitionSnapshot({

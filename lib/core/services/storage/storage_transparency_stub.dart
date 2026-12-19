@@ -1,14 +1,4 @@
-class StorageDirectoryStats {
-  const StorageDirectoryStats({
-    required this.path,
-    required this.fileCount,
-    required this.totalBytes,
-  });
-
-  final String path;
-  final int fileCount;
-  final int totalBytes;
-}
+import 'storage_transparency_service.dart';
 
 Future<StorageDirectoryStats> inspectDiagnosticLogsDirectory() async =>
     const StorageDirectoryStats(

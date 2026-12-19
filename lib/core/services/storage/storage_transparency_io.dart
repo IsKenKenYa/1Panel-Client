@@ -7,18 +7,7 @@ import '../app_update/app_update_cache_service.dart';
 import '../cache/app_icon_cache.dart';
 import '../logger/log_file_manager_service.dart';
 import '../logger/log_sanitizer.dart';
-
-class StorageDirectoryStats {
-  const StorageDirectoryStats({
-    required this.path,
-    required this.fileCount,
-    required this.totalBytes,
-  });
-
-  final String path;
-  final int fileCount;
-  final int totalBytes;
-}
+import 'storage_transparency_service.dart';
 
 Future<StorageDirectoryStats> _measureDirectory(Directory dir) async {
   final sanitizedPath = LogSanitizer.mask(dir.path);

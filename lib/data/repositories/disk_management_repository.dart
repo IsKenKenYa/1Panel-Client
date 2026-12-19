@@ -1,7 +1,6 @@
 import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/api/v2/disk_management_v2.dart';
 import 'package:onepanel_client/core/cache/read_query_scope.dart';
-import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/disk_management_models.dart';
 
@@ -20,18 +19,11 @@ class DiskManagementRepository {
   final DiskManagementV2Api? _api;
   final ReadQueryCache _cache;
 
-  Future<String> _serverKey() async {
-    final targetId = serverId;
-    if (targetId == null) return readQueryServerKey();
-    final config = await ApiConfigManager.getConfig(targetId);
-    return readQueryServerKey(server: config);
-  }
-
   String _key(String serverKey, String resource) =>
       readQueryKey(serverKey, 'disk_management', resource);
 
   Future<void> _invalidate() async {
-    _cache.invalidatePrefix(_key(await _serverKey(), ''));
+    _cache.invalidatePrefix(_key(await readQueryServerKeyById(serverId), ''));
   }
 
   Future<DiskManagementV2Api> _ensureApi() async {
@@ -39,7 +31,7 @@ class DiskManagementRepository {
   }
 
   Future<CompleteDiskInfo> getCompleteDiskInfo() async {
-    final serverKey = await _serverKey();
+    final serverKey = await readQueryServerKeyById(serverId);
     return _cache.run<CompleteDiskInfo>(
       key: _key(serverKey, 'complete'),
       ttl: ReadQueryTtl.list,
