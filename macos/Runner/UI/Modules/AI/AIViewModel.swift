@@ -5,13 +5,24 @@ struct AIModel: Identifiable {
     let name: String
     let size: String
     let modified: String
+    let description: String
 
     var id: String { originalId }
+}
+
+struct MacAIAccountRow: Identifiable {
+    let id: Int
+    let name: String
+    let providerName: String
+    let apiType: String
+    let baseUrl: String
+    let verified: Bool
 }
 
 @MainActor
 final class AIViewModel: ObservableObject {
     @Published var models: [AIModel] = []
+    @Published var accounts: [MacAIAccountRow] = []
     @Published var isLoading = false
     @Published var isProcessing = false
     @Published var errorMessage: String?
@@ -37,7 +48,38 @@ final class AIViewModel: ObservableObject {
                         originalId: idStr,
                         name: dict["name"] as? String ?? "",
                         size: dict["size"] as? String ?? "",
-                        modified: dict["modified"] as? String ?? ""
+                        modified: dict["modified"] as? String ?? "",
+                        description: dict["description"] as? String ?? ""
+                    )
+                }
+            } catch {
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    func fetchAccounts() {
+        isLoading = true
+        errorMessage = nil
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let raw = try await ChannelManager.shared.invokeDataMethodAsync(
+                    "getAgentAccounts",
+                    arguments: ["page": 1, "pageSize": 50]
+                )
+                guard let dict = raw as? [String: Any],
+                      let items = dict["items"] as? [[String: Any]] else { return }
+                self.accounts = items.compactMap { item in
+                    guard let id = item["id"] as? Int else { return nil }
+                    return MacAIAccountRow(
+                        id: id,
+                        name: item["name"] as? String ?? "",
+                        providerName: item["providerName"] as? String ?? "",
+                        apiType: item["apiType"] as? String ?? "",
+                        baseUrl: item["baseUrl"] as? String ?? "",
+                        verified: item["verified"] as? Bool ?? false
                     )
                 }
             } catch {

@@ -4,6 +4,7 @@ import AppleSharedUI
 /// 网站列表：行级操作——启动/停止、删除（二次确认）。
 struct WebsitesView: View {
     @StateObject private var viewModel = WebsitesViewModel()
+    @StateObject private var dnsStore = WebsiteDnsStore(channel: IOSDataChannel(channelManager: .shared))
     @EnvironmentObject var theme: ThemeManager
     @EnvironmentObject var translations: TranslationsManager
     @EnvironmentObject private var navigation: ServerNavigation
@@ -12,7 +13,18 @@ struct WebsitesView: View {
     @State private var showDeleteConfirm = false
     @State private var toastText: String?
     @State private var showCreateSheet = false
+    @State private var favoritesOnly = false
+    @State private var isSorting = false
+    @State private var selectedIds: Set<Int> = []
+    @State private var showBatchPhpSheet = false
+    @State private var batchRuntimeId = 0
+    @State private var batchCreateIndex = false
+    @State private var batchPhpResults: [WebsitePhpBatchItemResult] = []
     @State private var launchDetailHookApplied = false
+
+    private var displayedWebsites: [WebsiteModel] {
+        favoritesOnly ? viewModel.websites.filter(\.favorite) : viewModel.websites
+    }
 
     var body: some View {
         Group {
@@ -27,19 +39,43 @@ struct WebsitesView: View {
                 )
             } else {
                 List {
-                    ForEach(viewModel.websites) { website in
-                        WebsiteListRow(
-                            website: website,
-                            onDelete: {
-                                websiteToDelete = website
-                                showDeleteConfirm = true
-                            },
-                            onToggle: { id, isRunning in
-                                toggle(website, id: id, running: isRunning)
+                    ForEach(displayedWebsites) { website in
+                        HStack(spacing: DesignTokens.spacingSm) {
+                            if isSorting, let siteId = Int(website.originalId) {
+                                Button {
+                                    if selectedIds.contains(siteId) {
+                                        selectedIds.remove(siteId)
+                                    } else {
+                                        selectedIds.insert(siteId)
+                                    }
+                                } label: {
+                                    Image(systemName: selectedIds.contains(siteId) ? "checkmark.circle.fill" : "circle")
+                                        .foregroundStyle(selectedIds.contains(siteId) ? DesignTokens.moduleWebsites : .secondary)
+                                }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel("Select \(website.primaryDomain)")
                             }
-                        )
+                            WebsiteListRow(
+                                website: website,
+                                onDelete: {
+                                    websiteToDelete = website
+                                    showDeleteConfirm = true
+                                },
+                                onToggle: { id, isRunning in
+                                    toggle(website, id: id, running: isRunning)
+                                },
+                                onFavorite: {
+                                    toggleFavorite(website)
+                                }
+                            )
+                        }
+                    }
+                    .onMove { from, to in
+                        guard !favoritesOnly else { return }
+                        viewModel.websites.move(fromOffsets: from, toOffset: to)
                     }
                 }
+                .environment(\.editMode, .constant(isSorting ? .active : .inactive))
                 .listStyle(.insetGrouped)
                 .refreshable {
                     viewModel.fetchWebsites()
@@ -48,6 +84,42 @@ struct WebsitesView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
+                Button {
+                    favoritesOnly.toggle()
+                } label: {
+                    Label(
+                        translations.get("websitesFavoritesOnly", fallback: "Favorites"),
+                        systemImage: favoritesOnly ? "star.fill" : "star"
+                    )
+                }
+                .accessibilityLabel("Filter favorite websites")
+                Menu {
+                    Button {
+                        if isSorting {
+                            saveSortOrder()
+                        } else {
+                            isSorting = true
+                        }
+                    } label: {
+                        Label(isSorting ? "Save Order" : "Sort & Select", systemImage: isSorting ? "checkmark" : "arrow.up.arrow.down")
+                    }
+                    Button {
+                        viewModel.fetchCreateOptions()
+                        batchPhpResults = []
+                        showBatchPhpSheet = true
+                    } label: {
+                        Label("Batch PHP Version", systemImage: "chevron.left.forwardslash.chevron.right")
+                    }
+                    .disabled(selectedIds.isEmpty)
+                    if isSorting {
+                        Button("Done") {
+                            isSorting = false
+                            selectedIds.removeAll()
+                        }
+                    }
+                } label: {
+                    Label(translations.get("commonMore", fallback: "More"), systemImage: "ellipsis.circle")
+                }
                 Button {
                     showCreateSheet = true
                 } label: {
@@ -64,6 +136,9 @@ struct WebsitesView: View {
         .sheet(isPresented: $showCreateSheet) {
             CreateWebsiteSheet(viewModel: viewModel)
                 .environmentObject(translations)
+        }
+        .sheet(isPresented: $showBatchPhpSheet) {
+            batchPhpSheet
         }
         .confirmationDialog(
             translations.get("deleteConfirmTitle", fallback: "Confirm Deletion"),
@@ -114,6 +189,99 @@ struct WebsitesView: View {
         }
     }
 
+    private func toggleFavorite(_ website: WebsiteModel) {
+        guard let id = Int(website.originalId) else { return }
+        let target = !website.favorite
+        Task {
+            let ok = await dnsStore.toggleWebsiteFavorite(
+                id: id,
+                favorite: target,
+                failureFallback: translations.get("commonSaveFailed", fallback: "Save failed")
+            )
+            if ok {
+                if let index = viewModel.websites.firstIndex(where: { $0.originalId == website.originalId }) {
+                    viewModel.websites[index].favorite = target
+                }
+            } else if let err = dnsStore.errorMessage {
+                showToast(err)
+            }
+        }
+    }
+
+    private func saveSortOrder() {
+        let ids = viewModel.websites.compactMap { Int($0.originalId) }
+        Task {
+            let ok = await dnsStore.updateWebsiteSort(
+                ids: ids,
+                failureFallback: translations.get("commonSaveFailed", fallback: "Save failed")
+            )
+            isSorting = false
+            showToast(ok
+                ? translations.get("commonSaveSuccess", fallback: "Saved")
+                : (dnsStore.errorMessage ?? translations.get("commonSaveFailed", fallback: "Save failed")))
+        }
+    }
+
+    private var batchPhpSheet: some View {
+        NavigationStack {
+            Form {
+                Section("Selected Websites (\(selectedIds.count))") {
+                    Picker("PHP Runtime", selection: $batchRuntimeId) {
+                        Text("Static / None").tag(0)
+                        ForEach(viewModel.createRuntimes) { runtime in
+                            Text(runtime.name).tag(runtime.id)
+                        }
+                    }
+                    Toggle("Create index file", isOn: $batchCreateIndex)
+                }
+                if !batchPhpResults.isEmpty {
+                    Section("Results") {
+                        ForEach(batchPhpResults) { item in
+                            HStack {
+                                Text(item.domain.isEmpty ? "#\(item.id)" : item.domain)
+                                    .font(.caption.weight(.medium))
+                                Spacer()
+                                StatusBadge(
+                                    text: item.status,
+                                    color: item.isSuccess ? DesignTokens.semanticSuccess : DesignTokens.semanticDanger
+                                )
+                            }
+                            if !item.message.isEmpty {
+                                Text(item.message).font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Batch Switch PHP")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(translations.get("commonClose", fallback: "Close")) { showBatchPhpSheet = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Apply") {
+                        let ids = Array(selectedIds)
+                        Task {
+                            if let results = await dnsStore.batchUpdatePhpVersion(
+                                ids: ids,
+                                runtimeId: batchRuntimeId,
+                                createIndexFile: batchCreateIndex,
+                                failureFallback: "Batch update failed"
+                            ) {
+                                batchPhpResults = results
+                                viewModel.fetchWebsites()
+                            } else if let err = dnsStore.errorMessage {
+                                showToast(err)
+                            }
+                        }
+                    }
+                    .disabled(selectedIds.isEmpty)
+                }
+            }
+        }
+    }
+
     private func showToast(_ text: String) {
         toastText = text
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
@@ -127,10 +295,17 @@ struct WebsitesView: View {
 /// 网站行内容：主域名、状态徽标与备注。
 private struct WebsiteRow: View {
     let website: WebsiteModel
+    let onFavorite: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
+                Button(action: onFavorite) {
+                    Image(systemName: website.favorite ? "star.fill" : "star")
+                        .foregroundStyle(website.favorite ? DesignTokens.semanticWarning : .secondary)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(website.favorite ? "Unfavorite \(website.primaryDomain)" : "Favorite \(website.primaryDomain)")
                 Text(website.primaryDomain)
                     .font(.headline)
                 Spacer()
@@ -154,16 +329,17 @@ private struct WebsiteListRow: View {
     let website: WebsiteModel
     let onDelete: () -> Void
     let onToggle: (Int, Bool) -> Void
+    let onFavorite: () -> Void
     @EnvironmentObject var translations: TranslationsManager
 
     var body: some View {
         Group {
             if let id = Int(website.originalId) {
                 NavigationLink(value: ServerRoute.website(id: id)) {
-                    WebsiteRow(website: website)
+                    WebsiteRow(website: website, onFavorite: onFavorite)
                 }
             } else {
-                WebsiteRow(website: website)
+                WebsiteRow(website: website, onFavorite: onFavorite)
             }
         }
         .tint(.primary)

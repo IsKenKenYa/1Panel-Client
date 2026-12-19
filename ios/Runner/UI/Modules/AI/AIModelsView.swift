@@ -6,6 +6,7 @@ struct AIModelRow: Identifiable {
     let name: String
     let size: String
     let modified: String
+    let description: String
 }
 
 class AIModelsViewModel: ObservableObject {
@@ -25,7 +26,8 @@ class AIModelsViewModel: ObservableObject {
                         id: id,
                         name: name,
                         size: item["size"] as? String ?? "",
-                        modified: item["modified"] as? String ?? ""
+                        modified: item["modified"] as? String ?? "",
+                        description: item["description"] as? String ?? ""
                     )
                 }
             }
@@ -72,11 +74,14 @@ class AIModelsViewModel: ObservableObject {
 /// AI 模型列表：Ollama 模型的名称、大小与更新时间，支持删除。
 struct AIModelsView: View {
     @StateObject private var viewModel = AIModelsViewModel()
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: IOSDataChannel(channelManager: .shared))
     @EnvironmentObject var translations: TranslationsManager
 
     @State private var pendingDelete: AIModelRow?
     @State private var showDeleteConfirm = false
     @State private var showCreateSheet = false
+    @State private var editingModel: AIModelRow?
+    @State private var descriptionDraft = ""
     @State private var newModelName = ""
     @State private var toastText: String?
 
@@ -97,6 +102,12 @@ struct AIModelsView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(model.name)
                                 .font(.headline)
+                            if !model.description.isEmpty {
+                                Text(model.description)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
                             HStack(spacing: 12) {
                                 if !model.size.isEmpty {
                                     Label(model.size, systemImage: "internaldrive")
@@ -118,6 +129,14 @@ struct AIModelsView: View {
                             }
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                            Button {
+                                editingModel = model
+                                descriptionDraft = model.description
+                            } label: {
+                                Label(translations.get("commonEdit", fallback: "Edit"),
+                                      systemImage: "pencil")
+                            }
+                            .tint(.orange)
                             Button {
                                 recreate(model)
                             } label: {
@@ -151,6 +170,60 @@ struct AIModelsView: View {
         }
         .sheet(isPresented: $showCreateSheet) {
             createSheet
+        }
+        .sheet(item: $editingModel) { model in
+            NavigationStack {
+                Form {
+                    Section {
+                        TextField(
+                            translations.get("ollamaModelDescriptionLabel", fallback: "Description"),
+                            text: $descriptionDraft,
+                            axis: .vertical
+                        )
+                        .lineLimit(3...6)
+                    } header: {
+                        Text(model.name)
+                    } footer: {
+                        Text("\(descriptionDraft.count)/\(V261CapabilitiesStore.maxOllamaDescriptionLength)")
+                            .foregroundStyle(
+                                descriptionDraft.count > V261CapabilitiesStore.maxOllamaDescriptionLength
+                                    ? DesignTokens.semanticDanger
+                                    : Color.secondary
+                            )
+                    }
+                }
+                .navigationTitle(translations.get("ollamaModelEditDescription", fallback: "Edit Description"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(translations.get("commonCancel", fallback: "Cancel")) {
+                            editingModel = nil
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(translations.get("commonSave", fallback: "Save")) {
+                            Task {
+                                let ok = await capabilities.updateOllamaModelDescription(
+                                    id: model.id,
+                                    description: descriptionDraft,
+                                    failureFallback: translations.get("commonSaveFailed", fallback: "Save failed")
+                                )
+                                if ok {
+                                    editingModel = nil
+                                    viewModel.fetch()
+                                    showToast(translations.get("commonSaveSuccess", fallback: "Saved"))
+                                } else {
+                                    showToast(capabilities.errorMessage ?? translations.get("commonSaveFailed", fallback: "Save failed"))
+                                }
+                            }
+                        }
+                        .disabled(
+                            capabilities.isWorking
+                                || descriptionDraft.count > V261CapabilitiesStore.maxOllamaDescriptionLength
+                        )
+                    }
+                }
+            }
         }
         .confirmationDialog(
             translations.get("deleteConfirmTitle", fallback: "Confirm Deletion"),

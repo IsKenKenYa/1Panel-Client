@@ -22,6 +22,24 @@ struct DatabaseDetailView: View {
     @State private var databasePasswordDraft = ""
     @State private var userPasswordDraft = ""
 
+    @StateObject private var v261Store = DatabaseUsersV261Store(channel: MacOSDataChannel(channelManager: .shared))
+    @State private var showCreatePgUserSheet = false
+    @State private var editingPgUser: PostgresqlUserRow?
+    @State private var pgPasswordTarget: PostgresqlUserRow?
+    @State private var pgPasswordSaveMode = false
+    @State private var pgPasswordDraft = ""
+    @State private var pgGrantTarget: PostgresqlUserRow?
+    @State private var pgGrantDbName = ""
+    @State private var pgUserToDelete: PostgresqlUserRow?
+    @State private var pgUsernameDraft = ""
+    @State private var pgDescriptionDraft = ""
+    @State private var pgSuperUserDraft = false
+    @State private var pgNewPasswordDraft = ""
+    @State private var passwordCheckMessage: String?
+    @State private var mysqlCheckTarget: DatabaseUserRow?
+    @State private var mysqlCheckNewHost = "%"
+    @State private var notice: String?
+
     var body: some View {
         VStack(spacing: 0) {
             List {
@@ -68,6 +86,14 @@ struct DatabaseDetailView: View {
                                 }
                                 Spacer()
                                 Button {
+                                    mysqlCheckNewHost = user.host
+                                    mysqlCheckTarget = user
+                                } label: {
+                                    Image(systemName: "checkmark.shield")
+                                }
+                                .buttonStyle(.borderless)
+                                .help(translations.get("databaseCheckPassword", fallback: "Check Password"))
+                                Button {
                                     userPasswordDraft = ""
                                     activeSheet = .changeUserPassword(user)
                                 } label: {
@@ -97,6 +123,10 @@ struct DatabaseDetailView: View {
                         }
                         .disabled(database.lookupName.isEmpty)
                     }
+                }
+
+                if database.scope == "postgresql" {
+                    postgresqlUsersSection
                 }
 
                 Section(translations.get("websitesDetailActionsTitle", fallback: "Quick actions")) {
@@ -138,6 +168,8 @@ struct DatabaseDetailView: View {
                         await loadBaseInfo()
                         if database.scope == "mysql" {
                             await loadUsers()
+                        } else if database.scope == "postgresql" {
+                            await v261Store.loadPostgresqlUsers(database: database.lookupName)
                         }
                     }
                 } label: {
@@ -158,6 +190,126 @@ struct DatabaseDetailView: View {
                 userPasswordSheet(user)
             }
         }
+        .sheet(isPresented: $showCreatePgUserSheet) {
+            createPgUserSheet
+        }
+        .sheet(item: $editingPgUser) { user in
+            editPgUserSheet(user)
+        }
+        .alert(
+            translations.get("databasePasswordCheckTitle", fallback: "Password Check"),
+            isPresented: Binding(get: { passwordCheckMessage != nil }, set: { if !$0 { passwordCheckMessage = nil } })
+        ) {
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { passwordCheckMessage = nil }
+        } message: {
+            Text(passwordCheckMessage ?? "")
+        }
+        .alert(
+            translations.get("databaseCheckPassword", fallback: "Check MySQL Password"),
+            isPresented: Binding(get: { mysqlCheckTarget != nil }, set: { if !$0 { mysqlCheckTarget = nil } })
+        ) {
+            TextField(translations.get("databaseUserHostLabel", fallback: "New Host"), text: $mysqlCheckNewHost)
+            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) { mysqlCheckTarget = nil }
+            Button(translations.get("databaseCheckAction", fallback: "Check")) {
+                guard let target = mysqlCheckTarget else { return }
+                let newHost = mysqlCheckNewHost.trimmingCharacters(in: .whitespaces)
+                mysqlCheckTarget = nil
+                Task {
+                    if let res = await v261Store.checkMysqlPassword(
+                        database: database.lookupName,
+                        username: target.username,
+                        host: target.host,
+                        newHost: newHost.isEmpty ? target.host : newHost,
+                        failureFallback: translations.get("commonOperationFailed", fallback: "Check failed")
+                    ) {
+                        passwordCheckMessage = res.hasConflicts
+                            ? "Shared password users: \(res.users.joined(separator: ", "))"
+                            : "No shared password conflicts found."
+                    } else {
+                        actionError = v261Store.errorMessage
+                    }
+                }
+            }
+        }
+        .alert(
+            pgPasswordSaveMode ? "Save Password Only" : "Change Password",
+            isPresented: Binding(get: { pgPasswordTarget != nil }, set: { if !$0 { pgPasswordTarget = nil } })
+        ) {
+            SecureField("New Password", text: $pgPasswordDraft)
+            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) { pgPasswordTarget = nil }
+            Button(translations.get("commonSave", fallback: "Save")) {
+                guard let user = pgPasswordTarget else { return }
+                let pwd = pgPasswordDraft
+                let saveOnly = pgPasswordSaveMode
+                pgPasswordTarget = nil
+                Task {
+                    let ok = saveOnly
+                        ? await v261Store.savePostgresqlPassword(
+                            database: database.lookupName,
+                            username: user.username,
+                            password: pwd,
+                            failureFallback: "Save failed"
+                        )
+                        : await v261Store.updatePostgresqlPassword(
+                            database: database.lookupName,
+                            username: user.username,
+                            password: pwd,
+                            failureFallback: "Save failed"
+                        )
+                    if ok {
+                        $notice.showOperationNotice("Saved")
+                    } else {
+                        actionError = v261Store.errorMessage
+                    }
+                }
+            }
+        }
+        .alert(
+            "Grant Database",
+            isPresented: Binding(get: { pgGrantTarget != nil }, set: { if !$0 { pgGrantTarget = nil } })
+        ) {
+            TextField("Database Name", text: $pgGrantDbName)
+            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) { pgGrantTarget = nil }
+            Button("Grant") {
+                guard let user = pgGrantTarget else { return }
+                let dbName = pgGrantDbName.trimmingCharacters(in: .whitespaces)
+                pgGrantTarget = nil
+                guard !dbName.isEmpty else { return }
+                Task {
+                    let ok = await v261Store.grantPostgresqlUser(
+                        database: database.lookupName,
+                        targetDatabase: dbName,
+                        username: user.username,
+                        failureFallback: "Grant failed"
+                    )
+                    if ok { $notice.showOperationNotice("Granted \(dbName)") }
+                    else { actionError = v261Store.errorMessage }
+                }
+            }
+        }
+        .confirmationDialog(
+            translations.get("deleteConfirmTitle", fallback: "Confirm Deletion"),
+            isPresented: Binding(get: { pgUserToDelete != nil }, set: { if !$0 { pgUserToDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(translations.get("commonDelete", fallback: "Delete"), role: .destructive) {
+                guard let user = pgUserToDelete else { return }
+                pgUserToDelete = nil
+                Task {
+                    let ok = await v261Store.deletePostgresqlUser(
+                        database: database.lookupName,
+                        username: user.username,
+                        failureFallback: "Delete failed"
+                    )
+                    if ok { $notice.showOperationNotice("Deleted") }
+                    else { actionError = v261Store.errorMessage }
+                }
+            }
+            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) { pgUserToDelete = nil }
+        } message: {
+            Text(pgUserToDelete?.username ?? "")
+        }
+        .operationNotice(notice)
         .confirmationDialog(
             pendingTitle,
             isPresented: Binding(
@@ -194,8 +346,190 @@ struct DatabaseDetailView: View {
             await loadBaseInfo()
             if database.scope == "mysql" {
                 await loadUsers()
+            } else if database.scope == "postgresql" {
+                await v261Store.loadPostgresqlUsers(database: database.lookupName)
             }
         }
+    }
+
+    private var postgresqlUsersSection: some View {
+        Section(translations.get("databasePgUsersTitle", fallback: "PostgreSQL Users")) {
+            if v261Store.isLoading && v261Store.pgUsers.isEmpty {
+                ProgressView().controlSize(.small)
+            } else if v261Store.pgUsers.isEmpty {
+                Text(translations.get("databaseUserEmpty", fallback: "No users"))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(v261Store.pgUsers) { user in
+                VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
+                    HStack(spacing: DesignTokens.spacingSm) {
+                        Text(user.username).font(.subheadline.weight(.medium))
+                        if user.superUser { StatusBadge(text: "SUPER", color: DesignTokens.semanticWarning) }
+                        if user.isProtected { StatusBadge(text: "PROTECTED", color: DesignTokens.semanticInfo) }
+                        Spacer()
+                        Button("Grant") {
+                            pgGrantDbName = database.name
+                            pgGrantTarget = user
+                        }.buttonStyle(.borderless)
+                        Button("Check") {
+                            Task {
+                                if let res = await v261Store.checkPostgresqlPassword(
+                                    database: database.lookupName,
+                                    username: user.username,
+                                    failureFallback: "Check failed"
+                                ) {
+                                    passwordCheckMessage = res.hasConflicts
+                                        ? "Shared password users: \(res.users.joined(separator: ", "))"
+                                        : "No shared password conflicts found."
+                                } else {
+                                    actionError = v261Store.errorMessage
+                                }
+                            }
+                        }.buttonStyle(.borderless)
+                        Button("Pwd") {
+                            pgPasswordDraft = ""
+                            pgPasswordSaveMode = false
+                            pgPasswordTarget = user
+                        }.buttonStyle(.borderless)
+                        Button("Save Pwd") {
+                            pgPasswordDraft = user.password
+                            pgPasswordSaveMode = true
+                            pgPasswordTarget = user
+                        }.buttonStyle(.borderless)
+                        Button("Edit") {
+                            pgDescriptionDraft = user.description
+                            pgSuperUserDraft = user.superUser
+                            editingPgUser = user
+                        }.buttonStyle(.borderless)
+                        if !user.isProtected {
+                            Button(role: .destructive) {
+                                pgUserToDelete = user
+                            } label: {
+                                Image(systemName: "trash")
+                            }.buttonStyle(.borderless)
+                        }
+                    }
+                    if !user.description.isEmpty {
+                        Text(user.description).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if !user.databases.isEmpty {
+                        HStack(spacing: DesignTokens.spacingXs) {
+                            ForEach(user.databases, id: \.self) { db in
+                                HStack(spacing: 4) {
+                                    Text(db).font(.caption2)
+                                    Button {
+                                        Task {
+                                            let ok = await v261Store.revokePostgresqlUser(
+                                                database: database.lookupName,
+                                                targetDatabase: db,
+                                                username: user.username,
+                                                failureFallback: "Revoke failed"
+                                            )
+                                            if ok { $notice.showOperationNotice("Revoked \(db)") }
+                                            else { actionError = v261Store.errorMessage }
+                                        }
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill").font(.caption2)
+                                    }
+                                    .buttonStyle(.borderless)
+                                }
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(SemanticColors.surface)
+                                .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            Button {
+                pgUsernameDraft = ""
+                pgNewPasswordDraft = ""
+                pgDescriptionDraft = ""
+                pgSuperUserDraft = false
+                showCreatePgUserSheet = true
+            } label: {
+                Label(translations.get("databaseUserCreateAction", fallback: "New User"),
+                      systemImage: "person.badge.plus")
+            }
+            .disabled(database.lookupName.isEmpty)
+        }
+    }
+
+    private var createPgUserSheet: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.spacingMd) {
+            Text("New PostgreSQL User").font(.headline)
+            Form {
+                TextField("Username", text: $pgUsernameDraft)
+                SecureField("Password", text: $pgNewPasswordDraft)
+                TextField("Description", text: $pgDescriptionDraft)
+                Toggle("Super User", isOn: $pgSuperUserDraft)
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button(translations.get("commonCancel", fallback: "Cancel")) { showCreatePgUserSheet = false }
+                Button(translations.get("commonSave", fallback: "Save")) {
+                    Task {
+                        let ok = await v261Store.createPostgresqlUser(
+                            database: database.lookupName,
+                            username: pgUsernameDraft.trimmingCharacters(in: .whitespaces),
+                            password: pgNewPasswordDraft,
+                            description: pgDescriptionDraft,
+                            superUser: pgSuperUserDraft,
+                            failureFallback: "Create failed"
+                        )
+                        if ok {
+                            showCreatePgUserSheet = false
+                            $notice.showOperationNotice("Saved")
+                        } else {
+                            actionError = v261Store.errorMessage
+                        }
+                    }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(pgUsernameDraft.trimmingCharacters(in: .whitespaces).isEmpty || pgNewPasswordDraft.isEmpty)
+            }
+        }
+        .padding(DesignTokens.spacingLg)
+        .frame(width: 420)
+    }
+
+    private func editPgUserSheet(_ user: PostgresqlUserRow) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.spacingMd) {
+            Text("Edit PostgreSQL User").font(.headline)
+            Form {
+                LabeledContent("Username", value: user.username)
+                TextField("Description", text: $pgDescriptionDraft)
+                Toggle("Super User", isOn: $pgSuperUserDraft)
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button(translations.get("commonCancel", fallback: "Cancel")) { editingPgUser = nil }
+                Button(translations.get("commonSave", fallback: "Save")) {
+                    Task {
+                        let ok = await v261Store.updatePostgresqlUser(
+                            database: database.lookupName,
+                            username: user.username,
+                            description: pgDescriptionDraft,
+                            superUser: pgSuperUserDraft,
+                            failureFallback: "Update failed"
+                        )
+                        if ok {
+                            editingPgUser = nil
+                            $notice.showOperationNotice("Saved")
+                        } else {
+                            actionError = v261Store.errorMessage
+                        }
+                    }
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(DesignTokens.spacingLg)
+        .frame(width: 420)
     }
 
     private var createUserSheet: some View {

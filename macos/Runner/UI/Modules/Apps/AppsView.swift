@@ -3,12 +3,14 @@ import AppleSharedUI
 
 struct AppsView: View {
     @StateObject private var viewModel = AppsViewModel()
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: MacOSDataChannel(channelManager: .shared))
     @EnvironmentObject var theme: ThemeManager
     @EnvironmentObject var translations: TranslationsManager
 
     @State private var appToUninstall: AppModel?
     @State private var showUninstallConfirm = false
     @State private var showAppStore = false
+    @State private var notice: String?
 
     var body: some View {
         Group {
@@ -30,6 +32,26 @@ struct AppsView: View {
         }
         .navigationTitle(translations.get("serverModuleApps", fallback: "Apps"))
         .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    Task {
+                        let ok = await capabilities.syncAppStore(
+                            failureFallback: translations.get("commonOperationFailed", fallback: "Sync failed")
+                        )
+                        $notice.showOperationNotice(ok
+                            ? translations.get("appStoreSyncStarted", fallback: "App Store sync started")
+                            : (capabilities.errorMessage ?? translations.get("commonOperationFailed", fallback: "Sync failed")))
+                    }
+                } label: {
+                    if capabilities.isWorking {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Label(translations.get("appStoreSyncAction", fallback: "Sync Store"), systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
+                .disabled(capabilities.isWorking)
+                .help(translations.get("appStoreSyncAction", fallback: "Sync App Store"))
+            }
             ToolbarItem(placement: .automatic) {
                 Button {
                     showAppStore = true
@@ -76,6 +98,7 @@ struct AppsView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
+        .operationNotice(notice)
         .task { await viewModel.fetchApps() }
     }
 

@@ -5,6 +5,7 @@ struct WebsiteModel: Identifiable {
     let primaryDomain: String
     let status: String
     let remark: String
+    var favorite: Bool = false
 
     var id: String { originalId }
 }
@@ -12,6 +13,7 @@ struct WebsiteModel: Identifiable {
 @MainActor
 final class WebsitesViewModel: ObservableObject {
     @Published var websites: [WebsiteModel] = []
+    @Published var runtimes: [(id: Int, name: String)] = []
     @Published var isLoading = false
     @Published var isProcessing = false
     @Published var errorMessage: String?
@@ -37,12 +39,28 @@ final class WebsitesViewModel: ObservableObject {
                         originalId: idStr,
                         primaryDomain: primaryDomain,
                         status: status,
-                        remark: remark
+                        remark: remark,
+                        favorite: dict["favorite"] as? Bool ?? false
                     )
                 }
             } catch {
                 self.errorMessage = error.localizedDescription
             }
+        }
+    }
+
+    func fetchRuntimes() async {
+        do {
+            let raw = try await ChannelManager.shared.invokeDataMethodAsync("getWebsiteCreateOptions")
+            if let dict = raw as? [String: Any],
+               let items = dict["runtimes"] as? [[String: Any]] {
+                runtimes = items.compactMap { item in
+                    guard let id = item["id"] as? Int else { return nil }
+                    return (id: id, name: item["name"] as? String ?? "#\(id)")
+                }
+            }
+        } catch {
+            // 仅在切换 PHP 表单中使用
         }
     }
 

@@ -19,6 +19,7 @@ struct SidebarView: View {
         SidebarItem(id: "security", titleKey: "navSecurity", symbolName: "shield"),
         SidebarItem(id: "securityGateway", titleKey: "securityGatewayTitle", symbolName: "checkmark.shield"),
         SidebarItem(id: "hostDiagnostics", titleKey: "hostDiagnosticsTitle", symbolName: "stethoscope"),
+        SidebarItem(id: "hostNetwork", titleKey: "hostNetworkTitle", symbolName: "point.3.connected.trianglepath.dotted"),
         SidebarItem(id: "hostTerminal", titleKey: "serverModuleTerminal", symbolName: "apple.terminal"),
     ]
 

@@ -208,6 +208,7 @@ struct ProcessesView: View {
 struct DiskManagementView: View {
     @EnvironmentObject private var translations: TranslationsManager
     @StateObject private var store = DiskManagementStore(channel: MacOSDataChannel(channelManager: .shared))
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: MacOSDataChannel(channelManager: .shared))
 
     var body: some View {
         Group {
@@ -219,6 +220,20 @@ struct DiskManagementView: View {
                 EmptyStateView(icon: "internaldrive", message: translations.get("toolboxDiskEmptyTitle", fallback: "No disks"))
             } else {
                 List {
+                    if let deps = capabilities.diskDependencies, !deps.installed {
+                        Section {
+                            HStack(spacing: DesignTokens.spacingSm) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(DesignTokens.semanticWarning)
+                                Text(translations.get(
+                                    "toolboxDiskDependenciesMissing",
+                                    fallback: "Partition tools are not installed on this host. Disk partitioning actions are unavailable."
+                                ))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                     Section(translations.get("toolboxDiskOverviewTitle", fallback: "Disk Overview")) {
                         InfoLine(label: translations.get("toolboxDiskTotalLabel", fallback: "Total disks"), value: "\(store.snapshot.totalDisks)")
                         InfoLine(
@@ -253,13 +268,21 @@ struct DiskManagementView: View {
         .navigationTitle(translations.get("toolboxDiskTitle", fallback: "Disk Management"))
         .toolbar {
             ToolbarItem(placement: .automatic) {
-                Button { Task { await store.load() } } label: {
+                Button {
+                    Task {
+                        await store.load()
+                        await capabilities.loadDiskDependencies()
+                    }
+                } label: {
                     Label(translations.get("commonRefresh", fallback: "Refresh"), systemImage: "arrow.clockwise")
                 }
                 .disabled(store.isLoading)
             }
         }
-        .task { await store.load() }
+        .task {
+            await store.load()
+            await capabilities.loadDiskDependencies()
+        }
     }
 }
 

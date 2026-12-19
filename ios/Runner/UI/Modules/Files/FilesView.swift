@@ -36,6 +36,8 @@ struct FilesListPage: View {
     @State private var permissionGroup = ""
     @State private var fileToMove: FileModel?
     @State private var moveDestination = ""
+    @State private var resolvedShareTarget: String?
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: IOSDataChannel(channelManager: .shared))
     @State private var toastText: String?
 
     private var filteredFiles: [FileModel] {
@@ -126,6 +128,21 @@ struct FilesListPage: View {
                                         Label(translations.get("filesActionDownload", fallback: "Download"),
                                               systemImage: "arrow.down.circle")
                                     }
+                                }
+                                Button {
+                                    Task {
+                                        if let target = await capabilities.resolveFileShareTarget(
+                                            path: file.path,
+                                            failureFallback: translations.get("commonOperationFailed", fallback: "Resolve failed")
+                                        ) {
+                                            resolvedShareTarget = target.isEmpty ? file.path : target
+                                        } else if let err = capabilities.errorMessage {
+                                            showToast(err)
+                                        }
+                                    }
+                                } label: {
+                                    Label(translations.get("filesActionResolveShare", fallback: "Resolve Share Target"),
+                                          systemImage: "link")
                                 }
                                 Button {
                                     fileForPermissions = file
@@ -280,6 +297,19 @@ struct FilesListPage: View {
             Button(translations.get("filesActionMove", fallback: "Move")) {
                 moveFile()
             }
+        }
+        .alert(
+            translations.get("filesShareTargetTitle", fallback: "Resolved Share Target"),
+            isPresented: Binding(
+                get: { resolvedShareTarget != nil },
+                set: { if !$0 { resolvedShareTarget = nil } }
+            )
+        ) {
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {
+                resolvedShareTarget = nil
+            }
+        } message: {
+            Text(resolvedShareTarget ?? "")
         }
         .confirmationDialog(
             extractConfirmTitle,

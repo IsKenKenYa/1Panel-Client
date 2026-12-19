@@ -47,6 +47,7 @@
 		66576C4E05B5CE69DE8F3805 /* MonitoringView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27083B4A316AB0649198636F /* MonitoringView.swift */; };
 		6AF2AAF7024100B15A7198ED /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC49FC168D1872E8BD3543AC /* SidebarView.swift */; };
 		6DA2870B5B47538026090E3D /* WebsitesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8718D639F653E6D627FB8A70 /* WebsitesView.swift */; };
+		AA11BB22CC33DD44EE261001 /* WebsiteDnsRecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF261001 /* WebsiteDnsRecordsView.swift */; };
 		748F837E12ACAD9E14E30D31 /* DatabasesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F2D1A9936C5BA321B7E1E6 /* DatabasesView.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		78C38F1754782C125F082254 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03EA651BE7A119BC2C44C711 /* SettingsView.swift */; };
@@ -86,6 +87,7 @@
 		AA11BB22CC33DD44EE55FF15 /* LogsModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660015 /* LogsModuleView.swift */; };
 		AA11BB22CC33DD44EE55FF16 /* SecurityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660016 /* SecurityView.swift */; };
 		AA11BB22CC33DD44EE55FFA1 /* OperationsModuleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF6600A1 /* OperationsModuleViews.swift */; };
+		AA11BB22CC33DD44EE261002 /* HostNetworkTopologyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF261002 /* HostNetworkTopologyView.swift */; };
 		AA11BB22CC33DD44EE55FFA2 /* SecurityGatewayAndMfaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF6600A2 /* SecurityGatewayAndMfaViews.swift */; };
 		AA11BB22CC33DD44EE55FFA3 /* SettingsSubViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF6600A3 /* SettingsSubViews.swift */; };
 		AA11BB22CC33DD44EE55FF17 /* FirewallModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660017 /* FirewallModuleView.swift */; };
@@ -188,6 +190,7 @@
 		81F8953E102D3383A40212CA /* FlutterContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FlutterContentView.swift; sourceTree = "<group>"; };
 		85B643A248A96F71A6868F7B /* MainShellViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainShellViewController.swift; sourceTree = "<group>"; };
 		8718D639F653E6D627FB8A70 /* WebsitesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WebsitesView.swift; sourceTree = "<group>"; };
+		BB22CC33DD44EE55FF261001 /* WebsiteDnsRecordsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WebsiteDnsRecordsView.swift; sourceTree = "<group>"; };
 		8F32D7C8CF28CE96026BC83A /* MonitoringViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MonitoringViewModel.swift; sourceTree = "<group>"; };
 		8FD05D12112E9FDC0C7EEF79 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		94F2D1A9936C5BA321B7E1E6 /* DatabasesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DatabasesView.swift; sourceTree = "<group>"; };
@@ -227,6 +230,7 @@
 		BB22CC33DD44EE55FF660015 /* LogsModuleView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LogsModuleView.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF660016 /* SecurityView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecurityView.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF6600A1 /* OperationsModuleViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OperationsModuleViews.swift; sourceTree = "<group>"; };
+		BB22CC33DD44EE55FF261002 /* HostNetworkTopologyView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HostNetworkTopologyView.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF6600A2 /* SecurityGatewayAndMfaViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecurityGatewayAndMfaViews.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF6600A3 /* SettingsSubViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsSubViews.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF660017 /* FirewallModuleView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirewallModuleView.swift; sourceTree = "<group>"; };
@@ -537,6 +541,7 @@
 			children = (
 				80C069787796F00C193F33ED /* WebsitesViewModel.swift */,
 				8718D639F653E6D627FB8A70 /* WebsitesView.swift */,
+				BB22CC33DD44EE55FF261001 /* WebsiteDnsRecordsView.swift */,
 				BB22CC33DD44EE55FF660010 /* WebsiteDetailView.swift */,
 				BB22CC33DD44EE55FF660011 /* WebsiteRedirectsSection.swift */,
 				BB22CC33DD44EE55FF660012 /* WebsiteRewriteSection.swift */,
@@ -605,6 +610,7 @@
 			isa = PBXGroup;
 			children = (
 				BB22CC33DD44EE55FF6600A1 /* OperationsModuleViews.swift */,
+				BB22CC33DD44EE55FF261002 /* HostNetworkTopologyView.swift */,
 			);
 			path = Operations;
 			sourceTree = "<group>";
@@ -893,6 +899,7 @@
 				B3352A63E2C8A42BEAB175EE /* AppsView.swift in Sources */,
 				977972D1DFBA147B4614D45C /* WebsitesViewModel.swift in Sources */,
 				6DA2870B5B47538026090E3D /* WebsitesView.swift in Sources */,
+				AA11BB22CC33DD44EE261001 /* WebsiteDnsRecordsView.swift in Sources */,
 				0FA1CBDC5DBB26BAB27A6DE8 /* MonitoringViewModel.swift in Sources */,
 				66576C4E05B5CE69DE8F3805 /* MonitoringView.swift in Sources */,
 				8C79D92CB068BB656DB1C9A1 /* ContainersViewModel.swift in Sources */,
@@ -946,6 +953,7 @@
 				AA11BB22CC33DD44EE55FF15 /* LogsModuleView.swift in Sources */,
 				AA11BB22CC33DD44EE55FF16 /* SecurityView.swift in Sources */,
 				AA11BB22CC33DD44EE55FFA1 /* OperationsModuleViews.swift in Sources */,
+				AA11BB22CC33DD44EE261002 /* HostNetworkTopologyView.swift in Sources */,
 				AA11BB22CC33DD44EE55FFA2 /* SecurityGatewayAndMfaViews.swift in Sources */,
 				AA11BB22CC33DD44EE55FFA3 /* SettingsSubViews.swift in Sources */,
 				AA11BB22CC33DD44EE55FF17 /* FirewallModuleView.swift in Sources */,

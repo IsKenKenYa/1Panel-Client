@@ -3,6 +3,7 @@ import AppleSharedUI
 
 struct CronJobsView: View {
     @StateObject private var viewModel = CronJobsViewModel()
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: MacOSDataChannel(channelManager: .shared))
     @EnvironmentObject var theme: ThemeManager
     @EnvironmentObject var translations: TranslationsManager
 
@@ -20,6 +21,14 @@ struct CronJobsView: View {
                 )
             } else {
                 List {
+                    if let cap = capabilities.cronjobCapabilities, cap.websiteSelectionVersion > 0 {
+                        Section {
+                            InfoLine(
+                                label: translations.get("cronjobsWebsiteSelectCap", fallback: "Website Selection"),
+                                value: "v\(cap.websiteSelectionVersion)"
+                            )
+                        }
+                    }
                     ForEach(viewModel.cronJobs) { job in
                         row(job)
                     }
@@ -60,6 +69,7 @@ struct CronJobsView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
+        .task { await capabilities.loadCronjobCapabilities() }
         .onAppear { viewModel.fetchCronJobs() }
     }
 

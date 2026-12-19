@@ -234,6 +234,7 @@ struct CronjobsView: View {
     @State private var formSpec = ""
     @State private var formScript = ""
     @State private var isSaving = false
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: IOSDataChannel(channelManager: .shared))
 
     var body: some View {
         Group {
@@ -248,6 +249,14 @@ struct CronjobsView: View {
                 )
             } else {
                 List {
+                    if let cap = capabilities.cronjobCapabilities, cap.websiteSelectionVersion > 0 {
+                        Section {
+                            InfoLine(
+                                label: translations.get("cronjobsWebsiteSelectCap", fallback: "Website Selection"),
+                                value: "v\(cap.websiteSelectionVersion)"
+                            )
+                        }
+                    }
                     ForEach(viewModel.cronjobs) { job in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
@@ -383,6 +392,9 @@ struct CronjobsView: View {
             Text(translations.get("deleteCannotUndoMessage", fallback: "This action cannot be undone."))
         }
         .operationNotice(toastText)
+        .task {
+            await capabilities.loadCronjobCapabilities()
+        }
         .onAppear {
             viewModel.fetch()
         }

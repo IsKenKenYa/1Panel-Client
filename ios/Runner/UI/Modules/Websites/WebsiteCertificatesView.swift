@@ -1,17 +1,18 @@
 import SwiftUI
 import AppleSharedUI
 
-/// 网站模块：网站列表与证书中心两个子页签。
+/// 网站模块：网站列表、DNS 记录与证书中心三个子页签。
 struct WebsitesModuleView: View {
     @EnvironmentObject var translations: TranslationsManager
 
-    /// 走查钩子：`ONEPANEL_WEBSITES_TAB=websites|certificates` 直接进入子页签。
+    /// 走查钩子：`ONEPANEL_WEBSITES_TAB=websites|dns|certificates` 直接进入子页签。
     @State private var tab = ProcessInfo.processInfo.environment["ONEPANEL_WEBSITES_TAB"] ?? "websites"
 
     var body: some View {
         VStack(spacing: 0) {
             Picker("", selection: $tab) {
                 Text(translations.get("serverModuleWebsites", fallback: "Websites")).tag("websites")
+                Text(translations.get("websiteDnsTitle", fallback: "DNS")).tag("dns")
                 Text(translations.get("websitesTabCertificates", fallback: "Certificates"))
                     .tag("certificates")
             }
@@ -19,9 +20,12 @@ struct WebsitesModuleView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
 
-            if tab == "certificates" {
+            switch tab {
+            case "dns":
+                WebsiteDnsRecordsView()
+            case "certificates":
                 WebsiteCertificatesView()
-            } else {
+            default:
                 WebsitesView()
             }
         }

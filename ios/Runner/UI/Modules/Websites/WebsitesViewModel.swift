@@ -5,6 +5,7 @@ struct WebsiteModel: Identifiable, Hashable {
     let primaryDomain: String
     let status: String
     let remark: String
+    var favorite: Bool = false
 
     var id: String { originalId }
 }
@@ -128,7 +129,8 @@ class WebsitesViewModel: ObservableObject {
                     let idStr: String
                     if let intId = rawId as? Int { idStr = String(intId) }
                     else { idStr = rawId as? String ?? "" }
-                    return WebsiteModel(originalId: idStr, primaryDomain: primaryDomain, status: status, remark: remark)
+                    let favorite = dict["favorite"] as? Bool ?? false
+                    return WebsiteModel(originalId: idStr, primaryDomain: primaryDomain, status: status, remark: remark, favorite: favorite)
                 }
             }
         }

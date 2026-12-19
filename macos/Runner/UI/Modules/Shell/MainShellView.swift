@@ -85,6 +85,8 @@ struct MainShellView: View {
                 SecurityGatewayView()
             case "hostDiagnostics":
                 HostDiagnosticsView()
+            case "hostNetwork":
+                HostNetworkTopologyView()
             case "hostTerminal":
                 HostTerminalView()
             case "hostAssets":

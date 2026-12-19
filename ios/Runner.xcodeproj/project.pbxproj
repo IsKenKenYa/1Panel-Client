@@ -76,6 +76,7 @@
 		B10S00010000000000000037 /* WebsiteConfigViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000037 /* WebsiteConfigViews.swift */; };
 		B10S00010000000000000038 /* WebsiteSecurityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000038 /* WebsiteSecurityViews.swift */; };
 		B10S00010000000000000039 /* WebsiteCertificatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000039 /* WebsiteCertificatesView.swift */; };
+		B10S00010000000000000261 /* WebsiteDnsRecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000261 /* WebsiteDnsRecordsView.swift */; };
 		B10S00010000000000000040 /* AICreateSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000040 /* AICreateSheets.swift */; };
 		B10S00010000000000000041 /* ContainerCreateSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000041 /* ContainerCreateSheet.swift */; };
 		B10S00010000000000000042 /* ContainerImageOpsSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000042 /* ContainerImageOpsSheets.swift */; };
@@ -97,6 +98,7 @@
 		B10S00010000000000000054 /* FirewallModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000054 /* FirewallModuleView.swift */; };
 		B10S00010000000000000055 /* FirewallRuleFormSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000055 /* FirewallRuleFormSheet.swift */; };
 		B10S00010000000000000056 /* RuntimeAndHostViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000056 /* RuntimeAndHostViews.swift */; };
+		B10S00010000000000000262 /* HostNetworkTopologyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000262 /* HostNetworkTopologyView.swift */; };
 		B10S00010000000000000057 /* ToolboxSSHOpenrestyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000057 /* ToolboxSSHOpenrestyViews.swift */; };
 		B10S00010000000000000058 /* FirewallModuleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000058 /* FirewallModuleModels.swift */; };
 		B10S00010000000000000059 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000059 /* PrivacyInfo.xcprivacy */; };
@@ -226,6 +228,7 @@
 		F10S00010000000000000037 /* WebsiteConfigViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteConfigViews.swift; sourceTree = "<group>"; };
 		F10S00010000000000000038 /* WebsiteSecurityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteSecurityViews.swift; sourceTree = "<group>"; };
 		F10S00010000000000000039 /* WebsiteCertificatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteCertificatesView.swift; sourceTree = "<group>"; };
+		F10S00010000000000000261 /* WebsiteDnsRecordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteDnsRecordsView.swift; sourceTree = "<group>"; };
 		F10S00010000000000000040 /* AICreateSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICreateSheets.swift; sourceTree = "<group>"; };
 		F10S00010000000000000041 /* ContainerCreateSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerCreateSheet.swift; sourceTree = "<group>"; };
 		F10S00010000000000000042 /* ContainerImageOpsSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerImageOpsSheets.swift; sourceTree = "<group>"; };
@@ -247,6 +250,7 @@
 		F10S00010000000000000054 /* FirewallModuleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallModuleView.swift; sourceTree = "<group>"; };
 		F10S00010000000000000055 /* FirewallRuleFormSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallRuleFormSheet.swift; sourceTree = "<group>"; };
 		F10S00010000000000000056 /* RuntimeAndHostViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeAndHostViews.swift; sourceTree = "<group>"; };
+		F10S00010000000000000262 /* HostNetworkTopologyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostNetworkTopologyView.swift; sourceTree = "<group>"; };
 		F10S00010000000000000057 /* ToolboxSSHOpenrestyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolboxSSHOpenrestyViews.swift; sourceTree = "<group>"; };
 		F10S00010000000000000058 /* FirewallModuleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallModuleModels.swift; sourceTree = "<group>"; };
 		F10S00010000000000000059 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -510,6 +514,7 @@
 				F10S00010000000000000038 /* WebsiteSecurityViews.swift */,
 				F10S0001000000000000005A /* WebsiteDeepConfigViews.swift */,
 				F10S00010000000000000039 /* WebsiteCertificatesView.swift */,
+				F10S00010000000000000261 /* WebsiteDnsRecordsView.swift */,
 				F10S0001000000000000001D /* CreateWebsiteSheet.swift */,
 				F10S00010000000000000021 /* WebsiteDetailView.swift */,
 			);
@@ -652,6 +657,7 @@
 			isa = PBXGroup;
 			children = (
 				F10S00010000000000000056 /* RuntimeAndHostViews.swift */,
+				F10S00010000000000000262 /* HostNetworkTopologyView.swift */,
 				F10S000100000000000000A1 /* AutomationLibraryViews.swift */,
 				F10S00010000000000000057 /* ToolboxSSHOpenrestyViews.swift */,
 			);
@@ -939,6 +945,7 @@
 				B10S0001000000000000005D /* LogDetailViews.swift in Sources */,
 				B10S0001000000000000005E /* SecurityDetailViews.swift in Sources */,
 				B10S00010000000000000039 /* WebsiteCertificatesView.swift in Sources */,
+				B10S00010000000000000261 /* WebsiteDnsRecordsView.swift in Sources */,
 				B10S00010000000000000011 /* MonitoringViewModel.swift in Sources */,
 				B10S00010000000000000012 /* MonitoringView.swift in Sources */,
 				B10S00010000000000000013 /* SettingsViewModel.swift in Sources */,
@@ -995,6 +1002,7 @@
 				B10S00010000000000000054 /* FirewallModuleView.swift in Sources */,
 				B10S00010000000000000055 /* FirewallRuleFormSheet.swift in Sources */,
 				B10S00010000000000000056 /* RuntimeAndHostViews.swift in Sources */,
+				B10S00010000000000000262 /* HostNetworkTopologyView.swift in Sources */,
 				B10S000100000000000000A1 /* AutomationLibraryViews.swift in Sources */,
 				B10S000100000000000000A2 /* SecurityGatewayAndMfaViews.swift in Sources */,
 				B10S000100000000000000A3 /* StorageAndFeedbackViews.swift in Sources */,

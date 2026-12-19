@@ -61,6 +61,10 @@ struct AIAccountsView: View {
     @State private var accounts: [AIAccountRow] = []
     @State private var isLoading = false
     @State private var pendingDelete: AIAccountRow?
+    @State private var editingModelsAccount: AIAccountRow?
+    @State private var accountModelsDraft: [AiAccountModelEntry] = [AiAccountModelEntry()]
+    @State private var verifyModelDraft = ""
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: IOSDataChannel(channelManager: .shared))
     @State private var showCreateSheet = false
     @State private var toastText: String?
 
@@ -114,6 +118,15 @@ struct AIAccountsView: View {
                                 Label(translations.get("commonDelete", fallback: "Delete"),
                                       systemImage: "trash")
                             }
+                            Button {
+                                accountModelsDraft = [AiAccountModelEntry()]
+                                verifyModelDraft = ""
+                                editingModelsAccount = account
+                            } label: {
+                                Label(translations.get("aiAccountEditModels", fallback: "Models"),
+                                      systemImage: "slider.horizontal.3")
+                            }
+                            .tint(.blue)
                         }
                     }
                 }
@@ -141,6 +154,69 @@ struct AIAccountsView: View {
         }
         .sheet(isPresented: $showCreateSheet) {
             AIAccountCreateSheet(onCreated: { fetch() })
+        }
+        .sheet(item: $editingModelsAccount) { account in
+            NavigationStack {
+                Form {
+                    ForEach($accountModelsDraft) { $entry in
+                        Section {
+                            TextField("Model ID", text: $entry.id)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                            TextField("Display Name", text: $entry.name)
+                            TextField("Context Window", text: $entry.contextWindow)
+                                .keyboardType(.numberPad)
+                            TextField("Max Tokens", text: $entry.maxTokens)
+                                .keyboardType(.numberPad)
+                            Toggle("Reasoning", isOn: $entry.reasoning)
+                        }
+                    }
+                    Section {
+                        Button {
+                            accountModelsDraft.append(AiAccountModelEntry())
+                        } label: {
+                            Label(translations.get("commonAdd", fallback: "Add Model"), systemImage: "plus.circle")
+                        }
+                    }
+                    Section(translations.get("aiAccountVerifyModelHeader", fallback: "Verify Model (optional)")) {
+                        TextField("Model ID to verify", text: $verifyModelDraft)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
+                }
+                .navigationTitle(account.name)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(translations.get("commonCancel", fallback: "Cancel")) {
+                            editingModelsAccount = nil
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(translations.get("commonSave", fallback: "Save")) {
+                            Task {
+                                let ok = await capabilities.updateAiAccountModels(
+                                    accountId: account.id,
+                                    models: accountModelsDraft,
+                                    verifyModel: verifyModelDraft,
+                                    failureFallback: translations.get("commonSaveFailed", fallback: "Save failed")
+                                )
+                                if ok {
+                                    editingModelsAccount = nil
+                                    showToast(translations.get("commonSaveSuccess", fallback: "Saved"))
+                                    fetch()
+                                } else {
+                                    showToast(capabilities.errorMessage ?? translations.get("commonSaveFailed", fallback: "Save failed"))
+                                }
+                            }
+                        }
+                        .disabled(
+                            capabilities.isWorking
+                                || accountModelsDraft.allSatisfy { $0.id.trimmingCharacters(in: .whitespaces).isEmpty }
+                        )
+                    }
+                }
+            }
         }
         .confirmationDialog(
             translations.get("deleteConfirmTitle", fallback: "Confirm Deletion"),

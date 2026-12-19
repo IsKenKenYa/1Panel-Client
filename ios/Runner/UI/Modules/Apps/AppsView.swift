@@ -4,6 +4,7 @@ import AppleSharedUI
 /// 应用模块：已安装列表（启停/重启/更新/卸载与详情）与应用商店（搜索/详情/安装）两个分栏。
 struct AppsView: View {
     @StateObject private var viewModel = AppsViewModel()
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: IOSDataChannel(channelManager: .shared))
     @EnvironmentObject var theme: ThemeManager
     @EnvironmentObject var translations: TranslationsManager
     @EnvironmentObject private var navigation: ServerNavigation
@@ -35,6 +36,26 @@ struct AppsView: View {
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 ModuleSwitcherMenu(current: .apps)
+                if section == "store" {
+                    Button {
+                        Task {
+                            let ok = await capabilities.syncAppStore(
+                                failureFallback: translations.get("commonOperationFailed", fallback: "Sync failed")
+                            )
+                            showToast(ok
+                                ? translations.get("appStoreSyncStarted", fallback: "App Store sync started")
+                                : (capabilities.errorMessage ?? translations.get("commonOperationFailed", fallback: "Sync failed")))
+                            if ok { viewModel.fetchStore(search: storeSearch) }
+                        }
+                    } label: {
+                        if capabilities.isWorking {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Label(translations.get("appStoreSyncAction", fallback: "Sync"), systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    }
+                    .disabled(capabilities.isWorking)
+                }
                 Button {
                     refreshCurrentSection()
                 } label: {

@@ -38,6 +38,7 @@ final class ModulePageInventoryTests: XCTestCase {
             GroupsView.self,
             HostAssetsView.self,
             HostDiagnosticsView.self,
+            HostNetworkTopologyView.self,
             HostTerminalView.self,
             LegalCenterView.self,
             LogsModuleView.self,
@@ -62,12 +63,13 @@ final class ModulePageInventoryTests: XCTestCase {
             VirtualMachinesView.self,
             VisualEffectView.self,
             WebsiteDetailView.self,
+            WebsiteDnsRecordsView.self,
             WebsitesView.self,
         ]
     }
 
     func testPageTypesRemainDeclared() {
-        XCTAssertEqual(pageTypes.count, 53, "页面清单数量与实现不一致")
+        XCTAssertEqual(pageTypes.count, 55, "页面清单数量与实现不一致")
         for type in pageTypes {
             XCTAssertFalse(String(describing: type).isEmpty, "页面类型名字为空")
         }

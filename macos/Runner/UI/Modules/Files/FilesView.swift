@@ -12,6 +12,8 @@ struct FilesView: View {
     @State private var renameDraft = ""
     @State private var fileToDelete: FileModel?
     @State private var previewFile: FileModel?
+    @State private var resolvedShareTarget: String?
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: MacOSDataChannel(channelManager: .shared))
 
     var body: some View {
         Group {
@@ -134,6 +136,17 @@ struct FilesView: View {
                 close: { renamingFile = nil }
             )
         }
+        .alert(
+            translations.get("filesShareTargetTitle", fallback: "Resolved Share Target"),
+            isPresented: Binding(
+                get: { resolvedShareTarget != nil },
+                set: { if !$0 { resolvedShareTarget = nil } }
+            )
+        ) {
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { resolvedShareTarget = nil }
+        } message: {
+            Text(resolvedShareTarget ?? "")
+        }
         .sheet(item: $previewFile) { file in
             NavigationStack {
                 FileContentView(path: file.path)
@@ -220,6 +233,21 @@ struct FilesView: View {
             Label(translations.get("filesActionRename", fallback: "Rename"), systemImage: "pencil")
         }
         .disabled(viewModel.isBusy)
+        Button {
+            Task {
+                if let target = await capabilities.resolveFileShareTarget(
+                    path: file.path,
+                    failureFallback: translations.get("commonOperationFailed", fallback: "Resolve failed")
+                ) {
+                    resolvedShareTarget = target.isEmpty ? file.path : target
+                } else {
+                    viewModel.operationError = capabilities.errorMessage
+                }
+            }
+        } label: {
+            Label(translations.get("filesActionResolveShare", fallback: "Resolve Share Target"), systemImage: "link")
+        }
+        .disabled(viewModel.isBusy || capabilities.isWorking)
         Divider()
         Button(role: .destructive) {
             fileToDelete = file

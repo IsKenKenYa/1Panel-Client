@@ -76,6 +76,7 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
     case scripts
     case securityGateway
     case hostDiagnostics
+    case hostNetwork
     case hostTerminal
 
     var id: String { rawValue }
@@ -142,6 +143,8 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
             return translations.get("securityGatewayTitle", fallback: "Security Gateway")
         case .hostDiagnostics:
             return translations.get("hostDiagnosticsTitle", fallback: "Host Diagnostics")
+        case .hostNetwork:
+            return translations.get("hostNetworkTitle", fallback: "Network Topology")
         case .hostTerminal:
             return translations.get("serverModuleTerminal", fallback: "Terminal")
         }
@@ -174,6 +177,7 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
         case .scripts: return "scroll"
         case .securityGateway: return "checkmark.shield"
         case .hostDiagnostics: return "stethoscope"
+        case .hostNetwork: return "point.3.connected.trianglepath.dotted"
         case .hostTerminal: return "apple.terminal"
         }
     }
@@ -206,6 +210,7 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
         case .scripts: ScriptLibraryView()
         case .securityGateway: SecurityGatewayView()
         case .hostDiagnostics: HostDiagnosticsView()
+        case .hostNetwork: HostNetworkTopologyView()
         case .hostTerminal: HostTerminalView()
         }
     }

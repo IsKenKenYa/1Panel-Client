@@ -245,6 +245,7 @@ struct ProcessesView: View {
 struct DiskManagementView: View {
     @EnvironmentObject private var translations: TranslationsManager
     @StateObject private var store = DiskManagementStore(channel: IOSDataChannel(channelManager: .shared))
+    @StateObject private var capabilities = V261CapabilitiesStore(channel: IOSDataChannel(channelManager: .shared))
 
     var body: some View {
         Group {
@@ -261,6 +262,20 @@ struct DiskManagementView: View {
                 )
             } else {
                 List {
+                    if let deps = capabilities.diskDependencies, !deps.installed {
+                        Section {
+                            HStack(spacing: DesignTokens.spacingSm) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(DesignTokens.semanticWarning)
+                                Text(translations.get(
+                                    "toolboxDiskDependenciesMissing",
+                                    fallback: "Partition tools are not installed on this host. Disk partitioning actions are unavailable."
+                                ))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                     Section(translations.get("toolboxDiskOverviewTitle", fallback: "Disk Overview")) {
                         InfoLine(
                             label: translations.get("toolboxDiskTotalLabel", fallback: "Total disks"),
@@ -309,6 +324,7 @@ struct DiskManagementView: View {
                 .listStyle(.insetGrouped)
                 .refreshable {
                     await store.load()
+                    await capabilities.loadDiskDependencies()
                 }
             }
         }
@@ -323,6 +339,7 @@ struct DiskManagementView: View {
         }
         .task {
             await store.load()
+            await capabilities.loadDiskDependencies()
         }
     }
 }
