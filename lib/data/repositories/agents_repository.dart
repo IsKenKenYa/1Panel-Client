@@ -1,4 +1,8 @@
+import 'dart:convert';
+
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/api/v2/ai_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/ai/agent_models.dart';
 import 'package:onepanel_client/data/models/ai/agent_hermes_session_models.dart';
@@ -6,18 +10,41 @@ import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/repositories/page_result_fallbacks.dart';
 
 class AgentsRepository {
-  AgentsRepository({ApiClientManager? clientManager})
-      : _clientManager = clientManager ?? ApiClientManager.instance;
+  AgentsRepository({
+    ApiClientManager? clientManager,
+    ReadQueryCache? cache,
+  })  : _clientManager = clientManager ?? ApiClientManager.instance,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
+  final ReadQueryCache _cache;
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'agents', resource);
+
+  String _mapKey(Map<String, dynamic> request) {
+    final keys = request.keys.toList()..sort();
+    return jsonEncode(<String, dynamic>{for (final k in keys) k: request[k]});
+  }
+
+  Future<void> _invalidate() async {
+    _cache.invalidatePrefix(_key(await readQueryServerKey(), ''));
+  }
 
   Future<AIV2Api> _getApi() => _clientManager.getAiApi();
 
   Future<List<Map<String, dynamic>>> listAgentPlugins(
     Map<String, dynamic> request,
   ) async {
-    final api = await _getApi();
-    return (await api.listAgentPlugins(request)).data ?? [];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<Map<String, dynamic>>>(
+      key: _key(serverKey, 'plugins|${_mapKey(request)}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        return (await api.listAgentPlugins(request)).data ?? [];
+      },
+    );
   }
 
   Future<bool> checkAgentPlugin(int agentId, String type) async {
@@ -37,23 +64,33 @@ class AgentsRepository {
     await api.installAgentPlugin(
       AgentPluginInstallReq(agentId: agentId, type: type, taskID: taskId),
     );
+    await _invalidate();
   }
 
   Future<List<Map<String, dynamic>>> searchAgentPlugins(
     Map<String, dynamic> request,
   ) async {
-    final api = await _getApi();
-    return (await api.searchAgentPlugins(request)).data ?? [];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<Map<String, dynamic>>>(
+      key: _key(serverKey, 'pluginsSearch|${_mapKey(request)}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        return (await api.searchAgentPlugins(request)).data ?? [];
+      },
+    );
   }
 
   Future<void> operateAgentPlugin(Map<String, dynamic> request) async {
     final api = await _getApi();
     await api.operateAgentPlugin(request);
+    await _invalidate();
   }
 
   Future<void> installAgentMarketPlugin(Map<String, dynamic> request) async {
     final api = await _getApi();
     await api.installAgentMarketPlugin(request);
+    await _invalidate();
   }
 
   Future<PageResult<AgentItem>> pageAgents({
@@ -61,31 +98,41 @@ class AgentsRepository {
     int pageSize = 20,
     String? keyword,
   }) async {
-    final api = await _getApi();
-    final response = await api.pageAgents(
-      SearchWithPage(
-        page: page,
-        pageSize: pageSize,
-        info: keyword,
-      ),
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<AgentItem>>(
+      key: _key(serverKey, 'page|$page|$pageSize|${keyword ?? ''}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.pageAgents(
+          SearchWithPage(
+            page: page,
+            pageSize: pageSize,
+            info: keyword,
+          ),
+        );
+        return response.data ?? emptyPageResult<AgentItem>();
+      },
     );
-    return response.data ?? emptyPageResult<AgentItem>();
   }
 
   Future<AgentItem> createAgent(AgentCreateReq request) async {
     final api = await _getApi();
     final response = await api.createAgent(request);
+    await _invalidate();
     return response.data ?? const AgentItem();
   }
 
   Future<void> deleteAgent(AgentDeleteReq request) async {
     final api = await _getApi();
     await api.deleteAgent(request);
+    await _invalidate();
   }
 
   Future<void> resetAgentToken(int id) async {
     final api = await _getApi();
     await api.resetAgentToken(AgentTokenResetReq(id: id));
+    await _invalidate();
   }
 
   Future<void> updateAgentModelConfig({
@@ -101,13 +148,21 @@ class AgentsRepository {
         model: model,
       ),
     );
+    await _invalidate();
   }
 
   Future<List<AgentAccountModel>> listAgentAccountModels(int accountId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentAccountModels(AgentAccountModelReq(accountId: accountId));
-    return response.data ?? const <AgentAccountModel>[];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<AgentAccountModel>>(
+      key: _key(serverKey, 'accountModels|$accountId'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentAccountModels(AgentAccountModelReq(accountId: accountId));
+        return response.data ?? const <AgentAccountModel>[];
+      },
+    );
   }
 
   Future<void> createAgentAccountModel(
@@ -118,6 +173,7 @@ class AgentsRepository {
     await api.createAgentAccountModel(
       AgentAccountModelCreateReq(accountId: accountId, model: model),
     );
+    await _invalidate();
   }
 
   Future<void> updateAgentAccountModel(
@@ -131,6 +187,7 @@ class AgentsRepository {
         models: <AgentAccountModel>[model],
       ),
     );
+    await _invalidate();
   }
 
   /// 批量更新 Agent 账户模型列表并支持指定 verifyModel（1Panel v2.6.1）。
@@ -139,6 +196,7 @@ class AgentsRepository {
   ) async {
     final api = await _getApi();
     await api.updateAgentAccountModel(request);
+    await _invalidate();
   }
 
   Future<void> deleteAgentAccountModel(int accountId, int recordId) async {
@@ -146,18 +204,34 @@ class AgentsRepository {
     await api.deleteAgentAccountModel(
       AgentAccountModelDeleteReq(accountId: accountId, recordId: recordId),
     );
+    await _invalidate();
   }
 
   Future<AgentOverview> getAgentOverview(int agentId) async {
-    final api = await _getApi();
-    final response = await api.getAgentOverview(AgentOverviewReq(agentId: agentId));
-    return response.data ?? const AgentOverview();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentOverview>(
+      key: _key(serverKey, 'overview|$agentId'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response =
+            await api.getAgentOverview(AgentOverviewReq(agentId: agentId));
+        return response.data ?? const AgentOverview();
+      },
+    );
   }
 
   Future<List<ProviderInfo>> getAgentProviders() async {
-    final api = await _getApi();
-    final response = await api.getAgentProviders();
-    return response.data ?? const <ProviderInfo>[];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<ProviderInfo>>(
+      key: _key(serverKey, 'providers'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.getAgentProviders();
+        return response.data ?? const <ProviderInfo>[];
+      },
+    );
   }
 
   Future<PageResult<AgentAccountItem>> pageAccounts({
@@ -166,26 +240,35 @@ class AgentsRepository {
     String provider = '',
     String name = '',
   }) async {
-    final api = await _getApi();
-    final response = await api.pageAgentAccounts(
-      AgentAccountSearch(
-        page: page,
-        pageSize: pageSize,
-        provider: provider,
-        name: name,
-      ),
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<AgentAccountItem>>(
+      key: _key(serverKey, 'accounts|$page|$pageSize|$provider|$name'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.pageAgentAccounts(
+          AgentAccountSearch(
+            page: page,
+            pageSize: pageSize,
+            provider: provider,
+            name: name,
+          ),
+        );
+        return response.data ?? emptyPageResult<AgentAccountItem>();
+      },
     );
-    return response.data ?? emptyPageResult<AgentAccountItem>();
   }
 
   Future<void> createAccount(AgentAccountCreateReq request) async {
     final api = await _getApi();
     await api.createAgentAccount(request);
+    await _invalidate();
   }
 
   Future<void> updateAccount(AgentAccountUpdateReq request) async {
     final api = await _getApi();
     await api.updateAgentAccount(request);
+    await _invalidate();
   }
 
   Future<void> verifyAccount(AgentAccountVerifyReq request) async {
@@ -196,12 +279,21 @@ class AgentsRepository {
   Future<void> deleteAccount(int id) async {
     final api = await _getApi();
     await api.deleteAgentAccount(AgentAccountDeleteReq(id: id));
+    await _invalidate();
   }
 
   Future<List<AgentSkillItem>> listSkills(int agentId) async {
-    final api = await _getApi();
-    final response = await api.listAgentSkills(AgentSkillsReq(agentId: agentId));
-    return response.data ?? const <AgentSkillItem>[];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<AgentSkillItem>>(
+      key: _key(serverKey, 'skills|$agentId'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response =
+            await api.listAgentSkills(AgentSkillsReq(agentId: agentId));
+        return response.data ?? const <AgentSkillItem>[];
+      },
+    );
   }
 
   Future<List<AgentSkillSearchItem>> searchSkills({
@@ -209,15 +301,22 @@ class AgentsRepository {
     required String source,
     required String keyword,
   }) async {
-    final api = await _getApi();
-    final response = await api.searchAgentSkills(
-      AgentSkillSearchReq(
-        agentId: agentId,
-        source: source,
-        keyword: keyword,
-      ),
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<AgentSkillSearchItem>>(
+      key: _key(serverKey, 'skillsSearch|$agentId|$source|$keyword'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.searchAgentSkills(
+          AgentSkillSearchReq(
+            agentId: agentId,
+            source: source,
+            keyword: keyword,
+          ),
+        );
+        return response.data ?? const <AgentSkillSearchItem>[];
+      },
     );
-    return response.data ?? const <AgentSkillSearchItem>[];
   }
 
   Future<void> updateSkill({
@@ -233,6 +332,7 @@ class AgentsRepository {
         enabled: enabled,
       ),
     );
+    await _invalidate();
   }
 
   Future<void> installSkill({
@@ -250,58 +350,86 @@ class AgentsRepository {
         taskID: taskId,
       ),
     );
+    await _invalidate();
   }
 
   Future<AgentFeishuConfig> getFeishuConfig(int agentId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentFeishuConfig(AgentFeishuConfigReq(agentId: agentId));
-    return response.data ?? const AgentFeishuConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentFeishuConfig>(
+      key: _key(serverKey, 'feishu|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentFeishuConfig(AgentFeishuConfigReq(agentId: agentId));
+        return response.data ?? const AgentFeishuConfig();
+      },
+    );
   }
 
   Future<AgentTelegramConfig> getTelegramConfig(int agentId) async {
-    final api = await _getApi();
-    final response = await api
-        .getAgentTelegramConfig(AgentTelegramConfigReq(agentId: agentId));
-    return response.data ?? const AgentTelegramConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentTelegramConfig>(
+      key: _key(serverKey, 'telegram|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentTelegramConfig(AgentTelegramConfigReq(agentId: agentId));
+        return response.data ?? const AgentTelegramConfig();
+      },
+    );
   }
 
   Future<void> updateFeishuConfig(AgentFeishuConfigUpdateReq request) async {
     final api = await _getApi();
     await api.updateAgentFeishuConfig(request);
+    await _invalidate();
   }
 
   Future<void> updateTelegramConfig(AgentTelegramConfigUpdateReq request) async {
     final api = await _getApi();
     await api.updateAgentTelegramConfig(request);
+    await _invalidate();
   }
 
   Future<void> updateDiscordConfig(AgentDiscordConfigUpdateReq request) async {
     final api = await _getApi();
     await api.updateAgentDiscordConfig(request);
+    await _invalidate();
   }
 
   Future<void> updateWecomConfig(AgentWecomConfigUpdateReq request) async {
     final api = await _getApi();
     await api.updateAgentWecomConfig(request);
+    await _invalidate();
   }
 
   Future<void> updateDingTalkConfig(AgentDingTalkConfigUpdateReq request) async {
     final api = await _getApi();
     await api.updateAgentDingTalkConfig(request);
+    await _invalidate();
   }
 
   Future<void> updateQQBotConfig(AgentQQBotConfigUpdateReq request) async {
     final api = await _getApi();
     await api.updateAgentQQBotConfig(request);
+    await _invalidate();
   }
 
   Future<bool> getWeixinChannelEnabled(int agentId) async {
-    final api = await _getApi();
-    final response = await api.getWeixinChannel(
-      request: <String, dynamic>{'agentId': agentId},
+    final serverKey = await readQueryServerKey();
+    return _cache.run<bool>(
+      key: _key(serverKey, 'weixin|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.getWeixinChannel(
+          request: <String, dynamic>{'agentId': agentId},
+        );
+        return response.data?['enabled'] == true;
+      },
     );
-    return response.data?['enabled'] == true;
   }
 
   Future<void> loginWeixinChannel(int agentId, String taskId) async {
@@ -309,6 +437,7 @@ class AgentsRepository {
     await api.loginAgentWeixinChannel(
       AgentWeixinLoginReq(agentId: agentId, taskID: taskId),
     );
+    await _invalidate();
   }
 
   Future<void> deleteWeixinChannel(int agentId) async {
@@ -317,6 +446,7 @@ class AgentsRepository {
       'agentId': agentId,
       'type': 'weixin',
     });
+    await _invalidate();
   }
 
   Future<void> approveChannelPairing({
@@ -334,14 +464,22 @@ class AgentsRepository {
         accountId: accountId,
       ),
     );
+    await _invalidate();
   }
 
   Future<List<AgentHermesChatSessionItem>> listHermesChatSessions(
     int agentId,
   ) async {
-    final api = await _getApi();
-    return (await api.searchHermesChatSessions(agentId)).data ??
-        const <AgentHermesChatSessionItem>[];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<AgentHermesChatSessionItem>>(
+      key: _key(serverKey, 'hermesSessions|$agentId'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        return (await api.searchHermesChatSessions(agentId)).data ??
+            const <AgentHermesChatSessionItem>[];
+      },
+    );
   }
 
   Future<void> deleteHermesChatSession(int agentId, String id) async {
@@ -349,6 +487,7 @@ class AgentsRepository {
     await api.deleteHermesChatSessions(
       AgentHermesChatSessionDeleteReq(agentId: agentId, id: id),
     );
+    await _invalidate();
   }
 
   Future<void> renameHermesChatSession(
@@ -364,6 +503,7 @@ class AgentsRepository {
         title: title,
       ),
     );
+    await _invalidate();
   }
 
   Future<List<AgentDeleteCheckResource>> checkAgentDelete(int agentId) async {
@@ -375,6 +515,7 @@ class AgentsRepository {
   Future<void> unbindAgentWebsite(int agentId) async {
     final api = await _getApi();
     await api.unbindAgentWebsite(AgentIdReq(agentId: agentId));
+    await _invalidate();
   }
 
   Future<void> uninstallAgentSkill(int agentId, String name) async {
@@ -382,41 +523,77 @@ class AgentsRepository {
     await api.uninstallAgentSkill(
       AgentSkillUninstallReq(agentId: agentId, name: name),
     );
+    await _invalidate();
   }
 
   Future<AgentDiscordConfig> getDiscordConfig(int agentId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentDiscordConfig(AgentDiscordConfigReq(agentId: agentId));
-    return response.data ?? const AgentDiscordConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentDiscordConfig>(
+      key: _key(serverKey, 'discord|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentDiscordConfig(AgentDiscordConfigReq(agentId: agentId));
+        return response.data ?? const AgentDiscordConfig();
+      },
+    );
   }
 
   Future<AgentWecomConfig> getWecomConfig(int agentId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentWecomConfig(AgentWecomConfigReq(agentId: agentId));
-    return response.data ?? const AgentWecomConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentWecomConfig>(
+      key: _key(serverKey, 'wecom|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentWecomConfig(AgentWecomConfigReq(agentId: agentId));
+        return response.data ?? const AgentWecomConfig();
+      },
+    );
   }
 
   Future<AgentDingTalkConfig> getDingTalkConfig(int agentId) async {
-    final api = await _getApi();
-    final response = await api
-        .getAgentDingTalkConfig(AgentDingTalkConfigReq(agentId: agentId));
-    return response.data ?? const AgentDingTalkConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentDingTalkConfig>(
+      key: _key(serverKey, 'dingtalk|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentDingTalkConfig(AgentDingTalkConfigReq(agentId: agentId));
+        return response.data ?? const AgentDingTalkConfig();
+      },
+    );
   }
 
   Future<AgentQQBotConfig> getQQBotConfig(int agentId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentQQBotConfig(AgentQQBotConfigReq(agentId: agentId));
-    return response.data ?? const AgentQQBotConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentQQBotConfig>(
+      key: _key(serverKey, 'qqbot|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentQQBotConfig(AgentQQBotConfigReq(agentId: agentId));
+        return response.data ?? const AgentQQBotConfig();
+      },
+    );
   }
 
   Future<AgentSecurityConfig> getSecurityConfig(int agentId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentSecurityConfig(AgentSecurityConfigReq(agentId: agentId));
-    return response.data ?? const AgentSecurityConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentSecurityConfig>(
+      key: _key(serverKey, 'security|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentSecurityConfig(AgentSecurityConfigReq(agentId: agentId));
+        return response.data ?? const AgentSecurityConfig();
+      },
+    );
   }
 
   Future<void> updateSecurityConfig({
@@ -430,13 +607,21 @@ class AgentsRepository {
         allowedOrigins: allowedOrigins,
       ),
     );
+    await _invalidate();
   }
 
   Future<AgentOtherConfig> getOtherConfig(int agentId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentOtherConfig(AgentOtherConfigReq(agentId: agentId));
-    return response.data ?? const AgentOtherConfig();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentOtherConfig>(
+      key: _key(serverKey, 'other|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentOtherConfig(AgentOtherConfigReq(agentId: agentId));
+        return response.data ?? const AgentOtherConfig();
+      },
+    );
   }
 
   Future<void> updateOtherConfig({
@@ -454,13 +639,21 @@ class AgentsRepository {
         npmRegistry: npmRegistry,
       ),
     );
+    await _invalidate();
   }
 
   Future<AgentConfigFile> getConfigFile(int agentId) async {
-    final api = await _getApi();
-    final response =
-        await api.getAgentConfigFile(AgentConfigFileReq(agentId: agentId));
-    return response.data ?? const AgentConfigFile();
+    final serverKey = await readQueryServerKey();
+    return _cache.run<AgentConfigFile>(
+      key: _key(serverKey, 'configFile|$agentId'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api
+            .getAgentConfigFile(AgentConfigFileReq(agentId: agentId));
+        return response.data ?? const AgentConfigFile();
+      },
+    );
   }
 
   Future<void> updateConfigFile({
@@ -474,5 +667,6 @@ class AgentsRepository {
         content: content,
       ),
     );
+    await _invalidate();
   }
 }

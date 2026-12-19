@@ -1,14 +1,27 @@
 import 'dart:convert';
 
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/api/v2/database_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 
 class DatabaseUserRepository {
-  DatabaseUserRepository({ApiClientManager? clientManager})
-      : _clientManager = clientManager ?? ApiClientManager.instance;
+  DatabaseUserRepository({
+    ApiClientManager? clientManager,
+    ReadQueryCache? cache,
+  })  : _clientManager = clientManager ?? ApiClientManager.instance,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
+  final ReadQueryCache _cache;
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'database_user', resource);
+
+  Future<void> _invalidate() async {
+    _cache.invalidatePrefix(_key(await readQueryServerKey(), ''));
+  }
 
   Future<DatabaseV2Api> _getApi() => _clientManager.getDatabaseApi();
 
@@ -29,14 +42,22 @@ class DatabaseUserRepository {
       'host': host,
       'description': '',
     });
+    await _invalidate();
   }
 
   Future<List<Map<String, dynamic>>> searchMysqlUsers(
     DatabaseListItem item,
   ) async {
-    final api = await _getApi();
-    final response = await api.searchDatabaseUsers(item.lookupName);
-    return response.data ?? const <Map<String, dynamic>>[];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<Map<String, dynamic>>>(
+      key: _key(serverKey, 'mysql|${item.lookupName}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.searchDatabaseUsers(item.lookupName);
+        return response.data ?? const <Map<String, dynamic>>[];
+      },
+    );
   }
 
   Future<void> deleteMysqlUser(
@@ -50,6 +71,7 @@ class DatabaseUserRepository {
       'username': username,
       'host': host,
     });
+    await _invalidate();
   }
 
   Future<List<String>> checkMysqlUserPassword(
@@ -83,6 +105,7 @@ class DatabaseUserRepository {
       'host': host,
       'password': base64.encode(utf8.encode(password)),
     });
+    await _invalidate();
   }
 
   Future<void> bindPostgresqlUser(
@@ -99,6 +122,7 @@ class DatabaseUserRepository {
       'password': password,
       'superUser': superUser,
     });
+    await _invalidate();
   }
 
   Future<void> updatePostgresqlPrivileges(
@@ -113,15 +137,23 @@ class DatabaseUserRepository {
       'username': username,
       'superUser': superUser,
     });
+    await _invalidate();
   }
 
   Future<List<PostgresqlUser>> searchPostgresqlUsers(
     DatabaseListItem item,
   ) async {
-    final api = await _getApi();
-    final response = await api.searchPostgresqlUsers(item.lookupName);
-    final rows = response.data ?? const <Map<String, dynamic>>[];
-    return rows.map(PostgresqlUser.fromJson).toList(growable: false);
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<PostgresqlUser>>(
+      key: _key(serverKey, 'pg|${item.lookupName}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.searchPostgresqlUsers(item.lookupName);
+        final rows = response.data ?? const <Map<String, dynamic>>[];
+        return rows.map(PostgresqlUser.fromJson).toList(growable: false);
+      },
+    );
   }
 
   Future<void> createPostgresqlUser(
@@ -139,6 +171,7 @@ class DatabaseUserRepository {
       'description': description,
       'superUser': superUser,
     });
+    await _invalidate();
   }
 
   Future<void> updatePostgresqlUser(
@@ -154,6 +187,7 @@ class DatabaseUserRepository {
       'description': description,
       'superUser': superUser,
     });
+    await _invalidate();
   }
 
   Future<List<String>> checkPostgresqlUserPassword(
@@ -179,6 +213,7 @@ class DatabaseUserRepository {
       'username': username,
       'password': base64.encode(utf8.encode(password)),
     });
+    await _invalidate();
   }
 
   Future<void> savePostgresqlUserPassword(
@@ -192,6 +227,7 @@ class DatabaseUserRepository {
       'username': username,
       'password': base64.encode(utf8.encode(password)),
     });
+    await _invalidate();
   }
 
   Future<void> deletePostgresqlUser(
@@ -203,6 +239,7 @@ class DatabaseUserRepository {
       'database': item.lookupName,
       'username': username,
     });
+    await _invalidate();
   }
 
   Future<void> grantPostgresqlUser(
@@ -218,6 +255,7 @@ class DatabaseUserRepository {
         username: username,
       ).toJson(),
     );
+    await _invalidate();
   }
 
   Future<void> revokePostgresqlUser(
@@ -233,5 +271,6 @@ class DatabaseUserRepository {
         username: username,
       ).toJson(),
     );
+    await _invalidate();
   }
 }

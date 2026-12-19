@@ -1,15 +1,28 @@
 import 'package:dio/dio.dart';
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/api/v2/ai_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/ai_models.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 
 /// AI数据仓库类
 class AIRepository {
-  AIRepository({ApiClientManager? clientManager})
-      : _clientManager = clientManager ?? ApiClientManager.instance;
+  AIRepository({
+    ApiClientManager? clientManager,
+    ReadQueryCache? cache,
+  })  : _clientManager = clientManager ?? ApiClientManager.instance,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
+  final ReadQueryCache _cache;
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'ai', resource);
+
+  Future<void> _invalidate() async {
+    _cache.invalidatePrefix(_key(await readQueryServerKey(), ''));
+  }
 
   Future<AIV2Api> _getApi() => _clientManager.getAiApi();
 
@@ -40,7 +53,9 @@ class AIRepository {
       sslID: sslID,
       websiteID: websiteID,
     );
-    return api.bindDomain(request);
+    final result = await api.bindDomain(request);
+    await _invalidate();
+    return result;
   }
 
   /// 更新绑定域名
@@ -67,7 +82,9 @@ class AIRepository {
       sslID: sslID,
       websiteID: websiteID,
     );
-    return api.updateBindDomain(request);
+    final result = await api.updateBindDomain(request);
+    await _invalidate();
+    return result;
   }
 
   /// 获取绑定域名
@@ -78,10 +95,17 @@ class AIRepository {
   Future<OllamaBindDomainRes> getBindDomain({
     required int appInstallID,
   }) async {
-    final api = await _getApi();
-    final request = OllamaBindDomainReq(appInstallID: appInstallID);
-    final response = await api.getBindDomain(request);
-    return response.data!;
+    final serverKey = await readQueryServerKey();
+    return _cache.run<OllamaBindDomainRes>(
+      key: _key(serverKey, 'bindDomain|$appInstallID'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final request = OllamaBindDomainReq(appInstallID: appInstallID);
+        final response = await api.getBindDomain(request);
+        return response.data!;
+      },
+    );
   }
 
   /// 加载GPU/XPU信息
@@ -89,9 +113,16 @@ class AIRepository {
   /// 获取系统中的GPU或XPU信息
   /// @return GPU/XPU信息列表
   Future<List<GpuInfo>> loadGpuInfo() async {
-    final api = await _getApi();
-    final response = await api.loadGpuInfo();
-    return response.data!;
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<GpuInfo>>(
+      key: _key(serverKey, 'gpuInfo'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _getApi();
+        final response = await api.loadGpuInfo();
+        return response.data!;
+      },
+    );
   }
 
   /// 创建Ollama模型
@@ -109,7 +140,9 @@ class AIRepository {
       name: name,
       taskID: taskID,
     );
-    return api.createOllamaModel(request);
+    final result = await api.createOllamaModel(request);
+    await _invalidate();
+    return result;
   }
 
   /// 关闭Ollama模型连接
@@ -127,7 +160,9 @@ class AIRepository {
       name: name,
       taskID: taskID,
     );
-    return api.closeOllamaModel(request);
+    final result = await api.closeOllamaModel(request);
+    await _invalidate();
+    return result;
   }
 
   /// 删除Ollama模型
@@ -145,7 +180,9 @@ class AIRepository {
       forceDelete: forceDelete,
       ids: ids,
     );
-    return api.deleteOllamaModel(request);
+    final result = await api.deleteOllamaModel(request);
+    await _invalidate();
+    return result;
   }
 
   /// 加载Ollama模型
@@ -182,7 +219,9 @@ class AIRepository {
       name: name,
       taskID: taskID,
     );
-    return api.recreateOllamaModel(request);
+    final result = await api.recreateOllamaModel(request);
+    await _invalidate();
+    return result;
   }
 
   /// 搜索Ollama模型
@@ -197,14 +236,21 @@ class AIRepository {
     required int pageSize,
     String? info,
   }) async {
-    final api = await _getApi();
-    final request = SearchWithPage(
-      page: page,
-      pageSize: pageSize,
-      info: info,
+    final serverKey = await readQueryServerKey();
+    return _cache.run<PageResult<OllamaModel>>(
+      key: _key(serverKey, 'models|$page|$pageSize|${info ?? ''}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _getApi();
+        final request = SearchWithPage(
+          page: page,
+          pageSize: pageSize,
+          info: info,
+        );
+        final response = await api.searchOllamaModels(request);
+        return response.data!;
+      },
     );
-    final response = await api.searchOllamaModels(request);
-    return response.data!;
   }
 
   /// 更新 Ollama 模型描述（1Panel v2.6.1）。
@@ -213,6 +259,7 @@ class AIRepository {
   ) async {
     final api = await _getApi();
     await api.updateOllamaModelDescription(request);
+    await _invalidate();
   }
 
 }

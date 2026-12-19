@@ -1,3 +1,5 @@
+import 'package:kenpanel_cache/read_query_cache.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/data/models/common_models.dart';
 import 'package:onepanel_client/data/models/system_group_models.dart'
@@ -11,21 +13,38 @@ enum GroupApiScope {
 class GroupRepository {
   GroupRepository({
     ApiClientManager? clientManager,
-  }) : _clientManager = clientManager ?? ApiClientManager.instance;
+    ReadQueryCache? cache,
+  })  : _clientManager = clientManager ?? ApiClientManager.instance,
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
+  final ReadQueryCache _cache;
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'group', resource);
+
+  Future<void> _invalidate() async {
+    _cache.invalidatePrefix(_key(await readQueryServerKey(), ''));
+  }
 
   Future<List<group_models.GroupInfo>> listGroups(
     String type, {
     GroupApiScope scope = GroupApiScope.core,
   }) async {
-    final api = await _clientManager.getSystemGroupApi();
-    final request = group_models.GroupSearch(type: type);
-    final response = switch (scope) {
-      GroupApiScope.core => await api.searchCoreGroups(request),
-      GroupApiScope.agent => await api.searchAgentGroups(request),
-    };
-    return response.data ?? const <group_models.GroupInfo>[];
+    final serverKey = await readQueryServerKey();
+    return _cache.run<List<group_models.GroupInfo>>(
+      key: _key(serverKey, '${scope.name}|$type'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _clientManager.getSystemGroupApi();
+        final request = group_models.GroupSearch(type: type);
+        final response = switch (scope) {
+          GroupApiScope.core => await api.searchCoreGroups(request),
+          GroupApiScope.agent => await api.searchAgentGroups(request),
+        };
+        return response.data ?? const <group_models.GroupInfo>[];
+      },
+    );
   }
 
   Future<void> createGroup({
@@ -41,6 +60,7 @@ class GroupRepository {
       case GroupApiScope.agent:
         await api.createAgentGroup(request);
     }
+    await _invalidate();
   }
 
   Future<void> updateGroup({
@@ -63,6 +83,7 @@ class GroupRepository {
       case GroupApiScope.agent:
         await api.updateAgentGroup(request);
     }
+    await _invalidate();
   }
 
   Future<void> deleteGroup(
@@ -77,5 +98,6 @@ class GroupRepository {
       case GroupApiScope.agent:
         await api.deleteAgentGroup(request);
     }
+    await _invalidate();
   }
 }

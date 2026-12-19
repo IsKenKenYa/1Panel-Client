@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../services/logger/logger_service.dart';
 import '../config/api_constants.dart';
+import 'adaptive_json_transformer.dart';
 import 'api_envelope.dart';
 import 'api_timeout_policy.dart';
 import 'auth_failure_diagnostics.dart';
@@ -29,8 +30,9 @@ class DioClient {
     bool allowInsecureTls = false,
   }) : _dio = Dio(_createBaseOptionsStatic(baseUrl)) {
     _authInterceptor = AuthInterceptor(apiKey);
+    _dio.transformer = AdaptiveJsonTransformer();
+    _configureHttpClient(allowInsecureTls);
     configureEventStreamAdapter(_dio);
-    _configureTls(allowInsecureTls);
     _addInterceptors();
   }
 
@@ -65,24 +67,13 @@ class DioClient {
     _dio.interceptors.add(LoggingInterceptor());
   }
 
-  void _configureTls(bool allowInsecureTls) {
-    if (!allowInsecureTls || kIsWeb) {
-      return;
-    }
-
-    final adapter = _dio.httpClientAdapter;
-    try {
-      (adapter as dynamic).onHttpClientCreate = (dynamic httpClient) {
-        httpClient.badCertificateCallback =
-            (dynamic cert, String host, int port) => true;
-        return httpClient;
-      };
+  void _configureHttpClient(bool allowInsecureTls) {
+    final insecureEnabled = configureHttpClientPool(
+      _dio,
+      allowInsecureTls: allowInsecureTls,
+    );
+    if (insecureEnabled) {
       appLogger.wWithPackage('core.network.http', '当前连接允许未受信任的 TLS 证书');
-    } catch (_) {
-      appLogger.wWithPackage(
-        'core.network.http',
-        '当前 HTTP 适配器无法应用所选的 TLS 证书设置',
-      );
     }
   }
 

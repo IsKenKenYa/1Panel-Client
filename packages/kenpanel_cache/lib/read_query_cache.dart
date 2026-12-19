@@ -7,7 +7,45 @@ abstract final class ReadQueryTtl {
   static const Duration list = Duration(seconds: 8);
 }
 
-/// 单进程只读查询缓存：内存、短期过期、同键并发合并、按前缀失效。
+/// 内存查询缓存运行统计快照，供存储与缓存透明化面板展示。
+class ReadQueryCacheStats {
+  const ReadQueryCacheStats({
+    required this.hits,
+    required this.misses,
+    required this.coalesced,
+    required this.evictions,
+    required this.entries,
+    required this.inflight,
+    required this.maxEntries,
+  });
+
+  final int hits;
+  final int misses;
+  final int coalesced;
+  final int evictions;
+  final int entries;
+  final int inflight;
+  final int maxEntries;
+
+  int get totalRequests => hits + misses + coalesced;
+
+  double get hitRate =>
+      totalRequests == 0 ? 0.0 : (hits + coalesced) / totalRequests;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'hits': hits,
+        'misses': misses,
+        'coalesced': coalesced,
+        'evictions': evictions,
+        'entries': entries,
+        'inflight': inflight,
+        'maxEntries': maxEntries,
+        'totalRequests': totalRequests,
+        'hitRate': hitRate,
+      };
+}
+
+/// 单进程只读查询缓存：内存、短期过期、真 LRU 淘汰、同键并发合并、按前缀失效。
 ///
 /// 只服务仓库层；UI 与 Provider 不直接访问。缓存键由调用方带上服务器标识
 /// 与配置版本，默认实例供全部仓库共享，测试可构造独立实例隔离。
@@ -17,7 +55,7 @@ abstract final class ReadQueryTtl {
 /// 并发的两次强刷都不会覆盖更新的结果。在途请求按代次参与合并，失效之后
 /// 的新读不会复用失效之前的在途结果。
 class ReadQueryCache {
-  ReadQueryCache({DateTime Function()? clock, int maxEntries = 128})
+  ReadQueryCache({DateTime Function()? clock, int maxEntries = 256})
       : _clock = clock ?? DateTime.now,
         _maxEntries = maxEntries;
 
@@ -28,6 +66,32 @@ class ReadQueryCache {
   final Map<String, _CacheEntry> _entries = <String, _CacheEntry>{};
   final Map<String, _PendingQuery> _inflight = <String, _PendingQuery>{};
   int _generation = 0;
+  int _hits = 0;
+  int _misses = 0;
+  int _coalesced = 0;
+  int _evictions = 0;
+
+  /// 非阻塞窥视当前缓存值（用于首帧瞬时渲染），不触发网络请求。
+  T? peek<T>(String key, {Duration? maxAge}) {
+    final cached = _entries[key];
+    if (cached == null) return null;
+    if (maxAge != null && cached.isExpired(_clock(), maxAge)) {
+      return null;
+    }
+    return cached.value as T;
+  }
+
+  ReadQueryCacheStats snapshotStats() {
+    return ReadQueryCacheStats(
+      hits: _hits,
+      misses: _misses,
+      coalesced: _coalesced,
+      evictions: _evictions,
+      entries: _entries.length,
+      inflight: _inflight.length,
+      maxEntries: _maxEntries,
+    );
+  }
 
   Future<T> run<T>({
     required String key,
@@ -45,14 +109,20 @@ class ReadQueryCache {
     if (!forceRefresh) {
       final cached = _entries[key];
       if (cached != null && !cached.isExpired(_clock(), ttl)) {
+        // 真 LRU：命中后刷新访问顺序，避免高频热键被提前淘汰。
+        _entries.remove(key);
+        _entries[key] = cached;
+        _hits++;
         return cached.value as T;
       }
       final pending = _inflight[key];
       if (pending != null && pending.generation == generation) {
+        _coalesced++;
         return (await pending.future) as T;
       }
     }
 
+    _misses++;
     final pending = _PendingQuery(load(), generation);
     _inflight[key] = pending;
     try {
@@ -79,12 +149,20 @@ class ReadQueryCache {
     _inflight.clear();
   }
 
+  void resetStats() {
+    _hits = 0;
+    _misses = 0;
+    _coalesced = 0;
+    _evictions = 0;
+  }
+
   void _store(String key, Object? value) {
     _entries.remove(key);
     _entries[key] = _CacheEntry(value, _clock());
     if (_entries.length <= _maxEntries) return;
     final oldest = _entries.keys.first;
     _entries.remove(oldest);
+    _evictions++;
   }
 }
 

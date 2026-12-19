@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/api/v2/ssh_v2.dart';
+import 'package:onepanel_client/core/cache/read_query_scope.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/api_client_manager.dart';
 import 'package:onepanel_client/core/network/process_ws_client.dart';
@@ -18,20 +20,33 @@ class SSHRepository {
     ApiClientManager? clientManager,
     SshV2Api? api,
     ProcessWsClient? wsClient,
+    ReadQueryCache? cache,
   })  : _clientManager = clientManager ?? ApiClientManager.instance,
         _api = api,
         _server = null,
-        _wsClient = wsClient ?? ProcessWsClient();
+        _wsClient = wsClient ?? ProcessWsClient(),
+        _cache = cache ?? ReadQueryCache.instance;
 
   /// 绑定指定服务器的仓库，供设置页按服务器读取本地 SSH 连接。
-  SSHRepository.forServer(ApiConfig server)
+  SSHRepository.forServer(ApiConfig server, {ReadQueryCache? cache})
       : _clientManager = ApiClientManager.instance,
         _server = server,
-        _wsClient = ProcessWsClient();
+        _wsClient = ProcessWsClient(),
+        _cache = cache ?? ReadQueryCache.instance;
 
   final ApiClientManager _clientManager;
   final ApiConfig? _server;
+  final ReadQueryCache _cache;
   SshV2Api? _api;
+
+  String _key(String serverKey, String resource) =>
+      readQueryKey(serverKey, 'ssh', resource);
+
+  Future<void> _invalidate() async {
+    _cache.invalidatePrefix(
+      _key(await readQueryServerKey(server: _server), ''),
+    );
+  }
   final ProcessWsClient _wsClient;
   final StreamController<List<SshSessionInfo>> _sessionController =
       StreamController<List<SshSessionInfo>>.broadcast();
@@ -47,60 +62,88 @@ class SSHRepository {
   }
 
   Future<SshInfo> getSshInfo() async {
-    final api = await _ensureApi();
-    final response = await api.getSshInfo();
-    if (response.data == null) {
-      throw Exception('SSH info unavailable');
-    }
-    return response.data!;
+    final serverKey = await readQueryServerKey(server: _server);
+    return _cache.run<SshInfo>(
+      key: _key(serverKey, 'info'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureApi();
+        final response = await api.getSshInfo();
+        if (response.data == null) {
+          throw Exception('SSH info unavailable');
+        }
+        return response.data!;
+      },
+    );
   }
 
   Future<void> operateSsh(String operation) async {
     final api = await _ensureApi();
     await api.operateSsh(SshOperateRequest(operation: operation));
+    await _invalidate();
   }
 
   Future<void> updateSsh(SshUpdateRequest request) async {
     final api = await _ensureApi();
     await api.updateSsh(request);
+    await _invalidate();
   }
 
   Future<String> loadSshFile([String name = 'sshdConf']) async {
-    final api = await _ensureApi();
-    final response = await api.loadSshFile(SshFileLoadRequest(name: name));
-    return response.data ?? '';
+    final serverKey = await readQueryServerKey(server: _server);
+    return _cache.run<String>(
+      key: _key(serverKey, 'file|$name'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _ensureApi();
+        final response = await api.loadSshFile(SshFileLoadRequest(name: name));
+        return response.data ?? '';
+      },
+    );
   }
 
   Future<void> updateSshFile(SshFileUpdateRequest request) async {
     final api = await _ensureApi();
     await api.updateSshFile(request);
+    await _invalidate();
   }
 
   Future<PageResult<SshCertInfo>> searchCerts(
       SshCertSearchRequest request) async {
-    final api = await _ensureApi();
-    final response = await api.searchSshCerts(request);
-    return response.data ?? emptyPageResult<SshCertInfo>();
+    final serverKey = await readQueryServerKey(server: _server);
+    return _cache.run<PageResult<SshCertInfo>>(
+      key: _key(serverKey, 'certs|${jsonEncode(request.toJson())}'),
+      ttl: ReadQueryTtl.list,
+      load: () async {
+        final api = await _ensureApi();
+        final response = await api.searchSshCerts(request);
+        return response.data ?? emptyPageResult<SshCertInfo>();
+      },
+    );
   }
 
   Future<void> createCert(SshCertOperate request) async {
     final api = await _ensureApi();
     await api.createSshCert(_encodeCert(request));
+    await _invalidate();
   }
 
   Future<void> updateCert(SshCertOperate request) async {
     final api = await _ensureApi();
     await api.updateSshCert(_encodeCert(request));
+    await _invalidate();
   }
 
   Future<void> deleteCerts(List<int> ids, {bool forceDelete = false}) async {
     final api = await _ensureApi();
     await api.deleteSshCerts(ForceDelete(ids: ids, forceDelete: forceDelete));
+    await _invalidate();
   }
 
   Future<void> syncCerts() async {
     final api = await _ensureApi();
     await api.syncSshCerts();
+    await _invalidate();
   }
 
   Future<PageResult<SshLogEntry>> searchLogs(
@@ -122,14 +165,22 @@ class SSHRepository {
   }
 
   Future<SshLocalConnectionInfo> getLocalConnection() async {
-    final api = await _ensureApi();
-    final response = await api.getSshConn();
-    return response.data ?? const SshLocalConnectionInfo();
+    final serverKey = await readQueryServerKey(server: _server);
+    return _cache.run<SshLocalConnectionInfo>(
+      key: _key(serverKey, 'localConn'),
+      ttl: ReadQueryTtl.metadata,
+      load: () async {
+        final api = await _ensureApi();
+        final response = await api.getSshConn();
+        return response.data ?? const SshLocalConnectionInfo();
+      },
+    );
   }
 
   Future<void> saveLocalConnection(SSHConnectionSave request) async {
     final api = await _ensureApi();
     await api.saveSshConn(request);
+    await _invalidate();
   }
 
   Future<bool> checkLocalConnection([SshLocalConnectionInfo? request]) async {
@@ -149,6 +200,7 @@ class SSHRepository {
         defaultConn: visible ? 'Enable' : 'Disable',
       ),
     );
+    await _invalidate();
   }
 
   Stream<List<SshSessionInfo>> watchSessions() => _sessionController.stream;

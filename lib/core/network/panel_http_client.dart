@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:onepanel_client/core/network/adaptive_json_transformer.dart';
 import 'package:onepanel_client/core/network/api_timeout_policy.dart';
 import 'package:onepanel_client/core/network/browser_connection_policy.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
@@ -41,18 +42,13 @@ abstract final class PanelHttpClient {
         responseType: ResponseType.json,
       ),
     );
-    if (allowInsecureTls && !kIsWeb) {
-      try {
-        (dio.httpClientAdapter as dynamic).onHttpClientCreate =
-            (dynamic httpClient) {
-              httpClient.badCertificateCallback =
-                  (dynamic cert, String host, int port) => true;
-              return httpClient;
-            };
-        appLogger.wWithPackage(logPackage, '当前连接允许未受信任的 TLS 证书');
-      } catch (_) {
-        appLogger.wWithPackage(logPackage, '当前 HTTP 适配器无法应用 TLS 证书设置');
-      }
+    dio.transformer = AdaptiveJsonTransformer();
+    final insecureEnabled = configureHttpClientPool(
+      dio,
+      allowInsecureTls: allowInsecureTls,
+    );
+    if (insecureEnabled) {
+      appLogger.wWithPackage(logPackage, '当前连接允许未受信任的 TLS 证书');
     }
     return dio;
   }
