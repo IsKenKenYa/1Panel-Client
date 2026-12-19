@@ -140,7 +140,7 @@ class ShellContentHostState extends State<ShellContentHost> {
         observers: [_routes],
         reportsRouteUpdateToEngine: kIsWeb && widget.active,
         onGenerateRoute: AppRouter.generateEmbeddedRoute,
-        onGenerateInitialRoutes: (_, __) => [
+        onGenerateInitialRoutes: (_, _) => [
           AppRouter.generateEmbeddedRoute(
             const RouteSettings(name: AppRoutes.settings),
           ),

@@ -97,7 +97,7 @@ class ServerListView extends StatelessWidget {
           ),
           Selector<ServerListViewModel, List<CoachMarkStep>>(
             selector: (_, vm) => vm.coachSteps,
-            builder: (_, steps, __) => steps.isEmpty
+            builder: (_, steps, _) => steps.isEmpty
                 ? const SizedBox.shrink()
                 : CoachMarkOverlay(
                     steps: steps, onFinished: viewModel.completeCoach),

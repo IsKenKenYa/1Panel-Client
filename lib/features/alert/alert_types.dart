@@ -131,7 +131,7 @@ class AlertRuleFormatter {
           ? intervalLabel(l10n, rule.interval)
           : null;
       final threshold = rule.count > 0 ? '${rule.count}' : null;
-      final parts = <String>[if (window != null) window, if (threshold != null) threshold];
+      final parts = <String>[?window, ?threshold];
       return parts.join(' · ');
     }
     return rule.advancedParams.isEmpty ? rule.project : rule.advancedParams;

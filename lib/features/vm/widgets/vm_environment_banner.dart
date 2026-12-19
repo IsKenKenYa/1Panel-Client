@@ -226,7 +226,7 @@ class _BannerSurface extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (action != null) action!,
+                  ?action,
                 ],
               ),
               if (message != null) ...[

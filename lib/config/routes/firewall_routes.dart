@@ -15,19 +15,19 @@ Map<String, RouteEntry> buildFirewallRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.firewall: shellAwareModuleEntry(
       routeName: AppRoutes.firewall,
-      defaultBuilder: (_, __) => const FirewallPage(),
+      defaultBuilder: (_, _) => const FirewallPage(),
     ),
     AppRoutes.firewallRules: shellAwareModuleEntry(
       routeName: AppRoutes.firewallRules,
-      defaultBuilder: (_, __) => const FirewallPage(initialTab: 1),
+      defaultBuilder: (_, _) => const FirewallPage(initialTab: 1),
     ),
     AppRoutes.firewallIps: shellAwareModuleEntry(
       routeName: AppRoutes.firewallIps,
-      defaultBuilder: (_, __) => const FirewallPage(initialTab: 2),
+      defaultBuilder: (_, _) => const FirewallPage(initialTab: 2),
     ),
     AppRoutes.firewallPorts: shellAwareModuleEntry(
       routeName: AppRoutes.firewallPorts,
-      defaultBuilder: (_, __) => const FirewallPage(initialTab: 3),
+      defaultBuilder: (_, _) => const FirewallPage(initialTab: 3),
     ),
     AppRoutes.firewallRuleForm: shellAwareModuleEntry(
       routeName: AppRoutes.firewallRuleForm,
@@ -41,29 +41,29 @@ Map<String, RouteEntry> buildFirewallRouteEntries() {
     ),
     AppRoutes.firewallV2: shellAwareModuleEntry(
       routeName: AppRoutes.firewallV2,
-      defaultBuilder: (_, __) => const FirewallV2Page(),
+      defaultBuilder: (_, _) => const FirewallV2Page(),
     ),
     AppRoutes.firewallV2Rules: shellAwareModuleEntry(
       routeName: AppRoutes.firewallV2Rules,
-      defaultBuilder: (_, __) => _firewallV2Section(
+      defaultBuilder: (_, _) => _firewallV2Section(
         FirewallV2Section.rules,
       ),
     ),
     AppRoutes.firewallV2Forward: shellAwareModuleEntry(
       routeName: AppRoutes.firewallV2Forward,
-      defaultBuilder: (_, __) => _firewallV2Section(
+      defaultBuilder: (_, _) => _firewallV2Section(
         FirewallV2Section.forward,
       ),
     ),
     AppRoutes.firewallV2Docker: shellAwareModuleEntry(
       routeName: AppRoutes.firewallV2Docker,
-      defaultBuilder: (_, __) => _firewallV2Section(
+      defaultBuilder: (_, _) => _firewallV2Section(
         FirewallV2Section.docker,
       ),
     ),
     AppRoutes.firewallV2Settings: shellAwareModuleEntry(
       routeName: AppRoutes.firewallV2Settings,
-      defaultBuilder: (_, __) => _firewallV2Section(
+      defaultBuilder: (_, _) => _firewallV2Section(
         FirewallV2Section.settings,
       ),
     ),

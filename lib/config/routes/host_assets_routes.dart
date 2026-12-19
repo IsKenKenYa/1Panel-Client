@@ -16,7 +16,7 @@ Map<String, RouteEntry> buildHostAssetsRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.hostAssets: shellAwareModuleEntry(
       routeName: AppRoutes.hostAssets,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<HostAssetsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<HostAssetsProvider>(
         create: (_) => HostAssetsProvider(),
         child: const HostAssetsPage(),
       ),
@@ -49,7 +49,7 @@ Map<String, RouteEntry> buildHostAssetsRouteEntries() {
     ),
     AppRoutes.hostDiagnostics: shellAwareModuleEntry(
       routeName: AppRoutes.hostDiagnostics,
-      defaultBuilder: (_, __) => const HostDiagnosticsPage(),
+      defaultBuilder: (_, _) => const HostDiagnosticsPage(),
     ),
   };
 }

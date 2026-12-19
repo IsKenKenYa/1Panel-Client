@@ -258,7 +258,7 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
                 child: ListView.separated(
                   padding: AppDesignTokens.scrollPagePadding(context),
                   itemCount: agents.length,
-                  separatorBuilder: (_, __) =>
+                  separatorBuilder: (_, _) =>
                       const SizedBox(height: AppDesignTokens.spacingMd),
                   itemBuilder: (context, index) {
                     final agent = agents[index];

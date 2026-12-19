@@ -81,7 +81,7 @@ class _SystemLogEntriesPageState extends State<SystemLogEntriesPage> {
                         AppDesignTokens.spacingLg,
                       ),
                       itemCount: provider.entries.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           const SizedBox(height: AppDesignTokens.spacingSm),
                       itemBuilder: (context, index) => _EntryCard(
                         entry: provider.entries[index],

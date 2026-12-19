@@ -454,7 +454,7 @@ class FirewallRuleCreateRequest extends Equatable {
                 'sourceAddress': source.address,
                 'scope': {'family': source.family},
               },
-              if (port != null) 'destinationPort': port,
+              'destinationPort': ?port,
               if (text != null && text.isNotEmpty) 'description': text,
             },
             'sourceKind': 'user',

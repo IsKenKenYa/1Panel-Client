@@ -79,7 +79,7 @@ class _PhpSupervisorPageState extends State<PhpSupervisorPage> {
             child: ListView.separated(
               padding: AppDesignTokens.cardPadding,
               itemCount: provider.items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final item = provider.items[index];
                 final state = provider.processState(item);
@@ -486,7 +486,7 @@ class _PhpSupervisorPageState extends State<PhpSupervisorPage> {
           : '${l10n.commonAdd} ${l10n.operationsSupervisorTitle}',
       builder: (sheetContext) {
         return Consumer<PhpSupervisorProvider>(
-          builder: (_, provider, __) {
+          builder: (_, provider, _) {
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(

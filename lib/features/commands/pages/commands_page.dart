@@ -127,7 +127,7 @@ class _CommandsPageState extends State<CommandsPage> with ServerAwarePageMixin {
                       child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         itemCount: provider.commands.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final item = provider.commands[index];
                           final id = item.id;
@@ -266,7 +266,7 @@ class _CommandsPageState extends State<CommandsPage> with ServerAwarePageMixin {
                       shrinkWrap: true,
                       primary: false,
                       itemCount: items.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, index) {
                         final item = items[index];
                         return CheckboxListTile(

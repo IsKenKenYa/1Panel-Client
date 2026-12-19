@@ -23,7 +23,7 @@ class LoggingInterceptor extends Interceptor {
     final module = _apiModule.firstMatch(request.path)?.group(0);
     return [
       request.method,
-      if (module != null) module,
+      ?module,
       if (status != null) 'HTTP $status',
       if (businessCode != null) 'code=$businessCode',
       if (error != null) error.name,

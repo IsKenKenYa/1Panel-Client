@@ -403,7 +403,7 @@ class _RisksSection extends StatelessWidget {
     );
   }
 
-  List<_VmRisk> _collectRisks(l10n) {
+  List<_VmRisk> _collectRisks(AppLocalizations l10n) {
     final risks = <_VmRisk>[];
     // 环境尚未加载或加载后不就绪，都按「环境未就绪」提示。
     if (environment?.ready != true) {

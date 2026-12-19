@@ -81,7 +81,7 @@ class _BackupRecordsPageState extends State<BackupRecordsPage> {
                 child: ListView.separated(
                   padding: AppDesignTokens.scrollPagePadding(context),
                   itemCount: provider.items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final item = provider.items[index];
                   return BackupRecordCardWidget(

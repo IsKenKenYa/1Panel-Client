@@ -191,8 +191,8 @@ class SettingsService {
     final apiClient = await _getApi();
     await apiClient.updateFileHistory(<String, dynamic>{
       'enable': enable ? 'Enable' : 'Disable',
-      if (maxPerPath != null) 'maxPerPath': maxPerPath,
-      if (diskQuotaMB != null) 'diskQuotaMB': diskQuotaMB,
+      'maxPerPath': ?maxPerPath,
+      'diskQuotaMB': ?diskQuotaMB,
     });
   }
 
@@ -211,9 +211,9 @@ class SettingsService {
     final apiClient = await _getApi();
     await apiClient.updateTerminalAi(<String, dynamic>{
       'aiStatus': enable ? 'Enable' : 'Disable',
-      if (accountId != null) 'aiAccountId': accountId,
-      if (prefix != null) 'aiPrefix': prefix,
-      if (riskCommands != null) 'aiRiskCommands': riskCommands,
+      'aiAccountId': ?accountId,
+      'aiPrefix': ?prefix,
+      'aiRiskCommands': ?riskCommands,
     });
   }
 
@@ -230,7 +230,7 @@ class SettingsService {
     final apiClient = await _getApi();
     await apiClient.updateFilesAi(<String, dynamic>{
       'aiStatus': enable ? 'Enable' : 'Disable',
-      if (accountId != null) 'aiAccountId': accountId,
+      'aiAccountId': ?accountId,
     });
   }
 

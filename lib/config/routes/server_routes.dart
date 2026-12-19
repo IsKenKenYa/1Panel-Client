@@ -15,15 +15,15 @@ Map<String, RouteEntry> buildServerRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.server: shellAwareModuleEntry(
       routeName: AppRoutes.server,
-      defaultBuilder: (_, __) => const ServerListPage(enableCoach: false),
+      defaultBuilder: (_, _) => const ServerListPage(enableCoach: false),
     ),
     AppRoutes.serverSelection: shellAwareModuleEntry(
       routeName: AppRoutes.serverSelection,
-      defaultBuilder: (_, __) => const ServerListPage(enableCoach: false),
+      defaultBuilder: (_, _) => const ServerListPage(enableCoach: false),
     ),
     AppRoutes.serverConfig: shellAwareModuleEntry(
       routeName: AppRoutes.serverConfig,
-      defaultBuilder: (_, __) => const ServerFormPage(),
+      defaultBuilder: (_, _) => const ServerFormPage(),
     ),
     AppRoutes.serverDetail: shellAwareModuleEntry(
       routeName: AppRoutes.serverDetail,
@@ -37,15 +37,15 @@ Map<String, RouteEntry> buildServerRouteEntries() {
     ),
     AppRoutes.dashboard: shellAwareModuleEntry(
       routeName: AppRoutes.dashboard,
-      defaultBuilder: (_, __) => const DashboardPage(),
+      defaultBuilder: (_, _) => const DashboardPage(),
     ),
     AppRoutes.terminal: shellAwareModuleEntry(
       routeName: AppRoutes.terminal,
-      defaultBuilder: (_, __) => const TerminalPage(),
+      defaultBuilder: (_, _) => const TerminalPage(),
     ),
     AppRoutes.monitoring: shellAwareModuleEntry(
       routeName: AppRoutes.monitoring,
-      defaultBuilder: (_, __) => const MonitoringPage(),
+      defaultBuilder: (_, _) => const MonitoringPage(),
     ),
   };
 }

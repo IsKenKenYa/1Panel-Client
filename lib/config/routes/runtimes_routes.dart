@@ -27,7 +27,7 @@ Map<String, RouteEntry> buildRuntimesRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.runtimes: shellAwareModuleEntry(
       routeName: AppRoutes.runtimes,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<RuntimesProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<RuntimesProvider>(
         create: (_) => RuntimesProvider(),
         child: const RuntimesCenterPage(),
       ),

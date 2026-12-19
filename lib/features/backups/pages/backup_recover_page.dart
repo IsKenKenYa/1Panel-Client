@@ -56,7 +56,7 @@ class _BackupRecoverPageState extends State<BackupRecoverPage> {
                   : provider.selectedRecord == null
                       ? 1
                       : 2,
-              controlsBuilder: (_, __) => const SizedBox.shrink(),
+              controlsBuilder: (_, _) => const SizedBox.shrink(),
               steps: <Step>[
                 Step(
                   title: Text(l10n.backupRecoverResourceStepTitle),

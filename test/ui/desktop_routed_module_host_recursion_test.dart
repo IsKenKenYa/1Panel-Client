@@ -37,14 +37,14 @@ void main() {
         AppRouter.registerRouteForTest(
           '/__test_recursive_route__',
           RouteEntry(
-            defaultBuilder: (_, __) => const SizedBox(key: defaultMarker),
+            defaultBuilder: (_, _) => const SizedBox(key: defaultMarker),
             platformOverrides: {
               UiPlatformKind.desktopMacos:
-                  (_, __) => const SizedBox(key: overrideMarker),
+                  (_, _) => const SizedBox(key: overrideMarker),
               UiPlatformKind.desktopWindows:
-                  (_, __) => const SizedBox(key: overrideMarker),
+                  (_, _) => const SizedBox(key: overrideMarker),
               UiPlatformKind.desktopLinux:
-                  (_, __) => const SizedBox(key: overrideMarker),
+                  (_, _) => const SizedBox(key: overrideMarker),
             },
           ),
         );
@@ -104,10 +104,10 @@ void main() {
         AppRouter.registerRouteForTest(
           '/__test_recursive_route__',
           RouteEntry(
-            defaultBuilder: (_, __) => const SizedBox(key: defaultMarker),
+            defaultBuilder: (_, _) => const SizedBox(key: defaultMarker),
             platformOverrides: {
               UiPlatformKind.desktopMacos:
-                  (_, __) => const SizedBox(key: overrideMarker),
+                  (_, _) => const SizedBox(key: overrideMarker),
             },
           ),
         );

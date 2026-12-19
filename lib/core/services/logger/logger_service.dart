@@ -72,12 +72,12 @@ class AppLogger {
     unawaited(
       LogFileManagerService()
           .cleanupExpired()
-          .catchError((Object _, StackTrace __) {}),
+          .catchError((Object _, StackTrace _) {}),
     );
     unawaited(
       LogFileManagerService()
           .restoreBrowserLogs()
-          .catchError((Object _, StackTrace __) {}),
+          .catchError((Object _, StackTrace _) {}),
     );
   }
 

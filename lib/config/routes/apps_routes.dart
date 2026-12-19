@@ -13,11 +13,11 @@ Map<String, RouteEntry> buildAppsRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.apps: shellAwareModuleEntry(
       routeName: AppRoutes.apps,
-      defaultBuilder: (_, __) => const AppsPage(),
+      defaultBuilder: (_, _) => const AppsPage(),
     ),
     AppRoutes.appStore: shellAwareModuleEntry(
       routeName: AppRoutes.appStore,
-      defaultBuilder: (_, __) => const AppsPage(initialTabIndex: 1),
+      defaultBuilder: (_, _) => const AppsPage(initialTabIndex: 1),
     ),
     AppRoutes.appDetail: shellAwareModuleEntry(
       routeName: AppRoutes.appDetail,

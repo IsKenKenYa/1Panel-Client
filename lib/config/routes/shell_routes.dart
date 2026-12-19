@@ -10,17 +10,17 @@ import 'package:onepanel_client/ui/routing/ui_route_host.dart';
 Map<String, RouteEntry> buildShellRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.splash: RouteEntry(
-      defaultBuilder: (_, __) => const SplashPage(),
+      defaultBuilder: (_, _) => const SplashPage(),
     ),
     AppRoutes.onboarding: RouteEntry(
-      defaultBuilder: (_, __) => const OnboardingPage(),
+      defaultBuilder: (_, _) => const OnboardingPage(),
     ),
     AppRoutes.home: RouteEntry(
       defaultBuilder: (_, settings) => UiRouteHost(settings: settings),
     ),
     AppRoutes.files: shellAwareModuleEntry(
       routeName: AppRoutes.files,
-      defaultBuilder: (_, __) => const UiRouteHost(
+      defaultBuilder: (_, _) => const UiRouteHost(
         settings: RouteSettings(
           name: AppRoutes.home,
           arguments: {'tab': 1, 'module': 'files'},
@@ -29,7 +29,7 @@ Map<String, RouteEntry> buildShellRouteEntries() {
     ),
     AppRoutes.containers: shellAwareModuleEntry(
       routeName: AppRoutes.containers,
-      defaultBuilder: (_, __) => const UiRouteHost(
+      defaultBuilder: (_, _) => const UiRouteHost(
         settings: RouteSettings(
           name: AppRoutes.home,
           arguments: {'tab': 2, 'module': 'containers'},
@@ -37,7 +37,7 @@ Map<String, RouteEntry> buildShellRouteEntries() {
       ),
     ),
     '/help': RouteEntry(
-      defaultBuilder: (_, __) => const LegacyRedirectPage(),
+      defaultBuilder: (_, _) => const LegacyRedirectPage(),
     ),
   };
 }

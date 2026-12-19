@@ -472,7 +472,7 @@ class PlatformFileService {
 
   Future<bool> _tryOpenOhosPath(String path) async {
     try {
-      return _ohosChannel.openPath(path);
+      return await _ohosChannel.openPath(path);
     } catch (error, stackTrace) {
       appLogger.wWithPackage(
         'core.platform.file_service',
@@ -486,7 +486,7 @@ class PlatformFileService {
 
   Future<bool> _tryOpenOhosDirectory(String path) async {
     try {
-      return _ohosChannel.openDirectory(path);
+      return await _ohosChannel.openDirectory(path);
     } catch (error, stackTrace) {
       appLogger.wWithPackage(
         'core.platform.file_service',

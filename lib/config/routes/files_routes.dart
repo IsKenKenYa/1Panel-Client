@@ -13,11 +13,11 @@ Map<String, RouteEntry> buildFilesRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.fileShare: shellAwareModuleEntry(
       routeName: AppRoutes.fileShare,
-      defaultBuilder: (_, __) => const FileSharePage(),
+      defaultBuilder: (_, _) => const FileSharePage(),
     ),
     AppRoutes.wgetManager: shellAwareModuleEntry(
       routeName: AppRoutes.wgetManager,
-      defaultBuilder: (_, __) => const WgetManagerPage(),
+      defaultBuilder: (_, _) => const WgetManagerPage(),
     ),
     AppRoutes.fileHistory: shellAwareModuleEntry(
       routeName: AppRoutes.fileHistory,
@@ -43,7 +43,7 @@ Map<String, RouteEntry> buildFilesRouteEntries() {
     ),
     AppRoutes.recycleBinStatus: shellAwareModuleEntry(
       routeName: AppRoutes.recycleBinStatus,
-      defaultBuilder: (_, __) => const RecycleBinStatusPage(),
+      defaultBuilder: (_, _) => const RecycleBinStatusPage(),
     ),
   };
 }

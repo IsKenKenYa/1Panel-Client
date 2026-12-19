@@ -104,7 +104,7 @@ class _AiAccountsPageState extends State<AiAccountsPage> {
             child: ListView.separated(
               padding: AppDesignTokens.scrollPagePadding(context),
               itemCount: _accounts.length,
-              separatorBuilder: (_, __) =>
+              separatorBuilder: (_, _) =>
                   const SizedBox(height: AppDesignTokens.spacingMd),
               itemBuilder: (context, index) {
                 final account = _accounts[index];

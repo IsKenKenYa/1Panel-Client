@@ -73,7 +73,7 @@ class ServerRouteObserver extends NavigatorObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final owners = <NavigatorState>{
         ..._owners.values,
-        if (navigator != null) navigator!,
+        ?navigator,
       };
       for (final owner in owners) {
         if (!owner.mounted) continue;

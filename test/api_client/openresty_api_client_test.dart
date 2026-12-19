@@ -218,7 +218,7 @@ void main() {
 
       final request = {
         'scope': NginxKey.indexKey.value,
-        if (websiteId != null) 'websiteId': websiteId,
+        'websiteId': ?websiteId,
       };
       final raw = await _rawPost(client, '/openresty/scope', data: request);
       _logSection('✅ Raw /openresty/scope',

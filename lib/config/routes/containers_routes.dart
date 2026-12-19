@@ -16,7 +16,7 @@ Map<String, RouteEntry> buildContainersRouteEntries() {
   return <String, RouteEntry>{
     '/container-create': shellAwareModuleEntry(
       routeName: '/container-create',
-      defaultBuilder: (_, __) => const ContainerCreatePage(),
+      defaultBuilder: (_, _) => const ContainerCreatePage(),
     ),
     AppRoutes.containerDetail: shellAwareModuleEntry(
       routeName: AppRoutes.containerDetail,
@@ -62,15 +62,15 @@ Map<String, RouteEntry> buildContainersRouteEntries() {
     ),
     AppRoutes.containerMaintenance: shellAwareModuleEntry(
       routeName: AppRoutes.containerMaintenance,
-      defaultBuilder: (_, __) => const ContainerMaintenancePage(),
+      defaultBuilder: (_, _) => const ContainerMaintenancePage(),
     ),
     AppRoutes.dockerConfig: shellAwareModuleEntry(
       routeName: AppRoutes.dockerConfig,
-      defaultBuilder: (_, __) => const DockerConfigPage(),
+      defaultBuilder: (_, _) => const DockerConfigPage(),
     ),
     AppRoutes.imageOperations: shellAwareModuleEntry(
       routeName: AppRoutes.imageOperations,
-      defaultBuilder: (_, __) => const ImageOperationsPage(),
+      defaultBuilder: (_, _) => const ImageOperationsPage(),
     ),
   };
 }

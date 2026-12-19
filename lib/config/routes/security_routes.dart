@@ -13,14 +13,14 @@ Map<String, RouteEntry> buildSecurityRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.alert: shellAwareModuleEntry(
       routeName: AppRoutes.alert,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<AlertProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<AlertProvider>(
         create: (_) => AlertProvider(),
         child: const AlertPage(),
       ),
     ),
     AppRoutes.securityVerification: shellAwareModuleEntry(
       routeName: AppRoutes.securityVerification,
-      defaultBuilder: (_, __) => const SecurityVerificationPage(),
+      defaultBuilder: (_, _) => const SecurityVerificationPage(),
     ),
     AppRoutes.securityGatewayCenter: shellAwareModuleEntry(
       routeName: AppRoutes.securityGatewayCenter,

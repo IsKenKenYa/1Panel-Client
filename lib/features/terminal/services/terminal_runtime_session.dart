@@ -54,7 +54,7 @@ class TerminalRuntimeSession {
     terminal.onOutput = (data) {
       _transport?.sendInput(data);
     };
-    terminal.onResize = (width, height, _, __) {
+    terminal.onResize = (width, height, _, _) {
       _transport?.resize(columns: width, rows: height);
     };
 

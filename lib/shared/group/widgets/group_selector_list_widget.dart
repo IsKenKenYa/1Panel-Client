@@ -27,7 +27,7 @@ class GroupSelectorListWidget extends StatelessWidget {
         onChanged: (int? value) => Navigator.of(context).pop(value),
         child: ListView.separated(
           itemCount: provider.groups.length + (allowClearSelection ? 1 : 0),
-          separatorBuilder: (_, __) => const Divider(height: 1),
+          separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, index) {
             if (allowClearSelection && index == 0) {
               return _GroupSelectorAllTile(

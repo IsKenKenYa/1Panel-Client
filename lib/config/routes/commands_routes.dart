@@ -17,7 +17,7 @@ Map<String, RouteEntry> buildCommandsRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.commands: shellAwareModuleEntry(
       routeName: AppRoutes.commands,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<CommandsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<CommandsProvider>(
         create: (_) => CommandsProvider(),
         child: const CommandsPage(),
       ),
@@ -50,7 +50,7 @@ Map<String, RouteEntry> buildCommandsRouteEntries() {
     ),
     AppRoutes.scripts: shellAwareModuleEntry(
       routeName: AppRoutes.scripts,
-      defaultBuilder: (_, __) =>
+      defaultBuilder: (_, _) =>
           ChangeNotifierProvider<ScriptLibraryProvider>(
         create: (_) => ScriptLibraryProvider(),
         child: const ScriptLibraryPage(),

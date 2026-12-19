@@ -38,7 +38,7 @@ class OnePanelWebSocketConnector {
       final client = HttpClient()..connectionTimeout = timeout;
       _handshake = client;
       if (server.allowInsecureTls) {
-        client.badCertificateCallback = (_, __, ___) => true;
+        client.badCertificateCallback = (_, _, _) => true;
       }
       try {
         final uri = buildUri(

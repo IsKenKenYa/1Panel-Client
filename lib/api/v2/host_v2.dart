@@ -297,7 +297,7 @@ class HostV2Api {
       legacyPath: '/hosts/diagnostics/profiles',
       data: <String, dynamic>{
         'type': type,
-        if (duration != null) 'duration': duration,
+        'duration': ?duration,
       },
     );
   }

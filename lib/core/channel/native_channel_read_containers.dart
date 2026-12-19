@@ -83,7 +83,7 @@ class NativeChannelContainerReadHandlers {
             _logChannel?.invokeMethod<void>('containerLogChunk', {
               'container': container,
               'session': session,
-              if (requestID != null) 'requestID': requestID,
+              'requestID': ?requestID,
               'chunk': chunk,
             });
           },
@@ -101,7 +101,7 @@ class NativeChannelContainerReadHandlers {
             _logChannel?.invokeMethod<void>('containerLogError', {
               'container': container,
               'session': session,
-              if (requestID != null) 'requestID': requestID,
+              'requestID': ?requestID,
               'error': message,
             });
           },
@@ -110,7 +110,7 @@ class NativeChannelContainerReadHandlers {
             _logChannel?.invokeMethod<void>('containerLogDone', {
               'container': container,
               'session': session,
-              if (requestID != null) 'requestID': requestID,
+              'requestID': ?requestID,
             });
           },
           cancelOnError: true,
@@ -118,7 +118,7 @@ class NativeChannelContainerReadHandlers {
     return <String, dynamic>{
       'success': true,
       'session': session,
-      if (requestID != null) 'requestID': requestID,
+      'requestID': ?requestID,
     };
   }
 
@@ -339,7 +339,7 @@ class NativeChannelContainerReadHandlers {
       final tail = (arguments?['tail'] as String? ?? '').trim();
       final container = (arguments?['container'] as String? ?? '').trim();
       if (container.isNotEmpty) {
-        return ContainerService().getContainerLogs(
+        return await ContainerService().getContainerLogs(
           container,
           tail: tail.isEmpty ? null : tail,
         );

@@ -58,9 +58,9 @@ class _FakeWebsiteDomainService extends WebsiteDomainService {
     }
     updates.add(<String, dynamic>{
       'id': id,
-      if (domain != null) 'domain': domain,
-      if (port != null) 'port': port,
-      if (ssl != null) 'ssl': ssl,
+      'domain': ?domain,
+      'port': ?port,
+      'ssl': ?ssl,
     });
     domains = domains
         .map(

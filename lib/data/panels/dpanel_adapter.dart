@@ -545,7 +545,7 @@ class DPanelSession implements PanelSession {
       options: Options(
         headers: {
           'X-DPanel-Authorization': 'Bearer $token',
-          if (_entranceCookie != null) 'Cookie': _entranceCookie!,
+          'Cookie': ?_entranceCookie,
         },
       ),
     );
@@ -592,7 +592,7 @@ class DPanelSession implements PanelSession {
         if (totpCode.isNotEmpty) 'code': totpCode,
       },
       options: Options(
-        headers: {if (_entranceCookie != null) 'Cookie': _entranceCookie!},
+        headers: {'Cookie': ?_entranceCookie},
       ),
     );
     final payload = _unwrapPayload(response.data);

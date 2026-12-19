@@ -174,7 +174,7 @@ class _TerminalSessionViewport extends StatelessWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: provider.sessions.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final item = provider.sessions[index];
                   final selected =
@@ -255,7 +255,7 @@ class _TerminalSessionViewport extends StatelessWidget {
                     cursorType: _cursorTypeFromSettings(
                       provider.terminalSettings?.cursorStyle,
                     ),
-                    onTapUp: (_, __) => session.requestFocus(),
+                    onTapUp: (_, _) => session.requestFocus(),
                   ),
                 ),
               ),

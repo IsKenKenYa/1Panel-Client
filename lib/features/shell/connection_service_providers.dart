@@ -9,22 +9,22 @@ import 'package:provider/single_child_widget.dart';
 /// 这些服务的 Repository 会缓存当前连接的 API 客户端。
 List<SingleChildWidget> connectionServiceProviders() => [
       ListenableProxyProvider<(String?, String?), MonitoringProvider>(
-        update: (context, _, __) => MonitoringProvider(
+        update: (context, _, _) => MonitoringProvider(
           server: context.read<CurrentServerController>().currentServer,
         ),
         dispose: (_, provider) => provider.dispose(),
       ),
       ListenableProxyProvider<(String?, String?), DashboardProvider>(
-        update: (context, _, __) => DashboardProvider(
+        update: (context, _, _) => DashboardProvider(
           server: context.read<CurrentServerController>().currentServer,
         ),
         dispose: (_, provider) => provider.dispose(),
       ),
       ProxyProvider<(String?, String?), AppService>(
-        update: (_, __, ___) => AppService(),
+        update: (_, _, _) => AppService(),
       ),
       ListenableProxyProvider<(String?, String?), WebsitesProvider>(
-        update: (_, __, ___) => WebsitesProvider(),
+        update: (_, _, _) => WebsitesProvider(),
         dispose: (_, provider) => provider.dispose(),
       ),
     ];

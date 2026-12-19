@@ -188,7 +188,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                       shellListBottomPadding(context),
                   itemCount:
                       data.websites.isEmpty ? 3 : data.websites.length + 2,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return WebsitesStatsCard(stats: data.stats);

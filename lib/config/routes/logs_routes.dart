@@ -19,7 +19,7 @@ Map<String, RouteEntry> buildLogsRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.logs: shellAwareModuleEntry(
       routeName: AppRoutes.logs,
-      defaultBuilder: (_, __) => MultiProvider(
+      defaultBuilder: (_, _) => MultiProvider(
         providers: [
           ChangeNotifierProvider<LogsProvider>(
             create: (_) => LogsProvider(),
@@ -47,7 +47,7 @@ Map<String, RouteEntry> buildLogsRouteEntries() {
     ),
     AppRoutes.systemLogEntries: shellAwareModuleEntry(
       routeName: AppRoutes.systemLogEntries,
-      defaultBuilder: (_, __) =>
+      defaultBuilder: (_, _) =>
           ChangeNotifierProvider<SystemLogEntriesProvider>(
         create: (_) => SystemLogEntriesProvider(),
         child: const SystemLogEntriesPage(),

@@ -140,7 +140,7 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                             padding: EdgeInsets.zero,
                             child: ListView.separated(
                               itemCount: provider.accounts.length,
-                              separatorBuilder: (_, __) => Divider(
+                              separatorBuilder: (_, _) => Divider(
                                 height: 1,
                                 color: scheme.outlineVariant
                                     .withValues(alpha: 0.45),

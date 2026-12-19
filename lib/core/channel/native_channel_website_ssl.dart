@@ -264,7 +264,7 @@ class NativeChannelWebsiteSslHandlers {
     return {
       ..._centerState(provider),
       'download': download,
-      if (dnsRecords != null) 'dnsRecords': dnsRecords,
+      'dnsRecords': ?dnsRecords,
     };
   }
 

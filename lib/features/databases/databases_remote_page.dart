@@ -62,7 +62,7 @@ class DatabaseRemotePage extends StatelessWidget {
                             child: ListView.separated(
                               padding: AppDesignTokens.scrollPagePadding(context),
                               itemCount: provider.state.items.length,
-                              separatorBuilder: (_, __) => const SizedBox(
+                              separatorBuilder: (_, _) => const SizedBox(
                                   height: AppDesignTokens.spacingSm),
                               itemBuilder: (context, index) {
                                 final item = provider.state.items[index];

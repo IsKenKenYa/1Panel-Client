@@ -16,28 +16,28 @@ Map<String, RouteEntry> buildSshRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.ssh: shellAwareModuleEntry(
       routeName: AppRoutes.ssh,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<SshSettingsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<SshSettingsProvider>(
         create: (_) => SshSettingsProvider(),
         child: const SshSettingsPage(),
       ),
     ),
     AppRoutes.sshCerts: shellAwareModuleEntry(
       routeName: AppRoutes.sshCerts,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<SshCertsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<SshCertsProvider>(
         create: (_) => SshCertsProvider(),
         child: const SshCertsPage(),
       ),
     ),
     AppRoutes.sshLogs: shellAwareModuleEntry(
       routeName: AppRoutes.sshLogs,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<SshLogsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<SshLogsProvider>(
         create: (_) => SshLogsProvider(),
         child: const SshLogsPage(),
       ),
     ),
     AppRoutes.sshSessions: shellAwareModuleEntry(
       routeName: AppRoutes.sshSessions,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<SshSessionsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<SshSessionsProvider>(
         create: (_) => SshSessionsProvider(),
         child: const SshSessionsPage(),
       ),

@@ -225,7 +225,7 @@ class _LogRow extends StatelessWidget {
   }
 
   /// 告警消息按规则标题与目标对象组合；服务端未给标题时回落到详情标题。
-  String _message(l10n) {
+  String _message(AppLocalizations l10n) {
     final title = log.alertRule.title.isNotEmpty
         ? log.alertRule.title
         : log.alertDetail.title;

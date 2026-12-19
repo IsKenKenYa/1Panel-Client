@@ -48,7 +48,7 @@ class ContainerLogStreamV2Api {
             'since': since ?? 'all',
             'follow': follow.toString(),
             'timestamp': timestamps.toString(),
-            if (tail != null) 'tail': tail,
+            'tail': ?tail,
           },
           options: Options(
             responseType: ResponseType.stream,

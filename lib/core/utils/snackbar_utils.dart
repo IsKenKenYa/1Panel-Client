@@ -176,7 +176,7 @@ class SnackBarUtils {
         scaledActionFontSize > actionFontSize &&
         MediaQuery.sizeOf(context).width < PlatformUtils.mobileWidthBreakpoint;
     final inlineActions = [
-      if (detailsButton != null) detailsButton,
+      ?detailsButton,
       if (moveCloseButton)
         Builder(
           builder: (context) => IconButton(

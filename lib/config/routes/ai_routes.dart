@@ -21,19 +21,19 @@ Map<String, RouteEntry> buildAiRouteEntries() {
     ),
     AppRoutes.aiAccounts: shellAwareModuleEntry(
       routeName: AppRoutes.aiAccounts,
-      defaultBuilder: (_, __) => const AiAccountsPage(),
+      defaultBuilder: (_, _) => const AiAccountsPage(),
     ),
     AppRoutes.aiOllamaModels: shellAwareModuleEntry(
       routeName: AppRoutes.aiOllamaModels,
-      defaultBuilder: (_, __) => const AiOllamaModelsPage(),
+      defaultBuilder: (_, _) => const AiOllamaModelsPage(),
     ),
     AppRoutes.aiAgents: shellAwareModuleEntry(
       routeName: AppRoutes.aiAgents,
-      defaultBuilder: (_, __) => const AiAgentsPage(),
+      defaultBuilder: (_, _) => const AiAgentsPage(),
     ),
     AppRoutes.aiGpuHistory: shellAwareModuleEntry(
       routeName: AppRoutes.aiGpuHistory,
-      defaultBuilder: (_, __) => const AiGpuHistoryPage(),
+      defaultBuilder: (_, _) => const AiGpuHistoryPage(),
     ),
     AppRoutes.mcpServerDetail: shellAwareModuleEntry(
       routeName: AppRoutes.mcpServerDetail,

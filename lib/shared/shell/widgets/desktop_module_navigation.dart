@@ -44,8 +44,7 @@ class DesktopModuleShortcuts extends StatelessWidget {
             modifier,
             LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + index),
           ): () => onSelect(modules[index]),
-        if (onOpenPalette != null)
-          LogicalKeySet(modifier, LogicalKeyboardKey.keyK): onOpenPalette!,
+        LogicalKeySet(modifier, LogicalKeyboardKey.keyK): ?onOpenPalette,
       },
       child: Focus(autofocus: true, child: child),
     );

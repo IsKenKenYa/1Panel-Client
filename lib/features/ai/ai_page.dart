@@ -42,7 +42,7 @@ class _AIPageState extends State<AIPage> with SingleTickerProviderStateMixin {
     final l10n = context.l10n;
 
     return Consumer2<AIProvider, McpServerProvider>(
-      builder: (context, provider, _, __) {
+      builder: (context, provider, _, _) {
         return ServerAwarePageScaffold(
           title: l10n.serverModuleAi,
           // 切换服务器后每个分页的数据来源都变了：模型列表、GPU 指标、

@@ -322,7 +322,7 @@ class _NetworkCard extends StatelessWidget {
     );
   }
 
-  static String _typeLabel(l10n, String type) {
+  static String _typeLabel(AppLocalizations l10n, String type) {
     switch (type) {
       case 'nat':
         return l10n.vmNetworkTypeNat;

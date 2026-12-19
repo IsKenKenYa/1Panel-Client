@@ -308,7 +308,7 @@ class _BackupAccountsPageState extends State<BackupAccountsPage> {
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         itemCount: files.length,
-        separatorBuilder: (_, __) => const Divider(height: 1),
+        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) =>
             ListTile(dense: true, title: Text(files[index])),
       ),

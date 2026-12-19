@@ -261,7 +261,7 @@ class TransferManagerProvider extends ChangeNotifier with SafeChangeNotifier {
         }
         return RetryDownloadTaskWithNewAuthResult.failed;
       }
-      return _transferManager.retryDownloadTaskWithNewAuth(task);
+      return await _transferManager.retryDownloadTaskWithNewAuth(task);
     } catch (e, st) {
       appLogger.eWithPackage(_tag, 'retryTaskWithNewAuth failed',
           error: e, stackTrace: st);

@@ -26,11 +26,11 @@ Map<String, RouteEntry> buildToolboxRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.toolbox: shellAwareModuleEntry(
       routeName: AppRoutes.toolbox,
-      defaultBuilder: (_, __) => const ToolboxCenterPage(),
+      defaultBuilder: (_, _) => const ToolboxCenterPage(),
     ),
     AppRoutes.toolboxDevice: shellAwareModuleEntry(
       routeName: AppRoutes.toolboxDevice,
-      defaultBuilder: (_, __) =>
+      defaultBuilder: (_, _) =>
           ChangeNotifierProvider<ToolboxDeviceProvider>(
         create: (_) => ToolboxDeviceProvider(),
         child: const ToolboxDevicePage(),
@@ -71,7 +71,7 @@ Map<String, RouteEntry> buildToolboxRouteEntries() {
     ),
     AppRoutes.toolboxFtp: shellAwareModuleEntry(
       routeName: AppRoutes.toolboxFtp,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<ToolboxFtpProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<ToolboxFtpProvider>(
         create: (_) => ToolboxFtpProvider(),
         child: const ToolboxFtpPage(),
       ),
@@ -87,7 +87,7 @@ Map<String, RouteEntry> buildToolboxRouteEntries() {
     ),
     AppRoutes.toolboxSupervisor: shellAwareModuleEntry(
       routeName: AppRoutes.toolboxSupervisor,
-      defaultBuilder: (_, __) => const ToolboxSupervisorPage(),
+      defaultBuilder: (_, _) => const ToolboxSupervisorPage(),
     ),
   };
 }

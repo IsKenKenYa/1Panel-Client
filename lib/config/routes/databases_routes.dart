@@ -23,7 +23,7 @@ Map<String, RouteEntry> buildDatabasesRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.databases: shellAwareModuleEntry(
       routeName: AppRoutes.databases,
-      defaultBuilder: (_, __) => const DatabasesPage(),
+      defaultBuilder: (_, _) => const DatabasesPage(),
     ),
     AppRoutes.databaseDetail: shellAwareModuleEntry(
       routeName: AppRoutes.databaseDetail,
@@ -47,7 +47,7 @@ Map<String, RouteEntry> buildDatabasesRouteEntries() {
     ),
     AppRoutes.databaseRemote: shellAwareModuleEntry(
       routeName: AppRoutes.databaseRemote,
-      defaultBuilder: (_, __) => const DatabaseRemotePage(),
+      defaultBuilder: (_, _) => const DatabaseRemotePage(),
     ),
     AppRoutes.databaseRedisConfig: shellAwareModuleEntry(
       routeName: AppRoutes.databaseRedisConfig,

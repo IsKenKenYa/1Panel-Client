@@ -96,7 +96,7 @@ void main() {
                   'ServerVersion': '27.3.1',
                   'Containers': 5,
                   'ContainersRunning': 3,
-                  if (hostMemTotal != null) 'MemTotal': hostMemTotal,
+                  'MemTotal': ?hostMemTotal,
                 },
                 'dpanel': {'version': '1.6.2'},
                 'dockerEnv': {'name': 'local', 'title': 'Local Docker'},

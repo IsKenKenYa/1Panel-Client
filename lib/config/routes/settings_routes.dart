@@ -35,22 +35,22 @@ Map<String, RouteEntry> buildSettingsRouteEntries() {
     ])
       name: shellAwareModuleEntry(
         routeName: name,
-        defaultBuilder: (_, __) => page,
+        defaultBuilder: (_, _) => page,
       ),
     AppRoutes.systemSettings: shellAwareModuleEntry(
       routeName: AppRoutes.systemSettings,
-      defaultBuilder: (_, __) => const SystemSettingsPage(),
+      defaultBuilder: (_, _) => const SystemSettingsPage(),
     ),
     AppRoutes.menuSettings: shellAwareModuleEntry(
       routeName: AppRoutes.menuSettings,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<MenuSettingsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<MenuSettingsProvider>(
         create: (_) => MenuSettingsProvider(),
         child: const MenuSettingsPage(),
       ),
     ),
     AppRoutes.panelSsl: shellAwareModuleEntry(
       routeName: AppRoutes.panelSsl,
-      defaultBuilder: (_, __) => const PanelSslPage(),
+      defaultBuilder: (_, _) => const PanelSslPage(),
     ),
   };
 }

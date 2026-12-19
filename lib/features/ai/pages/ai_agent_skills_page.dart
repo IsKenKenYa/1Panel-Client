@@ -67,7 +67,7 @@ class AiAgentSkillsPage extends StatelessWidget {
               child: ListView.separated(
                 padding: AppDesignTokens.scrollPagePadding(context),
                 itemCount: skills.length,
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const SizedBox(height: AppDesignTokens.spacingMd),
                 itemBuilder: (context, index) {
                   final skill = skills[index];

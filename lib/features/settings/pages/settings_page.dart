@@ -220,7 +220,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ThemeMode.dark => l10n.themeDark,
         ThemeMode.system || null => l10n.themeSystem,
       },
-      if (textScaleLabel != null) textScaleLabel,
+      ?textScaleLabel,
     ].join(' · ');
 
     final appLockSubtitle = appLockEnabled

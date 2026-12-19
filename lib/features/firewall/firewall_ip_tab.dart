@@ -76,7 +76,7 @@ class _FirewallIpTabState extends State<FirewallIpTab>
           physics: const AlwaysScrollableScrollPhysics(),
           padding: AppDesignTokens.scrollPagePadding(context),
           itemCount: provider.items.length + 1,
-          separatorBuilder: (_, __) =>
+          separatorBuilder: (_, _) =>
               const SizedBox(height: AppDesignTokens.spacingSm),
           itemBuilder: (context, index) {
             if (index == 0) {

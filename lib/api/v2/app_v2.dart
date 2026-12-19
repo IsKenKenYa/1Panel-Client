@@ -406,7 +406,7 @@ class AppV2Api {
   Future<void> ignoreAppVersion({required int appId, required String scope, int? detailId}) async {
     await _client.post(
       ApiConstants.buildApiPath('/apps/installed/ignore'),
-      data: {'appID': appId, 'scope': scope, if (detailId != null) 'appDetailID': detailId},
+      data: {'appID': appId, 'scope': scope, 'appDetailID': ?detailId},
     );
   }
 

@@ -224,8 +224,8 @@ class WindowsShellBridge {
         'performWindowCommand',
         {
           'command': command,
-          if (enabled != null) 'enabled': enabled,
-          if (backdrop != null) 'backdrop': backdrop,
+          'enabled': ?enabled,
+          'backdrop': ?backdrop,
         },
       );
       return result ?? false;
@@ -338,8 +338,8 @@ class WindowsShellBridge {
       final result = await _channel.invokeMethod<bool>(
         'setNotificationPermission',
         {
-          if (toastAllowed != null) 'toastAllowed': toastAllowed,
-          if (trayAllowed != null) 'trayAllowed': trayAllowed,
+          'toastAllowed': ?toastAllowed,
+          'trayAllowed': ?trayAllowed,
         },
       );
       return result ?? false;

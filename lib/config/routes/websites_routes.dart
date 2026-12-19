@@ -35,11 +35,11 @@ Map<String, RouteEntry> buildWebsitesRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.websites: shellAwareModuleEntry(
       routeName: AppRoutes.websites,
-      defaultBuilder: (_, __) => const WebsitesPage(),
+      defaultBuilder: (_, _) => const WebsitesPage(),
     ),
     AppRoutes.websiteCreate: shellAwareModuleEntry(
       routeName: AppRoutes.websiteCreate,
-      defaultBuilder: (_, __) => const WebsiteCreateFlowPage(),
+      defaultBuilder: (_, _) => const WebsiteCreateFlowPage(),
     ),
     AppRoutes.websiteEdit: shellAwareModuleEntry(
       routeName: AppRoutes.websiteEdit,
@@ -164,7 +164,7 @@ Map<String, RouteEntry> buildWebsitesRouteEntries() {
     ),
     AppRoutes.websiteTemplates: shellAwareModuleEntry(
       routeName: AppRoutes.websiteTemplates,
-      defaultBuilder: (_, __) =>
+      defaultBuilder: (_, _) =>
           ChangeNotifierProvider<WebsiteTemplateProvider>(
         create: (_) => WebsiteTemplateProvider(),
         child: const WebsiteTemplatesPage(),
@@ -247,7 +247,7 @@ Map<String, RouteEntry> buildWebsitesRouteEntries() {
     ),
     AppRoutes.openrestyCenter: shellAwareModuleEntry(
       routeName: AppRoutes.openrestyCenter,
-      defaultBuilder: (_, __) => const OpenRestyPage(),
+      defaultBuilder: (_, _) => const OpenRestyPage(),
     ),
     AppRoutes.openrestySourceEditor: shellAwareModuleEntry(
       routeName: AppRoutes.openrestySourceEditor,

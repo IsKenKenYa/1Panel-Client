@@ -374,7 +374,7 @@ class _VmActionOption {
 }
 
 /// 电源操作的操作名文案。
-String _operationLabel(l10n, String operation) {
+String _operationLabel(AppLocalizations l10n, String operation) {
   switch (operation) {
     case 'start':
       return l10n.vmInstanceActionStart;

@@ -291,9 +291,9 @@ class WebsiteV2Api {
       ApiConstants.buildApiPath('/websites/domains/update'),
       data: {
         'id': id,
-        if (ssl != null) 'ssl': ssl,
-        if (domain != null) 'domain': domain,
-        if (port != null) 'port': port,
+        'ssl': ?ssl,
+        'domain': ?domain,
+        'port': ?port,
       },
     );
   }

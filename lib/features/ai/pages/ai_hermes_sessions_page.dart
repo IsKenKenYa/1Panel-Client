@@ -129,7 +129,7 @@ class _AiHermesSessionsPageState extends State<AiHermesSessionsPage> {
           child: ListView.separated(
             padding: AppDesignTokens.scrollPagePadding(context),
             itemCount: _sessions.length,
-            separatorBuilder: (_, __) =>
+            separatorBuilder: (_, _) =>
                 const SizedBox(height: AppDesignTokens.spacingMd),
             itemBuilder: (context, index) {
               final session = _sessions[index];

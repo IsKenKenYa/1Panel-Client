@@ -83,7 +83,7 @@ extension DatabaseRepositoryRemotePart on DatabaseRepository {
   }) async {
     final api = await _getApi();
     await api.updateMysqlAccess(<String, dynamic>{
-      if (id != null) 'id': id,
+      'id': ?id,
       'from': from,
       'type': type,
       'database': database,

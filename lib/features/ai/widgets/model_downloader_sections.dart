@@ -555,7 +555,7 @@ class _TaskRow extends StatelessWidget {
     }
   }
 
-  static String _statusLabel(l10n, String status) {
+  static String _statusLabel(AppLocalizations l10n, String status) {
     switch (status) {
       case 'running':
       case 'Running':

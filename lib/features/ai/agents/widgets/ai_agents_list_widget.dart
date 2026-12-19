@@ -175,7 +175,7 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
       padding: EdgeInsets.zero,
       child: ListView.separated(
         itemCount: provider.agents.length,
-        separatorBuilder: (_, __) => Divider(
+        separatorBuilder: (_, _) => Divider(
           height: 1,
           color: scheme.outlineVariant.withValues(alpha: 0.45),
         ),

@@ -37,7 +37,7 @@ Map<String, RouteEntry> buildOperationsRouteEntries() {
   return <String, RouteEntry>{
     AppRoutes.processes: shellAwareModuleEntry(
       routeName: AppRoutes.processes,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<ProcessesProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<ProcessesProvider>(
         create: (_) => ProcessesProvider(),
         child: const ProcessesPage(),
       ),
@@ -57,7 +57,7 @@ Map<String, RouteEntry> buildOperationsRouteEntries() {
     ),
     AppRoutes.cronjobs: shellAwareModuleEntry(
       routeName: AppRoutes.cronjobs,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<CronjobsProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<CronjobsProvider>(
         create: (_) => CronjobsProvider(),
         child: const CronjobsPage(),
       ),
@@ -101,7 +101,7 @@ Map<String, RouteEntry> buildOperationsRouteEntries() {
     ),
     AppRoutes.backups: shellAwareModuleEntry(
       routeName: AppRoutes.backups,
-      defaultBuilder: (_, __) =>
+      defaultBuilder: (_, _) =>
           ChangeNotifierProvider<BackupAccountsProvider>(
         create: (_) => BackupAccountsProvider(),
         child: const BackupAccountsPage(),
@@ -155,18 +155,18 @@ Map<String, RouteEntry> buildOperationsRouteEntries() {
     ),
     AppRoutes.operations: shellAwareModuleEntry(
       routeName: AppRoutes.operations,
-      defaultBuilder: (_, __) => const OperationsCenterPage(),
+      defaultBuilder: (_, _) => const OperationsCenterPage(),
     ),
     AppRoutes.groupCenter: shellAwareModuleEntry(
       routeName: AppRoutes.groupCenter,
-      defaultBuilder: (_, __) => ChangeNotifierProvider<GroupCenterProvider>(
+      defaultBuilder: (_, _) => ChangeNotifierProvider<GroupCenterProvider>(
         create: (_) => GroupCenterProvider(),
         child: const GroupCenterPage(),
       ),
     ),
     AppRoutes.orchestration: shellAwareModuleEntry(
       routeName: AppRoutes.orchestration,
-      defaultBuilder: (_, __) => const OrchestrationPage(),
+      defaultBuilder: (_, _) => const OrchestrationPage(),
     ),
   };
 }

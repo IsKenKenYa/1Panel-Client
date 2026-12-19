@@ -50,7 +50,7 @@ class _DesktopRoutedModuleHostState extends State<DesktopRoutedModuleHost> {
       // hundred frames. The outer `desktopBuilder` already hosted
       // us in the shell; we just need to render the actual page here.
       onGenerateRoute: AppRouter.generateEmbeddedRoute,
-      onGenerateInitialRoutes: (_, __) {
+      onGenerateInitialRoutes: (_, _) {
         return [
           AppRouter.generateEmbeddedRoute(
             RouteSettings(name: routeName, arguments: widget.routeArguments),
