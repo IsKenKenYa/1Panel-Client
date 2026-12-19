@@ -7,6 +7,7 @@ import 'native_channel_harmony_handlers.dart';
 import 'native_channel_port.dart';
 import 'native_channel_read_handlers.dart';
 import 'native_channel_write_handlers.dart';
+import 'native_diagnostics_handlers.dart';
 import 'native_v261_handlers.dart';
 
 /// Native Channel dispatcher.
@@ -754,6 +755,9 @@ class NativeChannelManager implements NativeChannelPort {
         return NativeChannelDatabaseDeepHandlers.revokeDatabaseGrant(arguments);
 
       default:
+        if (NativeDiagnosticsHandlers.handles(method)) {
+          return NativeDiagnosticsHandlers.dispatch(method, arguments);
+        }
         if (NativeV261Handlers.handles(method)) {
           return NativeV261Handlers.dispatch(method, arguments);
         }

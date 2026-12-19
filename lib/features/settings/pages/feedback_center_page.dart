@@ -6,6 +6,7 @@ import 'package:onepanel_client/core/config/release_channel_label.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/core/platform/services/platform_diagnostics_service.dart';
+import 'package:onepanel_client/core/services/logger/diagnostic_center.dart';
 import 'package:onepanel_client/core/services/logger/log_export_service.dart';
 import 'package:onepanel_client/core/services/logger/log_format.dart';
 import 'package:onepanel_client/shared/widgets/settings_scaffold.dart';
@@ -29,6 +30,7 @@ class _FeedbackCenterPageState extends State<FeedbackCenterPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final latestErrorId = DiagnosticCenter.instance.latestErrorId;
     final isLogLevelLocked = AppReleaseChannelConfig.forceDebugLogLevel;
     final logLevelSubtitle = isLogLevelLocked
         ? '${appLogLevelLabel(l10n, appLogger.minLogLevel)} · ${l10n.systemSettingsAppLogsLevelLocked}'
@@ -39,6 +41,33 @@ class _FeedbackCenterPageState extends State<FeedbackCenterPage> {
       body: ListView(
         padding: AppDesignTokens.scrollPagePadding(context),
         children: [
+          SectionCard(
+            title: l10n.diagnosticLatestErrorTitle,
+            description: l10n.diagnosticBundlePrivacyBadge,
+            padding: AppDesignTokens.pagePadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  latestErrorId ?? l10n.diagnosticNoRecentError,
+                  style: latestErrorId == null
+                      ? Theme.of(context).textTheme.bodyMedium
+                      : Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontFamily: 'monospace',
+                          ),
+                ),
+                if (latestErrorId != null) ...[
+                  const SizedBox(height: AppDesignTokens.spacingMd),
+                  OutlinedButton.icon(
+                    onPressed: () => _copyErrorId(context, latestErrorId),
+                    icon: const Icon(Icons.copy_outlined),
+                    label: Text(l10n.diagnosticCopyErrorId),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppDesignTokens.spacingMd),
           SectionEntryList(
             title: l10n.settingsFeedback,
             items: [
@@ -61,6 +90,18 @@ class _FeedbackCenterPageState extends State<FeedbackCenterPage> {
           SectionEntryList(
             title: l10n.settingsFeedbackLogsTitle,
             items: [
+              SectionEntryItem(
+                icon: Icons.shield_outlined,
+                title: l10n.diagnosticBundlePreviewTitle,
+                subtitle: l10n.diagnosticBundlePreviewSubtitle,
+                onTap: () => _previewSanitizedBundle(context),
+              ),
+              SectionEntryItem(
+                icon: Icons.file_download_outlined,
+                title: l10n.diagnosticBundleExportTitle,
+                subtitle: l10n.diagnosticBundleExportSubtitle,
+                onTap: () => _exportSanitizedBundle(context),
+              ),
               SectionEntryItem(
                 icon: Icons.preview_outlined,
                 title: l10n.systemSettingsAppLogsPreviewButton,
@@ -92,6 +133,100 @@ class _FeedbackCenterPageState extends State<FeedbackCenterPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _copyErrorId(BuildContext context, String errorId) async {
+    await Clipboard.setData(ClipboardData(text: errorId));
+    if (!context.mounted) return;
+    SnackBarUtils.showSuccess(context, context.l10n.commonCopied);
+  }
+
+  Future<void> _previewSanitizedBundle(BuildContext context) async {
+    final l10n = context.l10n;
+    final bundleText = await LogExportService()
+        .previewSanitizedDiagnosticBundle(format: LogFormat.aiAgent);
+    if (!context.mounted) return;
+    final shouldExport = await showAdaptiveFormPanel<bool>(
+      context,
+      builder: (dialogContext) => AppFormDialog(
+        title: l10n.diagnosticBundlePreviewTitle,
+        confirmLabel: l10n.diagnosticBundleExportTitle,
+        onConfirm: () async => Navigator.of(dialogContext).pop(true),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 440,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.diagnosticBundlePrivacyBadge,
+                style: Theme.of(dialogContext).textTheme.bodySmall,
+              ),
+              const SizedBox(height: AppDesignTokens.spacingSm),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(AppDesignTokens.spacingSm),
+                  decoration: BoxDecoration(
+                    color: Theme.of(dialogContext)
+                        .colorScheme
+                        .surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      bundleText,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (context.mounted && shouldExport == true) {
+      await _exportSanitizedBundle(context);
+    }
+  }
+
+  Future<void> _exportSanitizedBundle(BuildContext context) async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: l10n.diagnosticBundleExportTitle,
+      message: l10n.diagnosticBundlePrivacyBadge,
+      confirmLabel: l10n.settingsFeedbackLogExportConfirm,
+    );
+    if (confirmed != true || !context.mounted) return;
+    final result = await LogExportService().exportSanitizedDiagnosticBundle(
+      format: LogFormat.aiAgent,
+    );
+    if (!context.mounted || result.wasCancelled) return;
+    if (!result.success) {
+      SnackBarUtils.showError(
+        context,
+        ErrorMessageUtils.truncateForToast(
+          result.errorMessage ?? l10n.commonSaveFailed,
+        ),
+      );
+      return;
+    }
+    final displayName = result.displayName ?? result.filePath;
+    if (result.privateFallbackUsed) {
+      SnackBarUtils.showWarning(context, l10n.fileSavePrivateFallback);
+    } else {
+      SnackBarUtils.showSuccess(
+        context,
+        displayName == null || displayName.isEmpty
+            ? l10n.fileSaveSuccessDownloads
+            : l10n.fileSaveSuccessPicker(displayName),
+      );
+    }
   }
 
   Future<void> _openIssues(BuildContext context) async {

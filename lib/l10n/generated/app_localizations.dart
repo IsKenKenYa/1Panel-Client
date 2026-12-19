@@ -28283,6 +28283,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan unavailable'**
   String get toolboxClamScanUnavailable;
+
+  /// No description provided for @storagePartitionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local data and cache partitions'**
+  String get storagePartitionsTitle;
+
+  /// No description provided for @storagePartitionCredentialVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Credential vault'**
+  String get storagePartitionCredentialVault;
+
+  /// No description provided for @storagePartitionCredentialVaultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted locally; never exported with logs or settings'**
+  String get storagePartitionCredentialVaultNote;
+
+  /// No description provided for @storagePartitionMemoryQueryCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory query cache'**
+  String get storagePartitionMemoryQueryCache;
+
+  /// No description provided for @storagePartitionMemoryQueryCacheNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In-process read reuse only'**
+  String get storagePartitionMemoryQueryCacheNote;
+
+  /// No description provided for @storagePartitionDiagnosticLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic log files'**
+  String get storagePartitionDiagnosticLogs;
+
+  /// No description provided for @storagePartitionDiagnosticLogsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanitized before export; troubleshooting only'**
+  String get storagePartitionDiagnosticLogsNote;
+
+  /// No description provided for @storagePartitionTempAndExportCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary and export cache'**
+  String get storagePartitionTempAndExportCache;
+
+  /// No description provided for @storagePartitionTempAndExportCacheNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes update packages, icons, and preview temp files'**
+  String get storagePartitionTempAndExportCacheNote;
+
+  /// No description provided for @storagePartitionLocalPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Local preferences and server directory'**
+  String get storagePartitionLocalPrefs;
+
+  /// No description provided for @storagePartitionLocalPrefsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored locally for UI preferences and server index; excluded from diagnostic bundles'**
+  String get storagePartitionLocalPrefsNote;
+
+  /// No description provided for @storageMetricServers.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured servers'**
+  String get storageMetricServers;
+
+  /// No description provided for @storageMetricHitRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit rate'**
+  String get storageMetricHitRate;
+
+  /// No description provided for @storageMetricEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get storageMetricEntries;
+
+  /// No description provided for @storageMetricCoalesced.
+  ///
+  /// In en, this message translates to:
+  /// **'Coalesced'**
+  String get storageMetricCoalesced;
+
+  /// No description provided for @storageMetricEvictions.
+  ///
+  /// In en, this message translates to:
+  /// **'Evictions'**
+  String get storageMetricEvictions;
+
+  /// No description provided for @storageMetricPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get storageMetricPath;
+
+  /// No description provided for @storageMetricFileCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get storageMetricFileCount;
+
+  /// No description provided for @storageMetricTotalSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get storageMetricTotalSize;
+
+  /// No description provided for @storageMetricRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention'**
+  String get storageMetricRetention;
+
+  /// No description provided for @storageMetricPrefKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Preference keys'**
+  String get storageMetricPrefKeys;
+
+  /// No description provided for @storageMetricRetentionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days / up to {files} files'**
+  String storageMetricRetentionValue(int days, int files);
+
+  /// No description provided for @storageClearMemoryQueryCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear memory query cache'**
+  String get storageClearMemoryQueryCache;
+
+  /// No description provided for @storageMemoryQueryCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory query cache cleared'**
+  String get storageMemoryQueryCacheCleared;
+
+  /// No description provided for @storageClearDiagnosticLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear diagnostic logs'**
+  String get storageClearDiagnosticLogs;
+
+  /// No description provided for @storageDiagnosticLogsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic logs cleared'**
+  String get storageDiagnosticLogsCleared;
+
+  /// No description provided for @storageClearTempCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear temporary cache'**
+  String get storageClearTempCache;
+
+  /// No description provided for @storageTempCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary and export cache cleared'**
+  String get storageTempCacheCleared;
+
+  /// No description provided for @storageExportSanitizedBundle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export sanitized bundle'**
+  String get storageExportSanitizedBundle;
+
+  /// No description provided for @diagnosticLatestErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest error code'**
+  String get diagnosticLatestErrorTitle;
+
+  /// No description provided for @diagnosticNoRecentError.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors recorded in this session'**
+  String get diagnosticNoRecentError;
+
+  /// No description provided for @diagnosticCopyErrorId.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy error code'**
+  String get diagnosticCopyErrorId;
+
+  /// No description provided for @diagnosticBundlePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview sanitized diagnostic bundle'**
+  String get diagnosticBundlePreviewTitle;
+
+  /// No description provided for @diagnosticBundlePreviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect redacted environment, error code, breadcrumbs, and log tail before export'**
+  String get diagnosticBundlePreviewSubtitle;
+
+  /// No description provided for @diagnosticBundleExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export sanitized diagnostic bundle'**
+  String get diagnosticBundleExportTitle;
+
+  /// No description provided for @diagnosticBundleExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials, public hosts, OS usernames, and unrelated preferences are stripped'**
+  String get diagnosticBundleExportSubtitle;
+
+  /// No description provided for @diagnosticBundlePrivacyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanitized before export; credentials and unrelated preferences excluded'**
+  String get diagnosticBundlePrivacyBadge;
 }
 
 class _AppLocalizationsDelegate

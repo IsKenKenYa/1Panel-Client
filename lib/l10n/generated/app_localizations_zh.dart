@@ -14568,4 +14568,117 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolboxClamScanUnavailable => '当前不可扫描';
+
+  @override
+  String get storagePartitionsTitle => '本地数据与缓存分区';
+
+  @override
+  String get storagePartitionCredentialVault => '凭据保险库';
+
+  @override
+  String get storagePartitionCredentialVaultNote => '加密存放，永不随日志或设置导出';
+
+  @override
+  String get storagePartitionMemoryQueryCache => '内存查询缓存';
+
+  @override
+  String get storagePartitionMemoryQueryCacheNote => '仅进程内临时复用查询结果';
+
+  @override
+  String get storagePartitionDiagnosticLogs => '诊断日志文件';
+
+  @override
+  String get storagePartitionDiagnosticLogsNote => '导出前强制脱敏，仅用于故障排查';
+
+  @override
+  String get storagePartitionTempAndExportCache => '临时与导出缓存';
+
+  @override
+  String get storagePartitionTempAndExportCacheNote => '含更新包、图标与预览临时文件';
+
+  @override
+  String get storagePartitionLocalPrefs => '本地偏好与服务器目录';
+
+  @override
+  String get storagePartitionLocalPrefsNote => '仅本地保存界面配置与目录索引，不进入诊断包';
+
+  @override
+  String get storageMetricServers => '已配置服务器';
+
+  @override
+  String get storageMetricHitRate => '命中率';
+
+  @override
+  String get storageMetricEntries => '缓存条目';
+
+  @override
+  String get storageMetricCoalesced => '并发合并';
+
+  @override
+  String get storageMetricEvictions => '淘汰次数';
+
+  @override
+  String get storageMetricPath => '存放位置';
+
+  @override
+  String get storageMetricFileCount => '文件数';
+
+  @override
+  String get storageMetricTotalSize => '占用空间';
+
+  @override
+  String get storageMetricRetention => '保留策略';
+
+  @override
+  String get storageMetricPrefKeys => '偏好键数';
+
+  @override
+  String storageMetricRetentionValue(int days, int files) {
+    return '$days 天 / 最多 $files 个文件';
+  }
+
+  @override
+  String get storageClearMemoryQueryCache => '清空内存查询缓存';
+
+  @override
+  String get storageMemoryQueryCacheCleared => '内存查询缓存已清空';
+
+  @override
+  String get storageClearDiagnosticLogs => '清空诊断日志';
+
+  @override
+  String get storageDiagnosticLogsCleared => '诊断日志已清空';
+
+  @override
+  String get storageClearTempCache => '清空临时与导出缓存';
+
+  @override
+  String get storageTempCacheCleared => '临时与导出缓存已清空';
+
+  @override
+  String get storageExportSanitizedBundle => '导出脱敏诊断包';
+
+  @override
+  String get diagnosticLatestErrorTitle => '最近错误编号';
+
+  @override
+  String get diagnosticNoRecentError => '当前会话暂无错误记录';
+
+  @override
+  String get diagnosticCopyErrorId => '复制错误编号';
+
+  @override
+  String get diagnosticBundlePreviewTitle => '脱敏诊断包预览';
+
+  @override
+  String get diagnosticBundlePreviewSubtitle => '查看导出前已脱敏的环境、错误编号、操作路径与日志尾部';
+
+  @override
+  String get diagnosticBundleExportTitle => '导出脱敏诊断包';
+
+  @override
+  String get diagnosticBundleExportSubtitle => '已自动剔除凭据、公网地址、本机用户名与无关应用设置';
+
+  @override
+  String get diagnosticBundlePrivacyBadge => '导出前强制脱敏，已剔除凭据与无关应用设置';
 }

@@ -4,6 +4,7 @@ import 'package:logger/logger.dart';
 import '../../config/logger_config.dart';
 import '../../config/release_channel_config.dart';
 import 'app_log_printer.dart';
+import 'diagnostic_center.dart';
 import 'log_category.dart';
 import 'log_file_manager_service.dart';
 import 'log_format.dart';
@@ -87,6 +88,22 @@ class AppLogger {
 
   AppLogLevel get minLogLevel => _minLogLevel;
 
+  /// 最近一次错误或致命日志生成的短错误编号（无记录时为 null）。
+  String? get latestErrorId => DiagnosticCenter.instance.latestErrorId;
+
+  /// 记录一条纯内存操作面包屑，供故障诊断包回溯操作路径。
+  void recordBreadcrumb({
+    required String category,
+    required String action,
+    String? detail,
+  }) {
+    DiagnosticCenter.instance.recordBreadcrumb(
+      category: category,
+      action: action,
+      detail: detail,
+    );
+  }
+
   Future<void> setMinLogLevel(AppLogLevel level) async {
     _minLogLevel = level;
     await _preferencesService.saveMinLogLevel(level);
@@ -148,12 +165,24 @@ class AppLogger {
 
   void e(dynamic message, {dynamic error, StackTrace? stackTrace}) {
     _ensureInitialized();
-    _logger.e(message, error: error, stackTrace: stackTrace);
+    final errorId = DiagnosticCenter.instance.recordError(
+      packageName: 'app',
+      message: message,
+      error: error,
+      stackTrace: stackTrace,
+    );
+    _logger.e('[$errorId] $message', error: error, stackTrace: stackTrace);
   }
 
   void f(dynamic message, {dynamic error, StackTrace? stackTrace}) {
     _ensureInitialized();
-    _logger.f(message, error: error, stackTrace: stackTrace);
+    final errorId = DiagnosticCenter.instance.recordError(
+      packageName: 'app',
+      message: message,
+      error: error,
+      stackTrace: stackTrace,
+    );
+    _logger.f('[$errorId] $message', error: error, stackTrace: stackTrace);
   }
 
   void tWithPackage(
@@ -224,8 +253,14 @@ class AppLogger {
     LogCategory? category,
   }) {
     _ensureInitialized();
+    final errorId = DiagnosticCenter.instance.recordError(
+      packageName: packageName,
+      message: message,
+      error: error,
+      stackTrace: stackTrace,
+    );
     _logger.e(
-      '${_prefix(packageName, category)} $message',
+      '${_prefix(packageName, category)} [$errorId] $message',
       error: error,
       stackTrace: stackTrace,
     );
@@ -239,8 +274,14 @@ class AppLogger {
     LogCategory? category,
   }) {
     _ensureInitialized();
+    final errorId = DiagnosticCenter.instance.recordError(
+      packageName: packageName,
+      message: message,
+      error: error,
+      stackTrace: stackTrace,
+    );
     _logger.f(
-      '${_prefix(packageName, category)} $message',
+      '${_prefix(packageName, category)} [$errorId] $message',
       error: error,
       stackTrace: stackTrace,
     );

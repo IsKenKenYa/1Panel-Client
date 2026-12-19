@@ -15026,4 +15026,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolboxClamScanUnavailable => 'Scan unavailable';
+
+  @override
+  String get storagePartitionsTitle => 'Local data and cache partitions';
+
+  @override
+  String get storagePartitionCredentialVault => 'Credential vault';
+
+  @override
+  String get storagePartitionCredentialVaultNote =>
+      'Encrypted locally; never exported with logs or settings';
+
+  @override
+  String get storagePartitionMemoryQueryCache => 'Memory query cache';
+
+  @override
+  String get storagePartitionMemoryQueryCacheNote =>
+      'In-process read reuse only';
+
+  @override
+  String get storagePartitionDiagnosticLogs => 'Diagnostic log files';
+
+  @override
+  String get storagePartitionDiagnosticLogsNote =>
+      'Sanitized before export; troubleshooting only';
+
+  @override
+  String get storagePartitionTempAndExportCache => 'Temporary and export cache';
+
+  @override
+  String get storagePartitionTempAndExportCacheNote =>
+      'Includes update packages, icons, and preview temp files';
+
+  @override
+  String get storagePartitionLocalPrefs =>
+      'Local preferences and server directory';
+
+  @override
+  String get storagePartitionLocalPrefsNote =>
+      'Stored locally for UI preferences and server index; excluded from diagnostic bundles';
+
+  @override
+  String get storageMetricServers => 'Configured servers';
+
+  @override
+  String get storageMetricHitRate => 'Hit rate';
+
+  @override
+  String get storageMetricEntries => 'Entries';
+
+  @override
+  String get storageMetricCoalesced => 'Coalesced';
+
+  @override
+  String get storageMetricEvictions => 'Evictions';
+
+  @override
+  String get storageMetricPath => 'Location';
+
+  @override
+  String get storageMetricFileCount => 'Files';
+
+  @override
+  String get storageMetricTotalSize => 'Size';
+
+  @override
+  String get storageMetricRetention => 'Retention';
+
+  @override
+  String get storageMetricPrefKeys => 'Preference keys';
+
+  @override
+  String storageMetricRetentionValue(int days, int files) {
+    return '$days days / up to $files files';
+  }
+
+  @override
+  String get storageClearMemoryQueryCache => 'Clear memory query cache';
+
+  @override
+  String get storageMemoryQueryCacheCleared => 'Memory query cache cleared';
+
+  @override
+  String get storageClearDiagnosticLogs => 'Clear diagnostic logs';
+
+  @override
+  String get storageDiagnosticLogsCleared => 'Diagnostic logs cleared';
+
+  @override
+  String get storageClearTempCache => 'Clear temporary cache';
+
+  @override
+  String get storageTempCacheCleared => 'Temporary and export cache cleared';
+
+  @override
+  String get storageExportSanitizedBundle => 'Export sanitized bundle';
+
+  @override
+  String get diagnosticLatestErrorTitle => 'Latest error code';
+
+  @override
+  String get diagnosticNoRecentError => 'No errors recorded in this session';
+
+  @override
+  String get diagnosticCopyErrorId => 'Copy error code';
+
+  @override
+  String get diagnosticBundlePreviewTitle =>
+      'Preview sanitized diagnostic bundle';
+
+  @override
+  String get diagnosticBundlePreviewSubtitle =>
+      'Inspect redacted environment, error code, breadcrumbs, and log tail before export';
+
+  @override
+  String get diagnosticBundleExportTitle =>
+      'Export sanitized diagnostic bundle';
+
+  @override
+  String get diagnosticBundleExportSubtitle =>
+      'Credentials, public hosts, OS usernames, and unrelated preferences are stripped';
+
+  @override
+  String get diagnosticBundlePrivacyBadge =>
+      'Sanitized before export; credentials and unrelated preferences excluded';
 }
