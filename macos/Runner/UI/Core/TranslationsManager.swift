@@ -1,3 +1,4 @@
+import AppleSharedUI
 import Foundation
 import FlutterMacOS
 
@@ -6,6 +7,16 @@ class TranslationsManager: ObservableObject {
     @Published private var translations: [String: String] = [:]
     
     private init() {}
+
+    var isChinese: Bool {
+        if let settings = translations["navSettings"] {
+            return settings.unicodeScalars.contains { $0.value >= 0x4E00 && $0.value <= 0x9FFF }
+        }
+        let stored = UserDefaults.standard.string(forKey: "flutter.app_locale") ?? "system"
+        if stored == "zh" { return true }
+        if stored == "en" { return false }
+        return Locale.preferredLanguages.first?.hasPrefix("zh") == true
+    }
     
     func load(completion: @escaping @MainActor () -> Void) {
         Task { @MainActor [weak self] in
@@ -29,6 +40,10 @@ class TranslationsManager: ObservableObject {
     }
     
     func get(_ key: String, fallback: String? = nil) -> String {
-        return translations[key] ?? fallback ?? key
+        if let value = translations[key] { return value }
+        if let localized = AppleBilingualStrings.value(for: key, isChinese: isChinese) {
+            return localized
+        }
+        return fallback ?? key
     }
 }

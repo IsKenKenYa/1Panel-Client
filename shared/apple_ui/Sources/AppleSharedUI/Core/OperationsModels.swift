@@ -512,10 +512,21 @@ func flattenToEntries(_ raw: Any?) -> [ToolboxEntry] {
 }
 
 func stringifyPayloadValue(_ value: Any?) -> String {
-    guard let value else { return "" }
+    guard let value, !(value is NSNull) else { return "" }
     if let text = value as? String { return text }
+    // ObjC 桥接下 NSNumber(0)/NSNumber(1) 对 `as? Bool` 恒成立，先用 CFBooleanGetTypeID 区分真布尔与数值。
+    if let number = value as? NSNumber {
+        if CFGetTypeID(number) == CFBooleanGetTypeID() {
+            return number.boolValue ? "true" : "false"
+        }
+        return number.stringValue
+    }
     if let flag = value as? Bool { return flag ? "true" : "false" }
-    if let number = value as? NSNumber { return number.stringValue }
+    if let intValue = value as? Int { return String(intValue) }
+    if let doubleValue = value as? Double { return String(doubleValue) }
+    if let list = value as? [Any] {
+        return list.map { stringifyPayloadValue($0) }.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
     if JSONSerialization.isValidJSONObject(value),
        let data = try? JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys]),
        let text = String(data: data, encoding: .utf8) {

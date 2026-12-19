@@ -78,7 +78,7 @@ struct SettingsView: View {
                 set: { if !$0 { viewModel.updateMessage = nil } }
             )
         ) {
-            Button("OK", role: .cancel) {}
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {}
         } message: {
             Text(viewModel.updateMessage ?? "")
         }
@@ -228,6 +228,7 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
 
         // ── 存储 ────────────────────────────────────────────────────────────
@@ -596,12 +597,14 @@ struct SettingsAboutSheet: View {
 
                     // 版本信息
                     aboutCard {
-                        aboutRow(label: translations.get("settingsAbout", fallback: "Version"),
+                        aboutRow(label: translations.get("appInfoVersion", fallback: "Version"),
                                  value: viewModel.appVersion)
                         Divider()
-                        aboutRow(label: "Build", value: viewModel.buildNumber)
+                        aboutRow(label: translations.get("appInfoBuild", fallback: "Build"),
+                                 value: viewModel.buildNumber)
                         Divider()
-                        aboutRow(label: "Website", value: "1panel.cn")
+                        aboutRow(label: translations.get("aboutWebsite", fallback: "Website"),
+                                 value: "1panel.cn")
                     }
 
                     // 项目链接
@@ -609,7 +612,7 @@ struct SettingsAboutSheet: View {
                         Button(action: { viewModel.openGitHub() }) {
                             HStack {
                                 Image(systemName: "chevron.left.forwardslash.chevron.right")
-                                Text("GitHub Repository")
+                                Text(translations.get("aboutGithubRepo", fallback: "GitHub Repository"))
                                 Spacer()
                                 Image(systemName: "arrow.up.right.square").foregroundColor(.secondary)
                             }
@@ -631,7 +634,7 @@ struct SettingsAboutSheet: View {
                         .buttonStyle(.plain)
                     }
 
-                    Text("KenPanel is open source under GPL-3.0")
+                    Text(translations.get("aboutOpenSourceNotice", fallback: "KenPanel is open source under GPL-3.0"))
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)

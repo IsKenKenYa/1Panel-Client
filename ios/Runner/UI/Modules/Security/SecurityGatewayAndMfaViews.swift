@@ -117,7 +117,7 @@ struct AppLockSettingsView: View {
                         )
                     ) {
                         ForEach(relockOptions, id: \.self) { minutes in
-                            Text(minutes == 0 ? translations.get("appLockImmediately", fallback: "Immediately") : "\(minutes) min").tag(minutes)
+                            Text(minutes == 0 ? translations.get("appLockImmediately", fallback: "Immediately") : "\(minutes) \(translations.get("commonMinutesShort", fallback: "min"))").tag(minutes)
                         }
                     }
                 }

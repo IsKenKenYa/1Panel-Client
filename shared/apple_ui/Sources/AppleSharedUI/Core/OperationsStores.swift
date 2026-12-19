@@ -375,9 +375,20 @@ public final class CommandsStore: ObservableObject {
         defer { isLoading = false }
         do {
             let commandsRaw = try await channel.invoke("getCommands", arguments: ["type": "command"])
-            commands = (commandsRaw as? [[String: Any]] ?? []).map(CommandRow.init(payload:))
+            if let dict = commandsRaw as? [String: Any],
+               let err = dict["error"] as? String, !err.isEmpty {
+                errorMessage = err
+                return
+            }
+            guard let commandsArray = commandsRaw as? [[String: Any]] else {
+                errorMessage = AppleBilingualStrings.resolve("invalidCommandsResponse", fallback: "Invalid commands response", using: nil)
+                return
+            }
+            commands = commandsArray.map(CommandRow.init(payload:))
             let groupsRaw = try await channel.invoke("getGroups", arguments: ["type": "command"])
-            groups = (groupsRaw as? [[String: Any]] ?? []).compactMap(GroupRow.init(payload:))
+            if let groupsArray = groupsRaw as? [[String: Any]] {
+                groups = groupsArray.compactMap(GroupRow.init(payload:))
+            }
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
@@ -451,7 +462,16 @@ public final class ScriptLibraryStore: ObservableObject {
         defer { isLoading = false }
         do {
             let raw = try await channel.invoke("getScripts", arguments: ["page": 1, "pageSize": 100])
-            scripts = (raw as? [[String: Any]] ?? []).map(ScriptRow.init(payload:))
+            if let dict = raw as? [String: Any],
+               let err = dict["error"] as? String, !err.isEmpty {
+                errorMessage = err
+                return
+            }
+            guard let array = raw as? [[String: Any]] else {
+                errorMessage = AppleBilingualStrings.resolve("invalidScriptsResponse", fallback: "Invalid scripts response", using: nil)
+                return
+            }
+            scripts = array.map(ScriptRow.init(payload:))
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
@@ -537,16 +557,24 @@ public final class SecurityGatewayStore: ObservableObject {
     }
 
     private func apply(_ raw: Any?) {
-        let payload = raw as? [String: Any] ?? [:]
+        guard let payload = raw as? [String: Any] else {
+            errorMessage = AppleBilingualStrings.resolve("invalidGatewayResponse", fallback: "Invalid gateway response", using: nil)
+            return
+        }
         let certs = (payload["certificates"] as? [[String: Any]] ?? [])
             .map(SecurityCertificateRow.init(payload:))
-        let risks = (payload["risks"] as? [[String: Any]] ?? []).enumerated().map {
+        let err = payload["error"] as? String
+        let hasError = err?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        let rawRisks = (payload["risks"] as? [[String: Any]] ?? []).enumerated().map {
             SecurityRiskNotice(payload: $0.element, index: $0.offset)
         }
+        // 加载失败时忽略默认 false 衍生的网关不可用高危误报。
+        let risks = hasError
+            ? rawRisks.filter { $0.title != "OpenResty status unavailable" }
+            : rawRisks
         let snapshots = (payload["recentSnapshots"] as? [[String: Any]] ?? []).enumerated().map {
             SecurityGatewaySnapshot(payload: $0.element, index: $0.offset)
         }
-        let err = payload["error"] as? String
         state = SecurityGatewayState(
             error: err,
             panelTlsEnabled: payload["panelTlsEnabled"] as? Bool ?? false,
@@ -556,7 +584,7 @@ public final class SecurityGatewayStore: ObservableObject {
             risks: risks,
             recentSnapshots: snapshots
         )
-        errorMessage = (err?.isEmpty == false) ? err : nil
+        errorMessage = hasError ? err : nil
     }
 }
 

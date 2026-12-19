@@ -357,9 +357,13 @@ struct AppInstallView: View {
     private func binding(for field: AppInstallField) -> Binding<String> {
         Binding(
             get: {
-                fieldValues[field.envKey]
-                    ?? field.defaultValue
-                    ?? (field.values.first?.value ?? "")
+                if let value = fieldValues[field.envKey] {
+                    return value
+                }
+                if !field.defaultValue.isEmpty {
+                    return field.defaultValue
+                }
+                return field.values.first?.value ?? ""
             },
             set: { fieldValues[field.envKey] = $0 }
         )

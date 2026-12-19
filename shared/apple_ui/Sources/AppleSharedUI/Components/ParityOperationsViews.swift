@@ -14,31 +14,55 @@ public struct SecurityGatewayView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {
         Group {
-            if store.isLoading && store.state.certificates.isEmpty && store.state.risks.isEmpty {
+            if store.isLoading && store.state.certificates.isEmpty && store.state.risks.isEmpty && store.errorMessage == nil {
                 LoadingView()
+            } else if let errorMessage = store.errorMessage,
+                      store.state.certificates.isEmpty && store.state.recentSnapshots.isEmpty {
+                ErrorView(message: errorMessage) {
+                    Task { await store.load() }
+                }
             } else {
                 List {
+                    if let errorMessage = store.errorMessage {
+                        Section {
+                            HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
+                                Text(errorMessage)
+                                    .font(.caption)
+                                    .foregroundStyle(SemanticColors.danger)
+                                Spacer()
+                                Button(t("commonRetry", "Retry")) {
+                                    Task { await store.load() }
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                        }
+                    }
+
                     Section(t("securityGatewayOverviewTitle", "Gateway Status")) {
                         InfoLine(
                             label: t("panelSslTitle", "Panel TLS"),
-                            value: store.state.panelTlsEnabled
-                                ? t("systemSettingsEnabled", "Enabled")
-                                : t("systemSettingsDisabled", "Disabled")
+                            value: store.errorMessage != nil
+                                ? "--"
+                                : (store.state.panelTlsEnabled
+                                    ? t("systemSettingsEnabled", "Enabled")
+                                    : t("systemSettingsDisabled", "Disabled"))
                         )
                         InfoLine(
                             label: t("openrestyPageTitle", "OpenResty"),
-                            value: store.state.openRestyRunning
-                                ? t("statusRunning", "Running")
-                                : t("statusStopped", "Stopped")
+                            value: store.errorMessage != nil
+                                ? "--"
+                                : (store.state.openRestyRunning
+                                    ? t("statusRunning", "Running")
+                                    : t("statusStopped", "Stopped"))
                         )
                         InfoLine(
                             label: t("securityGatewayExpiringCerts", "Expiring Certificates"),
-                            value: "\(store.state.expiringCertificateCount)"
+                            value: store.errorMessage != nil ? "--" : "\(store.state.expiringCertificateCount)"
                         )
                     }
 
@@ -70,11 +94,11 @@ public struct SecurityGatewayView: View {
                             ForEach(store.state.risks) { risk in
                                 VStack(alignment: .leading, spacing: SemanticColors.spacingXs) {
                                     HStack {
-                                        Text(risk.title).font(.subheadline.weight(.medium))
+                                        Text(localizedRiskTitle(risk.title)).font(.subheadline.weight(.medium))
                                         Spacer()
                                         StatusBadge(text: risk.level, color: StatusPalette.serviceStatus(risk.level))
                                     }
-                                    Text(risk.message).font(.caption).foregroundStyle(.secondary)
+                                    Text(localizedRiskMessage(risk)).font(.caption).foregroundStyle(.secondary)
                                 }
                                 .padding(.vertical, SemanticColors.spacingXs / 2)
                             }
@@ -103,12 +127,6 @@ public struct SecurityGatewayView: View {
                             }
                             .disabled(store.isRollingBack)
                             .accessibilityLabel(t("securityGatewayRollbackAction", "Rollback Latest Snapshot"))
-                        }
-                    }
-
-                    if let errorMessage = store.errorMessage {
-                        Section {
-                            Text(errorMessage).font(.caption).foregroundStyle(SemanticColors.danger)
                         }
                     }
                 }
@@ -152,6 +170,30 @@ public struct SecurityGatewayView: View {
         .operationNotice(notice)
         .task { await store.load() }
     }
+
+    private func localizedRiskTitle(_ raw: String) -> String {
+        switch raw {
+        case "Panel TLS expired":
+            return t("securityGatewayRiskPanelTlsExpiredTitle", raw)
+        case "Website certificates expiring":
+            return t("securityGatewayRiskWebsiteCertsExpiringTitle", raw)
+        case "OpenResty status unavailable":
+            return t("securityGatewayRiskOpenRestyUnavailableTitle", raw)
+        default:
+            return raw
+        }
+    }
+
+    private func localizedRiskMessage(_ risk: SecurityRiskNotice) -> String {
+        switch risk.title {
+        case "Panel TLS expired":
+            return t("securityGatewayRiskPanelTlsExpiredMessage", risk.message)
+        case "OpenResty status unavailable":
+            return t("securityGatewayRiskOpenRestyUnavailableMessage", risk.message)
+        default:
+            return risk.message
+        }
+    }
 }
 
 // MARK: - 主机诊断视图
@@ -168,7 +210,7 @@ public struct HostDiagnosticsView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {
@@ -299,7 +341,7 @@ public struct CommandsAndScriptsView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {
@@ -421,6 +463,20 @@ public struct CommandsAndScriptsView: View {
             EmptyStateView(icon: "text.badge.plus", message: t("commandEmptyTitle", "No commands"))
         } else {
             List {
+                if let errorMessage = commandsStore.errorMessage {
+                    Section {
+                        HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
+                            Text(errorMessage)
+                                .font(.caption)
+                                .foregroundStyle(SemanticColors.danger)
+                            Spacer()
+                            Button(t("commonRetry", "Retry")) {
+                                Task { await commandsStore.load() }
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                }
                 ForEach(commandsStore.commands) { item in
                     HStack(spacing: SemanticColors.spacingMd) {
                         VStack(alignment: .leading, spacing: SemanticColors.spacingXs / 2) {
@@ -478,6 +534,20 @@ public struct CommandsAndScriptsView: View {
             EmptyStateView(icon: "scroll", message: t("scriptLibraryEmptyTitle", "No scripts"))
         } else {
             List {
+                if let errorMessage = scriptsStore.errorMessage {
+                    Section {
+                        HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
+                            Text(errorMessage)
+                                .font(.caption)
+                                .foregroundStyle(SemanticColors.danger)
+                            Spacer()
+                            Button(t("commonRetry", "Retry")) {
+                                Task { await scriptsStore.load() }
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                }
                 ForEach(scriptsStore.scripts) { script in
                     HStack(spacing: SemanticColors.spacingMd) {
                         VStack(alignment: .leading, spacing: SemanticColors.spacingXs / 2) {
@@ -600,7 +670,7 @@ public struct AppLockAndMfaView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {
@@ -661,7 +731,7 @@ public struct AppLockAndMfaView: View {
                         )
                     ) {
                         ForEach(relockOptions, id: \.self) { minutes in
-                            Text(minutes == 0 ? t("appLockImmediately", "Immediately") : "\(minutes) min").tag(minutes)
+                            Text(minutes == 0 ? t("appLockImmediately", "Immediately") : "\(minutes) \(t("commonMinutesShort", "min"))").tag(minutes)
                         }
                     }
                 }
@@ -748,7 +818,7 @@ public struct AppUpdateCheckView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {
@@ -837,7 +907,7 @@ public struct ApiProbeView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {

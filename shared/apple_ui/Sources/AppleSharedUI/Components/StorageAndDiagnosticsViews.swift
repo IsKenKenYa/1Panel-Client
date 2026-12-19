@@ -78,7 +78,7 @@ public struct StorageTransparencyView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {
@@ -230,7 +230,7 @@ public struct StorageTransparencyView: View {
                 Button(role: .destructive) {
                     pendingAction = .diagnosticLogs
                 } label: {
-                    Label(t("storageClearLogsAction", "Clear Diagnostic Logs"), systemImage: "doc.badge.minus")
+                    Label(t("storageClearLogsAction", "Clear Diagnostic Logs"), systemImage: "trash")
                 }
                 .disabled(store.isMutating)
                 .accessibilityLabel(t("storageClearLogsAction", "Clear Diagnostic Logs"))
@@ -346,7 +346,7 @@ public struct SanitizedDiagnosticsView: View {
     }
 
     private func t(_ key: String, _ fallback: String) -> String {
-        translations?.get(key, fallback: fallback) ?? fallback
+        AppleBilingualStrings.resolve(key, fallback: fallback, using: translations)
     }
 
     public var body: some View {

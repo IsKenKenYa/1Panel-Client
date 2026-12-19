@@ -114,21 +114,6 @@ struct SettingsView: View {
                 NavigationLink(value: SettingsPageRoute.appUpdate) {
                     Label(translations.get("appUpdateCheck", fallback: "Check for updates"), systemImage: "arrow.triangle.2.circlepath")
                 }
-                Button {
-                    viewModel.checkForUpdates()
-                } label: {
-                    HStack {
-                        Text(translations.get("appUpdateQuickCheck",
-                                              fallback: "Quick Update Check"))
-                        Spacer()
-                        if viewModel.isCheckingUpdate {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "arrow.up.right.circle")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
                 NavigationLink(value: SettingsPageRoute.sanitizedDiagnostics) {
                     Label(translations.get("sanitizedDiagTitle", fallback: "Diagnostic Export"), systemImage: "checkmark.shield")
                 }
@@ -165,32 +150,11 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Button {
-                    viewModel.openIssues()
-                } label: {
-                    HStack {
-                        Text(translations.get("settingsFeedback", fallback: "Feedback"))
-                        Spacer()
-                        Image(systemName: "arrow.up.right.square")
-                            .foregroundStyle(.secondary)
-                    }
-                }
             }
         }
         .navigationTitle(translations.get("navSettings", fallback: "Settings"))
         .onAppear {
             applyLaunchHook()
-        }
-        .alert(
-            translations.get("appUpdateCheck", fallback: "Check for updates"),
-            isPresented: Binding(
-                get: { viewModel.updateMessage != nil },
-                set: { if !$0 { viewModel.updateMessage = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(viewModel.updateMessage ?? "")
         }
     }
 
