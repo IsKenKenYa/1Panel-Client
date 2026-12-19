@@ -303,6 +303,11 @@ class AppRepository {
     await _invalidate();
   }
 
+  Future<void> syncAppStore({String? taskID}) async {
+    await (await _ensureApi()).syncAppStore(taskID: taskID);
+    await _invalidate();
+  }
+
   Future<Response<List<int>>> getAppIcon(String appKey) async {
     final api = await _ensureApi();
     return api.getAppIcon(appKey);

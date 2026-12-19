@@ -831,19 +831,63 @@ class FileV2Api {
 
   // ==================== New file endpoints (R5 API adaptation) ====================
 
-  /// Create file share link.
-  Future<Response<Map<String, dynamic>>> createShare(
-      Map<String, dynamic> request) async {
+  /// 解析文件分享真实目标路径（POST /files/share/resolve）。
+  Future<Response<String>> resolveShareTarget(String path) async {
     final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/files/share/create'),
-      data: request,
+      ApiConstants.buildApiPath('/files/share/resolve'),
+      data: <String, dynamic>{'path': path},
     );
-    return Response<Map<String, dynamic>>(
-      data: ApiResponseParser.asMap(response.data),
+    final map = ApiResponseParser.asMap(response.data, fallbackToRootMap: true);
+    return Response<String>(
+      data: map['targetPath']?.toString() ?? '',
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
     );
+  }
+
+  /// Create file share link.
+  Future<Response<Map<String, dynamic>>> createShare(
+      Map<String, dynamic> request) async {
+    try {
+      final response = await _client.post<Map<String, dynamic>>(
+        ApiConstants.buildApiPath('/files/share/create'),
+        data: request,
+      );
+      return Response<Map<String, dynamic>>(
+        data: ApiResponseParser.asMap(response.data),
+        statusCode: response.statusCode,
+        statusMessage: response.statusMessage,
+        requestOptions: response.requestOptions,
+      );
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 400) {
+        final detail = _extractBadRequestDetail(error.response?.data);
+        throw DioException(
+          requestOptions: error.requestOptions,
+          response: error.response,
+          type: error.type,
+          error: detail.isNotEmpty ? detail : error.error,
+          message: detail.isNotEmpty ? detail : error.message,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  String _extractBadRequestDetail(dynamic data) {
+    if (data is Map) {
+      final msg = data['message']?.toString().trim() ?? '';
+      final err = data['err']?.toString().trim() ?? '';
+      final code = data['code']?.toString().trim() ?? '';
+      final parts = <String>[
+        if (code.isNotEmpty) code,
+        if (msg.isNotEmpty && msg != code) msg,
+        if (err.isNotEmpty && err != msg) err,
+      ];
+      return parts.join(': ');
+    }
+    return data?.toString().trim() ?? '';
   }
 
   /// Delete file share link.

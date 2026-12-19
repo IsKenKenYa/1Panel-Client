@@ -58,6 +58,7 @@ class CronjobOperateRequest extends Equatable {
     this.retryTimes = 0,
     this.timeout = 3600,
     this.ignoreErr = false,
+    this.compressType = '',
     this.secret = '',
     this.args = '',
     this.alertCount = 0,
@@ -94,6 +95,7 @@ class CronjobOperateRequest extends Equatable {
   final int retryTimes;
   final int timeout;
   final bool ignoreErr;
+  final String compressType;
   final String secret;
   final String args;
   final int alertCount;
@@ -130,6 +132,7 @@ class CronjobOperateRequest extends Equatable {
         'retryTimes': retryTimes,
         'timeout': timeout,
         'ignoreErr': ignoreErr,
+        if (compressType.isNotEmpty) 'compressType': compressType,
         'secret': secret,
         'args': args,
         'alertCount': alertCount,
@@ -168,6 +171,7 @@ class CronjobOperateRequest extends Equatable {
         retryTimes,
         timeout,
         ignoreErr,
+        compressType,
         secret,
         args,
         alertCount,

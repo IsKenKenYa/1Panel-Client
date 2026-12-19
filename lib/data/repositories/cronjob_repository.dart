@@ -190,4 +190,11 @@ class CronjobRepository {
     final api = await _ensureApi();
     return (await api.loadCronjobInfo(id)).data;
   }
+
+  /// 获取服务端计划任务能力探测信息（GET /cronjobs/capabilities）。
+  Future<CronjobCapabilities> getCapabilities() async {
+    final api = await _ensureApi();
+    final response = await api.getCapabilities();
+    return response.data ?? const CronjobCapabilities();
+  }
 }

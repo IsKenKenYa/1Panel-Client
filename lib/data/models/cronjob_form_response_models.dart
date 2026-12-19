@@ -35,6 +35,7 @@ class CronjobOperateResponse extends Equatable {
     this.timeout = 3600,
     this.ignoreErr = false,
     this.status = '',
+    this.compressType = '',
     this.secret = '',
     this.args = '',
     this.alertCount = 0,
@@ -74,6 +75,7 @@ class CronjobOperateResponse extends Equatable {
   final int timeout;
   final bool ignoreErr;
   final String status;
+  final String compressType;
   final String secret;
   final String args;
   final int alertCount;
@@ -120,6 +122,7 @@ class CronjobOperateResponse extends Equatable {
       timeout: json['timeout'] as int? ?? 3600,
       ignoreErr: json['ignoreErr'] as bool? ?? false,
       status: json['status'] as String? ?? '',
+      compressType: json['compressType'] as String? ?? '',
       secret: json['secret'] as String? ?? '',
       args: json['args'] as String? ?? '',
       alertCount: json['alertCount'] as int? ?? 0,
@@ -164,6 +167,7 @@ class CronjobOperateResponse extends Equatable {
         timeout,
         ignoreErr,
         status,
+        compressType,
         secret,
         args,
         alertCount,
@@ -200,6 +204,7 @@ class CronjobTransItem extends Equatable {
     this.timeout = 3600,
     this.ignoreErr = false,
     this.snapshotRule = const CronjobSnapshotTransHelper(),
+    this.compressType = '',
     this.secret = '',
     this.args = '',
     this.sourceAccounts = const <String>[],
@@ -234,6 +239,7 @@ class CronjobTransItem extends Equatable {
   final int timeout;
   final bool ignoreErr;
   final CronjobSnapshotTransHelper snapshotRule;
+  final String compressType;
   final String secret;
   final String args;
   final List<String> sourceAccounts;
@@ -280,6 +286,7 @@ class CronjobTransItem extends Equatable {
         json['snapshotRule'] as Map<String, dynamic>? ??
             const <String, dynamic>{},
       ),
+      compressType: json['compressType'] as String? ?? '',
       secret: json['secret'] as String? ?? '',
       args: json['args'] as String? ?? '',
       sourceAccounts:
@@ -319,6 +326,7 @@ class CronjobTransItem extends Equatable {
         'timeout': timeout,
         'ignoreErr': ignoreErr,
         'snapshotRule': snapshotRule.toJson(),
+        if (compressType.isNotEmpty) 'compressType': compressType,
         'secret': secret,
         'args': args,
         'sourceAccounts': sourceAccounts,
@@ -355,6 +363,7 @@ class CronjobTransItem extends Equatable {
         timeout,
         ignoreErr,
         snapshotRule,
+        compressType,
         secret,
         args,
         sourceAccounts,
@@ -387,4 +396,51 @@ class CronjobExportRequest extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[ids];
+}
+
+/// 计划任务导入结果（1Panel v2.6.1 `POST /cronjobs/import` 返回 `{ "warnings": [...] }`）。
+class CronjobImportResult extends Equatable {
+  const CronjobImportResult({this.warnings = const <String>[]});
+
+  final List<String> warnings;
+
+  factory CronjobImportResult.fromJson(Map<String, dynamic> json) {
+    final raw = json['warnings'];
+    return CronjobImportResult(
+      warnings: raw is List
+          ? raw
+              .map((dynamic item) => item.toString().trim())
+              .where((item) => item.isNotEmpty)
+              .toList(growable: false)
+          : const <String>[],
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'warnings': warnings,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[warnings];
+}
+
+/// 计划任务能力探测响应（1Panel v2.6.1 `GET /cronjobs/capabilities`）。
+class CronjobCapabilities extends Equatable {
+  const CronjobCapabilities({this.websiteSelectionVersion = 1});
+
+  final int websiteSelectionVersion;
+
+  factory CronjobCapabilities.fromJson(Map<String, dynamic> json) {
+    return CronjobCapabilities(
+      websiteSelectionVersion:
+          (json['websiteSelectionVersion'] as num?)?.toInt() ?? 1,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'websiteSelectionVersion': websiteSelectionVersion,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[websiteSelectionVersion];
 }

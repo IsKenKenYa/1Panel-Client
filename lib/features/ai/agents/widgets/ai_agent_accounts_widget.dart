@@ -147,9 +147,21 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                               ),
                               itemBuilder: (context, index) {
                                 final item = provider.accounts[index];
-                                final verifiedColor = item.verified
+                                final statusLower = item.status.toLowerCase();
+                                final isVerified = item.isVerified;
+                                final verifiedColor = isVerified
                                     ? AppDesignTokens.success
-                                    : AppDesignTokens.warning;
+                                    : statusLower == 'failed'
+                                        ? scheme.error
+                                        : AppDesignTokens.warning;
+                                final statusLabel = switch (statusLower) {
+                                  'success' => l10n.aiAgentsVerified,
+                                  'failed' => l10n.commonError,
+                                  'pending' || 'waiting' => item.status,
+                                  _ => isVerified
+                                      ? l10n.aiAgentsVerified
+                                      : l10n.aiAgentsUnverified,
+                                };
                                 return ExpressiveRow(
                                   leadingIcon: Icons.vpn_key_outlined,
                                   title: item.name,
@@ -158,17 +170,20 @@ class _AIAgentAccountsWidgetState extends State<AIAgentAccountsWidget> {
                                   trailing: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      StatusLabelWidget(
-                                        label: item.verified
-                                            ? l10n.aiAgentsVerified
-                                            : l10n.aiAgentsUnverified,
-                                        color: verifiedColor,
-                                        backgroundColor: verifiedColor
-                                            .withValues(alpha: 0.12),
-                                        radius: 999,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
+                                      Tooltip(
+                                        message: item.verifyError.isNotEmpty
+                                            ? item.verifyError
+                                            : statusLabel,
+                                        child: StatusLabelWidget(
+                                          label: statusLabel,
+                                          color: verifiedColor,
+                                          backgroundColor: verifiedColor
+                                              .withValues(alpha: 0.12),
+                                          radius: 999,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 3,
+                                          ),
                                         ),
                                       ),
                                       PopupMenuButton<String>(

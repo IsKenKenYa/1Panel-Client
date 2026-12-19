@@ -9,6 +9,8 @@ class HostOperate extends Equatable {
     required this.port,
     required this.user,
     required this.authMode,
+    this.configurePasswordless = false,
+    this.bootstrapAuth,
     this.password,
     this.privateKey,
     this.passPhrase,
@@ -23,6 +25,8 @@ class HostOperate extends Equatable {
   final int port;
   final String user;
   final String authMode;
+  final bool configurePasswordless;
+  final String? bootstrapAuth;
   final String? password;
   final String? privateKey;
   final String? passPhrase;
@@ -37,6 +41,8 @@ class HostOperate extends Equatable {
     int? port,
     String? user,
     String? authMode,
+    bool? configurePasswordless,
+    String? bootstrapAuth,
     String? password,
     String? privateKey,
     String? passPhrase,
@@ -51,6 +57,9 @@ class HostOperate extends Equatable {
       port: port ?? this.port,
       user: user ?? this.user,
       authMode: authMode ?? this.authMode,
+      configurePasswordless:
+          configurePasswordless ?? this.configurePasswordless,
+      bootstrapAuth: bootstrapAuth ?? this.bootstrapAuth,
       password: password ?? this.password,
       privateKey: privateKey ?? this.privateKey,
       passPhrase: passPhrase ?? this.passPhrase,
@@ -60,6 +69,13 @@ class HostOperate extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
+    if (configurePasswordless &&
+        bootstrapAuth != 'password' &&
+        bootstrapAuth != 'key') {
+      throw ArgumentError(
+        'bootstrapAuth must be "password" or "key" when configurePasswordless is true',
+      );
+    }
     return <String, dynamic>{
       if (id != null) 'id': id,
       'name': name,
@@ -68,6 +84,9 @@ class HostOperate extends Equatable {
       'port': port,
       'user': user,
       'authMode': authMode,
+      'configurePasswordless': configurePasswordless,
+      if (configurePasswordless && bootstrapAuth != null)
+        'bootstrapAuth': bootstrapAuth,
       'password': password,
       'privateKey': privateKey,
       'passPhrase': passPhrase,
@@ -85,6 +104,8 @@ class HostOperate extends Equatable {
       port: json['port'] as int? ?? 22,
       user: json['user'] as String? ?? '',
       authMode: json['authMode'] as String? ?? 'password',
+      configurePasswordless: json['configurePasswordless'] as bool? ?? false,
+      bootstrapAuth: json['bootstrapAuth'] as String?,
       password: json['password'] as String?,
       privateKey: json['privateKey'] as String?,
       passPhrase: json['passPhrase'] as String?,
@@ -102,6 +123,8 @@ class HostOperate extends Equatable {
         port,
         user,
         authMode,
+        configurePasswordless,
+        bootstrapAuth,
         password,
         privateKey,
         passPhrase,
@@ -116,6 +139,8 @@ class HostConnTest extends Equatable {
     required this.port,
     required this.user,
     required this.authMode,
+    this.configurePasswordless = false,
+    this.bootstrapAuth,
     this.password,
     this.privateKey,
     this.passPhrase,
@@ -125,6 +150,8 @@ class HostConnTest extends Equatable {
   final int port;
   final String user;
   final String authMode;
+  final bool configurePasswordless;
+  final String? bootstrapAuth;
   final String? password;
   final String? privateKey;
   final String? passPhrase;
@@ -134,6 +161,8 @@ class HostConnTest extends Equatable {
     int? port,
     String? user,
     String? authMode,
+    bool? configurePasswordless,
+    String? bootstrapAuth,
     String? password,
     String? privateKey,
     String? passPhrase,
@@ -143,6 +172,9 @@ class HostConnTest extends Equatable {
       port: port ?? this.port,
       user: user ?? this.user,
       authMode: authMode ?? this.authMode,
+      configurePasswordless:
+          configurePasswordless ?? this.configurePasswordless,
+      bootstrapAuth: bootstrapAuth ?? this.bootstrapAuth,
       password: password ?? this.password,
       privateKey: privateKey ?? this.privateKey,
       passPhrase: passPhrase ?? this.passPhrase,
@@ -150,11 +182,21 @@ class HostConnTest extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
+    if (configurePasswordless &&
+        bootstrapAuth != 'password' &&
+        bootstrapAuth != 'key') {
+      throw ArgumentError(
+        'bootstrapAuth must be "password" or "key" when configurePasswordless is true',
+      );
+    }
     return <String, dynamic>{
       'addr': addr,
       'port': port,
       'user': user,
       'authMode': authMode,
+      'configurePasswordless': configurePasswordless,
+      if (configurePasswordless && bootstrapAuth != null)
+        'bootstrapAuth': bootstrapAuth,
       'password': password,
       'privateKey': privateKey,
       'passPhrase': passPhrase,
@@ -167,6 +209,8 @@ class HostConnTest extends Equatable {
         port,
         user,
         authMode,
+        configurePasswordless,
+        bootstrapAuth,
         password,
         privateKey,
         passPhrase,
@@ -179,12 +223,18 @@ class HostSearchRequest extends Equatable {
     this.pageSize = 20,
     this.groupID,
     this.info,
+    this.orderBy,
+    this.order,
+    this.userFilter,
   });
 
   final int page;
   final int pageSize;
   final int? groupID;
   final String? info;
+  final String? orderBy;
+  final String? order;
+  final String? userFilter;
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -192,11 +242,16 @@ class HostSearchRequest extends Equatable {
       'pageSize': pageSize,
       'groupID': groupID ?? 0,
       'info': info,
+      if (orderBy != null && orderBy!.isNotEmpty) 'orderBy': orderBy,
+      if (order != null && order!.isNotEmpty) 'order': order,
+      if (userFilter != null && userFilter!.isNotEmpty)
+        'userFilter': userFilter,
     };
   }
 
   @override
-  List<Object?> get props => <Object?>[page, pageSize, groupID, info];
+  List<Object?> get props =>
+      <Object?>[page, pageSize, groupID, info, orderBy, order, userFilter];
 }
 
 class HostGroupChange extends Equatable {

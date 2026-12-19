@@ -116,10 +116,47 @@ class _HostAssetFormPageState extends State<HostAssetFormPage> {
                   privateKeyController: _privateKeyController,
                   passPhraseController: _passPhraseController,
                   authMode: provider.draft.authMode,
+                  configurePasswordless: provider.draft.configurePasswordless,
+                  bootstrapAuth: provider.draft.bootstrapAuth,
                   rememberPassword: provider.draft.rememberPassword,
                   onUserChanged: (value) => provider.updateAuth(user: value),
                   onAuthModeChanged: (value) => provider.updateAuth(
                     authMode: value,
+                    configurePasswordless:
+                        value == 'passwordless'
+                            ? provider.draft.configurePasswordless
+                            : false,
+                    password: value == 'password' ||
+                            (value == 'passwordless' &&
+                                provider.draft.configurePasswordless &&
+                                provider.draft.bootstrapAuth != 'key')
+                        ? _passwordController.text
+                        : '',
+                    privateKey: value == 'key' ||
+                            (value == 'passwordless' &&
+                                provider.draft.configurePasswordless &&
+                                provider.draft.bootstrapAuth == 'key')
+                        ? _privateKeyController.text
+                        : '',
+                    passPhrase: value == 'key' ||
+                            (value == 'passwordless' &&
+                                provider.draft.configurePasswordless &&
+                                provider.draft.bootstrapAuth == 'key')
+                        ? _passPhraseController.text
+                        : '',
+                  ),
+                  onConfigurePasswordlessChanged: (value) =>
+                      provider.updateAuth(
+                    configurePasswordless: value,
+                    bootstrapAuth: value
+                        ? (provider.draft.bootstrapAuth ?? 'password')
+                        : null,
+                    password: value ? _passwordController.text : '',
+                    privateKey: value ? _privateKeyController.text : '',
+                    passPhrase: value ? _passPhraseController.text : '',
+                  ),
+                  onBootstrapAuthChanged: (value) => provider.updateAuth(
+                    bootstrapAuth: value,
                     password:
                         value == 'password' ? _passwordController.text : '',
                     privateKey:

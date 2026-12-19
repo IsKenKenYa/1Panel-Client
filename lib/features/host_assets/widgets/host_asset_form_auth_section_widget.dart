@@ -9,9 +9,13 @@ class HostAssetFormAuthSectionWidget extends StatelessWidget {
     required this.privateKeyController,
     required this.passPhraseController,
     required this.authMode,
+    this.configurePasswordless = false,
+    this.bootstrapAuth,
     required this.rememberPassword,
     required this.onUserChanged,
     required this.onAuthModeChanged,
+    this.onConfigurePasswordlessChanged,
+    this.onBootstrapAuthChanged,
     required this.onPasswordChanged,
     required this.onPrivateKeyChanged,
     required this.onPassPhraseChanged,
@@ -23,9 +27,13 @@ class HostAssetFormAuthSectionWidget extends StatelessWidget {
   final TextEditingController privateKeyController;
   final TextEditingController passPhraseController;
   final String authMode;
+  final bool configurePasswordless;
+  final String? bootstrapAuth;
   final bool rememberPassword;
   final ValueChanged<String> onUserChanged;
   final ValueChanged<String> onAuthModeChanged;
+  final ValueChanged<bool>? onConfigurePasswordlessChanged;
+  final ValueChanged<String>? onBootstrapAuthChanged;
   final ValueChanged<String> onPasswordChanged;
   final ValueChanged<String> onPrivateKeyChanged;
   final ValueChanged<String> onPassPhraseChanged;
@@ -34,6 +42,16 @@ class HostAssetFormAuthSectionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final effectiveBootstrap =
+        (bootstrapAuth == 'key') ? 'key' : 'password';
+    final showPassword = authMode == 'password' ||
+        (authMode == 'passwordless' &&
+            configurePasswordless &&
+            effectiveBootstrap == 'password');
+    final showKey = authMode == 'key' ||
+        (authMode == 'passwordless' &&
+            configurePasswordless &&
+            effectiveBootstrap == 'key');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -55,14 +73,46 @@ class HostAssetFormAuthSectionWidget extends StatelessWidget {
               value: 'key',
               label: Text(l10n.hostAssetsKeyMode),
             ),
+            const ButtonSegment<String>(
+              value: 'passwordless',
+              label: Text('免密登录'),
+            ),
           ],
           selected: <String>{authMode},
           onSelectionChanged: (selection) {
             onAuthModeChanged(selection.first);
           },
         ),
+        if (authMode == 'passwordless') ...<Widget>[
+          const SizedBox(height: 12),
+          SwitchListTile(
+            value: configurePasswordless,
+            onChanged: onConfigurePasswordlessChanged,
+            title: const Text('自动配置免密登录'),
+            contentPadding: EdgeInsets.zero,
+          ),
+          if (configurePasswordless) ...<Widget>[
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              segments: <ButtonSegment<String>>[
+                ButtonSegment<String>(
+                  value: 'password',
+                  label: Text(l10n.hostAssetsPasswordMode),
+                ),
+                ButtonSegment<String>(
+                  value: 'key',
+                  label: Text(l10n.hostAssetsKeyMode),
+                ),
+              ],
+              selected: <String>{effectiveBootstrap},
+              onSelectionChanged: (selection) {
+                onBootstrapAuthChanged?.call(selection.first);
+              },
+            ),
+          ],
+        ],
         const SizedBox(height: 12),
-        if (authMode == 'password')
+        if (showPassword)
           TextField(
             controller: passwordController,
             onChanged: onPasswordChanged,
@@ -71,7 +121,7 @@ class HostAssetFormAuthSectionWidget extends StatelessWidget {
               labelText: l10n.hostAssetsPasswordLabel,
             ),
           ),
-        if (authMode == 'key') ...<Widget>[
+        if (showKey) ...<Widget>[
           TextField(
             controller: privateKeyController,
             onChanged: onPrivateKeyChanged,

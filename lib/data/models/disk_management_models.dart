@@ -262,3 +262,23 @@ class DiskUnmountRequest extends Equatable {
   @override
   List<Object?> get props => <Object?>[mountPoint];
 }
+
+/// 磁盘分区依赖检查响应（GET /hosts/disks/dependencies）。
+class PartitionDependencies extends Equatable {
+  const PartitionDependencies({this.installed = false});
+
+  final bool installed;
+
+  factory PartitionDependencies.fromJson(Map<String, dynamic> json) {
+    return PartitionDependencies(
+      installed: json['installed'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'installed': installed,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[installed];
+}

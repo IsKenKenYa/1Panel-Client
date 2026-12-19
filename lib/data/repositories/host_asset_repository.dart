@@ -149,6 +149,18 @@ class HostAssetRepository {
     return response.data ?? const <String, dynamic>{};
   }
 
+  Future<List<String>> listHostUsers() async {
+    final api = await _ensureApi();
+    final response = await api.listHostUsers();
+    return response.data ?? const <String>[];
+  }
+
+  Future<bool> hasPartitionDependencies() async {
+    final api = await _ensureApi();
+    final response = await api.getPartitionDependencies();
+    return response.data?.installed ?? false;
+  }
+
   HostOperate _encodeOperate(HostOperate request) {
     final encodedPassword = request.password?.isNotEmpty == true
         ? _encode(request.password!)

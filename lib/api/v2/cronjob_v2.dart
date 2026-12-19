@@ -175,10 +175,37 @@ class CronjobV2Api {
     );
   }
 
-  Future<Response<void>> importCronjobs(CronjobImportRequest request) {
-    return _client.post<void>(
+  /// 获取计划任务能力版本（GET /cronjobs/capabilities）。
+  Future<Response<CronjobCapabilities>> getCapabilities() async {
+    final response = await _client.get<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/cronjobs/capabilities'),
+    );
+    return Response<CronjobCapabilities>(
+      data: CronjobCapabilities.fromJson(
+        ApiResponseParser.asMap(response.data),
+      ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  Future<Response<CronjobImportResult>> importCronjobs(
+    CronjobImportRequest request,
+  ) async {
+    final response = await _client.post<dynamic>(
       ApiConstants.buildApiPath('/cronjobs/import'),
       data: request.toJson(),
+    );
+    final payload = response.data;
+    final map = payload is Map
+        ? ApiResponseParser.asMap(payload, fallbackToRootMap: true)
+        : const <String, dynamic>{};
+    return Response<CronjobImportResult>(
+      data: CronjobImportResult.fromJson(map),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
     );
   }
 

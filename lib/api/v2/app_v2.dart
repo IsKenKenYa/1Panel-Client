@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:uuid/uuid.dart';
 import '../../core/network/api_timeout_policy.dart';
 import '../../core/network/dio_client.dart';
 import '../../data/models/app_models.dart';
@@ -556,6 +557,20 @@ class AppV2Api {
     await _client.post(
       ApiConstants.buildApiPath('/apps/sync/remote'),
       data: {},
+    );
+  }
+
+  /// 统一同步应用商店（1Panel v2.6.1 `POST /apps/sync/store`）。
+  ///
+  /// 服务端校验 `taskID` 为必填 UUID。未传时自动生成 v4 UUID。
+  Future<void> syncAppStore({String? taskID}) async {
+    final resolvedTaskId =
+        (taskID != null && taskID.trim().isNotEmpty)
+            ? taskID.trim()
+            : const Uuid().v4();
+    await _client.post(
+      ApiConstants.buildApiPath('/apps/sync/store'),
+      data: <String, dynamic>{'taskID': resolvedTaskId},
     );
   }
 

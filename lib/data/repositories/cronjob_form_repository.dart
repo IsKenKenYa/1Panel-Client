@@ -126,10 +126,18 @@ class CronjobFormRepository {
     await _invalidate();
   }
 
-  Future<void> importCronjobs(List<CronjobTransItem> items) async {
+  Future<CronjobCapabilities> getCapabilities() async {
     final api = await _ensureCronjobApi();
-    await api.importCronjobs(CronjobImportRequest(cronjobs: items));
+    final response = await api.getCapabilities();
+    return response.data ?? const CronjobCapabilities();
+  }
+
+  Future<CronjobImportResult> importCronjobs(List<CronjobTransItem> items) async {
+    final api = await _ensureCronjobApi();
+    final response =
+        await api.importCronjobs(CronjobImportRequest(cronjobs: items));
     await _invalidate();
+    return response.data ?? const CronjobImportResult();
   }
 
   Future<List<int>> exportCronjobs(List<int> ids) async {

@@ -96,19 +96,33 @@ class HostAssetFormProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
   void updateAuth({
     String? user,
     String? authMode,
+    bool? configurePasswordless,
+    String? bootstrapAuth,
     String? password,
     String? privateKey,
     String? passPhrase,
     bool? rememberPassword,
   }) {
     final nextAuthMode = authMode ?? _draft.authMode;
+    final nextConfigurePasswordless = nextAuthMode == 'passwordless'
+        ? (configurePasswordless ?? _draft.configurePasswordless)
+        : false;
+    final nextBootstrapAuth = nextConfigurePasswordless
+        ? (bootstrapAuth ?? _draft.bootstrapAuth ?? 'password')
+        : null;
+    final usesPassword = nextAuthMode == 'password' ||
+        (nextConfigurePasswordless && nextBootstrapAuth == 'password');
+    final usesKey = nextAuthMode == 'key' ||
+        (nextConfigurePasswordless && nextBootstrapAuth == 'key');
     final previous = _draft;
     _draft = _draft.copyWith(
       user: user,
       authMode: nextAuthMode,
-      password: nextAuthMode == 'password' ? password : '',
-      privateKey: nextAuthMode == 'key' ? privateKey : '',
-      passPhrase: nextAuthMode == 'key' ? passPhrase : '',
+      configurePasswordless: nextConfigurePasswordless,
+      bootstrapAuth: nextBootstrapAuth,
+      password: usesPassword ? password : '',
+      privateKey: usesKey ? privateKey : '',
+      passPhrase: usesKey ? passPhrase : '',
       rememberPassword: rememberPassword,
     );
     _resetVerificationIfNeeded(
@@ -124,15 +138,22 @@ class HostAssetFormProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
     _testMessage = null;
     notifyListeners();
     try {
+      final usesPassword = _draft.authMode == 'password' ||
+          (_draft.configurePasswordless && _draft.bootstrapAuth == 'password');
+      final usesKey = _draft.authMode == 'key' ||
+          (_draft.configurePasswordless && _draft.bootstrapAuth == 'key');
       final success = await _service.testHostByInfo(
         HostConnTest(
           addr: _draft.addr,
           port: _draft.port,
           user: _draft.user,
           authMode: _draft.authMode,
-          password: _draft.authMode == 'password' ? _draft.password : null,
-          privateKey: _draft.authMode == 'key' ? _draft.privateKey : null,
-          passPhrase: _draft.authMode == 'key' ? _draft.passPhrase : null,
+          configurePasswordless: _draft.configurePasswordless,
+          bootstrapAuth:
+              _draft.configurePasswordless ? _draft.bootstrapAuth : null,
+          password: usesPassword ? _draft.password : null,
+          privateKey: usesKey ? _draft.privateKey : null,
+          passPhrase: usesKey ? _draft.passPhrase : null,
         ),
       );
       _isConnectionVerified = success;
@@ -196,6 +217,8 @@ class HostAssetFormProvider extends ChangeNotifier with SafeChangeNotifier, Asyn
         previous.port != current.port ||
         previous.user != current.user ||
         previous.authMode != current.authMode ||
+        previous.configurePasswordless != current.configurePasswordless ||
+        previous.bootstrapAuth != current.bootstrapAuth ||
         previous.password != current.password ||
         previous.privateKey != current.privateKey ||
         previous.passPhrase != current.passPhrase) {

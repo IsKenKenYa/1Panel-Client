@@ -4,6 +4,7 @@ import '../../core/config/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/network/network_exceptions.dart';
 import '../../data/models/common_models.dart';
+import '../../data/models/disk_management_models.dart';
 import '../../data/models/host_asset_models.dart';
 import '../../data/models/host_models.dart';
 import '../../data/models/host_tree_models.dart';
@@ -206,16 +207,72 @@ class HostV2Api {
   }
 
   Future<Response<bool>> testHostAssetByInfo(HostConnTest request) async {
+    try {
+      final response = await _client.post<Map<String, dynamic>>(
+        ApiConstants.buildApiPath('/hosts/test/byinfo'),
+        data: request.toJson(),
+      );
+      return Response<bool>(
+        data: ApiResponseParser.asPrimitive<bool>(response.data) ?? false,
+        statusCode: response.statusCode,
+        statusMessage: response.statusMessage,
+        requestOptions: response.requestOptions,
+      );
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 500) {
+        final message = _extractServerErrorMessage(error.response?.data);
+        throw ServerException(
+          message.isNotEmpty ? message : 'Host connection test failed',
+          statusCode: 500,
+          requestOptions: error.requestOptions,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  /// 获取主机用户名列表（POST /hosts/users）。
+  Future<Response<List<String>>> listHostUsers() async {
     final response = await _client.post<Map<String, dynamic>>(
-      ApiConstants.buildApiPath('/hosts/test/byinfo'),
-      data: request.toJson(),
+      ApiConstants.buildApiPath('/hosts/users'),
+      data: const <String, dynamic>{},
     );
-    return Response<bool>(
-      data: ApiResponseParser.asPrimitive<bool>(response.data) ?? false,
+    final rawItems = ApiResponseParser.asList(response.data);
+    return Response<List<String>>(
+      data: rawItems
+          .map((dynamic item) => item.toString())
+          .toList(growable: false),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       requestOptions: response.requestOptions,
     );
+  }
+
+  /// 检查磁盘分区工具依赖（GET /hosts/disks/dependencies）。
+  Future<Response<PartitionDependencies>> getPartitionDependencies() async {
+    final response = await _client.get<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/hosts/disks/dependencies'),
+    );
+    return Response<PartitionDependencies>(
+      data: PartitionDependencies.fromJson(
+        ApiResponseParser.asMap(response.data),
+      ),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
+    );
+  }
+
+  String _extractServerErrorMessage(dynamic data) {
+    if (data is Map) {
+      final msg = data['message']?.toString().trim() ?? '';
+      if (msg.isNotEmpty) return msg;
+      final err = data['err']?.toString().trim() ?? '';
+      if (err.isNotEmpty) return err;
+      final code = data['code']?.toString().trim() ?? '';
+      if (code.isNotEmpty) return code;
+    }
+    return data?.toString().trim() ?? '';
   }
 
   Future<Response<bool>> testHostById(int id) async {

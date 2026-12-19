@@ -126,7 +126,10 @@ class AgentsRepository {
   ) async {
     final api = await _getApi();
     await api.updateAgentAccountModel(
-      AgentAccountModelUpdateReq(accountId: accountId, model: model),
+      AgentAccountModelUpdateReq(
+        accountId: accountId,
+        models: <AgentAccountModel>[model],
+      ),
     );
   }
 

@@ -215,6 +215,13 @@ class ClamUpdateStatus extends Equatable {
 
 /// Clam基础信息响应
 class ClamBaseInfo extends Equatable {
+  final bool? canScan;
+  final String? version;
+  final bool? isActive;
+  final bool? isExist;
+  final String? freshVersion;
+  final bool? freshIsActive;
+  final bool? freshIsExist;
   final String? createdAt;
   final String? description;
   final int? id;
@@ -229,6 +236,13 @@ class ClamBaseInfo extends Equatable {
   final String? updatedAt;
 
   const ClamBaseInfo({
+    this.canScan,
+    this.version,
+    this.isActive,
+    this.isExist,
+    this.freshVersion,
+    this.freshIsActive,
+    this.freshIsExist,
     this.createdAt,
     this.description,
     this.id,
@@ -245,6 +259,13 @@ class ClamBaseInfo extends Equatable {
 
   factory ClamBaseInfo.fromJson(Map<String, dynamic> json) {
     return ClamBaseInfo(
+      canScan: json['canScan'] as bool?,
+      version: json['version'] as String?,
+      isActive: json['isActive'] as bool?,
+      isExist: json['isExist'] as bool?,
+      freshVersion: json['freshVersion'] as String?,
+      freshIsActive: json['freshIsActive'] as bool?,
+      freshIsExist: json['freshIsExist'] as bool?,
       createdAt: json['createdAt'] as String?,
       description: json['description'] as String?,
       id: json['id'] as int?,
@@ -262,6 +283,13 @@ class ClamBaseInfo extends Equatable {
 
   Map<String, dynamic> toJson() {
     return {
+      if (canScan != null) 'canScan': canScan,
+      if (version != null) 'version': version,
+      if (isActive != null) 'isActive': isActive,
+      if (isExist != null) 'isExist': isExist,
+      if (freshVersion != null) 'freshVersion': freshVersion,
+      if (freshIsActive != null) 'freshIsActive': freshIsActive,
+      if (freshIsExist != null) 'freshIsExist': freshIsExist,
       'createdAt': createdAt,
       'description': description,
       'id': id,
@@ -279,6 +307,13 @@ class ClamBaseInfo extends Equatable {
 
   @override
   List<Object?> get props => [
+        canScan,
+        version,
+        isActive,
+        isExist,
+        freshVersion,
+        freshIsActive,
+        freshIsExist,
         createdAt,
         description,
         id,

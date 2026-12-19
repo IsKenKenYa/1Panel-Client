@@ -82,6 +82,15 @@ class AIV2Api {
     );
   }
 
+  /// 更新 Ollama 模型描述（1Panel v2.6.1 新增）。
+  Future<Response<void>> updateOllamaModelDescription(
+      OllamaModelDescriptionUpdateReq request) async {
+    return await _client.post<void>(
+      ApiConstants.buildApiPath('/ai/ollama/model/description'),
+      data: request.toJson(),
+    );
+  }
+
   /// 创建Ollama模型
   ///
   /// 创建一个新的Ollama模型
@@ -888,6 +897,28 @@ class AIV2Api {
     return _client.post(
       ApiConstants.buildApiPath('/ai/agents/plugins/operate'),
       data: request,
+    );
+  }
+
+  /// 从账户供应商发现可用模型（强类型请求，校验 `required_without=AccountID`）。
+  Future<Response<List<AgentAccountModel>>> discoverAgentAccountModelsTyped(
+      AgentAccountModelDiscoverReq request) async {
+    request.validate();
+    final response = await _client.post(
+      ApiConstants.buildApiPath('/ai/accounts/models/discover'),
+      data: request.toJson(),
+    );
+    return Response(
+      data: _unwrapDataList(response.data)
+          .whereType<Map>()
+          .map(
+            (item) =>
+                AgentAccountModel.fromJson(Map<String, dynamic>.from(item)),
+          )
+          .toList(),
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      requestOptions: response.requestOptions,
     );
   }
 

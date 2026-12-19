@@ -227,15 +227,25 @@ class FileTransferService {
     return response.data ?? const <String, dynamic>{};
   }
 
+  /// 解析文件分享真实目标路径（POST /files/share/resolve）。
+  Future<String> resolveShareTarget(String path) async {
+    final api = await _repository.getApi();
+    final response = await api.resolveShareTarget(path);
+    return response.data ?? '';
+  }
+
   Future<Map<String, dynamic>> createShare({
     required String path,
     required int expireMinutes,
     required String password,
+    String? confirmedTargetPath,
   }) async {
     final config = await _repository.getCurrentServer();
     if (config == null) throw StateError('No server configured');
     final response = await _repository.getApiForConfig(config).createShare({
       'path': path,
+      if (confirmedTargetPath != null && confirmedTargetPath.isNotEmpty)
+        'confirmedTargetPath': confirmedTargetPath,
       'expireMinutes': expireMinutes,
       'password': password,
     });
