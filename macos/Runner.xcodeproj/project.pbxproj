@@ -85,6 +85,9 @@
 		AA11BB22CC33DD44EE55FF14 /* WebsiteAuthSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660014 /* WebsiteAuthSection.swift */; };
 		AA11BB22CC33DD44EE55FF15 /* LogsModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660015 /* LogsModuleView.swift */; };
 		AA11BB22CC33DD44EE55FF16 /* SecurityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660016 /* SecurityView.swift */; };
+		AA11BB22CC33DD44EE55FFA1 /* OperationsModuleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF6600A1 /* OperationsModuleViews.swift */; };
+		AA11BB22CC33DD44EE55FFA2 /* SecurityGatewayAndMfaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF6600A2 /* SecurityGatewayAndMfaViews.swift */; };
+		AA11BB22CC33DD44EE55FFA3 /* SettingsSubViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF6600A3 /* SettingsSubViews.swift */; };
 		AA11BB22CC33DD44EE55FF17 /* FirewallModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660017 /* FirewallModuleView.swift */; };
 		AA11BB22CC33DD44EE55FF18 /* FirewallRuleEditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660018 /* FirewallRuleEditSheet.swift */; };
 		AA11BB22CC33DD44EE55FF19 /* ContainerComposeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF660019 /* ContainerComposeView.swift */; };
@@ -223,6 +226,9 @@
 		BB22CC33DD44EE55FF660014 /* WebsiteAuthSection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WebsiteAuthSection.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF660015 /* LogsModuleView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LogsModuleView.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF660016 /* SecurityView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecurityView.swift; sourceTree = "<group>"; };
+		BB22CC33DD44EE55FF6600A1 /* OperationsModuleViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OperationsModuleViews.swift; sourceTree = "<group>"; };
+		BB22CC33DD44EE55FF6600A2 /* SecurityGatewayAndMfaViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SecurityGatewayAndMfaViews.swift; sourceTree = "<group>"; };
+		BB22CC33DD44EE55FF6600A3 /* SettingsSubViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsSubViews.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF660017 /* FirewallModuleView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirewallModuleView.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF660018 /* FirewallRuleEditSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FirewallRuleEditSheet.swift; sourceTree = "<group>"; };
 		BB22CC33DD44EE55FF660019 /* ContainerComposeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContainerComposeView.swift; sourceTree = "<group>"; };
@@ -301,6 +307,7 @@
 			children = (
 				AF3D4C71EBCEB9269A64E4CB /* SettingsViewModel.swift */,
 				03EA651BE7A119BC2C44C711 /* SettingsView.swift */,
+				BB22CC33DD44EE55FF6600A3 /* SettingsSubViews.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -458,6 +465,7 @@
 				CC33DD44EE55FF6600770003 /* ModelDownloader */,
 				CC33DD44EE55FF6600770004 /* Logs */,
 				CC33DD44EE55FF6600770005 /* Security */,
+				CC33DD44EE55FF66007700A1 /* Operations */,
 			);
 			path = Modules;
 			sourceTree = "<group>";
@@ -588,8 +596,17 @@
 			isa = PBXGroup;
 			children = (
 				BB22CC33DD44EE55FF660016 /* SecurityView.swift */,
+				BB22CC33DD44EE55FF6600A2 /* SecurityGatewayAndMfaViews.swift */,
 			);
 			path = Security;
+			sourceTree = "<group>";
+		};
+		CC33DD44EE55FF66007700A1 /* Operations */ = {
+			isa = PBXGroup;
+			children = (
+				BB22CC33DD44EE55FF6600A1 /* OperationsModuleViews.swift */,
+			);
+			path = Operations;
 			sourceTree = "<group>";
 		};
 		D146B38DE8B37F484EC1BB4C /* Apps */ = {
@@ -928,6 +945,9 @@
 				AA11BB22CC33DD44EE55FF1B /* WebsiteDeepConfigSections.swift in Sources */,
 				AA11BB22CC33DD44EE55FF15 /* LogsModuleView.swift in Sources */,
 				AA11BB22CC33DD44EE55FF16 /* SecurityView.swift in Sources */,
+				AA11BB22CC33DD44EE55FFA1 /* OperationsModuleViews.swift in Sources */,
+				AA11BB22CC33DD44EE55FFA2 /* SecurityGatewayAndMfaViews.swift in Sources */,
+				AA11BB22CC33DD44EE55FFA3 /* SettingsSubViews.swift in Sources */,
 				AA11BB22CC33DD44EE55FF17 /* FirewallModuleView.swift in Sources */,
 				AA11BB22CC33DD44EE55FF18 /* FirewallRuleEditSheet.swift in Sources */,
 				5C2F8D3B0E4A6B7C9D1E3F04 /* DesignTokens.swift in Sources */,

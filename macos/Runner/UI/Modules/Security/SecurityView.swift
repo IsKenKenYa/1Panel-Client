@@ -25,6 +25,7 @@ struct SecurityView: View {
     @State private var errorMessage: String?
 
     var body: some View {
+        NavigationStack {
         Form {
             Section(translations.get("sshServiceTitle", fallback: "SSH Service")) {
                 if sshLoadFailed {
@@ -78,6 +79,27 @@ struct SecurityView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+
+            Section(translations.get("securityAdvancedTitle", fallback: "Security Tools")) {
+                NavigationLink {
+                    SecurityGatewayView().environmentObject(translations)
+                } label: {
+                    Label(translations.get("securityGatewayTitle", fallback: "Security Gateway"),
+                          systemImage: "checkmark.shield")
+                }
+                NavigationLink {
+                    MfaVerificationView().environmentObject(translations)
+                } label: {
+                    Label(translations.get("securityMfaTitle", fallback: "MFA & Verification"),
+                          systemImage: "key.horizontal")
+                }
+                NavigationLink {
+                    AppLockSettingsView().environmentObject(translations)
+                } label: {
+                    Label(translations.get("appLockSettingsTitle", fallback: "App Lock Policy"),
+                          systemImage: "lock.rectangle")
+                }
+            }
         }
         .formStyle(.grouped)
         .navigationTitle(translations.get("navSecurity", fallback: "Security"))
@@ -127,6 +149,7 @@ struct SecurityView: View {
         }
         .task {
             await fetch()
+        }
         }
     }
 

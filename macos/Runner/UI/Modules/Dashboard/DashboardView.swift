@@ -12,10 +12,10 @@ struct DashboardView: View {
                 LoadingView()
             } else {
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: DesignTokens.spacingLg) {
                         // ── System Info ──────────────────────────────────────
                         GroupBox(label: Label(translations.get("dashboardServerInfoTitle", fallback: "System Information"), systemImage: "info.circle")) {
-                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: DesignTokens.spacingMd) {
                                 InfoRow(label: translations.get("dashboardHostNameLabel", fallback: "Hostname"), value: viewModel.metrics.hostname)
                                 InfoRow(label: translations.get("dashboardOsLabel", fallback: "OS"), value: viewModel.metrics.osInfo)
                                 InfoRow(label: translations.get("dashboardKernelVersionLabel", fallback: "Kernel"), value: viewModel.metrics.kernelVersion)
@@ -23,36 +23,36 @@ struct DashboardView: View {
                                 InfoRow(label: translations.get("dashboardUptimeLabel", fallback: "Uptime"), value: viewModel.metrics.uptime)
                                 InfoRow(label: translations.get("dashboardPanelVersionLabel", fallback: "1Panel"), value: viewModel.metrics.panelVersion.isEmpty ? "--" : "v\(viewModel.metrics.panelVersion)")
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, DesignTokens.spacingSm)
                         }
                         .frame(maxWidth: .infinity)
 
                         // ── Resource Usage ────────────────────────────────────
                         GroupBox(label: Label(translations.get("dashboardResourceTitle", fallback: "Resource Usage"), systemImage: "gauge")) {
-                            VStack(spacing: 16) {
+                            VStack(spacing: DesignTokens.spacingLg) {
                                 ResourceRow(
                                     title: translations.get("dashboardCpuUsage", fallback: "CPU"),
                                     value: viewModel.metrics.cpuUsage / 100,
                                     label: String(format: "%.1f%%", viewModel.metrics.cpuUsage),
                                     icon: "cpu",
-                                    baseColor: .blue
+                                    baseColor: DesignTokens.moduleServers
                                 )
                                 ResourceRow(
                                     title: translations.get("dashboardMemoryUsage", fallback: "Memory"),
                                     value: viewModel.metrics.memoryUsage / 100,
                                     label: viewModel.metrics.memoryUsageText,
                                     icon: "memorychip",
-                                    baseColor: .purple
+                                    baseColor: DesignTokens.moduleAi
                                 )
                                 ResourceRow(
                                     title: translations.get("dashboardDiskUsage", fallback: "Disk"),
                                     value: viewModel.metrics.diskUsage / 100,
                                     label: viewModel.metrics.diskUsageText,
                                     icon: "internaldrive",
-                                    baseColor: .teal
+                                    baseColor: DesignTokens.moduleMonitoring
                                 )
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, DesignTokens.spacingSm)
                         }
                         .frame(maxWidth: .infinity)
 

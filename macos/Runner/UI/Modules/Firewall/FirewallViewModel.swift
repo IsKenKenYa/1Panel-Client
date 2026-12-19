@@ -50,7 +50,8 @@ enum FirewallRuleKind: String {
     case ip
 }
 
-class FirewallViewModel: ObservableObject {
+@MainActor
+final class FirewallViewModel: ObservableObject {
     @Published var rules: [FirewallRuleModel] = []
     @Published var isLoading = false
     @Published private(set) var isProcessing = false
@@ -65,11 +66,12 @@ class FirewallViewModel: ObservableObject {
         errorMessage = nil
         hasLoadError = false
         let method = kind == .port ? "getFirewallRules" : "getFirewallIpRules"
-        ChannelManager.shared.invokeDataMethod(method) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync(method)
                 guard let dictArray = result as? [[String: Any]] else {
-                    guard let self else { return }
                     self.hasLoadError = true
                     if !self.rules.isEmpty {
                         self.errorMessage = TranslationsManager.shared.get(
@@ -78,12 +80,14 @@ class FirewallViewModel: ObservableObject {
                     }
                     return
                 }
-                self?.rules = dictArray.compactMap(FirewallRuleModel.init(payload:))
+                self.rules = dictArray.compactMap(FirewallRuleModel.init(payload:))
+            } catch {
+                self.hasLoadError = true
+                self.errorMessage = error.localizedDescription
             }
         }
     }
 
-    @MainActor
     func addRule(port: String, protocol proto: String, address: String, strategy: String) async -> NativeMutationOutcome {
         let args: [String: Any] = [
             "port": port,
@@ -98,7 +102,6 @@ class FirewallViewModel: ObservableObject {
         return outcome
     }
 
-    @MainActor
     func deleteRule(_ rule: FirewallRuleModel) async {
         guard !isLoading, !isProcessing, let args = rule.deletionArguments else { return }
         isProcessing = true

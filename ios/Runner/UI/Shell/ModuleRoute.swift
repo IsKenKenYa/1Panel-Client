@@ -72,6 +72,11 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
     case openresty
     case group
     case hostAssets
+    case commands
+    case scripts
+    case securityGateway
+    case hostDiagnostics
+    case hostTerminal
 
     var id: String { rawValue }
 
@@ -129,6 +134,16 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
             return translations.get("serverModuleGroup", fallback: "Host Groups")
         case .hostAssets:
             return translations.get("serverModuleHostAssets", fallback: "Host Assets")
+        case .commands:
+            return translations.get("serverModuleCommand", fallback: "Commands")
+        case .scripts:
+            return translations.get("serverModuleScriptLibrary", fallback: "Script Library")
+        case .securityGateway:
+            return translations.get("securityGatewayTitle", fallback: "Security Gateway")
+        case .hostDiagnostics:
+            return translations.get("hostDiagnosticsTitle", fallback: "Host Diagnostics")
+        case .hostTerminal:
+            return translations.get("serverModuleTerminal", fallback: "Terminal")
         }
     }
 
@@ -155,6 +170,11 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
         case .openresty: return "network"
         case .group: return "folder.badge.gearshape"
         case .hostAssets: return "server.rack"
+        case .commands: return "text.badge.plus"
+        case .scripts: return "scroll"
+        case .securityGateway: return "checkmark.shield"
+        case .hostDiagnostics: return "stethoscope"
+        case .hostTerminal: return "apple.terminal"
         }
     }
 
@@ -182,14 +202,22 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
         case .openresty: OpenrestyView()
         case .group: GroupsView()
         case .hostAssets: HostAssetsView()
+        case .commands: CommandsView()
+        case .scripts: ScriptLibraryView()
+        case .securityGateway: SecurityGatewayView()
+        case .hostDiagnostics: HostDiagnosticsView()
+        case .hostTerminal: HostTerminalView()
         }
     }
 }
 
-/// 设置子页路由：关于与法律文件。
+/// 设置子页路由：关于、法律、应用锁、存储与反馈中心。
 enum SettingsPageRoute: String, Hashable, CaseIterable {
     case about
     case legal
+    case appLock
+    case storage
+    case feedback
 }
 
 /// 模块切换菜单：在模块任一页面右上角提供全部模块入口与回服务器首页，

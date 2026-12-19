@@ -70,6 +70,12 @@ struct SettingsView: View {
             }
 
             Section(translations.get("settingsStorage", fallback: "Storage")) {
+                NavigationLink(value: SettingsPageRoute.appLock) {
+                    Label(translations.get("appLockTitle", fallback: "App Lock"), systemImage: "lock.shield")
+                }
+                NavigationLink(value: SettingsPageRoute.storage) {
+                    Label(translations.get("settingsStoragePolicy", fallback: "Cache & Downloads"), systemImage: "internaldrive")
+                }
                 HStack {
                     Text(translations.get("settingsCacheTitle", fallback: "Cache"))
                     Spacer()
@@ -79,7 +85,7 @@ struct SettingsView: View {
                         Button(translations.get("settingsCacheClear", fallback: "Clear Cache")) {
                             viewModel.clearCache()
                         }
-                        .foregroundStyle(.red)
+                        .foregroundStyle(DesignTokens.semanticDanger)
                     }
                 }
                 if let msg = viewModel.cacheClearMessage {
@@ -91,7 +97,7 @@ struct SettingsView: View {
                               : "exclamationmark.circle")
                     }
                     .font(.footnote)
-                    .foregroundStyle(viewModel.cacheClearSucceeded ? Color.secondary : Color.red)
+                    .foregroundStyle(viewModel.cacheClearSucceeded ? Color.secondary : DesignTokens.semanticDanger)
                 }
             }
 
@@ -131,6 +137,15 @@ struct SettingsView: View {
                         Text(translations.get("settingsLegalCenterTitle", fallback: "Legal"))
                         Text(translations.get("settingsLegalCenterSubtitle",
                                               fallback: "Privacy, terms and open source licenses"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                NavigationLink(value: SettingsPageRoute.feedback) {
+                    VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
+                        Text(translations.get("settingsFeedbackCenterTitle", fallback: "Feedback Center"))
+                        Text(translations.get("settingsFeedbackCenterSubtitle",
+                                              fallback: "Log management and issue reporting"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

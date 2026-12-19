@@ -35,7 +35,31 @@ struct SecurityView: View {
                 Section {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(.footnote)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(DesignTokens.semanticDanger)
+                }
+            }
+
+            Section(translations.get("securityAdvancedTitle", fallback: "Security Tools")) {
+                NavigationLink {
+                    SecurityGatewayView()
+                        .environmentObject(translations)
+                } label: {
+                    Label(translations.get("securityGatewayTitle", fallback: "Security Gateway"),
+                          systemImage: "checkmark.shield")
+                }
+                NavigationLink {
+                    MfaVerificationView()
+                        .environmentObject(translations)
+                } label: {
+                    Label(translations.get("securityMfaTitle", fallback: "MFA & Verification"),
+                          systemImage: "key.horizontal")
+                }
+                NavigationLink {
+                    AppLockSettingsView()
+                        .environmentObject(translations)
+                } label: {
+                    Label(translations.get("appLockSettingsTitle", fallback: "App Lock Policy"),
+                          systemImage: "lock.rectangle")
                 }
             }
 

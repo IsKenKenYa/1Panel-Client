@@ -15,7 +15,8 @@ struct ServerModel: Identifiable {
     var id: String { originalId }
 }
 
-class ServersViewModel: ObservableObject {
+@MainActor
+final class ServersViewModel: ObservableObject {
     @Published var servers: [ServerModel] = []
     @Published var isLoading = false
     @Published var isProcessing = false
@@ -24,18 +25,19 @@ class ServersViewModel: ObservableObject {
     func fetchServers() {
         isLoading = true
         errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getServers") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("getServers")
                 guard let dictArray = result as? [[String: Any]] else {
-                    // 通道返回的不是服务器数组：把原始错误留在模型里，
-                    // 列表据此显示失败占位，不再渲染成「没有服务器」。
-                    self?.errorMessage = (result as? FlutterError)?.message
-                        ?? TranslationsManager.shared.get("commonLoadFailedTitle",
-                                                           fallback: "Failed to load")
+                    self.errorMessage = TranslationsManager.shared.get(
+                        "commonLoadFailedTitle",
+                        fallback: "Failed to load"
+                    )
                     return
                 }
-                self?.servers = dictArray.compactMap { dict in
+                self.servers = dictArray.compactMap { dict in
                     guard let originalId = dict["id"] as? String,
                           let revision = dict["revision"] as? String,
                           let name = dict["name"] as? String,
@@ -58,11 +60,12 @@ class ServersViewModel: ObservableObject {
                         allowInsecureTls: allowInsecureTls
                     )
                 }
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
         }
     }
 
-    @MainActor
     func addServer(
         name: String,
         url: String,
@@ -86,7 +89,6 @@ class ServersViewModel: ObservableObject {
     }
 
     /// 更新服务器配置（updateServer 通道：apiKey 留空沿用原值）。
-    @MainActor
     func updateServer(
         server: ServerModel,
         name: String,
@@ -112,32 +114,28 @@ class ServersViewModel: ObservableObject {
     }
 
     func deleteServer(id: String) async {
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod("deleteServer", arguments: ["id": id]) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchServers()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Delete failed"
-                }
-            }
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation("deleteServer", arguments: ["id": id])
+        switch outcome {
+        case .succeeded:
+            fetchServers()
+        case .failed(let message):
+            errorMessage = message ?? "Delete failed"
         }
     }
 
     func connectServer(id: String) async {
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod("connectServer", arguments: ["id": id]) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchServers()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Connect failed"
-                }
-            }
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation("connectServer", arguments: ["id": id])
+        switch outcome {
+        case .succeeded:
+            fetchServers()
+        case .failed(let message):
+            errorMessage = message ?? "Connect failed"
         }
     }
 }

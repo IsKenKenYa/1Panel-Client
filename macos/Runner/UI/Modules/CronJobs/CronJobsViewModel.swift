@@ -12,7 +12,8 @@ struct CronJobModel: Identifiable {
     var id: String { originalId }
 }
 
-class CronJobsViewModel: ObservableObject {
+@MainActor
+final class CronJobsViewModel: ObservableObject {
     @Published var cronJobs: [CronJobModel] = []
     @Published var isLoading = false
     @Published var isProcessing = false
@@ -21,14 +22,16 @@ class CronJobsViewModel: ObservableObject {
     func fetchCronJobs() {
         isLoading = true
         errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getCronJobs") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("getCronJobs")
                 guard let dictArray = result as? [[String: Any]] else {
-                    self?.errorMessage = "Failed to parse cron jobs"
+                    self.errorMessage = "Failed to parse cron jobs"
                     return
                 }
-                self?.cronJobs = dictArray.compactMap { dict in
+                self.cronJobs = dictArray.compactMap { dict in
                     let rawId = dict["id"]
                     let idStr: String
                     if let intId = rawId as? Int { idStr = String(intId) }
@@ -43,40 +46,41 @@ class CronJobsViewModel: ObservableObject {
                         nextHandle: dict["nextHandle"] as? String ?? ""
                     )
                 }
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
         }
     }
 
     func toggleCronJobStatus(id: String, currentStatus: String) async {
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod(
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation(
             "toggleCronJobStatus",
             arguments: ["id": id, "currentStatus": currentStatus]
-        ) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchCronJobs()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Toggle failed"
-                }
-            }
+        )
+        switch outcome {
+        case .succeeded:
+            fetchCronJobs()
+        case .failed(let message):
+            errorMessage = message ?? "Toggle failed"
         }
     }
 
     func deleteCronJob(id: String) async {
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod("deleteCronJob", arguments: ["id": id]) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchCronJobs()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Delete failed"
-                }
-            }
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation(
+            "deleteCronJob",
+            arguments: ["id": id]
+        )
+        switch outcome {
+        case .succeeded:
+            fetchCronJobs()
+        case .failed(let message):
+            errorMessage = message ?? "Delete failed"
         }
     }
 }

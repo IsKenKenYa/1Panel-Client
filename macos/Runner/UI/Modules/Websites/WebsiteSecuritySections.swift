@@ -120,7 +120,8 @@ struct WebsiteCorsSection: View {
 
     private func showStatus(_ text: String) {
         statusMessage = text
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(2500))
             if statusMessage == text {
                 statusMessage = nil
             }
@@ -303,7 +304,8 @@ struct WebsiteLeechSection: View {
 
     private func showStatus(_ text: String) {
         statusMessage = text
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(2500))
             if statusMessage == text {
                 statusMessage = nil
             }

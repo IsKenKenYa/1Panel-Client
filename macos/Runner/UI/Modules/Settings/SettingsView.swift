@@ -1,3 +1,4 @@
+import AppleSharedUI
 import SwiftUI
 
 struct SettingsView: View {
@@ -8,20 +9,37 @@ struct SettingsView: View {
 
     @State private var showCacheClearConfirm = false
     @State private var showAbout = false
+    @State private var showLegal = false
+    @State private var showStorage = false
+    @State private var showFeedback = false
+    @State private var showAppLockPolicy = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 settingsContent
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
+            .padding(.horizontal, DesignTokens.spacingLg + DesignTokens.spacingXs)
+            .padding(.vertical, DesignTokens.spacingLg)
             .frame(maxWidth: 680, alignment: .leading)
         }
         .frame(maxWidth: .infinity)
         .navigationTitle(translations.get("navSettings", fallback: "Settings"))
         .sheet(isPresented: $showAbout) {
             SettingsAboutSheet(viewModel: viewModel, translations: translations)
+        }
+        .sheet(isPresented: $showLegal) {
+            LegalCenterView().environmentObject(translations)
+        }
+        .sheet(isPresented: $showStorage) {
+            StorageSettingsView().environmentObject(translations)
+        }
+        .sheet(isPresented: $showFeedback) {
+            FeedbackCenterView().environmentObject(translations)
+        }
+        .sheet(isPresented: $showAppLockPolicy) {
+            AppLockSettingsView().environmentObject(translations)
+                .frame(width: 520, height: 480)
         }
         .alert(
             translations.get("appUpdateCheck", fallback: "Check for updates"),
@@ -110,9 +128,21 @@ struct SettingsView: View {
             if let error = appLock.errorMessage {
                 Label(error, systemImage: "exclamationmark.circle")
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(DesignTokens.semanticDanger)
                     .padding(.leading, 44)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, DesignTokens.spacingSm)
+            }
+
+            Divider().padding(.leading, 44)
+
+            settingsNavRow(
+                icon: "lock.rectangle",
+                iconColor: DesignTokens.moduleVerification,
+                title: translations.get("appLockSettingsTitle", fallback: "App Lock Policy"),
+                subtitle: translations.get("appLockSettingsSubtitle", fallback: "Configure auto-lock timeout and protected modules"),
+                indicator: "chevron.right"
+            ) {
+                showAppLockPolicy = true
             }
         }
 
@@ -210,15 +240,28 @@ struct SettingsView: View {
         sectionHeader(translations.get("settingsSupport", fallback: "Support & Feedback"))
 
         settingsCard {
-            // 反馈中心 (GitHub Issues)
+            settingsNavRow(
+                icon: "slider.horizontal.3",
+                iconColor: DesignTokens.moduleMonitoring,
+                title: translations.get("settingsStoragePolicy", fallback: "Cache & Downloads"),
+                subtitle: translations.get("settingsStoragePolicySubtitle", fallback: "Cache strategy, limits and download folder"),
+                indicator: "chevron.right"
+            ) {
+                showStorage = true
+            }
+
+            Divider().padding(.leading, 44)
+
+            // 反馈中心 (日志预览、导出与问题报告)
             settingsNavRow(
                 icon: "bubble.left.and.bubble.right",
-                iconColor: .indigo,
+                iconColor: DesignTokens.moduleApps,
                 title: translations.get("settingsFeedbackCenterTitle", fallback: "Feedback Center"),
                 subtitle: translations.get("settingsFeedbackCenterSubtitle",
-                                           fallback: "Log management and issue reporting")
+                                           fallback: "Log management and issue reporting"),
+                indicator: "chevron.right"
             ) {
-                viewModel.openIssues()
+                showFeedback = true
             }
 
             Divider().padding(.leading, 44)
@@ -226,14 +269,13 @@ struct SettingsView: View {
             // 法律文件
             settingsNavRow(
                 icon: "doc.text",
-                iconColor: .gray,
+                iconColor: DesignTokens.moduleSettings,
                 title: translations.get("settingsLegalCenterTitle", fallback: "Legal"),
                 subtitle: translations.get("settingsLegalCenterSubtitle",
-                                           fallback: "Privacy, terms and open-source licenses")
+                                           fallback: "Privacy, terms and open-source licenses"),
+                indicator: "chevron.right"
             ) {
-                if let url = URL(string: "https://1panel.cn") {
-                    NSWorkspace.shared.open(url)
-                }
+                showLegal = true
             }
 
             Divider().padding(.leading, 44)
@@ -314,9 +356,9 @@ struct SettingsView: View {
             .font(.footnote.weight(.semibold))
             .foregroundColor(.secondary)
             .accessibilityAddTraits(.isHeader)
-            .padding(.top, 16)
-            .padding(.bottom, 6)
-            .padding(.leading, 4)
+        .padding(.top, DesignTokens.spacingLg)
+        .padding(.bottom, DesignTokens.spacingXs + 2)
+        .padding(.leading, DesignTokens.spacingXs)
     }
 
     private func settingsCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -327,10 +369,10 @@ struct SettingsView: View {
         // 玻璃与窗台材质只出现在工具栏和侧栏，内容层保持不透明。
         .background(
             Color(nsColor: .controlBackgroundColor),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            in: RoundedRectangle(cornerRadius: SemanticColors.radiusSm, style: .continuous)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: SemanticColors.radiusSm, style: .continuous)
                 .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5)
         )
     }

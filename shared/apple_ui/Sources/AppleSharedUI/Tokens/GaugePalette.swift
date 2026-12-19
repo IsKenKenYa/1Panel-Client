@@ -7,18 +7,18 @@ import SwiftUI
 /// 由调用方显示不可用文案。
 public enum GaugePalette {
     /// 提示阈值。
-    public static let warningThreshold: Double = 70
+    public static let warningThreshold: Double = 60
     /// 危险阈值。
-    public static let dangerThreshold: Double = 90
+    public static let dangerThreshold: Double = 85
 
     /// 按占用百分比给出进度条与图标的颜色。
     ///
-    /// `base` 由页面按字段指定，进入提示与危险区间后统一改为橙与红，
-    /// 让状态本身先被看见。
+    /// 与 `design/kenpanel-design-system/MASTER.md` 健康度阈值一致：
+    /// `< 60%` 使用传入主色或健康色，`60% - 84%` 警示，`>= 85%` 危险。
     public static func color(for percent: Double?, base: Color) -> Color {
         guard let percent else { return base }
-        if percent >= dangerThreshold { return .red }
-        if percent >= warningThreshold { return .orange }
+        if percent >= dangerThreshold { return SemanticColors.danger }
+        if percent >= warningThreshold { return SemanticColors.warning }
         return base
     }
 }

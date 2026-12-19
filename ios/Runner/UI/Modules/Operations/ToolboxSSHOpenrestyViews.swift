@@ -4,51 +4,63 @@ import SwiftUI
 /// 工具箱入口：设备快照与 DNS 校验。
 struct ToolboxView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var snapshot: [String: String] = [:]
+    @StateObject private var store = ToolboxStore(channel: IOSDataChannel(channelManager: .shared))
     @State private var dns = ""
-    @State private var isLoading = true
-    @State private var isVerifying = false
-    @State private var errorMessage: String?
     @State private var toastText: String?
 
     var body: some View {
         Group {
-            if isLoading && snapshot.isEmpty {
+            if store.isLoading && store.entries.isEmpty {
                 LoadingView()
             } else {
                 List {
                     Section(translations.get("toolboxDeviceOverviewTitle", fallback: "Device Overview")) {
-                        ForEach(snapshot.sorted(by: { $0.key < $1.key }), id: \.key) { item in
+                        ForEach(store.entries) { item in
                             InfoLine(label: item.key, value: item.value)
                         }
                     }
                     Section(translations.get("toolboxDeviceDnsCheckTitle", fallback: "DNS Check")) {
-                        TextField(translations.get("toolboxDeviceDnsLabel", fallback: "DNS server"),
-                                  text: $dns)
+                        TextField(translations.get("toolboxDeviceDnsLabel", fallback: "DNS server"), text: $dns)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                         Button {
-                            Task { await verifyDns() }
+                            Task {
+                                let ok = await store.verifyDns(
+                                    dns,
+                                    failureFallback: translations.get(
+                                        "toolboxDeviceDnsUnreachable",
+                                        fallback: "DNS is unreachable"
+                                    )
+                                )
+                                if ok {
+                                    $toastText.showOperationNotice(
+                                        translations.get("toolboxDeviceDnsReachable", fallback: "DNS reachable")
+                                    )
+                                }
+                            }
                         } label: {
-                            if isVerifying {
+                            if store.isVerifying {
                                 ProgressView().controlSize(.small)
                             } else {
-                                Label(translations.get("toolboxDeviceDnsCheckAction",
-                                                       fallback: "Verify DNS"),
-                                      systemImage: "checkmark.shield")
+                                Label(
+                                    translations.get("toolboxDeviceDnsCheckAction", fallback: "Verify DNS"),
+                                    systemImage: "checkmark.shield"
+                                )
                             }
                         }
-                        .disabled(isVerifying || dns.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(store.isVerifying || dns.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
-                    if let errorMessage {
+                    if let errorMessage = store.errorMessage {
                         Section {
-                            Text(errorMessage).font(.caption).foregroundStyle(.red)
+                            Text(errorMessage)
+                                .font(.caption)
+                                .foregroundStyle(DesignTokens.semanticDanger)
                         }
                     }
                 }
                 .listStyle(.insetGrouped)
                 .refreshable {
-                    await load()
+                    await store.load()
                 }
             }
         }
@@ -56,74 +68,16 @@ struct ToolboxView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
-                    Task { await load() }
+                    Task { await store.load() }
                 } label: {
-                    Label(translations.get("commonRefresh", fallback: "Refresh"),
-                          systemImage: "arrow.clockwise")
+                    Label(translations.get("commonRefresh", fallback: "Refresh"), systemImage: "arrow.clockwise")
                 }
-                .disabled(isLoading)
+                .disabled(store.isLoading)
             }
         }
         .operationNotice(toastText)
         .task {
-            await load()
-        }
-    }
-
-    private func load() async {
-        isLoading = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "getDeviceSnapshot"
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            snapshot = payload.reduce(into: [String: String]()) { result, item in
-                let value = item.value
-                if let text = value as? String {
-                    result[item.key] = text
-                } else if let flag = value as? Bool {
-                    result[item.key] = flag ? "true" : "false"
-                } else if let number = value as? NSNumber {
-                    result[item.key] = number.stringValue
-                } else if let array = value as? [Any] {
-                    result[item.key] = "\(array.count)"
-                }
-            }
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
-
-    private func verifyDns() async {
-        isVerifying = true
-        let server = dns.trimmingCharacters(in: .whitespacesAndNewlines)
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "verifyToolboxDns",
-                arguments: ["dns": server]
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            if payload["success"] as? Bool == true {
-                showToast(translations.get("toolboxDeviceDnsReachable", fallback: "DNS reachable"))
-            } else {
-                errorMessage = payload["error"] as? String
-                    ?? translations.get("toolboxDeviceDnsUnreachable",
-                                         fallback: "DNS is unreachable")
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isVerifying = false
-    }
-
-    private func showToast(_ text: String) {
-        toastText = text
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-            if toastText == text {
-                toastText = nil
-            }
+            await store.load()
         }
     }
 }
@@ -131,45 +85,36 @@ struct ToolboxView: View {
 /// SSH 服务入口：状态、操作与原始配置。
 struct SSHModuleView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var isExist = false
-    @State private var isActive = false
-    @State private var port = ""
-    @State private var listenAddress = ""
-    @State private var config = ""
-    @State private var originalConfig = ""
-    @State private var isLoading = true
-    @State private var isSaving = false
+    @StateObject private var store = SSHServiceStore(channel: IOSDataChannel(channelManager: .shared))
     @State private var pendingOperation: String?
-    @State private var errorMessage: String?
     @State private var toastText: String?
 
     var body: some View {
         Form {
             Section(translations.get("sshSettingsServiceSectionTitle", fallback: "Service")) {
-                if isLoading {
+                if store.isLoading {
                     ProgressView().controlSize(.small)
-                } else if isExist {
-                    InfoLine(label: translations.get("commonStatus", fallback: "Status"),
-                             value: isActive
-                                ? translations.get("systemSettingsEnabled", fallback: "Enabled")
-                                : translations.get("systemSettingsDisabled", fallback: "Disabled"))
-                    InfoLine(label: translations.get("sshPortLabel", fallback: "Port"),
-                             value: port.isEmpty ? "--" : port)
-                    if !listenAddress.isEmpty {
-                        InfoLine(label: translations.get("sshListenAddressLabel",
-                                                         fallback: "Listen Address"),
-                                 value: listenAddress)
+                } else if store.info.isExist {
+                    InfoLine(
+                        label: translations.get("commonStatus", fallback: "Status"),
+                        value: store.info.isActive
+                            ? translations.get("systemSettingsEnabled", fallback: "Enabled")
+                            : translations.get("systemSettingsDisabled", fallback: "Disabled")
+                    )
+                    InfoLine(
+                        label: translations.get("sshPortLabel", fallback: "Port"),
+                        value: store.info.port.isEmpty ? "--" : store.info.port
+                    )
+                    if !store.info.listenAddress.isEmpty {
+                        InfoLine(
+                            label: translations.get("sshListenAddressLabel", fallback: "Listen Address"),
+                            value: store.info.listenAddress
+                        )
                     }
-                    HStack(spacing: 12) {
-                        Button(translations.get("sshStartAction", fallback: "Start")) {
-                            pendingOperation = "start"
-                        }
-                        Button(translations.get("sshStopAction", fallback: "Stop")) {
-                            pendingOperation = "stop"
-                        }
-                        Button(translations.get("sshRestartAction", fallback: "Restart")) {
-                            pendingOperation = "restart"
-                        }
+                    HStack(spacing: DesignTokens.spacingMd) {
+                        Button(translations.get("sshStartAction", fallback: "Start")) { pendingOperation = "start" }
+                        Button(translations.get("sshStopAction", fallback: "Stop"), role: .destructive) { pendingOperation = "stop" }
+                        Button(translations.get("sshRestartAction", fallback: "Restart")) { pendingOperation = "restart" }
                     }
                 } else {
                     Text(translations.get("sshNotInstalled", fallback: "SSH service is not installed"))
@@ -178,27 +123,38 @@ struct SSHModuleView: View {
             }
 
             Section(translations.get("sshSettingsRawFileSectionTitle", fallback: "Raw File")) {
-                TextEditor(text: $config)
-                    .font(.system(.caption, design: .monospaced))
+                TextEditor(text: $store.config)
+                    .font(.system(size: DesignTokens.fontMono, design: .monospaced))
                     .frame(minHeight: 220)
                 HStack {
                     Spacer()
                     Button {
-                        Task { await saveConfig() }
+                        Task {
+                            let ok = await store.saveConfig(
+                                failureFallback: translations.get("commonSaveFailed", fallback: "Save failed")
+                            )
+                            if ok {
+                                $toastText.showOperationNotice(
+                                    translations.get("commonSaveSuccess", fallback: "Saved")
+                                )
+                            }
+                        }
                     } label: {
-                        if isSaving {
+                        if store.isSaving {
                             ProgressView().controlSize(.small)
                         } else {
                             Text(translations.get("commonSave", fallback: "Save"))
                         }
                     }
-                    .disabled(isSaving || config == originalConfig || config.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(store.isSaving || !store.hasUnsavedChanges)
                 }
             }
 
-            if let errorMessage {
+            if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage).font(.caption).foregroundStyle(.red)
+                    Text(errorMessage)
+                        .font(.caption)
+                        .foregroundStyle(DesignTokens.semanticDanger)
                 }
             }
         }
@@ -206,99 +162,44 @@ struct SSHModuleView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
-                    Task { await load() }
+                    Task { await store.load() }
                 } label: {
-                    Label(translations.get("commonRefresh", fallback: "Refresh"),
-                          systemImage: "arrow.clockwise")
+                    Label(translations.get("commonRefresh", fallback: "Refresh"), systemImage: "arrow.clockwise")
                 }
-                .disabled(isLoading)
+                .disabled(store.isLoading)
             }
         }
         .confirmationDialog(
             operationLabel(pendingOperation ?? ""),
-            isPresented: Binding(
-                get: { pendingOperation != nil },
-                set: { if !$0 { pendingOperation = nil } }
-            ),
+            isPresented: Binding(get: { pendingOperation != nil }, set: { if !$0 { pendingOperation = nil } }),
             titleVisibility: .visible
         ) {
             if let operation = pendingOperation {
-                Button(operationLabel(operation),
-                       role: operation == "stop" ? .destructive : nil) {
-                    Task { await operate(operation) }
+                Button(operationLabel(operation), role: operation == "stop" ? .destructive : nil) {
+                    pendingOperation = nil
+                    Task {
+                        let ok = await store.operate(
+                            operation,
+                            failureFallback: translations.get("commonOperationFailed", fallback: "Operation failed")
+                        )
+                        if ok {
+                            $toastText.showOperationNotice(
+                                translations.get("commonOperationSuccess", fallback: "Operation succeeded")
+                            )
+                        }
+                    }
                 }
                 Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) {
                     pendingOperation = nil
                 }
             }
         } message: {
-            Text(translations.get("sshOperationConfirm",
-                                  fallback: "Apply this SSH service operation?"))
+            Text(translations.get("sshOperationConfirm", fallback: "Apply this SSH service operation?"))
         }
         .operationNotice(toastText)
         .task {
-            await load()
+            await store.load()
         }
-    }
-
-    private func load() async {
-        isLoading = true
-        do {
-            let infoRaw = try await ChannelManager.shared.invokeDataMethodAsync("getSshInfo")
-            let info = infoRaw as? [String: Any] ?? [:]
-            isExist = info["isExist"] as? Bool ?? false
-            isActive = info["isActive"] as? Bool ?? false
-            port = info["port"] as? String ?? ""
-            listenAddress = info["listenAddress"] as? String ?? ""
-            let configRaw = try await ChannelManager.shared.invokeDataMethodAsync("getSshConfig")
-            config = configRaw as? String ?? ""
-            originalConfig = config
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
-
-    private func operate(_ operation: String) async {
-        pendingOperation = nil
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "operateSsh",
-                arguments: ["operation": operation]
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            if payload["success"] as? Bool == true {
-                await load()
-                showToast(translations.get("commonOperationSuccess", fallback: "Operation succeeded"))
-            } else {
-                errorMessage = payload["error"] as? String
-                    ?? translations.get("commonOperationFailed", fallback: "Operation failed")
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func saveConfig() async {
-        isSaving = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "saveSshConfig",
-                arguments: ["value": config]
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            if payload["success"] as? Bool == true {
-                originalConfig = config
-                showToast(translations.get("commonSaveSuccess", fallback: "Saved"))
-            } else {
-                errorMessage = payload["error"] as? String
-                    ?? translations.get("commonSaveFailed", fallback: "Save failed")
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isSaving = false
     }
 
     private func operationLabel(_ operation: String) -> String {
@@ -309,115 +210,68 @@ struct SSHModuleView: View {
         default: return operation
         }
     }
-
-    private func showToast(_ text: String) {
-        toastText = text
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-            if toastText == text {
-                toastText = nil
-            }
-        }
-    }
 }
 
 /// OpenResty 网关入口：状态、模块、HTTPS 与配置内容。
 struct OpenrestyView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var status = ""
-    @State private var configContent = ""
-    @State private var modulesText = ""
-    @State private var httpsText = ""
-    @State private var isLoading = true
-    @State private var errorMessage: String?
+    @StateObject private var store = OpenrestyStore(channel: IOSDataChannel(channelManager: .shared))
 
     var body: some View {
         Group {
-            if isLoading && status.isEmpty && configContent.isEmpty {
+            if store.isLoading && store.snapshot.isEmpty {
                 LoadingView()
-            } else if let errorMessage, status.isEmpty, configContent.isEmpty {
+            } else if let errorMessage = store.errorMessage, store.snapshot.isEmpty {
                 ErrorView(message: errorMessage) {
-                    Task { await load() }
+                    Task { await store.load() }
                 }
             } else {
                 List {
                     Section(translations.get("openrestyPageTitle", fallback: "OpenResty")) {
-                        InfoLine(label: translations.get("commonStatus", fallback: "Status"),
-                                 value: status.isEmpty ? "--" : status)
+                        InfoLine(
+                            label: translations.get("commonStatus", fallback: "Status"),
+                            value: store.snapshot.status.isEmpty ? "--" : store.snapshot.status
+                        )
                     }
-                    if !modulesText.isEmpty {
+                    if !store.snapshot.modulesText.isEmpty {
                         Section(translations.get("openrestyModulesTitle", fallback: "Modules")) {
-                            Text(modulesText)
-                                .font(.system(.caption2, design: .monospaced))
+                            Text(store.snapshot.modulesText)
+                                .font(.system(size: DesignTokens.fontMono, design: .monospaced))
                                 .textSelection(.enabled)
                         }
                     }
-                    if !httpsText.isEmpty {
+                    if !store.snapshot.httpsText.isEmpty {
                         Section(translations.get("websitesHttpsTitle", fallback: "HTTPS")) {
-                            Text(httpsText)
-                                .font(.system(.caption2, design: .monospaced))
+                            Text(store.snapshot.httpsText)
+                                .font(.system(size: DesignTokens.fontMono, design: .monospaced))
                                 .textSelection(.enabled)
                         }
                     }
-                    if !configContent.isEmpty {
+                    if !store.snapshot.configContent.isEmpty {
                         Section(translations.get("openrestyConfigTitle", fallback: "Configuration")) {
-                            Text(configContent)
-                                .font(.system(.caption2, design: .monospaced))
+                            Text(store.snapshot.configContent)
+                                .font(.system(size: DesignTokens.fontMono, design: .monospaced))
                                 .textSelection(.enabled)
                         }
                     }
                 }
                 .listStyle(.insetGrouped)
                 .refreshable {
-                    await load()
+                    await store.load()
                 }
             }
         }
         .navigationTitle(translations.get("openrestyPageTitle", fallback: "OpenResty"))
         .alert(
             translations.get("commonError", fallback: "Error"),
-            isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )
+            isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
         ) {
-            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {
-                errorMessage = nil
-            }
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { store.errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(store.errorMessage ?? "")
         }
         .task {
-            await load()
+            await store.load()
         }
-    }
-
-    private func load() async {
-        isLoading = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "getOpenrestySnapshot"
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            status = payload["status"] as? String ?? ""
-            configContent = payload["configContent"] as? String ?? ""
-            modulesText = stringify(payload["modules"])
-            httpsText = stringify(payload["https"])
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
-
-    private func stringify(_ value: Any?) -> String {
-        guard let value else { return "" }
-        if let text = value as? String { return text }
-        if JSONSerialization.isValidJSONObject(value),
-           let data = try? JSONSerialization.data(withJSONObject: value,
-                                                  options: [.prettyPrinted]),
-           let text = String(data: data, encoding: .utf8) {
-            return text
-        }
-        return "\(value)"
     }
 }

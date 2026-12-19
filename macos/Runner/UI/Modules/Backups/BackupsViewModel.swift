@@ -11,7 +11,8 @@ struct BackupModel: Identifiable {
     var id: String { originalId }
 }
 
-class BackupsViewModel: ObservableObject {
+@MainActor
+final class BackupsViewModel: ObservableObject {
     @Published var backups: [BackupModel] = []
     @Published var isLoading = false
     @Published var isProcessing = false
@@ -20,14 +21,16 @@ class BackupsViewModel: ObservableObject {
     func fetchBackups() {
         isLoading = true
         errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getBackups") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("getBackups")
                 guard let dictArray = result as? [[String: Any]] else {
-                    self?.errorMessage = "Failed to parse backups"
+                    self.errorMessage = "Failed to parse backups"
                     return
                 }
-                self?.backups = dictArray.compactMap { dict in
+                self.backups = dictArray.compactMap { dict in
                     let rawId = dict["id"]
                     let idStr: String
                     if let intId = rawId as? Int { idStr = String(intId) }
@@ -46,14 +49,18 @@ class BackupsViewModel: ObservableObject {
                         date: dict["backupTime"] as? String ?? dict["createdAt"] as? String ?? ""
                     )
                 }
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
         }
     }
 
     func deleteBackup(id: String) async {
         guard let backup = backups.first(where: { $0.originalId == id }) else { return }
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod(
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation(
             "deleteBackup",
             arguments: [
                 "id": id,
@@ -61,16 +68,12 @@ class BackupsViewModel: ObservableObject {
                 "type": backup.type,
                 "status": backup.status
             ]
-        ) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchBackups()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Delete failed"
-                }
-            }
+        )
+        switch outcome {
+        case .succeeded:
+            fetchBackups()
+        case .failed(let message):
+            errorMessage = message ?? "Delete failed"
         }
     }
 }

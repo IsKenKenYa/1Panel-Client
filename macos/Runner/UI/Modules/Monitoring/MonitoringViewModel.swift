@@ -9,7 +9,8 @@ struct MonitoringModel {
     var load15: Double = 0
 }
 
-class MonitoringViewModel: ObservableObject {
+@MainActor
+final class MonitoringViewModel: ObservableObject {
     @Published var metrics = MonitoringModel()
     @Published var isLoading = false
     @Published var errorMessage: String?
@@ -20,9 +21,11 @@ class MonitoringViewModel: ObservableObject {
     func fetchMonitoring() {
         isLoading = true
         errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getMonitoring") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("getMonitoring")
                 guard let dict = result as? [String: Any] else { return }
 
                 func toDouble(_ v: Any?) -> Double {
@@ -31,20 +34,25 @@ class MonitoringViewModel: ObservableObject {
                     return 0
                 }
 
-                self?.metrics.cpu = toDouble(dict["cpu"])
-                self?.metrics.memory = toDouble(dict["memory"])
-                self?.metrics.disk = toDouble(dict["disk"])
-                self?.metrics.load1 = toDouble(dict["load1"])
-                self?.metrics.load5 = toDouble(dict["load5"])
-                self?.metrics.load15 = toDouble(dict["load15"])
+                self.metrics.cpu = toDouble(dict["cpu"])
+                self.metrics.memory = toDouble(dict["memory"])
+                self.metrics.disk = toDouble(dict["disk"])
+                self.metrics.load1 = toDouble(dict["load1"])
+                self.metrics.load5 = toDouble(dict["load5"])
+                self.metrics.load15 = toDouble(dict["load15"])
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
         }
     }
 
     func startAutoRefresh() {
+        stopAutoRefresh()
         fetchMonitoring()
         refreshTimer = Timer.scheduledTimer(withTimeInterval: refreshInterval, repeats: true) { [weak self] _ in
-            self?.fetchMonitoring()
+            Task { @MainActor [weak self] in
+                self?.fetchMonitoring()
+            }
         }
     }
 
@@ -53,5 +61,7 @@ class MonitoringViewModel: ObservableObject {
         refreshTimer = nil
     }
 
-    deinit { stopAutoRefresh() }
+    deinit {
+        refreshTimer?.invalidate()
+    }
 }

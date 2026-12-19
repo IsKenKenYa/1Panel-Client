@@ -88,11 +88,11 @@ struct WebsitesView: View {
         let isRunning = website.status.lowercased() == "running"
         return ModuleRow(
             icon: "globe",
-            iconColor: .blue,
+            iconColor: DesignTokens.moduleWebsites,
             title: website.primaryDomain,
             subtitle: website.remark,
             badge: (website.status.isEmpty ? "--" : website.status,
-                    isRunning ? .green : .red),
+                    isRunning ? DesignTokens.semanticSuccess : DesignTokens.semanticDanger),
             onOpen: { detailWebsite = website }
         ) {
             RowActionsMenu {

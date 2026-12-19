@@ -145,6 +145,9 @@ struct AppShellView: View {
                     switch route {
                     case .about: AboutView()
                     case .legal: LegalCenterView()
+                    case .appLock: AppLockSettingsView()
+                    case .storage: StorageSettingsView()
+                    case .feedback: FeedbackCenterView()
                     }
                 }
         }

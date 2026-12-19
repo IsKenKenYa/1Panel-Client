@@ -52,6 +52,9 @@
 		B10S00010000000000000021 /* WebsiteDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000021 /* WebsiteDetailView.swift */; };
 		B10S00010000000000000022 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000022 /* AboutView.swift */; };
 		B10S00010000000000000023 /* LegalCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000023 /* LegalCenterView.swift */; };
+		B10S000100000000000000A1 /* AutomationLibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S000100000000000000A1 /* AutomationLibraryViews.swift */; };
+		B10S000100000000000000A2 /* SecurityGatewayAndMfaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S000100000000000000A2 /* SecurityGatewayAndMfaViews.swift */; };
+		B10S000100000000000000A3 /* StorageAndFeedbackViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S000100000000000000A3 /* StorageAndFeedbackViews.swift */; };
 		B10S00010000000000000024 /* DatabasesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000024 /* DatabasesView.swift */; };
 		B10S00010000000000000025 /* CronjobsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000025 /* CronjobsView.swift */; };
 		B10S00010000000000000026 /* FirewallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10S00010000000000000026 /* FirewallView.swift */; };
@@ -199,6 +202,9 @@
 		F10S00010000000000000021 /* WebsiteDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteDetailView.swift; sourceTree = "<group>"; };
 		F10S00010000000000000022 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		F10S00010000000000000023 /* LegalCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalCenterView.swift; sourceTree = "<group>"; };
+		F10S000100000000000000A1 /* AutomationLibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationLibraryViews.swift; sourceTree = "<group>"; };
+		F10S000100000000000000A2 /* SecurityGatewayAndMfaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityGatewayAndMfaViews.swift; sourceTree = "<group>"; };
+		F10S000100000000000000A3 /* StorageAndFeedbackViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageAndFeedbackViews.swift; sourceTree = "<group>"; };
 		F10S00010000000000000024 /* DatabasesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabasesView.swift; sourceTree = "<group>"; };
 		F10S00010000000000000025 /* CronjobsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CronjobsView.swift; sourceTree = "<group>"; };
 		F10S00010000000000000026 /* FirewallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallView.swift; sourceTree = "<group>"; };
@@ -527,6 +533,7 @@
 				F10S00010000000000000014 /* SettingsView.swift */,
 				F10S00010000000000000022 /* AboutView.swift */,
 				F10S00010000000000000023 /* LegalCenterView.swift */,
+				F10S000100000000000000A3 /* StorageAndFeedbackViews.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -546,6 +553,7 @@
 				F10S00010000000000000018 /* SecurityViewModel.swift */,
 				F10S00010000000000000019 /* SecurityView.swift */,
 				F10S0001000000000000005E /* SecurityDetailViews.swift */,
+				F10S000100000000000000A2 /* SecurityGatewayAndMfaViews.swift */,
 			);
 			path = Security;
 			sourceTree = "<group>";
@@ -644,6 +652,7 @@
 			isa = PBXGroup;
 			children = (
 				F10S00010000000000000056 /* RuntimeAndHostViews.swift */,
+				F10S000100000000000000A1 /* AutomationLibraryViews.swift */,
 				F10S00010000000000000057 /* ToolboxSSHOpenrestyViews.swift */,
 			);
 			path = Operations;
@@ -986,6 +995,9 @@
 				B10S00010000000000000054 /* FirewallModuleView.swift in Sources */,
 				B10S00010000000000000055 /* FirewallRuleFormSheet.swift in Sources */,
 				B10S00010000000000000056 /* RuntimeAndHostViews.swift in Sources */,
+				B10S000100000000000000A1 /* AutomationLibraryViews.swift in Sources */,
+				B10S000100000000000000A2 /* SecurityGatewayAndMfaViews.swift in Sources */,
+				B10S000100000000000000A3 /* StorageAndFeedbackViews.swift in Sources */,
 				B10S00010000000000000057 /* ToolboxSSHOpenrestyViews.swift in Sources */,
 				B10S00010000000000000058 /* FirewallModuleModels.swift in Sources */,
 				4B1E7C2A9D3F5A6B8C0D2E01 /* DesignTokens.swift in Sources */,

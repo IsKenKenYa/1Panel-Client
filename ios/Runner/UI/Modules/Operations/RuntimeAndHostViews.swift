@@ -1,67 +1,41 @@
 import AppleSharedUI
 import SwiftUI
 
-struct RuntimeRow: Identifiable {
-    let runtimeId: Int
-    let name: String
-    let type: String
-    let version: String
-    let status: String
-    let port: String
-    let image: String
-    let containerStatus: String
-
-    var id: Int { runtimeId }
-
-    init(payload: [String: Any]) {
-        runtimeId = payload["id"] as? Int ?? 0
-        name = payload["name"] as? String ?? ""
-        type = payload["type"] as? String ?? ""
-        version = payload["version"] as? String ?? ""
-        status = payload["status"] as? String ?? ""
-        port = payload["port"] as? String ?? ""
-        image = payload["image"] as? String ?? ""
-        containerStatus = payload["containerStatus"] as? String ?? ""
-    }
-}
-
 /// 运行环境列表：PHP、Node、Java、Go、Python 与 .NET。
 struct RuntimesView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var runtimes: [RuntimeRow] = []
-    @State private var isLoading = true
-    @State private var errorMessage: String?
+    @StateObject private var store = RuntimesStore(channel: IOSDataChannel(channelManager: .shared))
     @State private var pending: RuntimeOperation?
 
     var body: some View {
         Group {
-            if isLoading && runtimes.isEmpty {
+            if store.isLoading && store.runtimes.isEmpty {
                 LoadingView()
-            } else if let errorMessage, runtimes.isEmpty {
+            } else if let errorMessage = store.errorMessage, store.runtimes.isEmpty {
                 ErrorView(message: errorMessage) {
-                    Task { await load() }
+                    Task { await store.load() }
                 }
-            } else if runtimes.isEmpty {
+            } else if store.runtimes.isEmpty {
                 EmptyStateView(
                     icon: "shippingbox",
                     message: translations.get("runtimeEmptyTitle", fallback: "No runtimes"),
-                    description: translations.get("runtimeEmptyDescription",
-                                                 fallback: "Create a runtime from the panel to manage it here.")
+                    description: translations.get(
+                        "runtimeEmptyDescription",
+                        fallback: "Create a runtime from the panel to manage it here."
+                    )
                 )
             } else {
                 List {
-                    Section(translations.get("operationsCenterRuntimeSectionTitle",
-                                             fallback: "Runtime")) {
-                        ForEach(runtimes) { runtime in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    HStack(spacing: 6) {
+                    Section(translations.get("operationsCenterRuntimeSectionTitle", fallback: "Runtime")) {
+                        ForEach(store.runtimes) { runtime in
+                            HStack(spacing: DesignTokens.spacingSm) {
+                                VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
+                                    HStack(spacing: DesignTokens.spacingSm) {
                                         Text(runtime.name.isEmpty ? runtime.type : runtime.name)
                                             .font(.subheadline.weight(.medium))
                                         StatusBadge(
                                             text: runtime.status,
-                                            color: runtime.status.lowercased().contains("running")
-                                                ? .green : .gray
+                                            color: StatusPalette.serviceStatus(runtime.status)
                                         )
                                     }
                                     Text("\(runtime.type) · \(runtime.version)")
@@ -80,28 +54,31 @@ struct RuntimesView: View {
                                     Image(systemName: "play.circle")
                                 }
                                 .buttonStyle(.borderless)
-                                .disabled(runtime.status.lowercased().contains("running"))
+                                .disabled(runtime.isRunning)
+                                .accessibilityLabel(translations.get("runtimeActionStart", fallback: "Start"))
                                 Button {
                                     pending = RuntimeOperation(runtime: runtime, operation: "stop")
                                 } label: {
                                     Image(systemName: "stop.circle")
                                 }
                                 .buttonStyle(.borderless)
-                                .disabled(!runtime.status.lowercased().contains("running"))
+                                .disabled(!runtime.isRunning)
+                                .accessibilityLabel(translations.get("runtimeActionStop", fallback: "Stop"))
                                 Button {
                                     pending = RuntimeOperation(runtime: runtime, operation: "restart")
                                 } label: {
                                     Image(systemName: "arrow.clockwise.circle")
                                 }
                                 .buttonStyle(.borderless)
+                                .accessibilityLabel(translations.get("runtimeActionRestart", fallback: "Restart"))
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, DesignTokens.spacingXs / 2)
                         }
                     }
                 }
                 .listStyle(.insetGrouped)
                 .refreshable {
-                    await load()
+                    await store.load()
                 }
             }
         }
@@ -109,25 +86,31 @@ struct RuntimesView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
-                    Task { await load() }
+                    Task { await store.load() }
                 } label: {
-                    Label(translations.get("commonRefresh", fallback: "Refresh"),
-                          systemImage: "arrow.clockwise")
+                    Label(translations.get("commonRefresh", fallback: "Refresh"), systemImage: "arrow.clockwise")
                 }
-                .disabled(isLoading)
+                .disabled(store.isLoading)
             }
         }
         .confirmationDialog(
-            pending?.operationLabel(translations) ?? "",
-            isPresented: Binding(
-                get: { pending != nil },
-                set: { if !$0 { pending = nil } }
-            ),
+            pending.map { operationLabel($0.operation) } ?? "",
+            isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
             titleVisibility: .visible
         ) {
             if let pending {
-                Button(pending.operationLabel(translations)) {
-                    Task { await operate(pending) }
+                Button(
+                    operationLabel(pending.operation),
+                    role: pending.operation == "stop" ? .destructive : nil
+                ) {
+                    self.pending = nil
+                    Task {
+                        _ = await store.operate(
+                            runtimeId: pending.runtime.runtimeId,
+                            operation: pending.operation,
+                            failureFallback: translations.get("commonOperationFailed", fallback: "Operation failed")
+                        )
+                    }
                 }
                 Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) {
                     self.pending = nil
@@ -140,60 +123,18 @@ struct RuntimesView: View {
         }
         .alert(
             translations.get("commonError", fallback: "Error"),
-            isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )
+            isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
         ) {
-            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {
-                errorMessage = nil
-            }
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { store.errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(store.errorMessage ?? "")
         }
         .task {
-            await load()
+            await store.load()
         }
     }
 
-    private func load() async {
-        isLoading = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync("getRuntimes")
-            runtimes = (raw as? [[String: Any]] ?? []).map(RuntimeRow.init)
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
-
-    private func operate(_ pending: RuntimeOperation) async {
-        self.pending = nil
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "operateRuntime",
-                arguments: ["id": pending.runtime.runtimeId, "operation": pending.operation]
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            if payload["success"] as? Bool == true {
-                await load()
-            } else {
-                errorMessage = payload["error"] as? String
-                    ?? translations.get("commonOperationFailed", fallback: "Operation failed")
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-}
-
-struct RuntimeOperation: Identifiable {
-    let id = UUID()
-    let runtime: RuntimeRow
-    let operation: String
-
-    func operationLabel(_ translations: TranslationsManager) -> String {
+    private func operationLabel(_ operation: String) -> String {
         switch operation {
         case "start": return translations.get("runtimeActionStart", fallback: "Start")
         case "stop": return translations.get("runtimeActionStop", fallback: "Stop")
@@ -203,31 +144,21 @@ struct RuntimeOperation: Identifiable {
     }
 }
 
-struct ProcessListeningRow: Identifiable {
-    let processId: Int
-    let name: String
-    let ports: [Int]
-
-    var id: Int { processId }
-}
-
 /// 进程入口：监听端口进程列表与停止操作。
 struct ProcessesView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var processes: [ProcessListeningRow] = []
-    @State private var isLoading = true
-    @State private var errorMessage: String?
+    @StateObject private var store = ProcessesStore(channel: IOSDataChannel(channelManager: .shared))
     @State private var pendingStop: ProcessListeningRow?
 
     var body: some View {
         Group {
-            if isLoading && processes.isEmpty {
+            if store.isLoading && store.processes.isEmpty {
                 LoadingView()
-            } else if let errorMessage, processes.isEmpty {
+            } else if let errorMessage = store.errorMessage, store.processes.isEmpty {
                 ErrorView(message: errorMessage) {
-                    Task { await load() }
+                    Task { await store.load() }
                 }
-            } else if processes.isEmpty {
+            } else if store.processes.isEmpty {
                 EmptyStateView(
                     icon: "list.bullet",
                     message: translations.get("processesEmptyTitle", fallback: "No processes")
@@ -235,8 +166,8 @@ struct ProcessesView: View {
             } else {
                 List {
                     Section(translations.get("operationsProcessesTitle", fallback: "Processes")) {
-                        ForEach(processes) { process in
-                            VStack(alignment: .leading, spacing: 3) {
+                        ForEach(store.processes) { process in
+                            VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
                                 HStack {
                                     Text(process.name.isEmpty ? "\(process.processId)" : process.name)
                                         .font(.subheadline.weight(.medium))
@@ -252,13 +183,12 @@ struct ProcessesView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, DesignTokens.spacingXs / 2)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
                                     pendingStop = process
                                 } label: {
-                                    Label(translations.get("commonStop", fallback: "Stop"),
-                                          systemImage: "stop.fill")
+                                    Label(translations.get("commonStop", fallback: "Stop"), systemImage: "stop.fill")
                                 }
                             }
                         }
@@ -266,21 +196,25 @@ struct ProcessesView: View {
                 }
                 .listStyle(.insetGrouped)
                 .refreshable {
-                    await load()
+                    await store.load()
                 }
             }
         }
         .navigationTitle(translations.get("operationsProcessesTitle", fallback: "Processes"))
         .confirmationDialog(
             processStopTitle,
-            isPresented: Binding(
-                get: { pendingStop != nil },
-                set: { if !$0 { pendingStop = nil } }
-            ),
+            isPresented: Binding(get: { pendingStop != nil }, set: { if !$0 { pendingStop = nil } }),
             titleVisibility: .visible
         ) {
             Button(translations.get("commonStop", fallback: "Stop"), role: .destructive) {
-                Task { await stopPending() }
+                guard let process = pendingStop else { return }
+                pendingStop = nil
+                Task {
+                    _ = await store.stop(
+                        pid: process.processId,
+                        failureFallback: translations.get("commonOperationFailed", fallback: "Operation failed")
+                    )
+                }
             }
             Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) {
                 pendingStop = nil
@@ -288,106 +222,39 @@ struct ProcessesView: View {
         }
         .alert(
             translations.get("commonError", fallback: "Error"),
-            isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )
+            isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
         ) {
-            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {
-                errorMessage = nil
-            }
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { store.errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(store.errorMessage ?? "")
         }
         .task {
-            await load()
+            await store.load()
         }
-    }
-
-    private func load() async {
-        isLoading = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "getListeningProcesses"
-            )
-            processes = (raw as? [[String: Any]] ?? []).compactMap { item in
-                guard let pid = item["pid"] as? Int else { return nil }
-                return ProcessListeningRow(
-                    processId: pid,
-                    name: item["name"] as? String ?? "",
-                    ports: (item["ports"] as? [Any])?.compactMap {
-                        ($0 as? NSNumber)?.intValue
-                    } ?? []
-                )
-            }
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
     }
 
     private var processStopTitle: String {
-        let name = pendingStop?.name.isEmpty == false
-            ? pendingStop!.name
-            : "\(pendingStop?.processId ?? 0)"
+        let name = pendingStop?.name.isEmpty == false ? pendingStop!.name : "\(pendingStop?.processId ?? 0)"
         return translations.get("processesStopConfirm", fallback: "Stop process {name}?")
             .replacingOccurrences(of: "{name}", with: name)
             .replacingOccurrences(of: "{0}", with: name)
     }
-
-    private func stopPending() async {
-        guard let process = pendingStop else { return }
-        pendingStop = nil
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "stopListeningProcess",
-                arguments: ["pid": process.processId]
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            if payload["success"] as? Bool == true {
-                await load()
-            } else {
-                errorMessage = payload["error"] as? String
-                    ?? translations.get("commonOperationFailed", fallback: "Operation failed")
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-}
-
-struct DiskRow: Identifiable {
-    let device: String
-    let model: String
-    let size: String
-    let diskType: String
-    let mountPoint: String
-    let usePercent: Int
-    let isSystem: Bool
-    let isMounted: Bool
-
-    var id: String { device }
 }
 
 /// 磁盘管理入口：磁盘容量、挂载点与使用率。
 struct DiskManagementView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var disks: [DiskRow] = []
-    @State private var totalDisks = 0
-    @State private var totalCapacity = 0
-    @State private var isLoading = true
-    @State private var errorMessage: String?
+    @StateObject private var store = DiskManagementStore(channel: IOSDataChannel(channelManager: .shared))
 
     var body: some View {
         Group {
-            if isLoading && disks.isEmpty {
+            if store.isLoading && store.snapshot.disks.isEmpty {
                 LoadingView()
-            } else if let errorMessage, disks.isEmpty {
+            } else if let errorMessage = store.errorMessage, store.snapshot.disks.isEmpty {
                 ErrorView(message: errorMessage) {
-                    Task { await load() }
+                    Task { await store.load() }
                 }
-            } else if disks.isEmpty {
+            } else if store.snapshot.disks.isEmpty {
                 EmptyStateView(
                     icon: "internaldrive",
                     message: translations.get("toolboxDiskEmptyTitle", fallback: "No disks")
@@ -397,30 +264,27 @@ struct DiskManagementView: View {
                     Section(translations.get("toolboxDiskOverviewTitle", fallback: "Disk Overview")) {
                         InfoLine(
                             label: translations.get("toolboxDiskTotalLabel", fallback: "Total disks"),
-                            value: "\(totalDisks)"
+                            value: "\(store.snapshot.totalDisks)"
                         )
                         InfoLine(
                             label: translations.get("toolboxDiskCapacityLabel", fallback: "Total capacity"),
                             value: ByteCountFormatter.string(
-                                fromByteCount: Int64(totalCapacity),
+                                fromByteCount: store.snapshot.totalCapacity,
                                 countStyle: .file
                             )
                         )
                     }
                     Section(translations.get("toolboxDiskDataSectionTitle", fallback: "Disks")) {
-                        ForEach(disks) { disk in
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
+                        ForEach(store.snapshot.disks) { disk in
+                            VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
+                                HStack(spacing: DesignTokens.spacingSm) {
                                     Text(disk.device)
                                         .font(.subheadline.weight(.medium))
                                     if disk.isSystem {
-                                        Text(translations.get("toolboxDiskSystemSectionTitle",
-                                                              fallback: "System"))
-                                            .font(.caption2)
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 1)
-                                            .background(Color.accentColor.opacity(0.15))
-                                            .clipShape(Capsule())
+                                        StatusBadge(
+                                            text: translations.get("toolboxDiskSystemSectionTitle", fallback: "System"),
+                                            color: DesignTokens.semanticInfo
+                                        )
                                     }
                                     Spacer()
                                     Text(disk.size)
@@ -436,107 +300,47 @@ struct DiskManagementView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 ProgressView(value: Double(min(max(disk.usePercent, 0), 100)), total: 100)
-                                    .tint(disk.usePercent >= 90 ? .red : .accentColor)
+                                    .tint(GaugePalette.color(for: Double(disk.usePercent), base: DesignTokens.semanticSuccess))
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, DesignTokens.spacingXs / 2)
                         }
                     }
                 }
                 .listStyle(.insetGrouped)
                 .refreshable {
-                    await load()
+                    await store.load()
                 }
             }
         }
         .navigationTitle(translations.get("toolboxDiskTitle", fallback: "Disk Management"))
         .alert(
             translations.get("commonError", fallback: "Error"),
-            isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )
+            isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
         ) {
-            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {
-                errorMessage = nil
-            }
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { store.errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(store.errorMessage ?? "")
         }
         .task {
-            await load()
+            await store.load()
         }
-    }
-
-    private func load() async {
-        isLoading = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "getToolboxDiskSnapshot"
-            )
-            let payload = raw as? [String: Any] ?? [:]
-            totalDisks = payload["totalDisks"] as? Int ?? 0
-            totalCapacity = payload["totalCapacity"] as? Int ?? 0
-            disks = (payload["disks"] as? [[String: Any]] ?? []).compactMap { item in
-                guard let device = item["device"] as? String, !device.isEmpty else { return nil }
-                return DiskRow(
-                    device: device,
-                    model: item["model"] as? String ?? "",
-                    size: item["size"] as? String ?? "",
-                    diskType: item["diskType"] as? String ?? "",
-                    mountPoint: item["mountPoint"] as? String ?? "",
-                    usePercent: item["usePercent"] as? Int ?? 0,
-                    isSystem: item["isSystem"] as? Bool ?? false,
-                    isMounted: item["isMounted"] as? Bool ?? false
-                )
-            }
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
-}
-
-struct HostAssetRow: Identifiable {
-    let hostId: Int
-    let name: String
-    let addr: String
-    let port: Int
-    let user: String
-    let group: String
-    let status: String
-    let osType: String
-
-    var id: Int { hostId }
-
-    init(payload: [String: Any]) {
-        hostId = payload["id"] as? Int ?? 0
-        name = payload["name"] as? String ?? ""
-        addr = payload["addr"] as? String ?? ""
-        port = payload["port"] as? Int ?? 0
-        user = payload["user"] as? String ?? ""
-        group = payload["group"] as? String ?? ""
-        status = payload["status"] as? String ?? ""
-        osType = payload["osType"] as? String ?? ""
     }
 }
 
 /// 主机资源入口。
 struct HostAssetsView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var hosts: [HostAssetRow] = []
-    @State private var isLoading = true
-    @State private var errorMessage: String?
+    @StateObject private var store = HostAssetsStore(channel: IOSDataChannel(channelManager: .shared))
 
     var body: some View {
         Group {
-            if isLoading && hosts.isEmpty {
+            if store.isLoading && store.hosts.isEmpty {
                 LoadingView()
-            } else if let errorMessage, hosts.isEmpty {
+            } else if let errorMessage = store.errorMessage, store.hosts.isEmpty {
                 ErrorView(message: errorMessage) {
-                    Task { await load() }
+                    Task { await store.load() }
                 }
-            } else if hosts.isEmpty {
+            } else if store.hosts.isEmpty {
                 EmptyStateView(
                     icon: "server.rack",
                     message: translations.get("hostAssetsEmptyTitle", fallback: "No hosts")
@@ -544,93 +348,67 @@ struct HostAssetsView: View {
             } else {
                 List {
                     Section(translations.get("serverModuleHostAssets", fallback: "Host Assets")) {
-                        ForEach(hosts) { host in
-                            VStack(alignment: .leading, spacing: 3) {
+                        ForEach(store.hosts) { host in
+                            VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
                                 HStack {
                                     Text(host.name).font(.subheadline.weight(.medium))
                                     Spacer()
                                     StatusBadge(
                                         text: host.status,
-                                        color: host.status.lowercased().contains("online")
-                                            ? .green : .gray
+                                        color: StatusPalette.serviceStatus(host.status)
                                     )
                                 }
                                 Text("\(host.addr):\(host.port) · \(host.user)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 if !host.group.isEmpty || !host.osType.isEmpty {
-                                    Text([host.group, host.osType]
-                                        .filter { !$0.isEmpty }
-                                        .joined(separator: " · "))
+                                    Text([host.group, host.osType].filter { !$0.isEmpty }.joined(separator: " · "))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, DesignTokens.spacingXs / 2)
                         }
                     }
                 }
                 .listStyle(.insetGrouped)
                 .refreshable {
-                    await load()
+                    await store.load()
                 }
             }
         }
         .navigationTitle(translations.get("serverModuleHostAssets", fallback: "Host Assets"))
         .alert(
             translations.get("commonError", fallback: "Error"),
-            isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )
+            isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
         ) {
-            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {
-                errorMessage = nil
-            }
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { store.errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(store.errorMessage ?? "")
         }
         .task {
-            await load()
+            await store.load()
         }
     }
-
-    private func load() async {
-        isLoading = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync("getHostAssets")
-            hosts = (raw as? [[String: Any]] ?? []).map(HostAssetRow.init)
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
-}
-
-struct GroupRow: Identifiable {
-    let groupId: Int
-    let name: String
-
-    var id: Int { groupId }
 }
 
 /// 主机分组入口。
 struct GroupsView: View {
     @EnvironmentObject private var translations: TranslationsManager
-    @State private var groups: [GroupRow] = []
-    @State private var isLoading = true
-    @State private var errorMessage: String?
+    @StateObject private var store = GroupsStore(channel: IOSDataChannel(channelManager: .shared), groupType: "host")
+    @State private var showCreate = false
+    @State private var groupName = ""
+    @State private var pendingDelete: GroupRow?
 
     var body: some View {
         Group {
-            if isLoading && groups.isEmpty {
+            if store.isLoading && store.groups.isEmpty {
                 LoadingView()
-            } else if let errorMessage, groups.isEmpty {
+            } else if let errorMessage = store.errorMessage, store.groups.isEmpty {
                 ErrorView(message: errorMessage) {
-                    Task { await load() }
+                    Task { await store.load() }
                 }
-            } else if groups.isEmpty {
+            } else if store.groups.isEmpty {
                 EmptyStateView(
                     icon: "folder.badge.gearshape",
                     message: translations.get("groupEmptyTitle", fallback: "No groups")
@@ -638,7 +416,7 @@ struct GroupsView: View {
             } else {
                 List {
                     Section(translations.get("serverModuleGroup", fallback: "Host Groups")) {
-                        ForEach(groups) { group in
+                        ForEach(store.groups) { group in
                             HStack {
                                 Text(group.name.isEmpty ? "\(group.groupId)" : group.name)
                                     .font(.subheadline.weight(.medium))
@@ -648,50 +426,77 @@ struct GroupsView: View {
                                     .monospacedDigit()
                                     .foregroundStyle(.secondary)
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, DesignTokens.spacingXs / 2)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                if !group.isDefault {
+                                    Button(role: .destructive) {
+                                        pendingDelete = group
+                                    } label: {
+                                        Label(translations.get("commonDelete", fallback: "Delete"), systemImage: "trash")
+                                    }
+                                }
+                            }
                         }
                     }
                 }
                 .listStyle(.insetGrouped)
                 .refreshable {
-                    await load()
+                    await store.load()
                 }
             }
         }
         .navigationTitle(translations.get("serverModuleGroup", fallback: "Host Groups"))
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    groupName = ""
+                    showCreate = true
+                } label: {
+                    Label(translations.get("commonCreate", fallback: "Add"), systemImage: "plus")
+                }
+            }
+        }
+        .alert(translations.get("groupCreateTitle", fallback: "New Group"), isPresented: $showCreate) {
+            TextField(translations.get("commonName", fallback: "Name"), text: $groupName)
+            Button(translations.get("commonSave", fallback: "Save")) {
+                let name = groupName
+                Task {
+                    _ = await store.saveGroup(
+                        name: name,
+                        failureFallback: translations.get("commonSaveFailed", fallback: "Save failed")
+                    )
+                }
+            }
+            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) {}
+        }
+        .confirmationDialog(
+            translations.get("commonDeleteConfirm", fallback: "Delete this item?"),
+            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            if let group = pendingDelete {
+                Button(translations.get("commonDelete", fallback: "Delete"), role: .destructive) {
+                    pendingDelete = nil
+                    Task {
+                        _ = await store.deleteGroup(
+                            id: group.groupId,
+                            failureFallback: translations.get("commonDeleteFailed", fallback: "Delete failed")
+                        )
+                    }
+                }
+            }
+            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) { pendingDelete = nil }
+        }
         .alert(
             translations.get("commonError", fallback: "Error"),
-            isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )
+            isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })
         ) {
-            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) {
-                errorMessage = nil
-            }
+            Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { store.errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(store.errorMessage ?? "")
         }
         .task {
-            await load()
+            await store.load()
         }
-    }
-
-    private func load() async {
-        isLoading = true
-        do {
-            let raw = try await ChannelManager.shared.invokeDataMethodAsync(
-                "getGroups",
-                arguments: ["type": "host"]
-            )
-            groups = (raw as? [[String: Any]] ?? []).compactMap { item in
-                guard let id = item["id"] as? Int else { return nil }
-                return GroupRow(groupId: id, name: item["name"] as? String ?? "")
-            }
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
     }
 }

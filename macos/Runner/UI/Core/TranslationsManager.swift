@@ -7,21 +7,23 @@ class TranslationsManager: ObservableObject {
     
     private init() {}
     
-    func load(completion: @escaping () -> Void) {
-        ChannelManager.shared.invokeDataMethod("getTranslations") { [weak self] result in
-            DispatchQueue.main.async {
-                if let dict = result as? [String: String] {
-                    self?.translations = dict
-                } else if let dict = result as? [String: Any] {
-                    var newDict: [String: String] = [:]
-                    for (key, value) in dict {
-                        if let strValue = value as? String {
-                            newDict[key] = strValue
-                        }
+    func load(completion: @escaping @MainActor () -> Void) {
+        Task { @MainActor [weak self] in
+            defer { completion() }
+            guard let self,
+                  let result = try? await ChannelManager.shared.invokeDataMethodAsync("getTranslations") else {
+                return
+            }
+            if let dict = result as? [String: String] {
+                self.translations = dict
+            } else if let dict = result as? [String: Any] {
+                var newDict: [String: String] = [:]
+                for (key, value) in dict {
+                    if let strValue = value as? String {
+                        newDict[key] = strValue
                     }
-                    self?.translations = newDict
                 }
-                completion()
+                self.translations = newDict
             }
         }
     }

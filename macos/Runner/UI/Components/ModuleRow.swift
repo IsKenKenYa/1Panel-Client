@@ -29,7 +29,7 @@ struct RowActionButton: View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
                 .labelStyle(.iconOnly)
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: DesignTokens.fontCaption, weight: .medium))
                 .frame(width: 26, height: 22)
                 .background(
                     RoundedRectangle(cornerRadius: 5)
@@ -38,7 +38,7 @@ struct RowActionButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .foregroundStyle(destructive ? Color.red : Color.secondary)
+        .foregroundStyle(destructive ? DesignTokens.semanticDanger : Color.secondary)
         .help(title)
         .onHover { isHovered = $0 }
     }
@@ -103,19 +103,19 @@ struct ModuleRow<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DesignTokens.spacingMd) {
             Image(systemName: icon)
                 .foregroundStyle(iconColor)
                 .frame(width: 18)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
+                HStack(spacing: DesignTokens.spacingSm) {
                     Text(title)
                         .font(.subheadline.weight(.medium))
                         .lineLimit(1)
                     if let badge {
                         Text(badge.text)
                             .font(.caption2)
-                            .padding(.horizontal, 6)
+                            .padding(.horizontal, DesignTokens.spacingXs + 2)
                             .padding(.vertical, 2)
                             .background(badge.color.opacity(0.14), in: Capsule())
                             .foregroundStyle(badge.color)
@@ -129,10 +129,10 @@ struct ModuleRow<Trailing: View>: View {
                         .truncationMode(.middle)
                 }
             }
-            Spacer(minLength: 12)
+            Spacer(minLength: DesignTokens.spacingMd)
             trailing
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, DesignTokens.spacingXs)
         .contentShape(Rectangle())
         .modifier(DoubleClickOpen(handler: onOpen))
     }

@@ -138,14 +138,15 @@ final class MacOSAppLockController: ObservableObject {
         let reason = translations.get(reasonKey, fallback: fallback)
         let defaultError = translations.get("appLockAuthFailed", fallback: "Authentication failed")
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { [weak self] success, error in
-            DispatchQueue.main.async {
+            let errorText = error?.localizedDescription
+            Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.context = nil
                 self.isAuthenticating = false
                 if success {
                     onSuccess()
                 } else {
-                    self.errorMessage = error?.localizedDescription ?? defaultError
+                    self.errorMessage = errorText ?? defaultError
                 }
             }
         }
@@ -158,7 +159,7 @@ struct AppLockGateView: View {
     var moduleId: String? = nil
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: DesignTokens.spacingLg) {
             Image(systemName: "lock.shield")
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
@@ -189,12 +190,12 @@ struct AppLockGateView: View {
             if let error = appLock.errorMessage {
                 Text(error)
                     .font(.callout)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(DesignTokens.semanticDanger)
             }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: 400)
-        .padding(24)
+        .padding(DesignTokens.spacingXl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

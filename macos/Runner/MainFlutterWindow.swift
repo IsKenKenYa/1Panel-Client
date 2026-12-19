@@ -69,7 +69,7 @@ class MainFlutterWindow: NSWindow {
 
   private func startAppearanceObservation() {
     appearanceObserver = observe(\.effectiveAppearance, options: [.new]) { [weak self] _, _ in
-      DispatchQueue.main.async {
+      Task { @MainActor [weak self] in
         self?.notifyAppearanceChanged()
       }
     }
@@ -78,7 +78,9 @@ class MainFlutterWindow: NSWindow {
       object: nil,
       queue: .main
     ) { [weak self] _ in
-      self?.notifyAppearanceChanged()
+      Task { @MainActor [weak self] in
+        self?.notifyAppearanceChanged()
+      }
     }
   }
 

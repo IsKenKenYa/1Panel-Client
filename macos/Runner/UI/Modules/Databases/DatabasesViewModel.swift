@@ -32,14 +32,16 @@ class DatabasesViewModel: ObservableObject {
     func fetchDatabases() {
         isLoading = true
         errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getDatabases") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("getDatabases")
                 guard let dictArray = result as? [[String: Any]] else {
-                    self?.errorMessage = "Failed to parse databases data"
+                    self.errorMessage = "Failed to parse databases data"
                     return
                 }
-                self?.databases = dictArray.compactMap { dict in
+                self.databases = dictArray.compactMap { dict in
                     guard let name = dict["name"] as? String else { return nil }
                     let scope = dict["type"] as? String ?? ""
                     return DatabaseModel(
@@ -56,6 +58,8 @@ class DatabasesViewModel: ObservableObject {
                         description: dict["description"] as? String ?? ""
                     )
                 }
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
         }
     }

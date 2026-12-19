@@ -9,7 +9,8 @@ struct AIModel: Identifiable {
     var id: String { originalId }
 }
 
-class AIViewModel: ObservableObject {
+@MainActor
+final class AIViewModel: ObservableObject {
     @Published var models: [AIModel] = []
     @Published var isLoading = false
     @Published var isProcessing = false
@@ -18,14 +19,16 @@ class AIViewModel: ObservableObject {
     func fetchModels() {
         isLoading = true
         errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getAIModels") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("getAIModels")
                 guard let dictArray = result as? [[String: Any]] else {
-                    self?.errorMessage = "Failed to parse AI models"
+                    self.errorMessage = "Failed to parse AI models"
                     return
                 }
-                self?.models = dictArray.compactMap { dict in
+                self.models = dictArray.compactMap { dict in
                     let rawId = dict["id"]
                     let idStr: String
                     if let intId = rawId as? Int { idStr = String(intId) }
@@ -37,22 +40,22 @@ class AIViewModel: ObservableObject {
                         modified: dict["modified"] as? String ?? ""
                     )
                 }
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
         }
     }
 
     func deleteModel(id: String) async {
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod("deleteAIModel", arguments: ["id": id]) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchModels()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Delete failed"
-                }
-            }
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation("deleteAIModel", arguments: ["id": id])
+        switch outcome {
+        case .succeeded:
+            fetchModels()
+        case .failed(let message):
+            errorMessage = message ?? "Delete failed"
         }
     }
 }

@@ -81,6 +81,32 @@ struct MainShellView: View {
                 LogsModuleView()
             case "security":
                 SecurityView()
+            case "securityGateway":
+                SecurityGatewayView()
+            case "hostDiagnostics":
+                HostDiagnosticsView()
+            case "hostTerminal":
+                HostTerminalView()
+            case "hostAssets":
+                HostAssetsView()
+            case "groups":
+                GroupsView()
+            case "openresty":
+                OpenrestyView()
+            case "runtimes":
+                RuntimesView()
+            case "processes":
+                ProcessesView()
+            case "toolbox":
+                ToolboxView()
+            case "disk":
+                DiskManagementView()
+            case "ssh":
+                SSHModuleView()
+            case "commands":
+                CommandsView()
+            case "scripts":
+                ScriptLibraryView()
             case "files":
                 FilesView()
             case "monitoring":

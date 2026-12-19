@@ -70,19 +70,19 @@ struct ServerHomeView: View {
                     title: translations.get("dashboardCpuUsage", fallback: "CPU"),
                     value: viewModel.metrics.cpu,
                     icon: "cpu",
-                    baseColor: .blue
+                    baseColor: DesignTokens.moduleServers
                 )
                 ResourceGaugeRow(
                     title: translations.get("dashboardMemoryUsage", fallback: "Memory"),
                     value: viewModel.metrics.memory,
                     icon: "memorychip",
-                    baseColor: .purple
+                    baseColor: DesignTokens.moduleAi
                 )
                 ResourceGaugeRow(
                     title: translations.get("dashboardDiskUsage", fallback: "Disk"),
                     value: viewModel.metrics.disk,
                     icon: "internaldrive",
-                    baseColor: .teal
+                    baseColor: DesignTokens.moduleMonitoring
                 )
             }
 

@@ -80,12 +80,13 @@ struct FileContentView: View {
     private func load() {
         isLoading = true
         loadFailed = false
-        ChannelManager.shared.invokeDataMethod(
-            "getFileContentHandler",
-            arguments: ["path": path]
-        ) { result in
-            DispatchQueue.main.async {
-                isLoading = false
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync(
+                    "getFileContentHandler",
+                    arguments: ["path": path]
+                )
                 guard let dict = result as? [String: Any],
                       let text = dict["content"] as? String else {
                     loadFailed = true
@@ -97,32 +98,34 @@ struct FileContentView: View {
                 }
                 content = text
                 originalContent = text
+            } catch {
+                loadFailed = true
             }
         }
     }
 
     private func save() {
         isSaving = true
-        ChannelManager.shared.invokeDataMethod(
-            "saveFileContentHandler",
-            arguments: ["path": path, "content": content]
-        ) { result in
-            DispatchQueue.main.async {
-                isSaving = false
-                let success = (result as? [String: Any])?["success"] as? Bool ?? false
-                if success {
-                    originalContent = content
-                    showStatus(translations.get("fileSaveSuccess", fallback: "File saved"))
-                } else {
-                    showStatus(translations.get("fileSaveFailed", fallback: "Failed to save file"))
-                }
+        let nextContent = content
+        Task { @MainActor in
+            defer { isSaving = false }
+            let outcome = await ChannelManager.shared.invokeMutation(
+                "saveFileContentHandler",
+                arguments: ["path": path, "content": nextContent]
+            )
+            if outcome == .succeeded {
+                originalContent = nextContent
+                showStatus(translations.get("fileSaveSuccess", fallback: "File saved"))
+            } else {
+                showStatus(translations.get("fileSaveFailed", fallback: "Failed to save file"))
             }
         }
     }
 
     private func showStatus(_ text: String) {
         statusText = text
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(2500))
             if statusText == text {
                 statusText = nil
             }

@@ -210,30 +210,34 @@ struct ContainerFilesView: View {
             return
         }
         isLoading = true
-        ChannelManager.shared.invokeDataMethod(
-            "getContainerFileContent",
-            arguments: ["containerId": containerId, "path": file.path]
-        ) { result in
-            DispatchQueue.main.async {
-                isLoading = false
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync(
+                    "getContainerFileContent",
+                    arguments: ["containerId": containerId, "path": file.path]
+                )
                 guard let dict = result as? [String: Any] else { return }
                 preview = ContainerFilePreview(
                     name: file.name,
                     content: dict["content"] as? String ?? "",
                     isBinary: dict["isBinary"] as? Bool ?? false
                 )
+            } catch {
+                actionError = error.localizedDescription
             }
         }
     }
 
     private func upload() {
         isUploading = true
-        ChannelManager.shared.invokeDataMethod(
-            "uploadFilesToContainer",
-            arguments: ["containerId": containerId, "path": path]
-        ) { result in
-            DispatchQueue.main.async {
-                isUploading = false
+        Task { @MainActor in
+            defer { isUploading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync(
+                    "uploadFilesToContainer",
+                    arguments: ["containerId": containerId, "path": path]
+                )
                 let payload = result as? [String: Any] ?? [:]
                 if payload["success"] as? Bool == true {
                     fetch()
@@ -242,16 +246,19 @@ struct ContainerFilesView: View {
                 if payload["cancelled"] as? Bool == true { return }
                 actionError = payload["error"] as? String
                     ?? translations.get("filesUploadFailed", fallback: "Upload failed")
+            } catch {
+                actionError = error.localizedDescription
             }
         }
     }
 
     private func delete(_ file: ContainerFileRow) {
-        ChannelManager.shared.invokeDataMethod(
-            "deleteContainerFiles",
-            arguments: ["containerId": containerId, "paths": [file.path]]
-        ) { result in
-            DispatchQueue.main.async {
+        Task { @MainActor in
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync(
+                    "deleteContainerFiles",
+                    arguments: ["containerId": containerId, "paths": [file.path]]
+                )
                 let payload = result as? [String: Any] ?? [:]
                 if payload["success"] as? Bool == true {
                     files = []
@@ -260,6 +267,8 @@ struct ContainerFilesView: View {
                 }
                 actionError = payload["error"] as? String
                     ?? translations.get("commonDeleteFailed", fallback: "Delete failed")
+            } catch {
+                actionError = error.localizedDescription
             }
         }
     }
@@ -274,18 +283,20 @@ struct ContainerFilesView: View {
 
     private func fetch() {
         isLoading = true
-        ChannelManager.shared.invokeDataMethod(
-            "getContainerFiles",
-            arguments: ["containerId": containerId, "path": path]
-        ) { result in
-            DispatchQueue.main.async {
-                isLoading = false
+        let targetPath = path
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync(
+                    "getContainerFiles",
+                    arguments: ["containerId": containerId, "path": targetPath]
+                )
                 guard let items = result as? [[String: Any]] else { return }
                 files = items.compactMap { item in
                     guard let name = item["name"] as? String, !name.isEmpty else { return nil }
                     return ContainerFileRow(
                         name: name,
-                        path: item["path"] as? String ?? "\(path == "/" ? "" : path)/\(name)",
+                        path: item["path"] as? String ?? "\(targetPath == "/" ? "" : targetPath)/\(name)",
                         isDir: item["isDir"] as? Bool ?? false,
                         isLink: item["isLink"] as? Bool ?? false,
                         linkTo: item["linkTo"] as? String ?? "",
@@ -294,6 +305,8 @@ struct ContainerFilesView: View {
                         modTime: item["modTime"] as? String ?? ""
                     )
                 }
+            } catch {
+                actionError = error.localizedDescription
             }
         }
     }

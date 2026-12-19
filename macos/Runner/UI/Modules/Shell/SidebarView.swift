@@ -17,23 +17,36 @@ struct SidebarView: View {
         SidebarItem(id: "monitoring", titleKey: "serverModuleMonitoring", symbolName: "chart.xyaxis.line"),
         SidebarItem(id: "logs", titleKey: "operationsLogsTitle", symbolName: "doc.text.magnifyingglass"),
         SidebarItem(id: "security", titleKey: "navSecurity", symbolName: "shield"),
+        SidebarItem(id: "securityGateway", titleKey: "securityGatewayTitle", symbolName: "checkmark.shield"),
+        SidebarItem(id: "hostDiagnostics", titleKey: "hostDiagnosticsTitle", symbolName: "stethoscope"),
+        SidebarItem(id: "hostTerminal", titleKey: "serverModuleTerminal", symbolName: "apple.terminal"),
     ]
 
     private let moduleItems: [SidebarItem] = [
         SidebarItem(id: "servers", titleKey: "navServer", symbolName: "server.rack"),
+        SidebarItem(id: "hostAssets", titleKey: "serverModuleHostAssets", symbolName: "desktopcomputer.and.arrow.down"),
+        SidebarItem(id: "groups", titleKey: "serverModuleGroup", symbolName: "folder.badge.gearshape"),
         SidebarItem(id: "websites", titleKey: "serverModuleWebsites", symbolName: "globe"),
+        SidebarItem(id: "openresty", titleKey: "openrestyPageTitle", symbolName: "network"),
         SidebarItem(id: "databases", titleKey: "serverModuleDatabases", symbolName: "externaldrive.connected.to.line.below"),
         SidebarItem(id: "containers", titleKey: "serverModuleContainers", symbolName: "square.stack.3d.up"),
+        SidebarItem(id: "runtimes", titleKey: "serverModuleRuntime", symbolName: "shippingbox"),
+        SidebarItem(id: "processes", titleKey: "operationsProcessesTitle", symbolName: "list.bullet"),
         SidebarItem(id: "apps", titleKey: "serverModuleApps", symbolName: "app.badge"),
         SidebarItem(id: "virtualMachines", titleKey: "serverModuleVm", symbolName: "desktopcomputer"),
         SidebarItem(id: "alerts", titleKey: "alertPageTitle", symbolName: "bell.badge"),
         SidebarItem(id: "modelDownloader", titleKey: "modelDownloaderTabLabel", symbolName: "arrow.down.circle"),
         SidebarItem(id: "files", titleKey: "navFiles", symbolName: "folder"),
+        SidebarItem(id: "toolbox", titleKey: "toolboxCenterTitle", symbolName: "wrench.and.screwdriver"),
+        SidebarItem(id: "disk", titleKey: "toolboxDiskTitle", symbolName: "internaldrive"),
+        SidebarItem(id: "ssh", titleKey: "serverModuleSsh", symbolName: "terminal"),
     ]
 
     private let automationItems: [SidebarItem] = [
         SidebarItem(id: "firewall", titleKey: "serverModuleFirewall", symbolName: "network.badge.shield.half.filled"),
         SidebarItem(id: "cronjobs", titleKey: "operationsCronjobsTitle", symbolName: "timer"),
+        SidebarItem(id: "commands", titleKey: "serverModuleCommand", symbolName: "text.badge.plus"),
+        SidebarItem(id: "scripts", titleKey: "serverModuleScriptLibrary", symbolName: "scroll"),
         SidebarItem(id: "backups", titleKey: "operationsBackupsTitle", symbolName: "archivebox"),
         SidebarItem(id: "ai", titleKey: "serverModuleAi", symbolName: "cpu.fill"),
     ]

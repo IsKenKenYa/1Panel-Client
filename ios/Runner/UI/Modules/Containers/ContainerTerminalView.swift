@@ -27,10 +27,10 @@ struct ContainerTerminalView: View {
     }
 
     private var statusBar: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: DesignTokens.spacingSm) {
             Circle()
                 .fill(statusColor)
-                .frame(width: 8, height: 8)
+                .frame(width: DesignTokens.spacingSm, height: DesignTokens.spacingSm)
             Text(statusText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -64,15 +64,15 @@ struct ContainerTerminalView: View {
                 .accessibilityLabel(translations.get("containerTerminalConnect", fallback: "Connect"))
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, DesignTokens.spacingLg)
+        .padding(.vertical, DesignTokens.spacingSm)
     }
 
     private var statusColor: Color {
         switch session.status {
-        case "connected": return .green
-        case "connecting": return .orange
-        case "closed": return .red
+        case "connected": return DesignTokens.semanticSuccess
+        case "connecting": return DesignTokens.semanticWarning
+        case "closed": return DesignTokens.semanticDanger
         default: return .gray
         }
     }
@@ -152,8 +152,8 @@ struct ContainerTerminalView: View {
             .disabled(session.sessionId == nil || input.isEmpty)
             .accessibilityLabel(translations.get("containerTerminalConnect", fallback: "Connect"))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.horizontal, DesignTokens.spacingLg)
+        .padding(.vertical, DesignTokens.spacingSm + 2)
         .background(.bar)
     }
 

@@ -9,7 +9,8 @@ struct WebsiteModel: Identifiable {
     var id: String { originalId }
 }
 
-class WebsitesViewModel: ObservableObject {
+@MainActor
+final class WebsitesViewModel: ObservableObject {
     @Published var websites: [WebsiteModel] = []
     @Published var isLoading = false
     @Published var isProcessing = false
@@ -18,11 +19,13 @@ class WebsitesViewModel: ObservableObject {
     func fetchWebsites() {
         isLoading = true
         errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getWebsites") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isLoading = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("getWebsites")
                 guard let dictArray = result as? [[String: Any]] else { return }
-                self?.websites = dictArray.compactMap { dict in
+                self.websites = dictArray.compactMap { dict in
                     guard let primaryDomain = dict["primaryDomain"] as? String,
                           let status = dict["status"] as? String,
                           let remark = dict["remark"] as? String else { return nil }
@@ -37,40 +40,41 @@ class WebsitesViewModel: ObservableObject {
                         remark: remark
                     )
                 }
+            } catch {
+                self.errorMessage = error.localizedDescription
             }
         }
     }
 
     func toggleWebsiteStatus(id: String, currentStatus: String) async {
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod(
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation(
             "toggleWebsiteStatus",
             arguments: ["id": id, "currentStatus": currentStatus]
-        ) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchWebsites()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Toggle failed"
-                }
-            }
+        )
+        switch outcome {
+        case .succeeded:
+            fetchWebsites()
+        case .failed(let message):
+            errorMessage = message ?? "Toggle failed"
         }
     }
 
     func deleteWebsite(id: String) async {
-        await MainActor.run { isProcessing = true; errorMessage = nil }
-        ChannelManager.shared.invokeDataMethod("deleteWebsite", arguments: ["id": id]) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isProcessing = false
-                switch NativeMutationOutcome(result) {
-                case .succeeded:
-                    self?.fetchWebsites()
-                case .failed(let message):
-                    self?.errorMessage = message ?? "Delete failed"
-                }
-            }
+        isProcessing = true
+        errorMessage = nil
+        defer { isProcessing = false }
+        let outcome = await ChannelManager.shared.invokeMutation(
+            "deleteWebsite",
+            arguments: ["id": id]
+        )
+        switch outcome {
+        case .succeeded:
+            fetchWebsites()
+        case .failed(let message):
+            errorMessage = message ?? "Delete failed"
         }
     }
 }

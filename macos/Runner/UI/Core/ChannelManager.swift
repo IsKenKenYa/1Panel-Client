@@ -185,9 +185,8 @@ class ChannelManager {
     }
     
     func invokeDataMethodAsync(_ method: String, arguments: Any? = nil) async throws -> Any? {
-        return try await withCheckedThrowingContinuation { continuation in
-            // 平台通道只允许在主线程发消息；不在主线程时先切回主线程。
-            let send = {
+        try await withCheckedThrowingContinuation { continuation in
+            let send: @MainActor () -> Void = {
                 guard let dataChannel = self.dataChannel else {
                     continuation.resume(throwing: NSError(domain: "ChannelManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "Data channel not initialized"]))
                     return
@@ -203,9 +202,9 @@ class ChannelManager {
                 }
             }
             if Thread.isMainThread {
-                send()
+                MainActor.assumeIsolated(send)
             } else {
-                DispatchQueue.main.async(execute: send)
+                Task { @MainActor in send() }
             }
         }
     }

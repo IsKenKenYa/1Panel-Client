@@ -22,7 +22,8 @@ enum MacOSRenderMode: String {
     }
 }
 
-class SettingsViewModel: ObservableObject {
+@MainActor
+final class SettingsViewModel: ObservableObject {
     // ── 通用 ──────────────────────────────────────────────────────────────────
     @Published private(set) var renderMode: MacOSRenderMode
     @Published var selectedLanguage: String = "system"   // "system" | "zh" | "en"
@@ -75,16 +76,14 @@ class SettingsViewModel: ObservableObject {
         selectedLanguage = lang
         UserDefaults.standard.set(lang, forKey: "flutter.app_locale")
         // Dart 侧写入同一偏好键并重载原生文案，切换语言无需重启应用。
-        ChannelManager.shared.invokeDataMethod(
-            "updateSetting",
-            arguments: ["key": "language", "value": lang]
-        ) { result in
-            let succeeded = (result as? [String: Any])?["success"] as? Bool ?? false
-            DispatchQueue.main.async {
-                if succeeded {
-                    TranslationsManager.shared.load {}
-                    self.initialLanguage = lang
-                }
+        Task { [weak self] in
+            let outcome = await ChannelManager.shared.invokeMutation(
+                "updateSetting",
+                arguments: ["key": "language", "value": lang]
+            )
+            if outcome == .succeeded {
+                TranslationsManager.shared.load {}
+                self?.initialLanguage = lang
             }
         }
     }
@@ -110,18 +109,16 @@ class SettingsViewModel: ObservableObject {
         isClearingCache = true
         cacheCleared = false
         cacheClearError = nil
-        ChannelManager.shared.invokeDataMethod("clearCache") { [weak self] result in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.isClearingCache = false
-                let response = result as? [String: Any]
-                if response?["success"] as? Bool == true {
-                    self.cacheCleared = true
-                } else {
-                    self.cacheClearError = response?["error"] as? String
-                        ?? (result as? FlutterError)?.message
-                        ?? TranslationsManager.shared.get("commonOperationFailed", fallback: "Operation failed")
-                }
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isClearingCache = false }
+            let outcome = await ChannelManager.shared.invokeMutation("clearCache", arguments: [:])
+            switch outcome {
+            case .succeeded:
+                self.cacheCleared = true
+            case .failed(let message):
+                self.cacheClearError = message
+                    ?? TranslationsManager.shared.get("commonOperationFailed", fallback: "Operation failed")
             }
         }
     }
@@ -150,10 +147,11 @@ class SettingsViewModel: ObservableObject {
         guard !isCheckingUpdate else { return }
         isCheckingUpdate = true
         updateMessage = nil
-        ChannelManager.shared.invokeDataMethod("checkAppUpdate") { [weak self] result in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.isCheckingUpdate = false
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isCheckingUpdate = false }
+            do {
+                let result = try await ChannelManager.shared.invokeDataMethodAsync("checkAppUpdate")
                 guard let dict = result as? [String: Any],
                       (dict["error"] as? String ?? "").isEmpty else {
                     self.updateMessage = TranslationsManager.shared.get(
@@ -182,6 +180,11 @@ class SettingsViewModel: ObservableObject {
                         fallback: "You are up to date"
                     )
                 }
+            } catch {
+                self.updateMessage = TranslationsManager.shared.get(
+                    "appUpdateNetworkError",
+                    fallback: "Update check failed; check your network"
+                )
             }
         }
     }
