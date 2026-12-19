@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:onepanel_client/config/app_router.dart' show AppRouter;
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/core/config/release_channel_config.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
@@ -345,6 +346,14 @@ class _SettingsPageState extends State<SettingsPage> {
               AppRoutes.systemSettings,
               iconColor: AppDesignTokens.accentCyan,
               subtitle: panelName,
+            ),
+          if (panelName != null)
+            destination(
+              Icons.api_outlined,
+              l10n.settingsApiTestTitle,
+              AppRouter.settingsApiTestRoute,
+              iconColor: AppDesignTokens.accentBlue,
+              subtitle: l10n.settingsApiTestSubtitle,
             ),
         ],
       ),

@@ -15,8 +15,21 @@ import 'package:onepanel_client/features/settings/providers/settings_provider.da
 import 'package:onepanel_client/core/services/settings/settings_service.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:pointycastle/asymmetric/api.dart' show RSAPrivateKey;
 import 'package:provider/provider.dart';
+
+class _SandboxPathProvider extends PathProviderPlatform {
+  _SandboxPathProvider(this.root);
+
+  final String root;
+
+  @override
+  Future<String?> getApplicationSupportPath() async => '$root/support';
+
+  @override
+  Future<String?> getTemporaryPath() async => '$root/temp';
+}
 
 const String _testPrivPem = '''-----BEGIN RSA PRIVATE KEY-----
 MIIEpAIBAAKCAQEAt0gKugCOjfwavFN/XfhtvB2yYD1cgLbU+y3SvFVFIRhNVs/e
@@ -114,6 +127,26 @@ class _StubPasskeyService extends PasskeyService {
 }
 
 void main() {
+  late Directory sandbox;
+  late PathProviderPlatform originalPathProvider;
+
+  setUp(() async {
+    final scratchRoot = Directory('${Directory.current.path}/.scratch');
+    if (!scratchRoot.existsSync()) {
+      await scratchRoot.create(recursive: true);
+    }
+    sandbox = await scratchRoot.createTemp('security_page_');
+    originalPathProvider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _SandboxPathProvider(sandbox.path);
+  });
+
+  tearDown(() async {
+    PathProviderPlatform.instance = originalPathProvider;
+    if (sandbox.existsSync()) {
+      await sandbox.delete(recursive: true);
+    }
+  });
+
   String decrypt(String cipher) {
     final parts = cipher.split(':');
     final parsed = crypto_enc.RSAKeyParser().parse(_testPrivPem);
@@ -416,8 +449,8 @@ void main() {
       await accountProvider.signOut();
       accountProvider.dispose();
     });
-    // Drain dart:io keep-alive / snackbar FakeAsync timers created during interactive taps.
-    await tester.pump(const Duration(seconds: 5));
+    // Drain dart:io keep-alive (30s idle timeout) / snackbar FakeAsync timers created during interactive taps.
+    await tester.pump(const Duration(seconds: 35));
     await tester.pumpAndSettle();
     settingsProvider.dispose();
   });
@@ -742,5 +775,47 @@ void main() {
       localizePanelSessionError(en, serverKey: 'ErrMFA'),
       'Invalid or expired 2FA code',
     );
+    expect(
+      localizePanelSessionError(en, serverKey: 'ErrSessionInvalidUrl'),
+      en.webConnectionAddressInvalid,
+    );
+    expect(
+      localizePanelSessionError(zh, serverKey: 'ErrSessionInvalidUrl'),
+      zh.webConnectionAddressInvalid,
+    );
+  });
+
+  testWidgets('invalid server url renders readable error and retry button',
+      (tester) async {
+    final invalidServer = ApiConfig(
+      id: 'srv-invalid-url',
+      name: 'Invalid',
+      url: 'a',
+      apiKey: 'api-key',
+      panelType: ApiConfig.onePanelType,
+    );
+    final settingsProvider = SettingsProvider(
+      service: _StubSettingsService(),
+    );
+    await tester.pumpWidget(
+      wrapPage(
+        invalidServer,
+        settingsProvider: settingsProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('请输入有效的 HTTP 或 HTTPS 地址，地址中不能包含用户名和密码'),
+      findsOneWidget,
+    );
+    expect(find.text('重试'), findsOneWidget);
+
+    await tester.tap(find.text('重试'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    settingsProvider.dispose();
   });
 }

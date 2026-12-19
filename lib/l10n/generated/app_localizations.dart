@@ -4481,7 +4481,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUIRenderModeSwitchApplied.
   ///
   /// In en, this message translates to:
-  /// **'UI style switched. Applied immediately.'**
+  /// **'Interface style updated. Some native views require restarting the app to take effect.'**
   String get settingsUIRenderModeSwitchApplied;
 
   /// No description provided for @settingsUIRenderModeHostMissing.
@@ -27462,6 +27462,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current panel settings'**
   String get settingsCurrentPanel;
+
+  /// No description provided for @settingsApiTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'API Probe'**
+  String get settingsApiTestTitle;
+
+  /// No description provided for @settingsApiTestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connectivity and responses for core server API endpoints.'**
+  String get settingsApiTestSubtitle;
 
   /// Title of the system cleanup page
   ///

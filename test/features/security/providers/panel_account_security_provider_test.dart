@@ -1223,4 +1223,62 @@ void main() {
     expect(await pending, isFalse);
     expect(provider.mfaSetup, isNull);
   });
+
+  test('invalid baseUrl enters init error state without throwing', () async {
+    final invalidServer = ApiConfig(
+      id: 'srv-invalid',
+      name: 'Invalid',
+      url: 'a',
+      apiKey: 'api-key',
+      panelType: ApiConfig.onePanelType,
+    );
+    final provider = PanelAccountSecurityProvider(
+      server: invalidServer,
+      passkeyService: _TestPlatformPasskeyService(),
+    );
+    addTearDown(provider.dispose);
+
+    expect(provider.hasInitError, isTrue);
+    expect(provider.initErrorKey, 'ErrSessionInvalidUrl');
+    expect(provider.isSessionLoginSupported, isFalse);
+
+    await provider.initialize();
+    expect(provider.hasInitError, isTrue);
+    await provider.retryInitialize();
+    expect(provider.hasInitError, isTrue);
+  });
+
+  test('throwing clientFactory is caught and can recover on retryInitialize',
+      () async {
+    var attempts = 0;
+    final server = ApiConfig(
+      id: 'srv-retry',
+      name: 'Retry',
+      url: 'https://panel.example.test',
+      apiKey: 'api-key',
+      panelType: ApiConfig.onePanelType,
+    );
+    final provider = PanelAccountSecurityProvider(
+      server: server,
+      isBrowserRuntime: false,
+      passkeyService: _TestPlatformPasskeyService(),
+      clientFactory: (_) {
+        attempts++;
+        if (attempts == 1) {
+          throw ArgumentError('bad url on first attempt');
+        }
+        throw StateError('unexpected');
+      },
+    );
+    addTearDown(provider.dispose);
+
+    expect(attempts, 1);
+    expect(provider.hasInitError, isTrue);
+    expect(provider.initErrorKey, 'ErrSessionInvalidUrl');
+
+    await provider.retryInitialize();
+    expect(attempts, 2);
+    expect(provider.hasInitError, isTrue);
+    expect(provider.initErrorKey, isNull);
+  });
 }

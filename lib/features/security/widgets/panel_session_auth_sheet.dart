@@ -36,6 +36,8 @@ String localizePanelSessionError(
       return l10n.panelSessionErrRemoteLogout;
     case 'ErrSessionBrowserUnsupported':
       return l10n.panelSessionWebUnsupportedDesc;
+    case 'ErrSessionInvalidUrl':
+      return l10n.webConnectionAddressInvalid;
     case 'ErrSessionPublicKey':
       return l10n.panelSessionErrPublicKeyMissing;
     case 'ErrSessionRedirect':

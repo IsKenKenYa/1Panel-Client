@@ -1048,7 +1048,7 @@
   "settingsUIRenderModeLiquidGlassDesc": "Translucent navigation with a glass effect.",
   "settingsUIRenderModeMD3": "MDUI3",
   "settingsUIRenderModeRestartHint": "Native host selected; launching the native UI.",
-  "settingsUIRenderModeSwitchApplied": "UI style switched. Applied immediately.",
+  "settingsUIRenderModeSwitchApplied": "Interface style updated. Some native views require restarting the app to take effect.",
   "settingsUIRenderModeHostMissing": "Native host missing. Build: dotnet build windows/runner/native_host/OnePanelNativeHost/OnePanelNativeHost.csproj -c Debug",
   "settingsUIRenderModeHostMissingStatus": "Native host not ready (OnePanelNativeHost.exe missing) — this session fell back to MDUI3.",
   "settingsTheme": "Theme",
@@ -5962,6 +5962,8 @@
     }
   },
   "settingsCurrentPanel": "Current panel settings",
+  "settingsApiTestTitle": "API Probe",
+  "settingsApiTestSubtitle": "Test connectivity and responses for core server API endpoints.",
   "toolboxSystemTitle": "System cleanup",
   "@toolboxSystemTitle": {
     "description": "Title of the system cleanup page"

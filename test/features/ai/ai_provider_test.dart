@@ -42,19 +42,23 @@ void main() {
       expect(provider.errorMessage, isNull);
     });
 
-    test('searchOllamaModels failure exposes error', () async {
+    test('searchOllamaModels failure exposes neutral truncated error',
+        () async {
+      final longMessage = List<String>.filled(200, 'x').join();
       when(
         () => repository.searchOllamaModels(
           page: 1,
           pageSize: 20,
           info: null,
         ),
-      ).thenThrow(Exception('network down'));
+      ).thenThrow(Exception(longMessage));
 
       final success = await provider.searchOllamaModels();
 
       expect(success, isFalse);
-      expect(provider.errorMessage, contains('搜索Ollama模型失败'));
+      expect(provider.errorMessage, isNotNull);
+      expect(provider.errorMessage, isNot(contains('搜索Ollama模型失败')));
+      expect(provider.errorMessage!.length, lessThanOrEqualTo(120));
     });
 
     test('bindDomain success reloads current binding', () async {

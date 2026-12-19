@@ -18,7 +18,9 @@ extension PanelAccountSecurityOperations on PanelAccountSecurityProvider {
           (candidateInterval >= 15 && candidateInterval <= 60)
               ? candidateInterval
               : 30;
-      final setup = await _sessionClient.loadMfaSetup(
+      final client = _sessionClient;
+      if (client == null) return false;
+      final setup = await client.loadMfaSetup(
         title: effectiveTitle,
         interval: effectiveInterval,
       );
@@ -50,7 +52,9 @@ extension PanelAccountSecurityOperations on PanelAccountSecurityProvider {
     _enterSessionOp();
     notifyListeners();
     try {
-      await _sessionClient.bindMfa(
+      final client = _sessionClient;
+      if (client == null) return false;
+      await client.bindMfa(
         secret: setup.secret,
         code: code.trim(),
         interval: setup.interval,
@@ -85,7 +89,9 @@ extension PanelAccountSecurityOperations on PanelAccountSecurityProvider {
     _enterSessionOp();
     notifyListeners();
     try {
-      await _sessionClient.closeMfa();
+      final client = _sessionClient;
+      if (client == null) return false;
+      await client.closeMfa();
       if (epoch != _sessionEpoch || isDisposed) return false;
       _mfaSetup = null;
       _currentUser = PanelCurrentUserInfo(
@@ -123,14 +129,16 @@ extension PanelAccountSecurityOperations on PanelAccountSecurityProvider {
     _enterSessionOp();
     notifyListeners();
     try {
-      final begin = await _sessionClient.beginPasskeyRegister(name);
+      final client = _sessionClient;
+      if (client == null) return false;
+      final begin = await client.beginPasskeyRegister(name);
       if (epoch != _sessionEpoch || isDisposed) return false;
       final publicKey = PasskeyService.normalizeRegisterPublicKey(
         Map<String, dynamic>.from(begin.publicKey as Map),
       );
       final credential = await _passkeyService.registerCredential(publicKey);
       if (epoch != _sessionEpoch || isDisposed) return false;
-      await _sessionClient.finishPasskeyRegister(
+      await client.finishPasskeyRegister(
         sessionId: begin.sessionId!,
         credential: credential,
       );
@@ -169,7 +177,9 @@ extension PanelAccountSecurityOperations on PanelAccountSecurityProvider {
     _enterSessionOp();
     notifyListeners();
     try {
-      await _sessionClient.deletePasskey(id);
+      final client = _sessionClient;
+      if (client == null) return false;
+      await client.deletePasskey(id);
       if (epoch != _sessionEpoch || isDisposed) return false;
       _passkeys = _passkeys
           .where((item) => item.id != id)
@@ -243,7 +253,10 @@ extension PanelAccountSecurityOperations on PanelAccountSecurityProvider {
           );
         }
       }
-      remoteRevoked = await _sessionClient.logout();
+      final client = _sessionClient;
+      if (client != null) {
+        remoteRevoked = await client.logout();
+      }
     } finally {
       _pendingSignOutFuture = null;
       if (!remoteRevoked) {

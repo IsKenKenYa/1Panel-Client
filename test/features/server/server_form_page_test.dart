@@ -199,5 +199,32 @@ void main() {
       expect(find.text(l10n.serverFormRequired), findsNWidgets(3));
       expect(find.byType(SnackBar), findsNothing);
     });
+
+    testWidgets('rejects invalid server URLs on non-web platforms',
+        (tester) async {
+      await pumpServerFormPage(tester);
+      final l10n = appLocalizations(tester);
+      final fields = find.byType(TextFormField);
+      final form = tester.state<FormState>(find.byType(Form));
+
+      await tester.enterText(fields.at(0), 'Lab');
+      await tester.enterText(fields.at(2), 'test-key');
+
+      for (final invalidUrl in const <String>[
+        'a',
+        'ftp://example.test',
+        'https://',
+      ]) {
+        await tester.enterText(fields.at(1), invalidUrl);
+        await tester.pump();
+        expect(form.validate(), isFalse, reason: 'URL=$invalidUrl');
+        await tester.pump();
+        expect(find.text(l10n.webConnectionAddressInvalid), findsOneWidget);
+      }
+
+      await tester.enterText(fields.at(1), 'https://panel.example.test:8443');
+      await tester.pump();
+      expect(form.validate(), isTrue);
+    });
   });
 }

@@ -2351,7 +2351,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUIRenderModeSwitchApplied =>
-      'UI style switched. Applied immediately.';
+      'Interface style updated. Some native views require restarting the app to take effect.';
 
   @override
   String get settingsUIRenderModeHostMissing =>
@@ -14575,6 +14575,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCurrentPanel => 'Current panel settings';
+
+  @override
+  String get settingsApiTestTitle => 'API Probe';
+
+  @override
+  String get settingsApiTestSubtitle =>
+      'Test connectivity and responses for core server API endpoints.';
 
   @override
   String get toolboxSystemTitle => 'System cleanup';

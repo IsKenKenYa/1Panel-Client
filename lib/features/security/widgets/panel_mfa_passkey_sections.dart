@@ -327,31 +327,42 @@ class _PanelMfaPasskeySectionsState extends State<PanelMfaPasskeySections> {
                         icon: const Icon(Icons.login_rounded),
                         label: Text(l10n.panelSessionSignInAction),
                       ),
-            child: !provider.isSessionLoginSupported
-                ? ExpressiveHint(
-                    message: l10n.panelSessionWebUnsupportedDesc,
-                    icon: Icons.open_in_browser_outlined,
+            child: provider.hasInitError
+                ? ModuleErrorStateWidget(
+                    message: localizePanelSessionError(
+                      l10n,
+                      serverKey: provider.initErrorKey,
+                      fallback: provider.initError,
+                    ),
+                    onRetry: provider.retryInitialize,
                   )
-                : provider.sessionActive
-                    ? ExpressiveRow(
-                        leadingIcon: Icons.verified_user_outlined,
-                        title: l10n.panelSessionSignedInAs(
-                          provider.currentUser?.name ?? '-',
-                        ),
-                        subtitle: widget.securityEntrance?.isNotEmpty == true
-                            ? l10n.securitySettingsSecurityEntrance
-                            : null,
-                        trailing: StatusLabelWidget(
-                          label: l10n.serverOnline,
-                          color: AppDesignTokens.success,
-                        ),
+                : !provider.isSessionLoginSupported
+                    ? ExpressiveHint(
+                        message: l10n.panelSessionWebUnsupportedDesc,
+                        icon: Icons.open_in_browser_outlined,
                       )
-                    : ExpressiveHint(
-                        message: l10n.panelSessionSignedOutDesc,
-                        icon: Icons.lock_person_outlined,
-                      ),
+                    : provider.sessionActive
+                        ? ExpressiveRow(
+                            leadingIcon: Icons.verified_user_outlined,
+                            title: l10n.panelSessionSignedInAs(
+                              provider.currentUser?.name ?? '-',
+                            ),
+                            subtitle: widget.securityEntrance?.isNotEmpty == true
+                                ? l10n.securitySettingsSecurityEntrance
+                                : null,
+                            trailing: StatusLabelWidget(
+                              label: l10n.serverOnline,
+                              color: AppDesignTokens.success,
+                            ),
+                          )
+                        : ExpressiveHint(
+                            message: l10n.panelSessionSignedOutDesc,
+                            icon: Icons.lock_person_outlined,
+                          ),
           ),
-          if (!provider.sessionActive && provider.actionError != null) ...[
+          if (!provider.hasInitError &&
+              !provider.sessionActive &&
+              provider.actionError != null) ...[
             const SizedBox(height: AppDesignTokens.spacingMd),
             SectionCard(
               child: ExpressiveHint(

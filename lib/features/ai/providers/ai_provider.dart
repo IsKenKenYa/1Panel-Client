@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../../../data/models/ai_models.dart';
 import 'package:onepanel_client/data/repositories/ai_repository.dart';
 
@@ -129,7 +130,7 @@ class AIProvider with ChangeNotifier, SafeChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _setError('搜索Ollama模型失败: $e');
+      _setError(ErrorMessageUtils.userFacingMessage(e));
       return false;
     } finally {
       _setLoading(false);

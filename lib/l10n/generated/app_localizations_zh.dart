@@ -2286,7 +2286,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsUIRenderModeRestartHint => '切换到原生宿主已保存，正在启动原生界面。';
 
   @override
-  String get settingsUIRenderModeSwitchApplied => '界面风格已切换，立即生效。';
+  String get settingsUIRenderModeSwitchApplied => '界面风格已切换，部分原生界面需重启应用后生效。';
 
   @override
   String get settingsUIRenderModeHostMissing =>
@@ -14129,6 +14129,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsCurrentPanel => '当前面板设置';
+
+  @override
+  String get settingsApiTestTitle => 'API 接口测试';
+
+  @override
+  String get settingsApiTestSubtitle => '探测当前服务器的核心 API 端点连通性与响应。';
 
   @override
   String get toolboxSystemTitle => '系统清理';

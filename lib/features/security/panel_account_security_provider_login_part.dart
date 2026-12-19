@@ -18,13 +18,15 @@ extension PanelAccountSecurityLogin on PanelAccountSecurityProvider {
     final epoch = _sessionEpoch;
     notifyListeners();
     try {
-      final meta = await _sessionClient.fetchLoginMeta();
+      final client = _sessionClient;
+      if (client == null) return;
+      final meta = await client.fetchLoginMeta();
       if (epoch != _sessionEpoch || isDisposed) return;
       _needsCaptcha = meta.needCaptcha;
       _passkeySetting = meta.passkeySetting;
       _panelLanguage = meta.language;
       if (_needsCaptcha) {
-        final captchaData = await _sessionClient.fetchCaptcha();
+        final captchaData = await client.fetchCaptcha();
         if (epoch != _sessionEpoch || isDisposed) return;
         _captcha = captchaData;
       } else {
@@ -48,8 +50,10 @@ extension PanelAccountSecurityLogin on PanelAccountSecurityProvider {
   Future<void> refreshCaptcha({bool preserveLoginError = false}) async {
     if (!isSessionLoginSupported) return;
     final epoch = _sessionEpoch;
+    final client = _sessionClient;
+    if (client == null) return;
     try {
-      final fetched = await _sessionClient.fetchCaptcha();
+      final fetched = await client.fetchCaptcha();
       if (epoch != _sessionEpoch || isDisposed) return;
       _captcha = fetched;
       _needsCaptcha = true;
@@ -117,11 +121,13 @@ extension PanelAccountSecurityLogin on PanelAccountSecurityProvider {
     String? entranceCode,
   }) async {
     try {
+      final client = _sessionClient;
+      if (client == null) return false;
       final effectiveLanguage =
           (_panelLanguage != null && _panelLanguage!.isNotEmpty)
               ? _panelLanguage!
               : language;
-      final result = await _sessionClient.login(
+      final result = await client.login(
         username: username,
         password: password,
         language: effectiveLanguage,
@@ -181,13 +187,15 @@ extension PanelAccountSecurityLogin on PanelAccountSecurityProvider {
     final epoch = _sessionEpoch;
     notifyListeners();
     try {
-      final begin = await _sessionClient.beginPasskeyLogin();
+      final client = _sessionClient;
+      if (client == null) return false;
+      final begin = await client.beginPasskeyLogin();
       if (epoch != _sessionEpoch || isDisposed) return false;
       final credential = await _passkeyService.authenticateCredential(
         Map<String, dynamic>.from(begin.publicKey as Map),
       );
       if (epoch != _sessionEpoch || isDisposed) return false;
-      final result = await _sessionClient.finishPasskeyLogin(
+      final result = await client.finishPasskeyLogin(
         sessionId: begin.sessionId!,
         credential: credential,
       );
@@ -251,7 +259,9 @@ extension PanelAccountSecurityLogin on PanelAccountSecurityProvider {
     String? entranceCode,
   }) async {
     try {
-      final result = await _sessionClient.completeMfaLogin(
+      final client = _sessionClient;
+      if (client == null) return false;
+      final result = await client.completeMfaLogin(
         sessionId: sessionId,
         code: code,
         entranceCode: entranceCode,

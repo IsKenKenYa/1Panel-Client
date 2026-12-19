@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
+import '../services/logger/diagnostic_center.dart';
 import 'native_channel_database_deep_handlers.dart';
 import 'native_channel_harmony_handlers.dart';
 import 'native_channel_port.dart';
@@ -52,7 +53,60 @@ class NativeChannelManager implements NativeChannelPort {
     return _dispatch(call.method, call.arguments);
   }
 
+  static const Set<String> _diagnosticReadBreadcrumbs = <String>{
+    'previewSanitizedDiagnosticBundle',
+    'exportSanitizedDiagnosticBundle',
+    'getHostDiagnostics',
+  };
+
+  static const Set<String> _excludedBreadcrumbMethods = <String>{
+    'startContainerLogStream',
+    'stopContainerLogStream',
+    'useTestStorageNamespace',
+    'seedDebugConfig',
+  };
+
+  static bool _shouldRecordBreadcrumb(String method) {
+    if (_diagnosticReadBreadcrumbs.contains(method)) {
+      return true;
+    }
+    if (_excludedBreadcrumbMethods.contains(method)) {
+      return false;
+    }
+    const readPrefixes = <String>[
+      'get',
+      'search',
+      'page',
+      'list',
+      'load',
+      'check',
+      'query',
+      'fetch',
+      'read',
+    ];
+    for (final prefix in readPrefixes) {
+      if (method.startsWith(prefix) &&
+          method.length > prefix.length &&
+          method.codeUnitAt(prefix.length) >= 0x41 &&
+          method.codeUnitAt(prefix.length) <= 0x5A) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static void _recordMethodBreadcrumb(String method) {
+    if (!_shouldRecordBreadcrumb(method)) {
+      return;
+    }
+    DiagnosticCenter.instance.recordBreadcrumb(
+      category: 'channel',
+      action: method,
+    );
+  }
+
   static Future<dynamic> _dispatch(String method, dynamic arguments) async {
+    _recordMethodBreadcrumb(method);
     switch (method) {
       // ── Read: 已有 ─────────────────────────────────────────────────────
       case 'getServers':

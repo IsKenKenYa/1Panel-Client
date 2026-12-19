@@ -20,8 +20,10 @@ extension PanelAccountSecuritySession on PanelAccountSecurityProvider {
   }
 
   Future<bool> _hydrateAuthenticatedSession(int epoch) async {
+    final client = _sessionClient;
+    if (client == null) return false;
     try {
-      final user = await _sessionClient.getCurrentUser();
+      final user = await client.getCurrentUser();
       if (epoch != _sessionEpoch || isDisposed) {
         return false;
       }
@@ -44,7 +46,7 @@ extension PanelAccountSecuritySession on PanelAccountSecurityProvider {
       return true;
     } catch (_) {
       if (epoch == _sessionEpoch && !isDisposed) {
-        await _sessionClient.logout();
+        await client.logout();
       }
       rethrow;
     }
@@ -57,8 +59,17 @@ extension PanelAccountSecuritySession on PanelAccountSecurityProvider {
         String? error,
         String? errorKey,
       })> _loadPasskeysSafely() async {
+    final client = _sessionClient;
+    if (client == null) {
+      return (
+        items: const <PasskeyInfo>[],
+        supported: false,
+        error: _initError,
+        errorKey: _initErrorKey,
+      );
+    }
     try {
-      final list = await _sessionClient.listPasskeys();
+      final list = await client.listPasskeys();
       return (items: list, supported: true, error: null, errorKey: null);
     } on PanelSessionException catch (error) {
       if (error.code == 401) rethrow;
@@ -97,7 +108,9 @@ extension PanelAccountSecuritySession on PanelAccountSecurityProvider {
     _enterSessionOp();
     notifyListeners();
     try {
-      final user = await _sessionClient.getCurrentUser();
+      final client = _sessionClient;
+      if (client == null) return;
+      final user = await client.getCurrentUser();
       if (epoch != _sessionEpoch || isDisposed) return;
       _currentUser = user;
       final passkeyState = await _loadPasskeysSafely();
@@ -162,13 +175,17 @@ extension PanelAccountSecuritySession on PanelAccountSecurityProvider {
   }
 
   Future<void> _refreshCurrentUser(int epoch) async {
-    final user = await _sessionClient.getCurrentUser();
+    final client = _sessionClient;
+    if (client == null) return;
+    final user = await client.getCurrentUser();
     if (epoch != _sessionEpoch || isDisposed) return;
     _currentUser = user;
   }
 
   Future<void> _refreshPasskeys(int epoch) async {
-    final items = await _sessionClient.listPasskeys();
+    final client = _sessionClient;
+    if (client == null) return;
+    final items = await client.listPasskeys();
     if (epoch != _sessionEpoch || isDisposed) return;
     _passkeys = items;
     _passkeyLoadError = null;

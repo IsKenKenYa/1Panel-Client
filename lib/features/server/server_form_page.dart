@@ -313,7 +313,7 @@ class _ServerFormPageState extends State<ServerFormPage> {
                         if (value == null || value.trim().isEmpty) {
                           return l10n.serverFormRequired;
                         }
-                        if (kIsWeb && BrowserConnectionPolicy.issue(value) != null) {
+                        if (BrowserConnectionPolicy.issue(value) != null) {
                           return l10n.webConnectionAddressInvalid;
                         }
                         return null;

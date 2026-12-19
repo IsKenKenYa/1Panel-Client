@@ -4,12 +4,30 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onepanel_client/config/app_router.dart';
+import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/services/app_settings_controller.dart';
 import 'package:onepanel_client/core/services/native_host_launcher.dart';
 import 'package:onepanel_client/core/theme/ui_render_mode.dart';
+import 'package:onepanel_client/features/settings/pages/api_test_page.dart';
 import 'package:onepanel_client/features/settings/pages/settings_page.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
+
+class _StubServerController extends CurrentServerController {
+  _StubServerController(this._server);
+
+  final ApiConfig _server;
+
+  @override
+  ApiConfig? get currentServer => _server;
+
+  @override
+  bool get hasLoaded => true;
+
+  @override
+  bool get hasServer => true;
+}
 
 void main() {
   setUp(() {
@@ -140,5 +158,47 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('fell back to MDUI3'), findsOneWidget);
+  });
+
+  testWidgets('settings page exposes API probe entry for active 1Panel server',
+      (tester) async {
+    final server = ApiConfig(
+      id: 'srv-1',
+      name: 'Main Panel',
+      url: 'https://panel.example.test',
+      apiKey: 'test-key',
+      panelType: ApiConfig.onePanelType,
+    );
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AppSettingsController()),
+          ChangeNotifierProvider<CurrentServerController>.value(
+            value: _StubServerController(server),
+          ),
+        ],
+        child: MaterialApp(
+          onGenerateRoute: AppRouter.generateRoute,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(tester.element(find.byType(SettingsPage)));
+    await tester.scrollUntilVisible(
+      find.text(l10n.settingsApiTestTitle),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.settingsApiTestTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.settingsApiTestTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ApiTestPage), findsOneWidget);
   });
 }

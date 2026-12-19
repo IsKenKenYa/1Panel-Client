@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/core/network/browser_connection_policy.dart';
 import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
@@ -24,13 +25,10 @@ class PanelAccountSecurityProvider extends ChangeNotifier
     PasskeyService? passkeyService,
     bool isBrowserRuntime = kIsWeb,
   })  : _isBrowserRuntime = isBrowserRuntime,
-        _sessionClient = clientFactory != null
-            ? clientFactory(server)
-            : _defaultClientFactory(
-                server,
-                isBrowserRuntime: isBrowserRuntime,
-              ),
-        _passkeyService = passkeyService ?? PasskeyService();
+        _clientFactory = clientFactory,
+        _passkeyService = passkeyService ?? PasskeyService() {
+    _tryCreateSessionClient();
+  }
 
   static PanelSessionClient _defaultClientFactory(
     ApiConfig server, {
@@ -44,8 +42,12 @@ class PanelAccountSecurityProvider extends ChangeNotifier
 
   final ApiConfig server;
   final bool _isBrowserRuntime;
-  final PanelSessionClient _sessionClient;
+  final PanelSessionClientFactory? _clientFactory;
+  PanelSessionClient? _sessionClient;
   final PasskeyService _passkeyService;
+
+  String? _initError;
+  String? _initErrorKey;
 
   bool _sessionActive = false;
   bool _isAuthenticating = false;
@@ -80,7 +82,11 @@ class PanelAccountSecurityProvider extends ChangeNotifier
   Completer<void>? _opsIdleCompleter;
 
   bool get isOnePanel => server.panelType == ApiConfig.onePanelType;
-  bool get isSessionLoginSupported => isOnePanel && !_isBrowserRuntime;
+  bool get hasInitError => _initError != null;
+  String? get initError => _initError;
+  String? get initErrorKey => _initErrorKey;
+  bool get isSessionLoginSupported =>
+      isOnePanel && !_isBrowserRuntime && _sessionClient != null;
   bool get isHttpsConnection =>
       Uri.tryParse(server.url)?.scheme.toLowerCase() == 'https';
   bool get isTrustedHttps => isHttpsConnection && !server.allowInsecureTls;
@@ -143,12 +149,54 @@ class PanelAccountSecurityProvider extends ChangeNotifier
     notifyListeners();
   }
 
+  void _tryCreateSessionClient() {
+    _sessionClient = null;
+    _initError = null;
+    _initErrorKey = null;
+    _actionError = null;
+    _actionErrorKey = null;
+    try {
+      final factory = _clientFactory;
+      if (factory != null) {
+        _sessionClient = factory(server);
+        return;
+      }
+      if (BrowserConnectionPolicy.issue(server.url) != null) {
+        throw ArgumentError.value(server.url, 'baseUrl', 'Invalid panel URL');
+      }
+      _sessionClient = _defaultClientFactory(
+        server,
+        isBrowserRuntime: _isBrowserRuntime,
+      );
+    } catch (error, stackTrace) {
+      appLogger.wWithPackage(
+        'features.security.panel_account_security',
+        'failed to initialize session client',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _initError = ErrorMessageUtils.userFacingMessage(error);
+      _initErrorKey = error is ArgumentError ? 'ErrSessionInvalidUrl' : null;
+      _actionError = _initError;
+      _actionErrorKey = _initErrorKey;
+    }
+  }
+
   Future<void> initialize() async {
     if (!isSessionLoginSupported) return;
     _passkeyAvailability =
         await _passkeyService.getAvailabilityForServer(server.url);
     _passkeyAvailabilityLoaded = true;
     notifyListeners();
+  }
+
+  Future<void> retryInitialize() async {
+    if (isDisposed) return;
+    _tryCreateSessionClient();
+    notifyListeners();
+    if (isSessionLoginSupported) {
+      await initialize();
+    }
   }
 
   Future<void> _cleanupOnDispose(
@@ -172,10 +220,12 @@ class PanelAccountSecurityProvider extends ChangeNotifier
         '销毁时忽略在途操作错误: $error',
       );
     }
+    final client = _sessionClient;
+    if (client == null) return;
     try {
-      await _sessionClient.logout();
+      await client.logout();
     } finally {
-      _sessionClient.close();
+      client.close();
     }
   }
 

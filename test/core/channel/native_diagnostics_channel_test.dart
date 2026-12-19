@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/channel/native_channel_manager.dart';
 import 'package:onepanel_client/core/channel/native_diagnostics_handlers.dart';
 import 'package:onepanel_client/core/services/logger/diagnostic_center.dart';
@@ -158,5 +160,70 @@ void main() {
     final state = Map<String, dynamic>.from(updated['state'] as Map);
     expect(state['lockOnAppOpen'], isFalse);
     expect(state['relockAfterMinutes'], 15);
+  });
+
+  test('NativeChannelManager records sanitized breadcrumbs for action channels',
+      () async {
+    await NativeChannelManager.instance
+        .handleMethodCall('saveCommand', <String, Object?>{'name': 'secret-cmd'});
+    await NativeChannelManager.instance.handleMethodCall(
+      'clearMemoryQueryCache',
+      <String, Object?>{'resetStats': false},
+    );
+    await NativeChannelManager.instance
+        .handleMethodCall('getDiagnosticSummary', null);
+
+    final actions = DiagnosticCenter.instance.breadcrumbs
+        .map((item) => '${item.category}:${item.action}')
+        .toList();
+    expect(actions, contains('channel:saveCommand'));
+    expect(actions, contains('channel:clearMemoryQueryCache'));
+    expect(actions, isNot(contains('channel:getDiagnosticSummary')));
+
+    final formatted = DiagnosticCenter.instance.formatDiagnosticSection();
+    expect(formatted, isNot(contains('secret-cmd')));
+  });
+
+  test('DiagnosticRouteObserver records named navigation events only', () {
+    final center = DiagnosticCenter();
+    final observer = DiagnosticRouteObserver(diagnosticCenter: center);
+    final home = MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/home'),
+      builder: (_) => const SizedBox.shrink(),
+    );
+    final settings = MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/settings'),
+      builder: (_) => const SizedBox.shrink(),
+    );
+    final dialog = MaterialPageRoute<void>(
+      builder: (_) => const SizedBox.shrink(),
+    );
+
+    observer.didPush(home, null);
+    observer.didPush(settings, home);
+    observer.didPush(dialog, settings);
+    observer.didPop(settings, home);
+
+    expect(
+      center.breadcrumbs.map((b) => '${b.category}:${b.action}:${b.detail}'),
+      const <String>[
+        'nav:/home:push',
+        'nav:/settings:push',
+        'nav:/home:pop',
+      ],
+    );
+  });
+
+  test('AppRouter registers /settings/api-test and records nav breadcrumb', () {
+    DiagnosticCenter.instance.clear();
+    final route = AppRouter.generateRoute(
+      const RouteSettings(name: AppRouter.settingsApiTestRoute),
+    );
+    expect(route.settings.name, AppRouter.settingsApiTestRoute);
+    expect(
+      DiagnosticCenter.instance.breadcrumbs
+          .any((b) => b.category == 'nav' && b.action == '/settings/api-test'),
+      isTrue,
+    );
   });
 }

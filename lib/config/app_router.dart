@@ -3,9 +3,11 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/config/app_route_constants.dart';
 import 'package:onepanel_client/config/app_route_entries.dart';
 import 'package:onepanel_client/config/app_router_pages.dart';
+import 'package:onepanel_client/core/services/logger/diagnostic_center.dart';
 import 'package:onepanel_client/data/panels/dpanel_adapter.dart';
 import 'package:onepanel_client/core/security/app_lock_gate.dart';
 import 'package:onepanel_client/features/server/server_list_page.dart';
+import 'package:onepanel_client/features/settings/pages/api_test_page.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:onepanel_client/shared/shell/models/client_module.dart';
 import 'package:onepanel_client/shared/shell/shell_navigation.dart';
@@ -15,14 +17,29 @@ import 'package:onepanel_client/ui/routing/ui_target_resolver.dart';
 import 'package:provider/provider.dart';
 
 export 'package:onepanel_client/config/app_route_constants.dart';
+export 'package:onepanel_client/config/app_router_diagnostic_observer.dart';
 export 'package:onepanel_client/config/app_router_pages.dart';
 
 class AppRouter {
+  static const String settingsApiTestRoute = '/settings/api-test';
+
   // Prevents re-registration when generateRoute is called multiple times
   static bool _routeRegistryInitialized = false;
 
+  static void _recordNavBreadcrumb(RouteSettings settings) {
+    final name = settings.name?.trim();
+    if (name == null || name.isEmpty) {
+      return;
+    }
+    DiagnosticCenter.instance.recordBreadcrumb(
+      category: 'nav',
+      action: name,
+    );
+  }
+
   static Route<dynamic> generateRoute(RouteSettings settings) {
     _ensureRouteRegistryInitialized();
+    _recordNavBreadcrumb(settings);
     final registryRoute = _buildRouteFromRegistry(settings);
     if (registryRoute != null) {
       return registryRoute;
@@ -42,6 +59,7 @@ class AppRouter {
   /// (which would cause infinite recursion).
   static Route<dynamic> generateEmbeddedRoute(RouteSettings settings) {
     _ensureRouteRegistryInitialized();
+    _recordNavBreadcrumb(settings);
     final registryRoute = _buildRouteFromRegistry(
       settings,
       useDefaultBuilder: true,
@@ -59,6 +77,13 @@ class AppRouter {
       return;
     }
     RouteRegistry.registerAll(buildRouteRegistryEntries());
+    RouteRegistry.register(
+      settingsApiTestRoute,
+      shellAwareModuleEntry(
+        routeName: settingsApiTestRoute,
+        defaultBuilder: (_, _) => const ApiTestPage(),
+      ),
+    );
     _routeRegistryInitialized = true;
   }
 
