@@ -1,7 +1,9 @@
 import { SymbolGlyphModifier } from '@kit.ArkUI';
 import { Available } from '@kit.BasicServicesKit';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
 import { moduleTitleOptions } from '../HarmonyModuleTitle';
+import { HARMONY_RADIUS_MD, HarmonyStatusBadge } from '../HarmonyThemeHelpers';
 import { HarmonyHostFailure, HarmonyHostLinkRow, HarmonyHostValueRow, hostString, hostText } from './HarmonyHostWidgets';
 
 interface ToolboxEntry {
@@ -42,6 +44,9 @@ export struct HarmonyHostToolboxPage {
   @State private diskAutoMount: boolean = true;
   @State private diskNoFail: boolean = true;
   @State private diskPartitioning: boolean = false;
+  @State private partitionDepsInstalled: boolean = true;
+  @State private partitionDepsChecked: boolean = false;
+  @State private hostUsers: string[] = [];
   private readonly bridge: HarmonyNativeBridge = HarmonyNativeBridge.instance;
   private readonly paths: NavPathStack = new NavPathStack();
   private entries: ToolboxEntry[] = [
@@ -73,8 +78,13 @@ export struct HarmonyHostToolboxPage {
         this.dns = conf.get('dns')?.toString() ?? base.get('dns')?.toString() ?? '';
         this.ntp = conf.get('ntp') as string ?? base.get('ntp') as string ?? '';
         this.swap = conf.get('swap')?.toString() ?? '';
+        const hostUsersReply = await this.bridge.invoke<string[]>('getHostUsers');
+        this.hostUsers = Array.isArray(hostUsersReply) ? hostUsersReply : [];
       } else if (entry.route === '/toolbox/disk') {
         this.rows = this.data.get('disks') as Array<Map<string, Object | null>>;
+        const depsReply = await this.bridge.invoke<Map<string, Object | null>>('getDiskPartitionDependencies');
+        this.partitionDepsInstalled = depsReply.get('installed') === true;
+        this.partitionDepsChecked = true;
       } else if (entry.route === '/toolbox/ftp') {
         const base = this.data.get('base') as Map<string, Object | null>;
         this.ftpBaseDir = base.get('baseDir') as string ?? '';
@@ -241,7 +251,7 @@ export struct HarmonyHostToolboxPage {
     HarmonyHostValueRow({ label: hostText('toolboxDeviceTimeLabel'),
       content: hostString(this.data.get('base') as Map<string, Object | null>, 'localTime') })
     HarmonyHostValueRow({ label: hostText('toolboxDeviceUsersTitle'),
-      content: (this.data.get('users') as string[]).join(', ') })
+      content: (this.hostUsers.length > 0 ? this.hostUsers : (this.data.get('users') as string[])).join(', ') })
   }
 
   @Builder
@@ -265,6 +275,25 @@ export struct HarmonyHostToolboxPage {
 
   @Builder
   private disks() {
+    if (this.partitionDepsChecked) {
+      Row({ space: DesignTokens.spacingSm }) {
+        SymbolGlyph(this.partitionDepsInstalled ? $r('sys.symbol.checkmark_circle') : $r('sys.symbol.warning'))
+          .fontSize(20)
+          .fontColor([this.partitionDepsInstalled ? DesignTokens.semanticSuccess : DesignTokens.semanticWarning])
+        Text(this.partitionDepsInstalled ? '磁盘分区依赖工具已就绪' : '缺少磁盘分区依赖工具，分区操作可能受限')
+          .fontSize(DesignTokens.fontBody)
+          .fontColor($r('sys.color.font_primary'))
+          .layoutWeight(1)
+        HarmonyStatusBadge({
+          label: this.partitionDepsInstalled ? '就绪' : '缺失依赖',
+          tone: this.partitionDepsInstalled ? 'positive' : 'warning',
+        })
+      }
+      .width('100%')
+      .padding(DesignTokens.spacingMd)
+      .borderRadius(HARMONY_RADIUS_MD)
+      .backgroundColor($r('sys.color.comp_background_primary'))
+    }
     ForEach(this.rows, (item: Map<string, Object | null>): void => {
       this.diskEntry(item)
       ForEach(item.get('partitions') as Array<Map<string, Object | null>>,

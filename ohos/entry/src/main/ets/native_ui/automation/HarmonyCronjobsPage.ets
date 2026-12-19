@@ -1,6 +1,8 @@
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
+import { DesignTokens } from '../../theme/DesignTokens';
 import { HarmonyNativeBridge, menuMaterial } from '../HarmonyNativeBridge';
 import { moduleTitleOptions } from '../HarmonyModuleTitle';
+import { HARMONY_RADIUS_MD, HarmonyStatusBadge } from '../HarmonyThemeHelpers';
 import { handleActivationKey } from '../HarmonyInteractionUtils';
 import { HarmonyCronjobForm } from './HarmonyCronjobForm';
 import { automationText, automationString, automationWrite, automationMoreSymbol, automationEditSymbol } from './HarmonyAutomationUI';
@@ -22,6 +24,7 @@ export struct HarmonyCronjobsPage {
   @State private failure: string = '';
   @State private editingId: number = -1;
   @State private logContent: string = '';
+  @State private websiteSelectionVersion: number = 0;
   private paths: NavPathStack = new NavPathStack();
   private bridge: HarmonyNativeBridge = HarmonyNativeBridge.instance;
 
@@ -50,6 +53,9 @@ export struct HarmonyCronjobsPage {
       const result = await this.bridge.invoke<Map<string, Object | null>>('searchNativeCronjobs', args);
       this.jobs = result.get('items') as Map<string, Object | null>[]; this.total = result.get('total') as number;
       this.selectedIds = [];
+      const capabilities = await this.bridge.invoke<Map<string, Object | null>>('getCronjobCapabilities');
+      const version = capabilities.get('websiteSelectionVersion');
+      this.websiteSelectionVersion = typeof version === 'number' && !Number.isNaN(version) ? version : 0;
     } catch (error) { this.failure = (error as Error).message; }
     finally { this.loading = false; }
   }
@@ -163,6 +169,22 @@ export struct HarmonyCronjobsPage {
       Search({ value: this.keyword, placeholder: automationText('cronjobsSearchHint') })
         .onChange((content: string): void => { this.keyword = content; })
         .onSubmit((): void => { this.currentPage = 1; this.load(); })
+      if (this.websiteSelectionVersion > 0) {
+        Row({ space: DesignTokens.spacingSm }) {
+          SymbolGlyph($r('sys.symbol.info_circle'))
+            .fontSize(18)
+            .fontColor([DesignTokens.semanticInfo])
+          Text(`计划任务网站选择协议版本：v${this.websiteSelectionVersion}`)
+            .fontSize(DesignTokens.fontCaption)
+            .fontColor($r('sys.color.font_secondary'))
+            .layoutWeight(1)
+          HarmonyStatusBadge({ label: `v${this.websiteSelectionVersion}`, tone: 'info' })
+        }
+        .width('100%')
+        .padding({ left: DesignTokens.spacingMd, right: DesignTokens.spacingMd, top: DesignTokens.spacingSm, bottom: DesignTokens.spacingSm })
+        .borderRadius(HARMONY_RADIUS_MD)
+        .backgroundColor($r('sys.color.comp_background_primary'))
+      }
       if (this.loading) {
         LoadingProgress().width(48).height(48)
       } else if (this.failure.length > 0) {

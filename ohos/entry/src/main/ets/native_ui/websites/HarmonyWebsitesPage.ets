@@ -1,5 +1,7 @@
 import { SymbolGlyphModifier } from '@kit.ArkUI';
-import { HarmonyNativeBridge, menuMaterial } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, menuMaterial, sheetMaterial } from '../HarmonyNativeBridge';
+import { DesignTokens } from '../../theme/DesignTokens';
+import { HarmonyStatusBadge, HARMONY_RADIUS_MD } from '../HarmonyThemeHelpers';
 import { moduleTitleOptions, MODULE_SPLIT_MIN_CONTENT_WIDTH, MODULE_SPLIT_NAV_BAR_RANGE, MODULE_SPLIT_NAV_BAR_WIDTH } from '../HarmonyModuleTitle';
 import { HarmonySplitPlaceholderContent } from '../HarmonySplitPlaceholder';
 import { HarmonyWebsiteForm } from './HarmonyWebsiteForm';
@@ -13,6 +15,13 @@ import { HarmonyWebsiteLocation, HarmonyWebsiteOption, HarmonyWebsiteRecord } fr
 interface HarmonyWebsiteSection {
   section: string;
   titleKey: string;
+}
+
+interface HarmonyBatchPhpResult {
+  id: number;
+  domain: string;
+  status: string;
+  message: string;
 }
 
 @Component
@@ -30,6 +39,15 @@ export struct HarmonyWebsitesPage {
   @State private selectedGroup: number = 0;
   @State private selectedIds: number[] = [];
   @State private selecting: boolean = false;
+  @State private onlyFavorites: boolean = false;
+  @State private sortingMode: boolean = false;
+  @State private sortDirty: boolean = false;
+  @State private phpSheetOpen: boolean = false;
+  @State private phpRuntimes: HarmonyWebsiteOption[] = [];
+  @State private phpRuntimeIndex: number = 0;
+  @State private phpCreateIndexFile: boolean = false;
+  @State private phpUpdating: boolean = false;
+  @State private phpResults: HarmonyBatchPhpResult[] = [];
   @State private pageNumber: number = 1;
   @State private total: number = 0;
   @State private detail: Map<string, Object | null> = new Map<string, Object | null>();
@@ -48,6 +66,7 @@ export struct HarmonyWebsitesPage {
     { section: 'routing', titleKey: 'websitesTabProxy' },
     { section: 'security', titleKey: 'securitySettingsAccessControl' },
     { section: 'ssl', titleKey: 'websitesSslPageTitle' },
+    { section: 'dns', titleKey: 'websitesDnsRecordsTitle' },
   ];
 
   aboutToAppear(): void {
@@ -80,8 +99,10 @@ export struct HarmonyWebsitesPage {
       if (this.selectedType > 0) args.set('type', this.types[this.selectedType]);
       if (this.selectedGroup > 0) args.set('groupId', this.groups[this.selectedGroup - 1].optionId);
       const result = await this.bridge.invoke<Map<string, Object | null>>('searchNativeWebsites', args);
-      this.websites = (result.get('items') as Array<Map<string, Object | null>>)
+      const parsed = (result.get('items') as Array<Map<string, Object | null>>)
         .map((item: Map<string, Object | null>): HarmonyWebsiteRecord => new HarmonyWebsiteRecord(item));
+      this.websites = parsed;
+      this.sortDirty = false;
       this.total = result.get('total') as number;
       this.selectedIds = [];
     } catch (error) {
@@ -127,6 +148,17 @@ export struct HarmonyWebsitesPage {
   private push(section: string, websiteId?: number): void {
     if (section === 'ssl') {
       this.openNative('/website-site-ssl', websiteId ?? null);
+      return;
+    }
+    if (section === 'dns') {
+      const dnsArgs = new Map<string, Object | null>();
+      const domain = this.detail.get('primaryDomain') as string | null ?? '';
+      if (domain.length > 0) {
+        dnsArgs.set('domain', domain);
+      }
+      this.bridge.openNativePage('/website-dns-records', dnsArgs).catch((error: Error): void => {
+        this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+      });
       return;
     }
     if (websiteId === undefined) {
@@ -223,8 +255,137 @@ export struct HarmonyWebsitesPage {
     });
   }
 
+  private visibleWebsites(): HarmonyWebsiteRecord[] {
+    if (!this.onlyFavorites) {
+      return this.websites;
+    }
+    return this.websites.filter((w: HarmonyWebsiteRecord): boolean => w.favorite);
+  }
+
+  private async toggleFavorite(website: HarmonyWebsiteRecord): Promise<void> {
+    const nextFav = !website.favorite;
+    const args = new Map<string, Object | null>();
+    args.set('id', website.websiteId);
+    args.set('favorite', nextFav);
+    try {
+      const reply = await this.bridge.invoke<Map<string, Object | null>>('toggleWebsiteFavorite', args);
+      if (reply.get('success') !== true) {
+        throw new Error((reply.get('error') as string | null) ?? '收藏切换失败');
+      }
+      await this.load();
+    } catch (error) {
+      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+    }
+  }
+
+  private moveWebsiteOrder(index: number, delta: number): void {
+    const targetIndex = index + delta;
+    if (targetIndex < 0 || targetIndex >= this.websites.length) {
+      return;
+    }
+    const next = this.websites.slice();
+    const current = next[index];
+    next[index] = next[targetIndex];
+    next[targetIndex] = current;
+    this.websites = next;
+    this.sortDirty = true;
+  }
+
+  private async saveWebsiteSort(): Promise<void> {
+    const ids = this.websites.map((w: HarmonyWebsiteRecord): number => w.websiteId);
+    const args = new Map<string, Object | null>();
+    args.set('ids', ids);
+    try {
+      const reply = await this.bridge.invoke<Map<string, Object | null>>('updateWebsiteSort', args);
+      if (reply.get('success') !== true) {
+        throw new Error((reply.get('error') as string | null) ?? '保存排序失败');
+      }
+      this.sortingMode = false;
+      this.sortDirty = false;
+      this.getUIContext().getPromptAction().showToast({ message: '站点排序已保存' });
+      await this.load();
+    } catch (error) {
+      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+    }
+  }
+
+  private async openBatchPhpSheet(): Promise<void> {
+    this.phpResults = [];
+    this.phpRuntimeIndex = 0;
+    this.phpCreateIndexFile = false;
+    try {
+      const options = await this.bridge.invoke<Map<string, Object | null>>('getWebsiteCreateOptions');
+      const runtimesRaw = (options.get('runtimes') as Array<Map<string, Object | null>> | null) ?? [];
+      this.phpRuntimes = runtimesRaw.map((item: Map<string, Object | null>): HarmonyWebsiteOption =>
+        new HarmonyWebsiteOption(item));
+      this.phpSheetOpen = true;
+    } catch (error) {
+      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+    }
+  }
+
+  private async submitBatchPhp(): Promise<void> {
+    if (this.phpUpdating || this.selectedIds.length === 0) {
+      return;
+    }
+    this.phpUpdating = true;
+    try {
+      const runtimeId = this.phpRuntimeIndex === 0 ? 0 : this.phpRuntimes[this.phpRuntimeIndex - 1].optionId;
+      const args = new Map<string, Object | null>();
+      args.set('ids', this.selectedIds);
+      args.set('runtimeID', runtimeId);
+      args.set('createIndexFile', this.phpCreateIndexFile);
+      const reply = await this.bridge.invoke<Map<string, Object | null>>('batchUpdateWebsitePhpVersion', args);
+      if (reply.get('success') !== true) {
+        throw new Error((reply.get('error') as string | null) ?? '批量切换 PHP 失败');
+      }
+      const rawResults = (reply.get('results') as Array<Map<string, Object | null>> | null) ?? [];
+      const parsed: HarmonyBatchPhpResult[] = [];
+      for (let i = 0; i < rawResults.length; i++) {
+        const r = rawResults[i];
+        parsed.push({
+          id: Number(r.get('id') ?? 0),
+          domain: `${r.get('domain') ?? ''}`,
+          status: `${r.get('status') ?? ''}`,
+          message: `${r.get('message') ?? ''}`,
+        });
+      }
+      this.phpResults = parsed;
+      this.getUIContext().getPromptAction().showToast({ message: '批量切换完成' });
+      await this.load();
+    } catch (error) {
+      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+    } finally {
+      this.phpUpdating = false;
+    }
+  }
+
+  private phpRuntimeOptions(): SelectOption[] {
+    const items: SelectOption[] = [{ value: '静态 / 无 PHP' }];
+    for (let i = 0; i < this.phpRuntimes.length; i++) {
+      items.push({ value: this.phpRuntimes[i].label });
+    }
+    return items;
+  }
+
+  private sectionLabel(section: HarmonyWebsiteSection): string {
+    const translated = this.text(section.titleKey);
+    if (section.section === 'dns' && translated === section.titleKey) {
+      return 'DNS 记录管理';
+    }
+    return translated;
+  }
+
   private rowMenu(website: HarmonyWebsiteRecord): MenuElement[] {
     return [
+      { value: website.favorite ? '取消收藏' : '收藏网站', action: (): void => { this.toggleFavorite(website); } },
+      { value: 'DNS 记录管理', action: (): void => {
+        const dnsArgs = new Map<string, Object | null>();
+        dnsArgs.set('domain', website.domain);
+        this.bridge.openNativePage('/website-dns-records', dnsArgs).catch((error: Error): void => {
+          this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+        });
+      } },
       { value: this.text('commonEdit'), action: (): void => { this.push('edit', website.websiteId); } },
       { value: this.text('websitesActionStart'), action: (): void => { this.operate([website.websiteId], 'start'); } },
       { value: this.text('websitesActionStop'), action: (): void => {
@@ -249,12 +410,14 @@ export struct HarmonyWebsitesPage {
   /** 侧栏栏宽有限，次级入口通过列表侧「更多」菜单承载。 */
   private secondaryActions(): MenuElement[] {
     return [
+      { value: 'DNS 记录管理', action: (): void => { this.openNative('/website-dns-records'); } },
       { value: this.text('websitesTemplateTitle'), action: (): void => { this.push('templates'); } },
       { value: this.text('websitesSslPageTitle'), action: (): void => { this.openNative('/website-ssl-center'); } },
       { value: this.text('operationsRuntimesTitle'), action: (): void => { this.openNative('/runtimes'); } },
       { value: this.text('openrestyPageTitle'), action: (): void => { this.push('openresty'); } },
       { value: this.text('securityGatewayPageTitle'), action: (): void => { this.push('gateway'); } },
-      { value: this.text('websitesSelectionEnable'), action: (): void => { this.selecting = true; this.selectedIds = []; } },
+      { value: '调整排序', action: (): void => { this.sortingMode = true; this.onlyFavorites = false; this.selecting = false; } },
+      { value: this.text('websitesSelectionEnable'), action: (): void => { this.selecting = true; this.sortingMode = false; this.selectedIds = []; } },
     ];
   }
 
@@ -289,8 +452,8 @@ export struct HarmonyWebsitesPage {
   }
 
   @Builder
-  private websiteRow(website: HarmonyWebsiteRecord) {
-    Row({ space: 12 }) {
+  private websiteRow(website: HarmonyWebsiteRecord, index: number) {
+    Row({ space: 8 }) {
       if (this.selecting) {
         Checkbox().select(this.selectedIds.includes(website.websiteId))
           .onChange((): void => { this.toggleSelection(website.websiteId); })
@@ -298,23 +461,88 @@ export struct HarmonyWebsitesPage {
         SymbolGlyph($r('sys.symbol.worldclock')).fontSize(24).fontColor([$r('sys.color.icon_primary')])
       }
       Column({ space: 2 }) {
-        Text(website.domain).fontSize(16).fontWeight(FontWeight.Medium).maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Row({ space: 6 }) {
+          Text(website.domain).fontSize(16).fontWeight(FontWeight.Medium).maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1)
+          if (website.favorite) {
+            HarmonyStatusBadge({ label: '已收藏', tone: 'warning' })
+          }
+        }.width('100%')
         Text(`${this.websiteStatus(website.status)} · ${this.websiteType(website.websiteType)}`)
           .fontSize(14).fontColor($r('sys.color.font_secondary')).maxLines(1)
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-      Button() { SymbolGlyph($r('sys.symbol.ellipsis_circle')).fontSize(22) }
-        .width(48).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
-        .accessibilityText(this.text('commonMore'))
-        .bindMenu(this.rowMenu(website), { systemMaterial: menuMaterial })
+      if (this.sortingMode) {
+        Button() { SymbolGlyph($r('sys.symbol.arrow_up')).fontSize(18) }
+          .width(48).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
+          .enabled(index > 0)
+          .accessibilityText(`上移 ${website.domain}`)
+          .onClick((): void => { this.moveWebsiteOrder(index, -1); })
+        Button() { SymbolGlyph($r('sys.symbol.arrow_down')).fontSize(18) }
+          .width(48).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
+          .enabled(index < this.websites.length - 1)
+          .accessibilityText(`下移 ${website.domain}`)
+          .onClick((): void => { this.moveWebsiteOrder(index, 1); })
+      } else {
+        Button(website.favorite ? '★' : '☆')
+          .width(48).height(48).fontSize(20).buttonStyle(ButtonStyleMode.TEXTUAL)
+          .fontColor(website.favorite ? DesignTokens.semanticWarning : $r('sys.color.icon_secondary'))
+          .accessibilityText(website.favorite ? `取消收藏 ${website.domain}` : `收藏 ${website.domain}`)
+          .onClick((): void => { this.toggleFavorite(website); })
+        Button() { SymbolGlyph($r('sys.symbol.ellipsis_circle')).fontSize(22) }
+          .width(48).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
+          .accessibilityText(this.text('commonMore'))
+          .bindMenu(this.rowMenu(website), { systemMaterial: menuMaterial })
+      }
     }
     .padding({ left: 16, right: 8 })
     .width('100%')
     .constraintSize({ minHeight: 64 })
     .onClick((): void => {
+      if (this.sortingMode) return;
       if (this.selecting) this.toggleSelection(website.websiteId);
       else this.push('detail', website.websiteId);
     })
+  }
+
+  @Builder
+  private batchPhpSheet() {
+    Scroll() {
+      Column({ space: DesignTokens.spacingMd }) {
+        Text(`批量切换 PHP 版本（${this.selectedIds.length} 个站点）`)
+          .fontSize(DesignTokens.fontHeadline).fontWeight(FontWeight.Medium).width('100%')
+        Select(this.phpRuntimeOptions())
+          .selected(this.phpRuntimeIndex)
+          .value(this.phpRuntimeOptions()[this.phpRuntimeIndex].value)
+          .height(48).width('100%')
+          .onSelect((index: number): void => { this.phpRuntimeIndex = index; })
+        Row() {
+          Text('若缺少默认首页则自动创建 index.php').fontSize(DesignTokens.fontBody).layoutWeight(1)
+          Toggle({ type: ToggleType.Switch, isOn: this.phpCreateIndexFile })
+            .onChange((checked: boolean): void => { this.phpCreateIndexFile = checked; })
+        }.width('100%').constraintSize({ minHeight: 48 })
+        Button(this.phpUpdating ? '执行中...' : '确认切换')
+          .height(48).width('100%').enabled(!this.phpUpdating && this.selectedIds.length > 0)
+          .onClick((): void => { this.submitBatchPhp(); })
+        if (this.phpResults.length > 0) {
+          ForEach(this.phpResults, (item: HarmonyBatchPhpResult): void => {
+            Row({ space: DesignTokens.spacingSm }) {
+              Column({ space: 2 }) {
+                Text(item.domain).fontSize(DesignTokens.fontBody).fontWeight(FontWeight.Medium)
+                if (item.message.length > 0) {
+                  Text(item.message).fontSize(DesignTokens.fontCaption).fontColor($r('sys.color.font_secondary'))
+                }
+              }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+              HarmonyStatusBadge({
+                label: item.status,
+                tone: item.status.toLowerCase() === 'success' || item.status.toLowerCase() === 'ok' ? 'positive' : 'warning',
+              })
+            }
+            .width('100%').padding(DesignTokens.spacingMd).borderRadius(HARMONY_RADIUS_MD)
+            .backgroundColor($r('sys.color.comp_background_primary'))
+          }, (item: HarmonyBatchPhpResult): string => `${item.id}:${item.domain}`)
+        }
+      }.width('100%').padding(DesignTokens.spacingLg).alignItems(HorizontalAlign.Start)
+    }.width('100%').height('100%')
   }
 
   @Builder
@@ -336,11 +564,29 @@ export struct HarmonyWebsitesPage {
           .bindMenu(this.secondaryActions(), { systemMaterial: menuMaterial })
         }
       }.width('100%')
-      if (this.selecting) {
+      if (this.sortingMode) {
+        Row({ space: 8 }) {
+          Button(this.text('commonCancel')).height(48).layoutWeight(1).buttonStyle(ButtonStyleMode.NORMAL)
+            .onClick((): void => { this.sortingMode = false; this.load(); })
+          Button('保存排序').height(48).layoutWeight(1).enabled(this.sortDirty)
+            .onClick((): void => { this.saveWebsiteSort(); })
+        }.width('100%')
+      } else if (this.selecting) {
         Button(this.text('commonCancel'))
           .width('100%').height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
           .onClick((): void => { this.selecting = false; this.selectedIds = []; })
       } else {
+        Row({ space: 8 }) {
+          Button(this.onlyFavorites ? '★ 仅看收藏' : '☆ 仅看收藏', {
+            buttonStyle: this.onlyFavorites ? ButtonStyleMode.EMPHASIZED : ButtonStyleMode.NORMAL,
+          })
+            .height(48).layoutWeight(1)
+            .onClick((): void => { this.onlyFavorites = !this.onlyFavorites; })
+          Button('DNS 记录').height(48).layoutWeight(1).buttonStyle(ButtonStyleMode.NORMAL)
+            .onClick((): void => { this.openNative('/website-dns-records'); })
+          Button('排序').height(48).buttonStyle(ButtonStyleMode.NORMAL)
+            .onClick((): void => { this.sortingMode = true; this.onlyFavorites = false; })
+        }.width('100%')
         Select(this.typeOptions()).selected(this.selectedType)
           .value(this.typeOptions()[this.selectedType].value)
           .width('100%').height(48)
@@ -353,17 +599,21 @@ export struct HarmonyWebsitesPage {
           .onSelect((index: number): void => { this.selectedGroup = index; this.pageNumber = 1; this.load(); })
       }
       if (this.selectedIds.length > 0) {
-        Row({ space: 8 }) {
-          Text(`${this.selectedIds.length}`).fontSize(16)
-          Button(this.text('websitesActionStart')).height(48).buttonStyle(ButtonStyleMode.NORMAL)
-            .onClick((): void => { this.operate(this.selectedIds, 'start'); })
-          Button(this.text('websitesActionStop')).height(48).buttonStyle(ButtonStyleMode.NORMAL)
-            .onClick((): void => { this.confirmOperation(this.selectedIds, 'stop', this.text('websitesActionStop')); })
-          Button(this.text('websitesSetGroupAction')).height(48).buttonStyle(ButtonStyleMode.NORMAL)
-            .bindMenu(this.groupMenu(), { systemMaterial: menuMaterial })
-          Button(this.text('commonDelete')).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick((): void => { this.confirmOperation(this.selectedIds, 'delete', this.text('commonDelete')); })
-        }.width('100%')
+        Scroll() {
+          Row({ space: 8 }) {
+            Text(`${this.selectedIds.length}`).fontSize(16)
+            Button(this.text('websitesActionStart')).height(48).buttonStyle(ButtonStyleMode.NORMAL)
+              .onClick((): void => { this.operate(this.selectedIds, 'start'); })
+            Button(this.text('websitesActionStop')).height(48).buttonStyle(ButtonStyleMode.NORMAL)
+              .onClick((): void => { this.confirmOperation(this.selectedIds, 'stop', this.text('websitesActionStop')); })
+            Button('批量切换 PHP').height(48).buttonStyle(ButtonStyleMode.NORMAL)
+              .onClick((): void => { this.openBatchPhpSheet(); })
+            Button(this.text('websitesSetGroupAction')).height(48).buttonStyle(ButtonStyleMode.NORMAL)
+              .bindMenu(this.groupMenu(), { systemMaterial: menuMaterial })
+            Button(this.text('commonDelete')).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
+              .onClick((): void => { this.confirmOperation(this.selectedIds, 'delete', this.text('commonDelete')); })
+          }
+        }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).width('100%')
       }
       if (this.pageError.length > 0) {
         Text(this.pageError).fontSize(14).width('100%')
@@ -373,15 +623,15 @@ export struct HarmonyWebsitesPage {
         LoadingProgress().width(48).height(48)
       } else {
         List({ space: 12 }) {
-          if (this.websites.length > 0) {
+          if (this.visibleWebsites().length > 0) {
             ListItemGroup({ style: ListItemGroupStyle.CARD }) {
-              ForEach(this.websites, (website: HarmonyWebsiteRecord): void => {
-                ListItem() { this.websiteRow(website) }
-              }, (website: HarmonyWebsiteRecord): string => `${website.websiteId}`)
+              ForEach(this.visibleWebsites(), (website: HarmonyWebsiteRecord, index: number): void => {
+                ListItem() { this.websiteRow(website, index) }
+              }, (website: HarmonyWebsiteRecord): string => `${website.websiteId}:${website.favorite}:${website.sort}`)
             }
           }
-          if (this.websites.length === 0 && this.pageError.length === 0) {
-            ListItem() { Text(this.text('websitesEmptyTitle')).fontSize(16).padding(24) }
+          if (this.visibleWebsites().length === 0 && this.pageError.length === 0) {
+            ListItem() { Text(this.onlyFavorites ? '暂无收藏网站' : this.text('websitesEmptyTitle')).fontSize(16).padding(24) }
           }
           if (this.pageNumber > 1 || this.pageNumber * 100 < this.total) {
             ListItem() {
@@ -436,7 +686,7 @@ export struct HarmonyWebsitesPage {
       ForEach(this.sections, (section: HarmonyWebsiteSection): void => {
         ListItem() {
           Row({ space: 12 }) {
-            Text(this.text(section.titleKey)).fontSize(16).layoutWeight(1)
+            Text(this.sectionLabel(section)).fontSize(16).layoutWeight(1)
             SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(16).fontColor([$r('sys.color.icon_secondary')])
           }.width('100%').constraintSize({ minHeight: 56 }).padding(16)
             .backgroundColor($r('sys.color.comp_background_primary')).borderRadius(16)
@@ -502,24 +752,34 @@ export struct HarmonyWebsitesPage {
   }
 
   build() {
-    Navigation(this.paths) { this.listBody() }
-      .title(this.text('websitesPageTitle'), moduleTitleOptions)
-      .titleMode(NavigationTitleMode.Mini)
-      .hideBackButton(true)
-      .menus(this.navigationMenus())
-      .navDestination(this.destination)
-      .mode(NavigationMode.Auto)
-      .navBarWidth(MODULE_SPLIT_NAV_BAR_WIDTH)
-      .navBarWidthRange(MODULE_SPLIT_NAV_BAR_RANGE)
-      .minContentWidth(MODULE_SPLIT_MIN_CONTENT_WIDTH)
-      .splitPlaceholder(this.splitPlaceholder.content(this.getUIContext()))
-      .expandSafeArea([SafeAreaType.KEYBOARD], [SafeAreaEdge.BOTTOM])
-      .backgroundColor($r('sys.color.background_secondary'))
-      .width('100%')
-      .height('100%')
-      .onAppear((): void => { this.begin(); })
-      .onNavigationModeChange((mode: NavigationMode): void => {
-        this.updateSplitLayout(mode);
-      })
+    Column() {
+      Navigation(this.paths) { this.listBody() }
+        .title(this.text('websitesPageTitle'), moduleTitleOptions)
+        .titleMode(NavigationTitleMode.Mini)
+        .hideBackButton(true)
+        .menus(this.navigationMenus())
+        .navDestination(this.destination)
+        .mode(NavigationMode.Auto)
+        .navBarWidth(MODULE_SPLIT_NAV_BAR_WIDTH)
+        .navBarWidthRange(MODULE_SPLIT_NAV_BAR_RANGE)
+        .minContentWidth(MODULE_SPLIT_MIN_CONTENT_WIDTH)
+        .splitPlaceholder(this.splitPlaceholder.content(this.getUIContext()))
+        .expandSafeArea([SafeAreaType.KEYBOARD], [SafeAreaEdge.BOTTOM])
+        .backgroundColor($r('sys.color.background_secondary'))
+        .width('100%')
+        .height('100%')
+        .onAppear((): void => { this.begin(); })
+        .onNavigationModeChange((mode: NavigationMode): void => {
+          this.updateSplitLayout(mode);
+        })
+    }
+    .width('100%')
+    .height('100%')
+    .bindSheet($$this.phpSheetOpen, this.batchPhpSheet, {
+      height: SheetSize.LARGE,
+      showClose: true,
+      dragBar: true,
+      systemMaterial: sheetMaterial,
+    })
   }
 }

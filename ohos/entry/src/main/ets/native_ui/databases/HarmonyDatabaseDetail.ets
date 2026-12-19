@@ -147,6 +147,14 @@ export struct HarmonyDatabaseDetail {
         if (this.scope() === 'postgresql') {
           this.action('databaseChangePasswordAction', 'password')
         }
+        ListItem() {
+          Text(this.scope() === 'postgresql'
+            ? '用户管理支持 PG 用户增删改、授权/撤销及密码检测与同步'
+            : '用户管理支持 MySQL 用户密码检测与授权管理')
+            .fontSize(DesignTokens.fontCaption)
+            .fontColor($r('sys.color.ohos_id_color_text_secondary'))
+            .padding({ left: DesignTokens.spacingLg, right: DesignTokens.spacingLg })
+        }
       }
       if (this.scope() === 'mysql') {
         this.action('databaseMysqlVariablesTitle', 'variables')

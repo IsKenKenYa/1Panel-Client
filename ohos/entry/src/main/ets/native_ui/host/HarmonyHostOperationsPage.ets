@@ -25,6 +25,7 @@ export struct HarmonyHostOperationsPage {
   @State private rules: Array<Map<string, Object | null>> = [];
   @State private hostRows: Array<Map<string, Object | null>> = [];
   @State private hostGroups: Array<Map<string, Object | null>> = [];
+  @State private hostUsers: string[] = [];
   @State private processRows: Array<Map<string, Object | null>> = [];
   @State private logs: string[] = [];
   @State private sshCerts: Array<Map<string, Object | null>> = [];
@@ -480,6 +481,8 @@ export struct HarmonyHostOperationsPage {
         onOpen: (): void => { this.bridge.openNativePage('/processes'); } })
       HarmonyHostLinkRow({ label: this.text('operationsHostAssetsTitle'), symbol: $r('sys.symbol.externaldrive'),
         onOpen: (): void => { this.bridge.openNativePage('/hosts-assets'); } })
+      HarmonyHostLinkRow({ label: '主机网络拓扑', detail: '网卡、IP 地址、路由与可达性检测', symbol: $r('sys.symbol.link'),
+        onOpen: (): void => { this.bridge.openNativePage('/hosts/network'); } })
       HarmonyHostLinkRow({ label: this.text('operationsToolboxTitle'), symbol: $r('sys.symbol.gearshape'),
         onOpen: (): void => { this.bridge.openNativePage('/toolbox'); } })
       HarmonyHostLinkRow({ label: this.text('logsSystemTabLabel'), symbol: $r('sys.symbol.doc_text'),
@@ -703,6 +706,25 @@ export struct HarmonyHostOperationsPage {
             } })
         }
       }, (item: Map<string, Object | null>): string => hostString(item, 'id'))
+      if (this.hostUsers.length > 0) {
+        ListItem() {
+          Column({ space: DesignTokens.spacingSm }) {
+            Text(`系统用户 (${this.hostUsers.length})`)
+              .fontSize(DesignTokens.fontTitle)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('sys.color.font_primary'))
+            Text(this.hostUsers.join(' · '))
+              .fontSize(DesignTokens.fontBody)
+              .fontColor($r('sys.color.font_secondary'))
+              .copyOption(CopyOptions.InApp)
+          }
+          .width('100%')
+          .padding(DesignTokens.spacingLg)
+          .borderRadius(HARMONY_RADIUS_MD)
+          .backgroundColor($r('sys.color.comp_background_primary'))
+          .alignItems(HorizontalAlign.Start)
+        }
+      }
     }.width('100%').padding(16)
   }
 
@@ -711,6 +733,8 @@ export struct HarmonyHostOperationsPage {
     args.set('info', this.searchText);
     const data = await this.bridge.invoke<Map<string, Object | null>>('getNativeHostAssets', args);
     this.hostRows = data.get('items') as Array<Map<string, Object | null>>;
+    const users = await this.bridge.invoke<string[]>('getHostUsers');
+    this.hostUsers = Array.isArray(users) ? users : [];
   }
 
   @Builder

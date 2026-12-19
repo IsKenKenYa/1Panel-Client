@@ -217,6 +217,15 @@ export struct HarmonyWebsiteSslAccountsPage {
     }
   }
 
+  private openDnsRecords(item: Map<string, Object | null>): void {
+    const args = new Map<string, Object | null>();
+    args.set('accountId', item.get('id') as number);
+    args.set('accountName', this.accountName(item));
+    this.bridge.openNativePage('/website-dns-records', args).catch((error: Error): void => {
+      this.getUIContext().getPromptAction().showToast({ message: `${error}`.slice(0, 120) });
+    });
+  }
+
   private menu(item: Map<string, Object | null>): MenuElement[] {
     if (this.category === 0) {
       const actions: MenuElement[] = [
@@ -235,10 +244,17 @@ export struct HarmonyWebsiteSslAccountsPage {
     }
     const edit = this.category === 1 ? 'updateAcme' : 'updateDns';
     const remove = this.category === 1 ? 'deleteAcme' : 'deleteDns';
-    return [
+    const actions: MenuElement[] = [
       { value: this.actionTitle(edit), action: (): void => { this.openForm(edit, item); } },
       { value: this.actionTitle(remove), action: (): void => { this.accountAction(remove, item); } },
     ];
+    if (this.category === 2) {
+      actions.unshift({
+        value: '管理 DNS 记录',
+        action: (): void => { this.openDnsRecords(item); },
+      });
+    }
+    return actions;
   }
 
   @Builder
@@ -385,6 +401,15 @@ export struct HarmonyWebsiteSslAccountsPage {
                 Row({ space: 12 }) {
                   Text(this.accountName(item)).fontSize(16).layoutWeight(1)
                     .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .onClick((): void => {
+                      if (this.category === 2) {
+                        this.openDnsRecords(item);
+                      }
+                    })
+                  if (this.category === 2) {
+                    Button('DNS 记录').height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
+                      .onClick((): void => { this.openDnsRecords(item); })
+                  }
                   Button() { SymbolGlyph($r('sys.symbol.ellipsis_circle')).fontSize(20) }
                     .width(48).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
                     .accessibilityText(this.text('commonMore'))

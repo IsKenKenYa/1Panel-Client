@@ -42,6 +42,7 @@ export default function pageInventoryTest() {
         'HarmonyFilesPage',
         'HarmonyHostActivityPage',
         'HarmonyHostFirewallV2Page',
+        'HarmonyHostNetworkPage',
         'HarmonyHostOperationsPage',
         'HarmonyHostTerminalPage',
         'HarmonyHostToolboxPage',
@@ -69,6 +70,7 @@ export default function pageInventoryTest() {
         'HarmonyThemePage',
         'HarmonyWebsitesPage',
         'HarmonyWebsiteConfigPage',
+        'HarmonyWebsiteDnsRecordsPage',
         'HarmonyWebsiteRulesPage',
         'HarmonyRuntimesPage',
         'HarmonyOpenRestyPage',
@@ -78,8 +80,8 @@ export default function pageInventoryTest() {
         'HarmonyWebsiteSslCenterPage',
         'HarmonyWebsiteTemplatesPage',
       ];
-      expect(pages.length).assertEqual(68);
-      expect(new Set(pages).size).assertEqual(68);
+      expect(pages.length).assertEqual(70);
+      expect(new Set(pages).size).assertEqual(70);
     });
   });
 }

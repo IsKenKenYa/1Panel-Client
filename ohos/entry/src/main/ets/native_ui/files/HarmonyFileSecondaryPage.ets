@@ -17,6 +17,7 @@ export struct HarmonyFileSecondaryPage {
   @State private expireMinutes: string = '1440';
   @State private sharePassword: string = '';
   @State private shareLink: string = '';
+  @State private resolvedTargetPath: string = '';
   private page: number = 1;
   private hasMore: boolean = true;
   private wgetRefresh: number = -1;
@@ -111,6 +112,36 @@ export struct HarmonyFileSecondaryPage {
       } else {
         await this.load(true);
       }
+    } catch (error) {
+      this.getUIContext().getPromptAction().showToast({ message: (error as Error).message.slice(0, 120) });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async resolveShareTarget(path: string): Promise<void> {
+    if (path.trim().length === 0 || this.busy) {
+      return;
+    }
+    this.busy = true;
+    try {
+      const args = new Map<string, Object | null>();
+      args.set('path', path);
+      const reply = await this.bridge.invoke<Map<string, Object | null>>('resolveFileShareTarget', args);
+      if (reply.get('success') !== true) {
+        this.getUIContext().getPromptAction().showToast({ message: `${reply.get('error') ?? '解析失败'}`.slice(0, 120) });
+        return;
+      }
+      this.resolvedTargetPath = `${reply.get('targetPath') ?? ''}`;
+      this.getUIContext().showAlertDialog({
+        title: '符号链接目标预览',
+        message: `源路径：${path}\n目标路径：${this.resolvedTargetPath.length > 0 ? this.resolvedTargetPath : '—'}`,
+        primaryButton: { value: this.text('commonClose'), action: (): void => {} },
+        secondaryButton: {
+          value: this.text('commonCopy'),
+          action: (): void => { this.copyLink(this.resolvedTargetPath); },
+        },
+      });
     } catch (error) {
       this.getUIContext().getPromptAction().showToast({ message: (error as Error).message.slice(0, 120) });
     } finally {
@@ -229,6 +260,7 @@ export struct HarmonyFileSecondaryPage {
         ];
       case '/files/share':
         return [
+          { value: '解析符号链接', action: (): void => { this.resolveShareTarget(this.string(item, 'path')); } },
           { value: this.text('commonCopy'), action: (): void => { this.operate('copy-share', item); } },
           { value: deleteLabel, action: (): void => {
             this.confirm('delete-share', deleteLabel, deleteMessage, item);
@@ -277,6 +309,16 @@ export struct HarmonyFileSecondaryPage {
       Text(this.string(this.routeArguments, 'path'))
         .fontSize(16)
         .fontColor($r('sys.color.font_secondary'))
+      Button('解析符号链接目标')
+        .height(48).buttonStyle(ButtonStyleMode.NORMAL)
+        .enabled(!this.busy && this.string(this.routeArguments, 'path').length > 0)
+        .onClick((): void => { this.resolveShareTarget(this.string(this.routeArguments, 'path')); })
+      if (this.resolvedTargetPath.length > 0) {
+        Text(`目标路径：${this.resolvedTargetPath}`)
+          .fontSize(14).fontFamily('monospace')
+          .fontColor($r('sys.color.font_primary'))
+          .copyOption(CopyOptions.LocalDevice)
+      }
       if (this.shareLink.length > 0) {
         Text(this.shareLink).copyOption(CopyOptions.LocalDevice)
         Button(this.text('commonCopy'))

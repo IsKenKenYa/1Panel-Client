@@ -1,12 +1,18 @@
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
 import { util } from '@kit.ArkTS';
 import { DesignTokens } from '../../theme/DesignTokens';
-import { HarmonyNativeBridge, menuMaterial } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, menuMaterial, sheetMaterial } from '../HarmonyNativeBridge';
 import { moduleTitleOptions, MODULE_SPLIT_MIN_CONTENT_WIDTH, MODULE_SPLIT_NAV_BAR_RANGE, MODULE_SPLIT_NAV_BAR_WIDTH } from '../HarmonyModuleTitle';
 import { HarmonySplitPlaceholderContent } from '../HarmonySplitPlaceholder';
 import { handleActivationKey } from '../HarmonyInteractionUtils';
 import { HARMONY_RADIUS_MD, destructiveActionColor, resolveHarmonyDarkMode } from '../HarmonyThemeHelpers';
 import { HarmonyComputeField, HarmonyComputeInfo, HarmonyComputeToggle, computeArguments, computeWrite } from './HarmonyComputeControls';
+
+interface HarmonyAiModelDraft {
+  id: string;
+  name: string;
+  raw: Map<string, Object | null>;
+}
 
 @Component
 export struct HarmonyAIPage {
@@ -80,6 +86,15 @@ export struct HarmonyAIPage {
   @State private sslIdText: string = '';
   @State private websiteIdText: string = '';
   @State private logText: string = '';
+  @State private aiSheetOpen: boolean = false;
+  @State private aiSheetMode: string = '';
+  @State private aiSheetError: string = '';
+  @State private aiSheetBusy: boolean = false;
+  @State private ollamaDescDraft: string = '';
+  @State private accountModelsDraft: HarmonyAiModelDraft[] = [];
+  @State private newModelId: string = '';
+  @State private newModelName: string = '';
+  @State private verifyModelFlag: boolean = false;
   private paths: NavPathStack = new NavPathStack();
   private bridge: HarmonyNativeBridge = HarmonyNativeBridge.instance;
   private splitPlaceholder: HarmonySplitPlaceholderContent =
@@ -213,9 +228,183 @@ export struct HarmonyAIPage {
   private actionMenu(record: Map<string, Object | null>, actions: string[]) {
     Menu() {
       ForEach(actions, (action: string): void => {
-        MenuItem({ content: this.text(action) }).onClick((): void => { this.openAction(record, action); });
+        MenuItem({ content: this.actionLabel(action) }).onClick((): void => { this.openAction(record, action); });
       }, (action: string): string => action)
     }
+  }
+
+  private actionLabel(action: string): string {
+    if (action === 'ollamaEditDescription') {
+      return '编辑备注';
+    }
+    if (action === 'aiAccountManageModels') {
+      return '管理模型';
+    }
+    return this.text(action);
+  }
+
+  private openAccountModelsSheet(record: Map<string, Object | null>): void {
+    this.selected = record;
+    const rawModels = (record.get('models') as Array<Map<string, Object | null>> | null) ?? [];
+    const drafts: HarmonyAiModelDraft[] = [];
+    for (let i = 0; i < rawModels.length; i++) {
+      const item = rawModels[i];
+      drafts.push({
+        id: this.str(item, 'id'),
+        name: this.str(item, 'name'),
+        raw: new Map<string, Object | null>(item),
+      });
+    }
+    this.accountModelsDraft = drafts;
+    this.newModelId = '';
+    this.newModelName = '';
+    this.verifyModelFlag = false;
+    this.aiSheetMode = 'account-models';
+    this.aiSheetError = '';
+    this.aiSheetOpen = true;
+  }
+
+  private addDraftModel(): void {
+    const id = this.newModelId.trim();
+    if (id.length === 0) {
+      this.aiSheetError = '模型 ID 不能为空';
+      return;
+    }
+    const name = this.newModelName.trim().length > 0 ? this.newModelName.trim() : id;
+    const raw = new Map<string, Object | null>();
+    raw.set('id', id);
+    raw.set('name', name);
+    this.accountModelsDraft = this.accountModelsDraft.concat([{ id: id, name: name, raw: raw }]);
+    this.newModelId = '';
+    this.newModelName = '';
+    this.aiSheetError = '';
+  }
+
+  private removeDraftModel(index: number): void {
+    this.accountModelsDraft = this.accountModelsDraft.filter((_: HarmonyAiModelDraft, idx: number): boolean => idx !== index);
+  }
+
+  private async saveAiSheet(): Promise<void> {
+    if (this.aiSheetBusy) {
+      return;
+    }
+    this.aiSheetBusy = true;
+    this.aiSheetError = '';
+    try {
+      if (this.aiSheetMode === 'ollama-description') {
+        if (this.ollamaDescDraft.length > 256) {
+          this.aiSheetError = '备注最多 256 个字符';
+          return;
+        }
+        const args = new Map<string, Object | null>();
+        args.set('id', this.selected.get('id') as number);
+        args.set('description', this.ollamaDescDraft);
+        const reply = await this.bridge.invoke<Map<string, Object | null>>('updateOllamaModelDescription', args);
+        if (reply.get('success') !== true) {
+          this.aiSheetError = `${reply.get('error') ?? '保存备注失败'}`;
+          return;
+        }
+        this.aiSheetOpen = false;
+        this.getUIContext().getPromptAction().showToast({ message: '模型备注已更新' });
+        await this.load();
+      } else if (this.aiSheetMode === 'account-models') {
+        if (this.accountModelsDraft.length === 0) {
+          this.aiSheetError = '请至少保留一个模型';
+          return;
+        }
+        const modelsPayload: Array<Map<string, Object | null>> = [];
+        for (let i = 0; i < this.accountModelsDraft.length; i++) {
+          const entry = this.accountModelsDraft[i];
+          const copy = new Map<string, Object | null>(entry.raw);
+          copy.set('id', entry.id.trim());
+          copy.set('name', entry.name.trim().length > 0 ? entry.name.trim() : entry.id.trim());
+          modelsPayload.push(copy);
+        }
+        const args = new Map<string, Object | null>();
+        args.set('accountId', this.selected.get('id') as number);
+        args.set('models', modelsPayload);
+        args.set('verifyModel', this.verifyModelFlag);
+        const reply = await this.bridge.invoke<Map<string, Object | null>>('updateAiAccountModels', args);
+        if (reply.get('success') !== true) {
+          this.aiSheetError = `${reply.get('error') ?? '保存模型列表失败'}`;
+          return;
+        }
+        this.aiSheetOpen = false;
+        this.getUIContext().getPromptAction().showToast({ message: '账户模型列表已更新' });
+        await this.load();
+      }
+    } catch (error) {
+      this.aiSheetError = (error as Error).message;
+    } finally {
+      this.aiSheetBusy = false;
+    }
+  }
+
+  @Builder
+  private aiIncrementalSheet() {
+    Scroll() {
+      Column({ space: DesignTokens.spacingMd }) {
+        Text(this.aiSheetMode === 'ollama-description' ? '编辑 Ollama 模型备注' : '管理账户模型列表')
+          .fontSize(DesignTokens.fontHeadline).fontWeight(FontWeight.Medium).width('100%')
+        if (this.aiSheetMode === 'ollama-description') {
+          Text(this.str(this.selected, 'name'))
+            .fontSize(DesignTokens.fontBody).fontColor($r('sys.color.font_secondary')).width('100%')
+          TextArea({ text: this.ollamaDescDraft, placeholder: '输入模型用途或备注（可留空，最多 256 字符）' })
+            .height(120).maxLength(256)
+            .onChange((value: string): void => { this.ollamaDescDraft = value; })
+          Text(`${this.ollamaDescDraft.length} / 256`)
+            .fontSize(DesignTokens.fontCaption).fontColor($r('sys.color.font_secondary')).width('100%')
+            .textAlign(TextAlign.End)
+        } else {
+          Text(this.str(this.selected, 'name'))
+            .fontSize(DesignTokens.fontBody).fontColor($r('sys.color.font_secondary')).width('100%')
+          ForEach(this.accountModelsDraft, (model: HarmonyAiModelDraft, index: number): void => {
+            Column({ space: 6 }) {
+              Row({ space: DesignTokens.spacingSm }) {
+                TextInput({ text: model.id, placeholder: '模型 ID' }).height(48).layoutWeight(1)
+                  .onChange((value: string): void => {
+                    const next = this.accountModelsDraft.slice();
+                    next[index] = { id: value, name: next[index].name, raw: next[index].raw };
+                    this.accountModelsDraft = next;
+                  })
+                Button() { SymbolGlyph($r('sys.symbol.trash')).fontSize(18) }
+                  .width(48).height(48).buttonStyle(ButtonStyleMode.TEXTUAL)
+                  .accessibilityText(`移除模型 ${model.id}`)
+                  .onClick((): void => { this.removeDraftModel(index); })
+              }.width('100%')
+              TextInput({ text: model.name, placeholder: '显示名称' }).height(48).width('100%')
+                .onChange((value: string): void => {
+                  const next = this.accountModelsDraft.slice();
+                  next[index] = { id: next[index].id, name: value, raw: next[index].raw };
+                  this.accountModelsDraft = next;
+                })
+            }.width('100%').padding(DesignTokens.spacingSm).borderRadius(10)
+              .backgroundColor($r('sys.color.comp_background_tertiary'))
+          }, (model: HarmonyAiModelDraft, index: number): string => `${index}:${model.id}`)
+          Row({ space: DesignTokens.spacingSm }) {
+            TextInput({ text: this.newModelId, placeholder: '新增模型 ID' }).height(48).layoutWeight(1)
+              .onChange((value: string): void => { this.newModelId = value; })
+            TextInput({ text: this.newModelName, placeholder: '显示名' }).height(48).layoutWeight(1)
+              .onChange((value: string): void => { this.newModelName = value; })
+            Button('添加').height(48).onClick((): void => { this.addDraftModel(); })
+          }.width('100%')
+          Row() {
+            Text('保存时校验模型可用性').fontSize(DesignTokens.fontBody).layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.verifyModelFlag })
+              .onChange((checked: boolean): void => { this.verifyModelFlag = checked; })
+          }.width('100%').constraintSize({ minHeight: 48 })
+        }
+        if (this.aiSheetError.length > 0) {
+          Text(this.aiSheetError)
+            .fontSize(DesignTokens.fontBody)
+            .fontColor(destructiveActionColor(resolveHarmonyDarkMode(this.themeMode, this.getUIContext())))
+            .width('100%')
+        }
+        Button(this.aiSheetBusy ? '保存中...' : '保存')
+          .height(48).width('100%').enabled(!this.aiSheetBusy)
+          .onClick((): void => { this.saveAiSheet(); })
+      }.width('100%').padding(DesignTokens.spacingLg).alignItems(HorizontalAlign.Start)
+    }.width('100%').height('100%')
   }
 
   private openAction(record: Map<string, Object | null>, action: string): void {
@@ -223,6 +412,13 @@ export struct HarmonyAIPage {
     if (action === 'commonLoad' || action === 'commonClose') {
       const args = new Map<string, Object | null>(); args.set('name', this.str(record, 'name'));
       this.mutate(action === 'commonLoad' ? 'loadOllamaModelNative' : 'closeOllamaModelNative', args);
+    } else if (action === 'ollamaEditDescription') {
+      this.aiSheetMode = 'ollama-description';
+      this.ollamaDescDraft = this.str(record, 'description');
+      this.aiSheetError = '';
+      this.aiSheetOpen = true;
+    } else if (action === 'aiAccountManageModels') {
+      this.openAccountModelsSheet(record);
     } else if (action === 'aiModelRecreate') {
       this.confirm(action, this.str(record, 'name'));
     } else if (action === 'commonDelete') {
@@ -559,7 +755,14 @@ export struct HarmonyAIPage {
       } else {
         List({ space: 10 }) {
           if (this.selectedTab === 0) ForEach(this.ollama, (item: Map<string, Object | null>): void => {
-            ListItem() { this.row(this.str(item, 'name'), `${this.str(item, 'size')} · ${this.str(item, 'modified')}`, ['commonLoad', 'commonClose', 'aiModelRecreate', 'commonDelete'], item) }
+            ListItem() {
+              this.row(
+                this.str(item, 'name'),
+                `${this.str(item, 'size')} · ${this.str(item, 'modified')}${this.str(item, 'description').length > 0 ? ' · ' + this.str(item, 'description') : ''}`,
+                ['commonLoad', 'commonClose', 'ollamaEditDescription', 'aiModelRecreate', 'commonDelete'],
+                item,
+              )
+            }
           }, (item: Map<string, Object | null>): string => `${item.get('id')}`)
           else if (this.selectedTab === 1) ForEach(this.gpus, (item: Map<string, Object | null>): void => {
             ListItem() { this.row(this.str(item, 'productName'), `${this.str(item, 'name')} · ${this.str(item, 'deviceID')}`, [], item) }
@@ -586,7 +789,7 @@ export struct HarmonyAIPage {
               item.get('agentType') === 'openclaw' ? ['aiTabAgents', 'aiAgentPluginsTitle', 'commonDelete'] : ['aiTabAgents', 'commonDelete'], item) }
           }, (item: Map<string, Object | null>): string => `${item.get('id')}`)
           else if (this.selectedTab === 4) ForEach(this.accounts, (item: Map<string, Object | null>): void => {
-            ListItem() { this.row(this.str(item, 'name'), `${this.str(item, 'providerName')} · ${this.str(item, 'apiType')} · ${this.str(item, 'verified')}`, ['commonEdit', 'commonDelete'], item) }
+            ListItem() { this.row(this.str(item, 'name'), `${this.str(item, 'providerName')} · ${this.str(item, 'apiType')} · ${this.str(item, 'verified')}`, ['aiAccountManageModels', 'commonEdit', 'commonDelete'], item) }
           }, (item: Map<string, Object | null>): string => `${item.get('id')}`)
           else if (this.selectedTab === 5) ForEach(this.servers, (item: Map<string, Object | null>): void => {
             ListItem() { this.row(this.str(item, 'name'), `${this.str(item, 'status')} · ${this.str(item, 'port')} · ${this.str(item, 'outputTransport')}`, ['aiMcpConfigPreviewTitle', 'commonEdit', 'commonStart', 'commonStop', 'commonRestart', 'backupFormTestConnectionAction', 'commonDelete'], item) }
@@ -873,6 +1076,10 @@ export struct HarmonyAIPage {
               HarmonyComputeField({ labelKey: 'aiAgentsApiType', fieldText: this.apiTypeText })
               HarmonyComputeField({ labelKey: 'aiAgentsApiKey', fieldText: this.apiKeyText, inputType: InputType.Password })
               HarmonyComputeField({ labelKey: 'commonDescription', fieldText: this.remarkText })
+              if (this.formKind === 'account-edit') {
+                Button('管理模型列表').height(48).buttonStyle(ButtonStyleMode.NORMAL)
+                  .onClick((): void => { this.openAccountModelsSheet(this.selected); })
+              }
               if (this.formKind === 'account') Button(this.text('modelDownloaderSearchAction')).height(48).onClick((): void => { this.discoverModels(); })
             } else if (this.formKind === 'agent') {
               Select([{ value: 'OpenClaw' }, { value: 'CoPaw' }, { value: 'Hermes Agent' }, { value: 'DeepSeek Harness' }, { value: 'Octop' }])
@@ -1114,18 +1321,27 @@ export struct HarmonyAIPage {
   }
 
   build() {
-    Navigation(this.paths) { this.body() }
-      .title(this.text('serverModuleAi'), moduleTitleOptions)
-      .titleMode(NavigationTitleMode.Mini).hideBackButton(true)
-      .menus(this.rootMenus()).navDestination(this.destination)
-      .mode(NavigationMode.Auto)
-      .navBarWidth(MODULE_SPLIT_NAV_BAR_WIDTH)
-      .navBarWidthRange(MODULE_SPLIT_NAV_BAR_RANGE)
-      .minContentWidth(MODULE_SPLIT_MIN_CONTENT_WIDTH)
-      .splitPlaceholder(this.splitPlaceholder.content(this.getUIContext()))
-      .width('100%').height('100%').backgroundColor($r('sys.color.background_secondary'))
-      .onNavigationModeChange((mode: NavigationMode): void => {
-        this.updateSplitLayout(mode);
-      })
+    Column() {
+      Navigation(this.paths) { this.body() }
+        .title(this.text('serverModuleAi'), moduleTitleOptions)
+        .titleMode(NavigationTitleMode.Mini).hideBackButton(true)
+        .menus(this.rootMenus()).navDestination(this.destination)
+        .mode(NavigationMode.Auto)
+        .navBarWidth(MODULE_SPLIT_NAV_BAR_WIDTH)
+        .navBarWidthRange(MODULE_SPLIT_NAV_BAR_RANGE)
+        .minContentWidth(MODULE_SPLIT_MIN_CONTENT_WIDTH)
+        .splitPlaceholder(this.splitPlaceholder.content(this.getUIContext()))
+        .width('100%').height('100%').backgroundColor($r('sys.color.background_secondary'))
+        .onNavigationModeChange((mode: NavigationMode): void => {
+          this.updateSplitLayout(mode);
+        })
+    }
+    .width('100%').height('100%')
+    .bindSheet($$this.aiSheetOpen, this.aiIncrementalSheet, {
+      height: SheetSize.LARGE,
+      showClose: true,
+      dragBar: true,
+      systemMaterial: sheetMaterial,
+    })
   }
 }

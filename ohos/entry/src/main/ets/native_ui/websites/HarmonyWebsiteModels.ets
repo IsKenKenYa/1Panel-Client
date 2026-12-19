@@ -3,12 +3,17 @@ export class HarmonyWebsiteRecord {
   readonly domain: string;
   readonly status: string;
   readonly websiteType: string;
+  readonly favorite: boolean;
+  readonly sort: number;
 
   constructor(data: Map<string, Object | null>) {
     this.websiteId = data.get('id') as number;
     this.domain = data.get('primaryDomain') as string;
     this.status = data.get('status') as string | null ?? '';
     this.websiteType = data.get('type') as string | null ?? '';
+    this.favorite = data.get('favorite') === true;
+    const sortVal = data.get('sort');
+    this.sort = typeof sortVal === 'number' && !Number.isNaN(sortVal) ? sortVal : 0;
   }
 }
 

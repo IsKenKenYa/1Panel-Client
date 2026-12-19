@@ -149,7 +149,7 @@ export struct HarmonyAppsPage {
         value: this.text('appStoreSync'),
         symbolIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_down_circle')),
         isEnabled: !this.operating,
-        action: (): void => { this.synchronize(this.selectedTab === 0 ? 'syncInstalledApps' : 'syncRemoteApps'); },
+        action: (): void => { this.synchronize(this.selectedTab === 0 ? 'syncInstalledApps' : 'syncAppStore'); },
       },
     ];
   }
@@ -157,6 +157,10 @@ export struct HarmonyAppsPage {
   /** 侧栏栏宽有限，低频动作通过列表侧「更多」菜单承载。 */
   private listActions(): MenuElement[] {
     return [
+      {
+        value: '同步应用商店',
+        action: (): void => { this.synchronize('syncAppStore'); },
+      },
       {
         value: this.text('appStoreSyncLocal'),
         action: (): void => { this.synchronize('syncLocalApps'); },
@@ -288,18 +292,24 @@ export struct HarmonyAppsPage {
       }
       .width('100%')
       if (this.selectedTab === 1) {
-        Scroll() {
-          Row({ space: 8 }) {
-            ForEach(['WebSite', 'Database', 'Runtime', 'Tool', 'Docker', 'CI/CD', 'Monitoring'], (tag: string): void => {
-              Toggle({ type: ToggleType.Button, isOn: this.selectedTags.includes(tag) }) {
-                Text(this.tagText(tag)).fontSize(14)
-              }
-              .height(48).padding({ left: 12, right: 12 })
-              .enabled(!this.loading)
-              .onChange((selected: boolean): void => { this.changeTag(tag, selected); })
-            }, (tag: string): string => tag)
-          }
-        }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).width('100%')
+        Row({ space: 8 }) {
+          Button(this.operating ? '同步中...' : '同步应用商店')
+            .height(48).buttonStyle(ButtonStyleMode.NORMAL)
+            .enabled(!this.operating)
+            .onClick((): void => { this.synchronize('syncAppStore'); })
+          Scroll() {
+            Row({ space: 8 }) {
+              ForEach(['WebSite', 'Database', 'Runtime', 'Tool', 'Docker', 'CI/CD', 'Monitoring'], (tag: string): void => {
+                Toggle({ type: ToggleType.Button, isOn: this.selectedTags.includes(tag) }) {
+                  Text(this.tagText(tag)).fontSize(14)
+                }
+                .height(48).padding({ left: 12, right: 12 })
+                .enabled(!this.loading)
+                .onChange((selected: boolean): void => { this.changeTag(tag, selected); })
+              }, (tag: string): string => tag)
+            }
+          }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).layoutWeight(1)
+        }.width('100%')
       }
       if (this.loading) {
         LoadingProgress().width(40).height(40)

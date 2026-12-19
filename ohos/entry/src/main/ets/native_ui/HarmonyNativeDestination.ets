@@ -20,6 +20,7 @@ import { HarmonyFileSecondaryPage } from './files/HarmonyFileSecondaryPage';
 import { HarmonyHostOperationsPage } from './host/HarmonyHostOperationsPage';
 import { HarmonyHostActivityPage } from './host/HarmonyHostActivityPage';
 import { HarmonyHostFirewallV2Page } from './host/HarmonyHostFirewallV2Page';
+import { HarmonyHostNetworkPage } from './host/HarmonyHostNetworkPage';
 import { HarmonyHostToolboxPage } from './host/HarmonyHostToolboxPage';
 import { HarmonyOrchestrationPage } from './orchestration/HarmonyOrchestrationPage';
 import { HarmonyPanelPage } from './panel/HarmonyPanelPage';
@@ -36,6 +37,7 @@ import { HarmonySecurityVerificationPage } from './settings/HarmonySecurityVerif
 import { HarmonyStoragePage } from './settings/HarmonyStoragePage';
 import { HarmonyThemePage } from './settings/HarmonyThemePage';
 import { HarmonyWebsitesPage } from './websites/HarmonyWebsitesPage';
+import { HarmonyWebsiteDnsRecordsPage } from './websites/HarmonyWebsiteDnsRecordsPage';
 import { HarmonyWebsiteSslCenterPage } from './websites/ssl/HarmonyWebsiteSslCenterPage';
 import { HarmonyRuntimesPage } from './websites/runtimes/HarmonyRuntimesPage';
 
@@ -70,6 +72,9 @@ export struct HarmonyNativeDestination {
       HarmonyWebsiteSslCenterPage({
         initialRoute: this.route, routeArguments: this.routeArguments,
       })
+    } else if (this.route === '/website-dns-records' || this.route === '/website/dns' ||
+      this.route === '/website/dns-records') {
+      HarmonyWebsiteDnsRecordsPage({ routeArguments: this.routeArguments })
     } else if (this.route.startsWith('/website') || this.route.startsWith('/openresty') ||
       this.route === '/security-gateway') {
       HarmonyWebsitesPage({ initialRoute: this.route, routeArguments: this.routeArguments })
@@ -119,6 +124,9 @@ export struct HarmonyNativeDestination {
       HarmonyHostToolboxPage({ initialRoute: this.route })
     } else if (this.route.startsWith('/firewall-v2')) {
       HarmonyHostFirewallV2Page({ initialRoute: this.route })
+    } else if (this.route === '/hosts/network' || this.route === '/host-network' ||
+      this.route === '/hosts-network' || this.route === '/network') {
+      HarmonyHostNetworkPage()
     } else if (this.route === '/dashboard' || this.route === '/monitoring' || this.route === '/terminal' ||
       this.route === '/hosts/diagnostics' || this.route.startsWith('/hosts-assets') ||
       this.route.startsWith('/ssh') || this.route.startsWith('/processes') ||

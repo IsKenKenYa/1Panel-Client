@@ -340,9 +340,30 @@ export struct HarmonyFilesPage {
     return '';
   }
 
+  private async resolveSymlinkTarget(entry: HarmonyFileEntry): Promise<void> {
+    try {
+      const args = new Map<string, Object | null>();
+      args.set('path', entry.path);
+      const reply = await HarmonyNativeBridge.instance.invoke<Map<string, Object | null>>('resolveFileShareTarget', args);
+      if (reply.get('success') !== true) {
+        this.notify(`${reply.get('error') ?? '解析目标路径失败'}`);
+        return;
+      }
+      const targetPath = `${reply.get('targetPath') ?? ''}`;
+      this.getUIContext().showAlertDialog({
+        title: '符号链接目标解析',
+        message: `源路径：${entry.path}\n目标路径：${targetPath.length > 0 ? targetPath : '—'}`,
+        confirm: { value: this.text('commonClose'), action: (): void => {} },
+      });
+    } catch (error) {
+      this.notify((error as Error).message);
+    }
+  }
+
   private entryActions(entry: HarmonyFileEntry): MenuElement[] {
     const items: MenuElement[] = [
       { value: this.text('filesPropertiesTitle'), action: (): void => { this.showFileDetails(entry); } },
+      { value: '解析符号链接', action: (): void => { this.resolveSymlinkTarget(entry); } },
       { value: this.text('filesActionRename'), action: (): void => { this.beginForm('rename', entry); } },
       { value: this.text('filesActionCopy'), action: (): void => { this.beginForm('copy', entry); } },
       { value: this.text('filesActionMove'), action: (): void => { this.beginForm('move', entry); } },
