@@ -212,6 +212,36 @@ export struct HarmonySettingsPage {
             }.borderRadius(HARMONY_RADIUS_MD).clip(true)
             ListItemGroup({ header: this.connectionsHeader }) {
               this.destinationRow('settingsServerManagement', '/server', $r('sys.symbol.externaldrive'))
+              ListItem() {
+                Row({ space: 12 }) {
+                  SymbolGlyph($r('sys.symbol.link')).fontSize(24).fontColor([$r('sys.color.icon_primary')])
+                  Text('API 连通性探测').fontSize(16).fontColor($r('sys.color.font_primary')).layoutWeight(1)
+                  SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14)
+                    .fontColor([$r('sys.color.icon_tertiary')])
+                }.constraintSize({ minHeight: 56 }).width('100%')
+                  .padding({
+                    left: DesignTokens.spacingLg,
+                    right: DesignTokens.spacingLg,
+                    top: DesignTokens.spacingSm,
+                    bottom: DesignTokens.spacingSm,
+                  })
+              }
+              .id('harmony.settings.apiTest')
+              .backgroundColor($r('sys.color.comp_background_primary'))
+              .accessibilityText('API 连通性探测')
+              .onClick((): void => { this.openDestination('/settings/api-test'); })
+              .onKeyEvent((event?: KeyEvent): boolean => {
+                if (event !== undefined && event.type === KeyType.Down &&
+                  (event.keyCode === KeyCode.KEYCODE_ENTER || event.keyCode === KeyCode.KEYCODE_SPACE)) {
+                  this.openDestination('/settings/api-test');
+                  return true;
+                }
+                return false;
+              })
+              .focusable(true)
+              .focusOnTouch(true)
+              .focusBox({ margin: LengthMetrics.vp(2) })
+              .hoverEffect(HoverEffect.Highlight)
               if (this.hasPanelSettings) {
                 this.destinationRow('systemSettingsPanelSection', '/system-settings',
                   $r('sys.symbol.gearshape'), this.currentServerName)

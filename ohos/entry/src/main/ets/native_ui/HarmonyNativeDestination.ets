@@ -26,6 +26,7 @@ import { HarmonyOrchestrationPage } from './orchestration/HarmonyOrchestrationPa
 import { HarmonyPanelPage } from './panel/HarmonyPanelPage';
 import { HarmonyServersPage } from './servers/HarmonyServersPage';
 import { HarmonyAboutPage } from './settings/HarmonyAboutPage';
+import { HarmonyApiTestPage } from './settings/HarmonyApiTestPage';
 import { HarmonyAppLockPage } from './settings/HarmonyAppLockPage';
 import { HarmonyAppUpdatePage } from './settings/HarmonyAppUpdatePage';
 import { HarmonyFeedbackPage } from './settings/HarmonyFeedbackPage';
@@ -154,6 +155,8 @@ export struct HarmonyNativeDestination {
       HarmonyAppLockPage()
     } else if (this.route === '/settings/storage') {
       HarmonyStoragePage()
+    } else if (this.route === '/settings/api-test') {
+      HarmonyApiTestPage()
     } else if (this.route === '/settings/about') {
       HarmonyAboutPage()
     } else if (this.route === '/settings/update') {

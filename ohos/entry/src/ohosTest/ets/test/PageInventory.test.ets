@@ -57,6 +57,7 @@ export default function pageInventoryTest() {
         'HarmonyPanelTerminalPage',
         'HarmonyServersPage',
         'HarmonyAboutPage',
+        'HarmonyApiTestPage',
         'HarmonyAppLockPage',
         'HarmonyAppUpdatePage',
         'HarmonyFeedbackPage',
@@ -80,8 +81,8 @@ export default function pageInventoryTest() {
         'HarmonyWebsiteSslCenterPage',
         'HarmonyWebsiteTemplatesPage',
       ];
-      expect(pages.length).assertEqual(70);
-      expect(new Set(pages).size).assertEqual(70);
+      expect(pages.length).assertEqual(71);
+      expect(new Set(pages).size).assertEqual(71);
     });
   });
 }
