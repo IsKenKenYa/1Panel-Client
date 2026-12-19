@@ -442,7 +442,7 @@ export struct HarmonyAIPage {
       actions.push({ value: this.text('aiModelCreate'), symbolIcon: new SymbolGlyphModifier($r('sys.symbol.plus')), action: (): void => { this.formKind = 'ollama'; this.nameText = ''; this.push('ai-form'); } });
     } else if (this.selectedTab === 2) {
       actions.push({ value: this.text('modelDownloaderSettingsAction'), symbolIcon: new SymbolGlyphModifier($r('sys.symbol.gearshape')), action: (): void => { this.openModelSettings(); } });
-      actions.push({ value: this.text('aboutUpdateDetailsAction'), symbolIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_up_right_square')), action: (): void => { this.bridge.openNativePage('/ai/model-downloader'); } });
+      actions.push({ value: this.text('aboutUpdateDetailsAction'), symbolIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_down_circle')), action: (): void => { this.bridge.openNativePage('/ai/model-downloader'); } });
     }
     return actions;
   }
