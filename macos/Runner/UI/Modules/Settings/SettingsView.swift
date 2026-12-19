@@ -13,6 +13,11 @@ struct SettingsView: View {
     @State private var showStorage = false
     @State private var showFeedback = false
     @State private var showAppLockPolicy = false
+    @State private var showAppLockAndMfa = false
+    @State private var showStorageTransparency = false
+    @State private var showSanitizedDiagnostics = false
+    @State private var showAppUpdateCheck = false
+    @State private var showApiProbe = false
 
     var body: some View {
         ScrollView {
@@ -40,6 +45,31 @@ struct SettingsView: View {
         .sheet(isPresented: $showAppLockPolicy) {
             AppLockSettingsView().environmentObject(translations)
                 .frame(width: 520, height: 480)
+        }
+        .sheet(isPresented: $showAppLockAndMfa) {
+            settingsSheetShell(title: translations.get("appLockAndMfaTitle", fallback: "App Lock & MFA")) {
+                AppleSharedUI.AppLockAndMfaView(channel: MacOSDataChannel(channelManager: .shared))
+            }
+        }
+        .sheet(isPresented: $showStorageTransparency) {
+            settingsSheetShell(title: translations.get("storageTransparencyTitle", fallback: "Storage & Cache Transparency")) {
+                AppleSharedUI.StorageTransparencyView(channel: MacOSDataChannel(channelManager: .shared))
+            }
+        }
+        .sheet(isPresented: $showSanitizedDiagnostics) {
+            settingsSheetShell(title: translations.get("sanitizedDiagTitle", fallback: "Diagnostic Export")) {
+                AppleSharedUI.SanitizedDiagnosticsView(channel: MacOSDataChannel(channelManager: .shared))
+            }
+        }
+        .sheet(isPresented: $showAppUpdateCheck) {
+            settingsSheetShell(title: translations.get("appUpdateCheck", fallback: "Check for updates")) {
+                AppleSharedUI.AppUpdateCheckView(channel: MacOSDataChannel(channelManager: .shared))
+            }
+        }
+        .sheet(isPresented: $showApiProbe) {
+            settingsSheetShell(title: translations.get("apiProbeTitle", fallback: "API Probe")) {
+                AppleSharedUI.ApiProbeView(channel: MacOSDataChannel(channelManager: .shared))
+            }
         }
         .alert(
             translations.get("appUpdateCheck", fallback: "Check for updates"),
@@ -144,6 +174,18 @@ struct SettingsView: View {
             ) {
                 showAppLockPolicy = true
             }
+
+            Divider().padding(.leading, 44)
+
+            settingsNavRow(
+                icon: "person.badge.shield.checkmark",
+                iconColor: DesignTokens.semanticSuccess,
+                title: translations.get("appLockAndMfaTitle", fallback: "App Lock & MFA Status"),
+                subtitle: translations.get("appLockAndMfaSubtitle", fallback: "Unified lock controls and panel MFA status"),
+                indicator: "chevron.right"
+            ) {
+                showAppLockAndMfa = true
+            }
         }
 
         sectionHeader(translations.get("settingsUIRenderMode", fallback: "UI Render Mode"))
@@ -241,6 +283,18 @@ struct SettingsView: View {
 
         settingsCard {
             settingsNavRow(
+                icon: "chart.pie",
+                iconColor: DesignTokens.semanticInfo,
+                title: translations.get("storageTransparencyTitle", fallback: "Storage & Cache Transparency"),
+                subtitle: translations.get("storageTransparencySubtitle", fallback: "5 storage partitions, hit rate, and one-tap cleanup"),
+                indicator: "chevron.right"
+            ) {
+                showStorageTransparency = true
+            }
+
+            Divider().padding(.leading, 44)
+
+            settingsNavRow(
                 icon: "slider.horizontal.3",
                 iconColor: DesignTokens.moduleMonitoring,
                 title: translations.get("settingsStoragePolicy", fallback: "Cache & Downloads"),
@@ -248,6 +302,30 @@ struct SettingsView: View {
                 indicator: "chevron.right"
             ) {
                 showStorage = true
+            }
+
+            Divider().padding(.leading, 44)
+
+            settingsNavRow(
+                icon: "checkmark.shield",
+                iconColor: DesignTokens.semanticSuccess,
+                title: translations.get("sanitizedDiagTitle", fallback: "Diagnostic Export"),
+                subtitle: translations.get("sanitizedDiagSubtitle", fallback: "Sanitized error ring, breadcrumbs, preview and export"),
+                indicator: "chevron.right"
+            ) {
+                showSanitizedDiagnostics = true
+            }
+
+            Divider().padding(.leading, 44)
+
+            settingsNavRow(
+                icon: "antenna.radiowaves.left.and.right",
+                iconColor: DesignTokens.moduleMonitoring,
+                title: translations.get("apiProbeTitle", fallback: "API Probe"),
+                subtitle: translations.get("apiProbeSubtitle", fallback: "Verify panel reachability and latency"),
+                indicator: "chevron.right"
+            ) {
+                showApiProbe = true
             }
 
             Divider().padding(.leading, 44)
@@ -281,26 +359,15 @@ struct SettingsView: View {
             Divider().padding(.leading, 44)
 
             // 检查更新
-            Button(action: { viewModel.checkForUpdates() }) {
-                settingsRowContent(
-                    icon: "arrow.triangle.2.circlepath",
-                    iconColor: .blue,
-                    title: translations.get("appUpdateCheck",
-                                            fallback: "Check for updates"),
-                    trailingView: AnyView(
-                        Group {
-                            if viewModel.isCheckingUpdate {
-                                ProgressView().controlSize(.small)
-                            } else {
-                                Image(systemName: "arrow.up.right.square")
-                                    .foregroundColor(.secondary)
-                                    .font(.caption)
-                            }
-                        }
-                    )
-                )
+            settingsNavRow(
+                icon: "arrow.triangle.2.circlepath",
+                iconColor: .blue,
+                title: translations.get("appUpdateCheck", fallback: "Check for updates"),
+                subtitle: translations.get("appUpdateCheckSubtitle", fallback: "Inspect latest version and release notes"),
+                indicator: "chevron.right"
+            ) {
+                showAppUpdateCheck = true
             }
-            .buttonStyle(.plain)
 
             Divider().padding(.leading, 44)
 
@@ -350,6 +417,15 @@ struct SettingsView: View {
     }
 
     // ── 子组件辅助 ─────────────────────────────────────────────────────────────
+
+    private func settingsSheetShell<Content: View>(
+        title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        SettingsSheetContainer(title: title, content: content)
+            .environmentObject(translations)
+            .environment(\.translationsProvider, translations)
+    }
 
     private func sectionHeader(_ title: String) -> some View {
         Text(title)
@@ -457,6 +533,32 @@ struct SettingsView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .contentShape(Rectangle())
+    }
+}
+
+// ── 共享视图 Sheet 容器 ──────────────────────────────────────────────────────
+
+private struct SettingsSheetContainer<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+    @EnvironmentObject private var translations: TranslationsManager
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(title).font(.headline)
+                Spacer()
+                Button(translations.get("commonClose", fallback: "Close")) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(DesignTokens.spacingLg)
+
+            Divider()
+
+            content()
+        }
+        .frame(minWidth: 600, minHeight: 500)
     }
 }
 

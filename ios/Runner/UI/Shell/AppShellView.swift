@@ -142,12 +142,18 @@ struct AppShellView: View {
         NavigationStack(path: $settingsPath) {
             SettingsView(path: $settingsPath)
                 .navigationDestination(for: SettingsPageRoute.self) { route in
+                    let channel = IOSDataChannel(channelManager: .shared)
                     switch route {
                     case .about: AboutView()
                     case .legal: LegalCenterView()
                     case .appLock: AppLockSettingsView()
+                    case .appLockAndMfa: AppleSharedUI.AppLockAndMfaView(channel: channel)
                     case .storage: StorageSettingsView()
+                    case .storageTransparency: AppleSharedUI.StorageTransparencyView(channel: channel)
                     case .feedback: FeedbackCenterView()
+                    case .sanitizedDiagnostics: AppleSharedUI.SanitizedDiagnosticsView(channel: channel)
+                    case .appUpdate: AppleSharedUI.AppUpdateCheckView(channel: channel)
+                    case .apiProbe: AppleSharedUI.ApiProbeView(channel: channel)
                     }
                 }
         }

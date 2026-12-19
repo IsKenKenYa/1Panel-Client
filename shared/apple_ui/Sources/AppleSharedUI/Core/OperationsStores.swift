@@ -384,15 +384,28 @@ public final class CommandsStore: ObservableObject {
         }
     }
 
-    public func createCommand(name: String, command: String, groupId: Int, failureFallback: String) async -> Bool {
+    public func saveCommand(
+        id: Int? = nil,
+        name: String,
+        command: String,
+        groupId: Int,
+        type: String = "command",
+        failureFallback: String
+    ) async -> Bool {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedCommand = command.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty, !trimmedCommand.isEmpty else { return false }
+        var args: [String: Any] = [
+            "name": trimmedName,
+            "command": trimmedCommand,
+            "groupID": groupId,
+            "type": type,
+        ]
+        if let id, id > 0 {
+            args["id"] = id
+        }
         do {
-            let raw = try await channel.invoke(
-                "createCommand",
-                arguments: ["name": trimmedName, "command": trimmedCommand, "groupID": groupId]
-            )
+            let raw = try await channel.invoke("saveCommand", arguments: args)
             try ensureSuccess(raw, fallback: failureFallback)
             await load()
             return true
@@ -400,6 +413,10 @@ public final class CommandsStore: ObservableObject {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    public func createCommand(name: String, command: String, groupId: Int, failureFallback: String) async -> Bool {
+        await saveCommand(id: nil, name: name, command: command, groupId: groupId, failureFallback: failureFallback)
     }
 
     public func deleteCommand(id: Int, failureFallback: String) async -> Bool {
@@ -455,10 +472,17 @@ public final class ScriptLibraryStore: ObservableObject {
         }
     }
 
-    public func deleteScripts(ids: [Int], failureFallback: String) async -> Bool {
-        guard !ids.isEmpty else { return false }
+    public func deleteScript(id: Int? = nil, ids: [Int]? = nil, failureFallback: String) async -> Bool {
+        var args: [String: Any] = [:]
+        if let id, id > 0 {
+            args["id"] = id
+        }
+        if let ids, !ids.isEmpty {
+            args["ids"] = ids
+        }
+        guard !args.isEmpty else { return false }
         do {
-            let raw = try await channel.invoke("deleteScripts", arguments: ["ids": ids])
+            let raw = try await channel.invoke("deleteScript", arguments: args)
             try ensureSuccess(raw, fallback: failureFallback)
             await load()
             return true
@@ -466,6 +490,10 @@ public final class ScriptLibraryStore: ObservableObject {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    public func deleteScripts(ids: [Int], failureFallback: String) async -> Bool {
+        await deleteScript(ids: ids, failureFallback: failureFallback)
     }
 }
 
@@ -592,15 +620,23 @@ public final class HostDiagnosticsStore: ObservableObject {
         self.channel = channel
     }
 
-    public func load() async {
+    public func load(includeGoroutines: Bool = false) async {
         isLoading = true
         defer { isLoading = false }
         do {
-            let raw = try await channel.invoke("getNativeHostDiagnostics", arguments: nil)
+            let raw = try await channel.invoke(
+                "getHostDiagnostics",
+                arguments: ["includeGoroutines": includeGoroutines]
+            )
             let payload = raw as? [String: Any] ?? [:]
+            if payload["success"] as? Bool == false {
+                let err = payload["error"] as? String ?? "Failed to load diagnostics"
+                errorMessage = err
+                return
+            }
             state = HostDiagnosticsState(
                 summaryEntries: flattenToEntries(payload["summary"]),
-                goroutinesText: stringifyPayloadValue(payload["goroutines"])
+                goroutinesText: includeGoroutines ? stringifyPayloadValue(payload["goroutines"]) : ""
             )
             errorMessage = nil
         } catch {

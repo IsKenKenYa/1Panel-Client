@@ -78,6 +78,7 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
     case hostDiagnostics
     case hostNetwork
     case hostTerminal
+    case operationsCenter
 
     var id: String { rawValue }
 
@@ -147,6 +148,8 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
             return translations.get("hostNetworkTitle", fallback: "Network Topology")
         case .hostTerminal:
             return translations.get("serverModuleTerminal", fallback: "Terminal")
+        case .operationsCenter:
+            return translations.get("operationsCenterTitle", fallback: "Operations Center")
         }
     }
 
@@ -179,6 +182,7 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
         case .hostDiagnostics: return "stethoscope"
         case .hostNetwork: return "point.3.connected.trianglepath.dotted"
         case .hostTerminal: return "apple.terminal"
+        case .operationsCenter: return "square.grid.2x2"
         }
     }
 
@@ -212,17 +216,23 @@ enum ModuleRoute: String, CaseIterable, Identifiable {
         case .hostDiagnostics: HostDiagnosticsView()
         case .hostNetwork: HostNetworkTopologyView()
         case .hostTerminal: HostTerminalView()
+        case .operationsCenter: OperationsCenterView()
         }
     }
 }
 
-/// 设置子页路由：关于、法律、应用锁、存储与反馈中心。
+/// 设置子页路由：关于、法律、应用锁、MFA、存储透明化、脱敏诊断、更新检查与 API 探测。
 enum SettingsPageRoute: String, Hashable, CaseIterable {
     case about
     case legal
     case appLock
+    case appLockAndMfa
     case storage
+    case storageTransparency
     case feedback
+    case sanitizedDiagnostics
+    case appUpdate
+    case apiProbe
 }
 
 /// 模块切换菜单：在模块任一页面右上角提供全部模块入口与回服务器首页，

@@ -637,280 +637,101 @@ struct GroupsView: View {
     }
 }
 
-// MARK: - 命令库与脚本库
+// MARK: - 命令库、脚本库、主机诊断与运维中心
 
 struct CommandsView: View {
-    @EnvironmentObject private var translations: TranslationsManager
-    @StateObject private var store = CommandsStore(channel: MacOSDataChannel(channelManager: .shared))
-    @State private var showCreateSheet = false
-    @State private var name = ""
-    @State private var commandText = ""
-    @State private var groupId = 0
-    @State private var pendingDelete: CommandRow?
-    @State private var notice: String?
-
     var body: some View {
-        Group {
-            if store.isLoading && store.commands.isEmpty {
-                LoadingView()
-            } else if let errorMessage = store.errorMessage, store.commands.isEmpty {
-                ErrorView(message: errorMessage) { Task { await store.load() } }
-            } else if store.commands.isEmpty {
-                EmptyStateView(icon: "text.badge.plus", message: translations.get("commandEmptyTitle", fallback: "No commands"))
-            } else {
-                List {
-                    Section(translations.get("serverModuleCommand", fallback: "Commands")) {
-                        ForEach(store.commands) { item in
-                            HStack(spacing: DesignTokens.spacingMd) {
-                                VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
-                                    HStack(spacing: DesignTokens.spacingSm) {
-                                        Text(item.name).font(.subheadline.weight(.medium))
-                                        if !item.groupBelong.isEmpty {
-                                            StatusBadge(text: item.groupBelong, color: DesignTokens.moduleTerminal)
-                                        }
-                                    }
-                                    Text(item.command)
-                                        .font(.system(size: DesignTokens.fontMono, design: .monospaced))
-                                        .foregroundStyle(.secondary)
-                                        .textSelection(.enabled)
-                                }
-                                Spacer()
-                                Button(role: .destructive) { pendingDelete = item } label: {
-                                    Image(systemName: "trash")
-                                }
-                                .buttonStyle(.borderless)
-                                .accessibilityLabel(translations.get("commonDelete", fallback: "Delete"))
-                                .help(translations.get("commonDelete", fallback: "Delete"))
-                            }
-                            .padding(.vertical, DesignTokens.spacingXs / 2)
-                        }
-                    }
-                }
-                .listStyle(.inset)
-            }
-        }
-        .navigationTitle(translations.get("serverModuleCommand", fallback: "Commands"))
-        .toolbar {
-            ToolbarItemGroup(placement: .automatic) {
-                Button {
-                    name = ""; commandText = ""; groupId = store.groups.first?.groupId ?? 0; showCreateSheet = true
-                } label: {
-                    Label(translations.get("commonCreate", fallback: "Add"), systemImage: "plus")
-                }
-                Button { Task { await store.load() } } label: {
-                    Label(translations.get("commonRefresh", fallback: "Refresh"), systemImage: "arrow.clockwise")
-                }
-                .disabled(store.isLoading)
-            }
-        }
-        .sheet(isPresented: $showCreateSheet) {
-            VStack(alignment: .leading, spacing: DesignTokens.spacingMd) {
-                Text(translations.get("commandCreateTitle", fallback: "New Command")).font(.headline)
-                Form {
-                    TextField(translations.get("commonName", fallback: "Name"), text: $name)
-                    TextField(translations.get("commandContentLabel", fallback: "Command"), text: $commandText, axis: .vertical)
-                        .font(.system(size: DesignTokens.fontMono, design: .monospaced))
-                    if !store.groups.isEmpty {
-                        Picker(translations.get("commonGroup", fallback: "Group"), selection: $groupId) {
-                            ForEach(store.groups) { group in Text(group.name).tag(group.groupId) }
-                        }
-                    }
-                }
-                .formStyle(.grouped)
-                HStack {
-                    Spacer()
-                    Button(translations.get("commonCancel", fallback: "Cancel")) { showCreateSheet = false }
-                    Button(translations.get("commonSave", fallback: "Save")) {
-                        Task {
-                            let ok = await store.createCommand(
-                                name: name,
-                                command: commandText,
-                                groupId: groupId,
-                                failureFallback: translations.get("commonSaveFailed", fallback: "Save failed")
-                            )
-                            if ok {
-                                showCreateSheet = false
-                                $notice.showOperationNotice(translations.get("commonSaveSuccess", fallback: "Saved"))
-                            }
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || commandText.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-            .padding(DesignTokens.spacingLg)
-            .frame(width: 440, height: 320)
-        }
-        .confirmationDialog(
-            translations.get("commonDeleteConfirm", fallback: "Delete this command?"),
-            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-            titleVisibility: .visible
-        ) {
-            if let item = pendingDelete {
-                Button(translations.get("commonDelete", fallback: "Delete"), role: .destructive) {
-                    pendingDelete = nil
-                    Task { _ = await store.deleteCommand(id: item.commandId, failureFallback: translations.get("commonDeleteFailed", fallback: "Delete failed")) }
-                }
-            }
-            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) { pendingDelete = nil }
-        }
-        .operationNotice(notice)
-        .task { await store.load() }
+        AppleSharedUI.CommandsAndScriptsView(
+            channel: MacOSDataChannel(channelManager: .shared),
+            initialTab: .commands
+        )
     }
 }
 
 struct ScriptLibraryView: View {
-    @EnvironmentObject private var translations: TranslationsManager
-    @StateObject private var store = ScriptLibraryStore(channel: MacOSDataChannel(channelManager: .shared))
-    @State private var pendingDelete: ScriptRow?
-    @State private var notice: String?
-
     var body: some View {
-        Group {
-            if store.isLoading && store.scripts.isEmpty {
-                LoadingView()
-            } else if let errorMessage = store.errorMessage, store.scripts.isEmpty {
-                ErrorView(message: errorMessage) { Task { await store.load() } }
-            } else if store.scripts.isEmpty {
-                EmptyStateView(icon: "scroll", message: translations.get("scriptLibraryEmptyTitle", fallback: "No scripts"))
-            } else {
-                List {
-                    Section(translations.get("serverModuleScriptLibrary", fallback: "Script Library")) {
-                        ForEach(store.scripts) { script in
-                            HStack(spacing: DesignTokens.spacingMd) {
-                                VStack(alignment: .leading, spacing: DesignTokens.spacingXs) {
-                                    HStack(spacing: DesignTokens.spacingSm) {
-                                        Text(script.label.isEmpty ? script.name : script.label).font(.subheadline.weight(.medium))
-                                        if script.isSystem {
-                                            StatusBadge(text: translations.get("commonSystem", fallback: "System"), color: DesignTokens.semanticInfo)
-                                        }
-                                    }
-                                    if !script.description.isEmpty {
-                                        Text(script.description).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    if !script.groupBelong.isEmpty {
-                                        Text(script.groupBelong).font(.caption2).foregroundStyle(.secondary)
-                                    }
-                                }
-                                Spacer()
-                                if !script.isSystem {
-                                    Button(role: .destructive) { pendingDelete = script } label: { Image(systemName: "trash") }
-                                        .buttonStyle(.borderless)
-                                        .accessibilityLabel(translations.get("commonDelete", fallback: "Delete"))
-                                        .help(translations.get("commonDelete", fallback: "Delete"))
-                                }
-                            }
-                            .padding(.vertical, DesignTokens.spacingXs / 2)
-                        }
-                    }
-                }
-                .listStyle(.inset)
-            }
-        }
-        .navigationTitle(translations.get("serverModuleScriptLibrary", fallback: "Script Library"))
-        .toolbar {
-            ToolbarItemGroup(placement: .automatic) {
-                Button {
-                    Task {
-                        let ok = await store.syncScripts(failureFallback: translations.get("commonOperationFailed", fallback: "Sync failed"))
-                        if ok { $notice.showOperationNotice(translations.get("commonOperationSuccess", fallback: "Synced")) }
-                    }
-                } label: {
-                    if store.isSyncing { ProgressView().controlSize(.small) } else { Label(translations.get("commonSync", fallback: "Sync"), systemImage: "arrow.triangle.2.circlepath") }
-                }
-                .disabled(store.isSyncing)
-                Button { Task { await store.load() } } label: {
-                    Label(translations.get("commonRefresh", fallback: "Refresh"), systemImage: "arrow.clockwise")
-                }
-                .disabled(store.isLoading)
-            }
-        }
-        .confirmationDialog(
-            translations.get("commonDeleteConfirm", fallback: "Delete this script?"),
-            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-            titleVisibility: .visible
-        ) {
-            if let script = pendingDelete {
-                Button(translations.get("commonDelete", fallback: "Delete"), role: .destructive) {
-                    pendingDelete = nil
-                    Task { _ = await store.deleteScripts(ids: [script.scriptId], failureFallback: translations.get("commonDeleteFailed", fallback: "Delete failed")) }
-                }
-            }
-            Button(translations.get("commonCancel", fallback: "Cancel"), role: .cancel) { pendingDelete = nil }
-        }
-        .operationNotice(notice)
-        .task { await store.load() }
+        AppleSharedUI.CommandsAndScriptsView(
+            channel: MacOSDataChannel(channelManager: .shared),
+            initialTab: .scripts
+        )
     }
 }
-
-// MARK: - 主机诊断与独立主机终端
 
 struct HostDiagnosticsView: View {
-    @EnvironmentObject private var translations: TranslationsManager
-    @StateObject private var store = HostDiagnosticsStore(channel: MacOSDataChannel(channelManager: .shared))
-    @State private var notice: String?
-
     var body: some View {
-        Group {
-            if store.isLoading && store.state.isEmpty {
-                LoadingView()
-            } else if let errorMessage = store.errorMessage, store.state.isEmpty {
-                ErrorView(message: errorMessage) { Task { await store.load() } }
-            } else {
-                List {
-                    Section(translations.get("hostDiagnosticsSummaryTitle", fallback: "Diagnostics Summary")) {
-                        ForEach(store.state.summaryEntries) { entry in
-                            InfoLine(label: entry.key, value: entry.value)
-                        }
-                    }
-                    Section(translations.get("hostDiagnosticsProfileTitle", fallback: "Runtime Profile")) {
-                        HStack(spacing: DesignTokens.spacingMd) {
-                            Button {
-                                Task {
-                                    if await store.captureProfile(type: "cpu") {
-                                        $notice.showOperationNotice(translations.get("commonOperationSuccess", fallback: "Profile capture started"))
-                                    }
-                                }
-                            } label: {
-                                Label(translations.get("hostDiagnosticsCaptureCpu", fallback: "Capture CPU Profile (10s)"), systemImage: "waveform.path.ecg")
-                            }
-                            .disabled(store.isCapturing)
-                            Button {
-                                Task {
-                                    if await store.captureProfile(type: "heap") {
-                                        $notice.showOperationNotice(translations.get("commonOperationSuccess", fallback: "Profile capture started"))
-                                    }
-                                }
-                            } label: {
-                                Label(translations.get("hostDiagnosticsCaptureHeap", fallback: "Capture Heap Profile"), systemImage: "memorychip")
-                            }
-                            .disabled(store.isCapturing)
-                        }
-                    }
-                    if !store.state.goroutinesText.isEmpty {
-                        Section(translations.get("hostDiagnosticsGoroutinesTitle", fallback: "Goroutines")) {
-                            Text(store.state.goroutinesText)
-                                .font(.system(size: DesignTokens.fontMono, design: .monospaced))
-                                .textSelection(.enabled)
-                        }
-                    }
-                }
-                .listStyle(.inset)
-            }
-        }
-        .navigationTitle(translations.get("hostDiagnosticsTitle", fallback: "Host Diagnostics"))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { Task { await store.load() } } label: {
-                    Label(translations.get("commonRefresh", fallback: "Refresh"), systemImage: "arrow.clockwise")
-                }
-                .disabled(store.isLoading)
-            }
-        }
-        .operationNotice(notice)
-        .task { await store.load() }
+        AppleSharedUI.HostDiagnosticsView(channel: MacOSDataChannel(channelManager: .shared))
     }
 }
+
+/// macOS 运维中心聚合页：集中提供网关、诊断、运行环境、工具箱、SSH、进程、资产、分组、命令与脚本入口。
+struct OperationsCenterView: View {
+    @EnvironmentObject private var translations: TranslationsManager
+    let onSelectModule: (String) -> Void
+
+    private let systemEntries: [(id: String, key: String, fallback: String, icon: String)] = [
+        ("openresty", "openrestyPageTitle", "OpenResty", "network"),
+        ("securityGateway", "securityGatewayTitle", "Security Gateway", "checkmark.shield"),
+        ("hostDiagnostics", "hostDiagnosticsTitle", "Host Diagnostics", "stethoscope"),
+        ("hostNetwork", "hostNetworkTitle", "Network Topology", "point.3.connected.trianglepath.dotted"),
+        ("hostTerminal", "serverModuleTerminal", "Terminal", "apple.terminal"),
+        ("processes", "operationsProcessesTitle", "Processes", "list.bullet"),
+        ("ssh", "serverModuleSsh", "SSH Service", "terminal"),
+        ("runtimes", "serverModuleRuntime", "Runtime", "shippingbox"),
+        ("toolbox", "toolboxCenterTitle", "Toolbox", "wrench.and.screwdriver"),
+        ("disk", "toolboxDiskTitle", "Disk Management", "internaldrive"),
+    ]
+
+    private let automationEntries: [(id: String, key: String, fallback: String, icon: String)] = [
+        ("hostAssets", "serverModuleHostAssets", "Host Assets", "server.rack"),
+        ("groups", "serverModuleGroup", "Host Groups", "folder.badge.gearshape"),
+        ("commands", "serverModuleCommand", "Commands", "text.badge.plus"),
+        ("scripts", "serverModuleScriptLibrary", "Script Library", "scroll"),
+    ]
+
+    var body: some View {
+        List {
+            Section(translations.get("operationsCenterSystemSectionTitle", fallback: "System & Runtime")) {
+                ForEach(systemEntries, id: \.id) { entry in
+                    Button {
+                        onSelectModule(entry.id)
+                    } label: {
+                        HStack {
+                            Label(translations.get(entry.key, fallback: entry.fallback), systemImage: entry.icon)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Section(translations.get("operationsCenterAutomationSectionTitle", fallback: "Assets & Automation")) {
+                ForEach(automationEntries, id: \.id) { entry in
+                    Button {
+                        onSelectModule(entry.id)
+                    } label: {
+                        HStack {
+                            Label(translations.get(entry.key, fallback: entry.fallback), systemImage: entry.icon)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .listStyle(.inset)
+        .navigationTitle(translations.get("operationsCenterTitle", fallback: "Operations Center"))
+    }
+}
+
+// MARK: - 独立主机终端
 
 struct HostTerminalView: View {
     @EnvironmentObject private var translations: TranslationsManager

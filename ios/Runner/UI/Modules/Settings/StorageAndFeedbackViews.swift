@@ -23,6 +23,12 @@ struct StorageSettingsView: View {
 
     var body: some View {
         Form {
+            Section(translations.get("storageTransparencyTitle", fallback: "Storage & Cache Transparency")) {
+                NavigationLink(value: SettingsPageRoute.storageTransparency) {
+                    Label(translations.get("storageTransparencyOpen", fallback: "Inspect Partitions & Hit Rate"), systemImage: "chart.pie")
+                }
+            }
+
             Section(translations.get("settingsCacheTitle", fallback: "Cache Policy")) {
                 Picker(
                     translations.get("settingsCacheStrategy", fallback: "Strategy"),
@@ -129,6 +135,12 @@ struct FeedbackCenterView: View {
 
     var body: some View {
         Form {
+            Section(translations.get("sanitizedDiagTitle", fallback: "Diagnostic Export")) {
+                NavigationLink(value: SettingsPageRoute.sanitizedDiagnostics) {
+                    Label(translations.get("sanitizedDiagOpen", fallback: "Preview & Export Sanitized Bundle"), systemImage: "checkmark.shield")
+                }
+            }
+
             Section(translations.get("settingsFeedbackLogSectionTitle", fallback: "Logging")) {
                 InfoLine(
                     label: translations.get("settingsReleaseChannel", fallback: "Channel"),

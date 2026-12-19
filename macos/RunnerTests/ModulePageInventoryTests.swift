@@ -1,3 +1,4 @@
+import AppleSharedUI
 import XCTest
 @testable import Runner
 
@@ -47,6 +48,7 @@ final class ModulePageInventoryTests: XCTestCase {
             ModelDownloaderView.self,
             MonitoringView.self,
             OpenrestyView.self,
+            OperationsCenterView.self,
             ProcessesView.self,
             RuntimesView.self,
             SSHModuleView.self,
@@ -65,11 +67,19 @@ final class ModulePageInventoryTests: XCTestCase {
             WebsiteDetailView.self,
             WebsiteDnsRecordsView.self,
             WebsitesView.self,
+            AppleSharedUI.ApiProbeView.self,
+            AppleSharedUI.AppLockAndMfaView.self,
+            AppleSharedUI.AppUpdateCheckView.self,
+            AppleSharedUI.CommandsAndScriptsView.self,
+            AppleSharedUI.HostDiagnosticsView.self,
+            AppleSharedUI.SanitizedDiagnosticsView.self,
+            AppleSharedUI.SecurityGatewayView.self,
+            AppleSharedUI.StorageTransparencyView.self,
         ]
     }
 
     func testPageTypesRemainDeclared() {
-        XCTAssertEqual(pageTypes.count, 55, "页面清单数量与实现不一致")
+        XCTAssertEqual(pageTypes.count, 64, "页面清单数量与实现不一致")
         for type in pageTypes {
             XCTAssertFalse(String(describing: type).isEmpty, "页面类型名字为空")
         }

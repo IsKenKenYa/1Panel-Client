@@ -73,8 +73,17 @@ struct SettingsView: View {
                 NavigationLink(value: SettingsPageRoute.appLock) {
                     Label(translations.get("appLockTitle", fallback: "App Lock"), systemImage: "lock.shield")
                 }
+                NavigationLink(value: SettingsPageRoute.appLockAndMfa) {
+                    Label(translations.get("appLockAndMfaTitle", fallback: "App Lock & MFA Status"), systemImage: "person.badge.shield.checkmark")
+                }
+                NavigationLink(value: SettingsPageRoute.storageTransparency) {
+                    Label(translations.get("storageTransparencyTitle", fallback: "Storage & Cache Transparency"), systemImage: "chart.pie")
+                }
                 NavigationLink(value: SettingsPageRoute.storage) {
                     Label(translations.get("settingsStoragePolicy", fallback: "Cache & Downloads"), systemImage: "internaldrive")
+                }
+                NavigationLink(value: SettingsPageRoute.apiProbe) {
+                    Label(translations.get("apiProbeTitle", fallback: "API Probe"), systemImage: "antenna.radiowaves.left.and.right")
                 }
                 HStack {
                     Text(translations.get("settingsCacheTitle", fallback: "Cache"))
@@ -102,20 +111,26 @@ struct SettingsView: View {
             }
 
             Section(translations.get("settingsAbout", fallback: "About")) {
+                NavigationLink(value: SettingsPageRoute.appUpdate) {
+                    Label(translations.get("appUpdateCheck", fallback: "Check for updates"), systemImage: "arrow.triangle.2.circlepath")
+                }
                 Button {
                     viewModel.checkForUpdates()
                 } label: {
                     HStack {
-                        Text(translations.get("appUpdateCheck",
-                                              fallback: "Check for updates"))
+                        Text(translations.get("appUpdateQuickCheck",
+                                              fallback: "Quick Update Check"))
                         Spacer()
                         if viewModel.isCheckingUpdate {
                             ProgressView()
                         } else {
-                            Image(systemName: "arrow.triangle.2.circlepath")
+                            Image(systemName: "arrow.up.right.circle")
                                 .foregroundStyle(.secondary)
                         }
                     }
+                }
+                NavigationLink(value: SettingsPageRoute.sanitizedDiagnostics) {
+                    Label(translations.get("sanitizedDiagTitle", fallback: "Diagnostic Export"), systemImage: "checkmark.shield")
                 }
                 HStack {
                     Text(translations.get("appInfoVersion", fallback: "Version"))

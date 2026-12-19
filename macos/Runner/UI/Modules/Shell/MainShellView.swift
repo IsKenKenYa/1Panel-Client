@@ -85,6 +85,10 @@ struct MainShellView: View {
                 SecurityGatewayView()
             case "hostDiagnostics":
                 HostDiagnosticsView()
+            case "operationsCenter":
+                OperationsCenterView { moduleId in
+                    navigation.selectedModule = moduleId
+                }
             case "hostNetwork":
                 HostNetworkTopologyView()
             case "hostTerminal":
