@@ -56,6 +56,19 @@ export struct HarmonyHermesSessionsPage {
     }
   }
 
+  private sessionSubtitle(session: Map<string, Object | null>): string {
+    const time = this.str(session, 'lastActive').length > 0
+      ? this.str(session, 'lastActive')
+      : this.str(session, 'updatedAt');
+    const detail = this.str(session, 'model').length > 0
+      ? this.str(session, 'model')
+      : this.str(session, 'source');
+    if (time.length > 0 && detail.length > 0) {
+      return `${time} · ${detail}`;
+    }
+    return time.length > 0 ? time : detail;
+  }
+
   private openRename(session: Map<string, Object | null>): void {
     this.renameTargetId = this.str(session, 'id');
     this.renameDraft = this.str(session, 'title');
@@ -209,9 +222,11 @@ export struct HarmonyHermesSessionsPage {
                       .fontWeight(FontWeight.Medium)
                       .fontColor($r('sys.color.font_primary'))
                       .maxLines(2)
-                    Text(`${this.str(session, 'updatedAt')}${this.str(session, 'source').length > 0 ? ' · ' + this.str(session, 'source') : ''}`)
-                      .fontSize(DesignTokens.fontCaption)
-                      .fontColor($r('sys.color.font_secondary'))
+                    if (this.sessionSubtitle(session).length > 0) {
+                      Text(this.sessionSubtitle(session))
+                        .fontSize(DesignTokens.fontCaption)
+                        .fontColor($r('sys.color.font_secondary'))
+                    }
                   }
                   .layoutWeight(1)
                   .alignItems(HorizontalAlign.Start)

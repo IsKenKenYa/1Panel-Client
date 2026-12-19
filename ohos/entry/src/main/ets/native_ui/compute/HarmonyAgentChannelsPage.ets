@@ -1,5 +1,5 @@
 import { DesignTokens } from '../../theme/DesignTokens';
-import { HarmonyNativeBridge } from '../HarmonyNativeBridge';
+import { HarmonyNativeBridge, sheetMaterial } from '../HarmonyNativeBridge';
 import {
   HARMONY_RADIUS_MD,
   HarmonyStatusBadge,
@@ -15,6 +15,9 @@ export struct HarmonyAgentChannelsPage {
   @State private channels: Map<string, Object | null>[] = [];
   @State private loading: boolean = false;
   @State private errorMessage: string = '';
+  @State private pairingSheetVisible: boolean = false;
+  @State private pairingChannelType: string = '';
+  @State private pairingCodeDraft: string = '';
   private readonly bridge: HarmonyNativeBridge = HarmonyNativeBridge.instance;
 
   aboutToAppear(): void {
@@ -68,8 +71,15 @@ export struct HarmonyAgentChannelsPage {
     }
   }
 
+  private openPairingSheet(item: Map<string, Object | null>): void {
+    this.pairingChannelType = this.str(item, 'type');
+    this.pairingCodeDraft = this.str(item, 'pairingCode');
+    this.pairingSheetVisible = true;
+  }
+
   private async approvePairing(channelType: string, code: string): Promise<void> {
-    if (code.trim().length === 0) {
+    const trimmed = code.trim();
+    if (trimmed.length === 0) {
       return;
     }
     this.loading = true;
@@ -78,15 +88,45 @@ export struct HarmonyAgentChannelsPage {
       const args = new Map<string, Object | null>([
         ['agentId', this.agentId],
         ['channelType', channelType],
-        ['code', code.trim()],
+        ['code', trimmed],
       ]);
       await this.bridge.invoke<Object | null>('harmonyCompute/approveNativeAgentChannelPairing', args);
+      this.pairingSheetVisible = false;
+      this.pairingCodeDraft = '';
       this.getUIContext().getPromptAction().showToast({ message: this.text('commonOperationSuccess') });
     } catch (error) {
       this.errorMessage = (error as Error).message;
     } finally {
       this.loading = false;
     }
+  }
+
+  @Builder
+  private pairingSheet() {
+    Column({ space: DesignTokens.spacingLg }) {
+      Text(this.text('aiAgentChannelsApprovePairing'))
+        .fontSize(DesignTokens.fontTitle)
+        .fontWeight(FontWeight.Medium)
+        .width('100%')
+      TextInput({ text: this.pairingCodeDraft, placeholder: this.text('aiAgentChannelsPairingCode') })
+        .height(48)
+        .width('100%')
+        .accessibilityText(this.text('aiAgentChannelsPairingCode'))
+        .onChange((content: string): void => { this.pairingCodeDraft = content; })
+      Row({ space: DesignTokens.spacingMd }) {
+        Button(this.text('commonCancel'), { buttonStyle: ButtonStyleMode.TEXTUAL })
+          .height(48)
+          .onClick((): void => { this.pairingSheetVisible = false; })
+        Button(this.text('commonConfirm'))
+          .height(48)
+          .enabled(!this.loading && this.pairingCodeDraft.trim().length > 0)
+          .onClick((): void => { this.approvePairing(this.pairingChannelType, this.pairingCodeDraft); })
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.End)
+    }
+    .padding(DesignTokens.spacingXl)
+    .width('100%')
   }
 
   @Builder
@@ -124,7 +164,7 @@ export struct HarmonyAgentChannelsPage {
         Button(this.text('aiAgentChannelsApprovePairing'), { buttonStyle: ButtonStyleMode.TEXTUAL })
           .height(48)
           .onClick((): void => {
-            this.approvePairing(this.str(item, 'type'), this.str(item, 'pairingCode'));
+            this.openPairingSheet(item);
           })
       }
     }
@@ -186,6 +226,11 @@ export struct HarmonyAgentChannelsPage {
       }
       .width('100%')
       .height('100%')
+      .bindSheet($$this.pairingSheetVisible, this.pairingSheet, {
+        height: SheetSize.FIT_CONTENT,
+        dragBar: true,
+        systemMaterial: sheetMaterial,
+      })
     }
     .title(
       this.agentName.length > 0
