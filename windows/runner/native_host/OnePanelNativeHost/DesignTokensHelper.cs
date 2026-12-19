@@ -171,7 +171,7 @@ internal static class DesignTokensHelper
     public static Border CreateSectionCard(
         string title,
         out StackPanel bodyPanel,
-        UIElement? headerAction = null,
+        FrameworkElement? headerAction = null,
         string? moduleBrushKey = null)
     {
         bodyPanel = new StackPanel
