@@ -62,6 +62,13 @@
 
 面板适配通过 `lib/data/panels/` 下的适配器注册接入；新增面板时实现 `PanelAdapter` 并在 `PanelRegistry` 注册即可。连接前请确认面板已开放客户端所需的接口。
 
+### 1Panel 版本兼容范围
+
+| KenPanel 版本 | 对应 1Panel 版本 | 状态 | 说明 |
+| --- | --- | --- | --- |
+| `v0.7.2` | `1Panel v2.5.1`（`806de6307`） | 已发布基线 | 对应 `1Panel v2.5.1` OpenAPI（822 条端点记录、810 个去重路径、58 个 tag） |
+| 下一版本（`dev-v2` / `Unreleased`） | `1Panel v2.6.1`（`6a889e606`） | 开发中 | 适配 `1Panel v2.6.1`（830 条 OpenAPI 记录、818 个路径、59 个 tag，另含 23 条尚未写入 `swagger.json` 的源码路由）与四端原生界面补齐 |
+
 ## 你可以做什么
 
 本客户端对 1Panel 与 DPanel 提供分层适配，能力范围随面板类型不同。

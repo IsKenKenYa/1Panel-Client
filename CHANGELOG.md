@@ -5,6 +5,70 @@ All notable changes to this project will be documented in this file. (本项目�
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Overview
+
+#### Next Release (Targeting 1Panel v2.6.1 and Four-Platform Native Parity)
+- Ongoing development on `dev-v2` targeting full `1Panel v2.6.1` adaptation, Flutter `3.47.9` toolchain updates, and native UI parity across HarmonyOS, iOS, macOS, and Windows.
+
+#### 下一版本（面向 1Panel v2.6.1 与四端原生补齐）（中文）
+- 当前 `dev-v2` 持续开发批次，面向 `1Panel v2.6.1` 接口与行为适配、Flutter `3.47.9` 工具链升级，以及 HarmonyOS、iOS、macOS、Windows 四端原生界面补齐。
+
+### Added
+
+#### 1Panel v2.6.1 Adaptation (In Progress)
+- AI: `POST /ai/ollama/model/description`, `AgentAccountModelUpdateReq` array updates, `AgentAccountInfo` status compatibility, and incremental DTO fields.
+- Host and Host Network: passwordless bootstrap fields (`configurePasswordless`, `bootstrapAuth`), `POST /hosts/users`, `GET /hosts/disks/dependencies`, and 7 `/hosts/network*` endpoints with MDUI3 UI.
+- Files, Cronjobs, and Apps: `POST /files/share/resolve`, `GET /cronjobs/capabilities`, cronjob import warnings, and `POST /apps/sync/store`.
+- Databases, Websites, and Containers: PostgreSQL user and grant management (9 endpoints), `POST /databases/users/password/check`, Website DNS records (5 endpoints), favorite/sort/batch PHP endpoints, and incremental container DTO fields.
+
+#### 1Panel v2.6.1 适配（进行中）（中文）
+- AI：新增 `POST /ai/ollama/model/description`、`AgentAccountModelUpdateReq` 数组参数、`AgentAccountInfo` 状态兼容及增量 DTO 字段。
+- 主机与主机网络：补充免密引导字段（`configurePasswordless`、`bootstrapAuth`）、`POST /hosts/users`、`GET /hosts/disks/dependencies` 以及 7 个 `/hosts/network*` 端点与 MDUI3 页面。
+- 文件、计划任务与应用：新增 `POST /files/share/resolve`、`GET /cronjobs/capabilities`、计划任务导入告警解析以及 `POST /apps/sync/store`。
+- 数据库、网站与容器：新增 PostgreSQL 用户与授权管理（9 个端点）、`POST /databases/users/password/check`、网站 DNS 记录管理（5 个端点）、网站收藏/排序/批量切换 PHP 以及容器增量 DTO 字段。
+
+#### Four-Platform Native UI Parity (In Progress)
+- HarmonyOS ArkUI: `AppUpdate`, `ModelDownloader`, AI deep subpages, native PDF/Audio preview presentation, and expanded `DesignTokens.ets` usage.
+- Apple SwiftUI (iOS and macOS): Swift concurrency warning cleanup, shared ViewModels/Models in `shared/apple_ui`, missing operational and settings views, and expanded `DesignTokens.swift` usage.
+- Windows WinUI 3: real `SecurityGatewayPage` bridge state, missing operational and file/settings subpages, and expanded `DesignTokens.xaml` usage.
+
+#### 四端原生界面补齐（进行中）（中文）
+- HarmonyOS ArkUI：补齐 `AppUpdate`、`ModelDownloader`、AI 深度子页与 PDF/Audio 预览展示，扩展 `DesignTokens.ets` 消费。
+- Apple SwiftUI（iOS 与 macOS）：清理 macOS Swift 并发告警，迁入共享 ViewModel 与 Model 至 `shared/apple_ui`，补齐运维与设置子页并扩展 `DesignTokens.swift` 消费。
+- Windows WinUI 3：将 `SecurityGatewayPage` 状态映射改为真实通道数据，补齐运维与文件/设置子页并扩展 `DesignTokens.xaml` 消费。
+
+### Changed
+
+#### Toolchain, Security, and Upstream Baseline
+- Bumped the upstream `docs/OpenSource/1Panel` reference mirror from `v2.5.1` (`806de630`) to `v2.6.1` (`6a889e60`).
+- Upgraded Flutter and Flutter-OH to `3.47.9` (Dart `3.13.7`), updated GitHub Actions workflows, migrated `flutter_markdown` to `flutter_markdown_plus`, upgraded dependencies, and added `enableScripting: false` wrapping for Web PDF.js.
+
+#### 工具链、安全加固与上游基线（中文）
+- 将只读上游参考子模块 `docs/OpenSource/1Panel` 从 `v2.5.1`（`806de630`）更新至 `v2.6.1`（`6a889e60`）。
+- 升级 Flutter 与 Flutter-OH 至 `3.47.9`（Dart `3.13.7`），同步 GitHub Actions 工作流，迁移 `flutter_markdown` 至 `flutter_markdown_plus`，更新依赖并为 Web PDF.js 增加默认 `enableScripting: false` 包装。
+
+## [0.7.2]
+
+### Overview
+
+#### 1Panel v2.5.1 Adaptation Baseline
+- Marks the released `v0.7.2` compatibility boundary targeting `1Panel v2.5.1` (`806de6307`).
+- Covers the `1Panel v2.5.1` OpenAPI specification with 822 endpoint records (810 distinct paths across 58 tags).
+
+#### 1Panel v2.5.1 适配基线（中文）
+- 标注已发布版本 `v0.7.2` 的兼容边界为 `1Panel v2.5.1`（`806de6307`）。
+- 对应 `1Panel v2.5.1` OpenAPI 规范（822 条端点记录、810 个去重路径、58 个 tag）。
+
+### Changed
+
+#### Version Compatibility Boundary
+- Established `v0.7.2` as the final release line scoped to `1Panel v2.5.1`; subsequent `1Panel v2.6.1` API and UI changes are tracked under `[Unreleased]` for the next release.
+
+#### 版本兼容边界（中文）
+- 将 `v0.7.2` 明确为适配 `1Panel v2.5.1` 的发布基线；后续 `1Panel v2.6.1` 接口与界面变更统一归入 `[Unreleased]` 并在下一版本交付。
+
 ## [0.7.1] - 2026-12-16
 
 ### Fixed

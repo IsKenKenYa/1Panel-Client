@@ -62,6 +62,13 @@
 
 Panel adapters are registered under `lib/data/panels/`; adding a panel means implementing `PanelAdapter` and registering it in the `PanelRegistry`. Confirm that the panel exposes the endpoints required by the client before connecting.
 
+### 1Panel Version Compatibility
+
+| KenPanel Version | Target 1Panel Version | Status | Notes |
+| --- | --- | --- | --- |
+| `v0.7.2` | `1Panel v2.5.1` (`806de6307`) | Released baseline | Targets `1Panel v2.5.1` OpenAPI (822 endpoint records, 810 distinct paths, 58 tags) |
+| Next release (`Unreleased` on `dev-v2`) | `1Panel v2.6.1` (`6a889e606`) | In progress | Adapting `1Panel v2.6.1` APIs (830 OpenAPI records / 818 paths / 59 tags, plus 23 Go router endpoints) and four-platform native UI parity |
+
 ## What You Can Do
 
 The client adapts 1Panel and DPanel at different depths; the available capabilities depend on the panel type.
