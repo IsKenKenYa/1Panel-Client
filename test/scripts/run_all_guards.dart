@@ -227,7 +227,7 @@ Future<List<_GuardResult>> _runGuards(
       final startedAt = DateTime.now();
       final result = await Process.run(
         Platform.resolvedExecutable,
-        <String>['run', guard.script, ...guard.arguments],
+        <String>[guard.script, ...guard.arguments],
         workingDirectory: root,
       );
       results[index] = _GuardResult(

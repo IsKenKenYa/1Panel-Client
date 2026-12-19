@@ -420,7 +420,7 @@ struct SettingsView: View {
 
     private func settingsSheetShell<Content: View>(
         title: String,
-        @ViewBuilder content: () -> Content
+        @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         SettingsSheetContainer(title: title, content: content)
             .environmentObject(translations)

@@ -34,6 +34,7 @@ class _CacheSettingsPageState extends State<CacheSettingsPage> {
   int? _updateCacheSize;
   bool _clearingUpdateCache = false;
   StorageTransparencySummary? _summary;
+  String? _summaryError;
   bool _loadingSummary = false;
 
   @override
@@ -51,11 +52,20 @@ class _CacheSettingsPageState extends State<CacheSettingsPage> {
 
   Future<void> _refreshTransparencySummary() async {
     if (_loadingSummary) return;
-    setState(() => _loadingSummary = true);
+    setState(() {
+      _loadingSummary = true;
+      _summaryError = null;
+    });
     try {
       final summary = await _transparency.snapshot();
       if (!mounted) return;
-      setState(() => _summary = summary);
+      setState(() {
+        _summary = summary;
+        _summaryError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _summaryError = ErrorMessageUtils.userFacingMessage(e));
     } finally {
       if (mounted) setState(() => _loadingSummary = false);
     }
@@ -216,7 +226,31 @@ class _CacheSettingsPageState extends State<CacheSettingsPage> {
       return SectionCard(
         title: l10n.storagePartitionsTitle,
         padding: AppDesignTokens.pagePadding,
-        child: const Center(child: CircularProgressIndicator()),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_summaryError != null) ...[
+              Text(
+                _summaryError!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+              ),
+              const SizedBox(height: AppDesignTokens.spacingSm),
+              OutlinedButton.icon(
+                onPressed: _refreshTransparencySummary,
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.commonRetry),
+              ),
+            ] else
+              Text(
+                l10n.commonLoading,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+          ],
+        ),
       );
     }
 
