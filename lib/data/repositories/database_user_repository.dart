@@ -52,6 +52,24 @@ class DatabaseUserRepository {
     });
   }
 
+  Future<List<String>> checkMysqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String host,
+    required String newHost,
+  }) async {
+    final api = await _getApi();
+    final response = await api.checkDatabaseUserPassword(
+      MysqlUserPasswordCheck(
+        database: item.lookupName,
+        username: username,
+        host: host,
+        newHost: newHost,
+      ).toJson(),
+    );
+    return response.data ?? const <String>[];
+  }
+
   Future<void> changeMysqlUserPassword(
     DatabaseListItem item, {
     required String username,
@@ -95,5 +113,125 @@ class DatabaseUserRepository {
       'username': username,
       'superUser': superUser,
     });
+  }
+
+  Future<List<PostgresqlUser>> searchPostgresqlUsers(
+    DatabaseListItem item,
+  ) async {
+    final api = await _getApi();
+    final response = await api.searchPostgresqlUsers(item.lookupName);
+    final rows = response.data ?? const <Map<String, dynamic>>[];
+    return rows.map(PostgresqlUser.fromJson).toList(growable: false);
+  }
+
+  Future<void> createPostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+    String description = '',
+    bool superUser = false,
+  }) async {
+    final api = await _getApi();
+    await api.createPostgresqlUser(<String, dynamic>{
+      'database': item.lookupName,
+      'username': username,
+      'password': base64.encode(utf8.encode(password)),
+      'description': description,
+      'superUser': superUser,
+    });
+  }
+
+  Future<void> updatePostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+    String description = '',
+    required bool superUser,
+  }) async {
+    final api = await _getApi();
+    await api.updatePostgresqlUser(<String, dynamic>{
+      'database': item.lookupName,
+      'username': username,
+      'description': description,
+      'superUser': superUser,
+    });
+  }
+
+  Future<List<String>> checkPostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+  }) async {
+    final api = await _getApi();
+    final response = await api.checkPostgresqlUserPassword(<String, dynamic>{
+      'database': item.lookupName,
+      'username': username,
+    });
+    return response.data ?? const <String>[];
+  }
+
+  Future<void> changePostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+  }) async {
+    final api = await _getApi();
+    await api.changePostgresqlUserPassword(<String, dynamic>{
+      'database': item.lookupName,
+      'username': username,
+      'password': base64.encode(utf8.encode(password)),
+    });
+  }
+
+  Future<void> savePostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+  }) async {
+    final api = await _getApi();
+    await api.savePostgresqlUserPassword(<String, dynamic>{
+      'database': item.lookupName,
+      'username': username,
+      'password': base64.encode(utf8.encode(password)),
+    });
+  }
+
+  Future<void> deletePostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+  }) async {
+    final api = await _getApi();
+    await api.deletePostgresqlUser(<String, dynamic>{
+      'database': item.lookupName,
+      'username': username,
+    });
+  }
+
+  Future<void> grantPostgresqlUser(
+    DatabaseListItem item, {
+    required String name,
+    required String username,
+  }) async {
+    final api = await _getApi();
+    await api.grantPostgresqlUser(
+      PostgresqlUserGrantRequest(
+        database: item.lookupName,
+        name: name,
+        username: username,
+      ).toJson(),
+    );
+  }
+
+  Future<void> revokePostgresqlUser(
+    DatabaseListItem item, {
+    required String name,
+    required String username,
+  }) async {
+    final api = await _getApi();
+    await api.revokePostgresqlUser(
+      PostgresqlUserGrantRequest(
+        database: item.lookupName,
+        name: name,
+        username: username,
+      ).toJson(),
+    );
   }
 }

@@ -38,6 +38,8 @@ class _FixtureWebsiteRepository extends WebsiteRepository {
     int? websiteGroupId,
     int page = 1,
     int pageSize = 100,
+    String order = 'descending',
+    String orderBy = 'createdAt',
     bool forceRefresh = false,
   }) async {
     return PageResult<WebsiteInfo>(
@@ -68,6 +70,8 @@ class _PendingWebsiteRepository extends WebsiteRepository {
     int? websiteGroupId,
     int page = 1,
     int pageSize = 100,
+    String order = 'descending',
+    String orderBy = 'createdAt',
     bool forceRefresh = false,
   }) {
     return _pending.future;

@@ -26,6 +26,115 @@ class _FakeDatabaseUserService extends DatabaseUserService {
   Future<List<Map<String, dynamic>>> listMysqlUsers(DatabaseListItem item) async =>
       const <Map<String, dynamic>>[];
 
+  List<PostgresqlUser> pgUsers = const <PostgresqlUser>[];
+  List<String> mysqlCheckResult = const <String>[];
+  List<String> pgCheckResult = const <String>[];
+  String? lastCheckedMysqlNewHost;
+  String? lastGrantedDb;
+  String? lastRevokedDb;
+  String? lastCreatedPgUser;
+  String? lastUpdatedPgUser;
+  String? lastDeletedPgUser;
+  String? lastSavedPgPasswordUser;
+  String? lastChangedPgPasswordUser;
+
+  @override
+  Future<List<String>> checkMysqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String host,
+    required String newHost,
+  }) async {
+    lastCheckedMysqlNewHost = newHost;
+    return mysqlCheckResult;
+  }
+
+  @override
+  Future<List<PostgresqlUser>> listPostgresqlUsers(
+    DatabaseListItem item,
+  ) async =>
+      pgUsers;
+
+  @override
+  Future<void> createPostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+    String description = '',
+    bool superUser = false,
+  }) async {
+    lastCreatedPgUser = username;
+    pgUsers = [
+      ...pgUsers,
+      PostgresqlUser(
+        username: username,
+        description: description,
+        superUser: superUser,
+      ),
+    ];
+  }
+
+  @override
+  Future<void> updatePostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+    String description = '',
+    required bool superUser,
+  }) async {
+    lastUpdatedPgUser = username;
+  }
+
+  @override
+  Future<List<String>> checkPostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+  }) async =>
+      pgCheckResult;
+
+  @override
+  Future<void> changePostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+  }) async {
+    lastChangedPgPasswordUser = username;
+  }
+
+  @override
+  Future<void> savePostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+  }) async {
+    lastSavedPgPasswordUser = username;
+  }
+
+  @override
+  Future<void> deletePostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+  }) async {
+    lastDeletedPgUser = username;
+  }
+
+  @override
+  Future<void> grantPostgresqlUser(
+    DatabaseListItem item, {
+    required String name,
+    required String username,
+  }) async {
+    lastGrantedDb = name;
+  }
+
+  @override
+  Future<void> revokePostgresqlUser(
+    DatabaseListItem item, {
+    required String name,
+    required String username,
+  }) async {
+    lastRevokedDb = name;
+  }
+
   @override
   Future<void> bindUser(
     DatabaseListItem item, {
@@ -239,6 +348,102 @@ void main() {
     expect(updated.supportsPrivileges, isFalse);
     expect(updated.currentUsername, 'admin');
     expect(updated.superUser, isFalse);
+  });
+
+  test('DatabaseUsersProvider loads and manages PostgreSQL users and grants',
+      () async {
+    final service = _FakeDatabaseUserService(
+      context: const DatabaseUserContext(
+        supportsBinding: true,
+        supportsPrivileges: true,
+      ),
+    )
+      ..pgUsers = const [
+        PostgresqlUser(
+          username: 'postgres',
+          superUser: true,
+          protected: true,
+        ),
+      ]
+      ..pgCheckResult = const ['app_a'];
+    final provider = DatabaseUsersProvider(item: pgItem, service: service);
+
+    await provider.load();
+    expect(provider.state.pgUsers.single.protected, isTrue);
+
+    expect(
+      await provider.createPostgresqlUser(
+        username: 'reader',
+        password: 'secret',
+        description: 'ro user',
+      ),
+      isTrue,
+    );
+    expect(service.lastCreatedPgUser, 'reader');
+    expect(provider.state.pgUsers.length, 2);
+
+    expect(
+      await provider.updatePostgresqlUser(
+        username: 'reader',
+        description: 'updated',
+        superUser: false,
+      ),
+      isTrue,
+    );
+    expect(service.lastUpdatedPgUser, 'reader');
+
+    expect(await provider.checkPostgresqlUserPassword('reader'), ['app_a']);
+    expect(
+      await provider.changePostgresqlUserPassword(
+        username: 'reader',
+        password: 'new-password',
+      ),
+      isTrue,
+    );
+    expect(service.lastChangedPgPasswordUser, 'reader');
+
+    expect(
+      await provider.savePostgresqlUserPassword(
+        username: 'reader',
+        password: 'local-password',
+      ),
+      isTrue,
+    );
+    expect(service.lastSavedPgPasswordUser, 'reader');
+
+    expect(
+      await provider.grantPostgresqlUser(name: 'app_db', username: 'reader'),
+      isTrue,
+    );
+    expect(service.lastGrantedDb, 'app_db');
+
+    expect(
+      await provider.revokePostgresqlUser(name: 'app_db', username: 'reader'),
+      isTrue,
+    );
+    expect(service.lastRevokedDb, 'app_db');
+
+    expect(await provider.deletePostgresqlUser('reader'), isTrue);
+    expect(service.lastDeletedPgUser, 'reader');
+  });
+
+  test('DatabaseUsersProvider checkMysqlUserPassword forwards newHost',
+      () async {
+    final service = _FakeDatabaseUserService(
+      context: const DatabaseUserContext(
+        supportsBinding: true,
+        supportsPrivileges: false,
+      ),
+    )..mysqlCheckResult = const ['wordpress'];
+    final provider = DatabaseUsersProvider(item: mysqlItem, service: service);
+
+    await provider.load();
+    final affected = await provider.checkMysqlUserPassword(
+      user: const {'username': 'wp_user', 'host': '%'},
+      newHost: '127.0.0.1',
+    );
+    expect(affected, ['wordpress']);
+    expect(service.lastCheckedMysqlNewHost, '127.0.0.1');
   });
 }
 

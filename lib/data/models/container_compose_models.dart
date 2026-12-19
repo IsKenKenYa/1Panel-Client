@@ -327,6 +327,8 @@ class ContainerComposeSearch extends Equatable {
   final String? name;
   final String? status;
   final String? search;
+  final String? orderBy;
+  final String? order;
 
   const ContainerComposeSearch({
     required this.page,
@@ -334,6 +336,8 @@ class ContainerComposeSearch extends Equatable {
     this.name,
     this.status,
     this.search,
+    this.orderBy,
+    this.order,
   });
 
   factory ContainerComposeSearch.fromJson(Map<String, dynamic> json) {
@@ -343,6 +347,8 @@ class ContainerComposeSearch extends Equatable {
       name: json['name'] as String?,
       status: json['status'] as String?,
       search: json['search'] as String?,
+      orderBy: json['orderBy'] as String?,
+      order: json['order'] as String?,
     );
   }
 
@@ -353,6 +359,8 @@ class ContainerComposeSearch extends Equatable {
       'name': name,
       'status': status,
       'search': search,
+      if (orderBy != null) 'orderBy': orderBy,
+      if (order != null) 'order': order,
     };
   }
 
@@ -362,6 +370,9 @@ class ContainerComposeSearch extends Equatable {
         pageSize,
         name,
         status,
+        search,
+        orderBy,
+        order,
       ];
 }
 
@@ -372,6 +383,8 @@ class ContainerComposeOperate extends Equatable {
   final String? path;
   final bool? withFile;
   final bool? force;
+  final bool? forcePull;
+  final String? taskID;
 
   const ContainerComposeOperate({
     required this.name,
@@ -379,6 +392,8 @@ class ContainerComposeOperate extends Equatable {
     this.path,
     this.withFile,
     this.force,
+    this.forcePull,
+    this.taskID,
   });
 
   factory ContainerComposeOperate.fromJson(Map<String, dynamic> json) {
@@ -388,6 +403,8 @@ class ContainerComposeOperate extends Equatable {
       path: json['path'] as String?,
       withFile: json['withFile'] as bool?,
       force: json['force'] as bool?,
+      forcePull: json['forcePull'] as bool?,
+      taskID: json['taskID'] as String?,
     );
   }
 
@@ -398,6 +415,8 @@ class ContainerComposeOperate extends Equatable {
       if (path != null) 'path': path,
       if (withFile != null) 'withFile': withFile,
       if (force != null) 'force': force,
+      if (forcePull != null) 'forcePull': forcePull,
+      if (taskID != null) 'taskID': taskID,
     };
   }
 
@@ -408,6 +427,8 @@ class ContainerComposeOperate extends Equatable {
         path,
         withFile,
         force,
+        forcePull,
+        taskID,
       ];
 }
 

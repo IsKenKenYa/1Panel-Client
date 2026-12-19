@@ -26,6 +26,13 @@ class FakeWebsiteRepository extends WebsiteRepository {
 
   String? lastSearchName;
   String? lastSearchType;
+  String? lastSearchOrderBy;
+  String? lastSearchOrder;
+  int? lastFavoriteId;
+  bool? lastFavoriteValue;
+  List<int>? lastSortIds;
+  int? lastBatchPhpRuntimeId;
+  bool? lastBatchPhpCreateIndex;
   int? lastBatchGroupId;
   List<int>? lastBatchIds;
   String? lastBatchAction;
@@ -40,11 +47,49 @@ class FakeWebsiteRepository extends WebsiteRepository {
     int? websiteGroupId,
     int page = 1,
     int pageSize = 100,
+    String order = 'descending',
+    String orderBy = 'createdAt',
     bool forceRefresh = false,
   }) async {
     lastSearchName = name;
     lastSearchType = type;
+    lastSearchOrderBy = orderBy;
+    lastSearchOrder = order;
     return searchResult;
+  }
+
+  @override
+  Future<void> updateWebsiteFavorite({
+    required int id,
+    required bool favorite,
+  }) async {
+    lastFavoriteId = id;
+    lastFavoriteValue = favorite;
+  }
+
+  @override
+  Future<void> updateWebsiteSort(List<int> ids) async {
+    lastSortIds = ids;
+  }
+
+  @override
+  Future<List<WebsiteBatchPhpVersionResult>> batchChangePhpVersion({
+    required List<int> ids,
+    required int runtimeId,
+    bool createIndexFile = false,
+  }) async {
+    lastBatchIds = ids;
+    lastBatchPhpRuntimeId = runtimeId;
+    lastBatchPhpCreateIndex = createIndexFile;
+    return ids
+        .map(
+          (id) => WebsiteBatchPhpVersionResult(
+            id: id,
+            domain: 'site-$id.example.test',
+            status: 'success',
+          ),
+        )
+        .toList(growable: false);
   }
 
   @override

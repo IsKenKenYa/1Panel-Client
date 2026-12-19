@@ -8,6 +8,7 @@ import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/core/utils/keyboard_utils.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
+import 'package:onepanel_client/data/models/runtime_models.dart';
 import 'package:onepanel_client/data/models/website_group_models.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
@@ -248,6 +249,17 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                     onBatchSetGroup: () =>
                         _selectBatchGroup(context, data.groups),
                     onBatchSetHttps: () => _batchSetHttps(context),
+                    orderBy: data.orderBy,
+                    onOrderByChanged: (orderBy) {
+                      context.read<WebsitesProvider>().loadWebsites(
+                            orderBy: orderBy,
+                            order: orderBy == 'sort_order'
+                                ? 'ascending'
+                                : 'descending',
+                            forceRefresh: true,
+                          );
+                    },
+                    onBatchChangePhp: () => _batchChangePhp(context),
                   );
                 }
                 if (data.websites.isEmpty) {
@@ -257,9 +269,14 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                     description: l10n.websitesEmptySubtitle,
                   );
                 }
-                final website = data.websites[index - 2];
+                final websiteIndex = index - 2;
+                final website = data.websites[websiteIndex];
                 final id = website.id;
                 final selected = id != null && _selection.isSelected(id);
+                final isCustomSort = data.orderBy == 'sort_order' &&
+                    data.query.isEmpty &&
+                    data.typeFilter == null &&
+                    data.groupFilterId == null;
                 
                 final isDesktop = PlatformUtils.isDesktop(context);
 
@@ -267,6 +284,9 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                   website: website,
                   selectionMode: _selectionMode,
                   selected: selected,
+                  canMoveUp: isCustomSort && websiteIndex > 0,
+                  canMoveDown:
+                      isCustomSort && websiteIndex < data.websites.length - 1,
                   onTap: () {
                     if (isDesktop) {
                       // Desktop: Ctrl+click toggles individual items, Shift+click selects ranges.
@@ -381,6 +401,18 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
             value: WebsiteListAction.restart,
             child: Text(l10n.websitesActionRestart),
           ),
+        PopupMenuItem(
+          value: WebsiteListAction.favorite,
+          child: Text(
+            website.favorite == true
+                ? (Localizations.localeOf(currentContext).languageCode == 'zh'
+                    ? '取消置顶'
+                    : 'Unpin')
+                : (Localizations.localeOf(currentContext).languageCode == 'zh'
+                    ? '置顶'
+                    : 'Pin'),
+          ),
+        ),
         const PopupMenuDivider(),
         PopupMenuItem(
           value: WebsiteListAction.delete,
@@ -421,12 +453,29 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
       await _confirmDelete(context, provider, [id], website.displayDomain);
       return;
     }
+    if (action == WebsiteListAction.favorite) {
+      await _toggleFavorite(context, provider, website);
+      return;
+    }
+    if (action == WebsiteListAction.moveUp ||
+        action == WebsiteListAction.moveDown) {
+      await _moveWebsite(
+        context,
+        provider,
+        id,
+        delta: action == WebsiteListAction.moveUp ? -1 : 1,
+      );
+      return;
+    }
     final ok = await provider.batchOperate(
       ids: [id],
       action: switch (action) {
         WebsiteListAction.start => 'start',
         WebsiteListAction.stop => 'stop',
         WebsiteListAction.restart => 'restart',
+        WebsiteListAction.favorite => 'favorite',
+        WebsiteListAction.moveUp => 'moveUp',
+        WebsiteListAction.moveDown => 'moveDown',
         WebsiteListAction.delete => 'delete',
       },
     );
@@ -435,6 +484,110 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
       SnackBarUtils.showSuccess(context, context.l10n.websitesOperateSuccess);
     } else {
       SnackBarUtils.showError(context, context.l10n.websitesOperateFailed);
+    }
+  }
+
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    WebsitesProvider provider,
+    WebsiteInfo website,
+  ) async {
+    final id = website.id;
+    if (id == null) return;
+    final ok = await provider.toggleFavorite(
+      id: id,
+      favorite: !(website.favorite == true),
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.websitesOperateSuccess);
+    } else {
+      SnackBarUtils.showError(
+        context,
+        provider.data.error ?? context.l10n.websitesOperateFailed,
+      );
+    }
+  }
+
+  Future<void> _moveWebsite(
+    BuildContext context,
+    WebsitesProvider provider,
+    int websiteId, {
+    required int delta,
+  }) async {
+    final ids = provider.data.websites
+        .map((item) => item.id)
+        .whereType<int>()
+        .toList();
+    final fromIndex = ids.indexOf(websiteId);
+    final toIndex = fromIndex + delta;
+    if (fromIndex < 0 || toIndex < 0 || toIndex >= ids.length) return;
+    final moved = ids.removeAt(fromIndex);
+    ids.insert(toIndex, moved);
+    final ok = await provider.updateSort(ids);
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.websitesOperateSuccess);
+    } else {
+      SnackBarUtils.showError(
+        context,
+        provider.data.error ?? context.l10n.websitesOperateFailed,
+      );
+    }
+  }
+
+  Future<void> _batchChangePhp(BuildContext context) async {
+    if (!_selection.hasSelection) return;
+    final provider = context.read<WebsitesProvider>();
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    List<RuntimeInfo> runtimes;
+    try {
+      runtimes = (await provider.listPhpRuntimes())
+          .where((r) => r.id != null)
+          .toList(growable: false);
+    } catch (e) {
+      if (!context.mounted) return;
+      SnackBarUtils.showError(context, '$e');
+      return;
+    }
+    if (!context.mounted) return;
+    if (runtimes.isEmpty) {
+      SnackBarUtils.showError(
+        context,
+        isZh ? '暂无可用 PHP 运行环境' : 'No PHP runtimes available',
+      );
+      return;
+    }
+    final selection = await showAdaptiveFormPanel<
+        ({int runtimeId, bool createIndexFile})>(
+      context,
+      builder: (_) => _BatchPhpFormDialog(runtimes: runtimes, isZh: isZh),
+    );
+    if (selection == null || !context.mounted) return;
+    final results = await provider.batchChangePhpVersion(
+      ids: _selection.toList(),
+      runtimeId: selection.runtimeId,
+      createIndexFile: selection.createIndexFile,
+    );
+    if (!context.mounted) return;
+    if (results == null) {
+      SnackBarUtils.showError(
+        context,
+        provider.data.error ?? context.l10n.websitesOperateFailed,
+      );
+      return;
+    }
+    setState(() => _selection.clear());
+    final successCount = results.where((r) => r.status == 'success').length;
+    final skippedCount = results.where((r) => r.status == 'skipped').length;
+    final failedCount = results.where((r) => r.status == 'failed').length;
+    final summary = isZh
+        ? '成功 $successCount，跳过 $skippedCount，失败 $failedCount'
+        : 'Success $successCount, skipped $skippedCount, failed $failedCount';
+    if (failedCount == 0) {
+      SnackBarUtils.showSuccess(context, summary);
+    } else {
+      SnackBarUtils.showError(context, summary);
     }
   }
 
@@ -502,6 +655,85 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
       ids: _selection.toList(),
       groups: groups,
       clearSelection: () => setState(() => _selection.clear()),
+    );
+  }
+}
+
+class _BatchPhpFormDialog extends StatefulWidget {
+  const _BatchPhpFormDialog({
+    required this.runtimes,
+    required this.isZh,
+  });
+
+  final List<RuntimeInfo> runtimes;
+  final bool isZh;
+
+  @override
+  State<_BatchPhpFormDialog> createState() => _BatchPhpFormDialogState();
+}
+
+class _BatchPhpFormDialogState extends State<_BatchPhpFormDialog> {
+  late int _runtimeId;
+  bool _createIndexFile = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _runtimeId = widget.runtimes
+            .map((r) => r.id)
+            .whereType<int>()
+            .firstOrNull ??
+        0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isZh = widget.isZh;
+    return AppFormPanel(
+      title: isZh ? '批量切换 PHP 版本' : 'Batch Switch PHP Version',
+      onConfirm: () async {
+        if (_runtimeId <= 0) return;
+        Navigator.of(context).pop((
+          runtimeId: _runtimeId,
+          createIndexFile: _createIndexFile,
+        ));
+      },
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<int>(
+            initialValue: _runtimeId,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: isZh ? '目标 PHP 环境' : 'Target PHP Runtime',
+            ),
+            items: [
+              for (final runtime in widget.runtimes)
+                if (runtime.id != null)
+                  DropdownMenuItem<int>(
+                    value: runtime.id,
+                    child: Text(
+                      '${runtime.name ?? runtime.id}'
+                      '${runtime.version?.isNotEmpty == true ? ' (${runtime.version})' : ''}',
+                    ),
+                  ),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _runtimeId = value);
+            },
+          ),
+          const SizedBox(height: AppDesignTokens.spacingSm),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              isZh ? '为静态站点创建 index.php' : 'Create index.php for static sites',
+            ),
+            value: _createIndexFile,
+            onChanged: (value) =>
+                setState(() => _createIndexFile = value ?? false),
+          ),
+        ],
+      ),
     );
   }
 }

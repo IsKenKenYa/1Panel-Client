@@ -286,13 +286,41 @@ class ContainerCard extends StatelessWidget {
           // ── 镜像名（副行）──
           Padding(
             padding: const EdgeInsets.only(top: 6, bottom: 4),
-            child: Text(
-              container.image,
-              style: textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    container.sourceImage?.isNotEmpty == true
+                        ? '${container.image} (${container.sourceImage})'
+                        : container.image,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (container.checkStatus?.isNotEmpty == true) ...[
+                  const SizedBox(width: AppDesignTokens.spacingXs),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.secondaryContainer,
+                      borderRadius:
+                          BorderRadius.circular(AppDesignTokens.radiusSm),
+                    ),
+                    child: Text(
+                      container.checkStatus!,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
 

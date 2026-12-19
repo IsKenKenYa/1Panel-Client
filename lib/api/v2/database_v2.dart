@@ -135,6 +135,20 @@ class DatabaseV2Api {
     );
   }
 
+  Future<Response<List<String>>> checkDatabaseUserPassword(
+    Map<String, dynamic> request,
+  ) async {
+    final response = await _client.post<dynamic>(
+      ApiConstants.buildApiPath('/databases/users/password/check'),
+      data: request,
+    );
+    final data = ApiResponseParser.unwrap(response.data);
+    final names = data is List
+        ? data.map((item) => item.toString()).toList(growable: false)
+        : const <String>[];
+    return ApiResponseParser.withData(response, names);
+  }
+
   Future<Response<void>> updateDatabaseUserPassword(
     Map<String, dynamic> request,
   ) {
@@ -487,6 +501,85 @@ class DatabaseV2Api {
   ) {
     return _client.post<void>(
       ApiConstants.buildApiPath('/databases/pg/del'),
+      data: request,
+    );
+  }
+
+  // ── PostgreSQL 用户与授权（V2.6.1 新体系：/databases/pg/users*、/databases/pg/grants*）──
+
+  Future<Response<List<Map<String, dynamic>>>> searchPostgresqlUsers(
+    String database,
+  ) async {
+    final response = await _client.post<dynamic>(
+      ApiConstants.buildApiPath('/databases/pg/users/search'),
+      data: <String, dynamic>{'database': database},
+    );
+    return _mapListResponse(response);
+  }
+
+  Future<Response<void>> createPostgresqlUser(Map<String, dynamic> request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/databases/pg/users'),
+      data: request,
+    );
+  }
+
+  Future<Response<void>> updatePostgresqlUser(Map<String, dynamic> request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/databases/pg/users/update'),
+      data: request,
+    );
+  }
+
+  Future<Response<List<String>>> checkPostgresqlUserPassword(
+    Map<String, dynamic> request,
+  ) async {
+    final response = await _client.post<dynamic>(
+      ApiConstants.buildApiPath('/databases/pg/users/password/check'),
+      data: request,
+    );
+    final data = ApiResponseParser.unwrap(response.data);
+    final names = data is List
+        ? data.map((item) => item.toString()).toList(growable: false)
+        : const <String>[];
+    return ApiResponseParser.withData(response, names);
+  }
+
+  Future<Response<void>> changePostgresqlUserPassword(
+    Map<String, dynamic> request,
+  ) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/databases/pg/users/password'),
+      data: request,
+    );
+  }
+
+  Future<Response<void>> savePostgresqlUserPassword(
+    Map<String, dynamic> request,
+  ) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/databases/pg/users/password/save'),
+      data: request,
+    );
+  }
+
+  Future<Response<void>> deletePostgresqlUser(Map<String, dynamic> request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/databases/pg/users/del'),
+      data: request,
+    );
+  }
+
+  Future<Response<void>> grantPostgresqlUser(Map<String, dynamic> request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/databases/pg/grants'),
+      data: request,
+    );
+  }
+
+  Future<Response<void>> revokePostgresqlUser(Map<String, dynamic> request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/databases/pg/grants/del'),
       data: request,
     );
   }

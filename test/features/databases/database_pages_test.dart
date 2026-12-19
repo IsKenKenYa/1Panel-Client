@@ -64,6 +64,12 @@ class _FakeDatabaseUserPageService extends DatabaseUserService {
   @override
   Future<DatabaseUserContext> loadContext(DatabaseListItem item) async =>
       context;
+
+  @override
+  Future<List<PostgresqlUser>> listPostgresqlUsers(
+    DatabaseListItem item,
+  ) async =>
+      const <PostgresqlUser>[];
 }
 
 class _FakeDatabaseRedisPageService extends DatabasesService {

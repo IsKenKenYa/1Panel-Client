@@ -795,3 +795,114 @@ class DatabaseDeleteRequest {
         'deleteBackup': deleteBackup,
       };
 }
+
+/// MySQL 用户密码变更影响检查请求体（对应 `dto.MysqlUserPasswordCheck`）。
+class MysqlUserPasswordCheck extends Equatable {
+  const MysqlUserPasswordCheck({
+    required this.database,
+    required this.username,
+    required this.host,
+    required this.newHost,
+  });
+
+  final String database;
+  final String username;
+  final String host;
+  final String newHost;
+
+  factory MysqlUserPasswordCheck.fromJson(Map<String, dynamic> json) {
+    return MysqlUserPasswordCheck(
+      database: json['database']?.toString() ?? '',
+      username: json['username']?.toString() ?? '',
+      host: json['host']?.toString() ?? '',
+      newHost: json['newHost']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'database': database,
+        'username': username,
+        'host': host,
+        'newHost': newHost,
+      };
+
+  @override
+  List<Object?> get props => [database, username, host, newHost];
+}
+
+/// PostgreSQL 用户信息（对应 `dto.PostgresqlUser`）。
+class PostgresqlUser extends Equatable {
+  const PostgresqlUser({
+    required this.username,
+    this.password = '',
+    this.description = '',
+    this.superUser = false,
+    this.protected = false,
+    this.databases = const <String>[],
+  });
+
+  final String username;
+  final String password;
+  final String description;
+  final bool superUser;
+  final bool protected;
+  final List<String> databases;
+
+  factory PostgresqlUser.fromJson(Map<String, dynamic> json) {
+    final rawDatabases = json['databases'];
+    final databases = rawDatabases is List
+        ? rawDatabases.map((item) => item.toString()).toList(growable: false)
+        : const <String>[];
+    return PostgresqlUser(
+      username: json['username']?.toString() ?? '',
+      password: json['password']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      superUser: json['superUser'] as bool? ?? false,
+      protected: json['protected'] as bool? ?? false,
+      databases: databases,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'username': username,
+        'password': password,
+        'description': description,
+        'superUser': superUser,
+        'protected': protected,
+        'databases': databases,
+      };
+
+  @override
+  List<Object?> get props =>
+      [username, password, description, superUser, protected, databases];
+}
+
+/// PostgreSQL 用户授权/撤销请求体（对应 `dto.PostgresqlUserGrant`）。
+class PostgresqlUserGrantRequest extends Equatable {
+  const PostgresqlUserGrantRequest({
+    required this.database,
+    required this.name,
+    required this.username,
+  });
+
+  final String database;
+  final String name;
+  final String username;
+
+  factory PostgresqlUserGrantRequest.fromJson(Map<String, dynamic> json) {
+    return PostgresqlUserGrantRequest(
+      database: json['database']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      username: json['username']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'database': database,
+        'name': name,
+        'username': username,
+      };
+
+  @override
+  List<Object?> get props => [database, name, username];
+}

@@ -352,6 +352,40 @@ class WebsiteV2Api {
     );
   }
 
+  Future<List<WebsiteBatchPhpVersionResult>> batchChangeWebsitePhpVersion(
+    WebsiteBatchPhpVersionRequest request,
+  ) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/websites/php/version/batch'),
+      data: request.toJson(),
+    );
+    return _extractListData(response)
+        .whereType<Map>()
+        .map(
+          (item) => WebsiteBatchPhpVersionResult.fromJson(
+            Map<String, dynamic>.from(item),
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<void> updateWebsiteFavorite({
+    required int id,
+    required bool favorite,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/websites/favorite'),
+      data: WebsiteFavoriteRequest(id: id, favorite: favorite).toJson(),
+    );
+  }
+
+  Future<void> updateWebsiteSort(List<int> ids) async {
+    await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/websites/sort/update'),
+      data: WebsiteSortRequest(ids: ids).toJson(),
+    );
+  }
+
   Future<Map<String, dynamic>> getWebsiteDirectory(
       Map<String, dynamic> request) async {
     final response = await _client.post<Map<String, dynamic>>(
@@ -974,6 +1008,51 @@ class WebsiteV2Api {
       WebsiteTemplateIdReq request) async {
     return await _client.post<void>(
       ApiConstants.buildApiPath('/websites/templates/outputs/del'),
+      data: request.toJson(),
+    );
+  }
+
+  // ── 网站 DNS 解析记录（V2.6.1：/websites/dns/record*）──
+
+  Future<List<DnsZone>> listWebsiteDnsZones(DnsZoneSearch request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/websites/dns/record/zones'),
+      data: request.toJson(),
+    );
+    return _extractListData(response)
+        .whereType<Map>()
+        .map((item) => DnsZone.fromJson(Map<String, dynamic>.from(item)))
+        .toList(growable: false);
+  }
+
+  Future<List<DnsRecord>> listWebsiteDnsRecords(DnsRecordSearch request) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiConstants.buildApiPath('/websites/dns/record/search'),
+      data: request.toJson(),
+    );
+    return _extractListData(response)
+        .whereType<Map>()
+        .map((item) => DnsRecord.fromJson(Map<String, dynamic>.from(item)))
+        .toList(growable: false);
+  }
+
+  Future<Response<void>> createWebsiteDnsRecord(DnsRecordOperate request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/websites/dns/record'),
+      data: request.toJson(),
+    );
+  }
+
+  Future<Response<void>> updateWebsiteDnsRecord(DnsRecordOperate request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/websites/dns/record/update'),
+      data: request.toJson(),
+    );
+  }
+
+  Future<Response<void>> deleteWebsiteDnsRecord(DnsRecordDelete request) {
+    return _client.post<void>(
+      ApiConstants.buildApiPath('/websites/dns/record/del'),
       data: request.toJson(),
     );
   }

@@ -57,6 +57,8 @@ class WebsiteRepository {
     int? websiteGroupId,
     int page = 1,
     int pageSize = PagedQuery.listPageSize,
+    String order = 'descending',
+    String orderBy = 'createdAt',
     bool forceRefresh = false,
   }) async {
     final serverKey = await readQueryServerKey();
@@ -64,7 +66,7 @@ class WebsiteRepository {
       key: _key(
         serverKey,
         'search|${name ?? ''}|${type ?? ''}|${websiteGroupId ?? ''}'
-            '|$page|$pageSize',
+            '|$page|$pageSize|$orderBy|$order',
       ),
       ttl: ReadQueryTtl.list,
       forceRefresh: forceRefresh,
@@ -76,6 +78,8 @@ class WebsiteRepository {
           websiteGroupId: websiteGroupId,
           page: page,
           pageSize: pageSize,
+          order: order,
+          orderBy: orderBy,
         );
       },
     );
@@ -422,6 +426,73 @@ class WebsiteRepository {
     final api = await ensureWebsiteApi();
     await api.createWebsiteTemplateOutput(request);
     await _invalidate();
+  }
+
+  Future<void> updateWebsiteFavorite({
+    required int id,
+    required bool favorite,
+  }) async {
+    final api = await ensureWebsiteApi();
+    await api.updateWebsiteFavorite(id: id, favorite: favorite);
+    await _invalidate();
+  }
+
+  Future<void> updateWebsiteSort(List<int> ids) async {
+    final api = await ensureWebsiteApi();
+    await api.updateWebsiteSort(ids);
+    await _invalidate();
+  }
+
+  Future<List<WebsiteBatchPhpVersionResult>> batchChangePhpVersion({
+    required List<int> ids,
+    required int runtimeId,
+    bool createIndexFile = false,
+  }) async {
+    final api = await ensureWebsiteApi();
+    final results = await api.batchChangeWebsitePhpVersion(
+      WebsiteBatchPhpVersionRequest(
+        ids: ids,
+        runtimeID: runtimeId,
+        createIndexFile: createIndexFile,
+      ),
+    );
+    await _invalidate();
+    return results;
+  }
+
+  Future<List<DnsZone>> listDnsZones(int accountId) async {
+    final api = await ensureWebsiteApi();
+    return api.listWebsiteDnsZones(DnsZoneSearch(accountId: accountId));
+  }
+
+  Future<List<DnsRecord>> listDnsRecords({
+    required int accountId,
+    required String zoneId,
+    required String zoneName,
+  }) async {
+    final api = await ensureWebsiteApi();
+    return api.listWebsiteDnsRecords(
+      DnsRecordSearch(
+        accountId: accountId,
+        zoneId: zoneId,
+        zoneName: zoneName,
+      ),
+    );
+  }
+
+  Future<void> createDnsRecord(DnsRecordOperate request) async {
+    final api = await ensureWebsiteApi();
+    await api.createWebsiteDnsRecord(request);
+  }
+
+  Future<void> updateDnsRecord(DnsRecordOperate request) async {
+    final api = await ensureWebsiteApi();
+    await api.updateWebsiteDnsRecord(request);
+  }
+
+  Future<void> deleteDnsRecord(DnsRecordDelete request) async {
+    final api = await ensureWebsiteApi();
+    await api.deleteWebsiteDnsRecord(request);
   }
 
   Future<void> deleteOutput(int id) async {

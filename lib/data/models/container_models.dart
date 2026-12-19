@@ -223,16 +223,19 @@ class ContainerOperate extends Equatable {
 class ContainerOperation extends Equatable {
   final List<String> names;
   final String operation;
+  final String? taskID;
 
   const ContainerOperation({
     required this.names,
     required this.operation,
+    this.taskID,
   });
 
   factory ContainerOperation.fromJson(Map<String, dynamic> json) {
     return ContainerOperation(
       names: (json['names'] as List?)?.cast<String>() ?? [],
       operation: json['operation'] as String,
+      taskID: json['taskID'] as String?,
     );
   }
 
@@ -240,11 +243,12 @@ class ContainerOperation extends Equatable {
     return {
       'names': names,
       'operation': operation,
+      if (taskID != null) 'taskID': taskID,
     };
   }
 
   @override
-  List<Object?> get props => [names, operation];
+  List<Object?> get props => [names, operation, taskID];
 }
 
 /// 容器统计信息模型
@@ -639,6 +643,8 @@ class ContainerInfo extends Equatable {
   final List<VolumeHelper>? volumeBindings;
   final bool isFromApp;
   final bool isFromCompose;
+  final String? checkStatus;
+  final String? sourceImage;
 
   const ContainerInfo({
     required this.id,
@@ -657,6 +663,8 @@ class ContainerInfo extends Equatable {
     this.volumeBindings,
     this.isFromApp = false,
     this.isFromCompose = false,
+    this.checkStatus,
+    this.sourceImage,
   });
 
   factory ContainerInfo.fromJson(Map<String, dynamic> json) {
@@ -687,6 +695,8 @@ class ContainerInfo extends Equatable {
           .toList(),
       isFromApp: json['isFromApp'] as bool? ?? false,
       isFromCompose: json['isFromCompose'] as bool? ?? false,
+      checkStatus: json['checkStatus'] as String?,
+      sourceImage: json['sourceImage'] as String?,
     );
   }
 
@@ -708,6 +718,8 @@ class ContainerInfo extends Equatable {
       'volumeBindings': volumeBindings?.map((item) => item.toJson()).toList(),
       'isFromApp': isFromApp,
       'isFromCompose': isFromCompose,
+      if (checkStatus != null) 'checkStatus': checkStatus,
+      if (sourceImage != null) 'sourceImage': sourceImage,
     };
   }
 
@@ -727,6 +739,10 @@ class ContainerInfo extends Equatable {
         labels,
         portBindings,
         volumeBindings,
+        isFromApp,
+        isFromCompose,
+        checkStatus,
+        sourceImage,
       ];
 }
 
@@ -738,6 +754,7 @@ class ContainerCommit extends Equatable {
   final String containerName;
   final String newImageName;
   final bool? pause;
+  final String? taskID;
 
   const ContainerCommit({
     this.author,
@@ -746,6 +763,7 @@ class ContainerCommit extends Equatable {
     required this.containerName,
     required this.newImageName,
     this.pause,
+    this.taskID,
   });
 
   factory ContainerCommit.fromJson(Map<String, dynamic> json) {
@@ -756,6 +774,7 @@ class ContainerCommit extends Equatable {
       containerName: json['containerName'] as String,
       newImageName: json['newImageName'] as String,
       pause: json['pause'] as bool?,
+      taskID: json['taskID'] as String?,
     );
   }
 
@@ -767,28 +786,32 @@ class ContainerCommit extends Equatable {
       'containerName': containerName,
       'newImageName': newImageName,
       'pause': pause,
+      if (taskID != null) 'taskID': taskID,
     };
   }
 
   @override
   List<Object?> get props =>
-      [author, comment, containerID, containerName, newImageName, pause];
+      [author, comment, containerID, containerName, newImageName, pause, taskID];
 }
 
 /// 容器清理模型
 class ContainerPrune extends Equatable {
   final String pruneType;
   final bool? withTagAll;
+  final String? taskID;
 
   const ContainerPrune({
     required this.pruneType,
     this.withTagAll,
+    this.taskID,
   });
 
   factory ContainerPrune.fromJson(Map<String, dynamic> json) {
     return ContainerPrune(
       pruneType: json['pruneType'] as String,
       withTagAll: json['withTagAll'] as bool?,
+      taskID: json['taskID'] as String?,
     );
   }
 
@@ -796,11 +819,12 @@ class ContainerPrune extends Equatable {
     return {
       'pruneType': pruneType,
       'withTagAll': withTagAll,
+      if (taskID != null) 'taskID': taskID,
     };
   }
 
   @override
-  List<Object?> get props => [pruneType, withTagAll];
+  List<Object?> get props => [pruneType, withTagAll, taskID];
 }
 
 /// 容器升级模型

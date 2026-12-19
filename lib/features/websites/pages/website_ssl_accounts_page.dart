@@ -9,6 +9,7 @@ import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 
 import '../providers/website_ssl_accounts_provider.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
+import 'website_dns_records_page.dart';
 import 'website_dns_template_form.dart';
 
 part 'website_ssl_accounts_actions_part.dart';
@@ -380,6 +381,26 @@ class _DnsAccountTab extends StatelessWidget {
                         trailing: Wrap(
                           spacing: 4,
                           children: [
+                            IconButton(
+                              onPressed: provider.isOperating || id == null
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => WebsiteDnsRecordsPage(
+                                            accountId: id,
+                                            accountName: name,
+                                            accountType:
+                                                type == '-' ? '' : type,
+                                          ),
+                                        ),
+                                      ),
+                              icon: const Icon(Icons.list_alt_outlined),
+                              tooltip: Localizations.localeOf(context)
+                                          .languageCode ==
+                                      'zh'
+                                  ? '解析记录'
+                                  : 'DNS Records',
+                            ),
                             IconButton(
                               onPressed: provider.isOperating || id == null
                                   ? null

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'ssl_models.dart' as ssl_models;
 export 'package:onepanel_client/data/models/website_aux_models.dart';
+export 'package:onepanel_client/data/models/website_dns_record_models.dart';
 
 /// Website creation request model
 class WebsiteCreate extends Equatable {
@@ -269,6 +270,7 @@ class WebsiteInfo extends Equatable {
   final String? errorLogPath;
   final bool? defaultServer;
   final bool? favorite;
+  final int? sortOrder;
   final bool? openBaseDir;
   final String? algorithm;
   final bool? udp;
@@ -318,6 +320,7 @@ class WebsiteInfo extends Equatable {
     this.errorLogPath,
     this.defaultServer,
     this.favorite,
+    this.sortOrder,
     this.openBaseDir,
     this.algorithm,
     this.udp,
@@ -378,6 +381,7 @@ class WebsiteInfo extends Equatable {
       errorLogPath: json['errorLogPath'] as String?,
       defaultServer: json['defaultServer'] as bool?,
       favorite: json['favorite'] as bool?,
+      sortOrder: (json['sortOrder'] as num?)?.toInt(),
       openBaseDir: json['openBaseDir'] as bool?,
       algorithm: json['algorithm'] as String?,
       udp: json['udp'] as bool?,
@@ -445,6 +449,7 @@ class WebsiteInfo extends Equatable {
       'errorLogPath': errorLogPath,
       'defaultServer': defaultServer,
       'favorite': favorite,
+      if (sortOrder != null) 'sortOrder': sortOrder,
       'openBaseDir': openBaseDir,
       'algorithm': algorithm,
       'udp': udp,
@@ -497,6 +502,7 @@ class WebsiteInfo extends Equatable {
         errorLogPath,
         defaultServer,
         favorite,
+        sortOrder,
         openBaseDir,
         algorithm,
         udp,
@@ -594,6 +600,88 @@ class WebsitePhpVersionRequest extends Equatable {
 
   @override
   List<Object?> get props => [websiteId, runtimeId];
+}
+
+/// 网站置顶标记更新请求（对应 `request.WebsiteFavorite`）。
+class WebsiteFavoriteRequest extends Equatable {
+  const WebsiteFavoriteRequest({
+    required this.id,
+    required this.favorite,
+  });
+
+  final int id;
+  final bool favorite;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'favorite': favorite,
+      };
+
+  @override
+  List<Object?> get props => [id, favorite];
+}
+
+/// 网站排序更新请求（对应 `request.WebsiteSort`）。
+class WebsiteSortRequest extends Equatable {
+  const WebsiteSortRequest({required this.ids});
+
+  final List<int> ids;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'ids': ids,
+      };
+
+  @override
+  List<Object?> get props => [ids];
+}
+
+/// 批量修改网站 PHP 版本请求（对应 `request.WebsiteBatchPHPVersionReq`）。
+class WebsiteBatchPhpVersionRequest extends Equatable {
+  const WebsiteBatchPhpVersionRequest({
+    required this.ids,
+    required this.runtimeID,
+    this.createIndexFile = false,
+  });
+
+  final List<int> ids;
+  final int runtimeID;
+  final bool createIndexFile;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'ids': ids,
+        'runtimeID': runtimeID,
+        'createIndexFile': createIndexFile,
+      };
+
+  @override
+  List<Object?> get props => [ids, runtimeID, createIndexFile];
+}
+
+/// 批量修改网站 PHP 版本单项结果（对应 `response.WebsiteBatchPHPVersionResult`）。
+class WebsiteBatchPhpVersionResult extends Equatable {
+  const WebsiteBatchPhpVersionResult({
+    required this.id,
+    this.domain = '',
+    this.status = '',
+    this.message = '',
+  });
+
+  final int id;
+  final String domain;
+  final String status;
+  final String message;
+
+  factory WebsiteBatchPhpVersionResult.fromJson(Map<String, dynamic> json) {
+    return WebsiteBatchPhpVersionResult(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      domain: json['domain']?.toString() ?? '',
+      status: json['status']?.toString() ?? '',
+      message: json['message']?.toString() ?? '',
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, domain, status, message];
 }
 
 /// Nginx scope param item

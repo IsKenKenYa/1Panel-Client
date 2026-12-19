@@ -5,7 +5,15 @@ import 'package:onepanel_client/core/utils/platform_utils.dart';
 import 'package:onepanel_client/data/models/website_models.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
-enum WebsiteListAction { start, stop, restart, delete }
+enum WebsiteListAction {
+  start,
+  stop,
+  restart,
+  favorite,
+  moveUp,
+  moveDown,
+  delete,
+}
 
 class WebsiteListItemCard extends StatelessWidget {
   const WebsiteListItemCard({
@@ -16,6 +24,8 @@ class WebsiteListItemCard extends StatelessWidget {
     required this.onTap,
     required this.onSelectedChanged,
     required this.onAction,
+    this.canMoveUp = false,
+    this.canMoveDown = false,
   });
 
   final WebsiteInfo website;
@@ -24,12 +34,16 @@ class WebsiteListItemCard extends StatelessWidget {
   final VoidCallback onTap;
   final ValueChanged<bool> onSelectedChanged;
   final void Function(WebsiteListAction action) onAction;
+  final bool canMoveUp;
+  final bool canMoveDown;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final colorScheme = Theme.of(context).colorScheme;
     final isRunning = website.status?.toLowerCase() == 'running';
+    final isFavorite = website.favorite == true;
     final statusText =
         isRunning ? l10n.websitesStatusRunning : l10n.websitesStatusStopped;
     final statusColor =
@@ -47,8 +61,10 @@ class WebsiteListItemCard extends StatelessWidget {
               onChanged: (value) => onSelectedChanged(value ?? false),
             )
           : SectionEntryIconBadge(
-              icon: Icons.language_outlined,
-              color: isRunning ? AppDesignTokens.accentBlue : null,
+              icon: isFavorite ? Icons.star_rounded : Icons.language_outlined,
+              color: isFavorite
+                  ? AppDesignTokens.warning
+                  : (isRunning ? AppDesignTokens.accentBlue : null),
             ),
       title: website.displayDomain ?? l10n.websitesUnknownDomain,
       subtitle: Text(
@@ -98,6 +114,24 @@ class WebsiteListItemCard extends StatelessWidget {
                       PopupMenuItem(
                         value: WebsiteListAction.restart,
                         child: Text(l10n.websitesActionRestart),
+                      ),
+                    PopupMenuItem(
+                      value: WebsiteListAction.favorite,
+                      child: Text(
+                        isFavorite
+                            ? (isZh ? '取消置顶' : 'Unpin')
+                            : (isZh ? '置顶' : 'Pin'),
+                      ),
+                    ),
+                    if (canMoveUp)
+                      PopupMenuItem(
+                        value: WebsiteListAction.moveUp,
+                        child: Text(isZh ? '上移' : 'Move Up'),
+                      ),
+                    if (canMoveDown)
+                      PopupMenuItem(
+                        value: WebsiteListAction.moveDown,
+                        child: Text(isZh ? '下移' : 'Move Down'),
                       ),
                     const PopupMenuDivider(),
                     PopupMenuItem(

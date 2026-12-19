@@ -27,59 +27,86 @@ class ContainerV2Api {
   }
 
   /// 启动容器
-  Future<Response<void>> startContainer(List<String> names) async {
+  Future<Response<void>> startContainer(
+    List<String> names, {
+    String? taskID,
+  }) async {
     return await operateContainer(ContainerOperation(
       names: names,
       operation: ContainerOperationType.start.value,
+      taskID: taskID,
     ));
   }
 
   /// 停止容器
-  Future<Response<void>> stopContainer(List<String> names,
-      {bool force = false}) async {
+  Future<Response<void>> stopContainer(
+    List<String> names, {
+    bool force = false,
+    String? taskID,
+  }) async {
     return await operateContainer(ContainerOperation(
       names: names,
       operation: force
           ? ContainerOperationType.kill.value
           : ContainerOperationType.stop.value,
+      taskID: taskID,
     ));
   }
 
   /// 强制停止容器 (Kill)
-  Future<Response<void>> killContainer(List<String> names) async {
-    return await stopContainer(names, force: true);
+  Future<Response<void>> killContainer(
+    List<String> names, {
+    String? taskID,
+  }) async {
+    return await stopContainer(names, force: true, taskID: taskID);
   }
 
   /// 重启容器
-  Future<Response<void>> restartContainer(List<String> names) async {
+  Future<Response<void>> restartContainer(
+    List<String> names, {
+    String? taskID,
+  }) async {
     return await operateContainer(ContainerOperation(
       names: names,
       operation: ContainerOperationType.restart.value,
+      taskID: taskID,
     ));
   }
 
   /// 暂停容器
-  Future<Response<void>> pauseContainer(List<String> names) async {
+  Future<Response<void>> pauseContainer(
+    List<String> names, {
+    String? taskID,
+  }) async {
     return await operateContainer(ContainerOperation(
       names: names,
       operation: ContainerOperationType.pause.value,
+      taskID: taskID,
     ));
   }
 
   /// 恢复容器
-  Future<Response<void>> unpauseContainer(List<String> names) async {
+  Future<Response<void>> unpauseContainer(
+    List<String> names, {
+    String? taskID,
+  }) async {
     return await operateContainer(ContainerOperation(
       names: names,
       operation: ContainerOperationType.unpause.value,
+      taskID: taskID,
     ));
   }
 
   /// 删除容器
-  Future<Response<void>> deleteContainer(List<String> names,
-      {bool force = false}) async {
+  Future<Response<void>> deleteContainer(
+    List<String> names, {
+    bool force = false,
+    String? taskID,
+  }) async {
     return await operateContainer(ContainerOperation(
       names: names,
       operation: ContainerOperationType.remove.value,
+      taskID: taskID,
     ));
   }
 

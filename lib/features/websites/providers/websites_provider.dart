@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/core/presentation/safe_change_notifier.dart';
 
+import '../../../data/models/runtime_models.dart';
 import '../../../data/models/website_group_models.dart';
 import '../../../data/models/website_models.dart';
 import '../../../data/repositories/website_repository.dart';
@@ -31,6 +32,8 @@ class WebsitesData {
   final String query;
   final String? typeFilter;
   final int? groupFilterId;
+  final String orderBy;
+  final String order;
 
   const WebsitesData({
     this.websites = const [],
@@ -42,6 +45,8 @@ class WebsitesData {
     this.query = '',
     this.typeFilter,
     this.groupFilterId,
+    this.orderBy = 'createdAt',
+    this.order = 'descending',
   });
 
   WebsitesData copyWith({
@@ -54,6 +59,8 @@ class WebsitesData {
     String? query,
     Object? typeFilter = _unset,
     Object? groupFilterId = _unset,
+    String? orderBy,
+    String? order,
   }) {
     return WebsitesData(
       websites: websites ?? this.websites,
@@ -69,6 +76,8 @@ class WebsitesData {
       groupFilterId: identical(groupFilterId, _unset)
           ? this.groupFilterId
           : groupFilterId as int?,
+      orderBy: orderBy ?? this.orderBy,
+      order: order ?? this.order,
     );
   }
 }
@@ -93,6 +102,8 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
     String? query,
     String? type,
     int? websiteGroupId,
+    String? orderBy,
+    String? order,
     bool forceRefresh = false,
   }) async {
     _data = _data.copyWith(
@@ -101,6 +112,8 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
       query: query ?? _data.query,
       typeFilter: type ?? _data.typeFilter,
       groupFilterId: websiteGroupId ?? _data.groupFilterId,
+      orderBy: orderBy ?? _data.orderBy,
+      order: order ?? _data.order,
     );
     notifyListeners();
 
@@ -110,6 +123,8 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
         type: _data.typeFilter,
         page: 1,
         pageSize: 100,
+        orderBy: _data.orderBy,
+        order: _data.order,
         forceRefresh: forceRefresh,
       );
       final groups =
@@ -200,10 +215,49 @@ class WebsitesProvider extends ChangeNotifier with SafeChangeNotifier {
     );
   }
 
+  Future<bool> toggleFavorite({
+    required int id,
+    required bool favorite,
+  }) {
+    return _operate(
+      () => _repository.updateWebsiteFavorite(id: id, favorite: favorite),
+    );
+  }
+
+  Future<bool> updateSort(List<int> ids) {
+    return _operate(() => _repository.updateWebsiteSort(ids));
+  }
+
+  Future<List<RuntimeInfo>> listPhpRuntimes() {
+    return _repository.listPhpRuntimes();
+  }
+
+  Future<List<WebsiteBatchPhpVersionResult>?> batchChangePhpVersion({
+    required List<int> ids,
+    required int runtimeId,
+    bool createIndexFile = false,
+  }) async {
+    try {
+      final results = await _repository.batchChangePhpVersion(
+        ids: ids,
+        runtimeId: runtimeId,
+        createIndexFile: createIndexFile,
+      );
+      await loadWebsites(forceRefresh: true);
+      return results;
+    } catch (e) {
+      _data = _data.copyWith(error: ErrorMessageUtils.userFacingMessage(e));
+      notifyListeners();
+      return null;
+    }
+  }
+
   Future<void> refresh() => loadWebsites(
         query: _data.query,
         type: _data.typeFilter,
         websiteGroupId: _data.groupFilterId,
+        orderBy: _data.orderBy,
+        order: _data.order,
         forceRefresh: true,
       );
 

@@ -23,6 +23,9 @@ class WebsitesListControls extends StatelessWidget {
     required this.onBatchDelete,
     required this.onBatchSetGroup,
     required this.onBatchSetHttps,
+    this.orderBy = 'createdAt',
+    this.onOrderByChanged,
+    this.onBatchChangePhp,
   });
 
   final TextEditingController searchController;
@@ -41,10 +44,14 @@ class WebsitesListControls extends StatelessWidget {
   final Future<void> Function() onBatchDelete;
   final Future<void> Function() onBatchSetGroup;
   final Future<void> Function() onBatchSetHttps;
+  final String orderBy;
+  final ValueChanged<String>? onOrderByChanged;
+  final Future<void> Function()? onBatchChangePhp;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
     return SectionCard(
       padding: AppDesignTokens.cardPadding,
       child: Column(
@@ -130,6 +137,67 @@ class WebsitesListControls extends StatelessWidget {
                   l10n.websitesSelectedCount(selectedCount),
                   style: Theme.of(context).textTheme.titleSmall,
                 )
+              else if (onOrderByChanged != null)
+                PopupMenuButton<String>(
+                  tooltip: isZh ? '排序方式' : 'Sort by',
+                  initialValue: orderBy,
+                  onSelected: onOrderByChanged,
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'createdAt',
+                      child: Text(isZh ? '创建时间' : 'Created At'),
+                    ),
+                    PopupMenuItem(
+                      value: 'sort_order',
+                      child: Text(isZh ? '自定义排序' : 'Custom Order'),
+                    ),
+                    PopupMenuItem(
+                      value: 'primary_domain',
+                      child: Text(isZh ? '主域名' : 'Primary Domain'),
+                    ),
+                    PopupMenuItem(
+                      value: 'type',
+                      child: Text(isZh ? '类型' : 'Type'),
+                    ),
+                    PopupMenuItem(
+                      value: 'status',
+                      child: Text(isZh ? '状态' : 'Status'),
+                    ),
+                    PopupMenuItem(
+                      value: 'expire_date',
+                      child: Text(isZh ? '到期时间' : 'Expire Date'),
+                    ),
+                  ],
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: 48,
+                      minWidth: 48,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spacingSm,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.sort_rounded, size: 18),
+                          const SizedBox(width: AppDesignTokens.spacingXs),
+                          Text(
+                            switch (orderBy) {
+                              'sort_order' => isZh ? '自定义排序' : 'Custom Order',
+                              'primary_domain' => isZh ? '主域名' : 'Domain',
+                              'type' => isZh ? '类型' : 'Type',
+                              'status' => isZh ? '状态' : 'Status',
+                              'expire_date' => isZh ? '到期时间' : 'Expire Date',
+                              _ => isZh ? '创建时间' : 'Created At',
+                            },
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
               else
                 const SizedBox.shrink(),
               OutlinedButton.icon(
@@ -169,6 +237,11 @@ class WebsitesListControls extends StatelessWidget {
                   onPressed: onBatchSetHttps,
                   child: Text(l10n.websitesSetHttpsAction),
                 ),
+                if (onBatchChangePhp != null)
+                  TextButton(
+                    onPressed: onBatchChangePhp,
+                    child: Text(isZh ? '切换 PHP' : 'Switch PHP'),
+                  ),
                 TextButton(
                   onPressed: onBatchDelete,
                   child: Text(

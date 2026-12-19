@@ -4,11 +4,13 @@ import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/database_models.dart';
 import 'package:onepanel_client/core/services/databases/database_support.dart';
 import 'package:onepanel_client/features/databases/providers/database_users_provider.dart';
 import 'package:onepanel_client/core/services/databases/database_user_service.dart';
 import 'package:onepanel_client/features/databases/widgets/database_page_feedback_widget.dart';
+import 'package:onepanel_client/features/databases/widgets/database_pg_user_cards_widget.dart';
 import 'package:onepanel_client/features/databases/widgets/database_summary_card_widget.dart';
 import 'package:onepanel_client/features/databases/widgets/database_user_cards_widget.dart';
 
@@ -104,6 +106,25 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
                           ),
                           const SizedBox(height: AppDesignTokens.spacingMd),
                         ],
+                        if (widget.item.scope == DatabaseScope.postgresql) ...[
+                          DatabasePgUserListCardWidget(
+                            users: state.pgUsers,
+                            onCreate: () => _createPgUser(context, provider),
+                            onEdit: (user) =>
+                                _editPgUser(context, provider, user),
+                            onChangePassword: (user) =>
+                                _changePgPassword(context, provider, user),
+                            onSavePassword: (user) =>
+                                _savePgPassword(context, provider, user),
+                            onGrant: (user) =>
+                                _grantPgUser(context, provider, user),
+                            onRevoke: (user, dbName) =>
+                                _revokePgUser(context, provider, user, dbName),
+                            onDelete: (user) =>
+                                _deletePgUser(context, provider, user),
+                          ),
+                          const SizedBox(height: AppDesignTokens.spacingMd),
+                        ],
                         DatabaseBindUserCardWidget(
                           item: widget.item,
                           usernameController: _usernameController,
@@ -160,6 +181,24 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
     DatabaseUsersProvider provider,
     Map<String, dynamic> user,
   ) async {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final host = user['host']?.toString() ?? '%';
+    final affected = await provider.checkMysqlUserPassword(
+      user: user,
+      newHost: host,
+    );
+    if (!context.mounted) return;
+    if (affected.isNotEmpty) {
+      final confirmed = await ConfirmActionSheetWidget.show(
+        context,
+        title: context.l10n.databaseUserChangePassword,
+        message: isZh
+            ? '以下应用使用此用户，修改密码后将同步更新：${affected.join(', ')}'
+            : 'Affected apps will be synced: ${affected.join(', ')}',
+        confirmLabel: context.l10n.commonConfirm,
+      );
+      if (confirmed != true || !context.mounted) return;
+    }
     final password = await showAppTextInputDialog(
       context,
       title: context.l10n.databaseUserChangePassword,
@@ -168,8 +207,219 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
       trim: false,
       allowEmpty: true,
     );
-    if (password == null || password.isEmpty) return;
-    await provider.changeMysqlUserPassword(user: user, password: password);
+    if (password == null || password.isEmpty || !context.mounted) return;
+    final ok =
+        await provider.changeMysqlUserPassword(user: user, password: password);
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
+  }
+
+  Future<void> _createPgUser(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+  ) async {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final result = await showAdaptiveFormPanel<
+        ({
+          String username,
+          String password,
+          String description,
+          bool superUser,
+        })>(
+      context,
+      builder: (_) => _PgUserFormDialog(isZh: isZh),
+    );
+    if (result == null || !context.mounted) return;
+    final ok = await provider.createPostgresqlUser(
+      username: result.username,
+      password: result.password,
+      description: result.description,
+      superUser: result.superUser,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
+  }
+
+  Future<void> _editPgUser(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+    PostgresqlUser user,
+  ) async {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final result = await showAdaptiveFormPanel<
+        ({
+          String username,
+          String password,
+          String description,
+          bool superUser,
+        })>(
+      context,
+      builder: (_) => _PgUserFormDialog(isZh: isZh, existing: user),
+    );
+    if (result == null || !context.mounted) return;
+    final ok = await provider.updatePostgresqlUser(
+      username: user.username,
+      description: result.description,
+      superUser: result.superUser,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
+  }
+
+  Future<void> _changePgPassword(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+    PostgresqlUser user,
+  ) async {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final affected =
+        await provider.checkPostgresqlUserPassword(user.username);
+    if (!context.mounted) return;
+    if (affected.isNotEmpty) {
+      final confirmed = await ConfirmActionSheetWidget.show(
+        context,
+        title: context.l10n.databaseUserChangePassword,
+        message: isZh
+            ? '以下应用使用此用户，修改密码后将同步更新：${affected.join(', ')}'
+            : 'Affected apps will be synced: ${affected.join(', ')}',
+        confirmLabel: context.l10n.commonConfirm,
+      );
+      if (confirmed != true || !context.mounted) return;
+    }
+    final password = await showAppTextInputDialog(
+      context,
+      title: context.l10n.databaseUserChangePassword,
+      labelText: context.l10n.databaseUserNewPasswordLabel,
+      obscureText: true,
+      trim: false,
+      allowEmpty: true,
+    );
+    if (password == null || password.isEmpty || !context.mounted) return;
+    final ok = await provider.changePostgresqlUserPassword(
+      username: user.username,
+      password: password,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
+  }
+
+  Future<void> _savePgPassword(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+    PostgresqlUser user,
+  ) async {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final password = await showAppTextInputDialog(
+      context,
+      title: isZh ? '保存密码到面板' : 'Save Password Locally',
+      labelText: context.l10n.databasePasswordLabel,
+      obscureText: true,
+      trim: false,
+      allowEmpty: true,
+    );
+    if (password == null || password.isEmpty || !context.mounted) return;
+    final ok = await provider.savePostgresqlUserPassword(
+      username: user.username,
+      password: password,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
+  }
+
+  Future<void> _grantPgUser(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+    PostgresqlUser user,
+  ) async {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final dbName = await showAppTextInputDialog(
+      context,
+      title: isZh ? '绑定数据库' : 'Grant Database',
+      labelText: isZh ? '数据库名' : 'Database Name',
+      initialValue: widget.item.name,
+    );
+    if (dbName == null || dbName.trim().isEmpty || !context.mounted) return;
+    final ok = await provider.grantPostgresqlUser(
+      name: dbName.trim(),
+      username: user.username,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
+  }
+
+  Future<void> _revokePgUser(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+    PostgresqlUser user,
+    String dbName,
+  ) async {
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: isZh ? '撤销授权' : 'Revoke Grant',
+      message: isZh
+          ? '确认撤销用户 ${user.username} 对数据库 $dbName 的授权吗？'
+          : 'Revoke user ${user.username} access to database $dbName?',
+      confirmLabel: context.l10n.commonConfirm,
+      isDestructive: true,
+    );
+    if (confirmed != true || !context.mounted) return;
+    final ok = await provider.revokePostgresqlUser(
+      name: dbName,
+      username: user.username,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
+  }
+
+  Future<void> _deletePgUser(
+    BuildContext context,
+    DatabaseUsersProvider provider,
+    PostgresqlUser user,
+  ) async {
+    final confirmed = await ConfirmActionSheetWidget.show(
+      context,
+      title: context.l10n.commonDelete,
+      message: context.l10n.databaseUserDeleteConfirm(user.username),
+      confirmLabel: context.l10n.commonDelete,
+      isDestructive: true,
+    );
+    if (confirmed != true || !context.mounted) return;
+    final ok = await provider.deletePostgresqlUser(user.username);
+    if (!context.mounted) return;
+    if (ok) {
+      SnackBarUtils.showSuccess(context, context.l10n.commonSaveSuccess);
+    } else if (provider.state.error != null) {
+      SnackBarUtils.showError(context, provider.state.error!);
+    }
   }
 
   Future<void> _deleteUser(
@@ -194,5 +444,95 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
     DatabaseUsersProvider provider,
   ) async {
     await provider.updatePrivileges(superUser: _privilegeSuperUser);
+  }
+}
+
+class _PgUserFormDialog extends StatefulWidget {
+  const _PgUserFormDialog({
+    required this.isZh,
+    this.existing,
+  });
+
+  final bool isZh;
+  final PostgresqlUser? existing;
+
+  @override
+  State<_PgUserFormDialog> createState() => _PgUserFormDialogState();
+}
+
+class _PgUserFormDialogState extends State<_PgUserFormDialog> {
+  late final TextEditingController _usernameController;
+  final _passwordController = TextEditingController();
+  late final TextEditingController _descriptionController;
+  late bool _superUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _usernameController =
+        TextEditingController(text: widget.existing?.username ?? '');
+    _descriptionController =
+        TextEditingController(text: widget.existing?.description ?? '');
+    _superUser = widget.existing?.superUser ?? false;
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isEdit = widget.existing != null;
+    return AppFormPanel(
+      title: isEdit ? l10n.commonEdit : l10n.commonCreate,
+      onConfirm: () async {
+        final username = _usernameController.text.trim();
+        final password = _passwordController.text;
+        if (username.isEmpty) return;
+        if (!isEdit && password.isEmpty) return;
+        Navigator.of(context).pop((
+          username: username,
+          password: password,
+          description: _descriptionController.text.trim(),
+          superUser: _superUser,
+        ));
+      },
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _usernameController,
+            enabled: !isEdit,
+            decoration: InputDecoration(labelText: l10n.databaseUsernameLabel),
+          ),
+          if (!isEdit) ...[
+            const SizedBox(height: AppDesignTokens.spacingSm),
+            TextField(
+              controller: _passwordController,
+              obscureText: true,
+              decoration:
+                  InputDecoration(labelText: l10n.databasePasswordLabel),
+            ),
+          ],
+          const SizedBox(height: AppDesignTokens.spacingSm),
+          TextField(
+            controller: _descriptionController,
+            decoration: InputDecoration(labelText: l10n.commonDescription),
+          ),
+          const SizedBox(height: AppDesignTokens.spacingSm),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.databaseUserSuperUserLabel),
+            value: _superUser,
+            onChanged: (value) => setState(() => _superUser = value),
+          ),
+        ],
+      ),
+    );
   }
 }

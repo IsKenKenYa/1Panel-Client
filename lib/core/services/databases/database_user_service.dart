@@ -83,6 +83,20 @@ class DatabaseUserService {
     return _repository.deleteMysqlUser(item, username: username, host: host);
   }
 
+  Future<List<String>> checkMysqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String host,
+    required String newHost,
+  }) {
+    return _repository.checkMysqlUserPassword(
+      item,
+      username: username,
+      host: host,
+      newHost: newHost,
+    );
+  }
+
   Future<void> changeMysqlUserPassword(
     DatabaseListItem item, {
     required String username,
@@ -106,6 +120,102 @@ class DatabaseUserService {
       item,
       username: username,
       superUser: superUser,
+    );
+  }
+
+  Future<List<PostgresqlUser>> listPostgresqlUsers(DatabaseListItem item) {
+    return _repository.searchPostgresqlUsers(item);
+  }
+
+  Future<void> createPostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+    String description = '',
+    bool superUser = false,
+  }) {
+    return _repository.createPostgresqlUser(
+      item,
+      username: username,
+      password: password,
+      description: description,
+      superUser: superUser,
+    );
+  }
+
+  Future<void> updatePostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+    String description = '',
+    required bool superUser,
+  }) {
+    return _repository.updatePostgresqlUser(
+      item,
+      username: username,
+      description: description,
+      superUser: superUser,
+    );
+  }
+
+  Future<List<String>> checkPostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+  }) {
+    return _repository.checkPostgresqlUserPassword(item, username: username);
+  }
+
+  Future<void> changePostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+  }) {
+    return _repository.changePostgresqlUserPassword(
+      item,
+      username: username,
+      password: password,
+    );
+  }
+
+  Future<void> savePostgresqlUserPassword(
+    DatabaseListItem item, {
+    required String username,
+    required String password,
+  }) {
+    return _repository.savePostgresqlUserPassword(
+      item,
+      username: username,
+      password: password,
+    );
+  }
+
+  Future<void> deletePostgresqlUser(
+    DatabaseListItem item, {
+    required String username,
+  }) {
+    return _repository.deletePostgresqlUser(item, username: username);
+  }
+
+  Future<void> grantPostgresqlUser(
+    DatabaseListItem item, {
+    required String name,
+    required String username,
+  }) {
+    return _repository.grantPostgresqlUser(
+      item,
+      name: name,
+      username: username,
+    );
+  }
+
+  Future<void> revokePostgresqlUser(
+    DatabaseListItem item, {
+    required String name,
+    required String username,
+  }) {
+    return _repository.revokePostgresqlUser(
+      item,
+      name: name,
+      username: username,
     );
   }
 }
