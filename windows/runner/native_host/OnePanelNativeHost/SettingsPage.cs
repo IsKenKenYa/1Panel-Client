@@ -295,6 +295,7 @@ public sealed class SettingsPage : ModulePageBase
         };
         AddSubviewButton(buttons, L10n.T("settingsStorage", "Storage & Cache"), "storage");
         AddSubviewButton(buttons, L10n.T("settingsFeedback", "Feedback & Logs"), "feedback");
+        AddSubviewButton(buttons, L10n.T("settingsApiProbe", "API Probe"), "apiProbe");
         AddSubviewButton(buttons, L10n.T("settingsLegal", "Legal & Licenses"), "legal");
         AddSubviewButton(buttons, L10n.T("settingsAbout", "About"), "about");
         body.Children.Add(buttons);

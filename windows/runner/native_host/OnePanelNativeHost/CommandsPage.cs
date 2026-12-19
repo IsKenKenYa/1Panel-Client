@@ -121,6 +121,7 @@ public sealed class CommandsPage : ModulePageBase
                     Id = TryGetInt64(item, "id"),
                     Name = TryGetString(item, "name") ?? "Unknown",
                     Command = TryGetString(item, "command") ?? "",
+                    GroupId = TryGetInt64(item, "groupID"),
                     GroupBelong = TryGetString(item, "groupBelong") ?? "",
                 });
             }
@@ -291,6 +292,14 @@ public sealed class CommandsPage : ModulePageBase
     {
         var flyout = new MenuFlyout();
 
+        var editItem = new MenuFlyoutItem
+        {
+            Text = L10n.T("commonEdit", "Edit"),
+            Icon = new FontIcon { Glyph = "\uE70F" }, // Edit.
+        };
+        editItem.Click += (s, e) => _ = ShowCreateCommandDialogAsync(entry);
+        flyout.Items.Add(editItem);
+
         var deleteItem = new MenuFlyoutItem
         {
             Text = L10n.T("commonDelete", "Delete"),
@@ -349,14 +358,20 @@ public sealed class CommandsPage : ModulePageBase
     /// runs and only closes on success; on failure the toast shows and the
     /// form stays editable.
     /// </summary>
-    private async Task ShowCreateCommandDialogAsync()
+    private async Task ShowCreateCommandDialogAsync(CommandEntry? editing = null)
     {
         if (_isBusy) return;
         _isBusy = true;
+        var isEdit = editing != null;
 
         try
         {
-            var nameBox = new TextBox { Header = L10n.T("commonName", "Name"), PlaceholderText = L10n.T("hostCommandsNameHint", "e.g. Cleanup logs") };
+            var nameBox = new TextBox
+            {
+                Header = L10n.T("commonName", "Name"),
+                PlaceholderText = L10n.T("hostCommandsNameHint", "e.g. Cleanup logs"),
+                Text = editing?.Name ?? "",
+            };
 
             var commandBox = new TextBox
             {
@@ -366,6 +381,7 @@ public sealed class CommandsPage : ModulePageBase
                 Height = 120,
                 TextWrapping = TextWrapping.Wrap,
                 FontFamily = new FontFamily("Consolas"),
+                Text = editing?.Command ?? "",
             };
 
             // Group selector: the leading option maps to groupID 0, which the
@@ -397,9 +413,13 @@ public sealed class CommandsPage : ModulePageBase
 
             var dialog = new ContentDialog
             {
-                Title = L10n.T("commandsCreateTitle", "Create command"),
+                Title = isEdit
+                    ? L10n.T("commandsEditTitle", "Edit command")
+                    : L10n.T("commandsCreateTitle", "Create command"),
                 Content = form,
-                PrimaryButtonText = L10n.T("commonCreate", "Create"),
+                PrimaryButtonText = isEdit
+                    ? L10n.T("commonSave", "Save")
+                    : L10n.T("commonCreate", "Create"),
                 CloseButtonText = L10n.T("commonCancel", "Cancel"),
                 DefaultButton = ContentDialogButton.Primary,
                 XamlRoot = XamlRoot,
@@ -407,7 +427,7 @@ public sealed class CommandsPage : ModulePageBase
 
             // Enrich the group selector without blocking the dialog open; a
             // failure degrades silently to the default-only option list.
-            _ = LoadGroupOptionsAsync(groupCombo);
+            _ = LoadGroupOptionsAsync(groupCombo, editing?.GroupId ?? 0);
 
             bool submitting = false;
             bool createSucceeded = false;
@@ -417,11 +437,13 @@ public sealed class CommandsPage : ModulePageBase
                 // Validation already guaranteed non-empty name and command.
                 var selectedGroup = (groupCombo.SelectedItem as GroupOption)?.Id ?? 0;
 
-                var success = await WindowsBridge.CreateCommandAsync(
+                var res = await WindowsBridge.SaveCommandAsync(
+                    editing?.Id,
                     nameBox.Text.Trim(),
                     commandBox.Text.Trim(),
                     selectedGroup);
-                if (success)
+                var err = WindowsBridge.ErrorTextOf(res);
+                if (err == null)
                 {
                     createSucceeded = true;
                     dialog.Hide(); // Closing lets this programmatic close pass.
@@ -429,8 +451,8 @@ public sealed class CommandsPage : ModulePageBase
                 else
                 {
                     submitting = false;
-                    _errorToast.Show(L10n.T("hostCommandsCreateFailed", "Failed to create the command."));
-                    SetFormError(errorText, L10n.T("hostCommandsCreateFormError", "Create failed. Adjust the inputs and try again."));
+                    _errorToast.Show(err);
+                    SetFormError(errorText, err);
                 }
             }
 
@@ -485,7 +507,7 @@ public sealed class CommandsPage : ModulePageBase
     /// "Default" are skipped because they would duplicate it. Any failure is
     /// swallowed — the selector then only offers the default group.
     /// </summary>
-    private static async Task LoadGroupOptionsAsync(ComboBox groupCombo)
+    private static async Task LoadGroupOptionsAsync(ComboBox groupCombo, long selectedGroupId = 0)
     {
         try
         {
@@ -501,11 +523,16 @@ public sealed class CommandsPage : ModulePageBase
                     continue;
                 }
 
-                groupCombo.Items.Add(new GroupOption
+                var option = new GroupOption
                 {
                     Id = TryGetInt64(item, "id"),
                     Label = name,
-                });
+                };
+                groupCombo.Items.Add(option);
+                if (selectedGroupId > 0 && option.Id == selectedGroupId)
+                {
+                    groupCombo.SelectedItem = option;
+                }
             }
         }
         catch
@@ -573,6 +600,7 @@ public sealed class CommandsPage : ModulePageBase
         public long Id { get; set; }
         public string Name { get; set; } = "";
         public string Command { get; set; } = "";
+        public long GroupId { get; set; }
         public string GroupBelong { get; set; } = "";
     }
 

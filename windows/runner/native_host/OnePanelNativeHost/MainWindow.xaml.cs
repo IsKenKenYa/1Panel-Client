@@ -38,6 +38,8 @@ public sealed partial class MainWindow : Window
         { "Groups", () => new GroupsPage() },
         { "Terminal", () => new TerminalPage() },
         { "AppLockMfa", () => new AppLockMfaPage() },
+        { "OperationsCenter", () => new OperationsCenterPage() },
+        { "HostDiagnostics", () => new HostDiagnosticsPage() },
         { "Settings", () => new SettingsPage() },
     };
 
@@ -77,6 +79,8 @@ public sealed partial class MainWindow : Window
         { "Groups", ("groupsTitle", "Groups") },
         { "Terminal", ("serverModuleTerminal", "Terminal") },
         { "AppLockMfa", ("appLockTitle", "App Lock & MFA") },
+        { "OperationsCenter", ("operationsCenterTitle", "Operations Center") },
+        { "HostDiagnostics", ("hostDiagnosticsTitle", "Host Diagnostics") },
         { "Settings", ("navSettings", "Settings") },
     };
 
@@ -307,6 +311,21 @@ public sealed partial class MainWindow : Window
     /// <summary>打开主机网络拓扑管理页面。</summary>
     public void OpenHostNetwork() => ShowPage("HostNetwork");
 
+    /// <summary>跳转到指定已注册导航模块并同步侧边栏选中态。</summary>
+    public void NavigateToModule(string tag)
+    {
+        if (!_pageFactories.ContainsKey(tag)) return;
+        foreach (var item in GetSelectableNavItems())
+        {
+            if (string.Equals(item.Tag?.ToString(), tag, StringComparison.Ordinal))
+            {
+                RootNavigationView.SelectedItem = item;
+                return;
+            }
+        }
+        ShowPage(tag);
+    }
+
     /// <summary>打开指定主机资产的终端会话。</summary>
     public void OpenTerminal(long? hostId, string label)
     {
@@ -333,6 +352,7 @@ public sealed partial class MainWindow : Window
             "legal" => new SettingsLegalPage(),
             "storage" => new SettingsStoragePage(),
             "feedback" => new SettingsFeedbackPage(),
+            "apiProbe" => new SettingsApiProbePage(),
             _ => new SettingsPage(),
         };
         ContentFrame.Content = page;
@@ -346,7 +366,7 @@ public sealed partial class MainWindow : Window
     {
         if (ContentFrame.Content is WebsiteConfigPage or WebsiteDnsRecordsPage) NavigateBackToWebsites();
         else if (ContentFrame.Content is FileEditorPage or FileSecondaryPage) NavigateBackToFiles();
-        else if (ContentFrame.Content is SettingsAboutPage or SettingsLegalPage or SettingsStoragePage or SettingsFeedbackPage)
+        else if (ContentFrame.Content is SettingsAboutPage or SettingsLegalPage or SettingsStoragePage or SettingsFeedbackPage or SettingsApiProbePage)
             NavigateBackToSettings();
     }
 }

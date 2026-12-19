@@ -415,14 +415,15 @@ public sealed class ScriptLibraryPage : ModulePageBase
 
             if (!confirmed) return;
 
-            var success = await WindowsBridge.DeleteScriptsAsync(new List<long> { script.Id });
-            if (success)
+            var res = await WindowsBridge.DeleteScriptAsync(id: script.Id);
+            var err = WindowsBridge.ErrorTextOf(res);
+            if (err == null)
             {
                 await LoadScriptsCoreAsync(showLoadingState: false);
             }
             else
             {
-                _errorToast.Show($"Failed to delete \"{script.Name}\".");
+                _errorToast.Show($"Failed to delete \"{script.Name}\": {err}");
             }
         }
         finally
@@ -459,14 +460,15 @@ public sealed class ScriptLibraryPage : ModulePageBase
 
             if (!confirmed) return;
 
-            var success = await WindowsBridge.DeleteScriptsAsync(ids);
-            if (success)
+            var res = await WindowsBridge.DeleteScriptAsync(ids: ids);
+            var err = WindowsBridge.ErrorTextOf(res);
+            if (err == null)
             {
                 await LoadScriptsCoreAsync(showLoadingState: false);
             }
             else
             {
-                _errorToast.Show($"Failed to delete {ids.Count} selected script(s).");
+                _errorToast.Show($"Failed to delete {ids.Count} selected script(s): {err}");
             }
         }
         finally

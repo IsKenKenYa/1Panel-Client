@@ -714,6 +714,142 @@ public static partial class WindowsBridge
         => await InvokeJsonAsync("resolveFileShareTarget",
             new Dictionary<string, object?> { ["path"] = path });
 
+    // ── 透明存储、脱敏诊断、快捷命令保存、脚本删除、主机诊断、应用锁/MFA 与 API 探测 ──
+
+    public static async Task<JsonElement?> GetStorageTransparencySummaryAsync()
+        => await InvokeJsonAsync("getStorageTransparencySummary");
+
+    public static async Task<JsonElement?> GetDiagnosticSummaryAsync()
+        => await InvokeJsonAsync("getDiagnosticSummary");
+
+    public static async Task<JsonElement?> PreviewSanitizedDiagnosticBundleAsync(
+        int? maxLogLines = null, string format = "aiAgent")
+        => await InvokeJsonAsync("previewSanitizedDiagnosticBundle",
+            BuildDiagnosticBundleArgs(maxLogLines, format));
+
+    public static async Task<JsonElement?> ExportSanitizedDiagnosticBundleAsync(
+        int? maxLogLines = null, string format = "aiAgent")
+        => await InvokeJsonAsync("exportSanitizedDiagnosticBundle",
+            BuildDiagnosticBundleArgs(maxLogLines, format));
+
+    public static async Task<JsonElement?> ClearMemoryQueryCacheAsync(bool resetStats = false)
+        => await InvokeJsonAsync("clearMemoryQueryCache",
+            new Dictionary<string, object?> { ["resetStats"] = resetStats });
+
+    public static async Task<JsonElement?> ClearDiagnosticLogsAsync(bool clearMemoryRing = true)
+        => await InvokeJsonAsync("clearDiagnosticLogs",
+            new Dictionary<string, object?> { ["clearMemoryRing"] = clearMemoryRing });
+
+    public static async Task<JsonElement?> ClearTempCacheAsync()
+        => await InvokeJsonAsync("clearTempCache");
+
+    public static async Task<JsonElement?> SaveCommandAsync(
+        long? id, string name, string command, long groupID = 0, string type = "command")
+        => await InvokeJsonAsync("saveCommand",
+            BuildSaveCommandArgs(id, name, command, groupID, type));
+
+    public static async Task<JsonElement?> DeleteScriptAsync(
+        long? id = null, IReadOnlyList<long>? ids = null)
+        => await InvokeJsonAsync("deleteScript",
+            BuildDeleteScriptArgs(id, ids));
+
+    public static async Task<JsonElement?> GetHostDiagnosticsAsync(bool includeGoroutines = false)
+        => await InvokeJsonAsync("getHostDiagnostics",
+            new Dictionary<string, object?> { ["includeGoroutines"] = includeGoroutines });
+
+    public static async Task<JsonElement?> GetAppLockStateAsync()
+        => await InvokeJsonAsync("getAppLockState");
+
+    public static async Task<JsonElement?> UpdateAppLockSettingsAsync(
+        Dictionary<string, object?> args)
+        => await InvokeJsonAsync("updateAppLockSettings", args);
+
+    public static async Task<JsonElement?> GetMfaStatusAsync(string? serverId = null)
+    {
+        var args = new Dictionary<string, object?>();
+        if (!string.IsNullOrWhiteSpace(serverId))
+        {
+            args["serverId"] = serverId.Trim();
+        }
+        return await InvokeJsonAsync("getMfaStatus", args);
+    }
+
+    public static async Task<JsonElement?> ProbePanelApiAsync(
+        string? serverId = null, string? url = null, string? apiKey = null,
+        string? panelType = null, bool? allowInsecureTls = null)
+        => await InvokeJsonAsync("probePanelApi",
+            BuildProbePanelApiArgs(serverId, url, apiKey, panelType, allowInsecureTls));
+
+    internal static Dictionary<string, object?> BuildDiagnosticBundleArgs(
+        int? maxLogLines = null, string format = "aiAgent")
+    {
+        var args = new Dictionary<string, object?>
+        {
+            ["format"] = string.IsNullOrWhiteSpace(format) ? "aiAgent" : format.Trim(),
+        };
+        if (maxLogLines.HasValue && maxLogLines.Value > 0)
+        {
+            args["maxLogLines"] = maxLogLines.Value;
+        }
+        return args;
+    }
+
+    internal static Dictionary<string, object?> BuildSaveCommandArgs(
+        long? id, string name, string command, long groupID = 0, string type = "command")
+    {
+        var args = new Dictionary<string, object?>
+        {
+            ["name"] = name,
+            ["command"] = command,
+            ["groupID"] = groupID,
+            ["type"] = string.IsNullOrWhiteSpace(type) ? "command" : type.Trim(),
+        };
+        if (id.HasValue && id.Value > 0)
+        {
+            args["id"] = id.Value;
+        }
+        return args;
+    }
+
+    internal static Dictionary<string, object?> BuildDeleteScriptArgs(
+        long? id = null, IReadOnlyList<long>? ids = null)
+    {
+        var args = new Dictionary<string, object?>();
+        if (id.HasValue && id.Value > 0)
+        {
+            args["id"] = id.Value;
+        }
+        if (ids != null && ids.Count > 0)
+        {
+            var validIds = new List<long>();
+            foreach (var item in ids)
+            {
+                if (item > 0 && !validIds.Contains(item))
+                {
+                    validIds.Add(item);
+                }
+            }
+            if (validIds.Count > 0)
+            {
+                args["ids"] = validIds;
+            }
+        }
+        return args;
+    }
+
+    internal static Dictionary<string, object?> BuildProbePanelApiArgs(
+        string? serverId = null, string? url = null, string? apiKey = null,
+        string? panelType = null, bool? allowInsecureTls = null)
+    {
+        var args = new Dictionary<string, object?>();
+        if (!string.IsNullOrWhiteSpace(serverId)) args["serverId"] = serverId.Trim();
+        if (!string.IsNullOrWhiteSpace(url)) args["url"] = url.Trim();
+        if (!string.IsNullOrWhiteSpace(apiKey)) args["apiKey"] = apiKey.Trim();
+        if (!string.IsNullOrWhiteSpace(panelType)) args["panelType"] = panelType.Trim();
+        if (allowInsecureTls.HasValue) args["allowInsecureTls"] = allowInsecureTls.Value;
+        return args;
+    }
+
     // ── v2.6.1 载荷构造器（供测试直测键名与类型） ───────────────────────────
 
     internal static Dictionary<string, object?> BuildHostNetworkAddressChangeArgs(
@@ -1051,6 +1187,271 @@ public static partial class WindowsBridge
             ? ReadString(root, "targetPath")
             : null;
 
+    // ── 透明存储与诊断 DTO 解析器 ───────────────────────────────────────────
+
+    internal static StorageTransparencySummaryDto ParseStorageTransparencySummary(JsonElement root)
+    {
+        var result = new StorageTransparencySummaryDto();
+        if (root.ValueKind != JsonValueKind.Object) return result;
+
+        result.TotalBytes = ReadLong(root, "totalBytes");
+        result.IsWeb = ReadBool(root, "isWeb");
+        result.GeneratedAt = ReadString(root, "generatedAt");
+
+        if (root.TryGetProperty("partitions", out var arr) && arr.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in arr.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                var details = new Dictionary<string, string>();
+                var includes = new List<string>();
+                if (item.TryGetProperty("details", out var detailsObj) && detailsObj.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (var prop in detailsObj.EnumerateObject())
+                    {
+                        if (prop.Name == "includes" && prop.Value.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var inc in prop.Value.EnumerateArray())
+                            {
+                                if (inc.ValueKind == JsonValueKind.String && inc.GetString() is { } s)
+                                {
+                                    includes.Add(s);
+                                }
+                            }
+                            details[prop.Name] = string.Join(", ", includes);
+                        }
+                        else
+                        {
+                            details[prop.Name] = prop.Value.ValueKind switch
+                            {
+                                JsonValueKind.String => prop.Value.GetString() ?? "",
+                                JsonValueKind.True => "true",
+                                JsonValueKind.False => "false",
+                                JsonValueKind.Null => "",
+                                _ => prop.Value.GetRawText(),
+                            };
+                        }
+                    }
+                }
+
+                result.Partitions.Add(new StoragePartitionDto
+                {
+                    Id = ReadString(item, "id"),
+                    Path = ReadString(item, "path"),
+                    FileCount = ReadInt(item, "fileCount"),
+                    TotalBytes = ReadLong(item, "totalBytes"),
+                    Clearable = ReadBool(item, "clearable"),
+                    Exportable = ReadBool(item, "exportable"),
+                    Encrypted = ReadBool(item, "encrypted"),
+                    IncludedInDiagnosticBundle = ReadBool(item, "includedInDiagnosticBundle"),
+                    Details = details,
+                    Includes = includes,
+                });
+            }
+        }
+        return result;
+    }
+
+    internal static DiagnosticSummaryDto ParseDiagnosticSummary(JsonElement root)
+    {
+        var result = new DiagnosticSummaryDto();
+        if (root.ValueKind != JsonValueKind.Object) return result;
+
+        result.LatestErrorId = ReadNullableString(root, "latestErrorId");
+        result.ErrorCount = ReadInt(root, "errorCount");
+        result.BreadcrumbCount = ReadInt(root, "breadcrumbCount");
+        result.MaxErrors = ReadInt(root, "maxErrors");
+        result.MaxBreadcrumbs = ReadInt(root, "maxBreadcrumbs");
+        result.LogLevel = ReadString(root, "logLevel");
+        result.LevelLocked = ReadBool(root, "levelLocked");
+
+        if (root.TryGetProperty("errors", out var errs) && errs.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in errs.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                result.Errors.Add(new DiagnosticErrorRecordDto
+                {
+                    Id = ReadString(item, "id"),
+                    Timestamp = ReadString(item, "timestamp"),
+                    PackageName = ReadString(item, "packageName"),
+                    Summary = ReadString(item, "summary"),
+                    StackFrames = ReadStringList(item, "stackFrames"),
+                });
+            }
+        }
+
+        if (root.TryGetProperty("breadcrumbs", out var crumbs) && crumbs.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in crumbs.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                result.Breadcrumbs.Add(new DiagnosticBreadcrumbDto
+                {
+                    Timestamp = ReadString(item, "timestamp"),
+                    Category = ReadString(item, "category"),
+                    Action = ReadString(item, "action"),
+                    Detail = ReadNullableString(item, "detail"),
+                });
+            }
+        }
+        return result;
+    }
+
+    internal static DiagnosticBundlePreviewDto ParseDiagnosticBundlePreview(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return new DiagnosticBundlePreviewDto();
+        return new DiagnosticBundlePreviewDto
+        {
+            Text = ReadString(root, "text"),
+            LatestErrorId = ReadNullableString(root, "latestErrorId"),
+            PrivacyNotice = ReadString(root, "privacyNotice"),
+            GeneratedAt = ReadString(root, "generatedAt"),
+        };
+    }
+
+    internal static DiagnosticBundleExportDto ParseDiagnosticBundleExport(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return new DiagnosticBundleExportDto();
+        return new DiagnosticBundleExportDto
+        {
+            Success = ReadBool(root, "success"),
+            WasCancelled = ReadBool(root, "wasCancelled"),
+            PrivateFallbackUsed = ReadBool(root, "privateFallbackUsed"),
+            DisplayName = ReadNullableString(root, "displayName"),
+            FilePath = ReadNullableString(root, "filePath"),
+            ErrorMessage = ReadNullableString(root, "errorMessage"),
+            LatestErrorId = ReadNullableString(root, "latestErrorId"),
+        };
+    }
+
+    internal static ClearMemoryQueryCacheResultDto ParseClearMemoryQueryCacheResult(JsonElement root)
+    {
+        var result = new ClearMemoryQueryCacheResultDto();
+        if (root.ValueKind != JsonValueKind.Object) return result;
+        result.Success = ReadBool(root, "success");
+        if (root.TryGetProperty("stats", out var stats) && stats.ValueKind == JsonValueKind.Object)
+        {
+            result.Hits = ReadLong(stats, "hits");
+            result.Misses = ReadLong(stats, "misses");
+            result.Coalesced = ReadLong(stats, "coalesced");
+            result.Entries = ReadInt(stats, "entries");
+            result.HitRate = ReadDouble(stats, "hitRate");
+        }
+        return result;
+    }
+
+    internal static ClearTempCacheResultDto ParseClearTempCacheResult(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return new ClearTempCacheResultDto();
+        return new ClearTempCacheResultDto
+        {
+            Success = ReadBool(root, "success"),
+            ClearedBytes = ReadLong(root, "clearedBytes"),
+        };
+    }
+
+    internal static HostDiagnosticsDto ParseHostDiagnostics(JsonElement root)
+    {
+        var result = new HostDiagnosticsDto();
+        if (root.ValueKind != JsonValueKind.Object) return result;
+        result.Success = ReadBool(root, "success");
+        result.Error = ReadNullableString(root, "error");
+        result.Goroutines = ReadNullableString(root, "goroutines");
+
+        if (root.TryGetProperty("summary", out var summary))
+        {
+            if (summary.ValueKind == JsonValueKind.String)
+            {
+                result.SummaryText = summary.GetString() ?? "";
+            }
+            else if (summary.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var prop in summary.EnumerateObject())
+                {
+                    result.SummaryFields[prop.Name] = prop.Value.ValueKind switch
+                    {
+                        JsonValueKind.String => prop.Value.GetString() ?? "",
+                        JsonValueKind.True => "true",
+                        JsonValueKind.False => "false",
+                        JsonValueKind.Null => "—",
+                        _ => prop.Value.GetRawText(),
+                    };
+                }
+            }
+            else if (summary.ValueKind != JsonValueKind.Null && summary.ValueKind != JsonValueKind.Undefined)
+            {
+                result.SummaryText = summary.GetRawText();
+            }
+        }
+        return result;
+    }
+
+    internal static AppLockStateDto ParseAppLockState(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return new AppLockStateDto();
+        return new AppLockStateDto
+        {
+            Enabled = ReadBool(root, "enabled"),
+            LockOnAppOpen = ReadBool(root, "lockOnAppOpen"),
+            LockOnProtectedModule = ReadBool(root, "lockOnProtectedModule"),
+            RelockAfterMinutes = ReadInt(root, "relockAfterMinutes"),
+            ProtectedModuleIds = ReadStringList(root, "protectedModuleIds"),
+            Supported = ReadBool(root, "supported"),
+            Reason = ReadNullableString(root, "reason"),
+            Unlocked = ReadBool(root, "unlocked"),
+        };
+    }
+
+    internal static AppLockUpdateResultDto ParseAppLockUpdateResult(JsonElement root)
+    {
+        var result = new AppLockUpdateResultDto();
+        if (root.ValueKind != JsonValueKind.Object) return result;
+        result.Success = ReadBool(root, "success");
+        result.Error = ReadNullableString(root, "error");
+        if (root.TryGetProperty("state", out var stateEl) && stateEl.ValueKind == JsonValueKind.Object)
+        {
+            result.State = ParseAppLockState(stateEl);
+        }
+        return result;
+    }
+
+    internal static MfaStatusDto ParseMfaStatus(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return new MfaStatusDto();
+        return new MfaStatusDto
+        {
+            Success = ReadBool(root, "success"),
+            ServerId = ReadString(root, "serverId"),
+            RequiresSessionLogin = ReadBool(root, "requiresSessionLogin"),
+            MfaEnabled = ReadNullableBool(root, "mfaEnabled"),
+            MfaInterval = ReadNullableInt(root, "mfaInterval"),
+            UserName = ReadNullableString(root, "userName"),
+            Error = ReadNullableString(root, "error"),
+        };
+    }
+
+    internal static PanelApiProbeResultDto ParsePanelApiProbeResult(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return new PanelApiProbeResultDto();
+        return new PanelApiProbeResultDto
+        {
+            Success = ReadBool(root, "success"),
+            Error = ReadNullableString(root, "error"),
+            OperatingSystem = ReadNullableString(root, "operatingSystem"),
+            ResponseTimeMs = ReadNullableInt(root, "responseTimeMs"),
+        };
+    }
+
+    internal static string FormatByteSize(long bytes)
+    {
+        if (bytes < 0) bytes = 0;
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        if (bytes < 1024L * 1024L * 1024L) return $"{bytes / (1024.0 * 1024.0):F2} MB";
+        return $"{bytes / (1024.0 * 1024.0 * 1024.0):F2} GB";
+    }
+
     private static string ReadString(JsonElement obj, string key, string fallback = "")
         => obj.TryGetProperty(key, out var prop) && prop.ValueKind == JsonValueKind.String
             ? prop.GetString() ?? fallback
@@ -1063,6 +1464,31 @@ public static partial class WindowsBridge
 
     private static bool ReadBool(JsonElement obj, string key)
         => obj.TryGetProperty(key, out var prop) && prop.ValueKind == JsonValueKind.True;
+
+    private static bool? ReadNullableBool(JsonElement obj, string key)
+    {
+        if (!obj.TryGetProperty(key, out var prop)) return null;
+        if (prop.ValueKind == JsonValueKind.True) return true;
+        if (prop.ValueKind == JsonValueKind.False) return false;
+        return null;
+    }
+
+    private static long ReadLong(JsonElement obj, string key, long fallback = 0)
+    {
+        if (!obj.TryGetProperty(key, out var prop)) return fallback;
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetInt64(out var n)) return n;
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetDouble(out var d)) return (long)d;
+        if (prop.ValueKind == JsonValueKind.String && long.TryParse(prop.GetString(), out var parsed)) return parsed;
+        return fallback;
+    }
+
+    private static double ReadDouble(JsonElement obj, string key, double fallback = 0)
+    {
+        if (!obj.TryGetProperty(key, out var prop)) return fallback;
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetDouble(out var d)) return d;
+        if (prop.ValueKind == JsonValueKind.String && double.TryParse(prop.GetString(), System.Globalization.CultureInfo.InvariantCulture, out var parsed)) return parsed;
+        return fallback;
+    }
 
     private static int ReadInt(JsonElement obj, string key, int fallback = 0)
     {
@@ -1226,4 +1652,140 @@ internal sealed class DiskPartitionDependenciesDto
 internal sealed class CronjobCapabilitiesDto
 {
     public int WebsiteSelectionVersion { get; set; } = 1;
+}
+
+internal sealed class StoragePartitionDto
+{
+    public string Id { get; set; } = "";
+    public string Path { get; set; } = "";
+    public int FileCount { get; set; }
+    public long TotalBytes { get; set; }
+    public bool Clearable { get; set; }
+    public bool Exportable { get; set; }
+    public bool Encrypted { get; set; }
+    public bool IncludedInDiagnosticBundle { get; set; }
+    public Dictionary<string, string> Details { get; set; } = new();
+    public List<string> Includes { get; set; } = new();
+
+    public string GetDetail(string key) => Details.TryGetValue(key, out var v) ? v : "";
+}
+
+internal sealed class StorageTransparencySummaryDto
+{
+    public List<StoragePartitionDto> Partitions { get; set; } = new();
+    public long TotalBytes { get; set; }
+    public bool IsWeb { get; set; }
+    public string GeneratedAt { get; set; } = "";
+}
+
+internal sealed class DiagnosticBreadcrumbDto
+{
+    public string Timestamp { get; set; } = "";
+    public string Category { get; set; } = "";
+    public string Action { get; set; } = "";
+    public string? Detail { get; set; }
+}
+
+internal sealed class DiagnosticErrorRecordDto
+{
+    public string Id { get; set; } = "";
+    public string Timestamp { get; set; } = "";
+    public string PackageName { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public List<string> StackFrames { get; set; } = new();
+}
+
+internal sealed class DiagnosticSummaryDto
+{
+    public string? LatestErrorId { get; set; }
+    public int ErrorCount { get; set; }
+    public int BreadcrumbCount { get; set; }
+    public int MaxErrors { get; set; }
+    public int MaxBreadcrumbs { get; set; }
+    public List<DiagnosticErrorRecordDto> Errors { get; set; } = new();
+    public List<DiagnosticBreadcrumbDto> Breadcrumbs { get; set; } = new();
+    public string LogLevel { get; set; } = "";
+    public bool LevelLocked { get; set; }
+}
+
+internal sealed class DiagnosticBundlePreviewDto
+{
+    public string Text { get; set; } = "";
+    public string? LatestErrorId { get; set; }
+    public string PrivacyNotice { get; set; } = "";
+    public string GeneratedAt { get; set; } = "";
+}
+
+internal sealed class DiagnosticBundleExportDto
+{
+    public bool Success { get; set; }
+    public bool WasCancelled { get; set; }
+    public bool PrivateFallbackUsed { get; set; }
+    public string? DisplayName { get; set; }
+    public string? FilePath { get; set; }
+    public string? ErrorMessage { get; set; }
+    public string? LatestErrorId { get; set; }
+}
+
+internal sealed class ClearMemoryQueryCacheResultDto
+{
+    public bool Success { get; set; }
+    public long Hits { get; set; }
+    public long Misses { get; set; }
+    public long Coalesced { get; set; }
+    public int Entries { get; set; }
+    public double HitRate { get; set; }
+}
+
+internal sealed class ClearTempCacheResultDto
+{
+    public bool Success { get; set; }
+    public long ClearedBytes { get; set; }
+}
+
+internal sealed class HostDiagnosticsDto
+{
+    public bool Success { get; set; }
+    public string? Error { get; set; }
+    public string SummaryText { get; set; } = "";
+    public Dictionary<string, string> SummaryFields { get; set; } = new();
+    public string? Goroutines { get; set; }
+}
+
+internal sealed class AppLockStateDto
+{
+    public bool Enabled { get; set; }
+    public bool LockOnAppOpen { get; set; }
+    public bool LockOnProtectedModule { get; set; }
+    public int RelockAfterMinutes { get; set; }
+    public List<string> ProtectedModuleIds { get; set; } = new();
+    public bool Supported { get; set; }
+    public string? Reason { get; set; }
+    public bool Unlocked { get; set; }
+}
+
+internal sealed class AppLockUpdateResultDto
+{
+    public bool Success { get; set; }
+    public AppLockStateDto? State { get; set; }
+    public string? Error { get; set; }
+}
+
+internal sealed class MfaStatusDto
+{
+    public bool Success { get; set; }
+    public string ServerId { get; set; } = "";
+    public bool RequiresSessionLogin { get; set; }
+    public bool? MfaEnabled { get; set; }
+    public int? MfaInterval { get; set; }
+    public string? UserName { get; set; }
+    public string? Error { get; set; }
+}
+
+internal sealed class PanelApiProbeResultDto
+{
+    public bool Success { get; set; }
+    public string? Error { get; set; }
+    public string? OperatingSystem { get; set; }
+    public int? ResponseTimeMs { get; set; }
 }
