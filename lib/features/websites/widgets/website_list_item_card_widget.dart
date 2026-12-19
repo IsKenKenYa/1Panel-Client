@@ -40,7 +40,6 @@ class WebsiteListItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final colorScheme = Theme.of(context).colorScheme;
     final isRunning = website.status?.toLowerCase() == 'running';
     final isFavorite = website.favorite == true;
@@ -119,19 +118,19 @@ class WebsiteListItemCard extends StatelessWidget {
                       value: WebsiteListAction.favorite,
                       child: Text(
                         isFavorite
-                            ? (isZh ? '取消置顶' : 'Unpin')
-                            : (isZh ? '置顶' : 'Pin'),
+                            ? l10n.websitesActionUnpin
+                            : l10n.websitesActionPin,
                       ),
                     ),
                     if (canMoveUp)
                       PopupMenuItem(
                         value: WebsiteListAction.moveUp,
-                        child: Text(isZh ? '上移' : 'Move Up'),
+                        child: Text(l10n.websitesActionMoveUp),
                       ),
                     if (canMoveDown)
                       PopupMenuItem(
                         value: WebsiteListAction.moveDown,
-                        child: Text(isZh ? '下移' : 'Move Down'),
+                        child: Text(l10n.websitesActionMoveDown),
                       ),
                     const PopupMenuDivider(),
                     PopupMenuItem(

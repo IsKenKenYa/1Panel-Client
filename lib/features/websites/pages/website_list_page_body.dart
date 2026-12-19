@@ -554,7 +554,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
     if (runtimes.isEmpty) {
       SnackBarUtils.showError(
         context,
-        isZh ? '暂无可用 PHP 运行环境' : 'No PHP runtimes available',
+        context.l10n.websitesBatchPhpNoRuntimes,
       );
       return;
     }
@@ -688,9 +688,9 @@ class _BatchPhpFormDialogState extends State<_BatchPhpFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isZh = widget.isZh;
+    final l10n = context.l10n;
     return AppFormPanel(
-      title: isZh ? '批量切换 PHP 版本' : 'Batch Switch PHP Version',
+      title: l10n.websitesBatchSwitchPhpTitle,
       onConfirm: () async {
         if (_runtimeId <= 0) return;
         Navigator.of(context).pop((
@@ -705,7 +705,7 @@ class _BatchPhpFormDialogState extends State<_BatchPhpFormDialog> {
             initialValue: _runtimeId,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: isZh ? '目标 PHP 环境' : 'Target PHP Runtime',
+              labelText: l10n.websitesBatchPhpRuntimeLabel,
             ),
             items: [
               for (final runtime in widget.runtimes)
@@ -726,7 +726,7 @@ class _BatchPhpFormDialogState extends State<_BatchPhpFormDialog> {
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
-              isZh ? '为静态站点创建 index.php' : 'Create index.php for static sites',
+              l10n.websitesBatchPhpCreateIndex,
             ),
             value: _createIndexFile,
             onChanged: (value) =>

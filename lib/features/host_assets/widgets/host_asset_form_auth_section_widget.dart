@@ -73,9 +73,9 @@ class HostAssetFormAuthSectionWidget extends StatelessWidget {
               value: 'key',
               label: Text(l10n.hostAssetsKeyMode),
             ),
-            const ButtonSegment<String>(
+            ButtonSegment<String>(
               value: 'passwordless',
-              label: Text('免密登录'),
+              label: Text(l10n.hostAssetsPasswordlessMode),
             ),
           ],
           selected: <String>{authMode},
@@ -88,7 +88,7 @@ class HostAssetFormAuthSectionWidget extends StatelessWidget {
           SwitchListTile(
             value: configurePasswordless,
             onChanged: onConfigurePasswordlessChanged,
-            title: const Text('自动配置免密登录'),
+            title: Text(l10n.hostAssetsConfigurePasswordless),
             contentPadding: EdgeInsets.zero,
           ),
           if (configurePasswordless) ...<Widget>[

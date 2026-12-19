@@ -11,6 +11,7 @@ import '../../api/v2/database_v2.dart';
 import '../../api/v2/disk_management_v2.dart';
 import '../../api/v2/file_v2.dart';
 import '../../api/v2/firewall_v2.dart';
+import '../../api/v2/host_network_v2.dart';
 import '../../api/v2/host_v2.dart';
 import '../../api/v2/host_tool_v2.dart';
 import '../../api/v2/logs_v2.dart';
@@ -136,6 +137,9 @@ class ApiClientManager {
       FirewallV2Api(client);
 
   Future<HostV2Api> getHostApi() async => HostV2Api(await getCurrentClient());
+
+  Future<HostNetworkV2Api> getHostNetworkApi() async =>
+      HostNetworkV2Api(await getCurrentClient());
 
   Future<HostToolV2Api> getHostToolApi({String? serverId}) async =>
       HostToolV2Api(await _resolveClient(serverId));

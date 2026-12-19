@@ -14171,4 +14171,234 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sshLogsClean => '清理登录日志';
+
+  @override
+  String get hostNetworkTitle => '主机网络';
+
+  @override
+  String get hostNetworkPersistenceTitle => '持久化状态';
+
+  @override
+  String hostNetworkPersistenceSupported(String os) {
+    return '持久化配置可用（$os）';
+  }
+
+  @override
+  String get hostNetworkPersistenceSupportedGeneric => '持久化配置可用';
+
+  @override
+  String get hostNetworkPersistenceLimited => '持久化配置受限';
+
+  @override
+  String get hostNetworkPersistenceDetailSupported => '地址与路由变更可持久保存。';
+
+  @override
+  String get hostNetworkPersistenceDetailLimited => '当前系统不支持持久保存网络变更。';
+
+  @override
+  String hostNetworkInterfacesTitle(int count) {
+    return '网络接口（$count）';
+  }
+
+  @override
+  String hostNetworkRoutesTitle(int count) {
+    return '路由表（$count）';
+  }
+
+  @override
+  String hostNetworkAddAddress(String name) {
+    return '添加地址到 $name';
+  }
+
+  @override
+  String hostNetworkAddAddressTitle(String name) {
+    return '添加地址 · $name';
+  }
+
+  @override
+  String get hostNetworkCidrLabel => 'CIDR 地址（例如 192.0.2.10/24）';
+
+  @override
+  String hostNetworkConfirmInterfaceLabel(String name) {
+    return '确认文本（输入 $name）';
+  }
+
+  @override
+  String get hostNetworkConfirmInterfaceGenericLabel => '确认文本（须与网卡名称一致）';
+
+  @override
+  String get hostNetworkAddressRequired => '请填写 CIDR 地址和确认文本';
+
+  @override
+  String hostNetworkDeleteAddressConfirm(String address, String name) {
+    return '确认移除 $name 上的地址 $address？';
+  }
+
+  @override
+  String get hostNetworkAddRoute => '添加路由';
+
+  @override
+  String get hostNetworkDestinationLabel => '目标网段（例如 198.51.100.0/24）';
+
+  @override
+  String get hostNetworkGatewayLabel => '网关地址（可选）';
+
+  @override
+  String get hostNetworkInterfaceLabel => '网卡名称';
+
+  @override
+  String get hostNetworkRouteRequired => '请填写目标网段、网卡名称和确认文本';
+
+  @override
+  String hostNetworkRouteConfirmMismatch(String name) {
+    return '确认文本必须与网卡名称一致（$name）';
+  }
+
+  @override
+  String hostNetworkDeleteRouteConfirm(String destination, String name) {
+    return '确认移除 $name 上的路由 $destination？';
+  }
+
+  @override
+  String get hostNetworkDeleteRouteMissingIface => '当前路由缺少网卡名称，无法确认移除';
+
+  @override
+  String hostNetworkCheckRoute(String destination) {
+    return '检测路由 $destination';
+  }
+
+  @override
+  String get hostNetworkBatchCheck => '批量检测路由';
+
+  @override
+  String get hostNetworkBatchCheckDone => '批量检测完成';
+
+  @override
+  String get hostNetworkBatchCheckFailed => '批量检测失败';
+
+  @override
+  String get hostNetworkCheckFailed => '路由检测失败';
+
+  @override
+  String get hostNetworkReachable => '可达';
+
+  @override
+  String get hostNetworkUnreachable => '不可达';
+
+  @override
+  String get hostNetworkSkipped => '已跳过';
+
+  @override
+  String get hostAssetsPasswordlessMode => '免密登录';
+
+  @override
+  String get hostAssetsConfigurePasswordless => '自动配置免密登录';
+
+  @override
+  String get databasePgUserProtected => '受保护';
+
+  @override
+  String get databasePgUserSavePassword => '保存密码';
+
+  @override
+  String get databasePgUserSavePasswordTitle => '保存密码到面板';
+
+  @override
+  String get databasePgUserGrantDatabase => '绑定数据库';
+
+  @override
+  String get databasePgUserDatabaseNameLabel => '数据库名';
+
+  @override
+  String get databasePgUserRevokeGrant => '撤销授权';
+
+  @override
+  String get databasePgUserRevokeGrantTitle => '撤销授权';
+
+  @override
+  String get websiteDnsRecordsTitle => 'DNS 解析记录';
+
+  @override
+  String get websiteDnsRecordsEmptyZones => '暂无可用域名区域';
+
+  @override
+  String get websiteDnsRecordsZoneLabel => '域名区域';
+
+  @override
+  String get websiteDnsRecordsEmpty => '暂无解析记录';
+
+  @override
+  String get websiteDnsRecordsProxied => '代理已开启';
+
+  @override
+  String get websiteDnsRecordsReadOnly => '只读';
+
+  @override
+  String get websiteDnsRecordsCreateTitle => '创建解析记录';
+
+  @override
+  String get websiteDnsRecordsEditTitle => '编辑解析记录';
+
+  @override
+  String get websiteDnsRecordsTypeLabel => '记录类型';
+
+  @override
+  String get websiteDnsRecordsHostLabel => '主机记录';
+
+  @override
+  String get websiteDnsRecordsValueLabel => '记录值';
+
+  @override
+  String get websiteDnsRecordsTtlHint => '留空使用默认';
+
+  @override
+  String get websiteDnsRecordsPriorityLabel => '优先级';
+
+  @override
+  String get websitesSortByLabel => '排序方式';
+
+  @override
+  String get websitesSortCreatedAt => '创建时间';
+
+  @override
+  String get websitesSortCustomOrder => '自定义排序';
+
+  @override
+  String get websitesSortPrimaryDomain => '主域名';
+
+  @override
+  String get websitesSortType => '类型';
+
+  @override
+  String get websitesSortStatus => '状态';
+
+  @override
+  String get websitesSortExpireDate => '到期时间';
+
+  @override
+  String get websitesActionPin => '置顶';
+
+  @override
+  String get websitesActionUnpin => '取消置顶';
+
+  @override
+  String get websitesActionMoveUp => '上移';
+
+  @override
+  String get websitesActionMoveDown => '下移';
+
+  @override
+  String get websitesBatchSwitchPhp => '切换 PHP';
+
+  @override
+  String get websitesBatchSwitchPhpTitle => '批量切换 PHP 版本';
+
+  @override
+  String get websitesBatchPhpRuntimeLabel => '目标 PHP 环境';
+
+  @override
+  String get websitesBatchPhpCreateIndex => '为静态站点创建 index.php';
+
+  @override
+  String get websitesBatchPhpNoRuntimes => '暂无可用 PHP 运行环境';
 }

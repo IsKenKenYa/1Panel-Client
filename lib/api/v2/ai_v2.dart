@@ -900,28 +900,6 @@ class AIV2Api {
     );
   }
 
-  /// 从账户供应商发现可用模型（强类型请求，校验 `required_without=AccountID`）。
-  Future<Response<List<AgentAccountModel>>> discoverAgentAccountModelsTyped(
-      AgentAccountModelDiscoverReq request) async {
-    request.validate();
-    final response = await _client.post(
-      ApiConstants.buildApiPath('/ai/accounts/models/discover'),
-      data: request.toJson(),
-    );
-    return Response(
-      data: _unwrapDataList(response.data)
-          .whereType<Map>()
-          .map(
-            (item) =>
-                AgentAccountModel.fromJson(Map<String, dynamic>.from(item)),
-          )
-          .toList(),
-      statusCode: response.statusCode,
-      statusMessage: response.statusMessage,
-      requestOptions: response.requestOptions,
-    );
-  }
-
   /// 从账户供应商发现可用模型。
   Future<Response<List<Map<String, dynamic>>>> discoverAgentAccountModels(
       Map<String, dynamic> request) async {

@@ -14617,4 +14617,242 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sshLogsClean => 'Clean SSH login logs';
+
+  @override
+  String get hostNetworkTitle => 'Host Network';
+
+  @override
+  String get hostNetworkPersistenceTitle => 'Persistence Status';
+
+  @override
+  String hostNetworkPersistenceSupported(String os) {
+    return 'Persistence available ($os)';
+  }
+
+  @override
+  String get hostNetworkPersistenceSupportedGeneric => 'Persistence available';
+
+  @override
+  String get hostNetworkPersistenceLimited => 'Persistence limited';
+
+  @override
+  String get hostNetworkPersistenceDetailSupported =>
+      'Address and route changes can be saved persistently.';
+
+  @override
+  String get hostNetworkPersistenceDetailLimited =>
+      'Current system does not support persistent network changes.';
+
+  @override
+  String hostNetworkInterfacesTitle(int count) {
+    return 'Interfaces ($count)';
+  }
+
+  @override
+  String hostNetworkRoutesTitle(int count) {
+    return 'Routes ($count)';
+  }
+
+  @override
+  String hostNetworkAddAddress(String name) {
+    return 'Add address to $name';
+  }
+
+  @override
+  String hostNetworkAddAddressTitle(String name) {
+    return 'Add Address · $name';
+  }
+
+  @override
+  String get hostNetworkCidrLabel => 'CIDR address (e.g. 192.0.2.10/24)';
+
+  @override
+  String hostNetworkConfirmInterfaceLabel(String name) {
+    return 'Confirmation text (enter $name)';
+  }
+
+  @override
+  String get hostNetworkConfirmInterfaceGenericLabel =>
+      'Confirmation text (must match interface)';
+
+  @override
+  String get hostNetworkAddressRequired =>
+      'Please enter CIDR address and confirmation text';
+
+  @override
+  String hostNetworkDeleteAddressConfirm(String address, String name) {
+    return 'Remove address $address from $name?';
+  }
+
+  @override
+  String get hostNetworkAddRoute => 'Add Route';
+
+  @override
+  String get hostNetworkDestinationLabel =>
+      'Destination (e.g. 198.51.100.0/24)';
+
+  @override
+  String get hostNetworkGatewayLabel => 'Gateway (optional)';
+
+  @override
+  String get hostNetworkInterfaceLabel => 'Interface';
+
+  @override
+  String get hostNetworkRouteRequired =>
+      'Please enter destination, interface, and confirmation text';
+
+  @override
+  String hostNetworkRouteConfirmMismatch(String name) {
+    return 'Confirmation text must match interface ($name)';
+  }
+
+  @override
+  String hostNetworkDeleteRouteConfirm(String destination, String name) {
+    return 'Remove route $destination on $name?';
+  }
+
+  @override
+  String get hostNetworkDeleteRouteMissingIface =>
+      'Current route has no interface name and cannot be confirmed for removal';
+
+  @override
+  String hostNetworkCheckRoute(String destination) {
+    return 'Check route $destination';
+  }
+
+  @override
+  String get hostNetworkBatchCheck => 'Batch check routes';
+
+  @override
+  String get hostNetworkBatchCheckDone => 'Batch check completed';
+
+  @override
+  String get hostNetworkBatchCheckFailed => 'Batch check failed';
+
+  @override
+  String get hostNetworkCheckFailed => 'Route check failed';
+
+  @override
+  String get hostNetworkReachable => 'Reachable';
+
+  @override
+  String get hostNetworkUnreachable => 'Unreachable';
+
+  @override
+  String get hostNetworkSkipped => 'Skipped';
+
+  @override
+  String get hostAssetsPasswordlessMode => 'Passwordless';
+
+  @override
+  String get hostAssetsConfigurePasswordless =>
+      'Configure passwordless SSH automatically';
+
+  @override
+  String get databasePgUserProtected => 'Protected';
+
+  @override
+  String get databasePgUserSavePassword => 'Save Password';
+
+  @override
+  String get databasePgUserSavePasswordTitle => 'Save Password Locally';
+
+  @override
+  String get databasePgUserGrantDatabase => 'Grant Database';
+
+  @override
+  String get databasePgUserDatabaseNameLabel => 'Database Name';
+
+  @override
+  String get databasePgUserRevokeGrant => 'Revoke';
+
+  @override
+  String get databasePgUserRevokeGrantTitle => 'Revoke Grant';
+
+  @override
+  String get websiteDnsRecordsTitle => 'DNS Records';
+
+  @override
+  String get websiteDnsRecordsEmptyZones => 'No DNS zones available';
+
+  @override
+  String get websiteDnsRecordsZoneLabel => 'Zone';
+
+  @override
+  String get websiteDnsRecordsEmpty => 'No DNS records';
+
+  @override
+  String get websiteDnsRecordsProxied => 'Proxied';
+
+  @override
+  String get websiteDnsRecordsReadOnly => 'Read-only';
+
+  @override
+  String get websiteDnsRecordsCreateTitle => 'Create DNS Record';
+
+  @override
+  String get websiteDnsRecordsEditTitle => 'Edit DNS Record';
+
+  @override
+  String get websiteDnsRecordsTypeLabel => 'Type';
+
+  @override
+  String get websiteDnsRecordsHostLabel => 'Host';
+
+  @override
+  String get websiteDnsRecordsValueLabel => 'Value';
+
+  @override
+  String get websiteDnsRecordsTtlHint => 'Default if empty';
+
+  @override
+  String get websiteDnsRecordsPriorityLabel => 'Priority';
+
+  @override
+  String get websitesSortByLabel => 'Sort by';
+
+  @override
+  String get websitesSortCreatedAt => 'Created At';
+
+  @override
+  String get websitesSortCustomOrder => 'Custom Order';
+
+  @override
+  String get websitesSortPrimaryDomain => 'Primary Domain';
+
+  @override
+  String get websitesSortType => 'Type';
+
+  @override
+  String get websitesSortStatus => 'Status';
+
+  @override
+  String get websitesSortExpireDate => 'Expire Date';
+
+  @override
+  String get websitesActionPin => 'Pin';
+
+  @override
+  String get websitesActionUnpin => 'Unpin';
+
+  @override
+  String get websitesActionMoveUp => 'Move Up';
+
+  @override
+  String get websitesActionMoveDown => 'Move Down';
+
+  @override
+  String get websitesBatchSwitchPhp => 'Switch PHP';
+
+  @override
+  String get websitesBatchSwitchPhpTitle => 'Batch Switch PHP Version';
+
+  @override
+  String get websitesBatchPhpRuntimeLabel => 'Target PHP Runtime';
+
+  @override
+  String get websitesBatchPhpCreateIndex => 'Create index.php for static sites';
+
+  @override
+  String get websitesBatchPhpNoRuntimes => 'No PHP runtimes available';
 }

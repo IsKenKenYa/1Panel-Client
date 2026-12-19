@@ -6017,5 +6017,341 @@
   "sshLogsClean": "Clean SSH login logs",
   "@sshLogsClean": {
     "description": "Action that cleans SSH login logs"
+  },
+  "hostNetworkTitle": "Host Network",
+  "@hostNetworkTitle": {
+    "description": "Title of host network management page"
+  },
+  "hostNetworkPersistenceTitle": "Persistence Status",
+  "@hostNetworkPersistenceTitle": {
+    "description": "Section title for network persistence support"
+  },
+  "hostNetworkPersistenceSupported": "Persistence available ({os})",
+  "@hostNetworkPersistenceSupported": {
+    "description": "Shown when network persistence is supported with OS name",
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkPersistenceSupportedGeneric": "Persistence available",
+  "@hostNetworkPersistenceSupportedGeneric": {
+    "description": "Shown when network persistence is supported without OS name"
+  },
+  "hostNetworkPersistenceLimited": "Persistence limited",
+  "@hostNetworkPersistenceLimited": {
+    "description": "Shown when network persistence is unsupported"
+  },
+  "hostNetworkPersistenceDetailSupported": "Address and route changes can be saved persistently.",
+  "@hostNetworkPersistenceDetailSupported": {
+    "description": "Detail text when network persistence is available"
+  },
+  "hostNetworkPersistenceDetailLimited": "Current system does not support persistent network changes.",
+  "@hostNetworkPersistenceDetailLimited": {
+    "description": "Detail text when network persistence is unavailable"
+  },
+  "hostNetworkInterfacesTitle": "Interfaces ({count})",
+  "@hostNetworkInterfacesTitle": {
+    "description": "Section title showing network interface count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hostNetworkRoutesTitle": "Routes ({count})",
+  "@hostNetworkRoutesTitle": {
+    "description": "Section title showing network route count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hostNetworkAddAddress": "Add address to {name}",
+  "@hostNetworkAddAddress": {
+    "description": "Tooltip to add address to interface",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkAddAddressTitle": "Add Address · {name}",
+  "@hostNetworkAddAddressTitle": {
+    "description": "Dialog title for adding an address",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkCidrLabel": "CIDR address (e.g. 192.0.2.10/24)",
+  "@hostNetworkCidrLabel": {
+    "description": "Input label for CIDR address"
+  },
+  "hostNetworkConfirmInterfaceLabel": "Confirmation text (enter {name})",
+  "@hostNetworkConfirmInterfaceLabel": {
+    "description": "Input label for interface confirmation text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkConfirmInterfaceGenericLabel": "Confirmation text (must match interface)",
+  "@hostNetworkConfirmInterfaceGenericLabel": {
+    "description": "Input label when interface name is empty"
+  },
+  "hostNetworkAddressRequired": "Please enter CIDR address and confirmation text",
+  "@hostNetworkAddressRequired": {
+    "description": "Validation message for add address form"
+  },
+  "hostNetworkDeleteAddressConfirm": "Remove address {address} from {name}?",
+  "@hostNetworkDeleteAddressConfirm": {
+    "description": "Confirmation message for deleting an address",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkAddRoute": "Add Route",
+  "@hostNetworkAddRoute": {
+    "description": "Button and dialog title to add a route"
+  },
+  "hostNetworkDestinationLabel": "Destination (e.g. 198.51.100.0/24)",
+  "@hostNetworkDestinationLabel": {
+    "description": "Input label for route destination"
+  },
+  "hostNetworkGatewayLabel": "Gateway (optional)",
+  "@hostNetworkGatewayLabel": {
+    "description": "Input label for route gateway"
+  },
+  "hostNetworkInterfaceLabel": "Interface",
+  "@hostNetworkInterfaceLabel": {
+    "description": "Input label for route interface"
+  },
+  "hostNetworkRouteRequired": "Please enter destination, interface, and confirmation text",
+  "@hostNetworkRouteRequired": {
+    "description": "Validation message for add route form"
+  },
+  "hostNetworkRouteConfirmMismatch": "Confirmation text must match interface ({name})",
+  "@hostNetworkRouteConfirmMismatch": {
+    "description": "Validation message when confirmation does not match interface",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkDeleteRouteConfirm": "Remove route {destination} on {name}?",
+  "@hostNetworkDeleteRouteConfirm": {
+    "description": "Confirmation message for deleting a route",
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkDeleteRouteMissingIface": "Current route has no interface name and cannot be confirmed for removal",
+  "@hostNetworkDeleteRouteMissingIface": {
+    "description": "Error shown when deleting a route without an interface name"
+  },
+  "hostNetworkCheckRoute": "Check route {destination}",
+  "@hostNetworkCheckRoute": {
+    "description": "Tooltip for checking single route reachability",
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "hostNetworkBatchCheck": "Batch check routes",
+  "@hostNetworkBatchCheck": {
+    "description": "Tooltip for checking all routes"
+  },
+  "hostNetworkBatchCheckDone": "Batch check completed",
+  "@hostNetworkBatchCheckDone": {
+    "description": "Success message after batch route check"
+  },
+  "hostNetworkBatchCheckFailed": "Batch check failed",
+  "@hostNetworkBatchCheckFailed": {
+    "description": "Error message when batch route check fails"
+  },
+  "hostNetworkCheckFailed": "Route check failed",
+  "@hostNetworkCheckFailed": {
+    "description": "Error message when single route check fails"
+  },
+  "hostNetworkReachable": "Reachable",
+  "@hostNetworkReachable": {
+    "description": "Badge label when route is reachable"
+  },
+  "hostNetworkUnreachable": "Unreachable",
+  "@hostNetworkUnreachable": {
+    "description": "Badge label when route is unreachable"
+  },
+  "hostNetworkSkipped": "Skipped",
+  "@hostNetworkSkipped": {
+    "description": "Badge label when route check is skipped"
+  },
+  "hostAssetsPasswordlessMode": "Passwordless",
+  "@hostAssetsPasswordlessMode": {
+    "description": "Segmented button label for passwordless SSH auth mode"
+  },
+  "hostAssetsConfigurePasswordless": "Configure passwordless SSH automatically",
+  "@hostAssetsConfigurePasswordless": {
+    "description": "Switch label for configurePasswordless option"
+  },
+  "databasePgUserProtected": "Protected",
+  "@databasePgUserProtected": {
+    "description": "Chip label for protected PostgreSQL user"
+  },
+  "databasePgUserSavePassword": "Save Password",
+  "@databasePgUserSavePassword": {
+    "description": "Menu item to save PostgreSQL password locally"
+  },
+  "databasePgUserSavePasswordTitle": "Save Password Locally",
+  "@databasePgUserSavePasswordTitle": {
+    "description": "Dialog title to save PostgreSQL password locally"
+  },
+  "databasePgUserGrantDatabase": "Grant Database",
+  "@databasePgUserGrantDatabase": {
+    "description": "Menu item and dialog title to grant a PostgreSQL database"
+  },
+  "databasePgUserDatabaseNameLabel": "Database Name",
+  "@databasePgUserDatabaseNameLabel": {
+    "description": "Input label for PostgreSQL database name"
+  },
+  "databasePgUserRevokeGrant": "Revoke",
+  "@databasePgUserRevokeGrant": {
+    "description": "Action label to revoke PostgreSQL database grant"
+  },
+  "databasePgUserRevokeGrantTitle": "Revoke Grant",
+  "@databasePgUserRevokeGrantTitle": {
+    "description": "Dialog title to revoke PostgreSQL database grant"
+  },
+  "websiteDnsRecordsTitle": "DNS Records",
+  "@websiteDnsRecordsTitle": {
+    "description": "Title and tooltip for website DNS records page"
+  },
+  "websiteDnsRecordsEmptyZones": "No DNS zones available",
+  "@websiteDnsRecordsEmptyZones": {
+    "description": "Message when no DNS zones exist"
+  },
+  "websiteDnsRecordsZoneLabel": "Zone",
+  "@websiteDnsRecordsZoneLabel": {
+    "description": "Dropdown label for DNS zone"
+  },
+  "websiteDnsRecordsEmpty": "No DNS records",
+  "@websiteDnsRecordsEmpty": {
+    "description": "Empty state title for DNS records list"
+  },
+  "websiteDnsRecordsProxied": "Proxied",
+  "@websiteDnsRecordsProxied": {
+    "description": "Label for proxied DNS record"
+  },
+  "websiteDnsRecordsReadOnly": "Read-only",
+  "@websiteDnsRecordsReadOnly": {
+    "description": "Chip label for read-only DNS record"
+  },
+  "websiteDnsRecordsCreateTitle": "Create DNS Record",
+  "@websiteDnsRecordsCreateTitle": {
+    "description": "Dialog title for creating a DNS record"
+  },
+  "websiteDnsRecordsEditTitle": "Edit DNS Record",
+  "@websiteDnsRecordsEditTitle": {
+    "description": "Dialog title for editing a DNS record"
+  },
+  "websiteDnsRecordsTypeLabel": "Type",
+  "@websiteDnsRecordsTypeLabel": {
+    "description": "Field label for DNS record type"
+  },
+  "websiteDnsRecordsHostLabel": "Host",
+  "@websiteDnsRecordsHostLabel": {
+    "description": "Field label for DNS record host"
+  },
+  "websiteDnsRecordsValueLabel": "Value",
+  "@websiteDnsRecordsValueLabel": {
+    "description": "Field label for DNS record value"
+  },
+  "websiteDnsRecordsTtlHint": "Default if empty",
+  "@websiteDnsRecordsTtlHint": {
+    "description": "Hint text for DNS record TTL input"
+  },
+  "websiteDnsRecordsPriorityLabel": "Priority",
+  "@websiteDnsRecordsPriorityLabel": {
+    "description": "Field label for MX record priority"
+  },
+  "websitesSortByLabel": "Sort by",
+  "@websitesSortByLabel": {
+    "description": "Tooltip for website list sort menu"
+  },
+  "websitesSortCreatedAt": "Created At",
+  "@websitesSortCreatedAt": {
+    "description": "Sort option for website creation date"
+  },
+  "websitesSortCustomOrder": "Custom Order",
+  "@websitesSortCustomOrder": {
+    "description": "Sort option for custom website order"
+  },
+  "websitesSortPrimaryDomain": "Primary Domain",
+  "@websitesSortPrimaryDomain": {
+    "description": "Sort option for website primary domain"
+  },
+  "websitesSortType": "Type",
+  "@websitesSortType": {
+    "description": "Sort option for website type"
+  },
+  "websitesSortStatus": "Status",
+  "@websitesSortStatus": {
+    "description": "Sort option for website status"
+  },
+  "websitesSortExpireDate": "Expire Date",
+  "@websitesSortExpireDate": {
+    "description": "Sort option for website expire date"
+  },
+  "websitesActionPin": "Pin",
+  "@websitesActionPin": {
+    "description": "Action to pin a website to the top"
+  },
+  "websitesActionUnpin": "Unpin",
+  "@websitesActionUnpin": {
+    "description": "Action to unpin a website"
+  },
+  "websitesActionMoveUp": "Move Up",
+  "@websitesActionMoveUp": {
+    "description": "Action to move a website up in custom sort order"
+  },
+  "websitesActionMoveDown": "Move Down",
+  "@websitesActionMoveDown": {
+    "description": "Action to move a website down in custom sort order"
+  },
+  "websitesBatchSwitchPhp": "Switch PHP",
+  "@websitesBatchSwitchPhp": {
+    "description": "Button label for batch switching PHP version"
+  },
+  "websitesBatchSwitchPhpTitle": "Batch Switch PHP Version",
+  "@websitesBatchSwitchPhpTitle": {
+    "description": "Dialog title for batch switching PHP version"
+  },
+  "websitesBatchPhpRuntimeLabel": "Target PHP Runtime",
+  "@websitesBatchPhpRuntimeLabel": {
+    "description": "Dropdown label for target PHP runtime"
+  },
+  "websitesBatchPhpCreateIndex": "Create index.php for static sites",
+  "@websitesBatchPhpCreateIndex": {
+    "description": "Switch label to create index.php for static sites"
+  },
+  "websitesBatchPhpNoRuntimes": "No PHP runtimes available",
+  "@websitesBatchPhpNoRuntimes": {
+    "description": "Shown when no PHP runtimes are available for batch switch"
   }
 }

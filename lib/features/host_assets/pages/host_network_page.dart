@@ -5,6 +5,7 @@ import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
 import 'package:onepanel_client/data/models/host_network_models.dart';
 import 'package:onepanel_client/features/host_assets/providers/host_network_provider.dart';
+import 'package:onepanel_client/shared/shell/widgets/server_aware_page_scaffold.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -33,29 +34,26 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spec = AdaptiveLayoutSpec.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     return Consumer<HostNetworkProvider>(
       builder: (context, provider, _) {
-        return Scaffold(
-          backgroundColor: scheme.surface,
-          appBar: AppBar(
-            title: const Text('主机网络'),
-            actions: <Widget>[
-              IconButton(
-                tooltip: '批量检测路由',
-                onPressed: provider.isCheckingRoutes || provider.routes.isEmpty
-                    ? null
-                    : () => _checkAllRoutes(provider),
-                icon: const Icon(Icons.network_check_outlined),
-              ),
-              IconButton(
-                tooltip: l10n.commonRefresh,
-                onPressed: provider.isLoading ? null : () => provider.load(),
-                icon: const Icon(Icons.refresh_outlined),
-              ),
-            ],
-          ),
+        return ServerAwarePageScaffold(
+          title: l10n.hostNetworkTitle,
+          onServerChanged: () => provider.load(),
+          actions: <Widget>[
+            IconButton(
+              tooltip: l10n.hostNetworkBatchCheck,
+              onPressed: provider.isCheckingRoutes || provider.routes.isEmpty
+                  ? null
+                  : () => _checkAllRoutes(provider),
+              icon: const Icon(Icons.network_check_outlined),
+            ),
+            IconButton(
+              tooltip: l10n.commonRefresh,
+              onPressed: provider.isLoading ? null : () => provider.load(),
+              icon: const Icon(Icons.refresh_outlined),
+            ),
+          ],
           body: AsyncStatePageBodyWidget(
             isLoading: provider.isLoading,
             isEmpty: provider.isEmpty,
@@ -89,17 +87,22 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
     BuildContext context,
     HostNetworkPersistence persistence,
   ) {
+    final l10n = context.l10n;
     final color = persistence.supported
         ? AppDesignTokens.success
         : AppDesignTokens.warning;
     final title = persistence.supported
-        ? '持久化配置可用${persistence.os.isNotEmpty ? '（${persistence.os}）' : ''}'
-        : '持久化配置受限';
+        ? (persistence.os.isNotEmpty
+            ? l10n.hostNetworkPersistenceSupported(persistence.os)
+            : l10n.hostNetworkPersistenceSupportedGeneric)
+        : l10n.hostNetworkPersistenceLimited;
     final detail = persistence.reason.isNotEmpty
         ? persistence.reason
-        : (persistence.supported ? '地址与路由变更可持久保存。' : '当前系统不支持持久保存网络变更。');
+        : (persistence.supported
+            ? l10n.hostNetworkPersistenceDetailSupported
+            : l10n.hostNetworkPersistenceDetailLimited);
     return SectionCard(
-      title: '持久化状态',
+      title: l10n.hostNetworkPersistenceTitle,
       padding: AppDesignTokens.cardPadding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +136,7 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     return SectionCard(
-      title: '网络接口 (${provider.interfaces.length})',
+      title: l10n.hostNetworkInterfacesTitle(provider.interfaces.length),
       padding: AppDesignTokens.cardPadding,
       child: provider.interfaces.isEmpty
           ? Text(l10n.commonEmpty)
@@ -183,7 +186,7 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
             ),
             const SizedBox(width: 4),
             IconButton(
-              tooltip: '添加地址到 ${iface.name}',
+              tooltip: l10n.hostNetworkAddAddress(iface.name),
               onPressed: provider.isMutating
                   ? null
                   : () => _showAddAddressDialog(provider, iface.name),
@@ -198,13 +201,27 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
         if (iface.addresses.isNotEmpty) ...<Widget>[
           const SizedBox(height: AppDesignTokens.spacingSm),
           for (final addr in iface.addresses)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(addr.address),
-              subtitle: Text('${addr.family} · ${addr.scope}'),
-              trailing: addr.editable
-                  ? IconButton(
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          addr.address,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        Text(
+                          '${addr.family} · ${addr.scope}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (addr.editable)
+                    IconButton(
                       tooltip: '${l10n.commonDelete} ${addr.address}',
                       onPressed: provider.isMutating
                           ? null
@@ -214,8 +231,9 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
                                 addr.address,
                               ),
                       icon: Icon(Icons.delete_outline, color: scheme.error),
-                    )
-                  : null,
+                    ),
+                ],
+              ),
             ),
         ],
       ],
@@ -229,7 +247,7 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     return SectionCard(
-      title: '路由表 (${provider.routes.length})',
+      title: l10n.hostNetworkRoutesTitle(provider.routes.length),
       padding: AppDesignTokens.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,7 +259,7 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
                   ? null
                   : () => _showAddRouteDialog(provider),
               icon: const Icon(Icons.add_outlined, size: 18),
-              label: const Text('添加路由'),
+              label: Text(l10n.hostNetworkAddRoute),
             ),
           ),
           const SizedBox(height: AppDesignTokens.spacingSm),
@@ -273,12 +291,12 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
     final checkLabel = check == null
         ? null
         : check.skipped
-            ? '已跳过'
+            ? l10n.hostNetworkSkipped
             : check.failed
-                ? '检测失败'
+                ? l10n.hostNetworkCheckFailed
                 : check.reachable
-                    ? '可达'
-                    : '不可达';
+                    ? l10n.hostNetworkReachable
+                    : l10n.hostNetworkUnreachable;
     final checkColor = check == null
         ? scheme.outline
         : check.reachable
@@ -286,53 +304,66 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
             : check.skipped
                 ? AppDesignTokens.warning
                 : scheme.error;
-    return ListTile(
-      dense: true,
-      contentPadding: EdgeInsets.zero,
-      title: Text('${route.destination} (${route.family})'),
-      subtitle: Column(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            '网关: ${route.gateway.isEmpty ? '-' : route.gateway}'
-            ' · 接口: ${route.interfaceName.isEmpty ? '-' : route.interfaceName}'
-            ' · Metric: ${route.metric}',
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  '${route.destination} (${route.family})',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                Text(
+                  '${l10n.hostNetworkGatewayLabel}: ${route.gateway.isEmpty ? '-' : route.gateway}'
+                  ' · ${l10n.hostNetworkInterfaceLabel}: ${route.interfaceName.isEmpty ? '-' : route.interfaceName}'
+                  ' · Metric: ${route.metric}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (checkLabel != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: StatusLabelWidget(
+                      label: check!.message.isNotEmpty
+                          ? '$checkLabel · ${check.message}'
+                          : checkLabel,
+                      color: checkColor,
+                      backgroundColor: checkColor.withValues(alpha: 0.12),
+                      radius: 999,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          if (checkLabel != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: StatusLabelWidget(
-                label: check!.message.isNotEmpty
-                    ? '$checkLabel · ${check.message}'
-                    : checkLabel,
-                color: checkColor,
-                backgroundColor: checkColor.withValues(alpha: 0.12),
-                radius: 999,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              IconButton(
+                tooltip: l10n.hostNetworkCheckRoute(route.destination),
+                onPressed: provider.isCheckingRoutes
+                    ? null
+                    : () => _checkSingleRoute(provider, route),
+                icon: const Icon(Icons.network_check_outlined),
               ),
-            ),
-        ],
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          IconButton(
-            tooltip: '检测路由 ${route.destination}',
-            onPressed: provider.isCheckingRoutes
-                ? null
-                : () => _checkSingleRoute(provider, route),
-            icon: const Icon(Icons.network_check_outlined),
+              if (route.editable &&
+                  !route.readOnly &&
+                  route.interfaceName.trim().isNotEmpty)
+                IconButton(
+                  tooltip: '${l10n.commonDelete} ${route.destination}',
+                  onPressed: provider.isMutating
+                      ? null
+                      : () => _confirmDeleteRoute(provider, route),
+                  icon: Icon(Icons.delete_outline, color: scheme.error),
+                ),
+            ],
           ),
-          if (route.editable &&
-              !route.readOnly &&
-              route.interfaceName.trim().isNotEmpty)
-            IconButton(
-              tooltip: '${l10n.commonDelete} ${route.destination}',
-              onPressed: provider.isMutating
-                  ? null
-                  : () => _confirmDeleteRoute(provider, route),
-              icon: Icon(Icons.delete_outline, color: scheme.error),
-            ),
         ],
       ),
     );
@@ -344,14 +375,17 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
   ) async {
     final result = await provider.checkRoute(route);
     if (!mounted) return;
+    final l10n = context.l10n;
     if (result == null) {
       SnackBarUtils.showError(
         context,
-        provider.errorMessage ?? '路由检测失败',
+        provider.errorMessage ?? l10n.hostNetworkCheckFailed,
       );
       return;
     }
-    final text = result.reachable ? '路由可达' : '路由不可达';
+    final text = result.reachable
+        ? l10n.hostNetworkReachable
+        : l10n.hostNetworkUnreachable;
     if (result.reachable) {
       SnackBarUtils.showSuccess(
         context,
@@ -368,10 +402,14 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
   Future<void> _checkAllRoutes(HostNetworkProvider provider) async {
     final ok = await provider.checkAllRoutes();
     if (!mounted) return;
+    final l10n = context.l10n;
     if (ok) {
-      SnackBarUtils.showSuccess(context, '批量检测完成');
+      SnackBarUtils.showSuccess(context, l10n.hostNetworkBatchCheckDone);
     } else {
-      SnackBarUtils.showError(context, provider.errorMessage ?? '批量检测失败');
+      SnackBarUtils.showError(
+        context,
+        provider.errorMessage ?? l10n.hostNetworkBatchCheckFailed,
+      );
     }
   }
 
@@ -386,13 +424,16 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
       final result = await showAdaptiveFormPanel<HostNetworkAddressChange>(
         context,
         builder: (dialogContext) => AppFormPanel(
-          title: '添加地址 · $interfaceName',
+          title: l10n.hostNetworkAddAddressTitle(interfaceName),
           confirmLabel: l10n.commonSave,
           onConfirm: () async {
             final address = addressController.text.trim();
             final confirmation = confirmController.text.trim();
             if (address.isEmpty || confirmation.isEmpty) {
-              SnackBarUtils.showInfo(dialogContext, '请填写 CIDR 地址和确认文本');
+              SnackBarUtils.showInfo(
+                dialogContext,
+                l10n.hostNetworkAddressRequired,
+              );
               return;
             }
             Navigator.of(dialogContext).pop(
@@ -408,15 +449,16 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
             children: <Widget>[
               TextField(
                 controller: addressController,
-                decoration: const InputDecoration(
-                  labelText: 'CIDR 地址（例如 192.0.2.10/24）',
+                decoration: InputDecoration(
+                  labelText: l10n.hostNetworkCidrLabel,
                 ),
               ),
               const SizedBox(height: AppDesignTokens.spacingMd),
               TextField(
                 controller: confirmController,
                 decoration: InputDecoration(
-                  labelText: '确认文本（输入 $interfaceName）',
+                  labelText:
+                      l10n.hostNetworkConfirmInterfaceLabel(interfaceName),
                 ),
               ),
             ],
@@ -449,7 +491,7 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
     final confirmed = await ConfirmActionSheetWidget.show(
       context,
       title: l10n.commonDelete,
-      message: '确认移除 $interfaceName 上的地址 $address？',
+      message: l10n.hostNetworkDeleteAddressConfirm(address, interfaceName),
       confirmLabel: l10n.commonDelete,
       isDestructive: true,
     );
@@ -487,7 +529,7 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
         context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setModalState) => AppFormPanel(
-            title: '添加路由',
+            title: l10n.hostNetworkAddRoute,
             confirmLabel: l10n.commonSave,
             onConfirm: () async {
               final destination = destController.text.trim();
@@ -498,14 +540,14 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
                   confirmation.isEmpty) {
                 SnackBarUtils.showInfo(
                   dialogContext,
-                  '请填写目标网段、网卡名称和确认文本',
+                  l10n.hostNetworkRouteRequired,
                 );
                 return;
               }
               if (confirmation != ifaceName) {
                 SnackBarUtils.showInfo(
                   dialogContext,
-                  '确认文本必须与网卡名称一致（$ifaceName）',
+                  l10n.hostNetworkRouteConfirmMismatch(ifaceName),
                 );
                 return;
               }
@@ -538,22 +580,22 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
                 const SizedBox(height: AppDesignTokens.spacingMd),
                 TextField(
                   controller: destController,
-                  decoration: const InputDecoration(
-                    labelText: '目标网段（例如 198.51.100.0/24）',
+                  decoration: InputDecoration(
+                    labelText: l10n.hostNetworkDestinationLabel,
                   ),
                 ),
                 const SizedBox(height: AppDesignTokens.spacingMd),
                 TextField(
                   controller: gatewayController,
-                  decoration: const InputDecoration(
-                    labelText: '网关地址（可选）',
+                  decoration: InputDecoration(
+                    labelText: l10n.hostNetworkGatewayLabel,
                   ),
                 ),
                 const SizedBox(height: AppDesignTokens.spacingMd),
                 TextField(
                   controller: ifaceController,
-                  decoration: const InputDecoration(
-                    labelText: '网卡名称',
+                  decoration: InputDecoration(
+                    labelText: l10n.hostNetworkInterfaceLabel,
                   ),
                   onChanged: (_) => setModalState(() {}),
                 ),
@@ -570,8 +612,10 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
                   controller: confirmController,
                   decoration: InputDecoration(
                     labelText: ifaceController.text.trim().isNotEmpty
-                        ? '确认文本（输入 ${ifaceController.text.trim()}）'
-                        : '确认文本（须与网卡名称一致）',
+                        ? l10n.hostNetworkConfirmInterfaceLabel(
+                            ifaceController.text.trim(),
+                          )
+                        : l10n.hostNetworkConfirmInterfaceGenericLabel,
                   ),
                 ),
               ],
@@ -606,13 +650,16 @@ class _HostNetworkPageState extends State<HostNetworkPage> {
     final l10n = context.l10n;
     final ifaceName = route.interfaceName.trim();
     if (ifaceName.isEmpty) {
-      SnackBarUtils.showError(context, '当前路由缺少网卡名称，无法确认移除');
+      SnackBarUtils.showError(
+        context,
+        l10n.hostNetworkDeleteRouteMissingIface,
+      );
       return;
     }
     final confirmed = await ConfirmActionSheetWidget.show(
       context,
       title: l10n.commonDelete,
-      message: '确认移除 $ifaceName 上的路由 ${route.destination}？',
+      message: l10n.hostNetworkDeleteRouteConfirm(route.destination, ifaceName),
       confirmLabel: l10n.commonDelete,
       isDestructive: true,
     );

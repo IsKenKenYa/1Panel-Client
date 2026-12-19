@@ -76,6 +76,11 @@ class _HostAssetsPageState extends State<HostAssetsPage>
                 tooltip: l10n.commonDelete,
               ),
             IconButton(
+              onPressed: () => Navigator.pushNamed(context, AppRoutes.hostNetwork),
+              icon: const Icon(Icons.lan_outlined),
+              tooltip: l10n.hostNetworkTitle,
+            ),
+            IconButton(
               onPressed: () => _pickGroupFilter(provider),
               icon: const Icon(Icons.folder_outlined),
               tooltip: l10n.hostAssetsGroupFilterAction,

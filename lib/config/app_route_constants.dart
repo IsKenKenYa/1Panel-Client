@@ -178,5 +178,7 @@ class AppRoutes {
   static const String toolboxSupervisor = '/toolbox/supervisor';
   // Host diagnostics & AI agent plugins (V2 new)
   static const String hostDiagnostics = '/hosts/diagnostics';
+  static const String hostNetwork = '/hosts/network';
+  static const String websiteDnsRecords = '/websites/dns/records';
   static const String aiAgentPlugins = '/ai/agents/plugins';
 }

@@ -324,10 +324,9 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
     DatabaseUsersProvider provider,
     PostgresqlUser user,
   ) async {
-    final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final password = await showAppTextInputDialog(
       context,
-      title: isZh ? '保存密码到面板' : 'Save Password Locally',
+      title: context.l10n.databasePgUserSavePasswordTitle,
       labelText: context.l10n.databasePasswordLabel,
       obscureText: true,
       trim: false,
@@ -351,11 +350,10 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
     DatabaseUsersProvider provider,
     PostgresqlUser user,
   ) async {
-    final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final dbName = await showAppTextInputDialog(
       context,
-      title: isZh ? '绑定数据库' : 'Grant Database',
-      labelText: isZh ? '数据库名' : 'Database Name',
+      title: context.l10n.databasePgUserGrantDatabase,
+      labelText: context.l10n.databasePgUserDatabaseNameLabel,
       initialValue: widget.item.name,
     );
     if (dbName == null || dbName.trim().isEmpty || !context.mounted) return;
@@ -380,7 +378,7 @@ class _DatabaseUsersPageViewState extends State<_DatabaseUsersPageView> {
     final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final confirmed = await ConfirmActionSheetWidget.show(
       context,
-      title: isZh ? '撤销授权' : 'Revoke Grant',
+      title: context.l10n.databasePgUserRevokeGrantTitle,
       message: isZh
           ? '确认撤销用户 ${user.username} 对数据库 $dbName 的授权吗？'
           : 'Revoke user ${user.username} access to database $dbName?',

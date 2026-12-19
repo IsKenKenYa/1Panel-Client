@@ -27546,6 +27546,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clean SSH login logs'**
   String get sshLogsClean;
+
+  /// Title of host network management page
+  ///
+  /// In en, this message translates to:
+  /// **'Host Network'**
+  String get hostNetworkTitle;
+
+  /// Section title for network persistence support
+  ///
+  /// In en, this message translates to:
+  /// **'Persistence Status'**
+  String get hostNetworkPersistenceTitle;
+
+  /// Shown when network persistence is supported with OS name
+  ///
+  /// In en, this message translates to:
+  /// **'Persistence available ({os})'**
+  String hostNetworkPersistenceSupported(String os);
+
+  /// Shown when network persistence is supported without OS name
+  ///
+  /// In en, this message translates to:
+  /// **'Persistence available'**
+  String get hostNetworkPersistenceSupportedGeneric;
+
+  /// Shown when network persistence is unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Persistence limited'**
+  String get hostNetworkPersistenceLimited;
+
+  /// Detail text when network persistence is available
+  ///
+  /// In en, this message translates to:
+  /// **'Address and route changes can be saved persistently.'**
+  String get hostNetworkPersistenceDetailSupported;
+
+  /// Detail text when network persistence is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Current system does not support persistent network changes.'**
+  String get hostNetworkPersistenceDetailLimited;
+
+  /// Section title showing network interface count
+  ///
+  /// In en, this message translates to:
+  /// **'Interfaces ({count})'**
+  String hostNetworkInterfacesTitle(int count);
+
+  /// Section title showing network route count
+  ///
+  /// In en, this message translates to:
+  /// **'Routes ({count})'**
+  String hostNetworkRoutesTitle(int count);
+
+  /// Tooltip to add address to interface
+  ///
+  /// In en, this message translates to:
+  /// **'Add address to {name}'**
+  String hostNetworkAddAddress(String name);
+
+  /// Dialog title for adding an address
+  ///
+  /// In en, this message translates to:
+  /// **'Add Address · {name}'**
+  String hostNetworkAddAddressTitle(String name);
+
+  /// Input label for CIDR address
+  ///
+  /// In en, this message translates to:
+  /// **'CIDR address (e.g. 192.0.2.10/24)'**
+  String get hostNetworkCidrLabel;
+
+  /// Input label for interface confirmation text
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation text (enter {name})'**
+  String hostNetworkConfirmInterfaceLabel(String name);
+
+  /// Input label when interface name is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation text (must match interface)'**
+  String get hostNetworkConfirmInterfaceGenericLabel;
+
+  /// Validation message for add address form
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter CIDR address and confirmation text'**
+  String get hostNetworkAddressRequired;
+
+  /// Confirmation message for deleting an address
+  ///
+  /// In en, this message translates to:
+  /// **'Remove address {address} from {name}?'**
+  String hostNetworkDeleteAddressConfirm(String address, String name);
+
+  /// Button and dialog title to add a route
+  ///
+  /// In en, this message translates to:
+  /// **'Add Route'**
+  String get hostNetworkAddRoute;
+
+  /// Input label for route destination
+  ///
+  /// In en, this message translates to:
+  /// **'Destination (e.g. 198.51.100.0/24)'**
+  String get hostNetworkDestinationLabel;
+
+  /// Input label for route gateway
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway (optional)'**
+  String get hostNetworkGatewayLabel;
+
+  /// Input label for route interface
+  ///
+  /// In en, this message translates to:
+  /// **'Interface'**
+  String get hostNetworkInterfaceLabel;
+
+  /// Validation message for add route form
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter destination, interface, and confirmation text'**
+  String get hostNetworkRouteRequired;
+
+  /// Validation message when confirmation does not match interface
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation text must match interface ({name})'**
+  String hostNetworkRouteConfirmMismatch(String name);
+
+  /// Confirmation message for deleting a route
+  ///
+  /// In en, this message translates to:
+  /// **'Remove route {destination} on {name}?'**
+  String hostNetworkDeleteRouteConfirm(String destination, String name);
+
+  /// Error shown when deleting a route without an interface name
+  ///
+  /// In en, this message translates to:
+  /// **'Current route has no interface name and cannot be confirmed for removal'**
+  String get hostNetworkDeleteRouteMissingIface;
+
+  /// Tooltip for checking single route reachability
+  ///
+  /// In en, this message translates to:
+  /// **'Check route {destination}'**
+  String hostNetworkCheckRoute(String destination);
+
+  /// Tooltip for checking all routes
+  ///
+  /// In en, this message translates to:
+  /// **'Batch check routes'**
+  String get hostNetworkBatchCheck;
+
+  /// Success message after batch route check
+  ///
+  /// In en, this message translates to:
+  /// **'Batch check completed'**
+  String get hostNetworkBatchCheckDone;
+
+  /// Error message when batch route check fails
+  ///
+  /// In en, this message translates to:
+  /// **'Batch check failed'**
+  String get hostNetworkBatchCheckFailed;
+
+  /// Error message when single route check fails
+  ///
+  /// In en, this message translates to:
+  /// **'Route check failed'**
+  String get hostNetworkCheckFailed;
+
+  /// Badge label when route is reachable
+  ///
+  /// In en, this message translates to:
+  /// **'Reachable'**
+  String get hostNetworkReachable;
+
+  /// Badge label when route is unreachable
+  ///
+  /// In en, this message translates to:
+  /// **'Unreachable'**
+  String get hostNetworkUnreachable;
+
+  /// Badge label when route check is skipped
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get hostNetworkSkipped;
+
+  /// Segmented button label for passwordless SSH auth mode
+  ///
+  /// In en, this message translates to:
+  /// **'Passwordless'**
+  String get hostAssetsPasswordlessMode;
+
+  /// Switch label for configurePasswordless option
+  ///
+  /// In en, this message translates to:
+  /// **'Configure passwordless SSH automatically'**
+  String get hostAssetsConfigurePasswordless;
+
+  /// Chip label for protected PostgreSQL user
+  ///
+  /// In en, this message translates to:
+  /// **'Protected'**
+  String get databasePgUserProtected;
+
+  /// Menu item to save PostgreSQL password locally
+  ///
+  /// In en, this message translates to:
+  /// **'Save Password'**
+  String get databasePgUserSavePassword;
+
+  /// Dialog title to save PostgreSQL password locally
+  ///
+  /// In en, this message translates to:
+  /// **'Save Password Locally'**
+  String get databasePgUserSavePasswordTitle;
+
+  /// Menu item and dialog title to grant a PostgreSQL database
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Database'**
+  String get databasePgUserGrantDatabase;
+
+  /// Input label for PostgreSQL database name
+  ///
+  /// In en, this message translates to:
+  /// **'Database Name'**
+  String get databasePgUserDatabaseNameLabel;
+
+  /// Action label to revoke PostgreSQL database grant
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get databasePgUserRevokeGrant;
+
+  /// Dialog title to revoke PostgreSQL database grant
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Grant'**
+  String get databasePgUserRevokeGrantTitle;
+
+  /// Title and tooltip for website DNS records page
+  ///
+  /// In en, this message translates to:
+  /// **'DNS Records'**
+  String get websiteDnsRecordsTitle;
+
+  /// Message when no DNS zones exist
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS zones available'**
+  String get websiteDnsRecordsEmptyZones;
+
+  /// Dropdown label for DNS zone
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get websiteDnsRecordsZoneLabel;
+
+  /// Empty state title for DNS records list
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS records'**
+  String get websiteDnsRecordsEmpty;
+
+  /// Label for proxied DNS record
+  ///
+  /// In en, this message translates to:
+  /// **'Proxied'**
+  String get websiteDnsRecordsProxied;
+
+  /// Chip label for read-only DNS record
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get websiteDnsRecordsReadOnly;
+
+  /// Dialog title for creating a DNS record
+  ///
+  /// In en, this message translates to:
+  /// **'Create DNS Record'**
+  String get websiteDnsRecordsCreateTitle;
+
+  /// Dialog title for editing a DNS record
+  ///
+  /// In en, this message translates to:
+  /// **'Edit DNS Record'**
+  String get websiteDnsRecordsEditTitle;
+
+  /// Field label for DNS record type
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get websiteDnsRecordsTypeLabel;
+
+  /// Field label for DNS record host
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get websiteDnsRecordsHostLabel;
+
+  /// Field label for DNS record value
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get websiteDnsRecordsValueLabel;
+
+  /// Hint text for DNS record TTL input
+  ///
+  /// In en, this message translates to:
+  /// **'Default if empty'**
+  String get websiteDnsRecordsTtlHint;
+
+  /// Field label for MX record priority
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get websiteDnsRecordsPriorityLabel;
+
+  /// Tooltip for website list sort menu
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get websitesSortByLabel;
+
+  /// Sort option for website creation date
+  ///
+  /// In en, this message translates to:
+  /// **'Created At'**
+  String get websitesSortCreatedAt;
+
+  /// Sort option for custom website order
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Order'**
+  String get websitesSortCustomOrder;
+
+  /// Sort option for website primary domain
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Domain'**
+  String get websitesSortPrimaryDomain;
+
+  /// Sort option for website type
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get websitesSortType;
+
+  /// Sort option for website status
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get websitesSortStatus;
+
+  /// Sort option for website expire date
+  ///
+  /// In en, this message translates to:
+  /// **'Expire Date'**
+  String get websitesSortExpireDate;
+
+  /// Action to pin a website to the top
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get websitesActionPin;
+
+  /// Action to unpin a website
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get websitesActionUnpin;
+
+  /// Action to move a website up in custom sort order
+  ///
+  /// In en, this message translates to:
+  /// **'Move Up'**
+  String get websitesActionMoveUp;
+
+  /// Action to move a website down in custom sort order
+  ///
+  /// In en, this message translates to:
+  /// **'Move Down'**
+  String get websitesActionMoveDown;
+
+  /// Button label for batch switching PHP version
+  ///
+  /// In en, this message translates to:
+  /// **'Switch PHP'**
+  String get websitesBatchSwitchPhp;
+
+  /// Dialog title for batch switching PHP version
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Switch PHP Version'**
+  String get websitesBatchSwitchPhpTitle;
+
+  /// Dropdown label for target PHP runtime
+  ///
+  /// In en, this message translates to:
+  /// **'Target PHP Runtime'**
+  String get websitesBatchPhpRuntimeLabel;
+
+  /// Switch label to create index.php for static sites
+  ///
+  /// In en, this message translates to:
+  /// **'Create index.php for static sites'**
+  String get websitesBatchPhpCreateIndex;
+
+  /// Shown when no PHP runtimes are available for batch switch
+  ///
+  /// In en, this message translates to:
+  /// **'No PHP runtimes available'**
+  String get websitesBatchPhpNoRuntimes;
 }
 
 class _AppLocalizationsDelegate

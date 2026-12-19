@@ -51,7 +51,6 @@ class WebsitesListControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isZh = Localizations.localeOf(context).languageCode == 'zh';
     return SectionCard(
       padding: AppDesignTokens.cardPadding,
       child: Column(
@@ -139,33 +138,33 @@ class WebsitesListControls extends StatelessWidget {
                 )
               else if (onOrderByChanged != null)
                 PopupMenuButton<String>(
-                  tooltip: isZh ? '排序方式' : 'Sort by',
+                  tooltip: l10n.websitesSortByLabel,
                   initialValue: orderBy,
                   onSelected: onOrderByChanged,
                   itemBuilder: (_) => [
                     PopupMenuItem(
                       value: 'createdAt',
-                      child: Text(isZh ? '创建时间' : 'Created At'),
+                      child: Text(l10n.websitesSortCreatedAt),
                     ),
                     PopupMenuItem(
                       value: 'sort_order',
-                      child: Text(isZh ? '自定义排序' : 'Custom Order'),
+                      child: Text(l10n.websitesSortCustomOrder),
                     ),
                     PopupMenuItem(
                       value: 'primary_domain',
-                      child: Text(isZh ? '主域名' : 'Primary Domain'),
+                      child: Text(l10n.websitesSortPrimaryDomain),
                     ),
                     PopupMenuItem(
                       value: 'type',
-                      child: Text(isZh ? '类型' : 'Type'),
+                      child: Text(l10n.websitesSortType),
                     ),
                     PopupMenuItem(
                       value: 'status',
-                      child: Text(isZh ? '状态' : 'Status'),
+                      child: Text(l10n.websitesSortStatus),
                     ),
                     PopupMenuItem(
                       value: 'expire_date',
-                      child: Text(isZh ? '到期时间' : 'Expire Date'),
+                      child: Text(l10n.websitesSortExpireDate),
                     ),
                   ],
                   child: ConstrainedBox(
@@ -184,12 +183,12 @@ class WebsitesListControls extends StatelessWidget {
                           const SizedBox(width: AppDesignTokens.spacingXs),
                           Text(
                             switch (orderBy) {
-                              'sort_order' => isZh ? '自定义排序' : 'Custom Order',
-                              'primary_domain' => isZh ? '主域名' : 'Domain',
-                              'type' => isZh ? '类型' : 'Type',
-                              'status' => isZh ? '状态' : 'Status',
-                              'expire_date' => isZh ? '到期时间' : 'Expire Date',
-                              _ => isZh ? '创建时间' : 'Created At',
+                              'sort_order' => l10n.websitesSortCustomOrder,
+                              'primary_domain' => l10n.websitesSortPrimaryDomain,
+                              'type' => l10n.websitesSortType,
+                              'status' => l10n.websitesSortStatus,
+                              'expire_date' => l10n.websitesSortExpireDate,
+                              _ => l10n.websitesSortCreatedAt,
                             },
                             style: Theme.of(context).textTheme.labelLarge,
                           ),
@@ -240,7 +239,7 @@ class WebsitesListControls extends StatelessWidget {
                 if (onBatchChangePhp != null)
                   TextButton(
                     onPressed: onBatchChangePhp,
-                    child: Text(isZh ? '切换 PHP' : 'Switch PHP'),
+                    child: Text(l10n.websitesBatchSwitchPhp),
                   ),
                 TextButton(
                   onPressed: onBatchDelete,

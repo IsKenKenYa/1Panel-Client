@@ -31,7 +31,6 @@ class DatabasePgUserListCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final scheme = Theme.of(context).colorScheme;
 
     return SectionCard(
@@ -91,7 +90,6 @@ class DatabasePgUserListCardWidget extends StatelessWidget {
                                       label: Text(
                                         l10n.databaseUserSuperUserLabel,
                                       ),
-                                      visualDensity: VisualDensity.compact,
                                     ),
                                   ),
                                 if (user.protected)
@@ -100,8 +98,7 @@ class DatabasePgUserListCardWidget extends StatelessWidget {
                                       left: AppDesignTokens.spacingXs,
                                     ),
                                     child: Chip(
-                                      label: Text(isZh ? '受保护' : 'Protected'),
-                                      visualDensity: VisualDensity.compact,
+                                      label: Text(l10n.databasePgUserProtected),
                                     ),
                                   ),
                                 if (!user.protected)
@@ -137,14 +134,14 @@ class DatabasePgUserListCardWidget extends StatelessWidget {
                                       PopupMenuItem(
                                         value: 'savePassword',
                                         child: Text(
-                                          isZh ? '保存密码' : 'Save Password',
+                                          l10n.databasePgUserSavePassword,
                                         ),
                                       ),
                                       if (!user.superUser)
                                         PopupMenuItem(
                                           value: 'grant',
                                           child: Text(
-                                            isZh ? '绑定数据库' : 'Grant Database',
+                                            l10n.databasePgUserGrantDatabase,
                                           ),
                                         ),
                                       PopupMenuItem(
@@ -194,7 +191,7 @@ class DatabasePgUserListCardWidget extends StatelessWidget {
                                               ? null
                                               : () => onRevoke(user, dbName),
                                       deleteButtonTooltipMessage:
-                                          isZh ? '撤销授权' : 'Revoke',
+                                          l10n.databasePgUserRevokeGrant,
                                     ),
                                 ],
                               ),

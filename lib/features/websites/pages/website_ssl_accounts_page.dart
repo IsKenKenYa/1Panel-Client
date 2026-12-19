@@ -395,11 +395,7 @@ class _DnsAccountTab extends StatelessWidget {
                                         ),
                                       ),
                               icon: const Icon(Icons.list_alt_outlined),
-                              tooltip: Localizations.localeOf(context)
-                                          .languageCode ==
-                                      'zh'
-                                  ? '解析记录'
-                                  : 'DNS Records',
+                              tooltip: l10n.websiteDnsRecordsTitle,
                             ),
                             IconButton(
                               onPressed: provider.isOperating || id == null

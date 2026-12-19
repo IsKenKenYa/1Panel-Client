@@ -25,6 +25,17 @@ class AgentHermesChatSessionItem {
       lastActive: json['lastActive'] as String? ?? '',
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'title': title,
+      'model': model,
+      'messageCount': messageCount,
+      'startedAt': startedAt,
+      'lastActive': lastActive,
+    };
+  }
 }
 
 class AgentHermesChatSessionRenameReq {

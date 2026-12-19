@@ -182,9 +182,15 @@ class _StubCronjobV2Api extends CronjobV2Api {
   }
 
   @override
-  Future<Response<void>> importCronjobs(CronjobImportRequest request) async {
+  Future<Response<CronjobImportResult>> importCronjobs(
+    CronjobImportRequest request,
+  ) async {
     writes++;
-    return _voidResponse('/cronjobs/import');
+    return Response<CronjobImportResult>(
+      data: const CronjobImportResult(),
+      statusCode: 200,
+      requestOptions: RequestOptions(path: '/cronjobs/import'),
+    );
   }
 
   Response<void> _voidResponse(String path) {

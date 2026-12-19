@@ -64,7 +64,7 @@ class _WebsiteDnsRecordsBody extends StatelessWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        title: Text(isZh ? 'DNS 解析记录' : 'DNS Records'),
+        title: Text(l10n.websiteDnsRecordsTitle),
         actions: [
           IconButton(
             tooltip: l10n.commonRefresh,
@@ -123,14 +123,14 @@ class _WebsiteDnsRecordsBody extends StatelessWidget {
                           ),
                           const SizedBox(height: AppDesignTokens.spacingSm),
                           if (state.zones.isEmpty)
-                            Text(isZh ? '暂无可用域名区域' : 'No DNS zones available')
+                            Text(l10n.websiteDnsRecordsEmptyZones)
                           else
                             DropdownButtonFormField<String>(
                               key: ValueKey<String?>(state.selectedZone?.id),
                               initialValue: state.selectedZone?.id,
                               isExpanded: true,
                               decoration: InputDecoration(
-                                labelText: isZh ? '域名区域' : 'Zone',
+                                labelText: l10n.websiteDnsRecordsZoneLabel,
                               ),
                               items: [
                                 for (final zone in state.zones)
@@ -158,7 +158,7 @@ class _WebsiteDnsRecordsBody extends StatelessWidget {
                           : state.records.isEmpty
                               ? ModuleEmptyStateWidget(
                                   icon: Icons.dns_outlined,
-                                  title: isZh ? '暂无解析记录' : 'No DNS records',
+                                  title: l10n.websiteDnsRecordsEmpty,
                                 )
                               : ListView.separated(
                                   itemCount: state.records.length,
@@ -303,7 +303,7 @@ class _DnsRecordCard extends StatelessWidget {
       record.value,
       if (!record.alias) 'TTL ${record.ttl}',
       if (record.type == 'MX') 'MX ${record.priority}',
-      if (showProxied && record.proxied) isZh ? '代理已开启' : 'Proxied',
+      if (showProxied && record.proxied) l10n.websiteDnsRecordsProxied,
       if (record.line?.isNotEmpty == true) record.line!,
       if (record.remark.isNotEmpty) record.remark,
     ];
@@ -321,8 +321,7 @@ class _DnsRecordCard extends StatelessWidget {
         children: [
           if (record.readOnly)
             Chip(
-              label: Text(isZh ? '只读' : 'Read-only'),
-              visualDensity: VisualDensity.compact,
+              label: Text(l10n.websiteDnsRecordsReadOnly),
             ),
           if (onEdit != null)
             IconButton(
@@ -429,12 +428,11 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isZh = widget.isZh;
     final types = <String>{..._recordTypes, _type}.toList(growable: false);
     return AppFormPanel(
       title: widget.existing == null
-          ? (isZh ? '创建解析记录' : 'Create DNS Record')
-          : (isZh ? '编辑解析记录' : 'Edit DNS Record'),
+          ? l10n.websiteDnsRecordsCreateTitle
+          : l10n.websiteDnsRecordsEditTitle,
       onConfirm: () async {
         final value = _valueController.text.trim();
         if (value.isEmpty) return;
@@ -466,7 +464,8 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
         children: [
           DropdownButtonFormField<String>(
             initialValue: _type,
-            decoration: InputDecoration(labelText: isZh ? '记录类型' : 'Type'),
+            decoration:
+                InputDecoration(labelText: l10n.websiteDnsRecordsTypeLabel),
             items: [
               for (final type in types)
                 DropdownMenuItem<String>(value: type, child: Text(type)),
@@ -479,7 +478,7 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
           TextField(
             controller: _nameController,
             decoration: InputDecoration(
-              labelText: isZh ? '主机记录' : 'Host',
+              labelText: l10n.websiteDnsRecordsHostLabel,
               hintText: '@',
             ),
           ),
@@ -487,7 +486,7 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
           TextField(
             controller: _valueController,
             decoration: InputDecoration(
-              labelText: isZh ? '记录值' : 'Value',
+              labelText: l10n.websiteDnsRecordsValueLabel,
             ),
           ),
           const SizedBox(height: AppDesignTokens.spacingSm),
@@ -496,7 +495,7 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: 'TTL',
-              hintText: isZh ? '留空使用默认' : 'Default if empty',
+              hintText: l10n.websiteDnsRecordsTtlHint,
             ),
           ),
           if (_type == 'MX') ...[
@@ -505,7 +504,7 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
               controller: _priorityController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: isZh ? '优先级' : 'Priority',
+                labelText: l10n.websiteDnsRecordsPriorityLabel,
               ),
             ),
           ],
@@ -513,7 +512,7 @@ class _DnsRecordFormDialogState extends State<_DnsRecordFormDialog> {
             const SizedBox(height: AppDesignTokens.spacingSm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(isZh ? 'CloudFlare 代理' : 'Proxied'),
+              title: Text(l10n.websiteDnsRecordsProxied),
               value: _proxied,
               onChanged: (value) => setState(() => _proxied = value),
             ),

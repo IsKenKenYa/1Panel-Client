@@ -243,6 +243,34 @@ class NativeChannelHarmonyCompute {
       case 'operateNativeAgentPlugin':
         await (await AIRepository().getApi()).operateAgentPlugin(fields);
         break;
+      case 'getNativeAgentChannels':
+        return _listNativeAgentChannels(fields['agentId'] as int);
+      case 'approveNativeAgentChannelPairing':
+        await AgentsRepository().approveChannelPairing(
+          agentId: fields['agentId'] as int,
+          type: (fields['channelType'] ?? fields['type']) as String,
+          pairingCode: (fields['code'] ?? fields['pairingCode']) as String,
+          accountId: fields['accountId'] as String?,
+        );
+        break;
+      case 'getNativeHermesSessions':
+        return (await AgentsRepository()
+                .listHermesChatSessions(fields['agentId'] as int))
+            .map((item) => item.toJson())
+            .toList();
+      case 'renameNativeHermesSession':
+        await AgentsRepository().renameHermesChatSession(
+          fields['agentId'] as int,
+          fields['id'] as String,
+          fields['title'] as String,
+        );
+        break;
+      case 'deleteNativeHermesSession':
+        await AgentsRepository().deleteHermesChatSession(
+          fields['agentId'] as int,
+          fields['id'] as String,
+        );
+        break;
       case 'getNativeModelDownloadInfo':
         final repository = ModelDownloaderRepository();
         final repo = fields['repoID'] as String;
@@ -268,6 +296,73 @@ class NativeChannelHarmonyCompute {
         throw ArgumentError.value(method, 'method');
     }
     return <String, dynamic>{'success': true};
+  }
+
+  static Future<List<Map<String, dynamic>>> _listNativeAgentChannels(
+    int agentId,
+  ) async {
+    final agents = AgentsRepository();
+    final channels = <Map<String, dynamic>>[];
+
+    final feishu = await agents.getFeishuConfig(agentId);
+    channels.add(<String, dynamic>{
+      'type': 'feishu',
+      'enabled': feishu.enabled,
+      'dmPolicy': '',
+      'accountId': feishu.bots.isNotEmpty ? feishu.bots.first.accountId : '',
+    });
+
+    final telegram = await agents.getTelegramConfig(agentId);
+    channels.add(<String, dynamic>{
+      'type': 'telegram',
+      'enabled': telegram.enabled,
+      'dmPolicy': telegram.dmPolicy,
+      'accountId':
+          telegram.bots.isNotEmpty ? telegram.bots.first.accountId : '',
+    });
+
+    final discord = await agents.getDiscordConfig(agentId);
+    channels.add(<String, dynamic>{
+      'type': 'discord',
+      'enabled': discord.enabled,
+      'dmPolicy': discord.dmPolicy,
+      'accountId': discord.bots.isNotEmpty ? discord.bots.first.accountId : '',
+    });
+
+    final wecom = await agents.getWecomConfig(agentId);
+    channels.add(<String, dynamic>{
+      'type': 'wecom',
+      'enabled': wecom.enabled,
+      'dmPolicy': wecom.dmPolicy,
+      'accountId': wecom.botId,
+    });
+
+    final dingtalk = await agents.getDingTalkConfig(agentId);
+    channels.add(<String, dynamic>{
+      'type': 'dingtalk',
+      'enabled': dingtalk.enabled,
+      'dmPolicy': dingtalk.dmPolicy,
+      'accountId':
+          dingtalk.bots.isNotEmpty ? dingtalk.bots.first.accountId : '',
+    });
+
+    final qqbot = await agents.getQQBotConfig(agentId);
+    channels.add(<String, dynamic>{
+      'type': 'qqbot',
+      'enabled': qqbot.enabled,
+      'dmPolicy': qqbot.dmPolicy,
+      'accountId': qqbot.bots.isNotEmpty ? qqbot.bots.first.accountId : '',
+    });
+
+    final weixinEnabled = await agents.getWeixinChannelEnabled(agentId);
+    channels.add(<String, dynamic>{
+      'type': 'weixin',
+      'enabled': weixinEnabled,
+      'dmPolicy': '',
+      'accountId': '',
+    });
+
+    return channels;
   }
 
   static Future<Map<String, dynamic>> _importIso(

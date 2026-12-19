@@ -375,7 +375,24 @@ class HostNetworkRouteChange extends Equatable {
   Map<String, dynamic> toJson() {
     validate();
     return <String, dynamic>{
-      ...route.toJson(),
+      'editable': route.editable,
+      'reason': route.reason,
+      'source': route.source,
+      'destination': route.destination,
+      if (route.gateway.isNotEmpty) 'gateway': route.gateway,
+      if (route.interfaceName.isNotEmpty) 'interface': route.interfaceName,
+      'metric': route.metric,
+      'table': route.table,
+      'protocol': route.protocol,
+      'scope': route.scope,
+      'family': route.family,
+      'readOnly': route.readOnly,
+      if (route.nextHops.isNotEmpty)
+        'nextHops': route.nextHops
+            .map((HostNetworkRouteNextHop item) => item.toJson())
+            .toList(),
+      'managed': route.managed,
+      'applied': route.applied,
       if (previous != null) 'previous': previous!.toJson(),
       'confirmation': confirmation.trim(),
     };

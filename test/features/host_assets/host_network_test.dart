@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:onepanel_client/api/v2/host_network_v2.dart';
+import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/core/network/dio_client.dart';
 import 'package:onepanel_client/data/models/host_network_models.dart';
 import 'package:onepanel_client/data/repositories/host_network_repository.dart';
@@ -10,9 +11,28 @@ import 'package:onepanel_client/features/host_assets/pages/host_network_page.dar
 import 'package:onepanel_client/features/host_assets/providers/host_network_provider.dart';
 import 'package:onepanel_client/features/host_assets/services/host_network_service.dart';
 import 'package:onepanel_client/l10n/generated/app_localizations.dart';
+import 'package:onepanel_client/shared/shell/controllers/current_server_controller.dart';
 import 'package:provider/provider.dart';
 
 class _MockDioClient extends Mock implements DioClient {}
+
+class _FakeCurrentServerController extends CurrentServerController {
+  final ApiConfig _config = ApiConfig(
+    id: 'server-1',
+    name: 'Test Server',
+    url: 'https://example.test',
+    apiKey: 'TEST_TOKEN',
+  );
+
+  @override
+  bool get hasServer => true;
+
+  @override
+  ApiConfig? get currentServer => _config;
+
+  @override
+  String? get currentServerId => _config.id;
+}
 
 class _FakeHostNetworkRepository extends HostNetworkRepository {
   _FakeHostNetworkRepository({required this.overview});
@@ -242,8 +262,15 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('zh'),
-          home: ChangeNotifierProvider<HostNetworkProvider>.value(
-            value: provider,
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<CurrentServerController>(
+                create: (_) => _FakeCurrentServerController(),
+              ),
+              ChangeNotifierProvider<HostNetworkProvider>.value(
+                value: provider,
+              ),
+            ],
             child: const HostNetworkPage(),
           ),
         ),
@@ -276,8 +303,15 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('zh'),
-          home: ChangeNotifierProvider<HostNetworkProvider>.value(
-            value: provider,
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<CurrentServerController>(
+                create: (_) => _FakeCurrentServerController(),
+              ),
+              ChangeNotifierProvider<HostNetworkProvider>.value(
+                value: provider,
+              ),
+            ],
             child: const HostNetworkPage(),
           ),
         ),

@@ -10,6 +10,7 @@ import 'package:onepanel_client/features/websites/pages/website_auth_basic_page.
 import 'package:onepanel_client/features/websites/pages/website_certificate_detail_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_config_center_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_create_flow_page.dart';
+import 'package:onepanel_client/features/websites/pages/website_dns_records_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_https_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_load_balancer_page.dart';
 import 'package:onepanel_client/features/websites/pages/website_log_page.dart';
@@ -160,6 +161,22 @@ Map<String, RouteEntry> buildWebsitesRouteEntries() {
           return const NotFoundPage();
         }
         return WebsiteCertificateDetailPage(certificateId: certificateId);
+      },
+    ),
+    AppRoutes.websiteDnsRecords: shellAwareModuleEntry(
+      routeName: AppRoutes.websiteDnsRecords,
+      defaultBuilder: (_, settings) {
+        final arg =
+            readRouteArg<Map<String, dynamic>>(settings.arguments) ?? const {};
+        final accountId = arg['accountId'] as int?;
+        if (accountId == null) {
+          return const NotFoundPage();
+        }
+        return WebsiteDnsRecordsPage(
+          accountId: accountId,
+          accountName: arg['accountName']?.toString() ?? '',
+          accountType: arg['accountType']?.toString() ?? '',
+        );
       },
     ),
     AppRoutes.websiteTemplates: shellAwareModuleEntry(
