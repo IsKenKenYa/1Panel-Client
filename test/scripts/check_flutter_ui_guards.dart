@@ -1,7 +1,5 @@
 import 'dart:io';
 
-const int _maxCodeLines = 1500;
-
 const List<String> _allLibRoots = <String>['lib'];
 const List<String> _apiIsolationRoots = <String>[
   'lib/features',
@@ -32,8 +30,6 @@ const Set<String> _snackBarPrimitivePaths = <String>{
 const Set<String> _legacyRawDialogFiles = <String>{};
 
 const Set<String> _legacyRawScaffoldMessengerFiles = <String>{};
-
-const Set<String> _legacyOversizedFiles = <String>{};
 
 const Set<String> _legacyDirectApiImportFiles = <String>{};
 
@@ -104,13 +100,6 @@ void main() {
     final path = file.path.replaceAll('\\', '/');
     existingLibFiles.add(path);
     final lines = file.readAsLinesSync();
-    final codeLoc = _countCodeLines(lines);
-
-    if (codeLoc > _maxCodeLines && !_legacyOversizedFiles.contains(path)) {
-      failures.add('$path 超出 $_maxCodeLines LOC 上限 (当前 $codeLoc 行)');
-    } else if (codeLoc <= _maxCodeLines && _legacyOversizedFiles.contains(path)) {
-      failures.add('$path 已降至 $_maxCodeLines LOC 以下，请从 _legacyOversizedFiles 移除');
-    }
 
     if (!_dialogPrimitivePaths.contains(path) &&
         !_legacyRawDialogFiles.contains(path)) {
@@ -225,12 +214,6 @@ void main() {
     }
   }
 
-  for (final file in _legacyOversizedFiles) {
-    if (!existingLibFiles.contains(file)) {
-      failures.add('超大文件基线中已不存在的文件请移除: $file');
-    }
-  }
-
   if (failures.isNotEmpty) {
     for (final failure in failures) {
       stderr.writeln(failure);
@@ -241,14 +224,4 @@ void main() {
   }
 
   stdout.writeln('Flutter UI 复用与分层守卫检查通过: ${existingLibFiles.length} 个文件');
-}
-
-int _countCodeLines(List<String> lines) {
-  var count = 0;
-  for (final line in lines) {
-    final trimmed = line.trim();
-    if (trimmed.isEmpty || trimmed.startsWith('//')) continue;
-    count++;
-  }
-  return count;
 }

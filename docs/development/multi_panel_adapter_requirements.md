@@ -230,7 +230,7 @@ FTP 管理、PHP 站点类型。两边能力集交集只在「基础监控、网
 - 六层架构：`Presentation -> State -> Service/Repository -> API/Infra`，UI 层禁止直接调用 `lib/api/v2/`。
 - 共享业务核心必须由 Dart 实现，原生层只承载 UI 容器与平台能力。iOS/macOS/Windows 原生轨道
   （SwiftUI / WinUI3）同样必须走 `Presentation -> State -> Service/Repository -> API/Infra`。
-- 单一代码文件行数上限 1000 LOC（非空非注释行）。
+- 文件规模不设硬性 LOC 上限：1500–2000 行为常见参考区间，按业务形态决定；文件按业务逻辑边界组织，约 3 个左右业务逻辑为宜，避免几十个模块堆入同一文件。
 - 状态管理默认 Provider，其他模式需评审。
 - 禁止 mock、假数据、只为通过测试的 workaround。
 - 禁止手写 parser 解析成熟文件格式（含 HTML、PDF，需用第三方库）。
