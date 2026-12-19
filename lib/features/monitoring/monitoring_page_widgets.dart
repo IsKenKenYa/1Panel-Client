@@ -109,8 +109,9 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
             ),
           );
 
-    return SectionCard(
-      title: widget.title,
+    return RepaintBoundary(
+      child: SectionCard(
+        title: widget.title,
       // 折叠按钮只有箭头图标，用卡片标题作为读屏可访问名称。
       action: IconButton.filledTonal(
         onPressed: () {
@@ -170,6 +171,7 @@ class _ExpandableChartCardState extends State<_ExpandableChartCard> {
               child: body,
             ),
         ],
+      ),
       ),
     );
   }

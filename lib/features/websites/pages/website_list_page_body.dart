@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:provider/provider.dart';
@@ -41,6 +42,24 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
   int? _groupFilterId;
   bool _favoritesOnly = false;
   int? _lastSelectedIndex;
+  List<WebsiteInfo>? _cachedSourceWebsites;
+  bool? _cachedFavoritesOnly;
+  List<WebsiteInfo> _cachedVisibleWebsites = const [];
+
+  List<WebsiteInfo> _resolveVisibleWebsites(List<WebsiteInfo> websites) {
+    if (identical(_cachedSourceWebsites, websites) &&
+        _cachedFavoritesOnly == _favoritesOnly) {
+      return _cachedVisibleWebsites;
+    }
+    _cachedSourceWebsites = websites;
+    _cachedFavoritesOnly = _favoritesOnly;
+    _cachedVisibleWebsites = _favoritesOnly
+        ? websites
+            .where((item) => item.favorite == true)
+            .toList(growable: false)
+        : websites;
+    return _cachedVisibleWebsites;
+  }
 
   @override
   void initState() {
@@ -159,40 +178,74 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
         icon: const Icon(Icons.add_outlined),
         label: Text(l10n.commonCreate),
       ),
-      body: Consumer<WebsitesProvider>(
-        builder: (context, provider, _) {
-          final data = provider.data;
-          if (data.isLoading && data.websites.isEmpty) {
+      body: Selector<
+          WebsitesProvider,
+          (
+            List<WebsiteInfo>,
+            WebsiteStats,
+            List<WebsiteGroup>,
+            bool,
+            String?,
+            String,
+            String,
+            String?,
+            int?,
+          )>(
+        selector: (_, p) {
+          final data = p.data;
+          return (
+            data.websites,
+            data.stats,
+            data.groups,
+            data.isLoading && data.websites.isEmpty,
+            data.error,
+            data.orderBy,
+            data.query,
+            data.typeFilter,
+            data.groupFilterId,
+          );
+        },
+        builder: (context, slice, _) {
+          final provider = context.read<WebsitesProvider>();
+          final (
+            websites,
+            stats,
+            groups,
+            isInitialLoading,
+            error,
+            orderBy,
+            query,
+            typeFilter,
+            groupFilterId,
+          ) = slice;
+          if (isInitialLoading) {
             return const AsyncStatePageBodyWidget(
               isLoading: true,
               child: SizedBox.shrink(),
             );
           }
-          if (data.error != null && data.websites.isEmpty) {
+          if (error != null && websites.isEmpty) {
             return AsyncStatePageBodyWidget(
-              errorMessage: l10n.websitesLoadFailedMessage(data.error!),
+              errorMessage: l10n.websitesLoadFailedMessage(error),
               onRetry: provider.loadWebsites,
               child: const SizedBox.shrink(),
             );
           }
 
-          final visibleWebsites = _favoritesOnly
-              ? data.websites
-                  .where((item) => item.favorite == true)
-                  .toList(growable: false)
-              : data.websites;
+          final visibleWebsites = _resolveVisibleWebsites(websites);
 
           return PartialErrorToastListener(
-            errorMessage: data.error != null
-                ? l10n.websitesLoadFailedMessage(data.error!)
+            errorMessage: error != null
+                ? l10n.websitesLoadFailedMessage(error)
                 : null,
-            hasCachedData: data.websites.isNotEmpty,
+            hasCachedData: websites.isNotEmpty,
             onRetry: provider.loadWebsites,
             child: RefreshIndicator(
               onRefresh: provider.refresh,
               child: AdaptiveWidthContainer(
                 maxWidth: AdaptiveLayoutSpec.of(context).contentMaxWidth,
                 child: ListView.separated(
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   padding: AppDesignTokens.cardPadding +
                       shellListBottomPadding(context),
                   itemCount: visibleWebsites.isEmpty
@@ -201,12 +254,14 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
-                  return WebsitesStatsCard(stats: data.stats);
+                  return RepaintBoundary(
+                    child: WebsitesStatsCard(stats: stats),
+                  );
                 }
                 if (index == 1) {
                   return WebsitesListControls(
                     searchController: _searchController,
-                    groups: data.groups,
+                    groups: groups,
                     selectedGroupId: _groupFilterId,
                     selectedType: _typeFilter,
                     selectionMode: _selectionMode,
@@ -256,9 +311,9 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                       );
                     },
                     onBatchSetGroup: () =>
-                        _selectBatchGroup(context, data.groups),
+                        _selectBatchGroup(context, groups),
                     onBatchSetHttps: () => _batchSetHttps(context),
-                    orderBy: data.orderBy,
+                    orderBy: orderBy,
                     onOrderByChanged: (orderBy) {
                       context.read<WebsitesProvider>().loadWebsites(
                             orderBy: orderBy,
@@ -286,15 +341,16 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                 final website = visibleWebsites[websiteIndex];
                 final id = website.id;
                 final selected = id != null && _selection.isSelected(id);
-                final isCustomSort = data.orderBy == 'sort_order' &&
-                    data.query.isEmpty &&
-                    data.typeFilter == null &&
-                    data.groupFilterId == null &&
+                final isCustomSort = orderBy == 'sort_order' &&
+                    query.isEmpty &&
+                    typeFilter == null &&
+                    groupFilterId == null &&
                     !_favoritesOnly;
                 
                 final isDesktop = PlatformUtils.isDesktop(context);
 
-                Widget content = WebsiteListItemCard(
+                Widget content = RepaintBoundary(
+                  child: WebsiteListItemCard(
                   website: website,
                   selectionMode: _selectionMode,
                   selected: selected,
@@ -350,6 +406,7 @@ class _WebsiteListPageBodyState extends State<WebsiteListPageBody> {
                   },
                   onAction: (action) =>
                       _handleAction(context, provider, website, action),
+                ),
                 );
 
                 if (isDesktop) {

@@ -26,6 +26,7 @@ extension _FilesViewContent on _FilesViewState {
       child: RefreshIndicator(
         onRefresh: () => provider.refresh(),
         child: ListView.builder(
+          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
           padding: AppDesignTokens.pagePadding +
               shellListBottomPadding(context),
           itemCount: provider.data.files.length,

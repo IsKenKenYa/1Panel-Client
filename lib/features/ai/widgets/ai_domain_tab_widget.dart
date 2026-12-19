@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/data/models/ai_models.dart';
 import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/features/ai/widgets/ai_domain_tab_actions.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
@@ -39,8 +40,10 @@ class _AIDomainTabWidgetState extends State<AIDomainTabWidget> {
     final spec = AdaptiveLayoutSpec.of(context);
     final bottomPad = shellListBottomPadding(context);
 
-    return Consumer<AIProvider>(
-      builder: (context, provider, _) {
+    return Selector<AIProvider, (bool, OllamaBindDomainRes?)>(
+      selector: (_, p) => (p.isLoading, p.bindDomainInfo),
+      builder: (context, slice, _) {
+        final provider = context.read<AIProvider>();
         return Form(
           key: _formKey,
           child: ListView(

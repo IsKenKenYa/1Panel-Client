@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/config/app_router.dart';
@@ -58,19 +59,23 @@ class LogsSystemTabWidget extends StatelessWidget {
               child: AdaptiveWidthContainer(
                 maxWidth: spec.contentMaxWidth,
                 child: ListView.separated(
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: provider.files.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final file = provider.files[index];
-                    return SystemLogFileCardWidget(
-                      fileName: file,
-                      onOpen: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.systemLogViewer,
-                        arguments: SystemLogViewerArgs(
-                          initialFileName: file,
-                          useCoreLogs: provider.source == SystemLogSource.core,
+                    return RepaintBoundary(
+                      child: SystemLogFileCardWidget(
+                        fileName: file,
+                        onOpen: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.systemLogViewer,
+                          arguments: SystemLogViewerArgs(
+                            initialFileName: file,
+                            useCoreLogs:
+                                provider.source == SystemLogSource.core,
+                          ),
                         ),
                       ),
                     );

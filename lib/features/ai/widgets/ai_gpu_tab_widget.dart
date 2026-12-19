@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/data/models/ai_models.dart';
 import 'package:onepanel_client/features/ai/providers/ai_provider.dart';
 import 'package:onepanel_client/shared/shell/widgets/shell_list_bottom_padding.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
@@ -34,9 +36,16 @@ class _AIGpuTabWidgetState extends State<AIGpuTabWidget> {
     final spec = AdaptiveLayoutSpec.of(context);
     final bottomPad = shellListBottomPadding(context);
 
-    return Consumer<AIProvider>(
-      builder: (context, provider, _) {
-        if (provider.isLoading && provider.gpuInfoList.isEmpty) {
+    return Selector<AIProvider, (List<GpuInfo>, bool, String?)>(
+      selector: (_, p) => (
+        p.gpuInfoList,
+        p.isLoading && p.gpuInfoList.isEmpty,
+        p.errorMessage,
+      ),
+      builder: (context, slice, _) {
+        final provider = context.read<AIProvider>();
+        final (gpus, isInitialLoading, errorMessage) = slice;
+        if (isInitialLoading) {
           return AdaptiveWidthContainer(
             maxWidth: spec.contentMaxWidth,
             child: AppSkeletonList(
@@ -47,22 +56,22 @@ class _AIGpuTabWidgetState extends State<AIGpuTabWidget> {
           );
         }
 
-        if (provider.errorMessage != null && provider.gpuInfoList.isEmpty) {
+        if (errorMessage != null && gpus.isEmpty) {
           return ModuleErrorStateWidget(
-            message: provider.errorMessage,
+            message: errorMessage,
             onRetry: provider.loadGpuInfo,
           );
         }
 
         return PartialErrorToastListener(
-          errorMessage: provider.errorMessage,
-          hasCachedData: provider.gpuInfoList.isNotEmpty,
+          errorMessage: errorMessage,
+          hasCachedData: gpus.isNotEmpty,
           onRetry: provider.loadGpuInfo,
           child: RefreshIndicator(
             onRefresh: provider.loadGpuInfo,
             child: AdaptiveWidthContainer(
               maxWidth: spec.contentMaxWidth,
-              child: provider.gpuInfoList.isEmpty
+              child: gpus.isEmpty
                   ? ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: spec.pagePadding + bottomPad,
@@ -85,11 +94,11 @@ class _AIGpuTabWidgetState extends State<AIGpuTabWidget> {
                   : LayoutBuilder(
                       builder: (context, constraints) {
                         final columns = constraints.maxWidth >= 720 ? 2 : 1;
-                        final gpus = provider.gpuInfoList;
                         final rowCount = (gpus.length + columns - 1) ~/ columns;
                         const gap = AppDesignTokens.spacingMd;
 
                         return ListView.builder(
+                          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: EdgeInsets.fromLTRB(
                             spec.pagePadding.left,
@@ -138,9 +147,10 @@ class _AIGpuTabWidgetState extends State<AIGpuTabWidget> {
   ) {
     final scheme = Theme.of(context).colorScheme;
     final title = 'GPU ${gpu.index ?? '-'}  ${gpu.productName ?? ''}'.trim();
-    return SectionCard(
-      padding: AppDesignTokens.cardPadding,
-      title: title,
+    return RepaintBoundary(
+      child: SectionCard(
+        padding: AppDesignTokens.cardPadding,
+        title: title,
       action: StatusLabelWidget(
         label: gpu.temperature ?? '-',
         color: AppDesignTokens.accentOrange,
@@ -223,6 +233,7 @@ class _AIGpuTabWidgetState extends State<AIGpuTabWidget> {
               ),
             ),
         ],
+      ),
       ),
     );
   }

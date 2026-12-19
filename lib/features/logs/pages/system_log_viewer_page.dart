@@ -70,8 +70,32 @@ class _SystemLogViewerPageState extends State<SystemLogViewerPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Consumer<SystemLogsProvider>(
-      builder: (context, provider, _) {
+    return Selector<
+        SystemLogsProvider,
+        (
+          SystemLogSource,
+          String?,
+          List<String>,
+          bool,
+          String?,
+          bool,
+          String,
+          bool,
+          String?,
+        )>(
+      selector: (_, p) => (
+        p.source,
+        p.selectedFile,
+        p.files,
+        p.filesLoading,
+        p.filesError,
+        p.watchEnabled,
+        p.content,
+        p.contentLoading,
+        p.contentError,
+      ),
+      builder: (context, _, _) {
+        final provider = context.read<SystemLogsProvider>();
         _syncWatchTimer(provider);
         if (provider.content != _lastContent) {
           _lastContent = provider.content;
@@ -191,10 +215,12 @@ class _SystemLogViewerPageState extends State<SystemLogViewerPage> {
         icon: Icons.article_outlined,
       );
     }
-    return LogViewer(
-      controller: _controller,
-      onRefresh: () => provider.loadSelectedFile(latest: true),
-      emptyMessage: l10n.logNoLogs,
+    return RepaintBoundary(
+      child: LogViewer(
+        controller: _controller,
+        onRefresh: () => provider.loadSelectedFile(latest: true),
+        emptyMessage: l10n.logNoLogs,
+      ),
     );
   }
 }

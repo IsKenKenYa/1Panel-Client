@@ -15,16 +15,41 @@ class ContainerInlineSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Consumer<ContainersProvider>(
-      builder: (context, provider, _) {
-        final stats = provider.data.containerStats;
+    return Selector<
+        ContainersProvider,
+        (int, int, int, int, int, double, double, int)>(
+      selector: (_, p) {
+        final s = p.data.containerStats;
+        return (
+          s.total,
+          s.running,
+          s.stopped,
+          s.composeTotal,
+          s.composeRunning,
+          s.totalCpuPercent,
+          s.totalMemoryPercent,
+          s.totalMemoryUsageBytes,
+        );
+      },
+      builder: (context, stats, _) {
+        final (
+          total,
+          running,
+          stopped,
+          composeTotal,
+          composeRunning,
+          totalCpuPercent,
+          totalMemoryPercent,
+          totalMemoryUsageBytes,
+        ) = stats;
         final scheme = Theme.of(context).colorScheme;
 
-        final hasCpuMem = stats.totalCpuPercent > 0 ||
-            stats.totalMemoryPercent > 0 ||
-            stats.totalMemoryUsageBytes > 0;
+        final hasCpuMem = totalCpuPercent > 0 ||
+            totalMemoryPercent > 0 ||
+            totalMemoryUsageBytes > 0;
 
-        return Card(
+        return RepaintBoundary(
+          child: Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -43,18 +68,18 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                         title: l10n.containerPruneTypeContainer,
                         items: [
                           _StatItem(
-                            count: stats.total,
+                            count: total,
                             label: l10n.containerStatsTotal,
                             color: scheme.onSurface,
                           ),
                           _StatItem(
-                            count: stats.running,
+                            count: running,
                             label: l10n.containerStatsRunning,
                             color: AppDesignTokens.success,
                             dot: true,
                           ),
                           _StatItem(
-                            count: stats.stopped,
+                            count: stopped,
                             label: l10n.containerStatsStopped,
                             color: scheme.onSurfaceVariant,
                             dot: true,
@@ -81,12 +106,12 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                         title: 'Compose',
                         items: [
                           _StatItem(
-                            count: stats.composeTotal,
+                            count: composeTotal,
                             label: l10n.containerStatsTotal,
                             color: scheme.onSurface,
                           ),
                           _StatItem(
-                            count: stats.composeRunning,
+                            count: composeRunning,
                             label: l10n.containerStatsRunning,
                             color: AppDesignTokens.success,
                             dot: true,
@@ -132,7 +157,7 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                                 ?.copyWith(color: scheme.onSurfaceVariant),
                           ),
                           Text(
-                            '${stats.totalCpuPercent.toStringAsFixed(1)}%',
+                            '${totalCpuPercent.toStringAsFixed(1)}%',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: accessibleMetricTextColor(
@@ -162,7 +187,7 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                                 ?.copyWith(color: scheme.onSurfaceVariant),
                           ),
                           Text(
-                            formatBytes(stats.totalMemoryUsageBytes),
+                            formatBytes(totalMemoryUsageBytes),
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: accessibleMetricTextColor(
@@ -182,6 +207,7 @@ class ContainerInlineSummaryCard extends StatelessWidget {
                 ),
               ],
             ],
+          ),
           ),
         );
       },

@@ -59,26 +59,28 @@ class NetworkSpeedCard extends StatelessWidget {
           ),
           const SizedBox(height: AppDesignTokens.spacingMd),
           if (hasChartSamples)
-            SmoothAreaChart(
-              now: now,
-              height: 132,
-              formatTick: (val) => '${formatBytes(val.round())}/s',
-              series: [
-                SmoothAreaSeries(
-                  color: uploadColor,
-                  points: [
-                    for (final p in data.uploadSpeedHistory)
-                      SmoothChartPoint(time: p.time, value: p.bytesPerSecond),
-                  ],
-                ),
-                SmoothAreaSeries(
-                  color: downloadColor,
-                  points: [
-                    for (final p in data.downloadSpeedHistory)
-                      SmoothChartPoint(time: p.time, value: p.bytesPerSecond),
-                  ],
-                ),
-              ],
+            RepaintBoundary(
+              child: SmoothAreaChart(
+                now: now,
+                height: 132,
+                formatTick: (val) => '${formatBytes(val.round())}/s',
+                series: [
+                  SmoothAreaSeries(
+                    color: uploadColor,
+                    points: [
+                      for (final p in data.uploadSpeedHistory)
+                        SmoothChartPoint(time: p.time, value: p.bytesPerSecond),
+                    ],
+                  ),
+                  SmoothAreaSeries(
+                    color: downloadColor,
+                    points: [
+                      for (final p in data.downloadSpeedHistory)
+                        SmoothChartPoint(time: p.time, value: p.bytesPerSecond),
+                    ],
+                  ),
+                ],
+              ),
             )
           else
             Container(

@@ -34,23 +34,23 @@ class _DashboardPageState extends State<DashboardPage> {
           },
           itemBuilder: (context) => [
             PopupMenuItem(
-              value: Duration(seconds: 3),
+              value: const Duration(seconds: 3),
               child: Text(l10n.dashboardInterval3s),
             ),
             PopupMenuItem(
-              value: Duration(seconds: 5),
+              value: const Duration(seconds: 5),
               child: Text(l10n.dashboardInterval5s),
             ),
             PopupMenuItem(
-              value: Duration(seconds: 10),
+              value: const Duration(seconds: 10),
               child: Text(l10n.dashboardInterval10s),
             ),
             PopupMenuItem(
-              value: Duration(seconds: 30),
+              value: const Duration(seconds: 30),
               child: Text(l10n.dashboardInterval30s),
             ),
             PopupMenuItem(
-              value: Duration(minutes: 1),
+              value: const Duration(minutes: 1),
               child: Text(l10n.dashboardInterval1m),
             ),
           ],

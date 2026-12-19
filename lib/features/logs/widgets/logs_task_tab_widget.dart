@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
@@ -65,31 +66,34 @@ class LogsTaskTabWidget extends StatelessWidget {
               child: AdaptiveWidthContainer(
                 maxWidth: spec.contentMaxWidth,
                 child: ListView.separated(
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: provider.items.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final item = provider.items[index];
-                    return TaskLogCardWidget(
-                      item: item,
-                      onCopy: () => onCopy(
-                        '${item.name ?? '-'}\n'
-                        '${item.type ?? '-'}\n'
-                        '${item.status ?? '-'}\n'
-                        '${item.currentStep ?? '-'}',
-                      ),
-                      onOpenDetail: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.taskLogDetail,
-                        arguments: TaskLogDetailArgs(
-                          taskId: item.id ?? '',
-                          taskName: item.name ?? '',
-                          taskType: item.type ?? '',
-                          status: item.status ?? '',
-                          currentStep: item.currentStep,
-                          logFile: item.logFile,
-                          createdAt: item.createdAt,
-                          resourceId: item.resourceId,
+                    return RepaintBoundary(
+                      child: TaskLogCardWidget(
+                        item: item,
+                        onCopy: () => onCopy(
+                          '${item.name ?? '-'}\n'
+                          '${item.type ?? '-'}\n'
+                          '${item.status ?? '-'}\n'
+                          '${item.currentStep ?? '-'}',
+                        ),
+                        onOpenDetail: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.taskLogDetail,
+                          arguments: TaskLogDetailArgs(
+                            taskId: item.id ?? '',
+                            taskName: item.name ?? '',
+                            taskType: item.type ?? '',
+                            status: item.status ?? '',
+                            currentStep: item.currentStep,
+                            logFile: item.logFile,
+                            createdAt: item.createdAt,
+                            resourceId: item.resourceId,
+                          ),
                         ),
                       ),
                     );

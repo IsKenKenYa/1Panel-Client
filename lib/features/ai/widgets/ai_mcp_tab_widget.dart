@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
@@ -53,9 +54,20 @@ class _AIMcpTabWidgetState extends State<AIMcpTabWidget> {
     final spec = AdaptiveLayoutSpec.of(context);
     final bottomPad = shellListBottomPadding(context);
 
-    return Consumer<McpServerProvider>(
-      builder: (context, provider, _) {
-        final hasBinding = (provider.binding.domain ?? '').trim().isNotEmpty;
+    return Selector<
+        McpServerProvider,
+        (List<McpServerDTO>, String?, String?, bool, bool, String?)>(
+      selector: (_, p) => (
+        p.servers,
+        p.binding.domain,
+        p.binding.connUrl,
+        p.isLoading,
+        p.isMutating,
+        p.error,
+      ),
+      builder: (context, slice, _) {
+        final provider = context.read<McpServerProvider>();
+        final hasBinding = (slice.$2 ?? '').trim().isNotEmpty;
         return PartialErrorToastListener(
           errorMessage: provider.error,
           hasCachedData: provider.servers.isNotEmpty || hasBinding,
@@ -229,6 +241,7 @@ class _AIMcpTabWidgetState extends State<AIMcpTabWidget> {
         const gap = AppDesignTokens.spacingMd;
 
         return ListView.builder(
+          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             spec.pagePadding.left,
@@ -254,11 +267,13 @@ class _AIMcpTabWidgetState extends State<AIMcpTabWidget> {
                     if (col > 0) const SizedBox(width: gap),
                     Expanded(
                       child: start + col < servers.length
-                          ? _buildServerCard(
-                              context,
-                              provider,
-                              servers[start + col],
-                              l10n,
+                          ? RepaintBoundary(
+                              child: _buildServerCard(
+                                context,
+                                provider,
+                                servers[start + col],
+                                l10n,
+                              ),
                             )
                           : const SizedBox.shrink(),
                     ),

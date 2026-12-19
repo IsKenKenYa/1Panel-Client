@@ -6,16 +6,16 @@ extension _FilesViewScaffold on _FilesViewState {
     if (spec.isDesktop) {
       return _buildDesktopScaffold(context);
     }
-    final provider = context.watch<FilesProvider>();
-    final path = provider.data.currentPath;
-    final inSubdirectory = path.isNotEmpty && path != '/';
+    final inSubdirectory = context.select<FilesProvider, bool>(
+      (p) => p.data.currentPath.isNotEmpty && p.data.currentPath != '/',
+    );
     final canPopRoute = Navigator.canPop(context);
 
     return PopScope(
       canPop: !inSubdirectory && (canPopRoute || spec.isTablet),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && inSubdirectory) {
-          provider.navigateUp();
+          context.read<FilesProvider>().navigateUp();
         }
       },
       child: spec.isTablet
@@ -83,13 +83,20 @@ extension _FilesViewScaffold on _FilesViewState {
                     l10n.filesPageTitle,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (provider.data.currentServer != null)
-                    Text(
-                      provider.data.currentServer!.name,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  Selector<FilesProvider, String?>(
+                    selector: (_, p) => p.data.currentServer?.name,
+                    builder: (_, serverName, _) {
+                      if (serverName == null) {
+                        return const SizedBox.shrink();
+                      }
+                      return Text(
+                        serverName,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
               actions: [
@@ -119,9 +126,13 @@ extension _FilesViewScaffold on _FilesViewState {
               icon: const Icon(Icons.add_outlined),
               label: Text(l10n.filesActionNew),
             ),
-            bottomNavigationBar: !provider.data.hasSelection
-                ? const SizedBox.shrink()
-                : _buildSelectionBar(context, provider, l10n),
+            bottomNavigationBar: Selector<FilesProvider, (bool, int)>(
+              selector: (_, p) =>
+                  (p.data.hasSelection, p.data.selectionCount),
+              builder: (context, selection, _) => !selection.$1
+                  ? const SizedBox.shrink()
+                  : _buildSelectionBar(context, provider, l10n),
+            ),
           ),
         ),
       ),
@@ -131,7 +142,7 @@ extension _FilesViewScaffold on _FilesViewState {
   Widget _buildDesktopScaffold(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final provider = context.watch<FilesProvider>();
+    final provider = context.read<FilesProvider>();
 
     return Shortcuts(
       shortcuts: {
@@ -197,8 +208,18 @@ extension _FilesViewScaffold on _FilesViewState {
                         tooltip: l10n.filesActionSearch,
                       ),
                       const Spacer(),
-                      if (provider.data.hasSelection)
-                        _buildDesktopSelectionActions(context, provider, l10n),
+                      Selector<FilesProvider, (bool, int)>(
+                        selector: (_, p) =>
+                            (p.data.hasSelection, p.data.selectionCount),
+                        builder: (context, selection, _) => selection.$1
+                            ? _buildDesktopSelectionActions(
+                                context,
+                                provider,
+                                l10n,
+                                selectionCount: selection.$2,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       IconButton(
                         icon: const Icon(Icons.more_vert),
                         tooltip: context.l10n.commonMore,
@@ -265,13 +286,20 @@ extension _FilesViewScaffold on _FilesViewState {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(l10n.filesPageTitle),
-                  if (provider.data.currentServer != null)
-                    Text(
-                      provider.data.currentServer!.name,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  Selector<FilesProvider, String?>(
+                    selector: (_, p) => p.data.currentServer?.name,
+                    builder: (_, serverName, _) {
+                      if (serverName == null) {
+                        return const SizedBox.shrink();
+                      }
+                      return Text(
+                        serverName,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
               actions: [
@@ -300,9 +328,13 @@ extension _FilesViewScaffold on _FilesViewState {
               ],
             ),
             body: _buildPageBody(context, theme, l10n),
-            bottomNavigationBar: !provider.data.hasSelection
-                ? null
-                : _buildSelectionBar(context, provider, l10n),
+            bottomNavigationBar: Selector<FilesProvider, (bool, int)>(
+              selector: (_, p) =>
+                  (p.data.hasSelection, p.data.selectionCount),
+              builder: (context, selection, _) => !selection.$1
+                  ? const SizedBox.shrink()
+                  : _buildSelectionBar(context, provider, l10n),
+            ),
           ),
         ),
       ),
@@ -312,13 +344,14 @@ extension _FilesViewScaffold on _FilesViewState {
   Widget _buildDesktopSelectionActions(
     BuildContext context,
     FilesProvider provider,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    required int selectionCount,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          l10n.filesSelectedCount(provider.data.selectionCount),
+          l10n.filesSelectedCount(selectionCount),
           style: Theme.of(context).textTheme.labelLarge,
         ),
         const SizedBox(width: 16),
@@ -353,13 +386,34 @@ extension _FilesViewScaffold on _FilesViewState {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
-    return Consumer<FilesProvider>(
-      builder: (context, provider, _) {
-        if (provider.data.isLoading && provider.data.files.isEmpty) {
+    return Selector<
+        FilesProvider,
+        (
+          List<FileInfo>,
+          bool,
+          String?,
+          String,
+          Set<String>,
+          Set<String>,
+        )>(
+      selector: (_, p) => (
+        p.data.files,
+        p.data.isLoading && p.data.files.isEmpty,
+        p.data.error,
+        p.data.currentPath,
+        p.data.selectedFiles,
+        p.data.favoritePaths,
+      ),
+      builder: (context, slice, _) {
+        final provider = context.read<FilesProvider>();
+        final files = slice.$1;
+        final isInitialLoading = slice.$2;
+        final error = slice.$3;
+        if (isInitialLoading) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (provider.data.error != null) {
+        if (error != null) {
           return _buildContentScaffold(
             context,
             provider,
@@ -369,7 +423,7 @@ extension _FilesViewScaffold on _FilesViewState {
           );
         }
 
-        if (provider.data.files.isEmpty) {
+        if (files.isEmpty) {
           return _buildContentScaffold(
             context,
             provider,

@@ -40,16 +40,17 @@ class _AIAgentsTabWidgetState extends State<AIAgentsTabWidget> {
     final l10n = context.l10n;
     final spec = AdaptiveLayoutSpec.of(context);
 
-    return Consumer<AgentsProvider>(
-      builder: (context, provider, _) {
+    return Selector<AgentsProvider, (String?, bool)>(
+      selector: (_, p) => (p.error, p.isLoading),
+      builder: (context, slice, child) {
+        final (error, isLoading) = slice;
         return PartialErrorToastListener(
-          errorMessage: provider.error,
+          errorMessage: error,
           hasCachedData: true,
-          onRetry: provider.clearError,
+          onRetry: context.read<AgentsProvider>().clearError,
           child: Column(
             children: <Widget>[
-              if (provider.isLoading)
-                const LinearProgressIndicator(minHeight: 2),
+              if (isLoading) const LinearProgressIndicator(minHeight: 2),
               AdaptiveWidthContainer(
                 maxWidth: spec.contentMaxWidth,
                 padding: EdgeInsets.fromLTRB(
@@ -82,19 +83,20 @@ class _AIAgentsTabWidgetState extends State<AIAgentsTabWidget> {
                   ),
                 ),
               ),
-              Expanded(
-                child: IndexedStack(
-                  index: _selectedIndex,
-                  children: const <Widget>[
-                    AIAgentsListWidget(),
-                    AIAgentAccountsWidget(),
-                  ],
-                ),
-              ),
+              child!,
             ],
           ),
         );
       },
+      child: Expanded(
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: const <Widget>[
+            AIAgentsListWidget(),
+            AIAgentAccountsWidget(),
+          ],
+        ),
+      ),
     );
   }
 }

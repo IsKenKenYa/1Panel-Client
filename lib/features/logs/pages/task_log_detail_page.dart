@@ -55,8 +55,10 @@ class _TaskLogDetailPageState extends State<TaskLogDetailPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Consumer<TaskLogsProvider>(
-      builder: (context, provider, _) {
+    return Selector<TaskLogsProvider, (String, bool, String?)>(
+      selector: (_, p) => (p.detailContent, p.detailLoading, p.detailError),
+      builder: (context, _, _) {
+        final provider = context.read<TaskLogsProvider>();
         if (provider.detailContent != _lastContent) {
           _lastContent = provider.detailContent;
           _controller.setLogs(provider.detailContent);
@@ -115,10 +117,12 @@ class _TaskLogDetailPageState extends State<TaskLogDetailPage> {
         icon: Icons.article_outlined,
       );
     }
-    return LogViewer(
-      controller: _controller,
-      onRefresh: provider.loadDetail,
-      emptyMessage: l10n.logNoLogs,
+    return RepaintBoundary(
+      child: LogViewer(
+        controller: _controller,
+        onRefresh: provider.loadDetail,
+        emptyMessage: l10n.logNoLogs,
+      ),
     );
   }
 }

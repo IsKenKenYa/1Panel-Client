@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/config/app_router.dart';
@@ -53,8 +54,17 @@ class ContainersTab extends StatefulWidget {
 class _ContainersTabState extends State<ContainersTab> {
   String _orderBy = 'createdAt';
   bool _ascending = false;
+  List<ContainerInfo>? _lastContainers;
+  String? _lastOrderBy;
+  bool? _lastAscending;
+  List<ContainerInfo> _cachedSortedContainers = const [];
 
   List<ContainerInfo> _sortedContainers() {
+    if (identical(_lastContainers, widget.containers) &&
+        _lastOrderBy == _orderBy &&
+        _lastAscending == _ascending) {
+      return _cachedSortedContainers;
+    }
     final sorted = List<ContainerInfo>.from(widget.containers);
     sorted.sort((a, b) {
       final int cmp;
@@ -68,6 +78,10 @@ class _ContainersTabState extends State<ContainersTab> {
       }
       return _ascending ? cmp : -cmp;
     });
+    _lastContainers = widget.containers;
+    _lastOrderBy = _orderBy;
+    _lastAscending = _ascending;
+    _cachedSortedContainers = sorted;
     return sorted;
   }
 
@@ -94,6 +108,7 @@ class _ContainersTabState extends State<ContainersTab> {
             const gap = AppDesignTokens.spacingMd;
 
             return ListView.builder(
+              scrollCacheExtent: const ScrollCacheExtent.pixels(600),
               physics: const AlwaysScrollableScrollPhysics(),
               padding: spec.pagePadding + bottomPad,
               itemCount: itemCount,
@@ -105,7 +120,8 @@ class _ContainersTabState extends State<ContainersTab> {
                     padding: const EdgeInsets.only(
                       bottom: AppDesignTokens.spacingLg,
                     ),
-                    child: ContainersStatsCard(
+                    child: RepaintBoundary(
+                      child: ContainersStatsCard(
                       title: l10n.containerStatsTitle,
                       items: [
                         ContainersStatItem(
@@ -127,6 +143,7 @@ class _ContainersTabState extends State<ContainersTab> {
                           icon: Icons.stop_circle,
                         ),
                       ],
+                    ),
                     ),
                   );
                 }
@@ -213,7 +230,9 @@ class _ContainersTabState extends State<ContainersTab> {
 
                 final rowIndex = index - headerCount;
                 final start = rowIndex * columns;
-                Widget buildCard(ContainerInfo containerInfo) => ContainerCard(
+                Widget buildCard(ContainerInfo containerInfo) =>
+                    RepaintBoundary(
+                      child: ContainerCard(
                       container: containerInfo,
                       onStart: () => widget.onStart(containerInfo.name),
                       onStop: () => widget.onStop(containerInfo.name),
@@ -239,6 +258,7 @@ class _ContainersTabState extends State<ContainersTab> {
                           arguments: containerInfo,
                         );
                       },
+                      ),
                     );
 
                 if (columns == 1) {

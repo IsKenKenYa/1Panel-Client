@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/shared/widgets/module_search_field.dart';
@@ -74,18 +75,21 @@ class LogsOperationTabWidget extends StatelessWidget {
               child: AdaptiveWidthContainer(
                 maxWidth: spec.contentMaxWidth,
                 child: ListView.separated(
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: provider.operationItems.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final item = provider.operationItems[index];
-                    return OperationLogCardWidget(
-                      item: item,
-                      onCopy: () => onCopy(
-                        '${item.detailZh ?? item.detailEn ?? item.message ?? '-'}\n'
-                        '${item.method ?? '-'} ${item.path ?? ''}\n'
-                        '${item.status ?? '-'}\n'
-                        '${item.createdAt ?? '-'}',
+                    return RepaintBoundary(
+                      child: OperationLogCardWidget(
+                        item: item,
+                        onCopy: () => onCopy(
+                          '${item.detailZh ?? item.detailEn ?? item.message ?? '-'}\n'
+                          '${item.method ?? '-'} ${item.path ?? ''}\n'
+                          '${item.status ?? '-'}\n'
+                          '${item.createdAt ?? '-'}',
+                        ),
                       ),
                     );
                   },

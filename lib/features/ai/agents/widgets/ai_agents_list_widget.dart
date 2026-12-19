@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
+import 'package:onepanel_client/data/models/ai/agent_models.dart';
 import 'package:onepanel_client/features/ai/agents/agents_provider.dart';
 import 'package:onepanel_client/shared/widgets/app_widgets.dart';
 import 'package:provider/provider.dart';
@@ -30,8 +32,11 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
     final l10n = context.l10n;
     final spec = AdaptiveLayoutSpec.of(context);
 
-    return Consumer<AgentsProvider>(
-      builder: (context, provider, _) {
+    return Selector<AgentsProvider, (List<AgentItem>, int?, bool, bool)>(
+      selector: (_, p) =>
+          (p.agents, p.selectedAgent?.id, p.isLoading, p.isMutating),
+      builder: (context, _, _) {
+        final provider = context.read<AgentsProvider>();
         return AdaptiveWidthContainer(
           maxWidth: spec.contentMaxWidth,
           padding: EdgeInsets.fromLTRB(
@@ -171,10 +176,12 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
   Widget _buildAgentList(BuildContext context, AgentsProvider provider) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return SectionCard(
-      padding: EdgeInsets.zero,
-      child: ListView.separated(
-        itemCount: provider.agents.length,
+    return RepaintBoundary(
+      child: SectionCard(
+        padding: EdgeInsets.zero,
+        child: ListView.separated(
+          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+          itemCount: provider.agents.length,
         separatorBuilder: (_, _) => Divider(
           height: 1,
           color: scheme.outlineVariant.withValues(alpha: 0.45),
@@ -199,6 +206,7 @@ class _AIAgentsListWidgetState extends State<AIAgentsListWidget> {
             onTap: () => provider.selectAgent(item),
           );
         },
+      ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/layout/adaptive_layout.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
@@ -50,8 +51,15 @@ class _AIOllamaTabWidgetState extends State<AIOllamaTabWidget> {
     final spec = AdaptiveLayoutSpec.of(context);
     final bottomPad = shellListBottomPadding(context);
 
-    return Consumer<AIProvider>(
-      builder: (context, provider, _) {
+    return Selector<AIProvider, (List<OllamaModel>, bool, String?, String?)>(
+      selector: (_, p) => (
+        p.ollamaModelList,
+        p.isLoading,
+        p.errorMessage,
+        p.lastOperationMessage,
+      ),
+      builder: (context, slice, _) {
+        final provider = context.read<AIProvider>();
         return PartialErrorToastListener(
           errorMessage: provider.errorMessage,
           hasCachedData: provider.ollamaModelList.isNotEmpty,
@@ -219,6 +227,7 @@ class _AIOllamaTabWidgetState extends State<AIOllamaTabWidget> {
         const gap = AppDesignTokens.spacingMd;
 
         return ListView.builder(
+          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             spec.pagePadding.left,
@@ -254,11 +263,13 @@ class _AIOllamaTabWidgetState extends State<AIOllamaTabWidget> {
                     if (col > 0) const SizedBox(width: gap),
                     Expanded(
                       child: start + col < models.length
-                          ? _buildModelCard(
-                              context,
-                              provider,
-                              models[start + col],
-                              l10n,
+                          ? RepaintBoundary(
+                              child: _buildModelCard(
+                                context,
+                                provider,
+                                models[start + col],
+                                l10n,
+                              ),
                             )
                           : const SizedBox.shrink(),
                     ),

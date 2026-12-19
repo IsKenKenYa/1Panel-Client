@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/theme/app_design_tokens.dart';
 import 'package:onepanel_client/core/utils/snackbar_utils.dart';
@@ -104,6 +105,7 @@ class _MonitoringBody extends StatelessWidget {
                     ? 2
                     : 1;
                 return ListView(
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   padding: spec.pagePadding,
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
@@ -205,11 +207,13 @@ class _GpuCard extends StatelessWidget {
     }
     final l10n = context.l10n;
 
-    return SectionCard(
-      title: l10n.monitorGPU,
-      padding: AppDesignTokens.cardPadding,
-      child: Column(
-        children: gpuInfo.map((gpu) => _buildGPUItem(context, gpu)).toList(),
+    return RepaintBoundary(
+      child: SectionCard(
+        title: l10n.monitorGPU,
+        padding: AppDesignTokens.cardPadding,
+        child: Column(
+          children: gpuInfo.map((gpu) => _buildGPUItem(context, gpu)).toList(),
+        ),
       ),
     );
   }
@@ -282,14 +286,16 @@ class _CurrentMetrics extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return SectionCard(
-      title: l10n.monitorMetricCurrent,
-      padding: AppDesignTokens.cardPadding,
-      child: MetricOverviewGrid(
-        cpuPercent: metrics.cpuPercent,
-        memoryPercent: metrics.memoryPercent,
-        diskPercent: metrics.diskPercent,
-        load: metrics.load1,
+    return RepaintBoundary(
+      child: SectionCard(
+        title: l10n.monitorMetricCurrent,
+        padding: AppDesignTokens.cardPadding,
+        child: MetricOverviewGrid(
+          cpuPercent: metrics.cpuPercent,
+          memoryPercent: metrics.memoryPercent,
+          diskPercent: metrics.diskPercent,
+          load: metrics.load1,
+        ),
       ),
     );
   }

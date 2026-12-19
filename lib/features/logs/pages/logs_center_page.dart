@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:onepanel_client/core/i18n/l10n_x.dart';
+import 'package:onepanel_client/data/models/logs_models.dart';
+import 'package:onepanel_client/data/models/task_log_models.dart';
 import 'package:onepanel_client/features/logs/providers/logs_provider.dart';
 import 'package:onepanel_client/features/logs/widgets/website_log_tab_widget.dart';
 import 'package:onepanel_client/features/logs/providers/system_logs_provider.dart';
@@ -97,36 +99,70 @@ class _LogsCenterPageState extends State<LogsCenterPage> {
           ],
         ),
         body: TabBarView(
-                children: <Widget>[
-                  Consumer<LogsProvider>(
-                    builder: (context, provider, _) => LogsOperationTabWidget(
-                      provider: provider,
-                      operationController: _operationController,
-                      sourceController: _sourceController,
-                      onCopy: _copyText,
-                    ),
-                  ),
-                  Consumer<LogsProvider>(
-                    builder: (context, provider, _) => LogsLoginTabWidget(
-                      provider: provider,
-                      ipController: _loginIpController,
-                      onCopy: _copyText,
-                    ),
-                  ),
-                  Consumer<TaskLogsProvider>(
-                    builder: (context, provider, _) => LogsTaskTabWidget(
-                      provider: provider,
-                      typeController: _taskTypeController,
-                      onCopy: _copyText,
-                    ),
-                  ),
-                  Consumer<SystemLogsProvider>(
-                    builder: (context, provider, _) =>
-                        LogsSystemTabWidget(provider: provider),
-                  ),
-                  const WebsiteLogTabWidget(),
-                ],
+          children: <Widget>[
+            Selector<
+                LogsProvider,
+                (List<OperationLogEntry>, bool, String?, String)>(
+              selector: (_, p) => (
+                p.operationItems,
+                p.operationLoading,
+                p.operationError,
+                p.operationStatus,
               ),
+              builder: (context, _, _) => LogsOperationTabWidget(
+                provider: context.read<LogsProvider>(),
+                operationController: _operationController,
+                sourceController: _sourceController,
+                onCopy: _copyText,
+              ),
+            ),
+            Selector<
+                LogsProvider,
+                (List<LoginLogEntry>, bool, String?, String)>(
+              selector: (_, p) => (
+                p.loginItems,
+                p.loginLoading,
+                p.loginError,
+                p.loginStatus,
+              ),
+              builder: (context, _, _) => LogsLoginTabWidget(
+                provider: context.read<LogsProvider>(),
+                ipController: _loginIpController,
+                onCopy: _copyText,
+              ),
+            ),
+            Selector<
+                TaskLogsProvider,
+                (List<TaskLog>, bool, String?, String, int)>(
+              selector: (_, p) => (
+                p.items,
+                p.isLoading,
+                p.errorMessage,
+                p.statusFilter,
+                p.executingCount,
+              ),
+              builder: (context, _, _) => LogsTaskTabWidget(
+                provider: context.read<TaskLogsProvider>(),
+                typeController: _taskTypeController,
+                onCopy: _copyText,
+              ),
+            ),
+            Selector<
+                SystemLogsProvider,
+                (List<String>, bool, String?, SystemLogSource)>(
+              selector: (_, p) => (
+                p.files,
+                p.filesLoading,
+                p.filesError,
+                p.source,
+              ),
+              builder: (context, _, _) => LogsSystemTabWidget(
+                provider: context.read<SystemLogsProvider>(),
+              ),
+            ),
+            const WebsiteLogTabWidget(),
+          ],
+        ),
       ),
     );
   }
