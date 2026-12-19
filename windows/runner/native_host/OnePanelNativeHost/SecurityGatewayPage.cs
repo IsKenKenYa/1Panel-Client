@@ -134,27 +134,27 @@ public sealed class SecurityGatewayPage : ModulePageBase
     {
         if (showLoadingState) SetState(PageState.Loading);
 
-        // Fetch all three sources concurrently: each call crosses the method
+        // Fetch all sources concurrently: each call crosses the method
         // channel into the Dart core, so parallel awaits cut the total wait.
         var panelSslTask = WindowsBridge.GetPanelSslInfoAsync();
         var certificatesTask = WindowsBridge.GetWebsiteCertificatesAsync();
         var openrestyTask = WindowsBridge.GetOpenrestySnapshotAsync();
-        await Task.WhenAll(panelSslTask, certificatesTask, openrestyTask);
+        var gatewayStateTask = WindowsBridge.GetSecurityGatewayStateAsync();
+        await Task.WhenAll(panelSslTask, certificatesTask, openrestyTask, gatewayStateTask);
 
         var panelSsl = panelSslTask.Result;
         var certificates = ParseCertificates(certificatesTask.Result);
         var openrestySnapshot = openrestyTask.Result ?? default;
         var openrestyStatus = GetMapProperty(openrestySnapshot, "status");
-        // The redirect flag lives under the snapshot's top-level "https"
-        // object ("https"/"sslRejectHandshake" booleans), not in "status";
-        // it only feeds the defensive initial-state probe of the toggle.
         var openrestyHttps = GetMapProperty(openrestySnapshot, "https");
-
-        if (panelSsl == null)
+        var gatewayState = gatewayStateTask.Result;
+        if (openrestyHttps.ValueKind != JsonValueKind.Object && gatewayState.HasValue)
         {
-            // Bridge failure: full error state on initial load, toast on
-            // refresh. Secondary sources degrade per card (collapsed) and
-            // never fail the page on their own.
+            openrestyHttps = GetMapProperty(gatewayState.Value, "openRestyHttps");
+        }
+
+        if (panelSsl == null && gatewayState == null)
+        {
             if (showLoadingState)
             {
                 SetState(PageState.Error);
@@ -166,15 +166,17 @@ public sealed class SecurityGatewayPage : ModulePageBase
             return;
         }
 
-        // Bridge semantics: an empty panel SSL map means no active server is
-        // configured, which maps to the empty state (same as DashboardPage).
-        if (!HasAnyProperty(panelSsl.Value))
+        var resolvedPanelSsl = panelSsl ?? (gatewayState.HasValue
+            ? GetMapProperty(gatewayState.Value, "panelSslInfo")
+            : default);
+
+        if (!HasAnyProperty(resolvedPanelSsl) && gatewayState == null)
         {
             SetState(PageState.Empty);
             return;
         }
 
-        BuildContent(panelSsl.Value, certificates, openrestyStatus, openrestyHttps);
+        BuildContent(resolvedPanelSsl, certificates, openrestyStatus, openrestyHttps, gatewayState);
         SetState(PageState.Content);
     }
 
@@ -182,7 +184,8 @@ public sealed class SecurityGatewayPage : ModulePageBase
         JsonElement panelSslMap,
         List<CertificateEntry>? certificates,
         JsonElement openrestyStatusMap,
-        JsonElement openrestyHttpsMap)
+        JsonElement openrestyHttpsMap,
+        JsonElement? gatewayState)
     {
         // Root layout: CommandBar on top, scrollable content below (relative rows).
         var root = new Grid();
@@ -197,16 +200,20 @@ public sealed class SecurityGatewayPage : ModulePageBase
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Padding = new Thickness(0, 0, 0, 8),
+            Padding = new Thickness(0, 0, 0, DesignTokensHelper.SpacingSm),
         };
         Grid.SetRow(scrollViewer, 1);
 
         var content = new StackPanel
         {
             Orientation = Orientation.Vertical,
-            Margin = new Thickness(8, 0, 8, 0),
-            Spacing = 12,
+            Margin = new Thickness(DesignTokensHelper.SpacingSm, 0, DesignTokensHelper.SpacingSm, 0),
+            Spacing = DesignTokensHelper.SpacingMd,
         };
+        if (gatewayState.HasValue && gatewayState.Value.ValueKind == JsonValueKind.Object)
+        {
+            content.Children.Add(BuildGatewayStateCard(gatewayState.Value));
+        }
         content.Children.Add(BuildPanelSslCard(panelSslMap));
         content.Children.Add(BuildCertificatesCard(certificates));
         content.Children.Add(BuildOpenRestyStatusCard(openrestyStatusMap, openrestyHttpsMap));
@@ -428,13 +435,186 @@ public sealed class SecurityGatewayPage : ModulePageBase
     }
 
     /// <summary>
-    /// Defensively locates the current redirect state. The real snapshot
-    /// keeps it under the top-level "https" object ("https": bool,
-    /// "sslRejectHandshake": bool) while the "status" map carries only stub
-    /// counters - so both are probed: the https object's "https" boolean
-    /// first, then a literal "https" boolean on the status map, then any
-    /// boolean status key whose name mentions "https". Returns null when
-    /// nothing matches (unknown state).
+    /// 聚合安全网关状态卡片：直接消费 Dart getNativeSecurityGatewayState 返回的
+    /// panelTlsEnabled、expiringCertificateCount、openRestyRunning、risks 与 recentSnapshots，
+    /// 并提供最近快照回滚入口。
+    /// </summary>
+    private FrameworkElement BuildGatewayStateCard(JsonElement state)
+    {
+        var hasSnapshots = state.TryGetProperty("recentSnapshots", out var snapsProp) &&
+                           snapsProp.ValueKind == JsonValueKind.Array &&
+                           snapsProp.GetArrayLength() > 0;
+
+        FrameworkElement? headerAction = null;
+        if (hasSnapshots)
+        {
+            var rollbackButton = DesignTokensHelper.CreateDestructiveButton(
+                L10n.T("securityGatewayRollback", "Rollback latest"));
+            rollbackButton.Click += async (_, _) => await RollbackLatestSnapshotAsync();
+            headerAction = rollbackButton;
+        }
+
+        var card = DesignTokensHelper.CreateSectionCard(
+            L10n.T("securityGatewayOverviewSection", "Security Gateway Overview"),
+            out var panel,
+            headerAction,
+            "KenPanelModuleVerificationBrush");
+
+        var badgesRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = DesignTokensHelper.SpacingSm,
+        };
+
+        var panelTlsEnabled = state.TryGetProperty("panelTlsEnabled", out var tlsProp) &&
+                              TryGetBool(tlsProp, out var tlsOn) && tlsOn;
+        badgesRow.Children.Add(DesignTokensHelper.CreateStatusBadge(
+            panelTlsEnabled
+                ? L10n.T("securityGatewayPanelTlsOn", "Panel TLS enabled")
+                : L10n.T("securityGatewayPanelTlsOff", "Panel TLS disabled"),
+            panelTlsEnabled ? "positive" : "warning"));
+
+        var openRestyRunning = state.TryGetProperty("openRestyRunning", out var orProp) &&
+                               TryGetBool(orProp, out var orOn) && orOn;
+        badgesRow.Children.Add(DesignTokensHelper.CreateStatusBadge(
+            openRestyRunning
+                ? L10n.T("openrestyRunning", "OpenResty running")
+                : L10n.T("openrestyStopped", "OpenResty stopped"),
+            openRestyRunning ? "positive" : "danger"));
+
+        var expiringCount = TryGetLong(state, "expiringCertificateCount");
+        if (expiringCount >= 0)
+        {
+            badgesRow.Children.Add(DesignTokensHelper.CreateStatusBadge(
+                $"{L10n.T("securityGatewayExpiringCerts", "Expiring certs")}: {expiringCount}",
+                expiringCount > 0 ? "warning" : "positive"));
+        }
+
+        panel.Children.Add(badgesRow);
+
+        var errorText = TryGetString(state, "error");
+        if (!string.IsNullOrWhiteSpace(errorText))
+        {
+            panel.Children.Add(new InfoBar
+            {
+                Severity = InfoBarSeverity.Error,
+                IsOpen = true,
+                IsClosable = false,
+                Message = errorText,
+            });
+        }
+
+        if (state.TryGetProperty("risks", out var risksProp) &&
+            risksProp.ValueKind == JsonValueKind.Array &&
+            risksProp.GetArrayLength() > 0)
+        {
+            foreach (var risk in risksProp.EnumerateArray())
+            {
+                var level = TryGetString(risk, "level") ?? "info";
+                var title = TryGetString(risk, "title") ?? "";
+                var message = TryGetString(risk, "message") ?? "";
+                var severity = level.ToLowerInvariant() switch
+                {
+                    "critical" or "high" or "error" or "danger" => InfoBarSeverity.Error,
+                    "warning" or "medium" or "warn" => InfoBarSeverity.Warning,
+                    _ => InfoBarSeverity.Informational,
+                };
+                panel.Children.Add(new InfoBar
+                {
+                    Title = title,
+                    Message = message,
+                    Severity = severity,
+                    IsOpen = true,
+                    IsClosable = false,
+                });
+            }
+        }
+
+        if (hasSnapshots)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = L10n.T("securityGatewayRecentSnapshots", "Recent Configuration Snapshots"),
+                FontSize = DesignTokensHelper.FontCaption,
+                Foreground = DesignTokensHelper.SecondaryTextBrush,
+                Margin = new Thickness(0, DesignTokensHelper.SpacingXs, 0, 0),
+            });
+            foreach (var snapshot in snapsProp.EnumerateArray())
+            {
+                var scope = TryGetString(snapshot, "scope") ?? "";
+                var title = TryGetString(snapshot, "title") ?? "";
+                var summary = TryGetString(snapshot, "summary") ?? "";
+                var createdAt = TryGetString(snapshot, "createdAt") ?? "";
+                var row = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = DesignTokensHelper.SpacingSm,
+                };
+                if (!string.IsNullOrEmpty(scope))
+                {
+                    row.Children.Add(DesignTokensHelper.CreateStatusBadge(scope, "info", showDot: false));
+                }
+                row.Children.Add(new TextBlock
+                {
+                    Text = string.IsNullOrEmpty(summary) ? title : $"{title} — {summary}",
+                    FontSize = DesignTokensHelper.FontCaption,
+                    TextWrapping = TextWrapping.Wrap,
+                    VerticalAlignment = VerticalAlignment.Center,
+                });
+                if (!string.IsNullOrEmpty(createdAt))
+                {
+                    row.Children.Add(new TextBlock
+                    {
+                        Text = createdAt,
+                        FontSize = DesignTokensHelper.FontCaption,
+                        Foreground = DesignTokensHelper.SecondaryTextBrush,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    });
+                }
+                panel.Children.Add(row);
+            }
+        }
+
+        return card;
+    }
+
+    private async Task RollbackLatestSnapshotAsync()
+    {
+        if (_isBusy) return;
+        var confirmed = await ConfirmDialog.ShowAsync(
+            XamlRoot,
+            L10n.T("securityGatewayRollbackTitle", "Rollback Security Gateway"),
+            L10n.T("securityGatewayRollbackMessage", "Restore the most recent configuration snapshot?"),
+            L10n.T("securityGatewayRollback", "Rollback latest"),
+            L10n.T("commonCancel", "Cancel"),
+            isDestructive: true);
+        if (!confirmed) return;
+
+        _isBusy = true;
+        try
+        {
+            var result = await WindowsBridge.RollbackSecurityGatewayAsync();
+            if (result == null || (result.Value.TryGetProperty("applied", out var applied) &&
+                                   applied.ValueKind == JsonValueKind.False))
+            {
+                var err = result.HasValue ? TryGetString(result.Value, "error") : null;
+                _errorToast.Show(string.IsNullOrWhiteSpace(err)
+                    ? L10n.T("securityGatewayRollbackFailed", "Failed to rollback the snapshot.")
+                    : err);
+                return;
+            }
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+        await LoadSnapshotAsync(showLoadingState: false);
+    }
+
+    /// <summary>
+    /// 从 OpenResty HTTPS 配置对象或状态映射中解析默认 HTTPS 重定向状态。
+    /// 优先读取 Dart 桥接返回的 https/openRestyHttps 对象中的 "https" 布尔字段；
+    /// 其次检查 status 映射中的 "https" 布尔字段或包含 "https" 的布尔字段。
     /// </summary>
     private static bool? ProbeHttpsRedirectState(JsonElement statusMap, JsonElement httpsMap)
     {
@@ -918,11 +1098,10 @@ public sealed class SecurityGatewayPage : ModulePageBase
     {
         return state switch
         {
-            CertificateExpiryState.Expired
-                => TryGetThemeBrush("SystemFillColorCriticalBrush", Microsoft.UI.Colors.IndianRed),
-            CertificateExpiryState.ExpiringSoon
-                => TryGetThemeBrush("SystemFillColorCautionBrush", Microsoft.UI.Colors.DarkOrange),
-            _ => TryGetThemeBrush("SystemFillColorNeutralBrush", Microsoft.UI.Colors.Gray),
+            CertificateExpiryState.Expired => DesignTokensHelper.DangerBrush,
+            CertificateExpiryState.ExpiringSoon => DesignTokensHelper.WarningBrush,
+            CertificateExpiryState.Valid => DesignTokensHelper.SuccessBrush,
+            _ => DesignTokensHelper.NeutralBrush,
         };
     }
 
@@ -982,9 +1161,10 @@ public sealed class SecurityGatewayPage : ModulePageBase
     {
         var card = new Border
         {
-            CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(16, 12, 16, 12),
-            BorderBrush = TryGetThemeBrush("CardStrokeColorDefaultBrush", Microsoft.UI.Colors.Gray),
+            CornerRadius = new CornerRadius(DesignTokensHelper.CardCornerRadius),
+            Padding = new Thickness(DesignTokensHelper.SpacingLg, DesignTokensHelper.SpacingMd,
+                DesignTokensHelper.SpacingLg, DesignTokensHelper.SpacingMd),
+            BorderBrush = DesignTokensHelper.CardStrokeBrush,
             BorderThickness = new Thickness(1),
             Background = CreateSubtleFill(),
         };
@@ -992,13 +1172,13 @@ public sealed class SecurityGatewayPage : ModulePageBase
         panel = new StackPanel
         {
             Orientation = Orientation.Vertical,
-            Spacing = 10,
+            Spacing = DesignTokensHelper.SpacingSm,
         };
 
         var titleBlock = new TextBlock
         {
             Text = title,
-            FontSize = 14,
+            FontSize = DesignTokensHelper.FontBody,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
         };

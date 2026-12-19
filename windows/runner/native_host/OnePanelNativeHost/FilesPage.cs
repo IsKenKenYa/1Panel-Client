@@ -186,6 +186,14 @@ public sealed class FilesPage : ModulePageBase
         refreshButton.Click += (s, e) => _ = RefreshCurrentAsync();
         bar.PrimaryCommands.Add(refreshButton);
 
+        var viewsButton = new AppBarButton
+        {
+            Label = L10n.T("filesSecondaryTitle", "Views & Transfers"),
+            Icon = new FontIcon { Glyph = "\uE896" },
+        };
+        viewsButton.Click += (s, e) => (App.MainWindow as MainWindow)?.OpenFileSecondary("favorites");
+        bar.PrimaryCommands.Add(viewsButton);
+
         return bar;
     }
 

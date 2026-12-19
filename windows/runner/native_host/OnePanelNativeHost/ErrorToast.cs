@@ -29,7 +29,8 @@ public sealed class ErrorToast : UserControl
             Severity = InfoBarSeverity.Error,
             IsClosable = true,
             IsOpen = false,
-            Margin = new Thickness(16, 0, 16, 8),
+            Margin = new Thickness(DesignTokensHelper.SpacingLg, 0,
+                DesignTokensHelper.SpacingLg, DesignTokensHelper.SpacingSm),
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
 

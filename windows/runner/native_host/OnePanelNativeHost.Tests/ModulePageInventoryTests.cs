@@ -17,6 +17,8 @@ public class ModulePageInventoryTests
         var pageTypes = new[]
         {
             typeof(AIPage),
+            typeof(AlertsPage),
+            typeof(AppLockMfaPage),
             typeof(AppsPage),
             typeof(BackupsPage),
             typeof(CommandsPage),
@@ -25,23 +27,35 @@ public class ModulePageInventoryTests
             typeof(DashboardPage),
             typeof(DatabasePage),
             typeof(FileEditorPage),
+            typeof(FileSecondaryPage),
             typeof(FilesPage),
+            typeof(GroupsPage),
+            typeof(HostAssetsPage),
             typeof(HostPage),
             typeof(LogsPage),
+            typeof(ModelDownloaderPage),
             typeof(MonitoringPage),
             typeof(OpenRestyPage),
             typeof(OrchestrationPage),
+            typeof(ProcessesPage),
+            typeof(RuntimesPage),
             typeof(ScriptLibraryPage),
             typeof(SecurityGatewayPage),
             typeof(SecurityPage),
             typeof(ServersPage),
+            typeof(SettingsAboutPage),
+            typeof(SettingsFeedbackPage),
+            typeof(SettingsLegalPage),
             typeof(SettingsPage),
+            typeof(SettingsStoragePage),
+            typeof(TerminalPage),
             typeof(ToolboxPage),
+            typeof(VirtualMachinesPage),
             typeof(WebsiteConfigPage),
             typeof(WebsitesPage),
         };
 
-        Assert.Equal(23, pageTypes.Length);
+        Assert.Equal(37, pageTypes.Length);
         foreach (var pageType in pageTypes)
         {
             Assert.False(string.IsNullOrEmpty(pageType.FullName), "页面类型名字为空");

@@ -11,7 +11,8 @@ using System.Threading.Tasks;
 
 namespace OnePanelNativeHost;
 
-// partial：B4 数据库深度方法在 WindowsBridgeDatabase.cs（LOC 治理拆分，非功能分叉）。
+// partial：B4 数据库深度方法在 WindowsBridgeDatabase.cs，
+// 新增平台模块方法在 WindowsBridgePlatform.cs。
 public static partial class WindowsBridge
 {
     // 与 Dart 侧 NativeChannelManager 同一通道（iOS/macOS 原生轨道共用）。
@@ -199,7 +200,7 @@ public static partial class WindowsBridge
     }
 
     /// <summary>安装应用商店应用（appKey 如 openresty）。成功返回 null，
-    /// 失败返回服务端/通道错误描述（与 CreateWebsiteAsync 错误透出同型）。</summary>
+    /// 失败返回服务端或通道错误描述。</summary>
     public static async Task<string?> InstallAppAsync(
         string appKey, string? version, string? name)
     {
@@ -218,7 +219,7 @@ public static partial class WindowsBridge
     }
 
     /// <summary>新建网站（deployment 缺省路径；Dart 侧 createWebsite）。
-    /// 成功返回 null，失败返回服务端错误描述（建站对话框内联展示）。</summary>
+    /// 成功返回 null，失败返回服务端错误描述。</summary>
     public static async Task<string?> CreateWebsiteAsync(
         string primaryDomain, string alias, long port, string? remark)
     {
@@ -246,7 +247,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    // ── B1 网站配置中心（契约单一事实源：docs/development/modules/b1_website_channel_contract.md） ──────
+    // ── B1 网站配置中心 ────────────────────────────────────────────────────
 
     /// <summary>读取网站 HTTPS 配置（Dart 侧 getWebsiteHttpsConfig）。</summary>
     public static async Task<JsonElement?> GetWebsiteHttpsConfigAsync(int websiteId)
@@ -318,7 +319,7 @@ public static partial class WindowsBridge
             new Dictionary<string, object?> { ["id"] = websiteId, ["logType"] = logType });
     }
 
-    /// <summary>更新网站 HTTPS 配置（Dart 侧 updateWebsiteHttpsConfig，全键显式对齐契约 12 字段）。</summary>
+    /// <summary>更新网站 HTTPS 配置（Dart 侧 updateWebsiteHttpsConfig，全键显式匹配 12 字段）。</summary>
     public static async Task<bool> UpdateWebsiteHttpsAsync(
         long websiteId, bool enable, string type, string httpConfig, string algorithm,
         List<object> sslProtocol, long? websiteSSLId, string? certificate, string? privateKey,
@@ -342,7 +343,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>新建/编辑网站反向代理（operate: create|edit，全键显式对齐契约 22 字段）。</summary>
+    /// <summary>新建/编辑网站反向代理（operate: create|edit，全键显式匹配 22 字段）。</summary>
     public static async Task<bool> UpdateWebsiteProxyAsync(
         long websiteId, string operate, string name, string match, string proxyProtocol,
         string proxyAddress, string proxyHost, bool? sni, bool? proxySSLName, bool? sslVerify,
@@ -353,8 +354,7 @@ public static partial class WindowsBridge
         var result = await InvokeAsync("updateWebsiteProxy", new Dictionary<string, object?>
         {
             // 服务端 create/edit 分支用 req.ID 查网站（WithByID(req.ID)），
-            // 必须传网站 ID（传 0 会触发 required 校验 400）；
-            // delete/status 分支的 id 才是代理记录 ID。
+            // 必须传网站 ID；delete/status 分支的 id 才是代理记录 ID。
             ["id"] = websiteId,
             ["websiteID"] = websiteId,
             ["operate"] = operate,
@@ -530,7 +530,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    // ── B2 文件管理深度（契约单一事实源：docs/development/modules/b2_files_channel_contract.md） ──────
+    // ── B2 文件管理深度 ────────────────────────────────────────────────────
 
     /// <summary>新建空文件（isDir=false 固定，Dart 侧 createFileHandler → POST /files）。</summary>
     public static async Task<bool> CreateFileAsync(string path)
@@ -540,7 +540,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>重命名文件/目录（oldName/newName 均为完整路径，Dart 侧 renameFileHandler → POST /files/rename）。</summary>
+    /// <summary>重命名文件/目录（oldName/newName 均为完整路径）。</summary>
     public static async Task<bool> RenameFileAsync(string oldName, string newName)
     {
         var result = await InvokeAsync("renameFileHandler",
@@ -548,8 +548,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>批量移动/复制（type: copy|cut；oldPaths 为完整路径 List&lt;string&gt; 直传，
-    /// Dart 侧 moveFilesHandler → POST /files/move）。</summary>
+    /// <summary>批量移动/复制（type: copy|cut）。</summary>
     public static async Task<bool> MoveFilesAsync(List<string> oldPaths, string newPath, string type)
     {
         var result = await InvokeAsync("moveFilesHandler", new Dictionary<string, object?>
@@ -561,8 +560,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>压缩文件（type: zip|gz|tar.gz…，dst 目标目录、name 压缩包名，
-    /// Dart 侧 compressFilesHandler → POST /files/compress）。</summary>
+    /// <summary>压缩文件。</summary>
     public static async Task<bool> CompressFilesAsync(List<string> files, string type, string dst, string name)
     {
         var result = await InvokeAsync("compressFilesHandler", new Dictionary<string, object?>
@@ -575,7 +573,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>解压文件（type 与压缩格式一致，Dart 侧 decompressFileHandler → POST /files/decompress）。</summary>
+    /// <summary>解压文件。</summary>
     public static async Task<bool> DecompressFileAsync(string path, string dst, string type)
     {
         var result = await InvokeAsync("decompressFileHandler", new Dictionary<string, object?>
@@ -587,8 +585,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>修改文件权限（mode 为八进制权限的十进制值如 493=0755，
-    /// Dart 侧 changeFileModeHandler → POST /files/mode）。</summary>
+    /// <summary>修改文件权限（mode 为八进制权限的十进制值）。</summary>
     public static async Task<bool> ChangeFileModeAsync(string path, int mode)
     {
         var result = await InvokeAsync("changeFileModeHandler",
@@ -596,8 +593,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>修改文件归属（user/group 为服务端用户/组名，
-    /// Dart 侧 changeFileOwnerHandler → POST /files/owner）。</summary>
+    /// <summary>修改文件归属。</summary>
     public static async Task<bool> ChangeFileOwnerAsync(string path, string user, string group)
     {
         var result = await InvokeAsync("changeFileOwnerHandler", new Dictionary<string, object?>
@@ -609,7 +605,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>保存文件内容（Dart 侧 saveFileContentHandler → POST /files/save）。</summary>
+    /// <summary>保存文件内容。</summary>
     public static async Task<bool> SaveFileContentAsync(string path, string content)
     {
         var result = await InvokeAsync("saveFileContentHandler",
@@ -617,7 +613,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>收藏路径（Dart 侧 addFavoriteHandler → POST /files/favorite）。</summary>
+    /// <summary>收藏路径。</summary>
     public static async Task<bool> AddFavoriteAsync(string path)
     {
         var result = await InvokeAsync("addFavoriteHandler",
@@ -625,7 +621,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>取消收藏（id 为收藏记录 ID，Dart 侧 removeFavoriteHandler → POST /files/favorite/del）。</summary>
+    /// <summary>取消收藏。</summary>
     public static async Task<bool> RemoveFavoriteAsync(long id)
     {
         var result = await InvokeAsync("removeFavoriteHandler",
@@ -633,7 +629,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>服务端从 URL 下载文件（Dart 侧 wgetDownloadHandler → POST /files/wget）。</summary>
+    /// <summary>服务端从 URL 下载文件。</summary>
     public static async Task<bool> WgetDownloadAsync(string url, string path, string name)
     {
         var result = await InvokeAsync("wgetDownloadHandler", new Dictionary<string, object?>
@@ -645,22 +641,20 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>读取文件内容（Dart 侧 getFileContentHandler → POST /files/content {path, expand:true}）。</summary>
+    /// <summary>读取文件内容。</summary>
     public static async Task<JsonElement?> GetFileContentAsync(string path)
     {
         return await InvokeWithRetryAsync("getFileContentHandler",
             new Dictionary<string, object?> { ["path"] = path });
     }
 
-    /// <summary>收藏列表（Dart 侧 getFavoritesHandler → POST /files/favorite/search）。</summary>
+    /// <summary>收藏列表。</summary>
     public static async Task<JsonElement?> GetFavoritesAsync()
     {
         return await InvokeWithRetryAsync("getFavoritesHandler");
     }
 
-    /// <summary>新建数据库（本地部署最小集；remote 需连接信息）。
-    /// format/permission 对齐上游 frontend 表单默认（utf8mb4 / 全部 IP %），
-    /// 服务端 MysqlDBCreate required（生产 400 实证，B11）。</summary>
+    /// <summary>新建数据库（本地部署最小集；remote 需连接信息）。</summary>
     public static async Task<bool> CreateDatabaseAsync(
         string name, string type, string? description,
         string? address, long? port, string? username, string? password)
@@ -688,7 +682,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>修改数据库描述（行字典字段回传，供 Dart 侧重建条目）。</summary>
+    /// <summary>修改数据库描述。</summary>
     public static async Task<bool> UpdateDatabaseDescriptionAsync(
         string scope, string? lookupName, string? name,
         string? engine, string? source, long? id, string description)
@@ -706,7 +700,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>修改数据库密码（行字典字段回传）。</summary>
+    /// <summary>修改数据库密码。</summary>
     public static async Task<bool> ChangeDatabasePasswordAsync(
         string scope, string? lookupName, string? name,
         string? engine, string? source, long? id, string password)
@@ -766,7 +760,7 @@ public static partial class WindowsBridge
         return await InvokeWithRetryAsync("getCronJobs");
     }
 
-    /// <summary>启停定时任务（Dart 侧按 currentStatus 取反）。</summary>
+    /// <summary>启停定时任务。</summary>
     public static async Task<bool> ToggleCronJobStatusAsync(long id, string currentStatus)
     {
         var result = await InvokeAsync("toggleCronJobStatus",
@@ -782,7 +776,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>绑定 AI 服务域名（消费 getOllamaContext 的 appInstallId）。</summary>
+    /// <summary>绑定 AI 服务域名。</summary>
     public static async Task<bool> BindAIDomainAsync(
         long appInstallID, string domain, string? ipList)
     {
@@ -795,7 +789,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>应用（申请/续签）证书。</summary>
+    /// <summary>应用（申请或续签）证书。</summary>
     public static async Task<bool> ApplyCertificateAsync(long id)
     {
         var result = await InvokeAsync("applyCertificate",
@@ -816,7 +810,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>新建 shell 定时任务（spec 为原生 cron 表达式）。</summary>
+    /// <summary>新建 shell 定时任务。</summary>
     public static async Task<bool> CreateCronJobAsync(
         string name, string spec, string? script, long groupID)
     {
@@ -879,7 +873,7 @@ public static partial class WindowsBridge
         return await InvokeWithRetryAsync("getLoginLogs");
     }
 
-    /// <summary>系统日志文件内容（fileName 必填）。</summary>
+    /// <summary>系统日志文件内容。</summary>
     public static async Task<JsonElement?> GetSystemLogContentAsync(
         string fileName, bool useCoreLogs)
     {
@@ -1004,9 +998,7 @@ public static partial class WindowsBridge
         return await InvokeWithRetryAsync("getComposes");
     }
 
-    /// <summary>Compose 项目操作。服务端 ComposeOperation 契约（2026-09-08
-    /// swagger 实证）：{name 必填, operation∈up|start|restart|stop|down|delete|rebuild,
-    /// path?} —— 无 id 字段，字段名为 operation。</summary>
+    /// <summary>Compose 项目操作。</summary>
     public static async Task<bool> ComposeOperateAsync(
         string name, string operation, string? path)
     {
@@ -1029,7 +1021,7 @@ public static partial class WindowsBridge
         return await InvokeWithRetryAsync("getWebsiteCertificates");
     }
 
-    /// <summary>新建 Compose（from=path 需 path；from=raw 需 file 内容）。</summary>
+    /// <summary>新建 Compose。</summary>
     public static async Task<bool> CreateComposeAsync(
         string name, string from, string? path, string? file, long? templateId = null)
     {
@@ -1089,7 +1081,7 @@ public static partial class WindowsBridge
         return await InvokeWithRetryAsync("getBackups");
     }
 
-    /// <summary>删除备份记录（行字典整行回传，Dart 侧重建记录）。</summary>
+    /// <summary>删除备份记录。</summary>
     public static async Task<bool> DeleteBackupAsync(
         long id, string name, string type, string status)
     {
@@ -1103,7 +1095,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>恢复备份记录（行字典整行回传，含 fileName/fileDir）。</summary>
+    /// <summary>恢复备份记录。</summary>
     public static async Task<bool> RestoreBackupAsync(
         long id, string name, string type, string? detailName,
         string fileName, string? fileDir, long downloadAccountID)
@@ -1133,7 +1125,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    // ── B3 AI 管理深度（契约单一事实源：docs/development/modules/b3_ai_channel_contract.md） ──
+    // ── B3 AI 管理深度 ──────────────────────────────────────────────────────
 
     /// <summary>读取 GPU 负载（GET /ai/gpu/load）。</summary>
     public static async Task<JsonElement?> GetGpuLoadAsync()
@@ -1159,7 +1151,7 @@ public static partial class WindowsBridge
         });
     }
 
-    /// <summary>分页搜索智能体渠道账号（POST /ai/accounts/search，name 可选过滤）。</summary>
+    /// <summary>分页搜索智能体渠道账号。</summary>
     public static async Task<JsonElement?> GetAgentAccountsAsync(int page, int pageSize, string? name)
     {
         return await InvokeWithRetryAsync("getAgentAccounts", new Dictionary<string, object?>
@@ -1170,14 +1162,14 @@ public static partial class WindowsBridge
         });
     }
 
-    /// <summary>读取渠道账号可用模型列表（POST /ai/accounts/models）。</summary>
+    /// <summary>读取渠道账号可用模型列表。</summary>
     public static async Task<JsonElement?> GetAgentAccountModelsAsync(long accountId)
     {
         return await InvokeWithRetryAsync("getAgentAccountModels",
             new Dictionary<string, object?> { ["accountId"] = accountId });
     }
 
-    /// <summary>分页搜索 MCP 服务器（POST /ai/mcp/search，name 可选过滤）。</summary>
+    /// <summary>分页搜索 MCP 服务器。</summary>
     public static async Task<JsonElement?> GetMcpServersAsync(int page, int pageSize, string? name)
     {
         return await InvokeWithRetryAsync("getMcpServers", new Dictionary<string, object?>
@@ -1188,14 +1180,14 @@ public static partial class WindowsBridge
         });
     }
 
-    /// <summary>读取 MCP 服务器详情（POST /ai/mcp/server/detail）。</summary>
+    /// <summary>读取 MCP 服务器详情。</summary>
     public static async Task<JsonElement?> GetMcpServerDetailAsync(long id)
     {
         return await InvokeWithRetryAsync("getMcpServerDetail",
             new Dictionary<string, object?> { ["id"] = id });
     }
 
-    /// <summary>分页搜索智能体（POST /ai/agents/search；Native 后缀避免与既有同名冲突）。</summary>
+    /// <summary>分页搜索智能体。</summary>
     public static async Task<JsonElement?> PageAgentsNativeAsync(int page, int pageSize)
     {
         return await InvokeWithRetryAsync("pageAgentsNative", new Dictionary<string, object?>
@@ -1205,21 +1197,21 @@ public static partial class WindowsBridge
         });
     }
 
-    /// <summary>读取智能体概览（POST /ai/agents/overview）。</summary>
+    /// <summary>读取智能体概览。</summary>
     public static async Task<JsonElement?> GetAgentOverviewNativeAsync(long agentId)
     {
         return await InvokeWithRetryAsync("getAgentOverviewNative",
             new Dictionary<string, object?> { ["agentId"] = agentId });
     }
 
-    /// <summary>读取 AI 服务绑定域名（POST /ai/domain/get，消费 getOllamaContext 的 appInstallId）。</summary>
+    /// <summary>读取 AI 服务绑定域名。</summary>
     public static async Task<JsonElement?> GetAIBindDomainAsync(long appInstallID)
     {
         return await InvokeWithRetryAsync("getAIBindDomain",
             new Dictionary<string, object?> { ["appInstallID"] = appInstallID });
     }
 
-    /// <summary>新建智能体渠道账号（POST /ai/accounts，可空键显式保留对齐契约 9 字段）。</summary>
+    /// <summary>新建智能体渠道账号。</summary>
     public static async Task<bool> CreateAgentAccountAsync(
         string provider, string name, string apiKey, string baseURL, string apiType,
         string? authMode, bool? validateAvailability, string? verifyModel, string? remark)
@@ -1239,7 +1231,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>编辑智能体渠道账号（POST /ai/accounts/update）。</summary>
+    /// <summary>编辑智能体渠道账号。</summary>
     public static async Task<bool> UpdateAgentAccountAsync(
         long id, string provider, string name, string apiKey, string baseURL, string apiType, string? remark)
     {
@@ -1256,7 +1248,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>删除智能体渠道账号（POST /ai/accounts/delete）。</summary>
+    /// <summary>删除智能体渠道账号。</summary>
     public static async Task<bool> DeleteAgentAccountAsync(long id)
     {
         var result = await InvokeAsync("deleteAgentAccountNative",
@@ -1264,7 +1256,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>按供应商发现可用模型（POST /ai/accounts/models/discover）。</summary>
+    /// <summary>按供应商发现可用模型。</summary>
     public static async Task<bool> DiscoverAgentModelsAsync(
         string provider, string baseURL, string apiKey, string apiType)
     {
@@ -1278,7 +1270,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>新建 MCP 服务器（POST /ai/mcp/server，type: npx|uvx，port 为整型）。</summary>
+    /// <summary>新建 MCP 服务器。</summary>
     public static async Task<bool> CreateMcpServerAsync(
         string name, string type, string command, string protocol, string url, string outputTransport,
         string? ssePath, string? streamableHttpPath, string? gatewayImage, string containerName,
@@ -1302,7 +1294,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>删除 MCP 服务器（POST /ai/mcp/server/del）。</summary>
+    /// <summary>删除 MCP 服务器。</summary>
     public static async Task<bool> DeleteMcpServerAsync(long id)
     {
         var result = await InvokeAsync("deleteMcpServerNative",
@@ -1310,7 +1302,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>操作 MCP 服务器（operate: start|stop|restart，POST /ai/mcp/server/op）。</summary>
+    /// <summary>操作 MCP 服务器（operate: start|stop|restart）。</summary>
     public static async Task<bool> OperateMcpServerAsync(long id, string operate)
     {
         var result = await InvokeAsync("operateMcpServerNative",
@@ -1318,7 +1310,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>测试 MCP 服务器连接（POST /ai/mcp/server/connection/test）。</summary>
+    /// <summary>测试 MCP 服务器连接。</summary>
     public static async Task<bool> TestMcpConnectionAsync(long id)
     {
         var result = await InvokeAsync("testMcpConnection",
@@ -1326,7 +1318,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>批量同步 MCP 服务器状态（POST /ai/mcp/server/status/sync，ids 列表直传）。</summary>
+    /// <summary>批量同步 MCP 服务器状态。</summary>
     public static async Task<bool> SyncMcpStatusAsync(List<object> ids)
     {
         var result = await InvokeAsync("syncMcpStatus",
@@ -1334,7 +1326,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>新建智能体（POST /ai/agents，长超时安装流程）。</summary>
+    /// <summary>新建智能体。</summary>
     public static async Task<bool> CreateAgentNativeAsync(
         string agentType, string name, string? remark, string appVersion, long webUIPort)
     {
@@ -1349,7 +1341,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>删除智能体（forceDelete 可选，POST /ai/agents/delete）。</summary>
+    /// <summary>删除智能体。</summary>
     public static async Task<bool> DeleteAgentNativeAsync(long id, bool? forceDelete)
     {
         var result = await InvokeAsync("deleteAgentNative",
@@ -1357,7 +1349,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>加载 Ollama 模型到内存（POST /ai/ollama/model/load）。</summary>
+    /// <summary>加载 Ollama 模型到内存。</summary>
     public static async Task<bool> LoadOllamaModelNativeAsync(string name)
     {
         var result = await InvokeAsync("loadOllamaModelNative",
@@ -1365,7 +1357,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>从内存卸载 Ollama 模型（POST /ai/ollama/close）。</summary>
+    /// <summary>从内存卸载 Ollama 模型。</summary>
     public static async Task<bool> CloseOllamaModelNativeAsync(string name)
     {
         var result = await InvokeAsync("closeOllamaModelNative",
@@ -1373,7 +1365,7 @@ public static partial class WindowsBridge
         return IsSuccess(result);
     }
 
-    /// <summary>刷新 Ollama 模型列表（POST /ai/ollama/model/search）。</summary>
+    /// <summary>刷新 Ollama 模型列表。</summary>
     public static async Task<bool> SyncOllamaModelsNativeAsync()
     {
         var result = await InvokeAsync("syncOllamaModelsNative", new Dictionary<string, object?>());

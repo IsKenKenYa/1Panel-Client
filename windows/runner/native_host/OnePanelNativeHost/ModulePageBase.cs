@@ -49,7 +49,7 @@ public class ModulePageBase : Page
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 12,
+            Spacing = DesignTokensHelper.SpacingMd,
             Orientation = Orientation.Vertical,
             Visibility = Visibility.Collapsed,
         };
@@ -63,7 +63,7 @@ public class ModulePageBase : Page
         var emptyText = new TextBlock
         {
             Text = L10n.T("commonEmpty", "No data available"),
-            FontSize = 16,
+            FontSize = DesignTokensHelper.FontTitle,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         var refreshButton = new Button
@@ -91,7 +91,7 @@ public class ModulePageBase : Page
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 12,
+            Spacing = DesignTokensHelper.SpacingMd,
             Orientation = Orientation.Vertical,
             Visibility = Visibility.Collapsed,
         };
@@ -100,12 +100,13 @@ public class ModulePageBase : Page
         {
             Glyph = "\uE783",
             FontSize = 36,
+            Foreground = DesignTokensHelper.DangerBrush,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         var errorText = new TextBlock
         {
             Text = L10n.T("commonLoadFailedTitle", "Failed to load data"),
-            FontSize = 16,
+            FontSize = DesignTokensHelper.FontTitle,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         var retryButton = new Button
@@ -129,9 +130,9 @@ public class ModulePageBase : Page
         var layerBorder = new Border
         {
             Background = (Brush)Application.Current.Resources["LayerFillColorDefaultBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            BorderBrush = DesignTokensHelper.CardStrokeBrush,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(DesignTokensHelper.CardCornerRadius),
         };
         layerBorder.Child = rootGrid;
         Content = layerBorder;

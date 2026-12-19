@@ -36,8 +36,8 @@ public sealed class ConfirmDialog : ContentDialog
         _messageBlock = new TextBlock
         {
             TextWrapping = TextWrapping.Wrap,
-            FontSize = 14,
-            Margin = new Thickness(0, 8, 0, 0),
+            FontSize = DesignTokensHelper.FontBody,
+            Margin = new Thickness(0, DesignTokensHelper.SpacingSm, 0, 0),
         };
 
         Content = _messageBlock;
@@ -75,8 +75,8 @@ public sealed class ConfirmDialog : ContentDialog
     {
         if (IsDestructive)
         {
-            var dangerBrush = (Microsoft.UI.Xaml.Media.Brush)
-                Application.Current.Resources["KenPanelSemanticDangerBrush"];
+            var dangerBrush = DesignTokensHelper.GetBrush(
+                "KenPanelSemanticDangerBrush", Microsoft.UI.Colors.Red);
             var style = new Style(typeof(Button));
             style.Setters.Add(new Setter(Button.BackgroundProperty, dangerBrush));
             style.Setters.Add(new Setter(Button.ForegroundProperty,

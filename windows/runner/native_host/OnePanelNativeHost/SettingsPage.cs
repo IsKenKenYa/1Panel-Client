@@ -119,6 +119,7 @@ public sealed class SettingsPage : ModulePageBase
         // controls above the generic key/value list.
         BuildAppearanceGroup(rootPanel, renderMode, language);
         BuildUpdateGroup(rootPanel);
+        BuildSubpagesGroup(rootPanel);
 
         var currentCategory = "";
         foreach (var setting in settings)
@@ -278,6 +279,37 @@ public sealed class SettingsPage : ModulePageBase
         };
         checkButton.Click += async (_, _) => await CheckForUpdatesAsync();
         rootPanel.Children.Add(checkButton);
+    }
+
+    private void BuildSubpagesGroup(StackPanel rootPanel)
+    {
+        var card = DesignTokensHelper.CreateSectionCard(
+            L10n.T("settingsMoreGroup", "More Settings"),
+            out var body,
+            moduleBrushKey: "KenPanelModuleSettingsBrush");
+
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = DesignTokensHelper.SpacingSm,
+        };
+        AddSubviewButton(buttons, L10n.T("settingsStorage", "Storage & Cache"), "storage");
+        AddSubviewButton(buttons, L10n.T("settingsFeedback", "Feedback & Logs"), "feedback");
+        AddSubviewButton(buttons, L10n.T("settingsLegal", "Legal & Licenses"), "legal");
+        AddSubviewButton(buttons, L10n.T("settingsAbout", "About"), "about");
+        body.Children.Add(buttons);
+        rootPanel.Children.Add(card);
+    }
+
+    private static void AddSubviewButton(StackPanel panel, string label, string subview)
+    {
+        var btn = new Button
+        {
+            Content = label,
+            CornerRadius = new CornerRadius(DesignTokensHelper.ControlCornerRadius),
+        };
+        btn.Click += (_, _) => (App.MainWindow as MainWindow)?.OpenSettingsSubview(subview);
+        panel.Children.Add(btn);
     }
 
     private async System.Threading.Tasks.Task CheckForUpdatesAsync()

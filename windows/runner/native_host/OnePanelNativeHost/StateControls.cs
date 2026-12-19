@@ -11,7 +11,7 @@ public sealed class LoadingStateControl : UserControl
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 12,
+            Spacing = DesignTokensHelper.SpacingMd,
             Orientation = Orientation.Vertical,
         };
 
@@ -26,7 +26,7 @@ public sealed class LoadingStateControl : UserControl
         var text = new TextBlock
         {
             Text = L10n.T("commonLoading", "Loading..."),
-            FontSize = 14,
+            FontSize = DesignTokensHelper.FontBody,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
 
@@ -46,7 +46,7 @@ public sealed class EmptyStateControl : UserControl
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 12,
+            Spacing = DesignTokensHelper.SpacingMd,
             Orientation = Orientation.Vertical,
         };
 
@@ -60,7 +60,7 @@ public sealed class EmptyStateControl : UserControl
         var text = new TextBlock
         {
             Text = L10n.T("commonEmpty", "No data available"),
-            FontSize = 16,
+            FontSize = DesignTokensHelper.FontTitle,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
 
@@ -88,7 +88,7 @@ public sealed class ErrorStateControl : UserControl
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 12,
+            Spacing = DesignTokensHelper.SpacingMd,
             Orientation = Orientation.Vertical,
         };
 
@@ -96,13 +96,14 @@ public sealed class ErrorStateControl : UserControl
         {
             Glyph = "\uE783",
             FontSize = 36,
+            Foreground = DesignTokensHelper.DangerBrush,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
 
         var text = new TextBlock
         {
             Text = L10n.T("commonLoadFailedTitle", "Failed to load data"),
-            FontSize = 16,
+            FontSize = DesignTokensHelper.FontTitle,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
 

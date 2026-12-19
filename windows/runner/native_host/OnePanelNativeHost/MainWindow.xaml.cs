@@ -28,6 +28,15 @@ public sealed partial class MainWindow : Window
         { "Logs", () => new LogsPage() },
         { "Security", () => new SecurityPage() },
         { "Gateway", () => new SecurityGatewayPage() },
+        { "VirtualMachines", () => new VirtualMachinesPage() },
+        { "Alerts", () => new AlertsPage() },
+        { "ModelDownloader", () => new ModelDownloaderPage() },
+        { "Runtimes", () => new RuntimesPage() },
+        { "Processes", () => new ProcessesPage() },
+        { "HostAssets", () => new HostAssetsPage() },
+        { "Groups", () => new GroupsPage() },
+        { "Terminal", () => new TerminalPage() },
+        { "AppLockMfa", () => new AppLockMfaPage() },
         { "Settings", () => new SettingsPage() },
     };
 
@@ -57,6 +66,15 @@ public sealed partial class MainWindow : Window
         { "Logs", ("hostNavLogs", "Logs") },
         { "Security", ("navSecurity", "Security") },
         { "Gateway", ("hostNavGateway", "Gateway") },
+        { "VirtualMachines", ("serverModuleVm", "Virtual Machines") },
+        { "Alerts", ("serverModuleAlert", "Alerts") },
+        { "ModelDownloader", ("modelDownloaderTitle", "Model Downloader") },
+        { "Runtimes", ("runtimesTitle", "Runtimes") },
+        { "Processes", ("processesTitle", "Processes") },
+        { "HostAssets", ("hostAssetsTitle", "Host Assets") },
+        { "Groups", ("groupsTitle", "Groups") },
+        { "Terminal", ("serverModuleTerminal", "Terminal") },
+        { "AppLockMfa", ("appLockTitle", "App Lock & MFA") },
         { "Settings", ("navSettings", "Settings") },
     };
 
@@ -68,6 +86,9 @@ public sealed partial class MainWindow : Window
 
     // B2 文件编辑器子页面：独立字段持有（不进 _pageCache），同一实例跨文件复用。
     private FileEditorPage? _fileEditorPage;
+
+    // 文件二级视图子页面（收藏/分享/历史/回收站/挂载/传输）。
+    private FileSecondaryPage? _fileSecondaryPage;
 
     public MainWindow()
     {
@@ -82,6 +103,7 @@ public sealed partial class MainWindow : Window
 
         ApplyNavLabels();
         RootNavigationView.SelectionChanged += OnNavigationSelectionChanged;
+        RootNavigationView.BackRequested += OnBackRequested;
         // Adaptive pane: fold to an icon rail on narrow windows.
         RootNavigationView.SizeChanged += OnRootNavigationViewSizeChanged;
         // 导航必须在模板应用(Frame 就绪)后触发，构造期间赋值会触发 native 崩溃。
@@ -257,5 +279,57 @@ public sealed partial class MainWindow : Window
             _fileEditorPage.Initialize(filePath, fileName);
         }
         ContentFrame.Content = _fileEditorPage;
+    }
+
+    /// <summary>打开文件二级视图（收藏/分享/历史/回收站/挂载/传输）。</summary>
+    public void OpenFileSecondary(string tab = "favorites")
+    {
+        _fileSecondaryPage ??= new FileSecondaryPage();
+        _fileSecondaryPage.SelectTab(tab);
+        ContentFrame.Content = _fileSecondaryPage;
+        _fileSecondaryPage.ActivatePage();
+    }
+
+    /// <summary>打开指定主机资产的终端会话。</summary>
+    public void OpenTerminal(long? hostId, string label)
+    {
+        if (!_pageCache.TryGetValue("Terminal", out var page) || page is not TerminalPage terminalPage)
+        {
+            terminalPage = new TerminalPage();
+            _pageCache["Terminal"] = terminalPage;
+        }
+        _currentTag = "Terminal";
+        terminalPage.BindHost(hostId, label);
+        ContentFrame.Content = terminalPage;
+        terminalPage.ActivatePage();
+    }
+
+    /// <summary>返回设置主页面。</summary>
+    public void NavigateBackToSettings() => ShowPage("Settings");
+
+    /// <summary>打开设置子视图（about / legal / storage / feedback）。</summary>
+    public void OpenSettingsSubview(string subview)
+    {
+        Page page = subview switch
+        {
+            "about" => new SettingsAboutPage(),
+            "legal" => new SettingsLegalPage(),
+            "storage" => new SettingsStoragePage(),
+            "feedback" => new SettingsFeedbackPage(),
+            _ => new SettingsPage(),
+        };
+        ContentFrame.Content = page;
+        if (page is ModulePageBase modulePage)
+        {
+            modulePage.ActivatePage();
+        }
+    }
+
+    private void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
+    {
+        if (ContentFrame.Content is WebsiteConfigPage) NavigateBackToWebsites();
+        else if (ContentFrame.Content is FileEditorPage or FileSecondaryPage) NavigateBackToFiles();
+        else if (ContentFrame.Content is SettingsAboutPage or SettingsLegalPage or SettingsStoragePage or SettingsFeedbackPage)
+            NavigateBackToSettings();
     }
 }
