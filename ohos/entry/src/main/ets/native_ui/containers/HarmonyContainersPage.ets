@@ -31,6 +31,7 @@ export class HarmonyContainerItem {
 export struct HarmonyContainersPage {
   @Prop initialRoute: string = '/containers';
   @Prop routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @Prop inTab: boolean = false;
   @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   @State private containers: HarmonyContainerItem[] = [];
   /** 窗口宽度达到 600vp 时按官方分栏规范让列表与详情同屏显示。 */
@@ -628,7 +629,7 @@ export struct HarmonyContainersPage {
     Navigation(this.paths) { this.rootContent() }
       .id('harmony-containers-page')
       .title(this.label('containerTitle'), moduleTitleOptions)
-      .titleMode(NavigationTitleMode.Mini).hideBackButton(true).menus(this.rootMenus())
+      .titleMode(NavigationTitleMode.Mini).hideBackButton(this.inTab).menus(this.rootMenus())
       .navDestination(this.destination)
       .mode(NavigationMode.Auto)
       .navBarWidth(MODULE_SPLIT_NAV_BAR_WIDTH)

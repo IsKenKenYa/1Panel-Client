@@ -32,7 +32,7 @@ export const titleBarMaterial: uiMaterial.Material = new uiMaterial.ImmersiveMat
 });
 
 /**
- * 剥离通道错误码与重复的 Error/Exception 前缀，避免界面出现 `Error: error:` 或裸 `CHANNEL_ERROR:`。
+ * 剥离通道错误码与重复前缀，并在中文语言下映射高频英文报错。
  */
 export function formatHarmonyError(error: Object | null | undefined): string {
   if (error === null || error === undefined) {
@@ -40,13 +40,49 @@ export function formatHarmonyError(error: Object | null | undefined): string {
   }
   const raw = error instanceof Error ? error.message : `${error}`;
   let text = raw.trim();
-  const prefixPattern = /^(?:Error|Exception|CHANNEL_ERROR|NETWORK_ERROR|INVALID_ARGUMENT|NO_SERVER|HTTP_\d+)\s*:\s*/i;
+  const prefixPattern = /^(?:Error|Exception|NetworkException|CHANNEL_ERROR|NETWORK_ERROR|INVALID_ARGUMENT|NO_SERVER|HTTP_\d+)\s*:\s*/i;
   let next = text.replace(prefixPattern, '').trim();
   while (next !== text) {
     text = next;
     next = text.replace(prefixPattern, '').trim();
   }
-  return text.length > 0 ? text : raw.trim();
+  const cleaned = text.length > 0 ? text : raw.trim();
+  if (cleaned.length === 0 || HarmonyNativeBridge.instance.isEnglishLocale()) {
+    return cleaned;
+  }
+  const lower = cleaned.toLowerCase();
+  if (lower.includes('saved credential for this connection is missing')) {
+    return '当前连接缺少已保存的凭据，请打开服务器配置并重新填写 API 密钥。';
+  }
+  if (lower.includes('unable to save the server directory')) {
+    return '无法保存服务器目录，请重试。';
+  }
+  if (lower.includes('this server has been deleted')) {
+    return '该服务器已被删除。';
+  }
+  if (lower.includes('server configuration changed; reopen the editor')) {
+    return '服务器配置已变更，请重新打开编辑页面。';
+  }
+  if (lower === 'server not found') {
+    return '未找到对应的服务器连接。';
+  }
+  if (lower.includes('native channel is not attached')) {
+    return '原生通道尚未连接，请稍后重试。';
+  }
+  if (lower.includes('native presentation is unavailable')) {
+    return '当前界面暂不可用，请稍后重试。';
+  }
+  if (lower.includes('connection timeout') || lower.includes('connect timeout') ||
+    lower.includes('receive timeout') || lower.includes('send timeout')) {
+    return '连接超时，请检查网络或服务器地址。';
+  }
+  if (lower.includes('connection refused')) {
+    return '连接被拒绝，请确认服务器地址与端口可用。';
+  }
+  if (lower.includes('failed host lookup') || lower.includes('name or service not known')) {
+    return '无法解析服务器域名，请检查地址与网络。';
+  }
+  return cleaned;
 }
 
 export class HarmonyNativeBridge implements FlutterPlugin, MethodCallHandler {
@@ -209,6 +245,26 @@ export class HarmonyNativeBridge implements FlutterPlugin, MethodCallHandler {
 
   async setActiveRoute(route: string | null): Promise<void> {
     await this.invokeChannel<boolean>(this.presentationChannel, 'setActiveRoute', route);
+  }
+
+  /** 轻量化上报脱敏导航/操作轨迹，不阻塞界面且忽略异常。 */
+  recordBreadcrumb(category: string, action: string): void {
+    const channel = this.businessChannel;
+    if (channel === null) {
+      return;
+    }
+    const cleanCategory = category.trim().slice(0, 32);
+    const cleanAction = action.split('?')[0].split('#')[0].trim().slice(0, 80);
+    if (cleanAction.length === 0) {
+      return;
+    }
+    const args = new Map<string, Object | null>();
+    args.set('category', cleanCategory.length > 0 ? cleanCategory : 'nav');
+    args.set('action', cleanAction);
+    this.invokeChannel<Object | null>(channel, 'recordDiagnosticBreadcrumb', args)
+      .catch((error: Object): void => {
+        Log.d(TAG, `Ignored diagnostic breadcrumb failure: ${error}`);
+      });
   }
 
   async entryAction(page: string, action: string): Promise<void> {

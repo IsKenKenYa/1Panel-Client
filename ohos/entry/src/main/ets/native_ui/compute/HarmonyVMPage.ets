@@ -12,6 +12,7 @@ import { HarmonyVMFormPage } from './HarmonyVMFormPage';
 export struct HarmonyVMPage {
   @Prop initialRoute: string = '/vm';
   @Prop routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @Prop inTab: boolean = false;
   @State private selectedTab: number = 0;
   /** 窗口宽度达到 600vp 时列表与详情同屏显示。 */
   @State private splitLayout: boolean = false;
@@ -769,7 +770,7 @@ export struct HarmonyVMPage {
     Navigation(this.paths) { this.listContent() }
       .title(this.text('vmPageTitle'), moduleTitleOptions)
       .titleMode(NavigationTitleMode.Mini)
-      .hideBackButton(true)
+      .hideBackButton(this.inTab)
       .menus(this.rootMenus())
       .navDestination(this.destination)
       .mode(NavigationMode.Auto)

@@ -149,6 +149,9 @@ export struct HarmonyNativeShell {
   private async selectTab(index: number): Promise<void> {
     const module = ['servers', ...this.pinnedModules, 'settings'][index];
     this.selectedModule = module;
+    if (module === 'servers' || module === 'settings') {
+      this.bridge.recordBreadcrumb('nav', `/${module}`);
+    }
     await this.bridge.setActiveModule(module);
     this.selectedTab = index;
   }
@@ -156,6 +159,9 @@ export struct HarmonyNativeShell {
   /** 宽屏侧栏切换模块；底部页签的置顶槽位对应关系保持不变。 */
   private async selectModule(module: string): Promise<void> {
     this.selectedModule = module;
+    if (module === 'servers' || module === 'settings') {
+      this.bridge.recordBreadcrumb('nav', `/${module}`);
+    }
     await this.bridge.setActiveModule(module);
   }
 

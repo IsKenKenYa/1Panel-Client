@@ -18,6 +18,7 @@ interface HarmonyAiModelDraft {
 export struct HarmonyAIPage {
   @Prop initialRoute: string = '/ai';
   @Prop routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @Prop inTab: boolean = false;
   @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   @State private selectedTab: number = 0;
   /** 窗口宽度达到 600vp 时列表与详情同屏显示。 */
@@ -1324,7 +1325,7 @@ export struct HarmonyAIPage {
     Column() {
       Navigation(this.paths) { this.body() }
         .title(this.text('serverModuleAi'), moduleTitleOptions)
-        .titleMode(NavigationTitleMode.Mini).hideBackButton(true)
+        .titleMode(NavigationTitleMode.Mini).hideBackButton(this.inTab)
         .menus(this.rootMenus()).navDestination(this.destination)
         .mode(NavigationMode.Auto)
         .navBarWidth(MODULE_SPLIT_NAV_BAR_WIDTH)

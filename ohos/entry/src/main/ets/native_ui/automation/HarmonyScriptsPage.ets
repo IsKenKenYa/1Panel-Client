@@ -235,7 +235,7 @@ export struct HarmonyScriptsPage {
   build() {
     Navigation(this.paths) { this.body() }
       .title(automationText('operationsScriptsTitle'), moduleTitleOptions)
-      .titleMode(NavigationTitleMode.Mini).hideBackButton(true).menus(this.menus())
+      .titleMode(NavigationTitleMode.Mini).menus(this.menus())
       .navDestination(this.destination).mode(NavigationMode.Stack)
       .width('100%').height('100%').backgroundColor($r('sys.color.background_secondary'))
   }

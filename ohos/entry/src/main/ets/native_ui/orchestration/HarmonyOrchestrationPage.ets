@@ -340,7 +340,7 @@ export struct HarmonyOrchestrationPage {
   build() {
     Navigation(this.paths) { this.listContent() }
       .title(this.text('orchestrationTitle'), moduleTitleOptions)
-      .titleMode(NavigationTitleMode.Mini).hideBackButton(true).menus(this.rootMenus()).navDestination(this.destination)
+      .titleMode(NavigationTitleMode.Mini).menus(this.rootMenus()).navDestination(this.destination)
       .mode(NavigationMode.Stack).expandSafeArea([SafeAreaType.KEYBOARD], [SafeAreaEdge.BOTTOM])
       .backgroundColor($r('sys.color.background_secondary')).width('100%').height('100%')
   }

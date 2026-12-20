@@ -523,14 +523,18 @@ export struct HarmonyStoragePage {
 
           ListItemGroup({ header: this.sectionHeading('settingsPreviewCache') }) {
             ListItem() {
-              Column({ space: 4 }) {
-                Text(this.text('settingsCacheStrategy')).fontSize(16).fontColor($r('sys.color.font_primary'))
+              Row({ space: 16 }) {
+                Text(this.text('settingsCacheStrategy'))
+                  .fontSize(16)
+                  .fontColor($r('sys.color.font_primary'))
+                  .layoutWeight(1)
                 Select(this.strategyKeys.map((key: string): SelectOption => ({ value: this.text(key) })))
-                  .selected(this.strategies.indexOf(this.cacheStrategy))
-                  .value(this.text(this.strategyKeys[this.strategies.indexOf(this.cacheStrategy)]))
+                  .selected(Math.max(0, this.strategies.indexOf(this.cacheStrategy)))
+                  .value(this.text(this.strategyKeys[Math.max(0, this.strategies.indexOf(this.cacheStrategy))]))
                   .height(48).enabled(!this.isSaving)
+                  .accessibilityText(this.text('settingsCacheStrategy'))
                   .onSelect((index: number): void => { this.save('strategy', this.strategies[index]); })
-              }.padding(16).width('100%').alignItems(HorizontalAlign.Start)
+              }.padding({ left: 16, right: 16 }).constraintSize({ minHeight: 64 }).width('100%')
             }.backgroundColor($r('sys.color.comp_background_primary'))
             if (this.cacheStrategy !== 'diskOnly') {
               ListItem() {

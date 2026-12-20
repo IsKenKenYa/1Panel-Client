@@ -15,6 +15,7 @@ import { HarmonyIgnoredAppsPage } from './HarmonyIgnoredAppsPage';
 export struct HarmonyAppsPage {
   @Prop initialRoute: string = '/apps';
   @Prop routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @Prop inTab: boolean = false;
   @State private installedApps: HarmonyInstalledApp[] = [];
   @State private catalogApps: HarmonyCatalogApp[] = [];
   @State private selectedTab: number = 0;
@@ -383,7 +384,7 @@ export struct HarmonyAppsPage {
       .id('harmony.apps.root')
       .title(this.text('appsPageTitle'), moduleTitleOptions)
       .titleMode(NavigationTitleMode.Mini)
-      .hideBackButton(true)
+      .hideBackButton(this.inTab)
       .menus(this.menus())
       .navDestination(this.destination)
       .mode(NavigationMode.Auto)

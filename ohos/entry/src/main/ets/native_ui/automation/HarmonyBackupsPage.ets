@@ -449,7 +449,7 @@ export struct HarmonyBackupsPage {
   build() {
     Navigation(this.paths) { this.accountRows() }
       .title(automationText('backupAccountsSectionTitle'), moduleTitleOptions)
-      .titleMode(NavigationTitleMode.Mini).hideBackButton(true).menus(this.menus())
+      .titleMode(NavigationTitleMode.Mini).menus(this.menus())
       .navDestination(this.destination).mode(NavigationMode.Stack)
       .width('100%').height('100%').backgroundColor($r('sys.color.background_secondary'))
   }

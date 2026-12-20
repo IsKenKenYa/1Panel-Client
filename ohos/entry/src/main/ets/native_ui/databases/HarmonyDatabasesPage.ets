@@ -97,8 +97,38 @@ export struct HarmonyDatabasesPage {
     }));
   }
 
+  private sourceIndex(): number {
+    const values = ['all', 'local', 'remote'];
+    const index = values.indexOf(this.sourceFilter);
+    return index >= 0 ? index : 0;
+  }
+
+  private sourceLabel(): string {
+    const keys = ['databaseSourceAll', 'databaseSourceLocal', 'databaseSourceRemote'];
+    return harmonyDatabaseText(keys[this.sourceIndex()]);
+  }
+
+  private emptyTargetLabel(): string {
+    return this.bridge.isEnglishLocale() ? 'No instances' : '暂无选项';
+  }
+
+  private selectedTargetLabel(): string {
+    const targets = this.visibleTargets();
+    if (targets.length === 0) {
+      return this.emptyTargetLabel();
+    }
+    if (this.selectedTarget >= 0 && this.selectedTarget < targets.length) {
+      return targets[this.selectedTarget].lookupName;
+    }
+    return targets[0].lookupName;
+  }
+
   private targetOptions(): SelectOption[] {
-    return this.visibleTargets().map((item: HarmonyDatabaseItem): SelectOption => ({ value: item.lookupName }));
+    const targets = this.visibleTargets();
+    if (targets.length === 0) {
+      return [{ value: this.emptyTargetLabel() }];
+    }
+    return targets.map((item: HarmonyDatabaseItem): SelectOption => ({ value: item.lookupName }));
   }
 
   private visibleTargets(): HarmonyDatabaseItem[] {
@@ -202,16 +232,31 @@ export struct HarmonyDatabasesPage {
             { value: harmonyDatabaseText('databaseSourceAll') },
             { value: harmonyDatabaseText('databaseSourceLocal') },
             { value: harmonyDatabaseText('databaseSourceRemote') },
-          ]).height(48)
+          ])
+            .selected(this.sourceIndex())
+            .value(this.sourceLabel())
+            .height(48)
+            .accessibilityText(harmonyDatabaseText('databaseSourceLabel'))
             .onSelect((index: number): void => {
               this.sourceFilter = ['all', 'local', 'remote'][index];
               this.selectedTarget = this.visibleTargets().length > 0 ? 0 : -1;
               this.currentPage = 1;
               this.loadPage();
             })
-          Select(this.targetOptions()).selected(this.selectedTarget).height(48).layoutWeight(1)
+          Select(this.targetOptions())
+            .selected(this.visibleTargets().length > 0 ? Math.max(0, this.selectedTarget) : 0)
+            .value(this.selectedTargetLabel())
+            .enabled(this.visibleTargets().length > 0)
+            .height(48).layoutWeight(1)
             .accessibilityText(harmonyDatabaseText('databaseTargetInstance'))
-            .onSelect((index: number): void => { this.selectedTarget = index; this.currentPage = 1; this.loadPage(); })
+            .onSelect((index: number): void => {
+              if (index < 0 || index >= this.visibleTargets().length) {
+                return;
+              }
+              this.selectedTarget = index;
+              this.currentPage = 1;
+              this.loadPage();
+            })
         }
         .width('100%')
       }
@@ -326,7 +371,6 @@ export struct HarmonyDatabasesPage {
       .id('harmony.databases.page')
       .title(harmonyDatabaseText('serverModuleDatabases'), moduleTitleOptions)
       .titleMode(NavigationTitleMode.Mini)
-      .hideBackButton(true)
       .menus([
         {
           value: harmonyDatabaseText('commonCreate'),

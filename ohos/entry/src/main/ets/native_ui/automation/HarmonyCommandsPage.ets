@@ -332,7 +332,7 @@ export struct HarmonyCommandsPage {
   build() {
     Navigation(this.paths) { this.listBody() }
       .title(automationText('operationsCommandsTitle'), moduleTitleOptions)
-      .titleMode(NavigationTitleMode.Mini).hideBackButton(true)
+      .titleMode(NavigationTitleMode.Mini)
       .menus(this.menus()).navDestination(this.destinations).mode(NavigationMode.Stack)
       .width('100%').height('100%')
       .backgroundColor($r('sys.color.background_secondary'))

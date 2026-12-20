@@ -50,6 +50,12 @@ export struct HarmonyNativeDestination {
   routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
   onBack: () => void = (): void => {};
 
+  aboutToAppear(): void {
+    if (this.route.length > 0) {
+      HarmonyNativeBridge.instance.recordBreadcrumb('nav', this.route);
+    }
+  }
+
   @Builder
   private module() {
     if (this.route === '/server' || this.route === '/server-selection' ||
@@ -58,14 +64,14 @@ export struct HarmonyNativeDestination {
     } else if (this.route === '/files') {
       HarmonyFilesPage({ initialPath: this.routeArguments.get('path') as string ?? '/' })
     } else if (this.route.startsWith('/container')) {
-      HarmonyContainersPage({ initialRoute: this.route, routeArguments: this.routeArguments })
+      HarmonyContainersPage({ initialRoute: this.route, routeArguments: this.routeArguments, inTab: this.tab })
     } else if (this.route === '/orchestration' || this.route === '/compose-templates') {
       HarmonyOrchestrationPage({
         initialRoute: this.route, routeArguments: this.routeArguments,
       })
     } else if (this.route === '/apps' || this.route === '/app-store' ||
       this.route === '/app-detail' || this.route === '/installed-app-detail') {
-      HarmonyAppsPage({ initialRoute: this.route, routeArguments: this.routeArguments })
+      HarmonyAppsPage({ initialRoute: this.route, routeArguments: this.routeArguments, inTab: this.tab })
     } else if (this.route.startsWith('/database')) {
       HarmonyDatabasesPage({ initialRoute: this.route, routeArguments: this.routeArguments })
     } else if (this.route === '/website-ssl-center' || this.route === '/website-certificate-detail' ||
@@ -78,7 +84,7 @@ export struct HarmonyNativeDestination {
       HarmonyWebsiteDnsRecordsPage({ routeArguments: this.routeArguments })
     } else if (this.route.startsWith('/website') || this.route.startsWith('/openresty') ||
       this.route === '/security-gateway') {
-      HarmonyWebsitesPage({ initialRoute: this.route, routeArguments: this.routeArguments })
+      HarmonyWebsitesPage({ initialRoute: this.route, routeArguments: this.routeArguments, inTab: this.tab })
     } else if (this.route.startsWith('/runtimes')) {
       HarmonyRuntimesPage({ initialRoute: this.route, routeArguments: this.routeArguments })
     } else if (this.route === '/ai/model-downloader') {
@@ -101,7 +107,7 @@ export struct HarmonyNativeDestination {
       })
     } else if (this.route.startsWith('/ai') || this.route === '/vm' || this.route === '/alert') {
       HarmonyComputePage({
-        initialRoute: this.route, routeArguments: this.routeArguments,
+        initialRoute: this.route, routeArguments: this.routeArguments, inTab: this.tab,
       })
     } else if (this.route.startsWith('/system-settings') || this.route === '/panel-ssl') {
       HarmonyPanelPage({ initialRoute: this.route, routeArguments: this.routeArguments })

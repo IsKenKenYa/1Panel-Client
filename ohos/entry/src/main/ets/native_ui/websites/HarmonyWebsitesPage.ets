@@ -28,6 +28,7 @@ interface HarmonyBatchPhpResult {
 export struct HarmonyWebsitesPage {
   initialRoute: string = '/websites';
   routeArguments: Map<string, Object | null> = new Map<string, Object | null>();
+  @Prop inTab: boolean = false;
   @State private websites: HarmonyWebsiteRecord[] = [];
   /** 窗口宽度达到 600vp 时列表与详情同屏显示。 */
   @State private splitLayout: boolean = false;
@@ -756,7 +757,7 @@ export struct HarmonyWebsitesPage {
       Navigation(this.paths) { this.listBody() }
         .title(this.text('websitesPageTitle'), moduleTitleOptions)
         .titleMode(NavigationTitleMode.Mini)
-        .hideBackButton(true)
+        .hideBackButton(this.inTab)
         .menus(this.navigationMenus())
         .navDestination(this.destination)
         .mode(NavigationMode.Auto)
