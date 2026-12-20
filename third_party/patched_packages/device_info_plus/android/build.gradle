@@ -21,8 +21,21 @@ rootProject.allprojects {
     }
 }
 
+def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0].toInteger()
+// 仅在 AGP < 9 或显式关闭 android.builtInKotlin 时应用旧版 kotlin-android 插件。
+def builtInKotlinProp = findProperty('android.builtInKotlin')?.toString()
+def builtInKotlinEnabled = agpMajor >= 9 && (builtInKotlinProp != null ? builtInKotlinProp.toBoolean() : true)
+
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
+if (!builtInKotlinEnabled) {
+    apply plugin: 'kotlin-android'
+}
+
+project.extensions.configure(org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension) { ext ->
+    ext.compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
 
 android {
     namespace 'dev.fluttercommunity.plus.device_info'
@@ -33,12 +46,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = 17
-    }
-
     defaultConfig {
-        minSdk 19
+        minSdk 21
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

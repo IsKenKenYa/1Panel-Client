@@ -55,11 +55,10 @@ dependencies:
   crypto: ^3.0.7  # Cryptographic functions for HMAC-SHA256 request signing (Updated from 3.0.3)
   
   # State Management
-  # 固定 6.1.5+1：6.1.6 引入 material_ui，在 Flutter-OH 中缺少 TargetPlatform.ohos 分支。
-  provider: 6.1.5+1  # State management
+  provider: ^6.1.6  # State management
   
   # Security & Storage
-  flutter_secure_storage: ^10.0.0  # Secure storage for sensitive data (Updated from 9.0.0)
+  flutter_secure_storage: ^11.2.0  # Secure storage for sensitive data (Updated from 10.x)
   shared_preferences: ^2.5.4  # General preferences storage (Updated from 2.2.2)
   synchronized: ^3.4.0
   uuid: ^4.5.2
@@ -77,7 +76,7 @@ dependencies:
     sdk: flutter  # Flutter官方国际化支持
   logger: ^2.6.2  # Logging (Updated from 2.0.2+1)
   equatable: ^2.0.8  # Equality checking (Updated from 2.0.5)
-  file_picker: ^11.0.3  # File picker for file upload
+  file_picker: ^13.6.3  # File picker for file upload
   path_provider: ^2.1.0  # Path provider for file download
   path_provider_platform_interface: ^2.1.2 # WinUI3 host: align support dir with runner
   shared_preferences_platform_interface: ^2.4.0 # WinUI3 host: store platform handle
@@ -107,8 +106,8 @@ dependencies:
   
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-  connectivity_plus: ^7.0.0
-  package_info_plus: ^9.0.0
+  connectivity_plus: ^7.3.2
+  package_info_plus: ^10.2.2
   
   # Download Manager
   flutter_downloader: ^1.12.1  # Professional download manager with background support

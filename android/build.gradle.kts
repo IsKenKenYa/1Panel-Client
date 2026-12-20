@@ -16,21 +16,6 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
-    pluginManager.withPlugin("com.android.library") {
-        val builtInKotlinDisabled =
-            findProperty("android.builtInKotlin")?.toString() == "false"
-        if (builtInKotlinDisabled &&
-            project.name == "file_picker" &&
-            !plugins.hasPlugin("org.jetbrains.kotlin.android")
-        ) {
-            apply(plugin = "org.jetbrains.kotlin.android")
-            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-                compilerOptions {
-                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-                }
-            }
-        }
-    }
     afterEvaluate {
         if (plugins.hasPlugin("com.android.library")) {
             val androidExt = extensions.findByName("android")

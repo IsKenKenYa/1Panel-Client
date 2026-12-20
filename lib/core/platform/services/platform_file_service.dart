@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:android_intent_plus/android_intent.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/file_picker.dart' as picker;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -14,6 +14,28 @@ import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'browser_file_operations.dart';
 
 typedef DirectoryResolver = Future<Directory> Function();
+
+class SelectedFile {
+  const SelectedFile({
+    required this.name,
+    this.path,
+    this.size = 0,
+    this.bytes,
+    this.readStream,
+  });
+
+  final String name;
+  final String? path;
+  final int size;
+  final Uint8List? bytes;
+  final Stream<List<int>>? readStream;
+}
+
+class FilePickerResult {
+  const FilePickerResult(this.files);
+
+  final List<SelectedFile> files;
+}
 
 class PlatformFileService {
   PlatformFileService({
@@ -50,23 +72,43 @@ class PlatformFileService {
     List<String>? allowedExtensions,
   }) async {
     if (!_capabilities.supportsNativeFilePicker) {
-      return FilePicker.pickFiles(
-        allowMultiple: allowMultiple,
-        withData: withData,
-        withReadStream: withReadStream,
-        type: allowedExtensions == null ? FileType.any : FileType.custom,
-        allowedExtensions: allowedExtensions,
-      );
+      final type =
+          allowedExtensions == null ? picker.FileType.any : picker.FileType.custom;
+      final List<picker.PlatformFile> pickedFiles;
+      if (allowMultiple) {
+        pickedFiles = await picker.FilePicker.pickFiles(
+          type: type,
+          allowedExtensions: allowedExtensions,
+        );
+      } else {
+        final single = await picker.FilePicker.pickFile(
+          type: type,
+          allowedExtensions: allowedExtensions,
+        );
+        pickedFiles = single == null ? const <picker.PlatformFile>[] : <picker.PlatformFile>[single];
+      }
+      if (pickedFiles.isEmpty) return null;
+      final files = <SelectedFile>[];
+      for (final picked in pickedFiles) {
+        files.add(SelectedFile(
+          name: picked.name,
+          path: picked.path,
+          size: picked.lengthSync() ?? await picked.length() ?? 0,
+          bytes: withData ? await picked.readAsBytes() : null,
+          readStream: withReadStream ? picked.readAsByteStream() : null,
+        ));
+      }
+      return FilePickerResult(files);
     }
     final paths = await _ohosChannel.pickFiles(
       allowMultiple: allowMultiple,
       allowedExtensions: allowedExtensions,
     );
     if (paths.isEmpty) return null;
-    final files = <PlatformFile>[];
+    final files = <SelectedFile>[];
     for (final path in paths) {
       final file = File(path);
-      files.add(PlatformFile(
+      files.add(SelectedFile(
         name: p.basename(path),
         path: path,
         size: await file.length(),
@@ -124,14 +166,15 @@ class PlatformFileService {
     // Non-OHOS platforms use file_picker.
     if (usePicker) {
       try {
-        final result = await FilePicker.saveFile(
+        final result = await picker.FilePicker.saveFile(
           dialogTitle: '保存文件',
           fileName: safeFileName,
           bytes: bytes,
+          mimeType: mimeType ?? 'application/octet-stream',
         );
-        if (result != null && result.isNotEmpty) {
+        if (result != null) {
           return SaveOutcome(
-            uri: result,
+            uri: result.scheme == 'file' ? result.toFilePath() : result.toString(),
             displayName: safeFileName,
             kind: SaveLocationKind.pickerUri,
             category: effectiveCategory,

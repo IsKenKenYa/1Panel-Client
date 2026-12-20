@@ -28587,7 +28587,7 @@ abstract class AppLocalizations {
   /// No description provided for @apiTestDocsBody.
   ///
   /// In en, this message translates to:
-  /// **'1Panel v2 API authenticates requests using a custom token formatted as:\n\nToken = hmac_sha256(API-Key, \'1panel:\' + UnixTimestamp)\n\nEvery request must include both headers:\n\n- 1Panel-Token: Computed token value\n- 1Panel-Timestamp: Current Unix timestamp\n\nNotes:\n- Keep server and client clocks synchronized to avoid authentication failures\n- Add trusted IPs or CIDR ranges to the allowlist when appropriate'**
+  /// **'1Panel v2 API authenticates requests using a custom token formatted as:\n\nToken = hmac_sha256(API-Key, \"1panel:\" + UnixTimestamp)\n\nEvery request must include both headers:\n\n- 1Panel-Token: Computed token value\n- 1Panel-Timestamp: Current Unix timestamp\n\nNotes:\n- Keep server and client clocks synchronized to avoid authentication failures\n- Add trusted IPs or CIDR ranges to the allowlist when appropriate'**
   String get apiTestDocsBody;
 
   /// No description provided for @apiTestLoadConfigFailed.

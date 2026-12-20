@@ -1,10 +1,9 @@
 dependency_overrides:
-  wakelock_plus: 1.4.0
   # 35.2.x 引入 material_ui，在 Flutter-OH 中缺少 TargetPlatform.ohos 分支，固定至 35.1.43。
   syncfusion_flutter_core: 35.1.43
   syncfusion_flutter_pdf: 35.1.43
   syncfusion_flutter_signaturepad: 35.1.43
-  # Flutter-OH 适配的 device_info_plus 12.3.0，满足 passkeys 与 win32 5 约束。
+  # Flutter-OH 适配的 device_info_plus 12.3.0，已适配 win32 6 与 AGP 9 Built-in Kotlin。
   device_info_plus:
     path: third_party/patched_packages/device_info_plus
   # 补充 TargetPlatform.ohos 默认分支，兼容 Flutter-OH 与官方 Flutter。
