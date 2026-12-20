@@ -41,7 +41,7 @@ class DioClient {
     if (kIsWeb &&
         baseUrl != null &&
         BrowserConnectionPolicy.issue(baseUrl) != null) {
-      throw ArgumentError('需要有效的 HTTP 或 HTTPS 面板地址');
+      throw ArgumentError('A valid HTTP or HTTPS panel URL is required');
     }
     return BaseOptions(
       baseUrl: baseUrl ?? ApiConstants.defaultBaseUrl,
@@ -126,8 +126,23 @@ class DioClient {
     final data = e.response?.data;
     final code = ApiEnvelope.codeOf(data);
     final serverMessage = ApiEnvelope.messageOf(data);
+    final fallbackMessage = switch (e.type) {
+      DioExceptionType.connectionError => 'Unable to connect to server',
+      DioExceptionType.connectionTimeout => 'Connection timed out',
+      DioExceptionType.sendTimeout => 'Request send timed out',
+      DioExceptionType.receiveTimeout => 'Response timed out',
+      DioExceptionType.transformTimeout => 'Response processing timed out',
+      DioExceptionType.badCertificate => 'TLS certificate verification failed',
+      DioExceptionType.cancel => 'Request cancelled',
+      DioExceptionType.badResponse =>
+        statusCode != null ? 'HTTP status $statusCode' : 'Invalid server response',
+      DioExceptionType.unknown =>
+        (!sensitive && e.message?.trim().isNotEmpty == true)
+            ? e.message!.trim()
+            : 'Unexpected network error',
+    };
     final errorMessage =
-        !sensitive && serverMessage != null ? serverMessage : e.type.name;
+        !sensitive && serverMessage != null ? serverMessage : fallbackMessage;
 
     // HTML 回退页 + Map 泛型请求：Dio 在 transform 阶段对 String body 做
     // Map 强转即抛 TypeError（包装为 DioException.unknown 且 response 为
@@ -142,16 +157,16 @@ class DioClient {
     }
 
     final connectionFailure = switch (e.type) {
-      DioExceptionType.connectionError => '无法连接服务器',
-      DioExceptionType.connectionTimeout => '连接服务器超时',
-      DioExceptionType.sendTimeout => '发送请求超时',
-      DioExceptionType.receiveTimeout => '接收响应超时',
-      DioExceptionType.badCertificate => '服务器 TLS 证书验证失败',
+      DioExceptionType.connectionError => 'Unable to connect to server',
+      DioExceptionType.connectionTimeout => 'Connection timed out',
+      DioExceptionType.sendTimeout => 'Request send timed out',
+      DioExceptionType.receiveTimeout => 'Response timed out',
+      DioExceptionType.badCertificate => 'TLS certificate verification failed',
       _ => null,
     };
     if (connectionFailure != null) {
       return NetworkConnectionException(
-        '网络连接失败: $connectionFailure',
+        'Network connection failed: $connectionFailure',
         requestOptions: e.requestOptions,
       );
     }
@@ -176,7 +191,7 @@ class DioClient {
 
     if (statusCode != null && statusCode >= 500) {
       return ServerException(
-        '服务器错误($statusCode): $errorMessage',
+        'Server error ($statusCode): $errorMessage',
         requestOptions: e.requestOptions,
         statusCode: statusCode,
       );
@@ -184,14 +199,14 @@ class DioClient {
 
     if (statusCode != null && statusCode >= 400) {
       return HttpException(
-        'HTTP错误($statusCode): $errorMessage',
+        'HTTP error ($statusCode): $errorMessage',
         requestOptions: e.requestOptions,
         statusCode: statusCode,
       );
     }
 
     return HttpException(
-      '请求失败: $errorMessage',
+      'Request failed: $errorMessage',
       requestOptions: e.requestOptions,
       statusCode: statusCode,
     );

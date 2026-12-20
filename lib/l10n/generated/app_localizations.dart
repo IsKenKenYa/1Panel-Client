@@ -28517,6 +28517,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sanitized before export; credentials and unrelated preferences excluded'**
   String get diagnosticBundlePrivacyBadge;
+
+  /// No description provided for @apiTestCurrentConfigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current API Configuration'**
+  String get apiTestCurrentConfigTitle;
+
+  /// No description provided for @apiTestConfigName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name: {name}'**
+  String apiTestConfigName(String name);
+
+  /// No description provided for @apiTestConfigUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL: {url}'**
+  String apiTestConfigUrl(String url);
+
+  /// No description provided for @apiTestConfigKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API Key: {key}'**
+  String apiTestConfigKey(String key);
+
+  /// No description provided for @apiTestNoConfigHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No configuration found. Please add an API configuration first.'**
+  String get apiTestNoConfigHint;
+
+  /// No description provided for @apiTestRefreshConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Configuration'**
+  String get apiTestRefreshConfig;
+
+  /// No description provided for @apiTestSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'API Test'**
+  String get apiTestSectionTitle;
+
+  /// No description provided for @apiTestSelectEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select API Endpoint'**
+  String get apiTestSelectEndpoint;
+
+  /// No description provided for @apiTestRunButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Test API'**
+  String get apiTestRunButton;
+
+  /// No description provided for @apiTestResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Result'**
+  String get apiTestResultTitle;
+
+  /// No description provided for @apiTestDocsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'API Documentation'**
+  String get apiTestDocsTitle;
+
+  /// No description provided for @apiTestDocsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'1Panel v2 API authenticates requests using a custom token formatted as:\n\nToken = hmac_sha256(API-Key, \'1panel:\' + UnixTimestamp)\n\nEvery request must include both headers:\n\n- 1Panel-Token: Computed token value\n- 1Panel-Timestamp: Current Unix timestamp\n\nNotes:\n- Keep server and client clocks synchronized to avoid authentication failures\n- Add trusted IPs or CIDR ranges to the allowlist when appropriate'**
+  String get apiTestDocsBody;
+
+  /// No description provided for @apiTestLoadConfigFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load configuration: {error}'**
+  String apiTestLoadConfigFailed(String error);
+
+  /// No description provided for @apiTestPleaseConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Please configure an API server first.'**
+  String get apiTestPleaseConfigure;
+
+  /// No description provided for @apiTestRequestSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Request succeeded!\n\nStatus code: {statusCode}\n\nResponse data:\n{data}'**
+  String apiTestRequestSuccess(String statusCode, String data);
+
+  /// No description provided for @apiTestRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Request failed!\n\nError: {error}'**
+  String apiTestRequestFailed(String error);
+
+  /// No description provided for @commonErrorUnsupportedPanelFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is not supported by the current panel version.'**
+  String get commonErrorUnsupportedPanelFeature;
+
+  /// No description provided for @commonErrorNoServerConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No server connection configured.'**
+  String get commonErrorNoServerConfigured;
 }
 
 class _AppLocalizationsDelegate

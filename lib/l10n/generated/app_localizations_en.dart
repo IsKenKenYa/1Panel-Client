@@ -15157,4 +15157,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diagnosticBundlePrivacyBadge =>
       'Sanitized before export; credentials and unrelated preferences excluded';
+
+  @override
+  String get apiTestCurrentConfigTitle => 'Current API Configuration';
+
+  @override
+  String apiTestConfigName(String name) {
+    return 'Name: $name';
+  }
+
+  @override
+  String apiTestConfigUrl(String url) {
+    return 'URL: $url';
+  }
+
+  @override
+  String apiTestConfigKey(String key) {
+    return 'API Key: $key';
+  }
+
+  @override
+  String get apiTestNoConfigHint =>
+      'No configuration found. Please add an API configuration first.';
+
+  @override
+  String get apiTestRefreshConfig => 'Refresh Configuration';
+
+  @override
+  String get apiTestSectionTitle => 'API Test';
+
+  @override
+  String get apiTestSelectEndpoint => 'Select API Endpoint';
+
+  @override
+  String get apiTestRunButton => 'Test API';
+
+  @override
+  String get apiTestResultTitle => 'Test Result';
+
+  @override
+  String get apiTestDocsTitle => 'API Documentation';
+
+  @override
+  String get apiTestDocsBody =>
+      '1Panel v2 API authenticates requests using a custom token formatted as:\n\nToken = hmac_sha256(API-Key, 1panel: + UnixTimestamp)\n\nEvery request must include both headers:\n\n- 1Panel-Token: Computed token value\n- 1Panel-Timestamp: Current Unix timestamp\n\nNotes:\n- Keep server and client clocks synchronized to avoid authentication failures\n- Add trusted IPs or CIDR ranges to the allowlist when appropriate';
+
+  @override
+  String apiTestLoadConfigFailed(String error) {
+    return 'Failed to load configuration: $error';
+  }
+
+  @override
+  String get apiTestPleaseConfigure => 'Please configure an API server first.';
+
+  @override
+  String apiTestRequestSuccess(String statusCode, String data) {
+    return 'Request succeeded!\n\nStatus code: $statusCode\n\nResponse data:\n$data';
+  }
+
+  @override
+  String apiTestRequestFailed(String error) {
+    return 'Request failed!\n\nError: $error';
+  }
+
+  @override
+  String get commonErrorUnsupportedPanelFeature =>
+      'This feature is not supported by the current panel version.';
+
+  @override
+  String get commonErrorNoServerConfigured =>
+      'No server connection configured.';
 }

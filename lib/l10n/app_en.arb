@@ -6468,5 +6468,54 @@
   "diagnosticBundlePreviewSubtitle": "Inspect redacted environment, error code, breadcrumbs, and log tail before export",
   "diagnosticBundleExportTitle": "Export sanitized diagnostic bundle",
   "diagnosticBundleExportSubtitle": "Credentials, public hosts, OS usernames, and unrelated preferences are stripped",
-  "diagnosticBundlePrivacyBadge": "Sanitized before export; credentials and unrelated preferences excluded"
+  "diagnosticBundlePrivacyBadge": "Sanitized before export; credentials and unrelated preferences excluded",
+  "apiTestCurrentConfigTitle": "Current API Configuration",
+  "apiTestConfigName": "Name: {name}",
+  "@apiTestConfigName": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "apiTestConfigUrl": "URL: {url}",
+  "@apiTestConfigUrl": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "apiTestConfigKey": "API Key: {key}",
+  "@apiTestConfigKey": {
+    "placeholders": {
+      "key": { "type": "String" }
+    }
+  },
+  "apiTestNoConfigHint": "No configuration found. Please add an API configuration first.",
+  "apiTestRefreshConfig": "Refresh Configuration",
+  "apiTestSectionTitle": "API Test",
+  "apiTestSelectEndpoint": "Select API Endpoint",
+  "apiTestRunButton": "Test API",
+  "apiTestResultTitle": "Test Result",
+  "apiTestDocsTitle": "API Documentation",
+  "apiTestDocsBody": "1Panel v2 API authenticates requests using a custom token formatted as:\n\nToken = hmac_sha256(API-Key, '1panel:' + UnixTimestamp)\n\nEvery request must include both headers:\n\n- 1Panel-Token: Computed token value\n- 1Panel-Timestamp: Current Unix timestamp\n\nNotes:\n- Keep server and client clocks synchronized to avoid authentication failures\n- Add trusted IPs or CIDR ranges to the allowlist when appropriate",
+  "apiTestLoadConfigFailed": "Failed to load configuration: {error}",
+  "@apiTestLoadConfigFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "apiTestPleaseConfigure": "Please configure an API server first.",
+  "apiTestRequestSuccess": "Request succeeded!\n\nStatus code: {statusCode}\n\nResponse data:\n{data}",
+  "@apiTestRequestSuccess": {
+    "placeholders": {
+      "statusCode": { "type": "String" },
+      "data": { "type": "String" }
+    }
+  },
+  "apiTestRequestFailed": "Request failed!\n\nError: {error}",
+  "@apiTestRequestFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "commonErrorUnsupportedPanelFeature": "This feature is not supported by the current panel version.",
+  "commonErrorNoServerConfigured": "No server connection configured."
 }

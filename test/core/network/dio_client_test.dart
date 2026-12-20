@@ -197,9 +197,44 @@ void main() {
         final client = DioClient(baseUrl: 'http://localhost:1');
         expect(
           () => client.post('/test'),
-          throwsA(isA<NetworkConnectionException>()),
+          throwsA(
+            isA<NetworkConnectionException>().having(
+              (e) => e.message,
+              'message',
+              contains('Network connection failed:'),
+            ),
+          ),
         );
       }, timeout: Timeout(Duration(seconds: 10)));
+
+      test('unknown DioException produces readable message instead of bare unknown',
+          () async {
+        final client = DioClient(baseUrl: 'http://127.0.0.1');
+        addTearDown(() => client.dio.close(force: true));
+        client.dio.interceptors.insert(
+          0,
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.unknown,
+                ),
+              );
+            },
+          ),
+        );
+        await expectLater(
+          client.get<dynamic>('/api/v2/test'),
+          throwsA(
+            isA<HttpException>().having(
+              (e) => e.message,
+              'message',
+              'Request failed: Unexpected network error',
+            ),
+          ),
+        );
+      });
 
       test('业务失败保留 HTTP 状态，敏感请求仅显示业务码', () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

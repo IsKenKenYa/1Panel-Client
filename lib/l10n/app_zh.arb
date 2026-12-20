@@ -5745,5 +5745,54 @@
   "diagnosticBundlePreviewSubtitle": "查看导出前已脱敏的环境、错误编号、操作路径与日志尾部",
   "diagnosticBundleExportTitle": "导出脱敏诊断包",
   "diagnosticBundleExportSubtitle": "已自动剔除凭据、公网地址、本机用户名与无关应用设置",
-  "diagnosticBundlePrivacyBadge": "导出前强制脱敏，已剔除凭据与无关应用设置"
+  "diagnosticBundlePrivacyBadge": "导出前强制脱敏，已剔除凭据与无关应用设置",
+  "apiTestCurrentConfigTitle": "当前 API 配置",
+  "apiTestConfigName": "名称：{name}",
+  "@apiTestConfigName": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "apiTestConfigUrl": "地址：{url}",
+  "@apiTestConfigUrl": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "apiTestConfigKey": "密钥：{key}",
+  "@apiTestConfigKey": {
+    "placeholders": {
+      "key": { "type": "String" }
+    }
+  },
+  "apiTestNoConfigHint": "暂无配置，请先添加 API 配置",
+  "apiTestRefreshConfig": "刷新配置",
+  "apiTestSectionTitle": "API 测试",
+  "apiTestSelectEndpoint": "选择 API 端点",
+  "apiTestRunButton": "测试 API",
+  "apiTestResultTitle": "测试结果",
+  "apiTestDocsTitle": "API 说明",
+  "apiTestDocsBody": "1Panel v2 API 使用自定义 Token 进行身份验证，格式为：\n\nToken = hmac_sha256(API-Key, '1panel:' + UnixTimestamp)\n\n每次请求必须携带以下两个 Header：\n\n- 1Panel-Token: 自定义的 Token 值\n- 1Panel-Timestamp: 当前时间戳\n\n注意事项：\n- 确保服务器与客户端时间同步，否则会导致验证失败\n- 建议将可信任的 IP 或 IP 段加入白名单，避免频繁 Token 验证的开销",
+  "apiTestLoadConfigFailed": "加载配置失败：{error}",
+  "@apiTestLoadConfigFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "apiTestPleaseConfigure": "请先配置 API",
+  "apiTestRequestSuccess": "请求成功！\n\n状态码：{statusCode}\n\n响应数据：\n{data}",
+  "@apiTestRequestSuccess": {
+    "placeholders": {
+      "statusCode": { "type": "String" },
+      "data": { "type": "String" }
+    }
+  },
+  "apiTestRequestFailed": "请求失败！\n\n错误信息：{error}",
+  "@apiTestRequestFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "commonErrorUnsupportedPanelFeature": "当前面板版本不支持该功能",
+  "commonErrorNoServerConfigured": "未配置服务器连接"
 }

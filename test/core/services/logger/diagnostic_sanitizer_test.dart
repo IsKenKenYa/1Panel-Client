@@ -266,18 +266,30 @@ remote=8.8.4.4 local=192.168.1.5
     });
   });
 
-  test('LogExportService.previewSanitizedDiagnosticBundle 包含隐私声明与脱敏错误', () async {
+  test('LogExportService.previewSanitizedDiagnosticBundle 包含双语隐私声明与脱敏错误', () async {
     appLogger.eWithPackage(
       'core.test',
       'connect https://admin:pw@panel.example.org:8443/entrance/api/v2/hosts failed',
     );
-    final preview = await LogExportService().previewSanitizedDiagnosticBundle(
+    final zhPreview = await LogExportService().previewSanitizedDiagnosticBundle(
       maxLogLines: 20,
     );
-    expect(preview, contains(LogExportService.privacyNotice));
-    expect(preview, contains(appLogger.latestErrorId!));
-    expect(preview, isNot(contains('panel.example.org')));
-    expect(preview, isNot(contains('/entrance/')));
-    expect(preview, isNot(contains('app_theme_mode')));
+    expect(zhPreview, contains('# KenPanel 脱敏诊断包'));
+    expect(zhPreview, contains(LogExportService.privacyNoticeZh));
+    expect(zhPreview, contains('## 运行环境'));
+    expect(zhPreview, contains(appLogger.latestErrorId!));
+    expect(zhPreview, isNot(contains('panel.example.org')));
+    expect(zhPreview, isNot(contains('/entrance/')));
+    expect(zhPreview, isNot(contains('app_theme_mode')));
+
+    final enPreview = await LogExportService().previewSanitizedDiagnosticBundle(
+      maxLogLines: 20,
+      locale: 'en',
+    );
+    expect(enPreview, contains('# KenPanel Sanitized Diagnostic Bundle'));
+    expect(enPreview, contains(LogExportService.privacyNotice));
+    expect(enPreview, contains('## Environment'));
+    expect(enPreview, contains(appLogger.latestErrorId!));
+    expect(enPreview, isNot(contains('panel.example.org')));
   });
 }

@@ -818,4 +818,40 @@ void main() {
 
     settingsProvider.dispose();
   });
+
+  testWidgets('invalid server url with failing settings renders only one error card',
+      (tester) async {
+    final invalidServer = ApiConfig(
+      id: 'srv-invalid-both',
+      name: 'Invalid',
+      url: 'a',
+      apiKey: 'api-key',
+      panelType: ApiConfig.onePanelType,
+    );
+    final settingsProvider = SettingsProvider(
+      service: _StubSettingsService(shouldThrow: true),
+    );
+    await tester.runAsync(() async {
+      await settingsProvider.loadSystemSettings();
+    });
+    expect(settingsProvider.loadError, isNotNull);
+
+    await tester.pumpWidget(
+      wrapPage(
+        invalidServer,
+        settingsProvider: settingsProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('加载失败'), findsOneWidget);
+    expect(find.text('重试'), findsOneWidget);
+    expect(
+      find.text('请输入有效的 HTTP 或 HTTPS 地址，地址中不能包含用户名和密码'),
+      findsOneWidget,
+    );
+
+    settingsProvider.dispose();
+  });
 }

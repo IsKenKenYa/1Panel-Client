@@ -2,8 +2,17 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
+import 'package:onepanel_client/core/i18n/l10n_x.dart';
 import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/features/settings/services/api_diagnostics_service.dart';
+
+enum _ApiTestResultKind {
+  none,
+  loadConfigFailed,
+  noConfig,
+  success,
+  failure,
+}
 
 class ApiTestPage extends StatefulWidget {
   const ApiTestPage({super.key});
@@ -15,7 +24,9 @@ class ApiTestPage extends StatefulWidget {
 class _ApiTestPageState extends State<ApiTestPage> {
   bool _isLoading = false;
   ApiConfig? _currentConfig;
-  String _testResult = '';
+  _ApiTestResultKind _resultKind = _ApiTestResultKind.none;
+  int? _resultStatusCode;
+  String _resultBody = '';
   String _selectedEndpoint = ApiDiagnosticsService.endpoints.first;
 
   @override
@@ -41,7 +52,9 @@ class _ApiTestPageState extends State<ApiTestPage> {
       setState(() {
         _currentConfig = null;
         _isLoading = false;
-        _testResult = '加载配置失败: $e';
+        _resultKind = _ApiTestResultKind.loadConfigFailed;
+        _resultStatusCode = null;
+        _resultBody = ErrorMessageUtils.userFacingMessage(e, maxLength: 400);
       });
     }
   }
@@ -49,14 +62,18 @@ class _ApiTestPageState extends State<ApiTestPage> {
   Future<void> _testApi() async {
     if (_currentConfig == null) {
       setState(() {
-        _testResult = '请先配置API';
+        _resultKind = _ApiTestResultKind.noConfig;
+        _resultStatusCode = null;
+        _resultBody = '';
       });
       return;
     }
 
     setState(() {
       _isLoading = true;
-      _testResult = '';
+      _resultKind = _ApiTestResultKind.none;
+      _resultStatusCode = null;
+      _resultBody = '';
     });
 
     try {
@@ -67,17 +84,41 @@ class _ApiTestPageState extends State<ApiTestPage> {
       if (!mounted) return;
 
       setState(() {
-        _testResult =
-            '请求成功!\n\n状态码: ${response.statusCode}\n\n响应数据:\n${_formatJson(response.data)}';
+        _resultKind = _ApiTestResultKind.success;
+        _resultStatusCode = response.statusCode;
+        _resultBody = _formatJson(response.data);
         _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _testResult =
-            '请求失败!\n\n错误信息: ${ErrorMessageUtils.userFacingMessage(e, maxLength: 400)}';
+        _resultKind = _ApiTestResultKind.failure;
+        _resultStatusCode = null;
+        _resultBody = ErrorMessageUtils.userFacingMessage(e, maxLength: 400);
         _isLoading = false;
       });
+    }
+  }
+
+  String _formatResult(AppLocalizations l10n) {
+    switch (_resultKind) {
+      case _ApiTestResultKind.none:
+        return '';
+      case _ApiTestResultKind.loadConfigFailed:
+        return l10n.apiTestLoadConfigFailed(
+          ErrorMessageUtils.localizeMessage(_resultBody, l10n),
+        );
+      case _ApiTestResultKind.noConfig:
+        return l10n.apiTestPleaseConfigure;
+      case _ApiTestResultKind.success:
+        return l10n.apiTestRequestSuccess(
+          '${_resultStatusCode ?? '-'}',
+          _resultBody,
+        );
+      case _ApiTestResultKind.failure:
+        return l10n.apiTestRequestFailed(
+          ErrorMessageUtils.localizeMessage(_resultBody, l10n),
+        );
     }
   }
 
@@ -95,7 +136,7 @@ class _ApiTestPageState extends State<ApiTestPage> {
     return ApiTestView(
       config: _currentConfig,
       isLoading: _isLoading,
-      result: _testResult,
+      result: _formatResult(context.l10n),
       selectedEndpoint: _selectedEndpoint,
       onRefresh: _loadCurrentConfig,
       onTest: _testApi,
@@ -126,10 +167,11 @@ class ApiTestView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        title: const Text('API测试'),
+        title: Text(l10n.settingsApiTestTitle),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -144,26 +186,28 @@ class ApiTestView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            '当前API配置',
-                            style: TextStyle(
+                          Text(
+                            l10n.apiTestCurrentConfigTitle,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 16),
                           if (config != null) ...[
-                            _buildInfoLine('名称: ${config!.name}'),
-                            _buildInfoLine('地址: ${config!.url}'),
+                            _buildInfoLine(l10n.apiTestConfigName(config!.name)),
+                            _buildInfoLine(l10n.apiTestConfigUrl(config!.url)),
                             _buildInfoLine(
-                              '密钥: ${_maskedApiKey(config!.apiKey)}',
+                              l10n.apiTestConfigKey(
+                                _maskedApiKey(config!.apiKey),
+                              ),
                             ),
                           ] else
-                            const Text('暂无配置，请先添加API配置'),
+                            Text(l10n.apiTestNoConfigHint),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: onRefresh,
-                            child: const Text('刷新配置'),
+                            child: Text(l10n.apiTestRefreshConfig),
                           ),
                         ],
                       ),
@@ -176,9 +220,9 @@ class ApiTestView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'API测试',
-                            style: TextStyle(
+                          Text(
+                            l10n.apiTestSectionTitle,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
@@ -187,9 +231,9 @@ class ApiTestView extends StatelessWidget {
                           DropdownButtonFormField<String>(
                             initialValue: selectedEndpoint,
                             isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: '选择API端点',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              labelText: l10n.apiTestSelectEndpoint,
+                              border: const OutlineInputBorder(),
                             ),
                             items: ApiDiagnosticsService.endpoints.map((endpoint) {
                               return DropdownMenuItem<String>(
@@ -212,7 +256,7 @@ class ApiTestView extends StatelessWidget {
                               onPressed: config?.panelType == ApiConfig.onePanelType
                                   ? onTest
                                   : null,
-                              child: const Text('测试API'),
+                              child: Text(l10n.apiTestRunButton),
                             ),
                           ),
                         ],
@@ -220,9 +264,9 @@ class ApiTestView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    '测试结果',
-                    style: TextStyle(
+                  Text(
+                    l10n.apiTestResultTitle,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -239,30 +283,21 @@ class ApiTestView extends StatelessWidget {
                       ),
                     ),
                   const SizedBox(height: 24),
-                  const Card(
+                  Card(
                     child: Padding(
-                      padding: EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(16.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'API说明',
-                            style: TextStyle(
+                            l10n.apiTestDocsTitle,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 16),
-                          Text(
-                            '1Panel v2 API使用自定义Token进行身份验证，格式为：\n\n'
-                            'Token = hmac_sha256(API-Key, \'1panel:\' + UnixTimestamp)\n\n'
-                            '每次请求必须携带以下两个Header：\n\n'
-                            '- 1Panel-Token: 自定义的Token值\n'
-                            '- 1Panel-Timestamp: 当前时间戳\n\n'
-                            '注意事项：\n'
-                            '- 确保服务器与客户端时间同步，否则会导致验证失败\n'
-                            '- 建议将可信任的IP或IP段加入白名单，避免频繁Token验证的开销',
-                          ),
+                          const SizedBox(height: 16),
+                          Text(l10n.apiTestDocsBody),
                         ],
                       ),
                     ),

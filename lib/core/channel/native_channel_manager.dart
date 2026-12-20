@@ -63,6 +63,7 @@ class NativeChannelManager implements NativeChannelPort {
     'startContainerLogStream',
     'stopContainerLogStream',
     'useTestStorageNamespace',
+    'recordDiagnosticBreadcrumb',
     'seedDebugConfig',
   };
 

@@ -75,21 +75,32 @@ class ErrorMessageUtils {
     }
 
     // 客户端拼接的技术前缀 → 状态码族文案（状态码编号不进用户文案）。
-    if (core.startsWith('服务器错误(')) {
+    if (core.startsWith('服务器错误(') || core.startsWith('Server error (')) {
       return truncateForToast(l10n.commonErrorServer);
     }
-    if (core.startsWith('HTTP错误(')) {
+    if (core.startsWith('HTTP错误(') || core.startsWith('HTTP error (')) {
       return truncateForToast(l10n.commonErrorBadRequest);
     }
     if (core.startsWith('网络连接失败') ||
+        core.startsWith('Network connection failed') ||
         _looksLikeConnectionFailure(core)) {
       return truncateForToast(l10n.commonErrorNetwork);
     }
+    if (RegExp(r'^面板拒绝请求 \(\d+\)$').hasMatch(core)) {
+      return truncateForToast(l10n.commonErrorBadRequest);
+    }
     if (core.startsWith('请求失败: ')) {
       core = core.substring('请求失败: '.length).trim();
+    } else if (core.startsWith('Request failed: ')) {
+      core = core.substring('Request failed: '.length).trim();
     }
     if (core.startsWith('服务错误: ')) {
       core = core.substring('服务错误: '.length).trim();
+    }
+    if (core == 'Unexpected network error' ||
+        core == 'Unknown network error' ||
+        core == 'unknown') {
+      return truncateForToast(l10n.commonErrorNetwork);
     }
     // Go 模板未取到值的占位符，对用户没有意义。
     core = core.replaceAll(RegExp(r'\s*<no value>'), '');
@@ -142,6 +153,8 @@ class ErrorMessageUtils {
       '此文件不支持预览': (l10n) => l10n.filePreviewUnsupported,
       '此文件不支持在线编辑': (l10n) => l10n.filePreviewUnsupported,
       '无法找到请求的资源': (l10n) => l10n.commonErrorNotFound,
+      '当前面板版本不支持该功能': (l10n) => l10n.commonErrorUnsupportedPanelFeature,
+      '未配置服务器连接': (l10n) => l10n.commonErrorNoServerConfigured,
       'is not running': (l10n) => l10n.databaseContainerNotRunning,
     };
     final direct = known[message];

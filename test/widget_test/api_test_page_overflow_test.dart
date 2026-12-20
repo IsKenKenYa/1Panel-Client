@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onepanel_client/core/config/api_config.dart';
 import 'package:onepanel_client/features/settings/pages/api_test_page.dart';
+import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 
 import 'ui_overflow_test_utils.dart';
 
@@ -72,9 +73,11 @@ void main() {
       url: 'https://localhost',
       apiKey: 'secret',
     );
+    final variant = kCoreOverflowVariants.first;
+    final l10n = lookupAppLocalizations(variant.locale);
     await pumpOverflowHarness(
       tester,
-      variant: kCoreOverflowVariants.first,
+      variant: variant,
       wrapWithScaffold: false,
       child: ApiTestView(
         config: config,
@@ -84,9 +87,48 @@ void main() {
         onTest: () => fail('Unexpected request'),
       ),
     );
-    final action =
-        tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, '测试API'));
+    final action = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, l10n.apiTestRunButton),
+    );
     expect(action.onPressed, isNull);
     expect(find.textContaining(config.apiKey), findsNothing);
+  });
+
+  testWidgets('ApiTestView 英文界面完全英文，中文界面显示中文', (tester) async {
+    final config = ApiConfig(
+      id: 'srv-1',
+      name: 'Prod Node',
+      url: 'https://example.test:8443',
+      apiKey: 'TEST_TOKEN',
+    );
+    final enVariant = kCoreOverflowVariants.firstWhere(
+      (v) => v.locale.languageCode == 'en',
+      orElse: () => kCoreOverflowVariants.first,
+    );
+    await pumpOverflowHarness(
+      tester,
+      variant: enVariant,
+      wrapWithScaffold: false,
+      child: ApiTestView(
+        config: config,
+        selectedEndpoint: '/api/v2/dashboard/base/os',
+        onEndpointChanged: (_) {},
+        onRefresh: () {},
+        onTest: () {},
+      ),
+    );
+    expect(find.text('API Probe'), findsOneWidget);
+    expect(find.text('Current API Configuration'), findsOneWidget);
+    expect(find.text('Test API'), findsOneWidget);
+    expect(find.text('Test Result'), findsOneWidget);
+    expect(find.text('API Documentation'), findsOneWidget);
+    final cjk = RegExp(r'[\u4e00-\u9fff]');
+    for (final textWidget in tester.widgetList<Text>(find.byType(Text))) {
+      expect(
+        cjk.hasMatch(textWidget.data ?? ''),
+        isFalse,
+        reason: '英文界面发现未国际化中文: ${textWidget.data}',
+      );
+    }
   });
 }

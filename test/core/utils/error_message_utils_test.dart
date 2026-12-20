@@ -144,6 +144,48 @@ void main() {
           zh.databaseContainerNotRunning,
         );
       });
+
+      test('英文界面翻译网络与未支持提示，不泄漏中文前缀或裸 unknown', () {
+        final en = lookupAppLocalizations(const Locale('en'));
+        expect(
+          ErrorMessageUtils.localizeMessage('请求失败: unknown', en),
+          en.commonErrorNetwork,
+        );
+        expect(
+          ErrorMessageUtils.localizeMessage(
+            'Request failed: Unexpected network error',
+            en,
+          ),
+          en.commonErrorNetwork,
+        );
+        expect(
+          ErrorMessageUtils.localizeMessage(
+            'Network connection failed: Connection timed out',
+            en,
+          ),
+          en.commonErrorNetwork,
+        );
+        expect(
+          ErrorMessageUtils.localizeMessage('Server error (502): bad gateway', en),
+          en.commonErrorServer,
+        );
+        expect(
+          ErrorMessageUtils.localizeMessage('HTTP error (400): bad param', en),
+          en.commonErrorBadRequest,
+        );
+        expect(
+          ErrorMessageUtils.localizeMessage('面板拒绝请求 (401)', en),
+          en.commonErrorBadRequest,
+        );
+        expect(
+          ErrorMessageUtils.localizeMessage('当前面板版本不支持该功能', en),
+          en.commonErrorUnsupportedPanelFeature,
+        );
+        expect(
+          ErrorMessageUtils.localizeMessage('未配置服务器连接', en),
+          en.commonErrorNoServerConfigured,
+        );
+      });
     });
   });
 }

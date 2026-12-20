@@ -35,10 +35,13 @@ class NativeDiagnosticsHandlers {
     _appLockController = controller;
   }
 
+  static const int _maxBreadcrumbLength = 80;
+
   static const Set<String> methods = <String>{
-    // 诊断与存储透明化（7）
+    // 诊断与存储透明化（8）
     'getStorageTransparencySummary',
     'getDiagnosticSummary',
+    'recordDiagnosticBreadcrumb',
     'previewSanitizedDiagnosticBundle',
     'exportSanitizedDiagnosticBundle',
     'clearMemoryQueryCache',
@@ -66,6 +69,9 @@ class NativeDiagnosticsHandlers {
 
       case 'getDiagnosticSummary':
         return _getDiagnosticSummary();
+
+      case 'recordDiagnosticBreadcrumb':
+        return _recordDiagnosticBreadcrumb(args);
 
       case 'previewSanitizedDiagnosticBundle':
         return _previewSanitizedDiagnosticBundle(args);
@@ -138,19 +144,72 @@ class NativeDiagnosticsHandlers {
     };
   }
 
+  static Map<String, Object?> _recordDiagnosticBreadcrumb(
+    Map<String, dynamic> args,
+  ) {
+    final rawAction = args['action'];
+    if (rawAction is! String || rawAction.trim().isEmpty) {
+      return <String, Object?>{
+        'success': false,
+        'error': 'action is required',
+      };
+    }
+    final rawCategory = args['category'];
+    final sanitizedCategory = _sanitizeBreadcrumbSegment(
+      rawCategory is String ? rawCategory : '',
+      fallback: 'nav',
+    );
+    final sanitizedAction = _sanitizeBreadcrumbSegment(
+      rawAction,
+      fallback: '',
+    );
+    if (sanitizedAction.isEmpty) {
+      return <String, Object?>{
+        'success': false,
+        'error': 'action is required',
+      };
+    }
+    // 仅记录脱敏后的分类与页面/操作名，拒绝保存任何参数正文。
+    DiagnosticCenter.instance.recordBreadcrumb(
+      category: sanitizedCategory,
+      action: sanitizedAction,
+    );
+    return <String, Object?>{
+      'success': true,
+      'breadcrumbCount': DiagnosticCenter.instance.breadcrumbs.length,
+    };
+  }
+
+  static String _sanitizeBreadcrumbSegment(
+    String raw, {
+    required String fallback,
+  }) {
+    final singleLine = raw.replaceAll(RegExp(r'[\r\n\t]+'), ' ').trim();
+    if (singleLine.isEmpty) return fallback;
+    final masked = LogSanitizer.mask(singleLine).trim();
+    if (masked.isEmpty) return fallback;
+    return masked.length <= _maxBreadcrumbLength
+        ? masked
+        : masked.substring(0, _maxBreadcrumbLength);
+  }
+
   static Future<Map<String, Object?>> _previewSanitizedDiagnosticBundle(
     Map<String, dynamic> args,
   ) async {
     final maxLines = _readPositiveInt(args['maxLogLines'], fallback: 200);
     final format = _parseLogFormat(args['format']);
+    final requestedLocale = args['locale'] as String?;
+    final resolvedLocale =
+        await LogExportService.resolveLocaleCode(locale: requestedLocale);
     final text = await LogExportService().previewSanitizedDiagnosticBundle(
       maxLogLines: maxLines,
       format: format,
+      locale: resolvedLocale,
     );
     return <String, Object?>{
       'text': text,
       'latestErrorId': DiagnosticCenter.instance.latestErrorId,
-      'privacyNotice': LogExportService.privacyNotice,
+      'privacyNotice': LogExportService.privacyNoticeForLocale(resolvedLocale),
       'generatedAt': DateTime.now().toIso8601String(),
     };
   }
@@ -160,9 +219,11 @@ class NativeDiagnosticsHandlers {
   ) async {
     final maxLines = _readPositiveInt(args['maxLogLines'], fallback: 200);
     final format = _parseLogFormat(args['format']);
+    final requestedLocale = args['locale'] as String?;
     final result = await LogExportService().exportSanitizedDiagnosticBundle(
       maxLogLines: maxLines,
       format: format,
+      locale: requestedLocale,
     );
     return <String, Object?>{
       'success': result.success,

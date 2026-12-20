@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../config/release_channel_config.dart';
 import '../../platform/platform_capabilities.dart';
+import '../app_preferences_service.dart';
 import '../file_save_service.dart';
 import 'diagnostic_center.dart';
 import 'log_format.dart';
@@ -23,6 +24,33 @@ class LogExportService {
       'entrances, OS usernames, and unrelated app preferences have been '
       'stripped or redacted before preview and export.';
 
+  static const String privacyNoticeZh =
+      '隐私声明：在预览和导出前，已移除或脱敏凭据（API 密钥、密码、令牌、Cookie、会话、'
+      'SSH 私钥）、公网 IP、非公开域名、安全入口、操作系统用户名及无关应用偏好设置。';
+
+  static String privacyNoticeForLocale(String? locale) {
+    final normalized = (locale ?? '').trim().toLowerCase();
+    return normalized.startsWith('zh') ? privacyNoticeZh : privacyNotice;
+  }
+
+  /// 解析诊断包输出语言：优先显式传入 [locale]，其次已保存的 `app_locale`，
+  /// 最后回退到系统语言。
+  static Future<String> resolveLocaleCode({String? locale}) async {
+    final explicit = locale?.trim();
+    if (explicit != null && explicit.isNotEmpty) {
+      return explicit;
+    }
+    try {
+      final saved = await AppPreferencesService().loadLocale();
+      if (saved != null && saved.languageCode.trim().isNotEmpty) {
+        return saved.languageCode;
+      }
+    } catch (_) {
+      // 偏好存储未初始化时回退到系统语言。
+    }
+    return PlatformDispatcher.instance.locale.languageCode;
+  }
+
   final LogFileManagerService _logFileManager = LogFileManagerService();
   final FileSaveService _fileSaveService = FileSaveService();
 
@@ -31,7 +59,11 @@ class LogExportService {
   Future<String> previewSanitizedDiagnosticBundle({
     int maxLogLines = 200,
     LogFormat format = LogFormat.aiAgent,
+    String? locale,
   }) async {
+    final resolvedLocale = await resolveLocaleCode(locale: locale);
+    final isZh = resolvedLocale.toLowerCase().startsWith('zh');
+    final notice = privacyNoticeForLocale(resolvedLocale);
     final now = DateTime.now();
     String appName = 'KenPanel';
     String packageName = 'unknown';
@@ -49,11 +81,19 @@ class LogExportService {
     final recentLogs = await tailRecentLogs(maxLogLines, format: format);
     final diagnostics = DiagnosticCenter.instance.formatDiagnosticSection();
 
-    final rawBundle = '''
-# KenPanel Sanitized Diagnostic Bundle
-$privacyNotice
+    final title =
+        isZh ? '# KenPanel 脱敏诊断包' : '# KenPanel Sanitized Diagnostic Bundle';
+    final envHeading = isZh ? '## 运行环境' : '## Environment';
+    final logsHeading = isZh
+        ? '## 最近日志（末尾 $maxLogLines 行）'
+        : '## Recent Logs (tail $maxLogLines lines)';
+    final emptyLogs = isZh ? '(空)' : '(empty)';
 
-## Environment
+    final rawBundle = '''
+$title
+$notice
+
+$envHeading
 exported_at: ${now.toIso8601String()}
 app_name: $appName
 package_name: $packageName
@@ -67,8 +107,8 @@ log_format: ${format.shortTag}
 
 $diagnostics
 
-## Recent Logs (tail $maxLogLines lines)
-${recentLogs.trim().isEmpty ? '(empty)' : recentLogs.trim()}
+$logsHeading
+${recentLogs.trim().isEmpty ? emptyLogs : recentLogs.trim()}
 ''';
 
     return LogSanitizer.sanitizeDiagnosticBundle(rawBundle);
@@ -78,11 +118,13 @@ ${recentLogs.trim().isEmpty ? '(empty)' : recentLogs.trim()}
   Future<FileSaveResult> exportSanitizedDiagnosticBundle({
     int maxLogLines = 200,
     LogFormat format = LogFormat.aiAgent,
+    String? locale,
   }) async {
     try {
       final sanitized = await previewSanitizedDiagnosticBundle(
         maxLogLines: maxLogLines,
         format: format,
+        locale: locale,
       );
       final now = DateTime.now();
       final stamp = DateFormat('yyyyMMdd_HHmmss').format(now);
@@ -119,8 +161,12 @@ ${recentLogs.trim().isEmpty ? '(empty)' : recentLogs.trim()}
   Future<FileSaveResult> exportLogs({
     AppLogLevel? minLevel,
     LogFormat format = LogFormat.humanReadable,
+    String? locale,
   }) async {
     try {
+      final resolvedLocale = await resolveLocaleCode(locale: locale);
+      final isZh = resolvedLocale.toLowerCase().startsWith('zh');
+      final notice = privacyNoticeForLocale(resolvedLocale);
       final content = await _logFileManager.readAllLogs(
         minLevel: minLevel ?? appLogger.minLogLevel,
         format: format,
@@ -130,9 +176,10 @@ ${recentLogs.trim().isEmpty ? '(empty)' : recentLogs.trim()}
       final stamp = DateFormat('yyyyMMdd_HHmmss').format(now);
       final suffix = format == LogFormat.aiAgent ? '_ai' : '';
       final fileName = 'app_logs_$stamp$suffix.txt';
+      final title = isZh ? '# KenPanel 调试日志' : '# KenPanel Debug Logs';
       final rawHeader = '''
-# KenPanel Debug Logs
-# $privacyNotice
+$title
+# $notice
 exported_at: ${now.toIso8601String()}
 app_name: ${packageInfo.appName}
 package_name: ${packageInfo.packageName}

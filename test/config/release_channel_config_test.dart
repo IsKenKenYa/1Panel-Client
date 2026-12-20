@@ -45,6 +45,9 @@ void main() {
       ),
     );
     expect(align.alignment, Alignment.topCenter);
+    // 徽标垂直中心应与 AppBar (kToolbarHeight = 56) 标题行居中齐平，不再贴近顶部状态栏。
+    final badgeRect = tester.getRect(find.text('Beta'));
+    expect(badgeRect.center.dy, closeTo(kToolbarHeight / 2, 1.0));
   });
 
   test('模块着色图标底块在深浅主题下均满足 3:1 以上无障碍对比度', () {

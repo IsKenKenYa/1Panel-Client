@@ -14687,4 +14687,71 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnosticBundlePrivacyBadge => '导出前强制脱敏，已剔除凭据与无关应用设置';
+
+  @override
+  String get apiTestCurrentConfigTitle => '当前 API 配置';
+
+  @override
+  String apiTestConfigName(String name) {
+    return '名称：$name';
+  }
+
+  @override
+  String apiTestConfigUrl(String url) {
+    return '地址：$url';
+  }
+
+  @override
+  String apiTestConfigKey(String key) {
+    return '密钥：$key';
+  }
+
+  @override
+  String get apiTestNoConfigHint => '暂无配置，请先添加 API 配置';
+
+  @override
+  String get apiTestRefreshConfig => '刷新配置';
+
+  @override
+  String get apiTestSectionTitle => 'API 测试';
+
+  @override
+  String get apiTestSelectEndpoint => '选择 API 端点';
+
+  @override
+  String get apiTestRunButton => '测试 API';
+
+  @override
+  String get apiTestResultTitle => '测试结果';
+
+  @override
+  String get apiTestDocsTitle => 'API 说明';
+
+  @override
+  String get apiTestDocsBody =>
+      '1Panel v2 API 使用自定义 Token 进行身份验证，格式为：\n\nToken = hmac_sha256(API-Key, 1panel: + UnixTimestamp)\n\n每次请求必须携带以下两个 Header：\n\n- 1Panel-Token: 自定义的 Token 值\n- 1Panel-Timestamp: 当前时间戳\n\n注意事项：\n- 确保服务器与客户端时间同步，否则会导致验证失败\n- 建议将可信任的 IP 或 IP 段加入白名单，避免频繁 Token 验证的开销';
+
+  @override
+  String apiTestLoadConfigFailed(String error) {
+    return '加载配置失败：$error';
+  }
+
+  @override
+  String get apiTestPleaseConfigure => '请先配置 API';
+
+  @override
+  String apiTestRequestSuccess(String statusCode, String data) {
+    return '请求成功！\n\n状态码：$statusCode\n\n响应数据：\n$data';
+  }
+
+  @override
+  String apiTestRequestFailed(String error) {
+    return '请求失败！\n\n错误信息：$error';
+  }
+
+  @override
+  String get commonErrorUnsupportedPanelFeature => '当前面板版本不支持该功能';
+
+  @override
+  String get commonErrorNoServerConfigured => '未配置服务器连接';
 }

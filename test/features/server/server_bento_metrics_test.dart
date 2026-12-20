@@ -196,4 +196,66 @@ void main() {
       }
     }
   });
+
+  testWidgets('离线主机卡片中 CPU 与内存的 -- 数值与标签同行靠右展示', (tester) async {
+    final offlineCard = ServerCardViewModel(
+      config: ApiConfig(
+        id: 'host-offline-align',
+        name: 'Offline Node',
+        url: 'https://offline.example.test:8443',
+        apiKey: '',
+      ),
+      isCurrent: false,
+      metrics: const ServerMetricsSnapshot(isReachable: false),
+    );
+
+    await pumpCard(
+      tester,
+      data: offlineCard,
+      width: 390,
+      textScale: 1,
+      locale: const Locale('zh'),
+    );
+
+    for (final label in ['负载', 'CPU', '内存']) {
+      final labelRect = tester.getRect(find.text(label));
+      final cellRect = tester.getRect(
+        find
+            .ancestor(of: find.text(label), matching: find.byType(Container))
+            .first,
+      );
+      final dashInCell = find.descendant(
+        of: find
+            .ancestor(of: find.text(label), matching: find.byType(Container))
+            .first,
+        matching: find.text('--'),
+      );
+      final dashRect = tester
+          .widgetList(dashInCell)
+          .map((_,) => null)
+          .toList();
+      expect(dashRect, isNotEmpty);
+      final headerDashRect = dashInCell
+          .evaluate()
+          .map((element) => (element.renderObject! as RenderBox))
+          .map((box) => box.localToGlobal(Offset.zero) & box.size)
+          .firstWhere((rect) => (rect.center.dy - labelRect.center.dy).abs() < 8);
+      expect(
+        headerDashRect.center.dy,
+        closeTo(labelRect.center.dy, 2.0),
+        reason: '$label 的 -- 未与标签同行居中',
+      );
+      expect(
+        headerDashRect.left,
+        greaterThan(labelRect.right),
+        reason: '$label 的 -- 未在标签右侧展示',
+      );
+      expect(
+        headerDashRect.center.dx,
+        greaterThan(cellRect.center.dx),
+        reason: '$label 的 -- 未靠右展示',
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
 }

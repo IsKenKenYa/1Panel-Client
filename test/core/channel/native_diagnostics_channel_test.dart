@@ -6,6 +6,7 @@ import 'package:onepanel_client/config/app_router.dart';
 import 'package:onepanel_client/core/channel/native_channel_manager.dart';
 import 'package:onepanel_client/core/channel/native_diagnostics_handlers.dart';
 import 'package:onepanel_client/core/services/logger/diagnostic_center.dart';
+import 'package:onepanel_client/core/services/logger/log_export_service.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -225,5 +226,67 @@ void main() {
           .any((b) => b.category == 'nav' && b.action == '/settings/api-test'),
       isTrue,
     );
+  });
+
+  test('recordDiagnosticBreadcrumb sanitizes, truncates, and drops payload bodies',
+      () async {
+    DiagnosticCenter.instance.clear();
+    final rejected = Map<String, dynamic>.from(
+      await NativeDiagnosticsHandlers.dispatch(
+        'recordDiagnosticBreadcrumb',
+        <String, Object?>{'category': 'nav', 'action': '   '},
+      ) as Map,
+    );
+    expect(rejected['success'], isFalse);
+
+    final longAction = 'sidebar/${'a' * 120}';
+    final recorded = Map<String, dynamic>.from(
+      await NativeDiagnosticsHandlers.dispatch(
+        'recordDiagnosticBreadcrumb',
+        <String, Object?>{
+          'category': 'nav\nline',
+          'action': longAction,
+          'detail': 'SECRET_PAYLOAD_SHOULD_NOT_BE_STORED',
+          'params': <String, Object?>{'apiKey': 'TEST_TOKEN'},
+        },
+      ) as Map,
+    );
+    expect(recorded['success'], isTrue);
+    expect(DiagnosticCenter.instance.breadcrumbs.length, 1);
+    final crumb = DiagnosticCenter.instance.breadcrumbs.single;
+    expect(crumb.category, 'nav line');
+    expect(crumb.action.length, 80);
+    expect(crumb.detail, isNull);
+    expect(
+      DiagnosticCenter.instance.formatDiagnosticSection(),
+      isNot(contains('SECRET_PAYLOAD_SHOULD_NOT_BE_STORED')),
+    );
+    expect(
+      DiagnosticCenter.instance.formatDiagnosticSection(),
+      isNot(contains('TEST_TOKEN')),
+    );
+  });
+
+  test('previewSanitizedDiagnosticBundle returns bilingual privacy notice and header',
+      () async {
+    final zhPreview = Map<String, dynamic>.from(
+      await NativeDiagnosticsHandlers.dispatch(
+        'previewSanitizedDiagnosticBundle',
+        <String, Object?>{'maxLogLines': 20, 'locale': 'zh'},
+      ) as Map,
+    );
+    expect(zhPreview['privacyNotice'], LogExportService.privacyNoticeZh);
+    expect(zhPreview['text'], contains('# KenPanel 脱敏诊断包'));
+    expect(zhPreview['text'], contains(LogExportService.privacyNoticeZh));
+
+    final enPreview = Map<String, dynamic>.from(
+      await NativeDiagnosticsHandlers.dispatch(
+        'previewSanitizedDiagnosticBundle',
+        <String, Object?>{'maxLogLines': 20, 'locale': 'en'},
+      ) as Map,
+    );
+    expect(enPreview['privacyNotice'], LogExportService.privacyNotice);
+    expect(enPreview['text'], contains('# KenPanel Sanitized Diagnostic Bundle'));
+    expect(enPreview['text'], contains(LogExportService.privacyNotice));
   });
 }
