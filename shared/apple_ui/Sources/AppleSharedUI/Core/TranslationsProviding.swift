@@ -76,7 +76,10 @@ public enum AppleBilingualStrings {
         if lower.contains("timed out") || lower.contains("timeout") {
             return resolve("errorRequestTimeout", fallback: trimmed, using: provider)
         }
-        if lower.contains("invalid url") || lower.contains("invalid address") {
+        if lower.contains("invalid url")
+            || lower.contains("invalid address")
+            || lower.contains("must be a valid url")
+            || lower.contains("invalid argument (baseurl)") {
             return resolve("errorInvalidServerUrl", fallback: trimmed, using: provider)
         }
         return trimmed

@@ -137,12 +137,12 @@ struct ContainersView: View {
             Text("\(container.name)\n\(translations.get("deleteCannotUndoMessage", fallback: "This action cannot be undone."))")
         }
         .alert(translations.get("commonError", fallback: "Error"), isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
+            get: { viewModel.errorMessage != nil && !viewModel.containers.isEmpty },
             set: { if !$0 { viewModel.errorMessage = nil } }
         )) {
             Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { viewModel.errorMessage = nil }
         } message: {
-            Text(viewModel.errorMessage ?? "")
+            Text(AppleBilingualStrings.localizeError(viewModel.errorMessage ?? "", using: translations))
         }
         .sheet(item: $logsContainer) { container in
             ContainerLogsSheet(containerName: container.name) {
@@ -168,6 +168,10 @@ struct ContainersView: View {
         Group {
             if viewModel.isLoading && viewModel.containers.isEmpty {
                 LoadingView()
+            } else if let error = viewModel.errorMessage, viewModel.containers.isEmpty {
+                ErrorView(message: AppleBilingualStrings.localizeError(error, using: translations)) {
+                    Task { await viewModel.fetchContainers() }
+                }
             } else if viewModel.containers.isEmpty {
                 EmptyStateView(
                     icon: "cube.box",

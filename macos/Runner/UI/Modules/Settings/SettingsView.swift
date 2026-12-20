@@ -559,7 +559,7 @@ private struct SettingsSheetContainer<Content: View>: View {
 
             content()
         }
-        .frame(minWidth: 600, minHeight: 500)
+        .frame(minWidth: 600, idealWidth: 640, minHeight: 540, idealHeight: 580)
     }
 }
 

@@ -4,6 +4,7 @@ struct DashboardMetrics {
     var osInfo: String = ""
     var uptime: String = ""
     var cpuUsage: Double = 0
+    var cpuUsageText: String = "--"
     var memoryUsage: Double = 0
     var diskUsage: Double = 0
     var memoryUsageText: String = "--"
@@ -32,7 +33,13 @@ final class DashboardViewModel: ObservableObject {
                     self.errorMessage = "Failed to parse dashboard data"
                     return
                 }
-                self.metrics.cpuUsage    = dict["cpu"] as? Double ?? 0
+                if let cpu = dict["cpu"] as? Double {
+                    self.metrics.cpuUsage = cpu
+                    self.metrics.cpuUsageText = String(format: "%.1f%%", cpu)
+                } else {
+                    self.metrics.cpuUsage = 0
+                    self.metrics.cpuUsageText = "--"
+                }
                 self.metrics.memoryUsage = dict["memory"] as? Double ?? 0
                 self.metrics.diskUsage   = dict["disk"] as? Double ?? 0
                 self.metrics.memoryUsageText = dict["memoryUsage"] as? String ?? "--"

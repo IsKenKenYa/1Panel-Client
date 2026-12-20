@@ -79,7 +79,9 @@ class LogExportService {
     }
     final capabilities = PlatformCapabilities.current();
     final recentLogs = await tailRecentLogs(maxLogLines, format: format);
-    final diagnostics = DiagnosticCenter.instance.formatDiagnosticSection();
+    final diagnostics = DiagnosticCenter.instance.formatDiagnosticSection(
+      isChinese: isZh,
+    );
 
     final title =
         isZh ? '# KenPanel 脱敏诊断包' : '# KenPanel Sanitized Diagnostic Bundle';

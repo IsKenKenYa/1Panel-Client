@@ -33,7 +33,7 @@ struct DashboardView: View {
                                 ResourceRow(
                                     title: translations.get("dashboardCpuUsage", fallback: "CPU"),
                                     value: viewModel.metrics.cpuUsage / 100,
-                                    label: String(format: "%.1f%%", viewModel.metrics.cpuUsage),
+                                    label: viewModel.metrics.cpuUsageText,
                                     icon: "cpu",
                                     baseColor: DesignTokens.moduleServers
                                 )
@@ -78,7 +78,7 @@ struct DashboardView: View {
         )) {
             Button(translations.get("commonOk", fallback: "OK"), role: .cancel) { viewModel.errorMessage = nil }
         } message: {
-            Text(viewModel.errorMessage ?? "")
+            Text(AppleBilingualStrings.localizeError(viewModel.errorMessage ?? "", using: translations))
         }
         .task {
             viewModel.fetchDashboardData()

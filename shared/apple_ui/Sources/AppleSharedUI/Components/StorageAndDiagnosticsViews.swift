@@ -94,6 +94,7 @@ public struct StorageTransparencyView: View {
             }
         }
         .navigationTitle(t("storageTransparencyTitle", "Storage & Cache"))
+        #if os(iOS)
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 Button {
@@ -105,6 +106,7 @@ public struct StorageTransparencyView: View {
                 .accessibilityLabel(t("commonRefresh", "Refresh"))
             }
         }
+        #endif
         .confirmationDialog(
             confirmTitle,
             isPresented: Binding(get: { pendingAction != nil }, set: { if !$0 { pendingAction = nil } }),
@@ -184,7 +186,20 @@ public struct StorageTransparencyView: View {
                 }
                 .padding(.vertical, SemanticColors.spacingXs / 2)
             } header: {
-                Text(t("storageOverviewTitle", "Overview"))
+                HStack {
+                    Text(t("storageOverviewTitle", "Overview"))
+                    #if os(macOS)
+                    Spacer()
+                    Button {
+                        Task { await store.load() }
+                    } label: {
+                        Label(t("commonRefresh", "Refresh"), systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(store.isLoading || store.isMutating)
+                    .accessibilityLabel(t("commonRefresh", "Refresh"))
+                    #endif
+                }
             }
 
             Section {
@@ -365,6 +380,7 @@ public struct SanitizedDiagnosticsView: View {
             }
         }
         .navigationTitle(t("sanitizedDiagTitle", "Diagnostic Export"))
+        #if os(iOS)
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 Button {
@@ -376,6 +392,7 @@ public struct SanitizedDiagnosticsView: View {
                 .accessibilityLabel(t("commonRefresh", "Refresh"))
             }
         }
+        #endif
         .confirmationDialog(
             t("storageClearLogsConfirm", "Clear diagnostic logs and error ring?"),
             isPresented: $confirmClear,
@@ -434,7 +451,20 @@ public struct SanitizedDiagnosticsView: View {
                     value: store.summary.logLevel.uppercased()
                 )
             } header: {
-                Text(t("sanitizedDiagSummaryTitle", "Diagnostics Summary"))
+                HStack {
+                    Text(t("sanitizedDiagSummaryTitle", "Diagnostics Summary"))
+                    #if os(macOS)
+                    Spacer()
+                    Button {
+                        Task { await store.load(format: selectedFormat) }
+                    } label: {
+                        Label(t("commonRefresh", "Refresh"), systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(store.isLoading || store.isPreviewLoading)
+                    .accessibilityLabel(t("commonRefresh", "Refresh"))
+                    #endif
+                }
             }
 
             Section {

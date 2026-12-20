@@ -191,11 +191,18 @@ class DiagnosticCenter {
       };
 
   /// 生成适合放入脱敏诊断包的结构化文本片段。
-  String formatDiagnosticSection() {
+  String formatDiagnosticSection({bool isChinese = false}) {
     final buffer = StringBuffer();
-    buffer.writeln('## Recent Errors (${_errors.length}/$maxErrors)');
+    final errorsHeading = isChinese
+        ? '## 最近错误 (${_errors.length}/$maxErrors)'
+        : '## Recent Errors (${_errors.length}/$maxErrors)';
+    final breadcrumbsHeading = isChinese
+        ? '## 最近操作轨迹 (${_breadcrumbs.length}/$maxBreadcrumbs)'
+        : '## Recent Breadcrumbs (${_breadcrumbs.length}/$maxBreadcrumbs)';
+    final emptyItem = isChinese ? '- 无' : '- none';
+    buffer.writeln(errorsHeading);
     if (_errors.isEmpty) {
-      buffer.writeln('- none');
+      buffer.writeln(emptyItem);
     } else {
       for (final record in errors) {
         buffer.writeln(
@@ -207,9 +214,9 @@ class DiagnosticCenter {
       }
     }
     buffer.writeln();
-    buffer.writeln('## Recent Breadcrumbs (${_breadcrumbs.length}/$maxBreadcrumbs)');
+    buffer.writeln(breadcrumbsHeading);
     if (_breadcrumbs.isEmpty) {
-      buffer.writeln('- none');
+      buffer.writeln(emptyItem);
     } else {
       for (final crumb in _breadcrumbs) {
         final detail = crumb.detail == null ? '' : ' (${crumb.detail})';

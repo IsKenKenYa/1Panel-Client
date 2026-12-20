@@ -216,6 +216,12 @@ remote=8.8.4.4 local=192.168.1.5
       expect(section, contains('tap_refresh'));
       expect(section, isNot(contains('TEST_TOKEN')));
       expect(section, isNot(contains('8.8.8.8')));
+      final zhSection = DiagnosticCenter.instance.formatDiagnosticSection(
+        isChinese: true,
+      );
+      expect(zhSection, contains('## 最近错误'));
+      expect(zhSection, contains('## 最近操作轨迹'));
+      expect(zhSection, isNot(contains('## Recent Errors')));
     });
   });
 
