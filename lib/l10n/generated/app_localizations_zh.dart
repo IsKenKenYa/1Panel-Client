@@ -14729,7 +14729,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get apiTestDocsBody =>
-      '1Panel v2 API 使用自定义 Token 进行身份验证，格式为：\n\nToken = hmac_sha256(API-Key, 1panel: + UnixTimestamp)\n\n每次请求必须携带以下两个 Header：\n\n- 1Panel-Token: 自定义的 Token 值\n- 1Panel-Timestamp: 当前时间戳\n\n注意事项：\n- 确保服务器与客户端时间同步，否则会导致验证失败\n- 建议将可信任的 IP 或 IP 段加入白名单，避免频繁 Token 验证的开销';
+      '1Panel v2 API 使用自定义 Token 进行身份验证，格式为：\n\nToken = hmac_sha256(API-Key, \"1panel:\" + UnixTimestamp)\n\n每次请求必须携带以下两个 Header：\n\n- 1Panel-Token: 自定义的 Token 值\n- 1Panel-Timestamp: 当前时间戳\n\n注意事项：\n- 确保服务器与客户端时间同步，否则会导致验证失败\n- 建议将可信任的 IP 或 IP 段加入白名单，避免频繁 Token 验证的开销';
 
   @override
   String apiTestLoadConfigFailed(String error) {
