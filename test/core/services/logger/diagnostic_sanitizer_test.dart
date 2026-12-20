@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kenpanel_cache/read_query_cache.dart';
 import 'package:onepanel_client/core/services/logger/diagnostic_center.dart';
 import 'package:onepanel_client/core/services/logger/log_export_service.dart';
+import 'package:onepanel_client/core/services/logger/log_file_manager_service.dart';
 import 'package:onepanel_client/core/services/logger/log_sanitizer.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/services/storage/storage_transparency_service.dart';
@@ -83,6 +84,37 @@ done''';
       expect(masked, isNot(contains(sampleJwt)));
       expect(masked, isNot(contains('SESS_999')));
       expect(masked, isNot(contains('mySecretEntrance')));
+    });
+
+    test('嵌套环境变量前缀口令（如 PANEL_DB_ROOT_PASSWORD）在 Map/JSON/KV 中全部脱敏', () {
+      const input =
+          'Response: {code: 200, env: {PANEL_DB_ROOT_PASSWORD: SuperSecretDb99, '
+          'MYSQL_ROOT_PASSWORD: AnotherPass88, AUTH_TOKEN: TokVal77}}\n'
+          '{"PANEL_DB_ROOT_PASSWORD": "JsonSecret66", "ACCESS_SECRET_KEY": "KeyVal55"}\n'
+          'REDIS_PASSWORD=RedisPass44\n';
+      final masked = LogSanitizer.sanitizeDiagnosticBundle(input);
+      expect(masked, isNot(contains('SuperSecretDb99')));
+      expect(masked, isNot(contains('AnotherPass88')));
+      expect(masked, isNot(contains('TokVal77')));
+      expect(masked, isNot(contains('JsonSecret66')));
+      expect(masked, isNot(contains('KeyVal55')));
+      expect(masked, isNot(contains('RedisPass44')));
+      expect(masked, contains('PANEL_DB_ROOT_PASSWORD: <REDACTED>'));
+      expect(masked, contains('"PANEL_DB_ROOT_PASSWORD": "<REDACTED>"'));
+      expect(masked, contains('REDIS_PASSWORD=<REDACTED>'));
+    });
+
+    test('tailCurrentLog 正确按 UTF-8 解码中文日志不产生乱码', () async {
+      final manager = LogFileManagerService();
+      final logFile = await manager.getCurrentLogFile();
+      await logFile.writeAsString(
+        '2026-12-20 09:00:00 [INFO][UI] 加载系统设置成功\n'
+        '2026-12-20 09:00:01 [ERROR][NET] 请求失败：连接超时\n',
+      );
+      final tailed = await manager.tailCurrentLog(10);
+      expect(tailed, contains('加载系统设置成功'));
+      expect(tailed, contains('请求失败：连接超时'));
+      expect(tailed, isNot(contains('å')));
     });
 
     test('邮箱与本机操作系统路径用户名脱敏', () {

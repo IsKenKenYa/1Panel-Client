@@ -308,6 +308,7 @@ class _ServerFormPageState extends State<ServerFormPage> {
                       decoration: InputDecoration(
                         labelText: l10n.serverFormUrl,
                         hintText: l10n.serverFormUrlHint,
+                        errorMaxLines: 2,
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {

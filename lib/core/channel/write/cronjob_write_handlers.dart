@@ -155,7 +155,7 @@ class NativeChannelCronjobWriteHandlers {
           .toList();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'Failed to get commands for native: $e');
-      return [];
+      rethrow;
     }
   }
 

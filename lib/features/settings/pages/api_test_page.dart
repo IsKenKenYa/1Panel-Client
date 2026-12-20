@@ -136,7 +136,7 @@ class ApiTestView extends StatelessWidget {
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Card(
                     child: Padding(
@@ -275,8 +275,7 @@ class ApiTestView extends StatelessWidget {
 
   String _maskedApiKey(String apiKey) {
     if (apiKey.isEmpty) return '';
-    if (apiKey.length <= 8) return '••••';
-    return '${apiKey.substring(0, 8)}...';
+    return '••••••••';
   }
 
   Widget _buildInfoLine(String value) {

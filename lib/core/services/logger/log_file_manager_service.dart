@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -208,7 +209,7 @@ class LogFileManagerService {
     try {
       await raf.setPosition(length - readSize);
       final bytes = await raf.read(readSize);
-      final text = String.fromCharCodes(bytes);
+      final text = utf8.decode(bytes, allowMalformed: true);
       final lines = text.split('\n');
       if (lines.length <= maxLines) return text;
       return lines.sublist(lines.length - maxLines).join('\n');

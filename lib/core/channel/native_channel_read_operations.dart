@@ -298,7 +298,7 @@ class NativeChannelOperationsReadHandlers {
       } else {
         appLogger.eWithPackage('core.channel', 'Failed to get scripts for native: $e');
       }
-      return [];
+      rethrow;
     }
   }
 

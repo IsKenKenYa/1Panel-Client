@@ -94,12 +94,20 @@ abstract final class LogSanitizer {
   );
 
   static final _jsonSecretRegex = RegExp(
-    r'"(api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|client[_-]?secret|secret|token|password|passwd|pwd|pass[_-]?phrase|cookie|set-cookie|session(?:[_-]?id)?|psession|private[_-]?key|security[_-]?entrance|entrance(?:code)?|1panel-token)"\s*:\s*"((?:\\.|[^"\\])*)"',
+    r'"([A-Za-z0-9_.\-]*(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|client[_-]?secret|secret(?:[_-]?key)?|token|password|passwd|pwd|pass[_-]?phrase|cookie|set-cookie|session(?:[_-]?id)?|psession|private[_-]?key|credential|security[_-]?entrance|entrance(?:code)?|1panel-token))"\s*:\s*"((?:\\.|[^"\\])*)"',
+    caseSensitive: false,
+  );
+
+  /// Dart Map.toString() / YAML 风格的未加引号键值对（如 `{PANEL_DB_ROOT_PASSWORD: xxx}`）。
+  static final _mapSecretRegex = RegExp(
+    r'\b([A-Za-z0-9_.\-]*(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|client[_-]?secret|secret(?:[_-]?key)?|token|password|passwd|pwd|pass[_-]?phrase|private[_-]?key|credential|security[_-]?entrance|1panel-token))\s*:\s*([^\s,}\]"'
+    "'"
+    r'\r\n]+)',
     caseSensitive: false,
   );
 
   static final _kvSecretRegex = RegExp(
-    r'\b(api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|client[_-]?secret|secret|token|password|passwd|pwd|pass[_-]?phrase|cookie|session(?:[_-]?id)?|psession|private[_-]?key|security[_-]?entrance|entrance(?:code)?)\s*=\s*([^\s&,;"\x27\]]+)',
+    r'\b([A-Za-z0-9_.\-]*(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|client[_-]?secret|secret(?:[_-]?key)?|token|password|passwd|pwd|pass[_-]?phrase|cookie|session(?:[_-]?id)?|psession|private[_-]?key|credential|security[_-]?entrance|entrance(?:code)?|1panel-token))\s*=\s*([^\s&,;"\x27\]]+)',
     caseSensitive: false,
   );
 
@@ -160,6 +168,16 @@ abstract final class LogSanitizer {
       return '"${match.group(1)}": "$_secretPlaceholder"';
     });
     result = result.replaceAllMapped(_headerSecretRegex, (match) {
+      return '${match.group(1)}: $_secretPlaceholder';
+    });
+    result = result.replaceAllMapped(_mapSecretRegex, (match) {
+      final value = match.group(2)!;
+      if (value == _secretPlaceholder ||
+          value == _tokenPlaceholder ||
+          value == _jwtPlaceholder ||
+          value == _privateKeyPlaceholder) {
+        return match.group(0)!;
+      }
       return '${match.group(1)}: $_secretPlaceholder';
     });
     result = result.replaceAllMapped(_kvSecretRegex, (match) {
