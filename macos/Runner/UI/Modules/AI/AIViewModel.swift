@@ -28,10 +28,10 @@ final class AIViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     func fetchModels() {
-        isLoading = true
-        errorMessage = nil
         Task { [weak self] in
             guard let self else { return }
+            self.isLoading = true
+            self.errorMessage = nil
             defer { self.isLoading = false }
             do {
                 let result = try await ChannelManager.shared.invokeDataMethodAsync("getAIModels")
@@ -59,10 +59,10 @@ final class AIViewModel: ObservableObject {
     }
 
     func fetchAccounts() {
-        isLoading = true
-        errorMessage = nil
         Task { [weak self] in
             guard let self else { return }
+            self.isLoading = true
+            self.errorMessage = nil
             defer { self.isLoading = false }
             do {
                 let raw = try await ChannelManager.shared.invokeDataMethodAsync(

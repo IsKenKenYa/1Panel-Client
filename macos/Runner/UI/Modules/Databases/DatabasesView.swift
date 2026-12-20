@@ -75,7 +75,7 @@ struct DatabasesView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .onAppear { viewModel.fetchDatabases() }
+        .task { viewModel.fetchDatabases() }
         .sheet(item: $detailDatabase) { database in
             DatabaseDetailView(database: database)
                 .frame(minWidth: 720, minHeight: 580)

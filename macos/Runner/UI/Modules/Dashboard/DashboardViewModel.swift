@@ -21,10 +21,10 @@ final class DashboardViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     func fetchDashboardData() {
-        isLoading = true
-        errorMessage = nil
         Task { [weak self] in
             guard let self else { return }
+            self.isLoading = true
+            self.errorMessage = nil
             defer { self.isLoading = false }
             do {
                 let result = try await ChannelManager.shared.invokeDataMethodAsync("getDashboard")

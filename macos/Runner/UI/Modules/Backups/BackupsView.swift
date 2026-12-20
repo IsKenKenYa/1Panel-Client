@@ -87,7 +87,7 @@ struct BackupsView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .onAppear { viewModel.fetchBackups() }
+        .task { viewModel.fetchBackups() }
     }
 
     private func row(_ backup: BackupModel) -> some View {

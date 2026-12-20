@@ -17,23 +17,25 @@ class ServerHomeViewModel: ObservableObject {
     @Published var metrics = ServerDashboardMetrics()
     @Published var isLoading = false
     func fetchDashboard() {
-        guard !isLoading else { return }
-        isLoading = true
-        ChannelManager.shared.invokeDataMethod("getDashboard", arguments: nil) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
-                guard let dict = result as? [String: Any] else { return }
-                var m = ServerDashboardMetrics()
-                m.cpu = dict["cpu"] as? Double ?? 0
-                m.memory = dict["memory"] as? Double ?? 0
-                m.disk = dict["disk"] as? Double ?? 0
-                m.uptime = dict["uptime"] as? String ?? ""
-                m.hostname = dict["hostname"] as? String ?? ""
-                m.osInfo = dict["os"] as? String ?? ""
-                m.kernelVersion = dict["kernelVersion"] as? String ?? ""
-                m.cpuCores = dict["cpuCores"] as? Int ?? 0
-                m.panelVersion = dict["panelVersion"] as? String ?? ""
-                self?.metrics = m
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.isLoading else { return }
+            self.isLoading = true
+            ChannelManager.shared.invokeDataMethod("getDashboard", arguments: nil) { [weak self] result in
+                DispatchQueue.main.async {
+                    self?.isLoading = false
+                    guard let dict = result as? [String: Any] else { return }
+                    var m = ServerDashboardMetrics()
+                    m.cpu = dict["cpu"] as? Double ?? 0
+                    m.memory = dict["memory"] as? Double ?? 0
+                    m.disk = dict["disk"] as? Double ?? 0
+                    m.uptime = dict["uptime"] as? String ?? ""
+                    m.hostname = dict["hostname"] as? String ?? ""
+                    m.osInfo = dict["os"] as? String ?? ""
+                    m.kernelVersion = dict["kernelVersion"] as? String ?? ""
+                    m.cpuCores = dict["cpuCores"] as? Int ?? 0
+                    m.panelVersion = dict["panelVersion"] as? String ?? ""
+                    self?.metrics = m
+                }
             }
         }
     }

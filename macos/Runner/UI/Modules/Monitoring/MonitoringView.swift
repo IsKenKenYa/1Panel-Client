@@ -77,7 +77,7 @@ struct MonitoringView: View {
                 .help(translations.get("commonRefresh", fallback: "Refresh"))
             }
         }
-        .onAppear {
+        .task {
             viewModel.startAutoRefresh()
         }
         .onDisappear {

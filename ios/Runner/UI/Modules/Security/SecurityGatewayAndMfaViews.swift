@@ -46,7 +46,9 @@ struct MfaVerificationView: View {
 
             if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage).font(.caption).foregroundStyle(DesignTokens.semanticDanger)
+                    Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
+                        .font(.caption)
+                        .foregroundStyle(DesignTokens.semanticDanger)
                     Button(translations.get("commonRetry", fallback: "Retry")) {
                         Task { await store.load() }
                     }
@@ -143,7 +145,9 @@ struct AppLockSettingsView: View {
 
             if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage).font(.caption).foregroundStyle(DesignTokens.semanticDanger)
+                    Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
+                        .font(.caption)
+                        .foregroundStyle(DesignTokens.semanticDanger)
                 }
             }
         }

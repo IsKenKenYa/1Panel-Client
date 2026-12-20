@@ -22,8 +22,13 @@ struct MainShellView: View {
             .environmentObject(translations)
             .environment(\.translationsProvider, translations)
             .frame(minWidth: 600, maxWidth: .infinity, minHeight: 400, maxHeight: .infinity)
-            .onAppear {
+            .task {
                 translations.load {}
+                ChannelManager.shared.recordBreadcrumb(action: navigation.selectedModule ?? "dashboard")
+            }
+            .onChange(of: navigation.selectedModule) { module in
+                guard let module else { return }
+                ChannelManager.shared.recordBreadcrumb(action: module)
             }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
                 appLock.applicationResignedActive()

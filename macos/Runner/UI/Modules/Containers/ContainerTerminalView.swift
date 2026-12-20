@@ -17,11 +17,13 @@ struct ContainerTerminalView: View {
             outputArea
             inputBar
         }
-        .onAppear {
+        .task {
             session.connect()
         }
         .onDisappear {
-            session.close()
+            Task { @MainActor in
+                session.close()
+            }
         }
     }
 

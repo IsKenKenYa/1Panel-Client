@@ -86,7 +86,7 @@ struct FirewallView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .onAppear { viewModel.fetchRules() }
+        .task { viewModel.fetchRules() }
     }
     private func ruleRow(_ rule: FirewallRuleModel) -> some View {
         let isAllow = ["allow", "accept"].contains(rule.strategy.lowercased())

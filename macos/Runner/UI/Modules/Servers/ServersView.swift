@@ -90,7 +90,7 @@ struct ServersView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .onAppear {
+        .task {
             viewModel.fetchServers()
         }
     }

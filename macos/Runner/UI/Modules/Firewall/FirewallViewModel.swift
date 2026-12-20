@@ -60,14 +60,13 @@ final class FirewallViewModel: ObservableObject {
     private(set) var kind: FirewallRuleKind = .port
 
     func fetchRules(kind: FirewallRuleKind = .port) {
-        guard !isLoading, !isProcessing else { return }
-        self.kind = kind
-        isLoading = true
-        errorMessage = nil
-        hasLoadError = false
         let method = kind == .port ? "getFirewallRules" : "getFirewallIpRules"
         Task { [weak self] in
-            guard let self else { return }
+            guard let self, !self.isLoading, !self.isProcessing else { return }
+            self.kind = kind
+            self.isLoading = true
+            self.errorMessage = nil
+            self.hasLoadError = false
             defer { self.isLoading = false }
             do {
                 let result = try await ChannelManager.shared.invokeDataMethodAsync(method)

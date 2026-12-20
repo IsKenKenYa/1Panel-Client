@@ -150,7 +150,7 @@ struct WebsitesView: View {
             Text(viewModel.errorMessage ?? "")
         }
         .operationNotice(notice)
-        .onAppear { viewModel.fetchWebsites() }
+        .task { viewModel.fetchWebsites() }
         .sheet(isPresented: $showDnsSheet) {
             WebsiteDnsRecordsView()
                 .frame(minWidth: 780, minHeight: 520)

@@ -24,6 +24,17 @@ public enum AppleBilingualStrings {
         return isChinese ? pair.zh : pair.en
     }
 
+    public static func isChinese(using provider: (any TranslationsProviding)?) -> Bool {
+        if let provider {
+            let probe = provider.get("navSettings", fallback: "Settings")
+            return probe.unicodeScalars.contains { $0.value >= 0x4E00 && $0.value <= 0x9FFF }
+        }
+        let stored = UserDefaults.standard.string(forKey: "flutter.app_locale") ?? "system"
+        if stored == "zh" { return true }
+        if stored == "en" { return false }
+        return Locale.preferredLanguages.first?.hasPrefix("zh") == true
+    }
+
     public static func resolve(
         _ key: String,
         fallback: String,
@@ -32,8 +43,62 @@ public enum AppleBilingualStrings {
         if let provider {
             return provider.get(key, fallback: fallback)
         }
-        let isChinese = Locale.preferredLanguages.first?.hasPrefix("zh") == true
-        return value(for: key, isChinese: isChinese) ?? fallback
+        return value(for: key, isChinese: isChinese(using: nil)) ?? fallback
+    }
+
+    /// 把常见英文通道报错映射为当前界面语言的可读提示，未命中时保留原文。
+    public static func localizeError(
+        _ raw: String,
+        using provider: (any TranslationsProviding)?
+    ) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return raw }
+        let lower = trimmed.lowercased()
+        if lower.contains("saved credential for this connection is missing") {
+            return resolve("errorSavedCredentialMissing", fallback: trimmed, using: provider)
+        }
+        if lower.contains("data channel not initialized") {
+            return resolve("errorDataChannelUnavailable", fallback: trimmed, using: provider)
+        }
+        if lower.contains("method not implemented") {
+            return resolve("errorMethodNotImplemented", fallback: trimmed, using: provider)
+        }
+        if lower.contains("no server")
+            || lower.contains("server is not configured")
+            || lower.contains("active server is missing") {
+            return resolve("errorNoActiveServer", fallback: trimmed, using: provider)
+        }
+        if lower.contains("connection refused")
+            || lower.contains("failed to connect")
+            || lower.contains("network is unreachable") {
+            return resolve("errorNetworkUnreachable", fallback: trimmed, using: provider)
+        }
+        if lower.contains("timed out") || lower.contains("timeout") {
+            return resolve("errorRequestTimeout", fallback: trimmed, using: provider)
+        }
+        if lower.contains("invalid url") || lower.contains("invalid address") {
+            return resolve("errorInvalidServerUrl", fallback: trimmed, using: provider)
+        }
+        return trimmed
+    }
+
+    /// 诊断包隐私说明本地化：中文界面下替换 Dart 侧返回的英文默认隐私声明。
+    public static func localizePrivacyNotice(
+        _ raw: String,
+        using provider: (any TranslationsProviding)?
+    ) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let localizedDefault = resolve(
+            "sanitizedDiagPrivacyNotice",
+            fallback: "Diagnostic bundles are sanitized before preview and export. Credentials, API keys, tokens, passwords, and unrelated app settings are excluded.",
+            using: provider
+        )
+        guard !trimmed.isEmpty else { return localizedDefault }
+        if isChinese(using: provider),
+           trimmed.lowercased().hasPrefix("privacy notice") {
+            return localizedDefault
+        }
+        return trimmed
     }
 
     private static let entries: [String: (zh: String, en: String)] = [
@@ -205,5 +270,32 @@ public enum AppleBilingualStrings {
 
         // 磁盘提示
         "toolboxDiskDependenciesMissing": ("当前主机未安装分区工具，无法执行磁盘分区操作。", "Partition tools are not installed on this host. Disk partitioning actions are unavailable."),
+
+        // 通道错误与通用状态
+        "errorSavedCredentialMissing": ("当前连接缺少已保存的凭据，请打开服务器设置并重新输入 API Key。", "Saved credential for this connection is missing. Open the server and enter the API key again."),
+        "errorDataChannelUnavailable": ("数据通道尚未就绪，请稍后重试。", "Data channel is not initialized yet. Please try again."),
+        "errorMethodNotImplemented": ("当前客户端暂不支持该操作。", "This operation is not supported in the current build."),
+        "errorNoActiveServer": ("尚未选择或配置可用服务器，请先添加并连接服务器。", "No active server configured. Add and connect a server first."),
+        "errorNetworkUnreachable": ("无法连接到目标服务器，请检查网络与地址。", "Unable to reach the server. Check your network and address."),
+        "errorRequestTimeout": ("请求超时，请检查网络连接或服务器响应状态。", "Request timed out. Check your network or server status."),
+        "errorInvalidServerUrl": ("服务器地址格式无效，请检查协议与主机名。", "Invalid server URL. Check the scheme and hostname."),
+        "commonLoadFailedTitle": ("加载失败", "Failed to load"),
+        "commonRetry": ("重试", "Retry"),
+        "commonYes": ("是", "Yes"),
+        "commonNo": ("否", "No"),
+        "commonUsername": ("用户名", "Username"),
+        "commonStatus": ("状态", "Status"),
+        "commonClear": ("清理", "Clear"),
+        "commonCopy": ("复制", "Copy"),
+        "commonCopied": ("已复制", "Copied"),
+        "commonRefresh": ("刷新", "Refresh"),
+        "commonCancel": ("取消", "Cancel"),
+        "commonOperationSuccess": ("操作成功", "Operation succeeded"),
+        "commonOperationFailed": ("操作失败", "Operation failed"),
+        "commonDeleteFailed": ("删除失败", "Delete failed"),
+        "commonSaveFailed": ("保存失败", "Save failed"),
+        "commonSaveSuccess": ("已保存", "Saved"),
+        "systemSettingsEnabled": ("已启用", "Enabled"),
+        "systemSettingsDisabled": ("禁用", "Disabled"),
     ]
 }

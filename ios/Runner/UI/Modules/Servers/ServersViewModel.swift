@@ -132,37 +132,40 @@ class ServersViewModel: ObservableObject {
     }
 
     func fetchServers(completion: (() -> Void)? = nil) {
-        isLoading = true
-        errorMessage = nil
-        ChannelManager.shared.invokeDataMethod("getServers") { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
-                guard let dictArray = result as? [[String: Any]] else {
-                    // 通道失败时保留原始错误，界面显示失败占位并提供重试。
-                    self?.errorMessage = (result as? FlutterError)?.message
-                        ?? TranslationsManager.shared.get("commonLoadFailedTitle",
-                                                           fallback: "Failed to load")
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.isLoading = true
+            self.errorMessage = nil
+            ChannelManager.shared.invokeDataMethod("getServers") { [weak self] result in
+                DispatchQueue.main.async {
+                    self?.isLoading = false
+                    guard let dictArray = result as? [[String: Any]] else {
+                        // 通道失败时保留原始错误，界面显示失败占位并提供重试。
+                        self?.errorMessage = (result as? FlutterError)?.message
+                            ?? TranslationsManager.shared.get("commonLoadFailedTitle",
+                                                               fallback: "Failed to load")
+                        completion?()
+                        return
+                    }
+                    self?.servers = dictArray.compactMap { dict in
+                        guard let originalId = dict["id"] as? String,
+                              let revision = dict["revision"] as? String,
+                              let name = dict["name"] as? String,
+                              let url = dict["url"] as? String else { return nil }
+                        let isCurrent = dict["isCurrent"] as? Bool ?? false
+                        // 指标可能缺失：保留 nil，让列表显示占位而不是 0%。
+                        let cpu = dict["cpu"] as? Double
+                        let memory = dict["memory"] as? Double
+                        return ServerModel(
+                            originalId: originalId, revision: revision,
+                            name: name, url: url, isCurrent: isCurrent,
+                            cpu: cpu, memory: memory,
+                            tokenValidity: dict["tokenValidity"] as? Int ?? 0,
+                            allowInsecureTls: dict["allowInsecureTls"] as? Bool ?? false
+                        )
+                    }
                     completion?()
-                    return
                 }
-                self?.servers = dictArray.compactMap { dict in
-                    guard let originalId = dict["id"] as? String,
-                          let revision = dict["revision"] as? String,
-                          let name = dict["name"] as? String,
-                          let url = dict["url"] as? String else { return nil }
-                    let isCurrent = dict["isCurrent"] as? Bool ?? false
-                    // 指标可能缺失：保留 nil，让列表显示占位而不是 0%。
-                    let cpu = dict["cpu"] as? Double
-                    let memory = dict["memory"] as? Double
-                    return ServerModel(
-                        originalId: originalId, revision: revision,
-                        name: name, url: url, isCurrent: isCurrent,
-                        cpu: cpu, memory: memory,
-                        tokenValidity: dict["tokenValidity"] as? Int ?? 0,
-                        allowInsecureTls: dict["allowInsecureTls"] as? Bool ?? false
-                    )
-                }
-                completion?()
             }
         }
     }

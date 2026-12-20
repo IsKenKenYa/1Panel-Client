@@ -180,6 +180,22 @@ class ChannelManager {
         }
     }
 
+    /// 异步上报原生导航面包屑，忽略通道异常以免阻塞界面切换。
+    func recordBreadcrumb(category: String = "nav", action: String) {
+        let trimmed = action.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, dataChannel != nil else { return }
+        let safeAction = String(trimmed.prefix(80))
+        Task { @MainActor [weak self] in
+            _ = try? await self?.invokeDataMethodAsync(
+                "recordDiagnosticBreadcrumb",
+                arguments: [
+                    "category": category,
+                    "action": safeAction,
+                ]
+            )
+        }
+    }
+
     /// 调试走查种子：把 `ONEPANEL_SEED_*` 环境变量转发给 Dart 侧写入配置。
     ///
     /// 只在 Dart 通道可应答后写入，并在写入完成后再放行界面读取配置，

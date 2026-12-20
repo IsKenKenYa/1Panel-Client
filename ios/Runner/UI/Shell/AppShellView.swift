@@ -77,7 +77,22 @@ struct AppShellView: View {
             default: break
             }
             applyModuleOverride()
+        }
+        .task {
             translations.load { }
+            ChannelManager.shared.recordBreadcrumb(action: tabActionName(selection))
+        }
+        .onChange(of: selection) { newTab in
+            ChannelManager.shared.recordBreadcrumb(action: tabActionName(newTab))
+        }
+    }
+
+    private func tabActionName(_ tab: Int) -> String {
+        switch tab {
+        case 1: return "files"
+        case 2: return "security"
+        case 3: return "settings"
+        default: return "servers"
         }
     }
 
@@ -121,7 +136,9 @@ struct AppShellView: View {
                 .navigationDestination(for: ServerRoute.self) { route in
                     switch route {
                     case .server(let server): ServerHomeView(server: server)
-                    case .module(let module): module.content
+                    case .module(let module):
+                        module.content
+                            .task { ChannelManager.shared.recordBreadcrumb(action: module.rawValue) }
                     case .container(let name): ContainerDetailView(containerName: name)
                     case .website(let id): WebsiteDetailView(websiteId: id)
                     case .appInstall(let id): AppInstallDetailView(installId: id)
@@ -143,18 +160,21 @@ struct AppShellView: View {
             SettingsView(path: $settingsPath)
                 .navigationDestination(for: SettingsPageRoute.self) { route in
                     let channel = IOSDataChannel(channelManager: .shared)
-                    switch route {
-                    case .about: AboutView()
-                    case .legal: LegalCenterView()
-                    case .appLock: AppLockSettingsView()
-                    case .appLockAndMfa: AppleSharedUI.AppLockAndMfaView(channel: channel)
-                    case .storage: StorageSettingsView()
-                    case .storageTransparency: AppleSharedUI.StorageTransparencyView(channel: channel)
-                    case .feedback: FeedbackCenterView()
-                    case .sanitizedDiagnostics: AppleSharedUI.SanitizedDiagnosticsView(channel: channel)
-                    case .appUpdate: AppleSharedUI.AppUpdateCheckView(channel: channel)
-                    case .apiProbe: AppleSharedUI.ApiProbeView(channel: channel)
+                    Group {
+                        switch route {
+                        case .about: AboutView()
+                        case .legal: LegalCenterView()
+                        case .appLock: AppLockSettingsView()
+                        case .appLockAndMfa: AppleSharedUI.AppLockAndMfaView(channel: channel)
+                        case .storage: StorageSettingsView()
+                        case .storageTransparency: AppleSharedUI.StorageTransparencyView(channel: channel)
+                        case .feedback: FeedbackCenterView()
+                        case .sanitizedDiagnostics: AppleSharedUI.SanitizedDiagnosticsView(channel: channel)
+                        case .appUpdate: AppleSharedUI.AppUpdateCheckView(channel: channel)
+                        case .apiProbe: AppleSharedUI.ApiProbeView(channel: channel)
+                        }
                     }
+                    .task { ChannelManager.shared.recordBreadcrumb(action: "settings/\(route.rawValue)") }
                 }
         }
     }

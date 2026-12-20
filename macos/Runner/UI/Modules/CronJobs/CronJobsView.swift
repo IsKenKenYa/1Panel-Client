@@ -69,8 +69,10 @@ struct CronJobsView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .task { await capabilities.loadCronjobCapabilities() }
-        .onAppear { viewModel.fetchCronJobs() }
+        .task {
+            viewModel.fetchCronJobs()
+            await capabilities.loadCronjobCapabilities()
+        }
     }
 
     private func row(_ job: CronJobModel) -> some View {

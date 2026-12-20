@@ -86,7 +86,7 @@ public struct StorageTransparencyView: View {
             if store.isLoading && store.summary.partitions.isEmpty {
                 LoadingView()
             } else if let errorMessage = store.errorMessage, store.summary.partitions.isEmpty {
-                ErrorView(message: errorMessage) {
+                ErrorView(message: AppleBilingualStrings.localizeError(errorMessage, using: translations)) {
                     Task { await store.load() }
                 }
             } else {
@@ -263,11 +263,18 @@ public struct StorageTransparencyView: View {
 
             if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage)
+                    Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
                         .font(.caption)
                         .foregroundStyle(SemanticColors.danger)
                 }
             }
+
+            Color.clear
+                .frame(height: 0)
+                .padding(.bottom, 20)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .accessibilityHidden(true)
         }
         #if os(iOS)
         .listStyle(.insetGrouped)
@@ -443,13 +450,9 @@ public struct SanitizedDiagnosticsView: View {
                     Image(systemName: "checkmark.shield.fill")
                         .foregroundStyle(SemanticColors.success)
                         .accessibilityHidden(true)
-                    Text(
-                        store.preview.privacyNotice.isEmpty
-                            ? t("sanitizedDiagPrivacyNotice", "Diagnostic bundles are sanitized before preview and export. Credentials, API keys, tokens, passwords, and unrelated app settings are excluded.")
-                            : store.preview.privacyNotice
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    Text(AppleBilingualStrings.localizePrivacyNotice(store.preview.privacyNotice, using: translations))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, SemanticColors.spacingXs / 2)
 
@@ -580,7 +583,7 @@ public struct SanitizedDiagnosticsView: View {
 
             if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage)
+                    Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
                         .font(.caption)
                         .foregroundStyle(SemanticColors.danger)
                 }

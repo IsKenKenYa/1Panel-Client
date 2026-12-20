@@ -19,10 +19,10 @@ final class BackupsViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     func fetchBackups() {
-        isLoading = true
-        errorMessage = nil
         Task { [weak self] in
             guard let self else { return }
+            self.isLoading = true
+            self.errorMessage = nil
             defer { self.isLoading = false }
             do {
                 let result = try await ChannelManager.shared.invokeDataMethodAsync("getBackups")

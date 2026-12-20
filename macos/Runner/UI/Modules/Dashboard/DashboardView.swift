@@ -80,7 +80,7 @@ struct DashboardView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .onAppear {
+        .task {
             viewModel.fetchDashboardData()
         }
     }

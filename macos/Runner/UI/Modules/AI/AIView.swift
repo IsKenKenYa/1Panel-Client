@@ -180,7 +180,7 @@ struct AIView: View {
             .frame(width: 480)
         }
         .operationNotice(notice)
-        .onAppear {
+        .task {
             viewModel.fetchModels()
             viewModel.fetchAccounts()
         }

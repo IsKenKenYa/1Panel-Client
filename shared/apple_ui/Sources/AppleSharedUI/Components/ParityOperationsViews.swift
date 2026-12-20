@@ -23,7 +23,7 @@ public struct SecurityGatewayView: View {
                 LoadingView()
             } else if let errorMessage = store.errorMessage,
                       store.state.certificates.isEmpty && store.state.recentSnapshots.isEmpty {
-                ErrorView(message: errorMessage) {
+                ErrorView(message: AppleBilingualStrings.localizeError(errorMessage, using: translations)) {
                     Task { await store.load() }
                 }
             } else {
@@ -31,7 +31,7 @@ public struct SecurityGatewayView: View {
                     if let errorMessage = store.errorMessage {
                         Section {
                             HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
-                                Text(errorMessage)
+                                Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
                                     .font(.caption)
                                     .foregroundStyle(SemanticColors.danger)
                                 Spacer()
@@ -218,7 +218,7 @@ public struct HostDiagnosticsView: View {
             if store.isLoading && store.state.isEmpty {
                 LoadingView()
             } else if let errorMessage = store.errorMessage, store.state.isEmpty {
-                ErrorView(message: errorMessage) {
+                ErrorView(message: AppleBilingualStrings.localizeError(errorMessage, using: translations)) {
                     Task { await store.load(includeGoroutines: includeGoroutines) }
                 }
             } else {
@@ -275,7 +275,9 @@ public struct HostDiagnosticsView: View {
 
                     if let errorMessage = store.errorMessage {
                         Section {
-                            Text(errorMessage).font(.caption).foregroundStyle(SemanticColors.danger)
+                            Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
+                                .font(.caption)
+                                .foregroundStyle(SemanticColors.danger)
                         }
                     }
                 }
@@ -458,7 +460,7 @@ public struct CommandsAndScriptsView: View {
         if commandsStore.isLoading && commandsStore.commands.isEmpty {
             LoadingView()
         } else if let errorMessage = commandsStore.errorMessage, commandsStore.commands.isEmpty {
-            ErrorView(message: errorMessage) { Task { await commandsStore.load() } }
+            ErrorView(message: AppleBilingualStrings.localizeError(errorMessage, using: translations)) { Task { await commandsStore.load() } }
         } else if commandsStore.commands.isEmpty {
             EmptyStateView(icon: "text.badge.plus", message: t("commandEmptyTitle", "No commands"))
         } else {
@@ -466,7 +468,7 @@ public struct CommandsAndScriptsView: View {
                 if let errorMessage = commandsStore.errorMessage {
                     Section {
                         HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
-                            Text(errorMessage)
+                            Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
                                 .font(.caption)
                                 .foregroundStyle(SemanticColors.danger)
                             Spacer()
@@ -529,7 +531,7 @@ public struct CommandsAndScriptsView: View {
         if scriptsStore.isLoading && scriptsStore.scripts.isEmpty {
             LoadingView()
         } else if let errorMessage = scriptsStore.errorMessage, scriptsStore.scripts.isEmpty {
-            ErrorView(message: errorMessage) { Task { await scriptsStore.load() } }
+            ErrorView(message: AppleBilingualStrings.localizeError(errorMessage, using: translations)) { Task { await scriptsStore.load() } }
         } else if scriptsStore.scripts.isEmpty {
             EmptyStateView(icon: "scroll", message: t("scriptLibraryEmptyTitle", "No scripts"))
         } else {
@@ -537,7 +539,7 @@ public struct CommandsAndScriptsView: View {
                 if let errorMessage = scriptsStore.errorMessage {
                     Section {
                         HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
-                            Text(errorMessage)
+                            Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
                                 .font(.caption)
                                 .foregroundStyle(SemanticColors.danger)
                             Spacer()
@@ -754,8 +756,28 @@ public struct AppLockAndMfaView: View {
             }
 
             Section(t("securityMfaTitle", "Panel MFA Status")) {
-                if store.isLoading && !store.mfaStatus.success && store.mfaStatus.error.isEmpty {
+                let mfaHasError = !store.mfaStatus.error.isEmpty || (!store.mfaStatus.success && store.errorMessage != nil)
+                let mfaLoaded = store.mfaStatus.success && store.mfaStatus.error.isEmpty
+                if store.isLoading && !mfaLoaded && !mfaHasError {
                     ProgressView().controlSize(.small)
+                } else if mfaHasError {
+                    let message = !store.mfaStatus.error.isEmpty
+                        ? store.mfaStatus.error
+                        : (store.errorMessage ?? t("commonLoadFailedTitle", "Failed to load"))
+                    InfoLine(label: t("securityMfaEnabledLabel", "MFA Enabled"), value: "--")
+                    InfoLine(label: t("securityMfaSessionRequired", "Requires Session Login"), value: "--")
+                    HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(SemanticColors.warning)
+                            .accessibilityHidden(true)
+                        Text(AppleBilingualStrings.localizeError(message, using: translations))
+                            .font(.caption)
+                            .foregroundStyle(SemanticColors.warning)
+                    }
+                    .padding(.vertical, SemanticColors.spacingXs / 2)
+                } else if !mfaLoaded {
+                    InfoLine(label: t("securityMfaEnabledLabel", "MFA Enabled"), value: "--")
+                    InfoLine(label: t("securityMfaSessionRequired", "Requires Session Login"), value: "--")
                 } else {
                     InfoLine(
                         label: t("securityMfaEnabledLabel", "MFA Enabled"),
@@ -778,22 +800,24 @@ public struct AppLockAndMfaView: View {
                             value: "\(store.mfaStatus.mfaInterval)s"
                         )
                     }
-                    if !store.mfaStatus.error.isEmpty {
-                        Text(store.mfaStatus.error)
-                            .font(.caption)
-                            .foregroundStyle(SemanticColors.warning)
-                    }
                 }
                 Button {
                     Task { await store.refreshMfaStatus(serverId: serverId) }
                 } label: {
-                    Label(t("securityMfaRefreshAction", "Refresh MFA Status"), systemImage: "arrow.clockwise")
+                    Label(
+                        mfaHasError
+                            ? t("commonRetry", "Retry")
+                            : t("securityMfaRefreshAction", "Refresh MFA Status"),
+                        systemImage: "arrow.clockwise"
+                    )
                 }
             }
 
             if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage).font(.caption).foregroundStyle(SemanticColors.danger)
+                    Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
+                        .font(.caption)
+                        .foregroundStyle(SemanticColors.danger)
                 }
             }
         }
@@ -877,7 +901,9 @@ public struct AppUpdateCheckView: View {
 
             if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage).font(.caption).foregroundStyle(SemanticColors.danger)
+                    Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
+                        .font(.caption)
+                        .foregroundStyle(SemanticColors.danger)
                 }
             }
         }
@@ -985,7 +1011,7 @@ public struct ApiProbeView: View {
                         )
                     }
                     if !result.error.isEmpty {
-                        Text(result.error)
+                        Text(AppleBilingualStrings.localizeError(result.error, using: translations))
                             .font(.caption)
                             .foregroundStyle(SemanticColors.danger)
                             .textSelection(.enabled)
@@ -993,7 +1019,9 @@ public struct ApiProbeView: View {
                 }
             } else if let errorMessage = store.errorMessage {
                 Section {
-                    Text(errorMessage).font(.caption).foregroundStyle(SemanticColors.danger)
+                    Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))
+                        .font(.caption)
+                        .foregroundStyle(SemanticColors.danger)
                 }
             }
         }

@@ -218,4 +218,20 @@ class ChannelManager {
             completion(result)
         }
     }
+
+    /// 异步上报原生导航面包屑，忽略通道异常以免阻塞界面切换。
+    func recordBreadcrumb(category: String = "nav", action: String) {
+        let trimmed = action.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, dataChannel != nil else { return }
+        let safeAction = String(trimmed.prefix(80))
+        Task { @MainActor [weak self] in
+            _ = try? await self?.invokeDataMethodAsync(
+                "recordDiagnosticBreadcrumb",
+                arguments: [
+                    "category": category,
+                    "action": safeAction,
+                ]
+            )
+        }
+    }
 }
