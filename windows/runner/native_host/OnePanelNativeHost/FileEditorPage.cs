@@ -911,7 +911,6 @@ public sealed partial class FileEditorPage : Page
             mediaElement.TransportControls = new MediaTransportControls
             {
                 IsCompact = true,
-                IsFullWindowEnabled = false,
                 IsZoomButtonVisible = false,
             };
         }
