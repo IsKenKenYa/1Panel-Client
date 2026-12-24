@@ -214,24 +214,26 @@ public struct PasskeySecurityView: View {
         let transportReady = state.isTrustedHttps || confirmUntrusted
 
         Section(t("panelSessionAuthTitle", en: "1Panel Session Login", zh: "1Panel 会话验证")) {
-            Button {
-                Task { await handlePasskeySignIn(state: state) }
-            } label: {
-                if store.isWorking {
-                    HStack(spacing: SemanticColors.spacingSm) {
-                        ProgressView().controlSize(.small)
-                        Text(t("panelSessionPasskeyLogin", en: "Sign in with Passkey", zh: "使用通行密钥登录"))
+            if state.passkeyLoginAvailable {
+                Button {
+                    Task { await handlePasskeySignIn(state: state) }
+                } label: {
+                    if store.isWorking {
+                        HStack(spacing: SemanticColors.spacingSm) {
+                            ProgressView().controlSize(.small)
+                            Text(t("panelSessionPasskeyLogin", en: "Sign in with Passkey", zh: "使用通行密钥登录"))
+                        }
+                    } else {
+                        Label(
+                            t("panelSessionPasskeyLogin", en: "Sign in with Passkey", zh: "使用通行密钥登录"),
+                            systemImage: "person.badge.key.fill"
+                        )
                     }
-                } else {
-                    Label(
-                        t("panelSessionPasskeyLogin", en: "Sign in with Passkey", zh: "使用通行密钥登录"),
-                        systemImage: "person.badge.key.fill"
-                    )
                 }
+                .prominentActionButton()
+                .disabled(!transportReady || store.isWorking)
+                .accessibilityLabel(t("panelSessionPasskeyLogin", en: "Sign in with Passkey", zh: "使用通行密钥登录"))
             }
-            .prominentActionButton()
-            .disabled(!state.passkeyLoginAvailable || !transportReady || store.isWorking)
-            .accessibilityLabel(t("panelSessionPasskeyLogin", en: "Sign in with Passkey", zh: "使用通行密钥登录"))
 
             TextField(t("commonUsername", en: "Username", zh: "用户名"), text: $username)
                 #if os(iOS)
@@ -404,41 +406,71 @@ public struct PasskeySecurityView: View {
     @ViewBuilder
     private func registeredPasskeysSection(state: NativePasskeyState) -> some View {
         Section(t("securitySettingsPasskeySection", en: "Passkey", zh: "Passkey")) {
-            if state.passkeys.isEmpty {
-                Text(t("securitySettingsPasskeyEmpty", en: "No passkeys yet", zh: "暂无 Passkey"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            if !state.passkeysSupported {
+                Text(
+                    t(
+                        "panelSessionPasskeyUnsupportedVersion",
+                        en: "The connected panel version does not provide Passkey management endpoints.",
+                        zh: "当前面板版本暂未提供 Passkey 管理接口。"
+                    )
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             } else {
-                ForEach(state.passkeys) { item in
-                    HStack(spacing: SemanticColors.spacingMd) {
-                        Image(systemName: "key.fill")
-                            .foregroundStyle(SemanticColors.info)
+                if !state.passkeyLoadError.isEmpty {
+                    HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(SemanticColors.danger)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: SemanticColors.spacingXs / 2) {
-                            Text(item.name.isEmpty ? "Passkey" : item.name)
-                                .font(.subheadline.weight(.medium))
-                            if !item.createdAt.isEmpty {
-                                Text("\(t("securitySettingsPasskeyCreatedAt", en: "Created", zh: "创建时间")): \(item.createdAt)")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            if !item.lastUsedAt.isEmpty {
-                                Text("\(t("securitySettingsPasskeyLastUsedAt", en: "Last used", zh: "最近使用")): \(item.lastUsedAt)")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
+                        Text(AppleBilingualStrings.localizeError(state.passkeyLoadError, using: translations))
+                            .font(.caption)
+                            .foregroundStyle(SemanticColors.danger)
                         Spacer()
-                        Button(role: .destructive) {
-                            pendingDeletePasskey = item
-                        } label: {
-                            Image(systemName: "trash")
+                        Button(t("commonRetry", en: "Retry", zh: "重试")) {
+                            Task { await loadInitialState() }
                         }
                         .buttonStyle(.borderless)
-                        .disabled(store.isWorking)
-                        .accessibilityLabel(t("commonDelete", en: "Delete", zh: "删除"))
+                        .disabled(store.isLoading || store.isWorking)
                     }
                     .padding(.vertical, SemanticColors.spacingXs / 2)
+                }
+
+                if state.passkeys.isEmpty && state.passkeyLoadError.isEmpty {
+                    Text(t("securitySettingsPasskeyEmpty", en: "No passkeys yet", zh: "暂无 Passkey"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(state.passkeys) { item in
+                        HStack(spacing: SemanticColors.spacingMd) {
+                            Image(systemName: "key.fill")
+                                .foregroundStyle(SemanticColors.info)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: SemanticColors.spacingXs / 2) {
+                                Text(item.name.isEmpty ? "Passkey" : item.name)
+                                    .font(.subheadline.weight(.medium))
+                                if !item.createdAt.isEmpty {
+                                    Text("\(t("securitySettingsPasskeyCreatedAt", en: "Created", zh: "创建时间")): \(item.createdAt)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if !item.lastUsedAt.isEmpty {
+                                    Text("\(t("securitySettingsPasskeyLastUsedAt", en: "Last used", zh: "最近使用")): \(item.lastUsedAt)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                            Button(role: .destructive) {
+                                pendingDeletePasskey = item
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(store.isWorking)
+                            .accessibilityLabel(t("commonDelete", en: "Delete", zh: "删除"))
+                        }
+                        .padding(.vertical, SemanticColors.spacingXs / 2)
+                    }
                 }
             }
         }
@@ -449,37 +481,36 @@ public struct PasskeySecurityView: View {
     @ViewBuilder
     private func registerPasskeySection(state: NativePasskeyState) -> some View {
         Section(t("securitySettingsPasskeyRegister", en: "Register Passkey", zh: "注册 Passkey")) {
-            TextField(
-                t("securitySettingsPasskeyNameHint", en: "e.g. My iPhone or Work Laptop", zh: "例如：我的 iPhone / 工作电脑"),
-                text: $newPasskeyName
-            )
-            .autocorrectionDisabled()
-            .disabled(!state.canRegisterPasskey || store.isWorking)
+            if state.canRegisterPasskey {
+                TextField(
+                    t("securitySettingsPasskeyNameHint", en: "e.g. My iPhone or Work Laptop", zh: "例如：我的 iPhone / 工作电脑"),
+                    text: $newPasskeyName
+                )
+                .autocorrectionDisabled()
+                .disabled(store.isWorking)
 
-            Button {
-                Task { await handleRegisterPasskey() }
-            } label: {
-                if store.isWorking {
-                    HStack(spacing: SemanticColors.spacingSm) {
-                        ProgressView().controlSize(.small)
-                        Text(t("securitySettingsPasskeyRegister", en: "Register Passkey", zh: "注册 Passkey"))
+                Button {
+                    Task { await handleRegisterPasskey() }
+                } label: {
+                    if store.isWorking {
+                        HStack(spacing: SemanticColors.spacingSm) {
+                            ProgressView().controlSize(.small)
+                            Text(t("securitySettingsPasskeyRegister", en: "Register Passkey", zh: "注册 Passkey"))
+                        }
+                    } else {
+                        Label(
+                            t("securitySettingsPasskeyRegister", en: "Register Passkey", zh: "注册 Passkey"),
+                            systemImage: "person.badge.key.fill"
+                        )
                     }
-                } else {
-                    Label(
-                        t("securitySettingsPasskeyRegister", en: "Register Passkey", zh: "注册 Passkey"),
-                        systemImage: "person.badge.key.fill"
-                    )
                 }
-            }
-            .prominentActionButton()
-            .disabled(
-                !state.canRegisterPasskey
-                    || store.isWorking
-                    || newPasskeyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            )
-            .accessibilityLabel(t("securitySettingsPasskeyRegister", en: "Register Passkey", zh: "注册 Passkey"))
-
-            if !state.canRegisterPasskey {
+                .prominentActionButton()
+                .disabled(
+                    store.isWorking
+                        || newPasskeyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                )
+                .accessibilityLabel(t("securitySettingsPasskeyRegister", en: "Register Passkey", zh: "注册 Passkey"))
+            } else {
                 let reasonHint = !state.isHttps
                     ? t(
                         "panelSessionPasskeyHttpsRequired",

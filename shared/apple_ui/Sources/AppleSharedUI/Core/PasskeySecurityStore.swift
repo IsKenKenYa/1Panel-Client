@@ -55,6 +55,8 @@ public struct NativePasskeyState: Equatable, Sendable {
     public let userName: String
     public let mfaEnabled: Bool
     public let mfaInterval: Int
+    public let passkeysSupported: Bool
+    public let passkeyLoadError: String
     public let passkeys: [NativePasskeyItem]
 
     public init(
@@ -81,6 +83,8 @@ public struct NativePasskeyState: Equatable, Sendable {
         userName: String = "",
         mfaEnabled: Bool = false,
         mfaInterval: Int = 0,
+        passkeysSupported: Bool = true,
+        passkeyLoadError: String = "",
         passkeys: [NativePasskeyItem] = []
     ) {
         self.serverId = serverId
@@ -106,6 +110,8 @@ public struct NativePasskeyState: Equatable, Sendable {
         self.userName = userName
         self.mfaEnabled = mfaEnabled
         self.mfaInterval = mfaInterval
+        self.passkeysSupported = passkeysSupported
+        self.passkeyLoadError = passkeyLoadError
         self.passkeys = passkeys
     }
 
@@ -133,6 +139,10 @@ public struct NativePasskeyState: Equatable, Sendable {
         self.userName = dpString(payload["userName"])
         self.mfaEnabled = dpBool(payload["mfaEnabled"])
         self.mfaInterval = dpInt(payload["mfaInterval"])
+        self.passkeysSupported = payload["passkeysSupported"] == nil
+            ? true
+            : dpBool(payload["passkeysSupported"])
+        self.passkeyLoadError = dpString(payload["passkeyLoadError"])
         let rawPasskeys = payload["passkeys"] as? [Any] ?? []
         self.passkeys = rawPasskeys.compactMap { item in
             guard let dict = item as? [String: Any] else { return nil }
@@ -171,6 +181,8 @@ public struct NativePasskeyState: Equatable, Sendable {
             userName: userName,
             mfaEnabled: mfaEnabled,
             mfaInterval: mfaInterval,
+            passkeysSupported: passkeysSupported,
+            passkeyLoadError: passkeyLoadError,
             passkeys: passkeys
         )
     }

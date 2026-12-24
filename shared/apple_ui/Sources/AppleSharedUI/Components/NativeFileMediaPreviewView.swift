@@ -55,6 +55,8 @@ public final class NativeFileMediaPreviewStore: ObservableObject {
     /// 每次成功加载后递增，让媒体视图在同路径刷新时重新读取磁盘文件。
     @Published private(set) var loadRevision: Int = 0
 
+    private var loadGeneration: Int = 0
+
     public var hasUnsavedTextChanges: Bool {
         guard let payload, payload.kind == "text" || payload.kind == "markdown" else {
             return false
@@ -70,6 +72,9 @@ public final class NativeFileMediaPreviewStore: ObservableObject {
     }
 
     public func load() async {
+        guard !isLoading && !isSaving else { return }
+        loadGeneration += 1
+        let generation = loadGeneration
         isLoading = true
         defer { isLoading = false }
         do {
@@ -81,6 +86,7 @@ public final class NativeFileMediaPreviewStore: ObservableObject {
                     "session": sessionId,
                 ]
             )
+            guard generation == loadGeneration else { return }
             guard let dict = raw as? [String: Any] else {
                 errorMessage = "Invalid preview response"
                 return
@@ -126,12 +132,13 @@ public final class NativeFileMediaPreviewStore: ObservableObject {
         } catch is CancellationError {
             return
         } catch {
+            guard generation == loadGeneration else { return }
             errorMessage = error.localizedDescription
         }
     }
 
     public func saveText() async -> Bool {
-        guard !isSaving else { return false }
+        guard !isLoading && !isSaving else { return false }
         let textToSave = editableText
         isSaving = true
         defer { isSaving = false }
@@ -270,7 +277,7 @@ public struct NativeFileMediaPreviewView: View {
                         }
                     }
                     .prominentActionButton()
-                    .disabled(store.isSaving || !store.hasUnsavedTextChanges)
+                    .disabled(store.isLoading || store.isSaving || !store.hasUnsavedTextChanges)
                     .accessibilityLabel(t("commonSave", en: "Save", zh: "保存"))
                 }
             }
@@ -375,23 +382,17 @@ public struct NativeFileMediaPreviewView: View {
                 Divider()
             }
 
+            if store.isLoading {
+                ProgressView()
+                    .progressViewStyle(.linear)
+                    .frame(maxWidth: .infinity)
+            }
+
             if payload.kind == "markdown" && showMarkdownPreview {
                 ScrollView {
-                    Group {
-                        if let rendered = try? AttributedString(
-                            markdown: store.editableText,
-                            options: AttributedString.MarkdownParsingOptions(
-                                interpretedSyntax: .inlineOnlyPreservingWhitespace
-                            )
-                        ) {
-                            Text(rendered)
-                        } else {
-                            Text(store.editableText)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
-                    .padding(SemanticColors.spacingLg)
+                    NativeMarkdownDocumentView(markdown: store.editableText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(SemanticColors.spacingLg)
                 }
             } else {
                 TextEditor(text: $store.editableText)
@@ -401,6 +402,7 @@ public struct NativeFileMediaPreviewView: View {
                     .textInputAutocapitalization(.never)
                     #endif
                     .scrollContentBackground(.visible)
+                    .disabled(store.isLoading)
             }
         }
     }
@@ -443,6 +445,327 @@ public struct NativeFileMediaPreviewView: View {
                 AppleBilingualStrings.localizeError(raw, using: translations)
             )
         }
+    }
+}
+
+// MARK: - 块级 Markdown 渲染（基于 Foundation PresentationIntent）
+
+private struct NativeMarkdownTableRow: Identifiable {
+    let id: Int
+    let isHeader: Bool
+    let cells: [AttributedString]
+}
+
+private struct NativeMarkdownBlock: Identifiable {
+    enum Kind {
+        case heading(Int)
+        case codeBlock(String?)
+        case listItem(ordered: Bool, ordinal: Int, depth: Int)
+        case table([NativeMarkdownTableRow])
+        case thematicBreak
+        case paragraph
+    }
+
+    let id: Int
+    let kind: Kind
+    let isBlockQuote: Bool
+    let content: AttributedString
+}
+
+private struct NativeMarkdownDocumentView: View {
+    let markdown: String
+
+    private var blocks: [NativeMarkdownBlock] {
+        guard let parsed = try? AttributedString(
+            markdown: markdown,
+            options: AttributedString.MarkdownParsingOptions(
+                allowsExtendedAttributes: true,
+                interpretedSyntax: .full,
+                failurePolicy: .returnPartiallyParsedIfPossible
+            )
+        ) else {
+            return [
+                NativeMarkdownBlock(
+                    id: 0,
+                    kind: .paragraph,
+                    isBlockQuote: false,
+                    content: AttributedString(markdown)
+                ),
+            ]
+        }
+
+        enum PendingBlock {
+            case standard(identity: Int, intent: PresentationIntent?, content: AttributedString)
+            case table(identity: Int, isBlockQuote: Bool, runs: [(PresentationIntent, AttributedString)])
+        }
+
+        var grouped: [PendingBlock] = []
+        for run in parsed.runs {
+            let intent = run.presentationIntent
+            let slice = AttributedString(parsed[run.range])
+
+            if let intent, let tableId = Self.tableIdentity(for: intent) {
+                let isQuote = Self.containsBlockQuote(intent.components)
+                if case .table(let lastId, let lastQuote, var runs) = grouped.last, lastId == tableId {
+                    runs.append((intent, slice))
+                    grouped[grouped.count - 1] = .table(
+                        identity: lastId,
+                        isBlockQuote: lastQuote || isQuote,
+                        runs: runs
+                    )
+                } else {
+                    grouped.append(.table(identity: tableId, isBlockQuote: isQuote, runs: [(intent, slice)]))
+                }
+                continue
+            }
+
+            let blockIdentity = Self.primaryBlockIdentity(for: intent)
+            if case .standard(let lastId, let lastIntent, var content) = grouped.last,
+               lastId == blockIdentity {
+                content.append(slice)
+                grouped[grouped.count - 1] = .standard(
+                    identity: lastId,
+                    intent: lastIntent,
+                    content: content
+                )
+            } else {
+                grouped.append(.standard(identity: blockIdentity, intent: intent, content: slice))
+            }
+        }
+
+        return grouped.enumerated().map { index, item in
+            switch item {
+            case .table(_, let isQuote, let runs):
+                return NativeMarkdownBlock(
+                    id: index,
+                    kind: .table(Self.buildTableRows(from: runs)),
+                    isBlockQuote: isQuote,
+                    content: AttributedString()
+                )
+            case .standard(_, let intent, let content):
+                let components = intent?.components ?? []
+                let isQuote = Self.containsBlockQuote(components)
+                let kind = Self.resolveBlockKind(from: components)
+                return NativeMarkdownBlock(
+                    id: index,
+                    kind: kind,
+                    isBlockQuote: isQuote,
+                    content: content
+                )
+            }
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SemanticColors.spacingMd) {
+            ForEach(blocks) { block in
+                blockView(block)
+            }
+        }
+        .textSelection(.enabled)
+    }
+
+    @ViewBuilder
+    private func blockView(_ block: NativeMarkdownBlock) -> some View {
+        let baseView = innerBlockView(block)
+        if block.isBlockQuote {
+            HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(SemanticColors.info)
+                    .frame(width: 3)
+                baseView
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, SemanticColors.spacingXs / 2)
+        } else {
+            baseView
+        }
+    }
+
+    @ViewBuilder
+    private func innerBlockView(_ block: NativeMarkdownBlock) -> some View {
+        switch block.kind {
+        case .heading(let level):
+            Text(block.content)
+                .font(headingFont(for: level))
+                .fontWeight(.semibold)
+                .padding(.top, level <= 2 ? SemanticColors.spacingXs : 0)
+        case .codeBlock(let languageHint):
+            VStack(alignment: .leading, spacing: SemanticColors.spacingXs) {
+                if let languageHint, !languageHint.isEmpty {
+                    Text(languageHint)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+                ScrollView(.horizontal) {
+                    Text(block.content)
+                        .font(.system(.callout, design: .monospaced))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(SemanticColors.spacingMd)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                SemanticColors.surface,
+                in: RoundedRectangle(cornerRadius: SemanticColors.radiusSm, style: .continuous)
+            )
+        case .listItem(let ordered, let ordinal, let depth):
+            HStack(alignment: .firstTextBaseline, spacing: SemanticColors.spacingSm) {
+                Text(ordered ? "\(ordinal)." : "•")
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Text(block.content)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, CGFloat(depth + 1) * SemanticColors.spacingMd)
+        case .table(let rows):
+            ScrollView(.horizontal) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(rows) { row in
+                        HStack(alignment: .top, spacing: SemanticColors.spacingMd) {
+                            ForEach(Array(row.cells.enumerated()), id: \.offset) { _, cell in
+                                Text(cell)
+                                    .font(row.isHeader ? .subheadline.weight(.semibold) : .subheadline)
+                                    .frame(minWidth: 96, alignment: .leading)
+                            }
+                        }
+                        .padding(.horizontal, SemanticColors.spacingSm)
+                        .padding(.vertical, SemanticColors.spacingXs)
+                        .background(row.isHeader ? SemanticColors.surface : Color.clear)
+                        Divider()
+                    }
+                }
+                .overlay(
+                    RoundedRectangle(cornerRadius: SemanticColors.radiusSm, style: .continuous)
+                        .stroke(SemanticColors.surface, lineWidth: 1)
+                )
+            }
+        case .thematicBreak:
+            Divider()
+                .padding(.vertical, SemanticColors.spacingXs)
+        case .paragraph:
+            Text(block.content)
+                .font(.body)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func headingFont(for level: Int) -> Font {
+        switch level {
+        case 1: return .title
+        case 2: return .title2
+        case 3: return .title3
+        default: return .headline
+        }
+    }
+
+    private static func containsBlockQuote(_ components: [PresentationIntent.IntentType]) -> Bool {
+        components.contains { component in
+            if case .blockQuote = component.kind { return true }
+            return false
+        }
+    }
+
+    private static func tableIdentity(for intent: PresentationIntent) -> Int? {
+        for component in intent.components {
+            if case .table = component.kind {
+                return component.identity
+            }
+        }
+        return nil
+    }
+
+    private static func buildTableRows(
+        from runs: [(PresentationIntent, AttributedString)]
+    ) -> [NativeMarkdownTableRow] {
+        var rows: [(rowId: Int, isHeader: Bool, cells: [(col: Int, content: AttributedString)])] = []
+        for (intent, slice) in runs {
+            var rowId = -1
+            var isHeader = false
+            var colIndex = 0
+            for component in intent.components {
+                switch component.kind {
+                case .tableHeaderRow:
+                    rowId = component.identity
+                    isHeader = true
+                case .tableRow:
+                    rowId = component.identity
+                case .tableCell(let columnIndex):
+                    colIndex = columnIndex
+                default:
+                    break
+                }
+            }
+            if let existingRowIdx = rows.firstIndex(where: { $0.rowId == rowId }) {
+                if let cellIdx = rows[existingRowIdx].cells.firstIndex(where: { $0.col == colIndex }) {
+                    rows[existingRowIdx].cells[cellIdx].content.append(slice)
+                } else {
+                    rows[existingRowIdx].cells.append((col: colIndex, content: slice))
+                }
+            } else {
+                rows.append((rowId: rowId, isHeader: isHeader, cells: [(col: colIndex, content: slice)]))
+            }
+        }
+        return rows.enumerated().map { idx, row in
+            let maxCol = row.cells.map(\.col).max() ?? -1
+            var orderedCells = Array(repeating: AttributedString(), count: max(0, maxCol + 1))
+            for cell in row.cells where cell.col >= 0 && cell.col < orderedCells.count {
+                orderedCells[cell.col] = cell.content
+            }
+            return NativeMarkdownTableRow(id: idx, isHeader: row.isHeader, cells: orderedCells)
+        }
+    }
+
+    private static func primaryBlockIdentity(for intent: PresentationIntent?) -> Int {
+        guard let components = intent?.components else { return -1 }
+        for component in components {
+            switch component.kind {
+            case .header, .codeBlock, .listItem, .thematicBreak, .paragraph:
+                return component.identity
+            default:
+                continue
+            }
+        }
+        return components.first?.identity ?? -1
+    }
+
+    private static func resolveBlockKind(
+        from components: [PresentationIntent.IntentType]
+    ) -> NativeMarkdownBlock.Kind {
+        // components 按从内到外排列：取最近一层列表容器决定有序/无序标记，并统计嵌套深度。
+        var nearestOrdered: Bool?
+        var listDepth = 0
+        for component in components {
+            switch component.kind {
+            case .orderedList:
+                if nearestOrdered == nil { nearestOrdered = true }
+                listDepth += 1
+            case .unorderedList:
+                if nearestOrdered == nil { nearestOrdered = false }
+                listDepth += 1
+            default:
+                break
+            }
+        }
+        for component in components {
+            switch component.kind {
+            case .header(let level):
+                return .heading(level)
+            case .codeBlock(let languageHint):
+                return .codeBlock(languageHint)
+            case .listItem(let ordinal):
+                return .listItem(
+                    ordered: nearestOrdered ?? false,
+                    ordinal: ordinal,
+                    depth: max(0, listDepth - 1)
+                )
+            case .thematicBreak:
+                return .thematicBreak
+            default:
+                continue
+            }
+        }
+        return .paragraph
     }
 }
 

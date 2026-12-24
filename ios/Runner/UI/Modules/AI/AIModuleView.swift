@@ -849,7 +849,8 @@ struct AIAgentsView: View {
             AppleSharedUI.AiAgentChannelsView(
                 channel: channel,
                 agentId: agent.id,
-                agentName: agent.name
+                agentName: agent.name,
+                agentType: agent.agentType
             )
         case .plugins(let agent):
             AppleSharedUI.AiAgentExtensionsView(

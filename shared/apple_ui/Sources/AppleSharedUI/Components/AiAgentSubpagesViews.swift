@@ -115,8 +115,19 @@ public struct AiAgentChannelsView: View {
     @State private var accountIdDraft = ""
     @State private var notice: String?
 
-    public init(channel: any DataChannel, agentId: Int, agentName: String) {
-        _store = StateObject(wrappedValue: AiAgentChannelsStore(channel: channel, agentId: agentId))
+    public init(
+        channel: any DataChannel,
+        agentId: Int,
+        agentName: String,
+        agentType: String = ""
+    ) {
+        _store = StateObject(
+            wrappedValue: AiAgentChannelsStore(
+                channel: channel,
+                agentId: agentId,
+                agentType: agentType
+            )
+        )
         self.agentName = agentName
     }
 
@@ -129,20 +140,17 @@ public struct AiAgentChannelsView: View {
         return agentName.isEmpty ? base : "\(agentName) · \(base)"
     }
 
-    /// 合并后端返回项与 7 个标准渠道，保证加载成功后全部渠道按固定顺序可见。
+    /// 仅展示后端实际返回的渠道，并按标准顺序排列，不虚构不支持或未读取成功的渠道为未启用。
     private var displayChannels: [NativeAgentChannelItem] {
-        var byType: [String: NativeAgentChannelItem] = [:]
-        for item in store.channels {
-            byType[item.type] = item
+        let orderIndex = Dictionary(
+            uniqueKeysWithValues: aiCanonicalChannelTypes.enumerated().map { ($1, $0) }
+        )
+        return store.channels.sorted { lhs, rhs in
+            let left = orderIndex[lhs.type] ?? Int.max
+            let right = orderIndex[rhs.type] ?? Int.max
+            if left != right { return left < right }
+            return lhs.type < rhs.type
         }
-        var ordered = aiCanonicalChannelTypes.map { type in
-            byType[type] ?? NativeAgentChannelItem(type: type)
-        }
-        let known = Set(aiCanonicalChannelTypes)
-        for item in store.channels where !known.contains(item.type) {
-            ordered.append(item)
-        }
-        return ordered
     }
 
     public var body: some View {
@@ -213,12 +221,25 @@ public struct AiAgentChannelsView: View {
                 Text(aiChannelDisplayTitle(item.type, using: translations))
                     .font(.subheadline.weight(.medium))
                 Spacer()
-                StatusBadge(
-                    text: item.enabled
-                        ? t("aiAgentChannelsEnabled", en: "Enabled", zh: "已启用")
-                        : t("aiAgentChannelsDisabled", en: "Disabled", zh: "未启用"),
-                    color: item.enabled ? SemanticColors.success : SemanticColors.neutral
-                )
+                if item.unavailable {
+                    StatusBadge(
+                        text: t("commonLoadFailedTitle", en: "Failed to load", zh: "加载失败"),
+                        color: SemanticColors.warning
+                    )
+                } else {
+                    StatusBadge(
+                        text: item.enabled
+                            ? t("aiAgentChannelsEnabled", en: "Enabled", zh: "已启用")
+                            : t("aiAgentChannelsDisabled", en: "Disabled", zh: "未启用"),
+                        color: item.enabled ? SemanticColors.success : SemanticColors.neutral
+                    )
+                }
+            }
+
+            if item.unavailable && !item.error.isEmpty {
+                Text(AppleBilingualStrings.localizeError(item.error, using: translations))
+                    .font(.caption)
+                    .foregroundStyle(SemanticColors.danger)
             }
 
             if !item.dmPolicy.isEmpty {
@@ -377,6 +398,7 @@ public struct AiAgentExtensionsView: View {
     @Environment(\.translationsProvider) private var translations
     @StateObject private var store: AiAgentExtensionsStore
 
+    private let channel: any DataChannel
     private let agentName: String
     private let pluginsMode: Bool
 
@@ -385,6 +407,7 @@ public struct AiAgentExtensionsView: View {
     @State private var selectedSkillSource: String
     @State private var hasSearchedMarket = false
     @State private var pendingUninstall: NativeAgentExtensionItem?
+    @State private var activeTaskLog: NativeExtensionTaskHandle?
     @State private var notice: String?
 
     public init(
@@ -401,9 +424,29 @@ public struct AiAgentExtensionsView: View {
             pluginsMode: pluginsMode
         )
         _store = StateObject(wrappedValue: initialStore)
+        self.channel = channel
         self.agentName = agentName
         self.pluginsMode = pluginsMode
         _selectedSkillSource = State(initialValue: initialStore.skillSources.first ?? "official")
+    }
+
+    private var isHermesAgent: Bool {
+        store.agentType.lowercased().contains("hermes")
+    }
+
+    private func isBundledPlugin(_ item: NativeAgentExtensionItem) -> Bool {
+        pluginsMode && item.source.lowercased() == "bundled"
+    }
+
+    private func supportsSkillToggle() -> Bool {
+        !pluginsMode && !isHermesAgent
+    }
+
+    private func supportsUninstall(_ item: NativeAgentExtensionItem) -> Bool {
+        if pluginsMode {
+            return !isBundledPlugin(item)
+        }
+        return isHermesAgent && item.uninstallable
     }
 
     private func t(_ key: String, en: String, zh: String) -> String {
@@ -502,6 +545,14 @@ public struct AiAgentExtensionsView: View {
                 )
             }
         }
+        .sheet(item: $activeTaskLog, onDismiss: {
+            Task { await store.loadInstalled() }
+        }) { handle in
+            NativeExtensionTaskLogSheet(
+                channel: channel,
+                taskHandle: handle
+            )
+        }
         .operationNotice(notice)
         .task { await store.loadInstalled() }
     }
@@ -553,17 +604,23 @@ public struct AiAgentExtensionsView: View {
     }
 
     private func installedRow(_ item: NativeAgentExtensionItem) -> some View {
-        VStack(alignment: .leading, spacing: SemanticColors.spacingXs) {
+        let canToggle = pluginsMode || supportsSkillToggle()
+        let canUpgrade = pluginsMode && !isBundledPlugin(item)
+        let canUninstall = supportsUninstall(item)
+
+        return VStack(alignment: .leading, spacing: SemanticColors.spacingXs) {
             HStack(spacing: SemanticColors.spacingSm) {
                 Text(item.name)
                     .font(.subheadline.weight(.medium))
                 Spacer()
-                StatusBadge(
-                    text: item.enabled
-                        ? t("aiAgentChannelsEnabled", en: "Enabled", zh: "已启用")
-                        : t("aiAgentChannelsDisabled", en: "Disabled", zh: "未启用"),
-                    color: item.enabled ? SemanticColors.success : SemanticColors.neutral
-                )
+                if canToggle {
+                    StatusBadge(
+                        text: item.enabled
+                            ? t("aiAgentChannelsEnabled", en: "Enabled", zh: "已启用")
+                            : t("aiAgentChannelsDisabled", en: "Disabled", zh: "未启用"),
+                        color: item.enabled ? SemanticColors.success : SemanticColors.neutral
+                    )
+                }
             }
 
             let meta = [item.version, item.source].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -580,76 +637,84 @@ public struct AiAgentExtensionsView: View {
                     .lineLimit(3)
             }
 
-            ScrollView(.horizontal) {
-                HStack(spacing: SemanticColors.spacingSm) {
-                    Button {
-                        Task {
-                            await performExtensionAction(
-                                item: item,
-                                action: item.enabled ? "disable" : "enable"
-                            )
+            if canToggle || canUpgrade || canUninstall {
+                ScrollView(.horizontal) {
+                    HStack(spacing: SemanticColors.spacingSm) {
+                        if canToggle {
+                            Button {
+                                Task {
+                                    await performExtensionAction(
+                                        item: item,
+                                        action: item.enabled ? "disable" : "enable"
+                                    )
+                                }
+                            } label: {
+                                Label(
+                                    item.enabled
+                                        ? t("cronjobsDisableAction", en: "Disable", zh: "禁用")
+                                        : t("commonEnable", en: "Enable", zh: "启用"),
+                                    systemImage: item.enabled ? "pause.circle" : "play.circle"
+                                )
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(store.isWorking)
                         }
-                    } label: {
-                        Label(
-                            item.enabled
-                                ? t("cronjobsDisableAction", en: "Disable", zh: "禁用")
-                                : t("commonEnable", en: "Enable", zh: "启用"),
-                            systemImage: item.enabled ? "pause.circle" : "play.circle"
-                        )
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .disabled(store.isWorking)
 
-                    if pluginsMode {
-                        Button {
-                            Task { await performExtensionAction(item: item, action: "update") }
-                        } label: {
-                            Label(
-                                t("aiAgentPluginUpgrade", en: "Upgrade", zh: "升级"),
-                                systemImage: "arrow.up.circle"
-                            )
+                        if canUpgrade {
+                            Button {
+                                Task { await performExtensionAction(item: item, action: "update") }
+                            } label: {
+                                Label(
+                                    t("aiAgentPluginUpgrade", en: "Upgrade", zh: "升级"),
+                                    systemImage: "arrow.up.circle"
+                                )
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(store.isWorking)
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .disabled(store.isWorking)
-                    }
 
-                    Button(role: .destructive) {
-                        pendingUninstall = item
-                    } label: {
-                        Label(
-                            t("aiAgentPluginUninstall", en: "Uninstall", zh: "卸载"),
-                            systemImage: "trash"
-                        )
+                        if canUninstall {
+                            Button(role: .destructive) {
+                                pendingUninstall = item
+                            } label: {
+                                Label(
+                                    t("aiAgentPluginUninstall", en: "Uninstall", zh: "卸载"),
+                                    systemImage: "trash"
+                                )
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(store.isWorking)
+                        }
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .disabled(store.isWorking)
                 }
+                .scrollIndicators(.hidden)
+                .padding(.top, SemanticColors.spacingXs / 2)
             }
-            .scrollIndicators(.hidden)
-            .padding(.top, SemanticColors.spacingXs / 2)
         }
         .padding(.vertical, SemanticColors.spacingXs / 2)
         .contextMenu {
-            Button {
-                Task {
-                    await performExtensionAction(
-                        item: item,
-                        action: item.enabled ? "disable" : "enable"
+            if canToggle {
+                Button {
+                    Task {
+                        await performExtensionAction(
+                            item: item,
+                            action: item.enabled ? "disable" : "enable"
+                        )
+                    }
+                } label: {
+                    Label(
+                        item.enabled
+                            ? t("cronjobsDisableAction", en: "Disable", zh: "禁用")
+                            : t("commonEnable", en: "Enable", zh: "启用"),
+                        systemImage: item.enabled ? "pause.circle" : "play.circle"
                     )
                 }
-            } label: {
-                Label(
-                    item.enabled
-                        ? t("cronjobsDisableAction", en: "Disable", zh: "禁用")
-                        : t("commonEnable", en: "Enable", zh: "启用"),
-                    systemImage: item.enabled ? "pause.circle" : "play.circle"
-                )
             }
 
-            if pluginsMode {
+            if canUpgrade {
                 Button {
                     Task { await performExtensionAction(item: item, action: "update") }
                 } label: {
@@ -660,15 +725,18 @@ public struct AiAgentExtensionsView: View {
                 }
             }
 
-            Divider()
-
-            Button(role: .destructive) {
-                pendingUninstall = item
-            } label: {
-                Label(
-                    t("aiAgentPluginUninstall", en: "Uninstall", zh: "卸载"),
-                    systemImage: "trash"
-                )
+            if canUninstall {
+                if canToggle || canUpgrade {
+                    Divider()
+                }
+                Button(role: .destructive) {
+                    pendingUninstall = item
+                } label: {
+                    Label(
+                        t("aiAgentPluginUninstall", en: "Uninstall", zh: "卸载"),
+                        systemImage: "trash"
+                    )
+                }
             }
         }
     }
@@ -815,11 +883,17 @@ public struct AiAgentExtensionsView: View {
     }
 
     private func installMarketItem(_ item: NativeAgentExtensionItem) async {
-        let ok = await store.install(
+        let outcome = await store.installWithTask(
             item: item,
             fallbackSource: pluginsMode ? "" : selectedSkillSource
         )
-        if ok {
+        guard outcome.succeeded else { return }
+        if let taskId = outcome.taskId, !taskId.isEmpty {
+            activeTaskLog = NativeExtensionTaskHandle(
+                taskId: taskId,
+                title: "\(t("aiAgentsInstall", en: "Install", zh: "安装")) · \(item.name)"
+            )
+        } else {
             $notice.showOperationNotice(
                 t("commonOperationSuccess", en: "Operation succeeded", zh: "操作成功")
             )
@@ -827,11 +901,211 @@ public struct AiAgentExtensionsView: View {
     }
 
     private func performExtensionAction(item: NativeAgentExtensionItem, action: String) async {
-        let ok = await store.toggleOrOperate(item: item, action: action)
-        if ok {
+        let outcome = await store.operateWithTask(item: item, action: action)
+        guard outcome.succeeded else { return }
+        if let taskId = outcome.taskId, !taskId.isEmpty {
+            activeTaskLog = NativeExtensionTaskHandle(
+                taskId: taskId,
+                title: "\(item.name) (\(action))"
+            )
+        } else {
             $notice.showOperationNotice(
                 t("commonOperationSuccess", en: "Operation succeeded", zh: "操作成功")
             )
+        }
+    }
+}
+
+// MARK: - 后台任务实时日志追踪弹窗
+
+private struct NativeExtensionTaskHandle: Identifiable, Equatable {
+    let taskId: String
+    let title: String
+
+    var id: String { taskId }
+}
+
+private struct NativeExtensionTaskLogSheet: View {
+    @Environment(\.translationsProvider) private var translations
+    @Environment(\.dismiss) private var dismiss
+
+    let channel: any DataChannel
+    let taskHandle: NativeExtensionTaskHandle
+
+    @State private var lines: [String] = []
+    @State private var taskStatus: String = "Executing"
+    @State private var isLoading = false
+    @State private var loadError: String?
+    @State private var consecutiveReadFailures = 0
+
+    private func t(_ key: String, en: String, zh: String) -> String {
+        aiSubpageText(key, en: en, zh: zh, using: translations)
+    }
+
+    private var isTerminalStatus: Bool {
+        let lowered = taskStatus.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return lowered == "success" || lowered == "failed" || lowered == "canceled" || lowered == "cancelled"
+    }
+
+    private var isPollingPausedByError: Bool {
+        loadError != nil && consecutiveReadFailures >= 3
+    }
+
+    private var statusColor: Color {
+        if loadError != nil {
+            return SemanticColors.warning
+        }
+        let lowered = taskStatus.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch lowered {
+        case "success": return SemanticColors.success
+        case "failed", "canceled", "cancelled": return SemanticColors.danger
+        default: return SemanticColors.info
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section(t("operationsTaskLogDetailTitle", en: "Task Log Detail", zh: "任务日志详情")) {
+                    InfoLine(
+                        label: t("logsTaskDetailIdLabel", en: "Task ID", zh: "任务编号"),
+                        value: taskHandle.taskId
+                    )
+                    HStack {
+                        Text(t("logsTaskDetailStatusLabel", en: "Status", zh: "状态"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        HStack(spacing: SemanticColors.spacingXs) {
+                            if !isTerminalStatus && !isPollingPausedByError {
+                                ProgressView()
+                                    .controlSize(.small)
+                            }
+                            StatusBadge(
+                                text: loadError != nil
+                                    ? t("commonLoadFailedTitle", en: "Failed to load", zh: "加载失败")
+                                    : (taskStatus.isEmpty ? "Executing" : taskStatus),
+                                color: statusColor
+                            )
+                        }
+                    }
+                }
+
+                if let loadError {
+                    Section {
+                        HStack(alignment: .top, spacing: SemanticColors.spacingSm) {
+                            Text(AppleBilingualStrings.localizeError(loadError, using: translations))
+                                .font(.caption)
+                                .foregroundStyle(SemanticColors.danger)
+                            Spacer()
+                            Button(t("commonRetry", en: "Retry", zh: "重试")) {
+                                consecutiveReadFailures = 0
+                                Task { await pollUntilTerminal() }
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(isLoading)
+                        }
+                    }
+                }
+
+                Section(t("logsTaskOpenDetailAction", en: "Log Output", zh: "任务日志")) {
+                    if lines.isEmpty {
+                        Text(
+                            isTerminalStatus
+                                ? t("commonEmpty", en: "No data", zh: "暂无数据")
+                                : (loadError != nil
+                                    ? t("logsTaskDetailLoadFailed", en: "Failed to load task log content.", zh: "加载任务日志内容失败。")
+                                    : t("commonLoading", en: "Waiting for task output...", zh: "正在等待任务日志输出..."))
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    } else {
+                        Text(verbatim: lines.joined(separator: "\n"))
+                            .font(.system(.caption2, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            #if os(iOS)
+            .listStyle(.insetGrouped)
+            #elseif os(macOS)
+            .listStyle(.inset)
+            .frame(minWidth: 520, minHeight: 400)
+            #endif
+            .navigationTitle(taskHandle.title)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(t("commonClose", en: "Close", zh: "关闭")) {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .automatic) {
+                    Button {
+                        consecutiveReadFailures = 0
+                        Task { await pollOnce() }
+                    } label: {
+                        Label(t("commonRefresh", en: "Refresh", zh: "刷新"), systemImage: "arrow.clockwise")
+                    }
+                    .disabled(isLoading)
+                }
+            }
+        }
+        .task(id: taskHandle.taskId) {
+            await pollUntilTerminal()
+        }
+    }
+
+    private func pollUntilTerminal() async {
+        while !Task.isCancelled {
+            await pollOnce()
+            if isTerminalStatus || isPollingPausedByError {
+                break
+            }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+        }
+    }
+
+    private func pollOnce() async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let raw = try await channel.invoke(
+                "getTaskLogContent",
+                arguments: [
+                    "taskId": taskHandle.taskId,
+                    "page": 1,
+                    "pageSize": 200,
+                ]
+            )
+            guard let dict = raw as? [String: Any] else {
+                consecutiveReadFailures += 1
+                loadError = t("logsTaskDetailLoadFailed", en: "Failed to load task log content.", zh: "加载任务日志内容失败。")
+                return
+            }
+            let readError = dpString(dict["loadError"]).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !readError.isEmpty {
+                consecutiveReadFailures += 1
+                loadError = readError
+                return
+            }
+            consecutiveReadFailures = 0
+            loadError = nil
+            let status = dpString(dict["taskStatus"]).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !status.isEmpty {
+                taskStatus = status
+            }
+            if let rawLines = dict["lines"] as? [Any] {
+                lines = rawLines.compactMap { $0 as? String }
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            consecutiveReadFailures += 1
+            loadError = error.localizedDescription
         }
     }
 }
@@ -1451,7 +1725,12 @@ public struct AiAgentsWorkspaceView: View {
     private func sheetDestination(_ sheet: ActiveSheet) -> some View {
         switch sheet {
         case .channels(let agent):
-            AiAgentChannelsView(channel: channel, agentId: agent.id, agentName: agent.name)
+            AiAgentChannelsView(
+                channel: channel,
+                agentId: agent.id,
+                agentName: agent.name,
+                agentType: agent.agentType
+            )
         case .plugins(let agent):
             AiAgentExtensionsView(
                 channel: channel,

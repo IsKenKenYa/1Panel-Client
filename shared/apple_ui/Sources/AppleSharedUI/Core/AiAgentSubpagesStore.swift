@@ -39,17 +39,23 @@ public struct NativeAgentChannelItem: Identifiable, Hashable, Sendable {
     public let enabled: Bool
     public let dmPolicy: String
     public let accountId: String
+    public let unavailable: Bool
+    public let error: String
 
     public init(
         type: String,
         enabled: Bool = false,
         dmPolicy: String = "",
-        accountId: String = ""
+        accountId: String = "",
+        unavailable: Bool = false,
+        error: String = ""
     ) {
         self.type = type
         self.enabled = enabled
         self.dmPolicy = dmPolicy
         self.accountId = accountId
+        self.unavailable = unavailable
+        self.error = error
     }
 
     public init?(payload: [String: Any]) {
@@ -59,6 +65,8 @@ public struct NativeAgentChannelItem: Identifiable, Hashable, Sendable {
         self.enabled = dpBool(payload["enabled"])
         self.dmPolicy = dpString(payload["dmPolicy"])
         self.accountId = dpString(payload["accountId"])
+        self.unavailable = dpBool(payload["unavailable"])
+        self.error = dpString(payload["error"])
     }
 }
 
@@ -71,6 +79,7 @@ public struct NativeAgentExtensionItem: Identifiable, Hashable, Sendable {
     public let slug: String
     public let packageName: String
     public let enabled: Bool
+    public let uninstallable: Bool
 
     public init(
         id: String,
@@ -80,7 +89,8 @@ public struct NativeAgentExtensionItem: Identifiable, Hashable, Sendable {
         source: String = "",
         slug: String = "",
         packageName: String = "",
-        enabled: Bool = false
+        enabled: Bool = false,
+        uninstallable: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -90,6 +100,7 @@ public struct NativeAgentExtensionItem: Identifiable, Hashable, Sendable {
         self.slug = slug
         self.packageName = packageName
         self.enabled = enabled
+        self.uninstallable = uninstallable
     }
 
     /// 技能返回 `disabled` 字段（true 表示停用），插件返回 `enabled` 字段（true 表示启用）。
@@ -142,6 +153,17 @@ public struct NativeAgentExtensionItem: Identifiable, Hashable, Sendable {
         self.slug = slug
         self.packageName = packageName
         self.enabled = pluginsMode ? dpBool(payload["enabled"]) : !dpBool(payload["disabled"])
+        self.uninstallable = dpBool(payload["uninstallable"])
+    }
+}
+
+public struct NativeAgentExtensionActionOutcome: Equatable, Sendable {
+    public let succeeded: Bool
+    public let taskId: String?
+
+    public init(succeeded: Bool, taskId: String? = nil) {
+        self.succeeded = succeeded
+        self.taskId = taskId
     }
 }
 
@@ -238,19 +260,26 @@ public final class AiAgentChannelsStore: ObservableObject {
     @Published public var errorMessage: String?
 
     public let agentId: Int
+    public let agentType: String
 
-    public init(channel: any DataChannel, agentId: Int) {
+    public init(channel: any DataChannel, agentId: Int, agentType: String = "") {
         self.channel = channel
         self.agentId = agentId
+        self.agentType = agentType
     }
 
     public func load() async {
         isLoading = true
         defer { isLoading = false }
+        var args: [String: Any] = ["agentId": agentId]
+        let trimmedType = agentType.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedType.isEmpty {
+            args["agentType"] = trimmedType
+        }
         do {
             let raw = try await channel.invoke(
                 "harmonyCompute/getNativeAgentChannels",
-                arguments: ["agentId": agentId]
+                arguments: args
             )
             channels = aiSubpageDictArray(raw).compactMap(NativeAgentChannelItem.init(payload:))
             errorMessage = nil
@@ -320,9 +349,9 @@ public final class AiAgentExtensionsStore: ObservableObject {
     public let pluginsMode: Bool
 
     public var skillSources: [String] {
-        agentType == "hermes-agent"
-            ? ["official", "skills-sh", "local-hub"]
-            : ["clawhub-global", "clawhub-cn", "skillhub", "local-hub"]
+        agentType.lowercased().contains("hermes")
+            ? ["official", "skills-sh"]
+            : ["clawhub-global", "clawhub-cn", "skillhub"]
     }
 
     public init(
@@ -386,6 +415,14 @@ public final class AiAgentExtensionsStore: ObservableObject {
     }
 
     public func install(item: NativeAgentExtensionItem, fallbackSource: String = "") async -> Bool {
+        await installWithTask(item: item, fallbackSource: fallbackSource).succeeded
+    }
+
+    /// 触发插件或技能后台安装任务并返回关联的 taskID，由界面展示实时任务日志直至终态。
+    public func installWithTask(
+        item: NativeAgentExtensionItem,
+        fallbackSource: String = ""
+    ) async -> NativeAgentExtensionActionOutcome {
         isWorking = true
         defer { isWorking = false }
 
@@ -424,36 +461,47 @@ public final class AiAgentExtensionsStore: ObservableObject {
             let raw = try await channel.invoke(method, arguments: args)
             if let error = aiSubpageWriteError(from: raw, requireExplicitSuccess: false) {
                 errorMessage = error
-                return false
+                return NativeAgentExtensionActionOutcome(succeeded: false)
             }
             errorMessage = nil
-            await loadInstalled()
-            return true
+            return NativeAgentExtensionActionOutcome(succeeded: true, taskId: taskId)
         } catch {
             errorMessage = error.localizedDescription
-            return false
+            return NativeAgentExtensionActionOutcome(succeeded: false)
         }
     }
 
     public func toggleOrOperate(item: NativeAgentExtensionItem, action: String) async -> Bool {
+        await operateWithTask(item: item, action: action).succeeded
+    }
+
+    /// 执行插件异步操作（返回 taskID）或技能同步启停/卸载（taskId 为 nil）。
+    public func operateWithTask(
+        item: NativeAgentExtensionItem,
+        action: String
+    ) async -> NativeAgentExtensionActionOutcome {
         let normalizedAction = action.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedAction.isEmpty else {
-            return false
+            return NativeAgentExtensionActionOutcome(succeeded: false)
         }
         isWorking = true
         defer { isWorking = false }
 
         let method: String
         let args: [String: Any]
+        let asyncTaskId: String?
         if pluginsMode {
+            let taskId = UUID().uuidString
+            asyncTaskId = taskId
             method = "operateNativeAgentPlugin"
             args = [
                 "agentId": agentId,
                 "pluginId": item.id,
                 "operate": normalizedAction,
-                "taskID": UUID().uuidString,
+                "taskID": taskId,
             ]
         } else {
+            asyncTaskId = nil
             switch normalizedAction {
             case "enable", "disable":
                 method = "toggleNativeAgentSkill"
@@ -470,7 +518,7 @@ public final class AiAgentExtensionsStore: ObservableObject {
                 ]
             default:
                 errorMessage = "Unsupported skill action: \(normalizedAction)"
-                return false
+                return NativeAgentExtensionActionOutcome(succeeded: false)
             }
         }
 
@@ -478,14 +526,16 @@ public final class AiAgentExtensionsStore: ObservableObject {
             let raw = try await channel.invoke(method, arguments: args)
             if let error = aiSubpageWriteError(from: raw, requireExplicitSuccess: false) {
                 errorMessage = error
-                return false
+                return NativeAgentExtensionActionOutcome(succeeded: false)
             }
             errorMessage = nil
-            await loadInstalled()
-            return true
+            if asyncTaskId == nil {
+                await loadInstalled()
+            }
+            return NativeAgentExtensionActionOutcome(succeeded: true, taskId: asyncTaskId)
         } catch {
             errorMessage = error.localizedDescription
-            return false
+            return NativeAgentExtensionActionOutcome(succeeded: false)
         }
     }
 }
