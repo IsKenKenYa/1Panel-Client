@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
@@ -7,7 +8,7 @@ import '../services/files/file_preview_service.dart';
 
 /// 跨原生平台复用的文件预览通道分发器。
 ///
-/// 媒体文件下载后写入受管的临时预览目录并按 session 追踪，切换或关闭预览时统一释放。
+/// 媒体文件通过流式下载直接写入受管的临时预览目录并按 session 追踪，切换或关闭预览时统一取消并释放。
 class NativeFilePreviewHandlers {
   NativeFilePreviewHandlers._();
 
@@ -63,14 +64,16 @@ class NativeFilePreviewHandlers {
 
   static FilePreviewService Function()? previewServiceFactory;
   static Future<String> Function(String fileName)? tempFilePathAllocator;
-  static Future<String?> Function(Uint8List bytes, String fileName)?
-      tempFileSaver;
   static Future<void> Function(String localPath)? tempFileReleaser;
 
   static final Map<String, String> _sessionFiles = <String, String>{};
   static final Map<String, int> _sessionGenerations = <String, int>{};
+  static final Map<String, int> _activeLoads = <String, int>{};
   static final Map<String, CancelToken> _sessionCancelTokens =
       <String, CancelToken>{};
+
+  @visibleForTesting
+  static int get debugTrackedGenerationCount => _sessionGenerations.length;
 
   static void resetForTesting() {
     for (final token in _sessionCancelTokens.values) {
@@ -81,10 +84,10 @@ class NativeFilePreviewHandlers {
     _sessionCancelTokens.clear();
     previewServiceFactory = null;
     tempFilePathAllocator = null;
-    tempFileSaver = null;
     tempFileReleaser = null;
     _sessionFiles.clear();
     _sessionGenerations.clear();
+    _activeLoads.clear();
   }
 
   static int _bumpSessionGeneration(String session) {
@@ -133,100 +136,119 @@ class NativeFilePreviewHandlers {
         ? rawName.trim()
         : p.posix.basename(filePath);
 
+    _activeLoads[session] = (_activeLoads[session] ?? 0) + 1;
     final generation = _bumpSessionGeneration(session);
-    await _releaseSessionFile(session);
+    final cancelToken = CancelToken();
+    _sessionCancelTokens[session] = cancelToken;
 
-    final kind = classifyFileKind(fileName);
-    final service = previewServiceFactory?.call() ?? FilePreviewService();
+    try {
+      await _releaseSessionFile(session);
 
-    if (_binaryPreviewKinds.contains(kind)) {
-      final releaser =
-          tempFileReleaser ?? FilePreviewCacheManager().releaseViewerFile;
-      final useBufferedTestPath =
-          tempFileSaver != null ||
-          (previewServiceFactory != null && tempFilePathAllocator == null);
+      final kind = classifyFileKind(fileName);
+      if (cancelToken.isCancelled || _sessionGenerations[session] != generation) {
+        return _stalePreviewPayload(kind: kind, fileName: fileName);
+      }
 
-      String localPath;
-      int size;
-      if (useBufferedTestPath) {
-        final rawBytes = await service.downloadFileBytes(filePath);
-        final bytes =
-            rawBytes is Uint8List ? rawBytes : Uint8List.fromList(rawBytes);
-        final saver = tempFileSaver ?? FilePreviewCacheManager().saveToTempFile;
-        final savedPath = await saver(bytes, fileName);
-        if (savedPath == null || savedPath.isEmpty) {
-          throw StateError('Failed to save preview temp file: $fileName');
-        }
-        localPath = savedPath;
-        size = bytes.length;
-      } else {
+      final service = previewServiceFactory?.call() ?? FilePreviewService();
+
+      if (_binaryPreviewKinds.contains(kind)) {
+        final releaser =
+            tempFileReleaser ?? FilePreviewCacheManager().releaseViewerFile;
         final allocator = tempFilePathAllocator ??
             FilePreviewCacheManager().allocateViewerFilePath;
         final targetPath = await allocator(fileName);
         if (targetPath.isEmpty) {
           throw StateError('Failed to allocate preview temp file: $fileName');
         }
-        final cancelToken = CancelToken();
-        _sessionCancelTokens[session] = cancelToken;
+
+        // 在路径分配等待期间若会话已被释放或新请求覆盖，直接放弃下载并清理路径。
+        if (cancelToken.isCancelled ||
+            _sessionGenerations[session] != generation) {
+          await releaser(targetPath);
+          return _stalePreviewPayload(kind: kind, fileName: fileName);
+        }
+
+        final int size;
         try {
           size = await service.downloadFileToPath(
             filePath,
             targetPath,
             cancelToken: cancelToken,
           );
-          localPath = targetPath;
         } catch (_) {
           await releaser(targetPath);
           rethrow;
-        } finally {
-          if (identical(_sessionCancelTokens[session], cancelToken)) {
-            _sessionCancelTokens.remove(session);
-          }
         }
-      }
 
-      if (_sessionGenerations[session] != generation) {
-        await releaser(localPath);
+        if (cancelToken.isCancelled ||
+            _sessionGenerations[session] != generation) {
+          await releaser(targetPath);
+          return _stalePreviewPayload(
+            kind: kind,
+            fileName: fileName,
+            size: size,
+          );
+        }
+        final previousPath = _sessionFiles[session];
+        _sessionFiles[session] = targetPath;
+        if (previousPath != null &&
+            previousPath.isNotEmpty &&
+            previousPath != targetPath) {
+          await releaser(previousPath);
+        }
         return <String, Object?>{
           'kind': kind,
-          'localPath': null,
+          'localPath': targetPath,
           'fileName': fileName,
           'size': size,
           'content': '',
         };
       }
-      final previousPath = _sessionFiles[session];
-      _sessionFiles[session] = localPath;
-      if (previousPath != null &&
-          previousPath.isNotEmpty &&
-          previousPath != localPath) {
-        await releaser(previousPath);
+
+      final text = await service.getFileContent(filePath);
+      if (text.contains('\u0000')) {
+        return <String, Object?>{
+          'kind': 'binary',
+          'localPath': null,
+          'fileName': fileName,
+          'size': text.length,
+          'content': '',
+        };
       }
       return <String, Object?>{
         'kind': kind,
-        'localPath': localPath,
-        'fileName': fileName,
-        'size': size,
-        'content': '',
-      };
-    }
-
-    final text = await service.getFileContent(filePath);
-    if (text.contains('\u0000')) {
-      return <String, Object?>{
-        'kind': 'binary',
         'localPath': null,
         'fileName': fileName,
         'size': text.length,
-        'content': '',
+        'content': text,
       };
+    } finally {
+      if (identical(_sessionCancelTokens[session], cancelToken)) {
+        _sessionCancelTokens.remove(session);
+      }
+      final remaining = (_activeLoads[session] ?? 1) - 1;
+      if (remaining <= 0) {
+        _activeLoads.remove(session);
+        if (!_sessionFiles.containsKey(session)) {
+          _sessionGenerations.remove(session);
+        }
+      } else {
+        _activeLoads[session] = remaining;
+      }
     }
+  }
+
+  static Map<String, Object?> _stalePreviewPayload({
+    required String kind,
+    required String fileName,
+    int size = 0,
+  }) {
     return <String, Object?>{
       'kind': kind,
       'localPath': null,
       'fileName': fileName,
-      'size': text.length,
-      'content': text,
+      'size': size,
+      'content': '',
     };
   }
 
@@ -235,7 +257,15 @@ class NativeFilePreviewHandlers {
   ) async {
     final session = args['session'];
     if (session is String && session.isNotEmpty) {
-      _bumpSessionGeneration(session);
+      final existingToken = _sessionCancelTokens.remove(session);
+      if (existingToken != null && !existingToken.isCancelled) {
+        existingToken.cancel('Preview session released');
+      }
+      if ((_activeLoads[session] ?? 0) > 0) {
+        _sessionGenerations[session] = (_sessionGenerations[session] ?? 0) + 1;
+      } else {
+        _sessionGenerations.remove(session);
+      }
       await _releaseSessionFile(session);
     }
     return <String, Object?>{'success': true};

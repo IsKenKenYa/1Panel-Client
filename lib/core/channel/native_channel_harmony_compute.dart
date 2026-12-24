@@ -14,6 +14,7 @@ import 'package:onepanel_client/data/repositories/agents_repository.dart';
 import 'package:onepanel_client/core/services/ai/mcp_server_service.dart';
 import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 import 'package:onepanel_client/core/services/vm/vm_service.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import '../config/api_config.dart';
 import '../platform/services/platform_file_service.dart';
 import '../services/logger/logger_service.dart';
@@ -364,9 +365,8 @@ class NativeChannelHarmonyCompute {
     });
 
     final normalizedType = agentType?.trim().toLowerCase() ?? '';
-    final maySupportWeixin =
-        normalizedType.isEmpty || normalizedType.contains('hermes');
-    if (maySupportWeixin) {
+    final isHermes = normalizedType.contains('hermes');
+    if (isHermes || normalizedType.isEmpty) {
       try {
         final weixinEnabled = await agents.getWeixinChannelEnabled(agentId);
         channels.add(<String, dynamic>{
@@ -374,15 +374,35 @@ class NativeChannelHarmonyCompute {
           'enabled': weixinEnabled,
           'dmPolicy': '',
           'accountId': '',
+          'unavailable': false,
+          'error': '',
         });
       } catch (error, stackTrace) {
-        // 1Panel 的 GetWeixinConfig 仅支持 Hermes 智能体，OpenClaw 返回不支持时保留其余渠道结果。
-        appLogger.wWithPackage(
-          'core.channel.harmony_compute',
-          '读取智能体 Weixin 渠道失败，按当前智能体不支持该渠道跳过',
-          error: error,
-          stackTrace: stackTrace,
-        );
+        if (isHermes) {
+          // Hermes 支持微信渠道，读取失败时显式上报不可用错误，避免误显示为未启用。
+          appLogger.wWithPackage(
+            'core.channel.harmony_compute',
+            '读取 Hermes 智能体 Weixin 渠道配置失败',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          channels.add(<String, dynamic>{
+            'type': 'weixin',
+            'enabled': false,
+            'dmPolicy': '',
+            'accountId': '',
+            'unavailable': true,
+            'error': ErrorMessageUtils.userFacingMessage(error),
+          });
+        } else {
+          // 未携带 agentType 且面板返回不支持时（如 OpenClaw），跳过微信渠道并保留其余渠道。
+          appLogger.wWithPackage(
+            'core.channel.harmony_compute',
+            '读取智能体 Weixin 渠道失败，按当前智能体不支持该渠道跳过',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
       }
     }
 

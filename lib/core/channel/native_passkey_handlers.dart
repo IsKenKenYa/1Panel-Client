@@ -6,6 +6,7 @@ import 'package:onepanel_client/core/network/panel_session_client.dart';
 import 'package:onepanel_client/core/services/logger/logger_service.dart';
 import 'package:onepanel_client/core/services/passkey_service.dart';
 import 'package:onepanel_client/core/services/settings/settings_service.dart';
+import 'package:onepanel_client/core/utils/error_message_utils.dart';
 import 'package:onepanel_client/data/models/auth_models.dart' show CaptchaData;
 import 'package:onepanel_client/data/models/setting_models.dart'
     show PasskeyInfo;
@@ -139,11 +140,9 @@ class NativePasskeyHandlers {
     if (session.sessionActive) {
       try {
         final user = await session.client.getCurrentUser();
-        final passkeys = await _fetchPasskeysHandlingUnsupported(
-          session.client,
-        );
+        final passkeyState = await _loadPasskeysSafely(session.client);
         session.currentUser = user;
-        session.passkeys = passkeys;
+        _applyPasskeyLoadResult(session, passkeyState, preserveOnError: true);
       } on Object catch (error, stackTrace) {
         if (_isSessionAuthFailure(error)) {
           appLogger.wWithPackage(
@@ -463,9 +462,8 @@ class NativePasskeyHandlers {
         sessionId: challengeSessionId,
         credential: credential,
       );
-      session.passkeys = await _fetchPasskeysHandlingUnsupported(
-        session.client,
-      );
+      final passkeyState = await _loadPasskeysSafely(session.client);
+      _applyPasskeyLoadResult(session, passkeyState, preserveOnError: true);
     } on Object catch (error) {
       if (_isSessionAuthFailure(error)) {
         _clearAuthenticatedState(session);
@@ -498,9 +496,12 @@ class NativePasskeyHandlers {
 
     try {
       await session.client.deletePasskey(id);
-      session.passkeys = await _fetchPasskeysHandlingUnsupported(
-        session.client,
-      );
+      // 服务端删除已确认后立即移除本地缓存条目，防止后续列表刷新超时时残留已删除项。
+      session.passkeys = session.passkeys
+          .where((item) => item.id != id)
+          .toList(growable: false);
+      final passkeyState = await _loadPasskeysSafely(session.client);
+      _applyPasskeyLoadResult(session, passkeyState, preserveOnError: true);
     } on Object catch (error) {
       if (_isSessionAuthFailure(error)) {
         _clearAuthenticatedState(session);
@@ -682,9 +683,9 @@ class NativePasskeyHandlers {
   ) async {
     try {
       final user = await session.client.getCurrentUser();
-      final passkeys = await _fetchPasskeysHandlingUnsupported(session.client);
+      final passkeyState = await _loadPasskeysSafely(session.client);
       session.currentUser = user;
-      session.passkeys = passkeys;
+      _applyPasskeyLoadResult(session, passkeyState, preserveOnError: false);
       session.sessionActive = true;
       session.mfaRequired = false;
       session.mfaPendingSessionId = null;
@@ -705,12 +706,19 @@ class NativePasskeyHandlers {
     }
   }
 
-  static Future<List<PasskeyInfo>> _fetchPasskeysHandlingUnsupported(
+  static Future<
+      ({
+        List<PasskeyInfo>? items,
+        bool supported,
+        String error,
+      })> _loadPasskeysSafely(
     PanelSessionClient client,
   ) async {
     try {
-      return await client.listPasskeys();
+      final items = await client.listPasskeys();
+      return (items: items, supported: true, error: '');
     } on PanelSessionException catch (error, stackTrace) {
+      if (_isSessionAuthFailure(error)) rethrow;
       if (error.code == 404 || error.code == 405 || error.code == 501) {
         appLogger.dWithPackage(
           _logPackage,
@@ -718,9 +726,53 @@ class NativePasskeyHandlers {
           error: error,
           stackTrace: stackTrace,
         );
-        return const <PasskeyInfo>[];
+        return (items: const <PasskeyInfo>[], supported: false, error: '');
       }
-      rethrow;
+      appLogger.wWithPackage(
+        _logPackage,
+        '读取 Passkey 列表失败，保留当前已登录面板会话',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      final message = error.message.trim();
+      return (
+        items: null,
+        supported: true,
+        error: message.isNotEmpty
+            ? message
+            : ErrorMessageUtils.userFacingMessage(error),
+      );
+    } on Object catch (error, stackTrace) {
+      if (_isSessionAuthFailure(error)) rethrow;
+      appLogger.wWithPackage(
+        _logPackage,
+        '读取 Passkey 列表失败，保留当前已登录面板会话',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return (
+        items: null,
+        supported: true,
+        error: ErrorMessageUtils.userFacingMessage(error),
+      );
+    }
+  }
+
+  static void _applyPasskeyLoadResult(
+    _ServerPasskeySession session,
+    ({
+      List<PasskeyInfo>? items,
+      bool supported,
+      String error,
+    }) result, {
+    required bool preserveOnError,
+  }) {
+    session.passkeysSupported = result.supported;
+    session.passkeyLoadError = result.error;
+    if (result.items != null) {
+      session.passkeys = result.items!;
+    } else if (!preserveOnError) {
+      session.passkeys = const <PasskeyInfo>[];
     }
   }
 
@@ -749,6 +801,8 @@ class NativePasskeyHandlers {
     session.mfaPendingSessionId = null;
     session.currentUser = null;
     session.passkeys = const <PasskeyInfo>[];
+    session.passkeysSupported = true;
+    session.passkeyLoadError = '';
   }
 
   static bool _isSessionAuthFailure(Object error) {
@@ -813,6 +867,8 @@ class NativePasskeyHandlers {
       'mfaEnabled': user?.mfaEnabled ?? false,
       'mfaInterval':
           (interval != null && interval > 0) ? interval : _defaultMfaInterval,
+      'passkeysSupported': session?.passkeysSupported ?? true,
+      'passkeyLoadError': session?.passkeyLoadError ?? '',
       'passkeys': session == null
           ? const <Map<String, Object?>>[]
           : session.passkeys
@@ -892,4 +948,6 @@ class _ServerPasskeySession {
   String? mfaPendingSessionId;
   PanelCurrentUserInfo? currentUser;
   List<PasskeyInfo> passkeys = const <PasskeyInfo>[];
+  bool passkeysSupported = true;
+  String passkeyLoadError = '';
 }

@@ -18,6 +18,7 @@ import 'package:onepanel_client/core/services/settings/panel_ssl_service.dart';
 import 'package:onepanel_client/core/services/ssh/ssh_service.dart';
 import 'package:onepanel_client/core/services/website/website_certificate_service.dart';
 import '../services/logger/logger_service.dart';
+import '../utils/error_message_utils.dart';
 import 'native_firewall_payloads.dart';
 
 /// 读通道主机运维域：日志、SSH、OpenResty、面板 SSL 与证书、脚本库、
@@ -157,10 +158,17 @@ class NativeChannelOperationsReadHandlers {
         'taskStatus': response.taskStatus ?? '',
         'totalLines': response.totalLines,
         'end': response.end,
+        'loadError': '',
       };
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'Failed to get task log content for native: $e');
-      return {'lines': <String>[], 'taskStatus': ''};
+      return {
+        'lines': <String>[],
+        'taskStatus': '',
+        'totalLines': 0,
+        'end': false,
+        'loadError': ErrorMessageUtils.userFacingMessage(e),
+      };
     }
   }
 

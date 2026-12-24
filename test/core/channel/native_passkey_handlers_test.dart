@@ -488,11 +488,13 @@ void main() {
         'userName',
         'mfaEnabled',
         'mfaInterval',
+        'passkeysSupported',
+        'passkeyLoadError',
         'passkeys',
       };
 
       expect(state.keys.toSet(), equals(expectedKeys));
-      expect(state.length, 24);
+      expect(state.length, 26);
       expect(state['serverId'], 'srv-1');
       expect(state['serverName'], 'Panel Primary');
       expect(state['serverUrl'], 'https://panel.example.test');
@@ -519,7 +521,99 @@ void main() {
       expect(state['userName'], '');
       expect(state['mfaEnabled'], isFalse);
       expect(state['mfaInterval'], 30);
+      expect(state['passkeysSupported'], isTrue);
+      expect(state['passkeyLoadError'], '');
       expect(state['passkeys'], isEmpty);
+    });
+
+    test('keeps authenticated session alive when listPasskeys returns 500 and recovers on retry', () async {
+      configureClient = (client) {
+        client.currentUser = const PanelCurrentUserInfo(
+          name: 'panel-admin',
+          mfaEnabled: true,
+          mfaInterval: 30,
+        );
+        client.listPasskeysError = const PanelSessionException(
+          'Internal server error',
+          code: 500,
+          serverKey: 'ErrInternalServer',
+        );
+      };
+
+      final signedIn = await NativePasskeyHandlers.dispatch(
+        'signInNativePanelPassword',
+        <String, Object?>{
+          'username': 'panel-admin',
+          'password': 'TEST_PASSWORD',
+        },
+      );
+
+      final client = createdClients.single;
+      expect(client.logoutCalls, 0);
+      expect(signedIn['sessionActive'], isTrue);
+      expect(signedIn['userName'], 'panel-admin');
+      expect(signedIn['mfaEnabled'], isTrue);
+      expect(signedIn['passkeysSupported'], isTrue);
+      expect(signedIn['passkeyLoadError'], 'Internal server error');
+      expect(signedIn['passkeys'], isEmpty);
+
+      // 独立刷新后 Passkey 列表接口恢复，保留会话并清空 passkeyLoadError。
+      client.listPasskeysError = null;
+      client.passkeys = const <PasskeyInfo>[
+        PasskeyInfo(
+          id: 'pk-recovered',
+          name: 'Recovered Key',
+          createdAt: '2026-12-20 08:00:00',
+          lastUsedAt: '',
+        ),
+      ];
+      final retried = await NativePasskeyHandlers.dispatch(
+        'getNativePasskeyState',
+        null,
+      );
+      expect(client.logoutCalls, 0);
+      expect(retried['sessionActive'], isTrue);
+      expect(retried['passkeyLoadError'], '');
+      expect(retried['passkeys'], hasLength(1));
+    });
+
+    test('marks passkeysSupported false on 404/501 without error and logs out on 401 during hydration', () async {
+      configureClient = (client) {
+        client.listPasskeysError = const PanelSessionException(
+          'Not Found',
+          code: 404,
+        );
+      };
+
+      final legacyState = await NativePasskeyHandlers.dispatch(
+        'signInNativePanelPassword',
+        <String, Object?>{
+          'username': 'admin',
+          'password': 'TEST_PASSWORD',
+        },
+      );
+      expect(legacyState['sessionActive'], isTrue);
+      expect(legacyState['passkeysSupported'], isFalse);
+      expect(legacyState['passkeyLoadError'], '');
+      expect(createdClients.single.logoutCalls, 0);
+
+      // 401 鉴权失败仍触发会话清理与注销。
+      createdClients.single.listPasskeysError = const PanelSessionException(
+        'Unauthorized',
+        code: 401,
+        serverKey: 'ErrUnAuthorized',
+      );
+      await expectLater(
+        NativePasskeyHandlers.dispatch(
+          'signInNativePanelPassword',
+          <String, Object?>{
+            'username': 'admin',
+            'password': 'TEST_PASSWORD',
+          },
+        ),
+        throwsA(isA<PanelSessionException>()),
+      );
+      expect(createdClients.single.logoutCalls, 1);
     });
 
     test('resets sessionActive and passkeys on 401 or AuthException', () async {
@@ -1101,6 +1195,21 @@ void main() {
           },
         ]),
       );
+
+      // 删除确认后若紧随其后的列表刷新失败，缓存中已删除项也应立即移除且暴露 passkeyLoadError。
+      client.onDeletePasskey = (id) async {
+        client.listPasskeysError = const PanelSessionException(
+          'refresh timeout',
+          code: 500,
+        );
+      };
+      final afterPartialRefresh = await NativePasskeyHandlers.dispatch(
+        'deleteNativePasskey',
+        <String, Object?>{'id': 'pk-2'},
+      );
+      expect(afterPartialRefresh['sessionActive'], isTrue);
+      expect(afterPartialRefresh['passkeys'], isEmpty);
+      expect(afterPartialRefresh['passkeyLoadError'], 'refresh timeout');
     });
 
     test('refreshNativePanelCaptcha fetches and exposes new captcha', () async {

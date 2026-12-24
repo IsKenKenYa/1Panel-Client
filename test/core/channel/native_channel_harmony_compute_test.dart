@@ -186,4 +186,21 @@ void main() {
       <String, dynamic>{'agentId': 7, 'id': 's-1'},
     );
   });
+
+  test('omits weixin channel for openclaw agentType without calling weixin config endpoint', () async {
+    final channels = await NativeChannelHarmonyCompute.dispatch(
+      'getNativeAgentChannels',
+      <String, dynamic>{'agentId': 7, 'agentType': 'openclaw'},
+    ) as List<dynamic>;
+
+    expect(channels.length, 6);
+    expect(
+      channels.any((item) => (item as Map<String, dynamic>)['type'] == 'weixin'),
+      isFalse,
+    );
+    expect(
+      recordedPaths.any((path) => path.endsWith('/channel/weixin/get')),
+      isFalse,
+    );
+  });
 }

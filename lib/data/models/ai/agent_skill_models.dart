@@ -63,6 +63,7 @@ class AgentSkillItem {
   final String source;
   final bool bundled;
   final bool disabled;
+  final bool uninstallable;
 
   const AgentSkillItem({
     this.name = '',
@@ -70,6 +71,7 @@ class AgentSkillItem {
     this.source = '',
     this.bundled = false,
     this.disabled = false,
+    this.uninstallable = false,
   });
 
   factory AgentSkillItem.fromJson(Map<String, dynamic> json) {
@@ -79,6 +81,7 @@ class AgentSkillItem {
       source: json['source'] as String? ?? '',
       bundled: json['bundled'] as bool? ?? false,
       disabled: json['disabled'] as bool? ?? false,
+      uninstallable: json['uninstallable'] as bool? ?? false,
     );
   }
 
@@ -89,6 +92,7 @@ class AgentSkillItem {
       'source': source,
       'bundled': bundled,
       'disabled': disabled,
+      'uninstallable': uninstallable,
     };
   }
 }
