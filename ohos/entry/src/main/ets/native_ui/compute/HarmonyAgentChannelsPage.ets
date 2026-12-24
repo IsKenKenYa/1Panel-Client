@@ -11,6 +11,7 @@ import {
 export struct HarmonyAgentChannelsPage {
   @Prop agentId: number = 0;
   @Prop agentName: string = '';
+  @Prop agentType: string = '';
   @StorageLink('harmonyThemeMode') private themeMode: string = 'system';
   @State private channels: Map<string, Object | null>[] = [];
   @State private loading: boolean = false;
@@ -58,6 +59,9 @@ export struct HarmonyAgentChannelsPage {
     this.errorMessage = '';
     try {
       const args = new Map<string, Object | null>([['agentId', this.agentId]]);
+      if (this.agentType.trim().length > 0) {
+        args.set('agentType', this.agentType.trim());
+      }
       const result = await this.bridge.invoke<Map<string, Object | null>[]>(
         'harmonyCompute/getNativeAgentChannels',
         args,
@@ -147,11 +151,22 @@ export struct HarmonyAgentChannelsPage {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
         HarmonyStatusBadge({
-          label: this.text(item.get('enabled') === true ? 'aiAgentChannelsEnabled' : 'aiAgentChannelsDisabled'),
-          tone: item.get('enabled') === true ? 'positive' : 'neutral',
+          label: item.get('unavailable') === true
+            ? this.text('commonLoadFailedTitle')
+            : this.text(item.get('enabled') === true ? 'aiAgentChannelsEnabled' : 'aiAgentChannelsDisabled'),
+          tone: item.get('unavailable') === true
+            ? 'warning'
+            : (item.get('enabled') === true ? 'positive' : 'neutral'),
         })
       }
       .width('100%')
+
+      if (item.get('unavailable') === true && this.str(item, 'error').length > 0) {
+        Text(this.str(item, 'error'))
+          .fontSize(DesignTokens.fontCaption)
+          .fontColor(destructiveActionColor(resolveHarmonyDarkMode(this.themeMode, this.getUIContext())))
+          .width('100%')
+      }
 
       if (this.str(item, 'accountId').length > 0) {
         Text(`${this.text('aiAgentChannelsAccountId')}: ${this.str(item, 'accountId')}`)
@@ -160,7 +175,10 @@ export struct HarmonyAgentChannelsPage {
           .width('100%')
       }
 
-      if (item.get('enabled') === true && item.get('dmPolicy') === 'pairing') {
+      if (this.str(item, 'type') !== 'weixin'
+        && item.get('unavailable') !== true
+        && item.get('enabled') === true
+        && item.get('dmPolicy') === 'pairing') {
         Button(this.text('aiAgentChannelsApprovePairing'), { buttonStyle: ButtonStyleMode.TEXTUAL })
           .height(48)
           .onClick((): void => {

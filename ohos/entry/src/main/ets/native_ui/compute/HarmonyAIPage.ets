@@ -834,9 +834,20 @@ export struct HarmonyAIPage {
     this.push(plugins ? 'agent-plugins' : 'agent-skills');
   }
 
+  private isSelectedAgentHermes(): boolean {
+    return this.str(this.selectedAgent, 'agentType').toLowerCase().includes('hermes');
+  }
+
   private skillSources(): string[] {
-    return this.selectedAgent.get('agentType') === 'hermes-agent'
-      ? ['official', 'skills-sh', 'local-hub'] : ['clawhub-global', 'clawhub-cn', 'skillhub', 'local-hub'];
+    return this.isSelectedAgentHermes()
+      ? ['official', 'skills-sh'] : ['clawhub-global', 'clawhub-cn', 'skillhub'];
+  }
+
+  private hasExtensionActions(plugins: boolean, item: Map<string, Object | null>): boolean {
+    if (plugins || !this.isSelectedAgentHermes()) {
+      return true;
+    }
+    return item.get('uninstallable') === true;
   }
 
   private async loadExtensions(plugins: boolean, search: boolean = false): Promise<void> {
@@ -878,6 +889,9 @@ export struct HarmonyAIPage {
       args.set('taskID', taskId);
       args.set('pluginId', this.str(item, 'id'));
       args.set('operate', action);
+    } else if (action === 'uninstall') {
+      method = 'uninstallNativeAgentSkill';
+      args.set('name', this.str(item, 'name'));
     } else {
       method = 'toggleNativeAgentSkill';
       args.set('name', this.str(item, 'name'));
@@ -904,17 +918,22 @@ export struct HarmonyAIPage {
   @Builder
   private extensionMenu(plugins: boolean, item: Map<string, Object | null>) {
     Menu() {
-      MenuItem({ content: this.text(plugins ? item.get('enabled') === true ? 'cronjobsDisableAction' : 'commonEnable'
-        : item.get('disabled') === true ? 'commonEnable' : 'cronjobsDisableAction') })
-        .onClick((): void => {
-          const isEnabled = plugins ? item.get('enabled') === true : item.get('disabled') !== true;
-          this.confirmExtension(plugins, item, isEnabled ? 'disable' : 'enable', isEnabled ? 'cronjobsDisableAction' : 'commonEnable');
-        })
+      if (plugins || !this.isSelectedAgentHermes()) {
+        MenuItem({ content: this.text(plugins ? item.get('enabled') === true ? 'cronjobsDisableAction' : 'commonEnable'
+          : item.get('disabled') === true ? 'commonEnable' : 'cronjobsDisableAction') })
+          .onClick((): void => {
+            const isEnabled = plugins ? item.get('enabled') === true : item.get('disabled') !== true;
+            this.confirmExtension(plugins, item, isEnabled ? 'disable' : 'enable', isEnabled ? 'cronjobsDisableAction' : 'commonEnable');
+          })
+      }
       if (plugins && item.get('origin') !== 'bundled') {
         MenuItem({ content: this.text('aiAgentPluginUpgrade') })
           .onClick((): void => { this.confirmExtension(true, item, 'update', 'aiAgentPluginUpgrade'); })
         MenuItem({ content: this.text('aiAgentPluginUninstall') })
           .onClick((): void => { this.confirmExtension(true, item, 'uninstall', 'aiAgentPluginUninstall'); })
+      } else if (!plugins && this.isSelectedAgentHermes() && item.get('uninstallable') === true) {
+        MenuItem({ content: this.text('aiAgentPluginUninstall') })
+          .onClick((): void => { this.confirmExtension(false, item, 'uninstall', 'aiAgentSkillsUninstall'); })
       }
     }
   }
@@ -930,7 +949,7 @@ export struct HarmonyAIPage {
       if (market) {
         Button(this.text('aiAgentsInstall'), { buttonStyle: ButtonStyleMode.TEXTUAL }).height(48).enabled(!this.loading)
           .onClick((): void => { this.confirmExtension(plugins, item, 'install', 'aiAgentsInstall'); })
-      } else {
+      } else if (this.hasExtensionActions(plugins, item)) {
         Button() { SymbolGlyph($r('sys.symbol.more')).fontSize(22) }
           .width(48).height(48).buttonStyle(ButtonStyleMode.TEXTUAL).enabled(!this.loading)
           .accessibilityText(this.text('commonMore'))
@@ -1208,6 +1227,7 @@ export struct HarmonyAIPage {
             this.bridge.openNativePage('/ai/agents/channels', new Map<string, Object | null>([
               ['agentId', this.selectedAgent.get('id') as number],
               ['agentName', this.str(this.selectedAgent, 'name')],
+              ['agentType', this.str(this.selectedAgent, 'agentType')],
             ]));
           })
           if (this.selectedAgent.get('agentType') === 'openclaw' || this.selectedAgent.get('agentType') === 'hermes-agent') {

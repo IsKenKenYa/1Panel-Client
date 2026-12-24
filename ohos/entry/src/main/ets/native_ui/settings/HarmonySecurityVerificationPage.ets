@@ -85,6 +85,8 @@ export struct HarmonySecurityVerificationPage {
   @State private mfaRequired: boolean = false;
   @State private mfaPendingSessionId: string = '';
   @State private sessionUserName: string = '';
+  @State private passkeysSupported: boolean = true;
+  @State private passkeyLoadError: string = '';
   @State private passkeys: HarmonyPasskeyItem[] = [];
   @State private confirmUntrusted: boolean = false;
   @State private panelUsername: string = '';
@@ -138,6 +140,11 @@ export struct HarmonySecurityVerificationPage {
     this.mfaRequired = readSecBool(state, 'mfaRequired');
     this.mfaPendingSessionId = readSecString(state, 'mfaPendingSessionId');
     this.sessionUserName = readSecString(state, 'userName');
+    const rawPasskeysSupported = state.get('passkeysSupported');
+    this.passkeysSupported = rawPasskeysSupported === undefined || rawPasskeysSupported === null
+      ? true
+      : rawPasskeysSupported === true;
+    this.passkeyLoadError = readSecString(state, 'passkeyLoadError');
     this.passkeys = readPasskeyItems(state.get('passkeys'));
 
     const stateEntrance = readSecString(state, 'securityEntrance');
@@ -591,14 +598,16 @@ export struct HarmonySecurityVerificationPage {
         .alignItems(VerticalAlign.Center)
       }
 
-      Button('使用通行密钥登录')
-        .width('100%')
-        .height(48)
-        .buttonStyle(ButtonStyleMode.EMPHASIZED)
-        .enabled(this.passkeyLoginAvailable && !this.passkeyBusy && (this.isTrustedHttps || this.confirmUntrusted))
-        .onClick((): void => { this.signInWithPasskey(); })
+      if (this.passkeyLoginAvailable) {
+        Button('使用通行密钥登录')
+          .width('100%')
+          .height(48)
+          .buttonStyle(ButtonStyleMode.EMPHASIZED)
+          .enabled(!this.passkeyBusy && (this.isTrustedHttps || this.confirmUntrusted))
+          .onClick((): void => { this.signInWithPasskey(); })
 
-      Divider().color($r('sys.color.comp_divider'))
+        Divider().color($r('sys.color.comp_divider'))
+      }
 
       if (this.mfaRequired) {
         Text('请输入 6 位 MFA 验证码完成面板会话登录')
@@ -735,40 +744,67 @@ export struct HarmonySecurityVerificationPage {
         .fontColor($r('sys.color.font_primary'))
         .width('100%')
 
-      if (this.passkeys.length === 0) {
-        Text('暂无已注册通行密钥')
+      if (!this.passkeysSupported) {
+        Text('当前面板版本暂未提供 Passkey 管理接口')
           .fontSize(DesignTokens.fontBody)
           .fontColor($r('sys.color.font_secondary'))
           .width('100%')
       } else {
-        Column({ space: DesignTokens.spacingSm }) {
-          ForEach(
-            this.passkeys,
-            (item: HarmonyPasskeyItem): void => {
-              this.passkeyItemRow(item)
-            },
-            (item: HarmonyPasskeyItem, index: number): string =>
-              item.id.length > 0 ? `${item.id}-${item.name}-${item.lastUsedAt}` : `${item.name}-${index}`,
-          )
+        if (this.passkeyLoadError.length > 0) {
+          Row({ space: DesignTokens.spacingMd }) {
+            Text(this.passkeyLoadError)
+              .fontSize(DesignTokens.fontCaption)
+              .fontColor(semanticToneTextColor('negative', this.isDarkMode()))
+              .copyOption(CopyOptions.LocalDevice)
+              .layoutWeight(1)
+            Button(this.text('commonRetry'))
+              .height(48)
+              .constraintSize({ minWidth: 48 })
+              .buttonStyle(ButtonStyleMode.TEXTUAL)
+              .enabled(!this.passkeyBusy)
+              .onClick((): void => { this.loadPasskeyState(); })
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
         }
-        .width('100%')
+
+        if (this.passkeys.length === 0 && this.passkeyLoadError.length === 0) {
+          Text('暂无已注册通行密钥')
+            .fontSize(DesignTokens.fontBody)
+            .fontColor($r('sys.color.font_secondary'))
+            .width('100%')
+        } else if (this.passkeys.length > 0) {
+          Column({ space: DesignTokens.spacingSm }) {
+            ForEach(
+              this.passkeys,
+              (item: HarmonyPasskeyItem): void => {
+                this.passkeyItemRow(item)
+              },
+              (item: HarmonyPasskeyItem, index: number): string =>
+                item.id.length > 0 ? `${item.id}-${item.name}-${item.lastUsedAt}` : `${item.name}-${index}`,
+            )
+          }
+          .width('100%')
+        }
       }
 
-      Divider().color($r('sys.color.comp_divider'))
+      if (this.canRegisterPasskey) {
+        Divider().color($r('sys.color.comp_divider'))
 
-      TextInput({ text: this.newPasskeyName, placeholder: '输入新通行密钥名称' })
-        .height(48)
-        .width('100%')
-        .enabled(this.canRegisterPasskey && !this.passkeyBusy)
-        .accessibilityText('新通行密钥名称')
-        .onChange((value: string): void => { this.newPasskeyName = value; })
+        TextInput({ text: this.newPasskeyName, placeholder: '输入新通行密钥名称' })
+          .height(48)
+          .width('100%')
+          .enabled(!this.passkeyBusy)
+          .accessibilityText('新通行密钥名称')
+          .onChange((value: string): void => { this.newPasskeyName = value; })
 
-      Button('注册新通行密钥')
-        .width('100%')
-        .height(48)
-        .buttonStyle(ButtonStyleMode.EMPHASIZED)
-        .enabled(this.canRegisterPasskey && !this.passkeyBusy && this.newPasskeyName.trim().length > 0)
-        .onClick((): void => { this.registerPasskey(); })
+        Button('注册新通行密钥')
+          .width('100%')
+          .height(48)
+          .buttonStyle(ButtonStyleMode.EMPHASIZED)
+          .enabled(!this.passkeyBusy && this.newPasskeyName.trim().length > 0)
+          .onClick((): void => { this.registerPasskey(); })
+      }
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)

@@ -36,10 +36,24 @@ export struct HarmonyAgentExtensionsPage {
     return value === undefined || value === null ? '' : `${value}`;
   }
 
+  private isHermes(): boolean {
+    return this.agentType.toLowerCase().includes('hermes');
+  }
+
   private skillSources(): string[] {
-    return this.agentType === 'hermes-agent'
-      ? ['official', 'skills-sh', 'local-hub']
-      : ['clawhub-global', 'clawhub-cn', 'skillhub', 'local-hub'];
+    return this.isHermes()
+      ? ['official', 'skills-sh']
+      : ['clawhub-global', 'clawhub-cn', 'skillhub'];
+  }
+
+  private hasInstalledActions(item: Map<string, Object | null>): boolean {
+    if (this.pluginsMode) {
+      return true;
+    }
+    if (!this.isHermes()) {
+      return true;
+    }
+    return item.get('uninstallable') === true;
   }
 
   private async loadInstalled(): Promise<void> {
@@ -111,6 +125,9 @@ export struct HarmonyAgentExtensionsPage {
       args.set('taskID', taskId);
       args.set('pluginId', this.str(item, 'id'));
       args.set('operate', action);
+    } else if (action === 'uninstall') {
+      method = 'uninstallNativeAgentSkill';
+      args.set('name', this.str(item, 'name'));
     } else {
       method = 'toggleNativeAgentSkill';
       args.set('name', this.str(item, 'name'));
@@ -148,21 +165,26 @@ export struct HarmonyAgentExtensionsPage {
   @Builder
   private itemMenu(item: Map<string, Object | null>) {
     Menu() {
-      MenuItem({
-        content: this.text(this.pluginsMode
-          ? (item.get('enabled') === true ? 'cronjobsDisableAction' : 'commonEnable')
-          : (item.get('disabled') === true ? 'commonEnable' : 'cronjobsDisableAction')),
-      })
-        .onClick((): void => {
-          const isEnabled = this.pluginsMode ? item.get('enabled') === true : item.get('disabled') !== true;
-          this.confirmAction(item, isEnabled ? 'disable' : 'enable',
-            isEnabled ? 'cronjobsDisableAction' : 'commonEnable');
+      if (this.pluginsMode || !this.isHermes()) {
+        MenuItem({
+          content: this.text(this.pluginsMode
+            ? (item.get('enabled') === true ? 'cronjobsDisableAction' : 'commonEnable')
+            : (item.get('disabled') === true ? 'commonEnable' : 'cronjobsDisableAction')),
         })
+          .onClick((): void => {
+            const isEnabled = this.pluginsMode ? item.get('enabled') === true : item.get('disabled') !== true;
+            this.confirmAction(item, isEnabled ? 'disable' : 'enable',
+              isEnabled ? 'cronjobsDisableAction' : 'commonEnable');
+          })
+      }
       if (this.pluginsMode && item.get('origin') !== 'bundled') {
         MenuItem({ content: this.text('aiAgentPluginUpgrade') })
           .onClick((): void => { this.confirmAction(item, 'update', 'aiAgentPluginUpgrade'); })
         MenuItem({ content: this.text('aiAgentPluginUninstall') })
           .onClick((): void => { this.confirmAction(item, 'uninstall', 'aiAgentPluginUninstall'); })
+      } else if (!this.pluginsMode && this.isHermes() && item.get('uninstallable') === true) {
+        MenuItem({ content: this.text('aiAgentPluginUninstall') })
+          .onClick((): void => { this.confirmAction(item, 'uninstall', 'aiAgentSkillsUninstall'); })
       }
     }
   }
@@ -183,7 +205,7 @@ export struct HarmonyAgentExtensionsPage {
           .fontColor($r('sys.color.font_secondary'))
           .maxLines(2)
           .width('100%')
-        if (!fromMarket) {
+        if (!fromMarket && (this.pluginsMode || !this.isHermes())) {
           HarmonyStatusBadge({
             label: this.text(
               (this.pluginsMode ? item.get('enabled') === true : item.get('disabled') !== true)
@@ -204,7 +226,7 @@ export struct HarmonyAgentExtensionsPage {
           .height(48)
           .enabled(!this.loading)
           .onClick((): void => { this.confirmAction(item, 'install', 'aiAgentsInstall'); })
-      } else {
+      } else if (this.hasInstalledActions(item)) {
         Button() { SymbolGlyph($r('sys.symbol.more')).fontSize(22) }
           .width(48)
           .height(48)

@@ -99,6 +99,7 @@ export struct HarmonyNativeDestination {
       HarmonyAgentChannelsPage({
         agentId: Number(this.routeArguments.get('agentId') ?? 0),
         agentName: (this.routeArguments.get('agentName') as string | null) ?? '',
+        agentType: (this.routeArguments.get('agentType') as string | null) ?? '',
       })
     } else if (this.route === '/ai/agents/hermes-sessions') {
       HarmonyHermesSessionsPage({
