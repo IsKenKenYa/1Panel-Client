@@ -304,6 +304,7 @@ class _AiAgentsPageState extends State<AiAgentsPage> {
                                       MaterialPageRoute<void>(
                                         builder: (_) => AiAgentChannelsPage(
                                           agentId: agent.id!,
+                                          agentType: agent.agentType,
                                         ),
                                       ),
                                     ),

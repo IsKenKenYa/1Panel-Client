@@ -18,11 +18,16 @@ import 'package:uuid/uuid.dart';
 part 'ai_agent_channels_page_actions_part.dart';
 part 'ai_agent_channels_page_editors_part.dart';
 
-/// 智能体渠道配置页：六个渠道的开关、策略与机器人账号。
+/// 智能体渠道配置页：飞书、Telegram、Discord、企业微信、钉钉、QQ 机器人与微信渠道配置。
 class AiAgentChannelsPage extends StatefulWidget {
-  const AiAgentChannelsPage({required this.agentId, super.key});
+  const AiAgentChannelsPage({
+    required this.agentId,
+    this.agentType,
+    super.key,
+  });
 
   final int agentId;
+  final String? agentType;
 
   @override
   State<AiAgentChannelsPage> createState() => _AiAgentChannelsPageState();
@@ -46,14 +51,46 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
   AgentDingTalkConfig _dingtalk = const AgentDingTalkConfig();
   AgentQQBotConfig _qqbot = const AgentQQBotConfig();
   bool _weixinEnabled = false;
+  bool _weixinSupportsUnbind = false;
+  String? _weixinLoadError;
   Map<String, bool> _plugins = const <String, bool>{};
   bool _isLoading = true;
   String? _error;
+
+  String get _normalizedAgentType =>
+      (widget.agentType ?? '').trim().toLowerCase();
+
+  bool get _isHermesAgent => _normalizedAgentType.contains('hermes');
+
+  bool get _isOpenClawAgent => _normalizedAgentType == 'openclaw';
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  Future<({bool enabled, bool supportsUnbind, String? error})> _loadWeixinState(
+    AgentsProvider provider,
+  ) async {
+    // 1Panel 上游 GetWeixinConfig 仅支持 Hermes；OpenClaw 通过插件安装态与扫码登录接入。
+    if (_isOpenClawAgent) {
+      return (enabled: false, supportsUnbind: false, error: null);
+    }
+    try {
+      final enabled = await provider.fetchWeixinChannelEnabled(widget.agentId);
+      return (enabled: enabled, supportsUnbind: true, error: null);
+    } catch (error) {
+      if (_isHermesAgent) {
+        return (
+          enabled: false,
+          supportsUnbind: true,
+          error: ErrorMessageUtils.userFacingMessage(error),
+        );
+      }
+      // 未传入 agentType 时，OpenClaw 返回不支持不阻断其余渠道加载。
+      return (enabled: false, supportsUnbind: false, error: null);
+    }
   }
 
   Future<void> _load() async {
@@ -70,10 +107,12 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
         provider.fetchWecomConfig(widget.agentId),
         provider.fetchDingTalkConfig(widget.agentId),
         provider.fetchQQBotConfig(widget.agentId),
-        provider.fetchWeixinChannelEnabled(widget.agentId),
+        _loadWeixinState(provider),
         provider.fetchChannelPlugins(widget.agentId, _channelTypes),
       ]);
       if (!mounted) return;
+      final weixin = results[6]
+          as ({bool enabled, bool supportsUnbind, String? error});
       setState(() {
         _feishu = results[0] as AgentFeishuConfig;
         _telegram = results[1] as AgentTelegramConfig;
@@ -81,7 +120,9 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
         _wecom = results[3] as AgentWecomConfig;
         _dingtalk = results[4] as AgentDingTalkConfig;
         _qqbot = results[5] as AgentQQBotConfig;
-        _weixinEnabled = results[6] as bool;
+        _weixinEnabled = weixin.enabled;
+        _weixinSupportsUnbind = weixin.supportsUnbind;
+        _weixinLoadError = weixin.error;
         _plugins = results[7] as Map<String, bool>;
         _isLoading = false;
       });
@@ -249,14 +290,19 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
                 ),
                 title: l10n.aiAgentChannelsWeixin,
                 subtitle: Text(
-                  _weixinEnabled
-                      ? l10n.aiAgentChannelsEnabled
-                      : l10n.aiAgentChannelsDisabled,
+                  _weixinLoadError ??
+                      (_weixinSupportsUnbind
+                          ? (_weixinEnabled
+                              ? l10n.aiAgentChannelsEnabled
+                              : l10n.aiAgentChannelsDisabled)
+                          : ((_plugins['weixin'] ?? false)
+                              ? l10n.aiAgentChannelsWeixinLogin
+                              : l10n.aiAgentChannelsInstallPlugin)),
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (!(_plugins['weixin'] ?? true))
+                    if (!_isHermesAgent && !(_plugins['weixin'] ?? true))
                       IconButton(
                         icon: const Icon(Icons.download_outlined),
                         tooltip: l10n.aiAgentChannelsInstallPlugin,
@@ -268,11 +314,12 @@ class _AiAgentChannelsPageState extends State<AiAgentChannelsPage> {
                         tooltip: l10n.aiAgentChannelsWeixinLogin,
                         onPressed: _loginWeixin,
                       ),
-                      IconButton(
-                        icon: Icon(Icons.link_off, color: scheme.error),
-                        tooltip: l10n.aiAgentChannelsWeixinUnbind,
-                        onPressed: _weixinEnabled ? _unbindWeixin : null,
-                      ),
+                      if (_weixinSupportsUnbind)
+                        IconButton(
+                          icon: Icon(Icons.link_off, color: scheme.error),
+                          tooltip: l10n.aiAgentChannelsWeixinUnbind,
+                          onPressed: _weixinEnabled ? _unbindWeixin : null,
+                        ),
                     ],
                   ],
                 ),

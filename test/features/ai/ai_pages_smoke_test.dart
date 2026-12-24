@@ -23,6 +23,9 @@ import 'package:onepanel_client/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 class _FakeAgentsRepository extends AgentsRepository {
+  _FakeAgentsRepository({this.weixinError});
+
+  final Object? weixinError;
   @override
   Future<List<ProviderInfo>> getAgentProviders() async =>
       const <ProviderInfo>[];
@@ -87,7 +90,12 @@ class _FakeAgentsRepository extends AgentsRepository {
       const AgentQQBotConfig();
 
   @override
-  Future<bool> getWeixinChannelEnabled(int agentId) async => false;
+  Future<bool> getWeixinChannelEnabled(int agentId) async {
+    if (weixinError != null) {
+      throw weixinError!;
+    }
+    return false;
+  }
 
   @override
   Future<bool> checkAgentPlugin(int agentId, String type) async => true;
@@ -211,6 +219,23 @@ void main() {
     expect(find.byType(AiAgentChannelsPage), findsOneWidget);
     expect(find.textContaining('Feishu'), findsOneWidget);
     expect(find.textContaining('Telegram'), findsOneWidget);
+  });
+
+  testWidgets('OpenClaw 智能体渠道页在微信接口不支持时仍正常呈现全部渠道', (tester) async {
+    final repo = _FakeAgentsRepository(
+      weixinError: StateError('openclaw does not support'),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        const AiAgentChannelsPage(agentId: 2, agentType: 'openclaw'),
+        agentsProvider: AgentsProvider(repository: repo),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Feishu'), findsOneWidget);
+    expect(find.textContaining('Telegram'), findsOneWidget);
+    expect(find.textContaining('openclaw does not support'), findsNothing);
   });
 
   testWidgets('Hermes 会话页呈现会话列表', (tester) async {
