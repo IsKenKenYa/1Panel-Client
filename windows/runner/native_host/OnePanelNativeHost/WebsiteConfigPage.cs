@@ -10,7 +10,7 @@ namespace OnePanelNativeHost;
 /// B1 网站配置中心壳（独立子页面，非 ModulePageBase，不经 Frame 导航栈）。
 /// 语义对照上游 frontend/src/views/website/website/config/basic/index.vue 的
 /// 左侧 Tab 布局（九项），桌面端适配为顶部返回行 + 横向 Tab 列表 + 内容区。
-/// 本批仅接入 HTTPS 与域名两个 Tab；其余 Tab 显示「后续批次提供」占位 InfoBar。
+/// 全部九个 Tab 均已接入真实配置页面（HTTPS、域名、反向代理、重定向、伪静态、CORS、防盗链、Basic Auth 与日志）。
 /// 同一实例可跨网站复用（MainWindow.OpenWebsiteConfig 持有），切换网站时
 /// 通过 <see cref="Initialize"/> 重建布局并回到首个 Tab。
 /// </summary>

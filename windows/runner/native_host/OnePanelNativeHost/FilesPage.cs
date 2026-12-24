@@ -917,7 +917,11 @@ public sealed class FilesPage : ModulePageBase
     {
         if (_listView?.SelectedItem is not Grid grid) return;
         if (grid.Tag is not FileEntry file) return;
-        if (!file.IsDir) return;
+        if (!file.IsDir)
+        {
+            (App.MainWindow as MainWindow)?.OpenFileEditor(ResolvePath(file), file.Name);
+            return;
+        }
 
         SetState(PageState.Loading);
         await LoadFilesAsync(ResolvePath(file));

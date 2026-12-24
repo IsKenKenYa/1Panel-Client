@@ -27,6 +27,7 @@ public sealed class AIPage : ModulePageBase
     // Connection card state: null until the discovery payload arrives; the
     // card falls back to a neutral "--" placeholder while unknown.
     private OllamaContextEntry? _connection;
+    private NativeOllamaBindingDto? _ollamaBinding;
     private StackPanel? _connectionCardBody;
     private InfoBar? _bindInfoBar;
 
@@ -253,6 +254,17 @@ public sealed class AIPage : ModulePageBase
             // 同上：切走后不再渲染连接卡（渲染目标属于已丢弃的旧内容树）。
             if (_selectedTab != 0) return;
             _connection = result == null ? null : ParseOllamaContext(result.Value);
+            _ollamaBinding = null;
+
+            if (_connection is { Found: true, HasAppInstallId: true } &&
+                _connection.AppInstallId > 0 &&
+                _connection.AppInstallId <= int.MaxValue)
+            {
+                var bindingRaw = await WindowsBridge.GetNativeOllamaBindingAsync((int)_connection.AppInstallId);
+                if (_selectedTab != 0) return;
+                _ollamaBinding = ParseOllamaBindingSafe(bindingRaw);
+            }
+
             RenderConnectionCard();
         }
         finally
@@ -463,14 +475,38 @@ public sealed class AIPage : ModulePageBase
         var bag = new Grid();
         bag.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         bag.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        bag.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        bag.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        bag.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        AddConnectionRow(bag, 0, L10n.T("aiAppInstallIdLabel", "App Install ID"),
+        AddConnectionRow(bag, L10n.T("aiAppInstallIdLabel", "App Install ID"),
             context.HasAppInstallId ? context.AppInstallId.ToString(CultureInfo.InvariantCulture) : "");
-        AddConnectionRow(bag, 1, L10n.T("commonName", "Name"), context.Name);
-        AddConnectionRow(bag, 2, L10n.T("commonStatus", "Status"), context.Status);
+        AddConnectionRow(bag, L10n.T("commonName", "Name"), context.Name);
+        AddConnectionRow(bag, L10n.T("commonStatus", "Status"), context.Status);
+
+        if (_ollamaBinding != null)
+        {
+            if (!string.IsNullOrWhiteSpace(_ollamaBinding.Domain))
+            {
+                AddConnectionRow(bag, L10n.T("aiTabDomain", "Domain"), _ollamaBinding.Domain, selectable: true);
+            }
+            if (!string.IsNullOrWhiteSpace(_ollamaBinding.ConnUrl))
+            {
+                AddConnectionRow(bag, L10n.T("aiConnUrl", "Connection URL"), _ollamaBinding.ConnUrl, selectable: true);
+            }
+            if (!string.IsNullOrWhiteSpace(_ollamaBinding.AllowIps))
+            {
+                AddConnectionRow(bag, L10n.T("aiIpAllowListLabel", "Allow IP List"), _ollamaBinding.AllowIps);
+            }
+            if (_ollamaBinding.SslId is int sslId && sslId > 0)
+            {
+                AddConnectionRow(bag, L10n.T("aiSslIdOptionalLabel", "SSL ID"),
+                    sslId.ToString(CultureInfo.InvariantCulture));
+            }
+            if (_ollamaBinding.WebsiteId is int websiteId && websiteId > 0)
+            {
+                AddConnectionRow(bag, L10n.T("aiWebsiteIdOptionalLabel", "Website ID"),
+                    websiteId.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+
         body.Children.Add(bag);
 
         if (context.Candidates.Count > 1)
@@ -484,12 +520,10 @@ public sealed class AIPage : ModulePageBase
             });
         }
 
-        // Result placeholder for this batch: no read handler exists for the
-        // current binding yet, so a successful bind only surfaces this hint.
         _bindInfoBar = new InfoBar
         {
             Severity = InfoBarSeverity.Success,
-            Message = L10n.T("hostAiDomainBoundHint", "Domain bound. Refresh to see connection details."),
+            Message = L10n.T("aiOperationSuccess", "Operation successful"),
             IsClosable = true,
             IsOpen = false,
         };
@@ -505,8 +539,11 @@ public sealed class AIPage : ModulePageBase
 
     /// <summary>Places one label+value row into the connection details grid,
     /// matching the dashboard InfoBag look ("--" for missing data).</summary>
-    private static void AddConnectionRow(Grid bag, int row, string label, string value)
+    private static void AddConnectionRow(Grid bag, string label, string value, bool selectable = false)
     {
+        var row = bag.RowDefinitions.Count;
+        bag.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
         var labelBlock = new TextBlock
         {
             Text = label,
@@ -527,6 +564,7 @@ public sealed class AIPage : ModulePageBase
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(0, 0, 0, 8),
+            IsTextSelectionEnabled = selectable,
         };
         Grid.SetRow(valueBlock, row);
         Grid.SetColumn(valueBlock, 1);
@@ -555,13 +593,35 @@ public sealed class AIPage : ModulePageBase
     private async System.Threading.Tasks.Task ShowBindDomainDialogAsync()
     {
         var context = _connection;
-        if (_isBusy || context == null || !context.Found || !context.HasAppInstallId) return;
+        if (_isBusy || XamlRoot == null || context == null || !context.Found || !context.HasAppInstallId ||
+            context.AppInstallId <= 0 || context.AppInstallId > int.MaxValue)
+        {
+            return;
+        }
         _isBusy = true;
 
         try
         {
-            string? pendingDomain = null;
-            string? pendingIpList = null;
+            // 打开对话框前实时回读当前绑定状态，确保预填最新 Domain / AllowIps / SslId / WebsiteId。
+            var latestRaw = await WindowsBridge.GetNativeOllamaBindingAsync((int)context.AppInstallId);
+            if (_selectedTab != 0) return;
+            var latestBinding = ParseOllamaBindingSafe(latestRaw);
+            if (latestBinding != null)
+            {
+                _ollamaBinding = latestBinding;
+                RenderConnectionCard();
+            }
+
+            var currentBinding = _ollamaBinding;
+            var existingWebsiteId = currentBinding?.WebsiteId is int wid && wid > 0
+                ? wid
+                : (int?)null;
+
+            string? pendingDomain = currentBinding?.Domain ?? "";
+            string? pendingIpList = currentBinding?.AllowIps ?? "";
+            string? pendingSslId = currentBinding?.SslId is int sid && sid > 0
+                ? sid.ToString(CultureInfo.InvariantCulture)
+                : "";
             string? pendingError = null;
 
             while (true)
@@ -571,12 +631,23 @@ public sealed class AIPage : ModulePageBase
                     Header = L10n.T("aiTabDomain", "Domain"),
                     PlaceholderText = "ai.example.com",
                     Text = pendingDomain ?? "",
+                    IsReadOnly = existingWebsiteId.HasValue,
                 };
 
                 var ipListBox = new TextBox
                 {
-                    Header = L10n.T("hostAiIpAllowlistLabel", "IP allowlist (optional, comma-separated)"),
+                    Header = L10n.T("hostAiIpAllowlistLabel", "IP allowlist (optional, one per line)"),
+                    AcceptsReturn = true,
+                    TextWrapping = TextWrapping.Wrap,
+                    MinHeight = 72,
                     Text = pendingIpList ?? "",
+                };
+
+                var sslIdBox = new TextBox
+                {
+                    Header = L10n.T("aiSslIdOptionalLabel", "SSL ID (optional)"),
+                    PlaceholderText = "0",
+                    Text = pendingSslId ?? "",
                 };
 
                 var errorText = new TextBlock
@@ -589,10 +660,33 @@ public sealed class AIPage : ModulePageBase
 
                 // Any edit clears the pending inline validation error.
                 domainBox.TextChanged += (s, e) => SetFormError(errorText, null);
+                sslIdBox.TextChanged += (s, e) => SetFormError(errorText, null);
 
                 var form = new StackPanel { Orientation = Orientation.Vertical, Spacing = 12 };
+                var currentConnUrl = currentBinding?.ConnUrl;
+                if (!string.IsNullOrWhiteSpace(currentConnUrl) || existingWebsiteId.HasValue)
+                {
+                    var summaryParts = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(currentConnUrl))
+                    {
+                        summaryParts.Add($"{L10n.T("aiConnUrl", "Connection URL")}: {currentConnUrl}");
+                    }
+                    if (existingWebsiteId.HasValue)
+                    {
+                        summaryParts.Add($"{L10n.T("aiWebsiteIdOptionalLabel", "Website ID")}: #{existingWebsiteId.Value}");
+                    }
+                    form.Children.Add(new TextBlock
+                    {
+                        Text = string.Join("\n", summaryParts),
+                        FontSize = 12,
+                        TextWrapping = TextWrapping.Wrap,
+                        IsTextSelectionEnabled = true,
+                        Foreground = TryGetThemeBrush("TextFillColorSecondaryBrush", Microsoft.UI.Colors.Gray),
+                    });
+                }
                 form.Children.Add(domainBox);
                 form.Children.Add(ipListBox);
+                form.Children.Add(sslIdBox);
                 form.Children.Add(errorText);
 
                 var dialog = new ContentDialog
@@ -609,13 +703,19 @@ public sealed class AIPage : ModulePageBase
                 {
                     if (args.Result != ContentDialogResult.Primary) return;
 
-                    // Inline validation: on an empty domain cancel the close
-                    // so the dialog stays open and the error shows next to
-                    // the field.
+                    // Inline validation: on an empty domain or invalid SSL ID cancel the close
+                    // so the dialog stays open and the error shows next to the field.
                     if (string.IsNullOrWhiteSpace(domainBox.Text))
                     {
                         args.Cancel = true;
                         SetFormError(errorText, L10n.T("websitesDomainValidationRequired", "Domain is required."));
+                        return;
+                    }
+
+                    if (!TryParseOptionalSslId(sslIdBox.Text, out _))
+                    {
+                        args.Cancel = true;
+                        SetFormError(errorText, L10n.T("commonErrorBadRequest", "SSL ID must be a non-negative integer."));
                     }
                 };
 
@@ -629,31 +729,47 @@ public sealed class AIPage : ModulePageBase
                 if (result != ContentDialogResult.Primary) return; // Cancelled.
 
                 var domain = domainBox.Text.Trim();
-                var ipList = string.IsNullOrWhiteSpace(ipListBox.Text) ? null : ipListBox.Text;
+                var ipList = NormalizeAllowIpList(ipListBox.Text);
+                TryParseOptionalSslId(sslIdBox.Text, out var sslId);
                 pendingDomain = domainBox.Text;
                 pendingIpList = ipListBox.Text;
+                pendingSslId = sslIdBox.Text;
 
                 // Overwriting write: require an explicit second confirmation
                 // naming the target instance before touching the bridge.
+                var confirmMessage = existingWebsiteId.HasValue
+                    ? $"Update IP allowlist and SSL settings for Ollama instance #{context.AppInstallId} (Website #{existingWebsiteId.Value}, {domain})?"
+                    : $"Bind \"{domain}\" to Ollama instance #{context.AppInstallId}?\nThe existing domain binding will be overwritten.";
                 var confirmed = await ConfirmDialog.ShowAsync(
                     XamlRoot,
                     L10n.T("aiBindDomain", "Bind Domain"),
-                    $"Bind \"{domain}\" to Ollama instance #{context.AppInstallId}?\nThe existing domain binding will be overwritten.",
+                    confirmMessage,
                     L10n.T("firewallBindAction", "Bind"),
                     L10n.T("commonCancel", "Cancel"),
                     isDestructive: false);
 
                 if (!confirmed) continue; // Back to the form; input carried over.
 
-                var success = await WindowsBridge.BindAIDomainAsync(context.AppInstallId, domain, ipList);
-                if (success)
+                var saveError = await SaveOllamaBindingAsync(
+                    context.AppInstallId,
+                    domain,
+                    ipList,
+                    sslId,
+                    existingWebsiteId);
+                if (saveError == null)
                 {
-                    ShowBindSuccessInfo();
+                    var refreshedRaw = await WindowsBridge.GetNativeOllamaBindingAsync((int)context.AppInstallId);
+                    if (_selectedTab == 0)
+                    {
+                        _ollamaBinding = ParseOllamaBindingSafe(refreshedRaw) ?? _ollamaBinding;
+                        RenderConnectionCard();
+                        ShowBindSuccessInfo();
+                    }
                     return;
                 }
 
-                _errorToast.Show(L10n.T("hostAiBindDomainFailed", "Failed to bind domain."));
-                pendingError = L10n.T("hostAiBindFailedRetry", "Bind failed. Adjust the input and try again.");
+                _errorToast.Show(saveError);
+                pendingError = saveError;
                 // Loop reopens the form so the failure stays editable.
             }
         }
@@ -661,6 +777,102 @@ public sealed class AIPage : ModulePageBase
         {
             _isBusy = false;
         }
+    }
+
+    private static NativeOllamaBindingDto? ParseOllamaBindingSafe(JsonElement? raw)
+    {
+        if (raw is not JsonElement el || el.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+        if (el.TryGetProperty("success", out var okProp) && okProp.ValueKind == JsonValueKind.False)
+        {
+            return null;
+        }
+        return WindowsBridge.ParseNativeOllamaBinding(el);
+    }
+
+    private static string? NormalizeAllowIpList(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return null;
+        }
+        var lines = raw
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace('\r', '\n')
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var cleaned = new List<string>();
+        foreach (var line in lines)
+        {
+            var trimmed = line.Trim();
+            if (!string.IsNullOrEmpty(trimmed))
+            {
+                cleaned.Add(trimmed);
+            }
+        }
+        return cleaned.Count == 0 ? null : string.Join("\n", cleaned);
+    }
+
+    private static bool TryParseOptionalSslId(string? raw, out int? sslId)
+    {
+        var trimmed = raw?.Trim() ?? "";
+        if (trimmed.Length == 0)
+        {
+            sslId = null;
+            return true;
+        }
+        if (!int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) || parsed < 0)
+        {
+            sslId = null;
+            return false;
+        }
+        sslId = parsed > 0 ? parsed : null;
+        return true;
+    }
+
+    /// <summary>
+    /// 存在 SslId 或已绑定 WebsiteId 时调用 saveNativeOllamaBinding 以完整透传 sslID 与
+    /// websiteID（服务端自动分流 bindDomain / updateBindDomain）；否则沿用 BindAIDomainAsync。
+    /// </summary>
+    private static async System.Threading.Tasks.Task<string?> SaveOllamaBindingAsync(
+        long appInstallId,
+        string domain,
+        string? ipList,
+        int? sslId,
+        int? websiteId)
+    {
+        if (sslId.HasValue || websiteId.HasValue)
+        {
+            var args = new Dictionary<string, object?>
+            {
+                ["appInstallID"] = (int)appInstallId,
+                ["domain"] = domain,
+            };
+            if (!string.IsNullOrWhiteSpace(ipList))
+            {
+                args["ipList"] = ipList;
+            }
+            if (sslId.HasValue)
+            {
+                args["sslID"] = sslId.Value;
+            }
+            if (websiteId.HasValue)
+            {
+                args["websiteID"] = websiteId.Value;
+            }
+
+            var rawJson = await WindowsBridge.InvokeAsync("saveNativeOllamaBinding", args);
+            if (string.IsNullOrWhiteSpace(rawJson))
+            {
+                return L10n.T("hostAiBindDomainFailed", "Failed to bind domain.");
+            }
+            using var doc = JsonDocument.Parse(rawJson);
+            return WindowsBridge.ErrorTextOf(doc.RootElement);
+        }
+
+        var success = await WindowsBridge.BindAIDomainAsync(appInstallId, domain, ipList);
+        return success ? null : L10n.T("hostAiBindDomainFailed", "Failed to bind domain.");
     }
 
     private FrameworkElement CreateModelItem(AIModelEntry model)

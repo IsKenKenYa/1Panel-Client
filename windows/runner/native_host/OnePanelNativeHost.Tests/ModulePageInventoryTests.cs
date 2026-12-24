@@ -51,6 +51,7 @@ public class ModulePageInventoryTests
             typeof(SettingsFeedbackPage),
             typeof(SettingsLegalPage),
             typeof(SettingsPage),
+            typeof(SettingsSdkDisclosurePage),
             typeof(SettingsStoragePage),
             typeof(TerminalPage),
             typeof(ToolboxPage),
@@ -60,7 +61,7 @@ public class ModulePageInventoryTests
             typeof(WebsitesPage),
         };
 
-        Assert.Equal(42, pageTypes.Length);
+        Assert.Equal(43, pageTypes.Length);
         foreach (var pageType in pageTypes)
         {
             Assert.False(string.IsNullOrEmpty(pageType.FullName), "页面类型名字为空");

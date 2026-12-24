@@ -343,13 +343,14 @@ public sealed partial class MainWindow : Window
     /// <summary>返回设置主页面。</summary>
     public void NavigateBackToSettings() => ShowPage("Settings");
 
-    /// <summary>打开设置子视图（about / legal / storage / feedback）。</summary>
+    /// <summary>打开设置子视图（about / legal / sdkDisclosure / storage / feedback / apiProbe）。</summary>
     public void OpenSettingsSubview(string subview)
     {
         Page page = subview switch
         {
             "about" => new SettingsAboutPage(),
             "legal" => new SettingsLegalPage(),
+            "sdkDisclosure" => new SettingsSdkDisclosurePage(),
             "storage" => new SettingsStoragePage(),
             "feedback" => new SettingsFeedbackPage(),
             "apiProbe" => new SettingsApiProbePage(),
@@ -366,7 +367,7 @@ public sealed partial class MainWindow : Window
     {
         if (ContentFrame.Content is WebsiteConfigPage or WebsiteDnsRecordsPage) NavigateBackToWebsites();
         else if (ContentFrame.Content is FileEditorPage or FileSecondaryPage) NavigateBackToFiles();
-        else if (ContentFrame.Content is SettingsAboutPage or SettingsLegalPage or SettingsStoragePage or SettingsFeedbackPage or SettingsApiProbePage)
+        else if (ContentFrame.Content is SettingsAboutPage or SettingsLegalPage or SettingsSdkDisclosurePage or SettingsStoragePage or SettingsFeedbackPage or SettingsApiProbePage)
             NavigateBackToSettings();
     }
 }

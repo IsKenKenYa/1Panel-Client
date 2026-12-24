@@ -110,10 +110,10 @@ public sealed class SettingsLegalPage : ModulePageBase
         backBtn.Click += (_, _) => (App.MainWindow as MainWindow)?.NavigateBackToSettings();
         stack.Children.Add(backBtn);
 
+        var docsCard = DesignTokensHelper.CreateSectionCard(
+            L10n.T("settingsLegalDocuments", "Legal Documents"), out var body, moduleBrushKey: "KenPanelModuleSettingsBrush");
         if (docsTask.Result.HasValue && docsTask.Result.Value.ValueKind == JsonValueKind.Array)
         {
-            var docsCard = DesignTokensHelper.CreateSectionCard(
-                L10n.T("settingsLegalDocuments", "Legal Documents"), out var body, moduleBrushKey: "KenPanelModuleSettingsBrush");
             foreach (var doc in docsTask.Result.Value.EnumerateArray())
             {
                 var id = SettingsJson.GetString(doc, "id");
@@ -122,8 +122,16 @@ public sealed class SettingsLegalPage : ModulePageBase
                 btn.Click += async (_, _) => await WindowsBridge.OpenLegalDocumentAsync(id);
                 body.Children.Add(btn);
             }
-            stack.Children.Add(docsCard);
         }
+
+        var sdkBtn = new Button
+        {
+            Content = L10n.T("settingsMainlandSdkDisclosureTitle", "Mainland China SDK Disclosure"),
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        sdkBtn.Click += (_, _) => (App.MainWindow as MainWindow)?.OpenSettingsSubview("sdkDisclosure");
+        body.Children.Add(sdkBtn);
+        stack.Children.Add(docsCard);
 
         if (pkgsTask.Result.HasValue && pkgsTask.Result.Value.ValueKind == JsonValueKind.Array)
         {

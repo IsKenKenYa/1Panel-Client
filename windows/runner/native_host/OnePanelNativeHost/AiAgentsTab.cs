@@ -349,36 +349,102 @@ public static class AiAgentsTab
             var overviewButton = AgentsTabSmallButton(L10n.T("aiAgentsOverview", "Overview"), "\uE80F");
             overviewButton.Click += (s, e) => _ = LoadOverviewAsync(entry);
 
+            var channelsButton = AgentsTabSmallButton(L10n.T("aiAgentsChannels", "Channels"), "\uE8BD");
+            channelsButton.Click += (s, e) => _ = OpenSubpageAsync(entry,
+                (xamlRoot, agentId) => AiAgentSubpagesDialog.ShowChannelsAsync(xamlRoot, agentId, entry.Name));
+
             var deleteButton = AgentsTabSmallButton(L10n.T("commonDelete", "Delete"), "\uE74D");
             deleteButton.Click += (s, e) => _ = DeleteAsync(entry);
 
-            var row = new Grid { ColumnSpacing = 8 };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var headerRow = new Grid { ColumnSpacing = 8 };
+            headerRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            headerRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            headerRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var statusChip = AgentsTabStatusChip(entry.Status, entry.Message);
             Grid.SetColumn(infoPanel, 0);
             Grid.SetColumn(typePill, 1);
             Grid.SetColumn(statusChip, 2);
-            Grid.SetColumn(overviewButton, 3);
-            Grid.SetColumn(deleteButton, 4);
-            row.Children.Add(infoPanel);
-            row.Children.Add(typePill);
-            row.Children.Add(statusChip);
-            row.Children.Add(overviewButton);
-            row.Children.Add(deleteButton);
+            headerRow.Children.Add(infoPanel);
+            headerRow.Children.Add(typePill);
+            headerRow.Children.Add(statusChip);
+
+            var actionBar = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+            };
+            actionBar.Children.Add(overviewButton);
+            actionBar.Children.Add(channelsButton);
+
+            if (AgentsTabSupportsPlugins(entry.AgentType))
+            {
+                var pluginsButton = AgentsTabSmallButton(L10n.T("aiAgentPluginsTitle", "Plugins"), "\uEA86");
+                pluginsButton.Click += (s, e) => _ = OpenSubpageAsync(entry,
+                    (xamlRoot, agentId) => AiAgentSubpagesDialog.ShowExtensionsAsync(
+                        xamlRoot, agentId, entry.Name, entry.AgentType, pluginsMode: true));
+                actionBar.Children.Add(pluginsButton);
+            }
+
+            if (AgentsTabSupportsSkills(entry.AgentType))
+            {
+                var skillsButton = AgentsTabSmallButton(L10n.T("aiAgentsSkills", "Skills"), "\uE945");
+                skillsButton.Click += (s, e) => _ = OpenSubpageAsync(entry,
+                    (xamlRoot, agentId) => AiAgentSubpagesDialog.ShowExtensionsAsync(
+                        xamlRoot, agentId, entry.Name, entry.AgentType, pluginsMode: false));
+                actionBar.Children.Add(skillsButton);
+            }
+
+            if (AgentsTabSupportsHermesSessions(entry.AgentType))
+            {
+                var sessionsButton = AgentsTabSmallButton(L10n.T("aiHermesSessionsTitle", "Sessions"), "\uE8F2");
+                sessionsButton.Click += (s, e) => _ = OpenSubpageAsync(entry,
+                    (xamlRoot, agentId) => AiAgentSubpagesDialog.ShowHermesSessionsAsync(
+                        xamlRoot, agentId, entry.Name));
+                actionBar.Children.Add(sessionsButton);
+            }
+
+            actionBar.Children.Add(deleteButton);
+
+            var actionScroll = new ScrollViewer
+            {
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollMode = ScrollMode.Enabled,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = actionBar,
+            };
+
+            var cardBody = new StackPanel
+            {
+                Orientation = Orientation.Vertical,
+                Spacing = 8,
+            };
+            cardBody.Children.Add(headerRow);
+            cardBody.Children.Add(actionScroll);
 
             return new Border
             {
-                Padding = new Thickness(10, 6, 10, 6),
+                Padding = new Thickness(10, 8, 10, 8),
                 CornerRadius = new CornerRadius(6),
                 BorderBrush = AgentsTabThemeBrush("CardStrokeColorDefaultBrush", Colors.Gray),
                 BorderThickness = new Thickness(1),
                 Background = AgentsTabSubtleFill(),
-                Child = row,
+                Child = cardBody,
             };
+        }
+
+        // ── 二级子页对话框入口（复用 busyGuard 防止并发弹出多个 ContentDialog） ──
+        async Task OpenSubpageAsync(AgentsTabAgentEntry entry, Func<XamlRoot, int, Task> showDialog)
+        {
+            if (busyGuard || root.XamlRoot == null || entry.Id <= 0 || entry.Id > int.MaxValue) return;
+            busyGuard = true;
+            try
+            {
+                await showDialog(root.XamlRoot, (int)entry.Id);
+            }
+            finally
+            {
+                busyGuard = false;
+            }
         }
 
         // ── Overview (upstream OverviewDrawer snapshot InfoBag) ─────────
@@ -612,6 +678,21 @@ public static class AiAgentsTab
             "" => "--",
             _ => agentType,
         };
+    }
+
+    private static bool AgentsTabSupportsPlugins(string agentType)
+    {
+        return agentType.Equals("openclaw", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool AgentsTabSupportsSkills(string agentType)
+    {
+        return !string.IsNullOrWhiteSpace(agentType);
+    }
+
+    private static bool AgentsTabSupportsHermesSessions(string agentType)
+    {
+        return agentType.Contains("hermes", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Transparent card with a CardStroke border and rounded

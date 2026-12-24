@@ -297,8 +297,17 @@ public sealed class SettingsPage : ModulePageBase
         AddSubviewButton(buttons, L10n.T("settingsFeedback", "Feedback & Logs"), "feedback");
         AddSubviewButton(buttons, L10n.T("settingsApiProbe", "API Probe"), "apiProbe");
         AddSubviewButton(buttons, L10n.T("settingsLegal", "Legal & Licenses"), "legal");
+        AddSubviewButton(buttons, L10n.T("settingsMainlandSdkDisclosureTitle", "Mainland China SDK Disclosure"), "sdkDisclosure");
         AddSubviewButton(buttons, L10n.T("settingsAbout", "About"), "about");
-        body.Children.Add(buttons);
+        var buttonsScroll = new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollMode = ScrollMode.Enabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollMode = ScrollMode.Disabled,
+            Content = buttons,
+        };
+        body.Children.Add(buttonsScroll);
         rootPanel.Children.Add(card);
     }
 
