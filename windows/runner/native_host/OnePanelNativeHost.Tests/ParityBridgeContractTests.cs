@@ -194,6 +194,8 @@ public class ParityBridgeContractTests
           "userName": "admin",
           "mfaEnabled": true,
           "mfaInterval": 30,
+          "passkeysSupported": true,
+          "passkeyLoadError": "list failed",
           "passkeys": [
             {
               "id": 9001,
@@ -238,6 +240,8 @@ public class ParityBridgeContractTests
         Assert.Equal("admin", dto.UserName);
         Assert.True(dto.MfaEnabled);
         Assert.Equal(30, dto.MfaInterval);
+        Assert.True(dto.PasskeysSupported);
+        Assert.Equal("list failed", dto.PasskeyLoadError);
 
         Assert.Equal(2, dto.Passkeys.Count);
         Assert.Equal("9001", dto.Passkeys[0].Id);
@@ -256,6 +260,7 @@ public class ParityBridgeContractTests
           "mfaPendingSessionId": "mfa-sess-alpha",
           "mfaInterval": "60",
           "passkeyLoginAvailable": true,
+          "passkeysSupported": false,
           "passkeys": []
         }
         """;
@@ -267,6 +272,8 @@ public class ParityBridgeContractTests
         Assert.Equal("mfa-sess-alpha", stringDto.MfaPendingSessionId);
         Assert.Equal(60, stringDto.MfaInterval);
         Assert.True(stringDto.PasskeyLoginAvailable);
+        Assert.False(stringDto.PasskeysSupported);
+        Assert.Equal("", stringDto.PasskeyLoadError);
         Assert.Empty(stringDto.Passkeys);
     }
 
@@ -299,6 +306,8 @@ public class ParityBridgeContractTests
         Assert.Equal("", dto.UserName);
         Assert.False(dto.MfaEnabled);
         Assert.Equal(0, dto.MfaInterval);
+        Assert.True(dto.PasskeysSupported);
+        Assert.Equal("", dto.PasskeyLoadError);
         Assert.Empty(dto.Passkeys);
     }
 
@@ -413,12 +422,26 @@ public class ParityBridgeContractTests
     // ── AI 智能体子页（渠道、插件、技能、Hermes 会话） ──────────────────────
 
     [Fact]
+    public void BuildNativeAgentChannelsArgs_includes_optional_agentType()
+    {
+        var withoutType = WindowsBridge.BuildNativeAgentChannelsArgs(7);
+        var single = Assert.Single(withoutType);
+        Assert.Equal("agentId", single.Key);
+        Assert.Equal(7, single.Value);
+
+        var withType = WindowsBridge.BuildNativeAgentChannelsArgs(7, " openclaw ");
+        Assert.Equal(2, withType.Count);
+        Assert.Equal(7, withType["agentId"]);
+        Assert.Equal("openclaw", withType["agentType"]);
+    }
+
+    [Fact]
     public void ParseNativeAgentChannels_supports_plain_array_items_wrapper_and_skips_missing_type()
     {
         const string plainArrayJson = """
         [
           { "type": "telegram", "enabled": true, "dmPolicy": "pairing", "accountId": "bot-main" },
-          { "type": "discord", "enabled": false, "dmPolicy": "allowlist", "accountId": 42 },
+          { "type": "discord", "enabled": false, "dmPolicy": "allowlist", "accountId": 42, "unavailable": true, "error": "upstream timeout" },
           { "enabled": true, "dmPolicy": "open", "accountId": "missing-type" },
           { "type": "", "enabled": true, "dmPolicy": "open", "accountId": "blank-type" },
           123
@@ -432,11 +455,15 @@ public class ParityBridgeContractTests
         Assert.True(plainItems[0].Enabled);
         Assert.Equal("pairing", plainItems[0].DmPolicy);
         Assert.Equal("bot-main", plainItems[0].AccountId);
+        Assert.False(plainItems[0].Unavailable);
+        Assert.Equal("", plainItems[0].Error);
 
         Assert.Equal("discord", plainItems[1].Type);
         Assert.False(plainItems[1].Enabled);
         Assert.Equal("allowlist", plainItems[1].DmPolicy);
         Assert.Equal("42", plainItems[1].AccountId);
+        Assert.True(plainItems[1].Unavailable);
+        Assert.Equal("upstream timeout", plainItems[1].Error);
 
         const string wrappedJson = """
         {
@@ -682,7 +709,8 @@ public class ParityBridgeContractTests
             "id": "sk-1",
             "name": "Skill One",
             "slug": "skill-one",
-            "disabled": true
+            "disabled": true,
+            "uninstallable": true
           },
           {
             "slug": "skill-two",
@@ -705,19 +733,68 @@ public class ParityBridgeContractTests
         Assert.Equal("Skill One", skills[0].Name);
         Assert.Equal("skill-one", skills[0].Slug);
         Assert.False(skills[0].Enabled);
+        Assert.True(skills[0].Uninstallable);
 
         Assert.Equal("skill-two", skills[1].Id);
         Assert.Equal("Skill Two", skills[1].Name);
         Assert.Equal("pkg-two", skills[1].Package);
         Assert.True(skills[1].Enabled);
+        Assert.False(skills[1].Uninstallable);
 
         Assert.Equal("Skill Three", skills[2].Id);
         Assert.Equal("Skill Three", skills[2].Name);
         Assert.True(skills[2].Enabled);
+        Assert.False(skills[2].Uninstallable);
 
         using var invalidDoc = JsonDocument.Parse("{}");
         Assert.Empty(WindowsBridge.ParseNativeAgentExtensions(invalidDoc.RootElement, pluginsMode: true));
         Assert.Empty(WindowsBridge.ParseNativeAgentExtensions(invalidDoc.RootElement, pluginsMode: false));
+    }
+
+    [Fact]
+    public void BuildGetTaskLogContentArgs_and_ParseTaskLogContent_handle_lines_and_status()
+    {
+        var args = WindowsBridge.BuildGetTaskLogContentArgs(" task-99 ", page: 0, pageSize: -1);
+        Assert.Equal("task-99", args["taskId"]);
+        Assert.Equal(1, args["page"]);
+        Assert.Equal(200, args["pageSize"]);
+
+        var encoded = WindowsBridge.Codec.EncodeMethodCall(
+            "getTaskLogContent",
+            WindowsBridge.PrepareArgs(args));
+        AssertEncodedContainsUtf8(encoded, "getTaskLogContent");
+        AssertEncodedContainsUtf8(encoded, "task-99");
+
+        const string logJson = """
+        {
+          "lines": ["Pulling skill...", "Installed successfully"],
+          "taskStatus": "Success",
+          "totalLines": 2,
+          "end": true
+        }
+        """;
+        using var logDoc = JsonDocument.Parse(logJson);
+        var dto = WindowsBridge.ParseTaskLogContent(logDoc.RootElement);
+        Assert.Equal(2, dto.Lines.Count);
+        Assert.Equal("Pulling skill...", dto.Lines[0]);
+        Assert.Equal("Success", dto.TaskStatus);
+        Assert.Equal(2, dto.TotalLines);
+        Assert.True(dto.End);
+        Assert.Equal("", dto.LoadError);
+
+        const string errJson = """
+        {
+          "lines": [],
+          "taskStatus": "",
+          "totalLines": 0,
+          "end": false,
+          "loadError": "network timeout"
+        }
+        """;
+        using var errDoc = JsonDocument.Parse(errJson);
+        var errDto = WindowsBridge.ParseTaskLogContent(errDoc.RootElement);
+        Assert.Equal("network timeout", errDto.LoadError);
+        Assert.Empty(errDto.Lines);
     }
 
     [Fact]

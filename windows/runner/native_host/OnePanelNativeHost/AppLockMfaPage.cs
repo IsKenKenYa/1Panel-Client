@@ -994,63 +994,89 @@ public sealed class AppLockMfaPage : ModulePageBase
         });
 
         var deleteButtons = new List<(Button Button, bool HasId)>();
-        if (state.Passkeys.Count == 0)
+        if (!state.PasskeysSupported)
         {
-            body.Children.Add(new TextBlock
-            {
-                Text = L10n.T("securitySettingsPasskeyEmpty", "No passkeys yet"),
-                FontSize = DesignTokensHelper.FontCaption,
-                Foreground = DesignTokensHelper.SecondaryTextBrush,
-            });
+            body.Children.Add(CreatePasskeyInfoBar(
+                InfoBarSeverity.Informational,
+                L10n.T(
+                    "panelSessionPasskeyUnsupportedVersion",
+                    "The connected panel version does not provide Passkey management endpoints.")));
         }
         else
         {
-            // 无论当前桌面环境是否支持原生 Passkey 注册，都展示已有条目以支持查看与删除。
-            foreach (var item in state.Passkeys)
+            if (!string.IsNullOrWhiteSpace(state.PasskeyLoadError))
             {
-                var rowGrid = new Grid { ColumnSpacing = DesignTokensHelper.SpacingSm };
-                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-                var itemInfo = new StackPanel { Spacing = 2 };
-                itemInfo.Children.Add(new TextBlock
+                body.Children.Add(CreatePasskeyInfoBar(
+                    InfoBarSeverity.Error,
+                    state.PasskeyLoadError,
+                    L10n.T("securitySettingsPasskeySection", "Passkey")));
+                var retryPasskeysBtn = new Button
                 {
-                    Text = string.IsNullOrWhiteSpace(item.Name) ? "Passkey" : item.Name,
-                    FontSize = DesignTokensHelper.FontBody,
-                    FontWeight = FontWeights.Medium,
-                    TextWrapping = TextWrapping.Wrap,
+                    Content = L10n.T("commonRetry", "Retry"),
+                };
+                retryPasskeysBtn.Click += async (_, _) => await RefreshPasskeyStateAsync();
+                _passkeyInteractiveControls.Add(retryPasskeysBtn);
+                body.Children.Add(retryPasskeysBtn);
+            }
+
+            if (state.Passkeys.Count == 0 && string.IsNullOrWhiteSpace(state.PasskeyLoadError))
+            {
+                body.Children.Add(new TextBlock
+                {
+                    Text = L10n.T("securitySettingsPasskeyEmpty", "No passkeys yet"),
+                    FontSize = DesignTokensHelper.FontCaption,
+                    Foreground = DesignTokensHelper.SecondaryTextBrush,
                 });
-                if (!string.IsNullOrWhiteSpace(item.CreatedAt))
+            }
+            else if (state.Passkeys.Count > 0)
+            {
+                // 无论当前桌面环境是否支持原生 Passkey 注册，都展示已有条目以支持查看与删除。
+                foreach (var item in state.Passkeys)
                 {
+                    var rowGrid = new Grid { ColumnSpacing = DesignTokensHelper.SpacingSm };
+                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    var itemInfo = new StackPanel { Spacing = 2 };
                     itemInfo.Children.Add(new TextBlock
                     {
-                        Text = $"{L10n.T("securitySettingsPasskeyCreatedAt", "Created")}: {item.CreatedAt}",
-                        FontSize = DesignTokensHelper.FontCaption,
-                        Foreground = DesignTokensHelper.SecondaryTextBrush,
+                        Text = string.IsNullOrWhiteSpace(item.Name) ? "Passkey" : item.Name,
+                        FontSize = DesignTokensHelper.FontBody,
+                        FontWeight = FontWeights.Medium,
+                        TextWrapping = TextWrapping.Wrap,
                     });
-                }
-                if (!string.IsNullOrWhiteSpace(item.LastUsedAt))
-                {
-                    itemInfo.Children.Add(new TextBlock
+                    if (!string.IsNullOrWhiteSpace(item.CreatedAt))
                     {
-                        Text = $"{L10n.T("securitySettingsPasskeyLastUsedAt", "Last used")}: {item.LastUsedAt}",
-                        FontSize = DesignTokensHelper.FontCaption,
-                        Foreground = DesignTokensHelper.SecondaryTextBrush,
-                    });
+                        itemInfo.Children.Add(new TextBlock
+                        {
+                            Text = $"{L10n.T("securitySettingsPasskeyCreatedAt", "Created")}: {item.CreatedAt}",
+                            FontSize = DesignTokensHelper.FontCaption,
+                            Foreground = DesignTokensHelper.SecondaryTextBrush,
+                        });
+                    }
+                    if (!string.IsNullOrWhiteSpace(item.LastUsedAt))
+                    {
+                        itemInfo.Children.Add(new TextBlock
+                        {
+                            Text = $"{L10n.T("securitySettingsPasskeyLastUsedAt", "Last used")}: {item.LastUsedAt}",
+                            FontSize = DesignTokensHelper.FontCaption,
+                            Foreground = DesignTokensHelper.SecondaryTextBrush,
+                        });
+                    }
+                    Grid.SetColumn(itemInfo, 0);
+                    rowGrid.Children.Add(itemInfo);
+
+                    var capturedItem = item;
+                    var hasId = !string.IsNullOrWhiteSpace(capturedItem.Id);
+                    var deleteBtn = DesignTokensHelper.CreateDestructiveButton(L10n.T("commonDelete", "Delete"));
+                    deleteBtn.VerticalAlignment = VerticalAlignment.Center;
+                    deleteBtn.Click += async (_, _) => await DeletePasskeyAsync(capturedItem);
+                    deleteButtons.Add((deleteBtn, hasId));
+                    Grid.SetColumn(deleteBtn, 1);
+                    rowGrid.Children.Add(deleteBtn);
+
+                    body.Children.Add(CreatePasskeyRowBorder(rowGrid));
                 }
-                Grid.SetColumn(itemInfo, 0);
-                rowGrid.Children.Add(itemInfo);
-
-                var capturedItem = item;
-                var hasId = !string.IsNullOrWhiteSpace(capturedItem.Id);
-                var deleteBtn = DesignTokensHelper.CreateDestructiveButton(L10n.T("commonDelete", "Delete"));
-                deleteBtn.VerticalAlignment = VerticalAlignment.Center;
-                deleteBtn.Click += async (_, _) => await DeletePasskeyAsync(capturedItem);
-                deleteButtons.Add((deleteBtn, hasId));
-                Grid.SetColumn(deleteBtn, 1);
-                rowGrid.Children.Add(deleteBtn);
-
-                body.Children.Add(CreatePasskeyRowBorder(rowGrid));
             }
         }
 

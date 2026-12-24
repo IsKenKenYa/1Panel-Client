@@ -18,6 +18,7 @@ public static partial class WindowsBridge
     // 与 Dart 侧 NativeChannelManager 同一通道（iOS/macOS 原生轨道共用）。
     private const string ChannelName = "com.onepanel.client/method";
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan MediaPreviewTimeout = TimeSpan.FromMinutes(5);
     private const int MaxRetries = 2;
 
     private static IntPtr _messengerHandle;
@@ -55,7 +56,10 @@ public static partial class WindowsBridge
         _flutterAvailable = true;
     }
 
-    public static async Task<string?> InvokeAsync(string method, object? args = null)
+    public static async Task<string?> InvokeAsync(
+        string method,
+        object? args = null,
+        TimeSpan? timeout = null)
     {
         if (!_flutterAvailable || _messengerHandle == IntPtr.Zero)
         {
@@ -73,7 +77,7 @@ public static partial class WindowsBridge
             return null;
         }
 
-        var responseBytes = await SendWithReplyAsync(encoded);
+        var responseBytes = await SendWithReplyAsync(encoded, timeout);
         if (responseBytes == null)
         {
             return null;
@@ -944,9 +948,11 @@ public static partial class WindowsBridge
 
     /// <summary>把 InvokeAsync 的 JSON 文本解析为 JsonElement（null 透传）。</summary>
     private static async Task<JsonElement?> InvokeJsonAsync(
-        string method, object? args = null)
+        string method,
+        object? args = null,
+        TimeSpan? timeout = null)
     {
-        var json = await InvokeAsync(method, args);
+        var json = await InvokeAsync(method, args, timeout);
         if (json == null)
         {
             return null;
@@ -1515,7 +1521,9 @@ public static partial class WindowsBridge
         };
     }
 
-    private static async Task<byte[]?> SendWithReplyAsync(byte[] message)
+    private static async Task<byte[]?> SendWithReplyAsync(
+        byte[] message,
+        TimeSpan? timeout = null)
     {
         if (!_flutterAvailable || _messengerHandle == IntPtr.Zero)
         {
@@ -1591,7 +1599,7 @@ public static partial class WindowsBridge
             return null;
         }
 
-        using var cts = new CancellationTokenSource(DefaultTimeout);
+        using var cts = new CancellationTokenSource(timeout ?? DefaultTimeout);
         using (cts.Token.Register(() => pending.Tcs.TrySetResult(null)))
         {
             var result = await pending.Tcs.Task;

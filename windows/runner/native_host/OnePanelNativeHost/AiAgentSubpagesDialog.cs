@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -23,7 +24,7 @@ public static class AiAgentSubpagesDialog
     private const double DialogScrollMaxHeight = 460;
     private const double DialogMaxWidth = 760;
 
-    private static readonly string[] DefaultChannelTypes =
+    private static readonly string[] DefaultPairingChannelTypes =
     {
         "feishu",
         "telegram",
@@ -31,13 +32,16 @@ public static class AiAgentSubpagesDialog
         "wecom",
         "dingtalk",
         "qqbot",
-        "weixin",
     };
 
     // ── 渠道配置与配对审批 ──────────────────────────────────────────────────
 
     /// <summary>展示智能体渠道状态与内联配对码审批对话框。</summary>
-    public static async Task ShowChannelsAsync(XamlRoot xamlRoot, int agentId, string agentName)
+    public static async Task ShowChannelsAsync(
+        XamlRoot xamlRoot,
+        int agentId,
+        string agentName,
+        string agentType = "")
     {
         if (xamlRoot == null) return;
 
@@ -179,10 +183,12 @@ public static class AiAgentSubpagesDialog
                     VerticalAlignment = VerticalAlignment.Center,
                 });
                 titleRow.Children.Add(DesignTokensHelper.CreateStatusBadge(
-                    captured.Enabled
-                        ? L10n.T("aiAgentChannelsEnabled", "Enabled")
-                        : L10n.T("aiAgentChannelsDisabled", "Disabled"),
-                    captured.Enabled ? "positive" : "neutral"));
+                    captured.Unavailable
+                        ? L10n.T("commonLoadFailedTitle", "Failed to load")
+                        : (captured.Enabled
+                            ? L10n.T("aiAgentChannelsEnabled", "Enabled")
+                            : L10n.T("aiAgentChannelsDisabled", "Disabled")),
+                    captured.Unavailable ? "warning" : (captured.Enabled ? "positive" : "neutral")));
                 info.Children.Add(titleRow);
 
                 var metaParts = new List<string> { captured.Type };
@@ -196,23 +202,38 @@ public static class AiAgentSubpagesDialog
                 }
                 info.Children.Add(CreateMutedText(string.Join(" \u00B7 ", metaParts)));
 
+                if (captured.Unavailable && !string.IsNullOrWhiteSpace(captured.Error))
+                {
+                    info.Children.Add(new TextBlock
+                    {
+                        Text = captured.Error,
+                        FontSize = DesignTokensHelper.FontCaption,
+                        Foreground = DesignTokensHelper.GetSemanticTextBrush("danger"),
+                        TextWrapping = TextWrapping.Wrap,
+                    });
+                }
+
                 var rowGrid = new Grid { ColumnSpacing = DesignTokensHelper.SpacingSm };
                 rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 Grid.SetColumn(info, 0);
                 rowGrid.Children.Add(info);
 
-                var useForPairingButton = CreateCompactButton(
-                    L10n.T("aiAgentsApprovePairing", "Approve pairing"),
-                    null);
-                useForPairingButton.Click += (_, _) =>
+                // 1Panel 上游仅支持非微信渠道的配对码审批。
+                if (!captured.Type.Equals("weixin", StringComparison.OrdinalIgnoreCase))
                 {
-                    SelectComboTag(channelTypeCombo, captured.Type);
-                    accountIdBox.Text = captured.AccountId;
-                    pairingCodeBox.Focus(FocusState.Programmatic);
-                };
-                Grid.SetColumn(useForPairingButton, 1);
-                rowGrid.Children.Add(useForPairingButton);
+                    var useForPairingButton = CreateCompactButton(
+                        L10n.T("aiAgentsApprovePairing", "Approve pairing"),
+                        null);
+                    useForPairingButton.Click += (_, _) =>
+                    {
+                        SelectComboTag(channelTypeCombo, captured.Type);
+                        accountIdBox.Text = captured.AccountId;
+                        pairingCodeBox.Focus(FocusState.Programmatic);
+                    };
+                    Grid.SetColumn(useForPairingButton, 1);
+                    rowGrid.Children.Add(useForPairingButton);
+                }
 
                 channelsListPanel.Children.Add(CreateItemCard(rowGrid));
             }
@@ -231,7 +252,7 @@ public static class AiAgentSubpagesDialog
             if (clearStatus) statusBar.IsOpen = false;
             try
             {
-                var raw = await WindowsBridge.GetNativeAgentChannelsAsync(agentId);
+                var raw = await WindowsBridge.GetNativeAgentChannelsAsync(agentId, agentType);
                 if (isClosed) return;
 
                 var readError = TryExtractReadError(raw, out var payload);
@@ -325,7 +346,10 @@ public static class AiAgentSubpagesDialog
 
         var busy = false;
         var isClosed = false;
+        var isHermes = agentType.Contains("hermes", StringComparison.OrdinalIgnoreCase);
         string? pendingUninstallKey = null;
+        string? activeTaskId = null;
+        CancellationTokenSource? taskPollCts = null;
         IReadOnlyList<NativeAgentExtensionDto> installed = Array.Empty<NativeAgentExtensionDto>();
         IReadOnlyList<NativeAgentExtensionDto> market = Array.Empty<NativeAgentExtensionDto>();
         var skillSources = ResolveSkillSources(agentType);
@@ -333,6 +357,50 @@ public static class AiAgentSubpagesDialog
         var statusBar = CreateDialogInfoBar();
         var loadingRing = CreateLoadingRing();
         var refreshButton = CreateCompactButton(L10n.T("commonRefresh", "Refresh"), "\uE72C");
+
+        // 内联后台任务日志面板：插件安装/操作与技能安装提交 taskID 后追踪真实终态，不提前提示成功。
+        var taskTitleBlock = new TextBlock
+        {
+            Text = L10n.T("operationsTaskLogDetailTitle", "Task log"),
+            FontSize = DesignTokensHelper.FontBody,
+            FontWeight = FontWeights.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        var taskStatusHost = new ContentControl { VerticalAlignment = VerticalAlignment.Center };
+        var taskRefreshButton = CreateCompactButton(L10n.T("commonRefresh", "Refresh"), "\uE72C");
+        var taskHeader = new Grid { ColumnSpacing = DesignTokensHelper.SpacingSm };
+        taskHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        taskHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        taskHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(taskTitleBlock, 0);
+        Grid.SetColumn(taskStatusHost, 1);
+        Grid.SetColumn(taskRefreshButton, 2);
+        taskHeader.Children.Add(taskTitleBlock);
+        taskHeader.Children.Add(taskStatusHost);
+        taskHeader.Children.Add(taskRefreshButton);
+
+        var taskLogOutputBox = new TextBox
+        {
+            IsReadOnly = true,
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            FontFamily = DesignTokensHelper.MonospaceFontFamily,
+            FontSize = DesignTokensHelper.FontCaption,
+            MaxHeight = 160,
+            PlaceholderText = L10n.T("commonLoading", "Waiting for task output..."),
+        };
+        ScrollViewer.SetVerticalScrollBarVisibility(taskLogOutputBox, ScrollBarVisibility.Auto);
+
+        var taskLogBody = new StackPanel
+        {
+            Orientation = Orientation.Vertical,
+            Spacing = DesignTokensHelper.SpacingXs,
+        };
+        taskLogBody.Children.Add(taskHeader);
+        taskLogBody.Children.Add(taskLogOutputBox);
+        var taskLogCard = CreateItemCard(taskLogBody);
+        taskLogCard.Visibility = Visibility.Collapsed;
 
         var installedHeader = new Grid { ColumnSpacing = DesignTokensHelper.SpacingSm };
         installedHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -423,6 +491,7 @@ public static class AiAgentSubpagesDialog
             MinWidth = DialogContentMinWidth,
         };
         bodyStack.Children.Add(statusBar);
+        bodyStack.Children.Add(taskLogCard);
         bodyStack.Children.Add(installedHeader);
         bodyStack.Children.Add(installedPanel);
         bodyStack.Children.Add(marketTitle);
@@ -480,7 +549,8 @@ public static class AiAgentSubpagesDialog
                 var isConfirmingUninstall = pendingUninstallKey != null
                     && string.Equals(pendingUninstallKey, itemKey, StringComparison.Ordinal);
 
-                var info = BuildExtensionInfo(captured, showStatusBadge: true);
+                var showStatusBadge = pluginsMode || !isHermes;
+                var info = BuildExtensionInfo(captured, showStatusBadge: showStatusBadge);
                 var actions = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
@@ -521,8 +591,9 @@ public static class AiAgentSubpagesDialog
                         actions.Children.Add(uninstallButton);
                     }
                 }
-                else
+                else if (!isHermes)
                 {
+                    // OpenClaw 技能仅支持启停，不支持卸载。
                     var toggle = new ToggleSwitch
                     {
                         OnContent = "",
@@ -549,7 +620,10 @@ public static class AiAgentSubpagesDialog
                         }
                     };
                     actions.Children.Add(toggle);
-
+                }
+                else if (captured.Uninstallable)
+                {
+                    // Hermes 技能仅对 uninstallable 条目提供卸载，不支持启停开关。
                     var uninstallButton = DesignTokensHelper.CreateDestructiveButton(
                         L10n.T("aiAgentPluginUninstall", "Uninstall"));
                     uninstallButton.IsEnabled = !busy;
@@ -720,9 +794,128 @@ public static class AiAgentSubpagesDialog
             }
         }
 
+        static bool IsTerminalTaskStatus(string status)
+        {
+            var normalized = status.Trim().ToLowerInvariant();
+            return normalized is "success" or "failed" or "canceled" or "cancelled";
+        }
+
+        void UpdateTaskStatusBadge(string status)
+        {
+            var normalized = status.Trim().ToLowerInvariant();
+            var tone = normalized switch
+            {
+                "success" => "positive",
+                "failed" or "canceled" or "cancelled" => "danger",
+                _ => "info",
+            };
+            taskStatusHost.Content = DesignTokensHelper.CreateStatusBadge(
+                string.IsNullOrWhiteSpace(status) ? "Executing" : status,
+                tone);
+        }
+
+        async Task<(string Status, string? ReadError)> PollTaskOnceAsync(string taskId)
+        {
+            var raw = await WindowsBridge.GetTaskLogContentAsync(taskId);
+            if (isClosed || !string.Equals(activeTaskId, taskId, StringComparison.Ordinal))
+            {
+                return ("", null);
+            }
+            if (raw is not JsonElement el)
+            {
+                var err = L10n.T("logsTaskDetailLoadFailed", "Failed to load task log content.");
+                taskStatusHost.Content = DesignTokensHelper.CreateStatusBadge(
+                    L10n.T("commonLoadFailedTitle", "Failed to load"),
+                    "warning");
+                return ("", err);
+            }
+            var dto = WindowsBridge.ParseTaskLogContent(el);
+            if (!string.IsNullOrWhiteSpace(dto.LoadError))
+            {
+                taskStatusHost.Content = DesignTokensHelper.CreateStatusBadge(
+                    L10n.T("commonLoadFailedTitle", "Failed to load"),
+                    "warning");
+                return ("", dto.LoadError);
+            }
+            var status = string.IsNullOrWhiteSpace(dto.TaskStatus) ? "Executing" : dto.TaskStatus;
+            UpdateTaskStatusBadge(status);
+            taskLogOutputBox.Text = dto.Lines.Count > 0
+                ? string.Join(Environment.NewLine, dto.Lines)
+                : L10n.T("commonLoading", "Waiting for task output...");
+            return (status, null);
+        }
+
+        async Task PollTaskLoopAsync(string taskId, string label, CancellationToken ct)
+        {
+            var consecutiveReadErrors = 0;
+            try
+            {
+                while (!isClosed && !ct.IsCancellationRequested)
+                {
+                    var (status, readError) = await PollTaskOnceAsync(taskId);
+                    if (isClosed || ct.IsCancellationRequested) return;
+                    if (!string.IsNullOrWhiteSpace(readError))
+                    {
+                        consecutiveReadErrors++;
+                        ShowInfo(statusBar, InfoBarSeverity.Warning, readError);
+                        if (consecutiveReadErrors >= 3)
+                        {
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        consecutiveReadErrors = 0;
+                        if (IsTerminalTaskStatus(status))
+                        {
+                            var succeededTask = status.Equals("Success", StringComparison.OrdinalIgnoreCase);
+                            ShowInfo(
+                                statusBar,
+                                succeededTask ? InfoBarSeverity.Success : InfoBarSeverity.Error,
+                                succeededTask
+                                    ? L10n.T("commonOperationSuccess", "Operation succeeded")
+                                    : $"{label}: {status}");
+                            if (succeededTask)
+                            {
+                                await LoadInstalledAsync(clearStatus: false);
+                            }
+                            return;
+                        }
+                    }
+                    await Task.Delay(1500, ct);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // 对话框关闭或新任务替代时停止轮询。
+            }
+        }
+
+        void StartTrackingBackgroundTask(string taskId, string label)
+        {
+            taskPollCts?.Cancel();
+            taskPollCts?.Dispose();
+            var cts = new CancellationTokenSource();
+            taskPollCts = cts;
+            activeTaskId = taskId;
+
+            taskTitleBlock.Text = $"{label} ({taskId})";
+            UpdateTaskStatusBadge("Executing");
+            taskLogOutputBox.Text = L10n.T("commonLoading", "Waiting for task output...");
+            taskLogCard.Visibility = Visibility.Visible;
+            ShowInfo(
+                statusBar,
+                InfoBarSeverity.Informational,
+                L10n.T("operationsTaskLogDetailTitle", "Background task submitted; tracking execution log..."));
+
+            _ = PollTaskLoopAsync(taskId, label, cts.Token);
+        }
+
         async Task<bool> RunExtensionMutationAsync(
             Func<Task<JsonElement?>> invoke,
-            bool clearPendingUninstall = false)
+            bool clearPendingUninstall = false,
+            string? asyncTaskId = null,
+            string? asyncTaskLabel = null)
         {
             if (busy || isClosed) return false;
             SetBusy(true);
@@ -742,7 +935,10 @@ public static class AiAgentSubpagesDialog
 
                 succeeded = true;
                 if (clearPendingUninstall) pendingUninstallKey = null;
-                ShowInfo(statusBar, InfoBarSeverity.Success, L10n.T("commonOperationSuccess", "Operation succeeded"));
+                if (string.IsNullOrEmpty(asyncTaskId))
+                {
+                    ShowInfo(statusBar, InfoBarSeverity.Success, L10n.T("commonOperationSuccess", "Operation succeeded"));
+                }
             }
             finally
             {
@@ -751,7 +947,14 @@ public static class AiAgentSubpagesDialog
 
             if (succeeded)
             {
-                await LoadInstalledAsync(clearStatus: false);
+                if (!string.IsNullOrEmpty(asyncTaskId))
+                {
+                    StartTrackingBackgroundTask(asyncTaskId, asyncTaskLabel ?? L10n.T("operationsTaskLogDetailTitle", "Task"));
+                }
+                else
+                {
+                    await LoadInstalledAsync(clearStatus: false);
+                }
             }
             else if (!isClosed)
             {
@@ -762,10 +965,15 @@ public static class AiAgentSubpagesDialog
         }
 
         Task OperatePluginAsync(NativeAgentExtensionDto item, string operate)
-            => RunExtensionMutationAsync(
+        {
+            var taskId = Guid.NewGuid().ToString("N");
+            return RunExtensionMutationAsync(
                 () => WindowsBridge.OperateNativeAgentPluginAsync(
-                    agentId, item.Id, operate, Guid.NewGuid().ToString("N")),
-                clearPendingUninstall: true);
+                    agentId, item.Id, operate, taskId),
+                clearPendingUninstall: true,
+                asyncTaskId: taskId,
+                asyncTaskLabel: $"{item.Name} ({operate})");
+        }
 
         Task<bool> ToggleSkillAsync(NativeAgentExtensionDto item, bool enabled)
             => RunExtensionMutationAsync(
@@ -777,9 +985,10 @@ public static class AiAgentSubpagesDialog
                 clearPendingUninstall: true);
 
         Task InstallMarketItemAsync(NativeAgentExtensionDto item)
-            => RunExtensionMutationAsync(() =>
+        {
+            var taskId = Guid.NewGuid().ToString("N");
+            return RunExtensionMutationAsync(() =>
             {
-                var taskId = Guid.NewGuid().ToString("N");
                 if (pluginsMode)
                 {
                     var packageName = FirstNonEmpty(item.Package, item.Name, item.Id);
@@ -788,7 +997,10 @@ public static class AiAgentSubpagesDialog
                 var source = FirstNonEmpty(item.Source, SelectedSkillSource());
                 var slug = FirstNonEmpty(item.Slug, item.Name, item.Id);
                 return WindowsBridge.InstallNativeAgentSkillAsync(agentId, source, slug, taskId);
-            });
+            },
+            asyncTaskId: taskId,
+            asyncTaskLabel: $"{L10n.T("aiAgentsInstall", "Install")} · {FirstNonEmpty(item.Name, item.Id)}");
+        }
 
         if (sourceCombo != null)
         {
@@ -801,12 +1013,25 @@ public static class AiAgentSubpagesDialog
 
         refreshButton.Click += (_, _) => _ = LoadInstalledAsync();
         searchButton.Click += (_, _) => _ = SearchMarketAsync();
+        taskRefreshButton.Click += (_, _) =>
+        {
+            if (!string.IsNullOrEmpty(activeTaskId))
+            {
+                _ = PollTaskOnceAsync(activeTaskId);
+            }
+        };
         dialog.Opened += (_, _) =>
         {
             RenderMarket();
             _ = LoadInstalledAsync();
         };
-        dialog.Closed += (_, _) => isClosed = true;
+        dialog.Closed += (_, _) =>
+        {
+            isClosed = true;
+            taskPollCts?.Cancel();
+            taskPollCts?.Dispose();
+            taskPollCts = null;
+        };
 
         await dialog.ShowAsync();
     }
@@ -1365,12 +1590,14 @@ public static class AiAgentSubpagesDialog
 
         foreach (var channel in channels)
         {
-            if (!string.IsNullOrWhiteSpace(channel.Type) && seen.Add(channel.Type))
+            if (!string.IsNullOrWhiteSpace(channel.Type)
+                && !channel.Type.Equals("weixin", StringComparison.OrdinalIgnoreCase)
+                && seen.Add(channel.Type))
             {
                 orderedTypes.Add(channel.Type);
             }
         }
-        foreach (var fallback in DefaultChannelTypes)
+        foreach (var fallback in DefaultPairingChannelTypes)
         {
             if (seen.Add(fallback))
             {
@@ -1422,9 +1649,9 @@ public static class AiAgentSubpagesDialog
 
     private static string[] ResolveSkillSources(string agentType)
     {
-        return agentType.Equals("hermes-agent", StringComparison.OrdinalIgnoreCase)
-            ? new[] { "official", "skills-sh", "local-hub" }
-            : new[] { "clawhub-global", "clawhub-cn", "skillhub", "local-hub" };
+        return agentType.Contains("hermes", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "official", "skills-sh" }
+            : new[] { "clawhub-global", "clawhub-cn", "skillhub" };
     }
 
     private static string ChannelDisplayName(string type)

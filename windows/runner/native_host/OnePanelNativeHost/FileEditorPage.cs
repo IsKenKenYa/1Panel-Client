@@ -264,7 +264,14 @@ public sealed partial class FileEditorPage : Page
         ReleaseCurrentPreviewSession();
     }
 
-    private async Task OnBackClickedAsync()
+    /// <summary>当前编辑器是否存在尚未保存的文本改动。</summary>
+    public bool HasUnsavedChanges => _isTextMode && _isDirty;
+
+    /// <summary>
+    /// 离开编辑器前的统一确认与清理入口（供返回按钮、侧边栏切换与导航返回键共用）。
+    /// 返回 true 表示已确认离开并清理当前会话资源；返回 false 表示用户取消离开。
+    /// </summary>
+    public async Task<bool> ConfirmLeaveAsync()
     {
         if (_isTextMode && _isDirty)
         {
@@ -276,7 +283,7 @@ public sealed partial class FileEditorPage : Page
                 isDestructive: true);
             if (!discard)
             {
-                return;
+                return false;
             }
         }
 
@@ -284,6 +291,15 @@ public sealed partial class FileEditorPage : Page
         _isDirty = false;
         DisposeMediaResources();
         ReleaseCurrentPreviewSession();
+        return true;
+    }
+
+    private async Task OnBackClickedAsync()
+    {
+        if (!await ConfirmLeaveAsync())
+        {
+            return;
+        }
         (App.MainWindow as MainWindow)?.NavigateBackToFiles();
     }
 
@@ -493,6 +509,7 @@ public sealed partial class FileEditorPage : Page
         {
             Debug.WriteLine($"[FileEditorPage] GetNativeFilePreviewAsync failed: {ex.Message}");
             if (generation != _loadGeneration) return;
+            ReleaseCurrentPreviewSession();
             _isLoading = false;
             ShowLoadError(ex.Message);
             UpdateHeaderActions();
@@ -506,6 +523,8 @@ public sealed partial class FileEditorPage : Page
 
         if (raw == null)
         {
+            // 桥接超时或返回空值时主动释放会话，促使 Dart 侧取消仍在进行的后台下载。
+            ReleaseCurrentPreviewSession();
             _isLoading = false;
             ShowLoadError(L10n.T("hostFilesEditorLoadFailed", "Failed to load file content."));
             UpdateHeaderActions();
@@ -514,6 +533,7 @@ public sealed partial class FileEditorPage : Page
 
         if (HasExplicitFailure(raw.Value, out var bridgeError))
         {
+            ReleaseCurrentPreviewSession();
             _isLoading = false;
             ShowLoadError(string.IsNullOrWhiteSpace(bridgeError)
                 ? L10n.T("hostFilesEditorLoadFailed", "Failed to load file content.")
@@ -526,6 +546,7 @@ public sealed partial class FileEditorPage : Page
         var kind = dto.Kind.Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(kind))
         {
+            ReleaseCurrentPreviewSession();
             _isLoading = false;
             ShowLoadError(L10n.T("hostFilesEditorLoadFailed", "Failed to load file content."));
             UpdateHeaderActions();
@@ -1220,8 +1241,10 @@ public sealed partial class FileEditorPage : Page
             if (success)
             {
                 _savedTextContent = textToSave;
-                _isDirty = false;
-                UpdateTextEditorMeta(textToSave);
+                var currentText = _contentBox?.Text ?? string.Empty;
+                // 若保存请求在途期间用户继续输入，保留未保存状态与保存按钮可用性。
+                _isDirty = !string.Equals(currentText, _savedTextContent, StringComparison.Ordinal);
+                UpdateTextEditorMeta(currentText);
             }
             ShowStatus(
                 success ? InfoBarSeverity.Success : InfoBarSeverity.Error,

@@ -351,7 +351,7 @@ public static class AiAgentsTab
 
             var channelsButton = AgentsTabSmallButton(L10n.T("aiAgentsChannels", "Channels"), "\uE8BD");
             channelsButton.Click += (s, e) => _ = OpenSubpageAsync(entry,
-                (xamlRoot, agentId) => AiAgentSubpagesDialog.ShowChannelsAsync(xamlRoot, agentId, entry.Name));
+                (xamlRoot, agentId) => AiAgentSubpagesDialog.ShowChannelsAsync(xamlRoot, agentId, entry.Name, entry.AgentType));
 
             var deleteButton = AgentsTabSmallButton(L10n.T("commonDelete", "Delete"), "\uE74D");
             deleteButton.Click += (s, e) => _ = DeleteAsync(entry);

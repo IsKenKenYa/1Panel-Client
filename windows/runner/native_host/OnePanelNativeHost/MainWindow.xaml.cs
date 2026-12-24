@@ -86,6 +86,8 @@ public sealed partial class MainWindow : Window
 
     private readonly Dictionary<string, Page> _pageCache = new();
     private string? _currentTag;
+    private bool _suppressNavSelectionChanged;
+    private bool _isConfirmingNavLeave;
 
     // B1 网站配置中心子页面：独立字段持有（不进 _pageCache），同一实例跨网站复用。
     private WebsiteConfigPage? _websiteConfigPage;
@@ -206,10 +208,15 @@ public sealed partial class MainWindow : Window
 
     // 本环境(self-contained unpackaged)下 Frame.Navigate 存在 native 崩溃缺陷，
     // 采用单例页面 + Content 直赋：桌面左导航场景无需 back stack，页面自身缓存。
-    private void OnNavigationSelectionChanged(
+    private async void OnNavigationSelectionChanged(
         NavigationView sender,
         NavigationViewSelectionChangedEventArgs args)
     {
+        if (_suppressNavSelectionChanged)
+        {
+            return;
+        }
+
         if (args.SelectedItem is not NavigationViewItem item)
         {
             return;
@@ -222,7 +229,53 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        if (ContentFrame.Content is FileEditorPage editor && editor.HasUnsavedChanges)
+        {
+            if (_isConfirmingNavLeave)
+            {
+                RestoreNavSelection(_currentTag ?? "Files");
+                return;
+            }
+
+            _isConfirmingNavLeave = true;
+            bool canLeave;
+            try
+            {
+                canLeave = await editor.ConfirmLeaveAsync();
+            }
+            finally
+            {
+                _isConfirmingNavLeave = false;
+            }
+
+            if (!canLeave)
+            {
+                RestoreNavSelection(_currentTag ?? "Files");
+                return;
+            }
+        }
+
         ShowPage(tag);
+    }
+
+    private void RestoreNavSelection(string tag)
+    {
+        _suppressNavSelectionChanged = true;
+        try
+        {
+            foreach (var navItem in GetSelectableNavItems())
+            {
+                if (string.Equals(navItem.Tag?.ToString(), tag, StringComparison.Ordinal))
+                {
+                    RootNavigationView.SelectedItem = navItem;
+                    return;
+                }
+            }
+        }
+        finally
+        {
+            _suppressNavSelectionChanged = false;
+        }
     }
 
     private void ShowPage(string tag)
@@ -363,10 +416,17 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
+    private async void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
     {
         if (ContentFrame.Content is WebsiteConfigPage or WebsiteDnsRecordsPage) NavigateBackToWebsites();
-        else if (ContentFrame.Content is FileEditorPage or FileSecondaryPage) NavigateBackToFiles();
+        else if (ContentFrame.Content is FileEditorPage editor)
+        {
+            if (await editor.ConfirmLeaveAsync())
+            {
+                NavigateBackToFiles();
+            }
+        }
+        else if (ContentFrame.Content is FileSecondaryPage) NavigateBackToFiles();
         else if (ContentFrame.Content is SettingsAboutPage or SettingsLegalPage or SettingsSdkDisclosurePage or SettingsStoragePage or SettingsFeedbackPage or SettingsApiProbePage)
             NavigateBackToSettings();
     }

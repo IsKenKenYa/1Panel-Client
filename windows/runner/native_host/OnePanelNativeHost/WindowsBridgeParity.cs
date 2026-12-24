@@ -37,7 +37,9 @@ public sealed record NativePasskeyStateDto(
     string UserName,
     bool MfaEnabled,
     int MfaInterval,
-    IReadOnlyList<NativePasskeyItemDto> Passkeys);
+    IReadOnlyList<NativePasskeyItemDto> Passkeys,
+    bool PasskeysSupported = true,
+    string PasskeyLoadError = "");
 
 /// <summary>文件多媒体与文本预览结果。</summary>
 public sealed record NativeFilePreviewDto(
@@ -52,7 +54,9 @@ public sealed record NativeAgentChannelDto(
     string Type,
     bool Enabled,
     string DmPolicy,
-    string AccountId);
+    string AccountId,
+    bool Unavailable = false,
+    string Error = "");
 
 /// <summary>AI 智能体插件或技能条目。</summary>
 public sealed record NativeAgentExtensionDto(
@@ -63,7 +67,16 @@ public sealed record NativeAgentExtensionDto(
     string Source,
     string Slug,
     string Package,
-    bool Enabled);
+    bool Enabled,
+    bool Uninstallable = false);
+
+/// <summary>后台任务日志轮询响应。</summary>
+public sealed record NativeTaskLogContentDto(
+    IReadOnlyList<string> Lines,
+    string TaskStatus,
+    int TotalLines,
+    bool End,
+    string LoadError = "");
 
 /// <summary>Hermes 智能体聊天会话条目。</summary>
 public sealed record NativeHermesSessionDto(
@@ -266,7 +279,9 @@ public static partial class WindowsBridge
                 UserName: "",
                 MfaEnabled: false,
                 MfaInterval: 0,
-                Passkeys: Array.Empty<NativePasskeyItemDto>());
+                Passkeys: Array.Empty<NativePasskeyItemDto>(),
+                PasskeysSupported: true,
+                PasskeyLoadError: "");
         }
 
         var passkeys = new List<NativePasskeyItemDto>();
@@ -308,7 +323,10 @@ public static partial class WindowsBridge
             UserName: ReadString(el, "userName"),
             MfaEnabled: ReadBool(el, "mfaEnabled"),
             MfaInterval: ReadInt(el, "mfaInterval"),
-            Passkeys: passkeys);
+            Passkeys: passkeys,
+            PasskeysSupported: !el.TryGetProperty("passkeysSupported", out _)
+                || ReadBool(el, "passkeysSupported"),
+            PasskeyLoadError: ReadString(el, "passkeyLoadError"));
     }
 
     // ── 文件多媒体预览 ──────────────────────────────────────────────────────
@@ -332,7 +350,8 @@ public static partial class WindowsBridge
         string session)
         => await InvokeJsonAsync(
             "getNativeFilePreview",
-            BuildNativeFilePreviewArgs(path, name, session));
+            BuildNativeFilePreviewArgs(path, name, session),
+            timeout: MediaPreviewTimeout);
 
     /// <summary>构造 releaseNativeFilePreview 参数字典。</summary>
     public static Dictionary<string, object?> BuildReleaseNativeFilePreviewArgs(string session)
@@ -370,11 +389,29 @@ public static partial class WindowsBridge
 
     // ── AI 智能体子页（渠道、插件、技能、Hermes 会话） ──────────────────────
 
+    /// <summary>构造 getNativeAgentChannels 参数字典。</summary>
+    public static Dictionary<string, object?> BuildNativeAgentChannelsArgs(
+        int agentId,
+        string? agentType = null)
+    {
+        var args = new Dictionary<string, object?>
+        {
+            ["agentId"] = agentId,
+        };
+        if (!string.IsNullOrWhiteSpace(agentType))
+        {
+            args["agentType"] = agentType.Trim();
+        }
+        return args;
+    }
+
     /// <summary>读取智能体渠道配置列表。</summary>
-    public static async Task<JsonElement?> GetNativeAgentChannelsAsync(int agentId)
+    public static async Task<JsonElement?> GetNativeAgentChannelsAsync(
+        int agentId,
+        string? agentType = null)
         => await InvokeJsonAsync(
             "harmonyCompute/getNativeAgentChannels",
-            new Dictionary<string, object?> { ["agentId"] = agentId });
+            BuildNativeAgentChannelsArgs(agentId, agentType));
 
     /// <summary>解析智能体渠道列表。</summary>
     public static IReadOnlyList<NativeAgentChannelDto> ParseNativeAgentChannels(JsonElement el)
@@ -394,7 +431,9 @@ public static partial class WindowsBridge
                 Type: type,
                 Enabled: ReadBool(item, "enabled"),
                 DmPolicy: ReadString(item, "dmPolicy"),
-                AccountId: ReadParityScalarString(item, "accountId")));
+                AccountId: ReadParityScalarString(item, "accountId"),
+                Unavailable: ReadBool(item, "unavailable"),
+                Error: ReadString(item, "error")));
         }
         return result;
     }
@@ -645,9 +684,67 @@ public static partial class WindowsBridge
                 Source: source,
                 Slug: slug,
                 Package: package,
-                Enabled: enabled));
+                Enabled: enabled,
+                Uninstallable: ReadBool(item, "uninstallable")));
         }
         return result;
+    }
+
+    // ── 后台任务日志追踪 ────────────────────────────────────────────────────
+
+    /// <summary>构造 getTaskLogContent 参数字典。</summary>
+    public static Dictionary<string, object?> BuildGetTaskLogContentArgs(
+        string taskId,
+        int page = 1,
+        int pageSize = 200)
+        => new()
+        {
+            ["taskId"] = taskId.Trim(),
+            ["page"] = page > 0 ? page : 1,
+            ["pageSize"] = pageSize > 0 ? pageSize : 200,
+        };
+
+    /// <summary>按任务编号拉取后台任务实时日志与状态。</summary>
+    public static async Task<JsonElement?> GetTaskLogContentAsync(
+        string taskId,
+        int page = 1,
+        int pageSize = 200)
+        => await InvokeJsonAsync(
+            "getTaskLogContent",
+            BuildGetTaskLogContentArgs(taskId, page, pageSize));
+
+    /// <summary>解析任务日志内容响应。</summary>
+    public static NativeTaskLogContentDto ParseTaskLogContent(JsonElement el)
+    {
+        if (el.ValueKind != JsonValueKind.Object)
+        {
+            return new NativeTaskLogContentDto(
+                Lines: Array.Empty<string>(),
+                TaskStatus: "",
+                TotalLines: 0,
+                End: false,
+                LoadError: "Invalid task log response");
+        }
+
+        var lines = new List<string>();
+        if (el.TryGetProperty("lines", out var linesEl) &&
+            linesEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var entry in linesEl.EnumerateArray())
+            {
+                if (entry.ValueKind == JsonValueKind.String)
+                {
+                    lines.Add(entry.GetString() ?? "");
+                }
+            }
+        }
+
+        return new NativeTaskLogContentDto(
+            Lines: lines,
+            TaskStatus: ReadString(el, "taskStatus"),
+            TotalLines: ReadInt(el, "totalLines"),
+            End: ReadBool(el, "end"),
+            LoadError: ReadString(el, "loadError"));
     }
 
     /// <summary>读取 Hermes 智能体聊天会话列表。</summary>
