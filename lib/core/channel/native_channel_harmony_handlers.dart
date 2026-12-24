@@ -269,7 +269,7 @@ class NativeChannelHarmonyHandlers {
   }
 
   static final _computeMethod =
-      RegExp(r'Native(Vm|Alert|Agent|ModelDownload|Mcp|Ollama)');
+      RegExp(r'Native(Vm|Alert|Agent|Hermes|ModelDownload|Mcp|Ollama)');
   static final _automationMethod = RegExp(
     r'Native(Command|Group|Script|Cronjob|Backup|LoginLog|OperationLog)',
   );

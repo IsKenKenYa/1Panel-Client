@@ -193,6 +193,16 @@ class FilePreviewCacheManager {
     );
   }
 
+  /// 在受管预览临时目录中分配唯一文件路径，供流式下载直接写入磁盘。
+  Future<String> allocateViewerFilePath(String fileName) async {
+    final directory = await _viewerDirectory();
+    await directory.create(recursive: true);
+    return path.join(
+      directory.path,
+      '${const Uuid().v4()}${path.extension(fileName)}',
+    );
+  }
+
   Future<String?> saveToTempFile(Uint8List data, String fileName) async {
     try {
       final directory = await _viewerDirectory();

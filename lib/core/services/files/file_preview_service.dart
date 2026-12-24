@@ -1,5 +1,11 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+
 import '../../../api/v2/file_v2.dart';
+import '../../../core/network/api_client_manager.dart';
 import '../../../core/network/network_exceptions.dart';
+import '../../../core/services/transfer/one_panel_download_source.dart';
 import '../../../data/models/file_models.dart';
 import '../../../data/repositories/files_repository.dart';
 
@@ -76,5 +82,23 @@ class FilePreviewService {
     final api = await _api();
     final response = await api.downloadFile(path);
     return response.data ?? const <int>[];
+  }
+
+  /// 将远程媒体文件以流式直接写入本地临时路径，避免全量驻留内存。
+  Future<int> downloadFileToPath(
+    String path,
+    String savePath, {
+    CancelToken? cancelToken,
+  }) async {
+    final server = await _repository.getCurrentServer() ??
+        (throw const NetworkConnectionException('未配置服务器连接'));
+    final downloadUrl = OnePanelDownloadSource.urlFor(server, path);
+    final client = ApiClientManager.instance.getClientForConfig(server);
+    await client.download(
+      downloadUrl.toString(),
+      savePath,
+      cancelToken: cancelToken,
+    );
+    return await File(savePath).length();
   }
 }

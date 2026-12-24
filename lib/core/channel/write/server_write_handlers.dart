@@ -11,6 +11,7 @@ import '../../services/app_preferences_service.dart';
 import '../../services/cache/file_preview_cache_manager.dart';
 import '../../services/logger/logger_service.dart';
 import '../../theme/ui_render_mode.dart';
+import '../native_passkey_handlers.dart';
 import '../native_server_config.dart';
 import 'write_channel_support.dart';
 
@@ -33,6 +34,7 @@ class NativeChannelServerWriteHandlers {
     }
     try {
       final namespace = (arguments['namespace'] as String? ?? '').trim();
+      NativePasskeyHandlers.clearAllSessions();
       ApiConfigManager.useStorageNamespace(namespace);
       if (arguments['reset'] == true) {
         await ApiConfigManager.clearServerDirectory();
@@ -96,6 +98,7 @@ class NativeChannelServerWriteHandlers {
       final id = arguments['id'] as String;
       final repository = ServerRepository();
       await repository.removeConfig(id);
+      NativePasskeyHandlers.clearServerSession(id);
       return writeOk();
     } catch (e) {
       appLogger.eWithPackage('core.channel', 'deleteServer failed: $e');

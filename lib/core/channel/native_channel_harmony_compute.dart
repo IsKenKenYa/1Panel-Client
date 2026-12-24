@@ -16,6 +16,7 @@ import 'package:onepanel_client/core/services/files/file_transfer_service.dart';
 import 'package:onepanel_client/core/services/vm/vm_service.dart';
 import '../config/api_config.dart';
 import '../platform/services/platform_file_service.dart';
+import '../services/logger/logger_service.dart';
 import 'native_channel_harmony_alert.dart';
 
 /// ArkUI 计算模块使用既有业务服务与请求模型。
@@ -231,20 +232,27 @@ class NativeChannelHarmonyCompute {
           taskId: fields['taskID'] as String,
         );
         break;
+      case 'uninstallNativeAgentSkill':
+        await AgentsRepository().uninstallAgentSkill(
+          fields['agentId'] as int,
+          fields['name'] as String,
+        );
+        break;
       case 'getNativeAgentPlugins':
-        return (await (await AIRepository().getApi()).listAgentPlugins(fields))
-            .data;
+        return AgentsRepository().listAgentPlugins(fields);
       case 'searchNativeAgentPlugins':
-        return (await (await AIRepository().getApi()).searchAgentPlugins(fields))
-            .data;
+        return AgentsRepository().searchAgentPlugins(fields);
       case 'installNativeAgentPlugin':
-        await (await AIRepository().getApi()).installAgentMarketPlugin(fields);
+        await AgentsRepository().installAgentMarketPlugin(fields);
         break;
       case 'operateNativeAgentPlugin':
-        await (await AIRepository().getApi()).operateAgentPlugin(fields);
+        await AgentsRepository().operateAgentPlugin(fields);
         break;
       case 'getNativeAgentChannels':
-        return _listNativeAgentChannels(fields['agentId'] as int);
+        return _listNativeAgentChannels(
+          fields['agentId'] as int,
+          agentType: fields['agentType'] as String?,
+        );
       case 'approveNativeAgentChannelPairing':
         await AgentsRepository().approveChannelPairing(
           agentId: fields['agentId'] as int,
@@ -299,8 +307,9 @@ class NativeChannelHarmonyCompute {
   }
 
   static Future<List<Map<String, dynamic>>> _listNativeAgentChannels(
-    int agentId,
-  ) async {
+    int agentId, {
+    String? agentType,
+  }) async {
     final agents = AgentsRepository();
     final channels = <Map<String, dynamic>>[];
 
@@ -354,13 +363,28 @@ class NativeChannelHarmonyCompute {
       'accountId': qqbot.bots.isNotEmpty ? qqbot.bots.first.accountId : '',
     });
 
-    final weixinEnabled = await agents.getWeixinChannelEnabled(agentId);
-    channels.add(<String, dynamic>{
-      'type': 'weixin',
-      'enabled': weixinEnabled,
-      'dmPolicy': '',
-      'accountId': '',
-    });
+    final normalizedType = agentType?.trim().toLowerCase() ?? '';
+    final maySupportWeixin =
+        normalizedType.isEmpty || normalizedType.contains('hermes');
+    if (maySupportWeixin) {
+      try {
+        final weixinEnabled = await agents.getWeixinChannelEnabled(agentId);
+        channels.add(<String, dynamic>{
+          'type': 'weixin',
+          'enabled': weixinEnabled,
+          'dmPolicy': '',
+          'accountId': '',
+        });
+      } catch (error, stackTrace) {
+        // 1Panel 的 GetWeixinConfig 仅支持 Hermes 智能体，OpenClaw 返回不支持时保留其余渠道结果。
+        appLogger.wWithPackage(
+          'core.channel.harmony_compute',
+          '读取智能体 Weixin 渠道失败，按当前智能体不支持该渠道跳过',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+    }
 
     return channels;
   }
