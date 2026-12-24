@@ -94,6 +94,15 @@ struct SecurityView: View {
                           systemImage: "key.horizontal")
                 }
                 NavigationLink {
+                    AppleSharedUI.PasskeySecurityView(
+                        channel: MacOSDataChannel(channelManager: .shared)
+                    )
+                    .environment(\.translationsProvider, translations)
+                } label: {
+                    Label(translations.get("securitySettingsPasskeySection", fallback: "Passkey"),
+                          systemImage: "person.badge.key")
+                }
+                NavigationLink {
                     AppLockSettingsView().environmentObject(translations)
                 } label: {
                     Label(translations.get("appLockSettingsTitle", fallback: "App Lock Policy"),

@@ -8,6 +8,7 @@ struct AIView: View {
     @EnvironmentObject var translations: TranslationsManager
 
     @State private var tab = "models"
+    @State private var agentsReloadToken = 0
     @State private var modelToDelete: AIModel?
     @State private var showDeleteConfirm = false
     @State private var editingModel: AIModel?
@@ -22,13 +23,20 @@ struct AIView: View {
             Picker("", selection: $tab) {
                 Text(translations.get("hostAiTabModels", fallback: "Local Models")).tag("models")
                 Text(translations.get("hostAiTabAccounts", fallback: "Accounts")).tag("accounts")
+                Text(translations.get("hostAiTabAgents", fallback: "Agents")).tag("agents")
             }
             .pickerStyle(.segmented)
-            .frame(maxWidth: 320)
+            .frame(maxWidth: 420)
             .padding(DesignTokens.spacingSm)
 
             if tab == "accounts" {
                 accountsList
+            } else if tab == "agents" {
+                AppleSharedUI.AiAgentsWorkspaceView(
+                    channel: MacOSDataChannel(channelManager: .shared)
+                )
+                .environment(\.translationsProvider, translations)
+                .id(agentsReloadToken)
             } else if viewModel.isLoading && viewModel.models.isEmpty {
                 LoadingView()
             } else if viewModel.models.isEmpty {
@@ -48,7 +56,14 @@ struct AIView: View {
         .navigationTitle(translations.get("serverModuleAi", fallback: "AI"))
         .toolbar {
             ToolbarItem(placement: .automatic) {
-                if viewModel.isProcessing {
+                if tab == "agents" {
+                    Button {
+                        agentsReloadToken += 1
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .help(translations.get("commonRefresh", fallback: "Refresh"))
+                } else if viewModel.isProcessing {
                     ProgressView().scaleEffect(0.6)
                 } else {
                     Button {

@@ -1,7 +1,8 @@
+import AppleSharedUI
 import SwiftUI
 import UIKit
 
-/// 法律中心：隐私政策、服务条款与开源许可文档入口。
+/// 法律中心：隐私政策、服务条款、中国大陆第三方 SDK 披露与开源许可文档入口。
 struct LegalCenterView: View {
     @EnvironmentObject var translations: TranslationsManager
 
@@ -31,6 +32,17 @@ struct LegalCenterView: View {
                             url: privacyUrl)
                 documentRow(translations.get("settingsLegalTermsOfService", fallback: "Terms of Service"),
                             url: "\(Self.repoRoot)/docs/TERMS_OF_SERVICE.md")
+                NavigationLink {
+                    AppleSharedUI.MainlandSdkDisclosureView(
+                        channel: IOSDataChannel(channelManager: .shared)
+                    )
+                    .environment(\.translationsProvider, translations)
+                } label: {
+                    Text(translations.get(
+                        "settingsMainlandSdkDisclosureTitle",
+                        fallback: "Mainland China SDK Disclosure"
+                    ))
+                }
                 documentRow(translations.get("settingsLegalThirdPartyNotices", fallback: "Third-Party Notices"),
                             url: "\(Self.repoRoot)/THIRD_PARTY_LICENSES.md")
                 documentRow(translations.get("settingsLegalOpenSourceLicense", fallback: "Open Source License"),

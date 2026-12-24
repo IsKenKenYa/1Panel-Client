@@ -597,11 +597,28 @@ struct AIAgentRow: Identifiable {
 }
 
 struct AIAgentsView: View {
+    private enum AgentSubpageSheet: Identifiable {
+        case channels(AIAgentRow)
+        case plugins(AIAgentRow)
+        case skills(AIAgentRow)
+        case hermesSessions(AIAgentRow)
+
+        var id: String {
+            switch self {
+            case .channels(let agent): return "channels-\(agent.id)"
+            case .plugins(let agent): return "plugins-\(agent.id)"
+            case .skills(let agent): return "skills-\(agent.id)"
+            case .hermesSessions(let agent): return "hermes-sessions-\(agent.id)"
+            }
+        }
+    }
+
     @EnvironmentObject var translations: TranslationsManager
 
     @State private var agents: [AIAgentRow] = []
     @State private var isLoading = false
     @State private var pendingDelete: AIAgentRow?
+    @State private var activeSubpage: AgentSubpageSheet?
     @State private var showCreateSheet = false
     @State private var toastText: String?
 
@@ -641,9 +658,108 @@ struct AIAgentsView: View {
                                 }
                             }
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
+
+                            ScrollView(.horizontal) {
+                                HStack(spacing: 8) {
+                                    Button {
+                                        activeSubpage = .channels(agent)
+                                    } label: {
+                                        Label(
+                                            translations.get("aiAgentsChannels", fallback: "Channels"),
+                                            systemImage: "bubble.left.and.bubble.right"
+                                        )
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+
+                                    if supportsPlugins(agent) {
+                                        Button {
+                                            activeSubpage = .plugins(agent)
+                                        } label: {
+                                            Label(
+                                                translations.get("aiAgentPluginsTitle", fallback: "Plugins"),
+                                                systemImage: "puzzlepiece.extension"
+                                            )
+                                        }
+                                        .buttonStyle(.bordered)
+                                        .controlSize(.small)
+                                    }
+
+                                    Button {
+                                        activeSubpage = .skills(agent)
+                                    } label: {
+                                        Label(
+                                            translations.get("aiAgentsSkills", fallback: "Skills"),
+                                            systemImage: "sparkles"
+                                        )
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+
+                                    if supportsHermesSessions(agent) {
+                                        Button {
+                                            activeSubpage = .hermesSessions(agent)
+                                        } label: {
+                                            Label(
+                                                translations.get("aiHermesSessionsTitle", fallback: "Chat Sessions"),
+                                                systemImage: "text.bubble"
+                                            )
+                                        }
+                                        .buttonStyle(.bordered)
+                                        .controlSize(.small)
+                                    }
+                                }
+                            }
+                            .scrollIndicators(.hidden)
+                            .padding(.top, 2)
                         }
                         .padding(.vertical, 2)
+                        .contextMenu {
+                            Button {
+                                activeSubpage = .channels(agent)
+                            } label: {
+                                Label(
+                                    translations.get("aiAgentChannelsTitle", fallback: "Agent Channels"),
+                                    systemImage: "bubble.left.and.bubble.right"
+                                )
+                            }
+                            if supportsPlugins(agent) {
+                                Button {
+                                    activeSubpage = .plugins(agent)
+                                } label: {
+                                    Label(
+                                        translations.get("aiAgentPluginsTitle", fallback: "Plugins"),
+                                        systemImage: "puzzlepiece.extension"
+                                    )
+                                }
+                            }
+                            Button {
+                                activeSubpage = .skills(agent)
+                            } label: {
+                                Label(
+                                    translations.get("aiAgentsSkills", fallback: "Skills"),
+                                    systemImage: "sparkles"
+                                )
+                            }
+                            if supportsHermesSessions(agent) {
+                                Button {
+                                    activeSubpage = .hermesSessions(agent)
+                                } label: {
+                                    Label(
+                                        translations.get("aiHermesSessionsTitle", fallback: "Chat Sessions"),
+                                        systemImage: "text.bubble"
+                                    )
+                                }
+                            }
+                            Divider()
+                            Button(role: .destructive) {
+                                pendingDelete = agent
+                            } label: {
+                                Label(translations.get("commonDelete", fallback: "Delete"),
+                                      systemImage: "trash")
+                            }
+                        }
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) {
                                 pendingDelete = agent
@@ -679,6 +795,19 @@ struct AIAgentsView: View {
         .sheet(isPresented: $showCreateSheet) {
             AIAgentCreateSheet(onCreated: { fetch() })
         }
+        .sheet(item: $activeSubpage) { sheet in
+            NavigationStack {
+                subpageDestination(sheet)
+                    .environment(\.translationsProvider, translations)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(translations.get("commonClose", fallback: "Close")) {
+                                activeSubpage = nil
+                            }
+                        }
+                    }
+            }
+        }
         .confirmationDialog(
             translations.get("deleteConfirmTitle", fallback: "Confirm Deletion"),
             isPresented: Binding(
@@ -701,6 +830,49 @@ struct AIAgentsView: View {
             if agents.isEmpty {
                 fetch()
             }
+        }
+    }
+
+    private func supportsPlugins(_ agent: AIAgentRow) -> Bool {
+        agent.agentType.lowercased() == "openclaw"
+    }
+
+    private func supportsHermesSessions(_ agent: AIAgentRow) -> Bool {
+        agent.agentType.lowercased().contains("hermes")
+    }
+
+    @ViewBuilder
+    private func subpageDestination(_ sheet: AgentSubpageSheet) -> some View {
+        let channel = IOSDataChannel(channelManager: .shared)
+        switch sheet {
+        case .channels(let agent):
+            AppleSharedUI.AiAgentChannelsView(
+                channel: channel,
+                agentId: agent.id,
+                agentName: agent.name
+            )
+        case .plugins(let agent):
+            AppleSharedUI.AiAgentExtensionsView(
+                channel: channel,
+                agentId: agent.id,
+                agentName: agent.name,
+                agentType: agent.agentType,
+                pluginsMode: true
+            )
+        case .skills(let agent):
+            AppleSharedUI.AiAgentExtensionsView(
+                channel: channel,
+                agentId: agent.id,
+                agentName: agent.name,
+                agentType: agent.agentType,
+                pluginsMode: false
+            )
+        case .hermesSessions(let agent):
+            AppleSharedUI.AiHermesSessionsView(
+                channel: channel,
+                agentId: agent.id,
+                agentName: agent.name
+            )
         }
     }
 

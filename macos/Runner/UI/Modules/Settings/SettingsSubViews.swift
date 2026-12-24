@@ -6,6 +6,7 @@ struct LegalCenterView: View {
     @EnvironmentObject private var translations: TranslationsManager
     @StateObject private var store = LegalDocumentsStore(channel: MacOSDataChannel(channelManager: .shared))
     @State private var selectedPackage: String?
+    @State private var showMainlandSdkDisclosure = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -37,6 +38,25 @@ struct LegalCenterView: View {
                         }
                         .buttonStyle(.plain)
                     }
+
+                    Button {
+                        showMainlandSdkDisclosure = true
+                    } label: {
+                        HStack {
+                            Text(
+                                translations.get(
+                                    "settingsMainlandSdkDisclosureTitle",
+                                    fallback: "Mainland China SDK Disclosure"
+                                )
+                            )
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 if !store.licensePackages.isEmpty {
@@ -72,6 +92,23 @@ struct LegalCenterView: View {
             .formStyle(.grouped)
         }
         .frame(width: 620, height: 540)
+        .sheet(isPresented: $showMainlandSdkDisclosure) {
+            NavigationStack {
+                AppleSharedUI.MainlandSdkDisclosureView(
+                    channel: MacOSDataChannel(channelManager: .shared)
+                )
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(translations.get("commonClose", fallback: "Close")) {
+                            showMainlandSdkDisclosure = false
+                        }
+                        .keyboardShortcut(.cancelAction)
+                    }
+                }
+            }
+            .environment(\.translationsProvider, translations)
+            .frame(minWidth: 560, minHeight: 480)
+        }
         .task {
             await store.loadDocuments()
             await store.loadLicensePackages()

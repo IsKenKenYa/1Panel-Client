@@ -38,6 +38,19 @@ struct MfaVerificationView: View {
                     }
                 }
             }
+            Section(translations.get("securitySettingsPasskeySection", fallback: "Passkey")) {
+                NavigationLink {
+                    AppleSharedUI.PasskeySecurityView(
+                        channel: MacOSDataChannel(channelManager: .shared)
+                    )
+                    .environment(\.translationsProvider, translations)
+                } label: {
+                    Label(
+                        translations.get("securitySettingsPasskeySection", fallback: "Passkey"),
+                        systemImage: "person.badge.key"
+                    )
+                }
+            }
             if let errorMessage = store.errorMessage {
                 Section {
                     Text(AppleBilingualStrings.localizeError(errorMessage, using: translations))

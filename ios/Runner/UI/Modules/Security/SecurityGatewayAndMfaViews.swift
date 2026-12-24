@@ -22,6 +22,20 @@ struct MfaVerificationView: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section(translations.get("panelSessionSectionTitle", fallback: "Panel Account Session")) {
+                NavigationLink {
+                    AppleSharedUI.PasskeySecurityView(
+                        channel: IOSDataChannel(channelManager: .shared)
+                    )
+                    .environment(\.translationsProvider, translations)
+                } label: {
+                    Label(
+                        translations.get("securitySettingsPasskeySection", fallback: "Passkey"),
+                        systemImage: "person.badge.key"
+                    )
+                }
+            }
+
             if store.isLoading && store.entrance == nil {
                 Section { LoadingView() }
             } else if let entrance = store.entrance {
